@@ -18,4 +18,5 @@ export * from './games/couplequiz/index.js';
 export * from './games/memory/index.js';
 export * from './games/connect4/index.js';
 export * from './games/airhockey/index.js';
+export * from './games/samloc/index.js';
 export * from './protocol/room.js';

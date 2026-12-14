@@ -131,6 +131,15 @@ import {
   type AirHockeySettings,
   type AirHockeyState,
 } from './airhockey/index.js';
+import {
+  DEFAULT_SAMLOC_SETTINGS,
+  applySamLocAction,
+  createInitialSamLocState,
+  getNextSamLocBotAction,
+  type SamLocAction,
+  type SamLocSettings,
+  type SamLocState,
+} from './samloc/index.js';
 
 export interface GameActionResult<TState = unknown> {
   state: TState;
@@ -459,4 +468,18 @@ registerGameEngine<AirHockeyState, AirHockeyAction, AirHockeySettings>({
     applyAirHockeyAction(state, action, rng),
   getNextBotAction: (state) => getNextAirHockeyBotAction(state),
   isGameOver: (state) => state.phase === 'game_over',
+});
+
+// 15. Sâm Lốc (Northern Vietnamese 10-Card Speed Card Game)
+registerGameEngine<SamLocState, SamLocAction, SamLocSettings>({
+  id: 'samloc',
+  minPlayers: 2,
+  maxPlayers: 4,
+  getDefaultSettings: () => ({ ...DEFAULT_SAMLOC_SETTINGS }),
+  createInitialState: (players, settings, rng = defaultRng) =>
+    createInitialSamLocState(players, settings, rng),
+  applyAction: (state, action, rng = defaultRng) =>
+    applySamLocAction(state, action, rng),
+  getNextBotAction: (state) => getNextSamLocBotAction(state),
+  isGameOver: (state) => state.phase === 'round_over',
 });

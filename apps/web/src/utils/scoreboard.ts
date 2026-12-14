@@ -130,6 +130,7 @@ function normalizeGameId(gameId: string): string {
   if (cleaned === 'xi-dach') return 'xidach';
   if (cleaned === 'connect-4') return 'connect4';
   if (cleaned === 'air-hockey') return 'airhockey';
+  if (cleaned === 'sam-loc') return 'samloc';
   return cleaned;
 }
 
@@ -473,6 +474,13 @@ export function getScoreboardSummary(data: ScoreboardData): ScoreboardSummary {
       title: 'Siêu Phản Xạ',
       description: 'Giành chiến thắng một trận Khúc Côn Cầu Bàn',
       unlocked: gamesWonSet.has('airhockey'),
+    },
+    {
+      id: 'samloc_boss',
+      emoji: '⚡',
+      title: 'Trùm Báo Sâm',
+      description: 'Giành chiến thắng một ván Sâm Lốc',
+      unlocked: gamesWonSet.has('samloc'),
     },
   ];
 

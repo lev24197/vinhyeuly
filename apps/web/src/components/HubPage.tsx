@@ -24,6 +24,7 @@ import type { CoupleThemeId } from '../utils/themes';
 import { FullscreenButton } from './LandscapeGuard';
 import { LoveCounterCard } from './LoveCounterCard';
 import { PwaInstallButton } from './PwaInstallHint';
+import { RandomGameModal } from './RandomGameModal';
 import { ThemePicker } from './ThemePicker';
 
 interface HubPageProps {
@@ -65,6 +66,7 @@ export function HubPage({
 }: HubPageProps) {
   const [nameInput, setNameInput] = useState(profile.name);
   const [categoryFilter, setCategoryFilter] = useState<CategoryFilter>('all');
+  const [showRandomPicker, setShowRandomPicker] = useState(false);
   const currentAvatar = getAvatarById(profile.avatarId);
 
   const handleNameChange = (value: string) => {
@@ -239,7 +241,7 @@ export function HubPage({
               <p className="text-rose-50/95 text-xs sm:text-sm lg:text-base font-medium max-w-xl leading-relaxed">
                 Tạo phòng trong 3 giây, gửi link mời cho người thương và đổi mượt giữa{' '}
                 <strong>{availableGames.length} trò chơi siêu vui</strong> ngay trong cùng 1 phòng — từ{' '}
-                <strong>Game Bài Việt</strong> (Tiến Lên, Liêng, Phỏm, Xì Dách, UNO) đến{' '}
+                <strong>Game Bài Việt</strong> (Tiến Lên, Sâm Lốc, Liêng, Phỏm, Xì Dách, UNO) đến{' '}
                 <strong>Cờ & Chiến Thuật</strong> và <strong>Khúc Côn Cầu & Mini-game Cặp Đôi</strong>!
               </p>
             </div>
@@ -252,6 +254,14 @@ export function HubPage({
               >
                 <Gamepad2 className="w-4 h-4" />
                 Tạo Phòng Chơi Ngay
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowRandomPicker(true)}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2.5 sm:px-4 sm:py-3 rounded-2xl bg-amber-300 text-[#2D1B2E] font-black text-xs sm:text-sm shadow-lg shadow-rose-900/15 hover:brightness-105 hover:scale-[1.02] active:scale-[0.98] transition cursor-pointer"
+              >
+                <span>🎲</span>
+                Hôm Nay Chơi Gì?
               </button>
               <button
                 type="button"
@@ -528,6 +538,20 @@ export function HubPage({
       <footer className="py-5 text-center text-xs font-semibold opacity-65 safe-px">
         Làm bằng tất cả sự yêu thương cho Góc Game Hai Đứa 💕 • {availableGames.length} Trò Chơi Online Miễn Phí trên GitHub Pages & Socket.IO
       </footer>
+
+      <RandomGameModal
+        open={showRandomPicker}
+        games={availableGames}
+        onClose={() => setShowRandomPicker(false)}
+        onCreateRoomForGame={(gameId) => {
+          setShowRandomPicker(false);
+          onOpenCreate(gameId);
+        }}
+        onQuickBotForGame={(gameId) => {
+          setShowRandomPicker(false);
+          onStartLocalQuick(gameId);
+        }}
+      />
     </div>
   );
 }

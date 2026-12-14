@@ -12,7 +12,8 @@ export type GameId =
   | 'couplequiz'
   | 'memory'
   | 'connect4'
-  | 'airhockey';
+  | 'airhockey'
+  | 'samloc';
 
 export const ALL_GAME_IDS: readonly GameId[] = [
   'monopoly',
@@ -29,6 +30,7 @@ export const ALL_GAME_IDS: readonly GameId[] = [
   'memory',
   'connect4',
   'airhockey',
+  'samloc',
 ] as const;
 
 export type GameCategory = 'board' | 'card' | 'couple';
@@ -319,6 +321,23 @@ export const COUPLE_GAMES: CoupleGameMeta[] = [
     accentFrom: '#06B6D4',
     accentTo: '#EC4899',
     tags: ['60fps Đa chạm', 'Phản xạ nhanh', 'Màn hình ngang'],
+  },
+  {
+    id: 'samloc',
+    name: 'Sâm Lốc',
+    subtitle: '10 Lá Tốc Độ • Báo Sâm x2',
+    description:
+      'Đánh bài miền Bắc cực cuốn: chia 10 lá, so điểm không phân chất, Báo Sâm ăn gấp đôi, Đền Sâm kịch tính, Tứ quý chặt Heo và Báo 1 lá!',
+    emoji: '⚡',
+    status: 'available',
+    playersLabel: '2 – 4 người (có Bot AI)',
+    durationLabel: '5 – 10 phút',
+    minPlayers: 2,
+    maxPlayers: 4,
+    category: 'card',
+    accentFrom: '#4F46E5',
+    accentTo: '#D97706',
+    tags: ['10 lá tốc độ', 'Báo Sâm x2', 'Tứ quý chặt 2'],
   },
 ];
 

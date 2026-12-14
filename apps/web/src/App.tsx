@@ -28,6 +28,8 @@ import {
   type PlayerProfile,
   type ReactionEmoji,
   type RoomSnapshot,
+  type SamLocAction,
+  type SamLocState,
   type TienLenAction,
   type TienLenState,
   type TransportMode,
@@ -108,6 +110,9 @@ const Connect4Game = lazy(() =>
 );
 const AirHockeyGame = lazy(() =>
   import('./components/airhockey/AirHockeyGame').then((m) => ({ default: m.AirHockeyGame }))
+);
+const SamLocGame = lazy(() =>
+  import('./components/samloc/SamLocGame').then((m) => ({ default: m.SamLocGame }))
 );
 
 const TERMINAL_PHASES = new Set(['game_over', 'round_over', 'hand_over', 'showdown']);
@@ -511,6 +516,14 @@ export function App() {
             {...commonProps}
             state={snap.gameState as AirHockeyState}
             onAction={(action: AirHockeyAction) => t.sendAction(action as AnyGameAction)}
+          />
+        );
+      case 'samloc':
+        return (
+          <SamLocGame
+            {...commonProps}
+            state={snap.gameState as SamLocState}
+            onAction={(action: SamLocAction) => t.sendAction(action as AnyGameAction)}
           />
         );
       default: {

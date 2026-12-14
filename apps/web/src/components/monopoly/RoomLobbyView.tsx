@@ -10,6 +10,7 @@ import {
   DEFAULT_LIENG_SETTINGS,
   DEFAULT_LUDO_SETTINGS,
   DEFAULT_MEMORY_SETTINGS,
+  DEFAULT_SAMLOC_SETTINGS,
   DEFAULT_TIENLEN_SETTINGS,
   DEFAULT_UNO_SETTINGS,
   DEFAULT_XIDACH_SETTINGS,
@@ -248,6 +249,13 @@ export function RoomLobbyView({
     snapshot.settings?.botLevel === 'chill' || snapshot.settings?.botLevel === 'pro'
       ? snapshot.settings.botLevel
       : DEFAULT_AIR_HOCKEY_SETTINGS.botLevel;
+  const samLocMustIncludeLowest = Boolean(
+    snapshot.settings?.mustIncludeLowestOnFirstTurn ??
+      DEFAULT_SAMLOC_SETTINGS.mustIncludeLowestOnFirstTurn
+  );
+  const samLocInstantWin = Boolean(
+    snapshot.settings?.instantWinEnabled ?? DEFAULT_SAMLOC_SETTINGS.instantWinEnabled
+  );
 
   return (
     <div className="min-h-[100dvh] py-3 sm:py-5 safe-px max-w-5xl mx-auto space-y-4 relative">
@@ -1143,6 +1151,51 @@ export function RoomLobbyView({
                       ))}
                     </div>
                   </div>
+                </div>
+              </div>
+            )}
+
+            {/* SAM LOC SETTINGS */}
+            {snapshot.gameId === 'samloc' && (
+              <div className="space-y-2.5">
+                <div className="p-3 rounded-2xl bg-indigo-50/80 border border-indigo-200 text-xs font-semibold text-indigo-950 leading-relaxed">
+                  ⚡ <strong>Luật Sâm Lốc chuẩn (2 – 4 người):</strong> Chia 10 lá/người, so điểm <strong>không phân chất</strong> (3 &lt; 4..A &lt; 2; hỗ trợ sảnh A-2-3 &amp; 2-3-4), Tứ quý chặt Heo (2). Mở ván có thể <strong>Báo Sâm ăn x2</strong> (nhưng bị chặn sẽ <strong>Đền Sâm</strong>!) và nhớ cảnh giác <strong>🚨 Báo 1 Lá</strong>!
+                </div>
+                <div className="grid sm:grid-cols-2 gap-2.5">
+                  <label className="flex items-center justify-between p-2.5 rounded-2xl bg-[#FFF8F3] border border-rose-100 cursor-pointer">
+                    <div>
+                      <div className="text-xs font-extrabold text-[#2D1B2E]">
+                        Ván 1 kèm lá nhỏ nhất
+                      </div>
+                      <div className="text-[11px] text-slate-400 font-semibold">
+                        Người giữ lá nhỏ nhất mở lượt ván đầu
+                      </div>
+                    </div>
+                    <input
+                      type="checkbox"
+                      disabled={!isHost}
+                      checked={samLocMustIncludeLowest}
+                      onChange={(e) =>
+                        onUpdateSettings({ mustIncludeLowestOnFirstTurn: e.target.checked })
+                      }
+                      className="w-4 h-4 accent-indigo-600"
+                    />
+                  </label>
+                  <label className="flex items-center justify-between p-2.5 rounded-2xl bg-[#FFF8F3] border border-rose-100 cursor-pointer">
+                    <div>
+                      <div className="text-xs font-extrabold text-[#2D1B2E]">Luật Tới Trắng</div>
+                      <div className="text-[11px] text-slate-400 font-semibold">
+                        Sảnh 10 lá, Tứ quý 2, 10 lá đồng màu, 5 đôi
+                      </div>
+                    </div>
+                    <input
+                      type="checkbox"
+                      disabled={!isHost}
+                      checked={samLocInstantWin}
+                      onChange={(e) => onUpdateSettings({ instantWinEnabled: e.target.checked })}
+                      className="w-4 h-4 accent-indigo-600"
+                    />
+                  </label>
                 </div>
               </div>
             )}
