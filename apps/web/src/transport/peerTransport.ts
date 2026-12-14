@@ -1,18 +1,24 @@
 import Peer, { type DataConnection } from 'peerjs';
 import {
   BOT_PRESETS,
-  DEFAULT_MONOPOLY_SETTINGS,
-  applyMonopolyAction,
-  createInitialMonopolyState,
+  applyGameAction,
+  createGameState,
   generateRoomCode,
   getAvatarById,
-  getNextBotAction,
+  getDefaultSettingsForGame,
+  getGameBotAction,
+  getGameEngine,
+  getGameMeta,
+  isGameId,
+  isGameOver,
   normalizeRoomCode,
+  type AnyGameAction,
   type ChatMessage,
+  type GameId,
   type MonopolyAction,
-  type MonopolySettings,
   type P2PClientMessage,
   type P2PHostMessage,
+  type PartialGameSettings,
   type PlayerProfile,
   type ReactionEmoji,
   type ReactionEvent,
@@ -58,6 +64,10 @@ export class PeerJSTransport implements GameTransport {
 
   constructor(playerToken: string) {
     this.playerToken = playerToken;
+  }
+
+  private getMaxPlayers(gameId: GameId): number {
+    return getGameEngine(gameId)?.maxPlayers ?? getGameMeta(gameId).maxPlayers ?? 4;
   }
 
   private emitStatus(status: ConnectionStatus, message?: string): void {
@@ -121,31 +131,55 @@ export class PeerJSTransport implements GameTransport {
     if (!this.isHost || !this.snapshot || this.snapshot.status !== 'playing' || !this.snapshot.gameState) {
       return;
     }
-    if (!getNextBotAction(this.snapshot.gameState)) return;
+    if (!getGameBotAction(this.snapshot.gameId, this.snapshot.gameState)) return;
 
     this.botTimer = setTimeout(() => {
       this.botTimer = null;
       if (!this.snapshot || this.snapshot.status !== 'playing' || !this.snapshot.gameState) return;
-      const action = getNextBotAction(this.snapshot.gameState);
+      const action = getGameBotAction(this.snapshot.gameId, this.snapshot.gameState);
       if (!action) return;
-      const res = applyMonopolyAction(this.snapshot.gameState, action);
+      const res = applyGameAction(this.snapshot.gameId, this.snapshot.gameState, action);
       if (res.ok) {
         this.snapshot.gameState = res.state;
-        if (res.state.phase === 'game_over') {
+        if (isGameOver(this.snapshot.gameId, res.state)) {
           this.snapshot.status = 'finished';
         }
         this.syncHostSnapshot();
-        this.scheduleBotIfNeeded();
+        if (this.snapshot.status === 'playing') {
+          this.scheduleBotIfNeeded();
+        }
       }
     }, 750);
   }
 
+  private applyHostSwitchGame(gameId: GameId): { ok: boolean; error?: string } {
+    if (!this.snapshot) return { ok: false, error: 'Chưa có phòng.' };
+    if (!isGameId(gameId)) return { ok: false, error: 'Trò chơi không hợp lệ.' };
+    if (this.snapshot.status !== 'lobby' && this.snapshot.status !== 'finished') {
+      return { ok: false, error: 'Chỉ đổi trò chơi khi đang ở sảnh chờ hoặc sau khi kết thúc trận.' };
+    }
+
+    this.clearBotTimer();
+    this.snapshot.gameId = gameId;
+    this.snapshot.status = 'lobby';
+    this.snapshot.gameState = null;
+    this.snapshot.settings = getDefaultSettingsForGame(gameId);
+
+    const meta = getGameMeta(gameId);
+    this.pushSystemChat(`🎮 Đã chuyển sang trò chơi ${meta.emoji} ${meta.name}!`);
+    this.syncHostSnapshot();
+    return { ok: true };
+  }
+
   async createRoom(
     profile: PlayerProfile,
-    settings?: Partial<MonopolySettings>
+    settings?: PartialGameSettings,
+    gameId?: GameId
   ): Promise<RoomSession> {
     this.leaveRoom();
     this.isHost = true;
+    const resolvedGameId: GameId = isGameId(gameId) ? gameId : 'monopoly';
+    const meta = getGameMeta(resolvedGameId);
     const roomCode = generateRoomCode();
     const peerId = `${PEER_PREFIX}${roomCode}`;
     this.emitStatus('connecting', 'Đang mở phòng Online P2P...');
@@ -193,11 +227,14 @@ export class PeerJSTransport implements GameTransport {
 
     this.snapshot = {
       roomCode,
-      gameId: 'monopoly',
+      gameId: resolvedGameId,
       hostId,
       status: 'lobby',
       players: [],
-      settings: { ...DEFAULT_MONOPOLY_SETTINGS, ...settings },
+      settings: {
+        ...getDefaultSettingsForGame(resolvedGameId),
+        ...(settings as Record<string, unknown> | undefined),
+      },
       gameState: null,
       chat: [],
       recentReactions: [],
@@ -205,7 +242,7 @@ export class PeerJSTransport implements GameTransport {
     };
 
     this.pushSystemChat(
-      `💞 Đã mở phòng P2P ${roomCode}! Gửi link mời cho người yêu để kết nối trực tiếp ngay.`
+      `💞 Đã mở phòng P2P ${roomCode} (${meta.emoji} ${meta.name})! Gửi link mời cho người yêu để kết nối trực tiếp ngay.`
     );
     this.syncHostSnapshot();
 
@@ -261,8 +298,12 @@ export class PeerJSTransport implements GameTransport {
         conn.send({ type: 'ERROR', message: 'Phòng này đang trong trận đấu rồi!' } satisfies P2PHostMessage);
         return;
       }
-      if (this.hostPlayers.length >= 4) {
-        conn.send({ type: 'ERROR', message: 'Phòng đã đủ tối đa 4 người.' } satisfies P2PHostMessage);
+      const maxPlayers = this.getMaxPlayers(this.snapshot.gameId);
+      if (this.hostPlayers.length >= maxPlayers) {
+        conn.send({
+          type: 'ERROR',
+          message: `Phòng đã đủ tối đa ${maxPlayers} người.`,
+        } satisfies P2PHostMessage);
         return;
       }
 
@@ -293,21 +334,48 @@ export class PeerJSTransport implements GameTransport {
     const sender = this.hostPlayers.find((p) => p.token === msg.playerToken);
     if (!sender) return;
 
+    if (msg.type === 'SWITCH_GAME') {
+      if (sender.id !== this.snapshot.hostId) {
+        conn.send({
+          type: 'ERROR',
+          message: 'Chỉ chủ phòng mới đổi được trò chơi.',
+        } satisfies P2PHostMessage);
+        return;
+      }
+      const res = this.applyHostSwitchGame(msg.gameId);
+      if (!res.ok) {
+        conn.send({
+          type: 'ERROR',
+          message: res.error ?? 'Không thể đổi trò chơi.',
+        } satisfies P2PHostMessage);
+      }
+      return;
+    }
+
     if (msg.type === 'GAME_ACTION') {
-      if (this.snapshot.status !== 'playing' || !this.snapshot.gameState) return;
+      if (
+        (this.snapshot.status !== 'playing' && this.snapshot.status !== 'finished') ||
+        !this.snapshot.gameState
+      ) {
+        return;
+      }
       if (msg.action.playerId !== sender.id) return;
-      const res = applyMonopolyAction(this.snapshot.gameState, msg.action);
+      const res = applyGameAction(this.snapshot.gameId, this.snapshot.gameState, msg.action);
       if (!res.ok) {
         conn.send({ type: 'ERROR', message: res.error ?? 'Hành động không hợp lệ.' } satisfies P2PHostMessage);
         return;
       }
       this.snapshot.gameState = res.state;
-      if (res.state.phase === 'game_over') {
+      if (isGameOver(this.snapshot.gameId, res.state)) {
         this.snapshot.status = 'finished';
         this.clearBotTimer();
+      } else {
+        this.snapshot.status = 'playing';
       }
       this.syncHostSnapshot();
-      this.scheduleBotIfNeeded();
+      if (this.snapshot.status === 'playing') {
+        this.scheduleBotIfNeeded();
+      }
       return;
     }
 
@@ -440,16 +508,29 @@ export class PeerJSTransport implements GameTransport {
     });
   }
 
-  async updateSettings(settings: Partial<MonopolySettings>): Promise<{ ok: boolean; error?: string }> {
+  async updateSettings(settings: PartialGameSettings): Promise<{ ok: boolean; error?: string }> {
     if (!this.isHost || !this.snapshot) return { ok: false, error: 'Chỉ chủ phòng mới đổi được cài đặt.' };
-    this.snapshot.settings = { ...this.snapshot.settings, ...settings };
+    this.snapshot.settings = {
+      ...this.snapshot.settings,
+      ...(settings as Record<string, unknown>),
+    };
     this.syncHostSnapshot();
     return { ok: true };
   }
 
+  async switchGame(gameId: GameId): Promise<{ ok: boolean; error?: string }> {
+    if (this.isHost) {
+      return this.applyHostSwitchGame(gameId);
+    }
+    return { ok: false, error: 'Chỉ chủ phòng mới đổi được trò chơi.' };
+  }
+
   async addBot(): Promise<{ ok: boolean; error?: string }> {
     if (!this.isHost || !this.snapshot) return { ok: false, error: 'Chỉ chủ phòng mới thêm được Bot.' };
-    if (this.hostPlayers.length >= 4) return { ok: false, error: 'Phòng đã đủ 4 người.' };
+    const maxPlayers = this.getMaxPlayers(this.snapshot.gameId);
+    if (this.hostPlayers.length >= maxPlayers) {
+      return { ok: false, error: `Phòng đã đủ ${maxPlayers} người.` };
+    }
 
     const used = new Set(this.hostPlayers.map((p) => p.avatarId));
     const preset =
@@ -482,22 +563,42 @@ export class PeerJSTransport implements GameTransport {
 
   async startGame(): Promise<{ ok: boolean; error?: string }> {
     if (!this.isHost || !this.snapshot) return { ok: false, error: 'Chỉ chủ phòng mới bắt đầu được trận.' };
-    if (this.hostPlayers.length < 2) {
-      return { ok: false, error: 'Cần ít nhất 2 người chơi (mời người yêu hoặc thêm Bot AI)!' };
+    const engine = getGameEngine(this.snapshot.gameId);
+    const meta = getGameMeta(this.snapshot.gameId);
+    if (!engine) {
+      return { ok: false, error: `Trò chơi ${meta.name} chưa sẵn sàng để bắt đầu.` };
+    }
+    if (this.hostPlayers.length < engine.minPlayers) {
+      return { ok: false, error: `Cần ít nhất ${engine.minPlayers} người chơi (mời người yêu hoặc thêm Bot AI)!` };
+    }
+    if (this.hostPlayers.length > engine.maxPlayers) {
+      return {
+        ok: false,
+        error: `Trò chơi ${meta.name} hỗ trợ tối đa ${engine.maxPlayers} người chơi.`,
+      };
     }
 
-    this.snapshot.gameState = createInitialMonopolyState(
-      this.hostPlayers.map((p) => ({
-        id: p.id,
-        name: p.name,
-        avatarId: p.avatarId,
-        color: p.color,
-        isBot: p.isBot,
-      })),
-      this.snapshot.settings
-    );
+    try {
+      this.snapshot.gameState = createGameState(
+        this.snapshot.gameId,
+        this.hostPlayers.map((p) => ({
+          id: p.id,
+          name: p.name,
+          avatarId: p.avatarId,
+          color: p.color,
+          isBot: p.isBot,
+        })),
+        this.snapshot.settings
+      );
+    } catch (err) {
+      return {
+        ok: false,
+        error: err instanceof Error ? err.message : 'Không thể khởi tạo trận đấu.',
+      };
+    }
+
     this.snapshot.status = 'playing';
-    this.pushSystemChat('🎉 Hành Trình Yêu Thương chính thức bắt đầu!');
+    this.pushSystemChat(`🎉 Trận ${meta.emoji} ${meta.name} chính thức bắt đầu!`);
     this.syncHostSnapshot();
     this.scheduleBotIfNeeded();
     return { ok: true };
@@ -513,18 +614,27 @@ export class PeerJSTransport implements GameTransport {
     return { ok: true };
   }
 
-  async sendAction(action: MonopolyAction): Promise<{ ok: boolean; error?: string }> {
+  async sendAction(action: AnyGameAction | MonopolyAction): Promise<{ ok: boolean; error?: string }> {
     if (this.isHost) {
-      if (!this.snapshot?.gameState) return { ok: false, error: 'Trận đấu chưa bắt đầu.' };
-      const res = applyMonopolyAction(this.snapshot.gameState, action);
+      if (
+        !this.snapshot?.gameState ||
+        (this.snapshot.status !== 'playing' && this.snapshot.status !== 'finished')
+      ) {
+        return { ok: false, error: 'Trận đấu chưa bắt đầu.' };
+      }
+      const res = applyGameAction(this.snapshot.gameId, this.snapshot.gameState, action);
       if (!res.ok) return { ok: false, error: res.error };
       this.snapshot.gameState = res.state;
-      if (res.state.phase === 'game_over') {
+      if (isGameOver(this.snapshot.gameId, res.state)) {
         this.snapshot.status = 'finished';
         this.clearBotTimer();
+      } else {
+        this.snapshot.status = 'playing';
       }
       this.syncHostSnapshot();
-      this.scheduleBotIfNeeded();
+      if (this.snapshot.status === 'playing') {
+        this.scheduleBotIfNeeded();
+      }
       return { ok: true };
     }
 

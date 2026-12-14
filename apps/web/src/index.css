@@ -1,6 +1,12 @@
 @import "tailwindcss";
 
 @layer base {
+  html,
+  body {
+    overscroll-behavior: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
   body {
     font-family: 'Quicksand', 'Nunito', system-ui, -apple-system, sans-serif;
     background:
@@ -8,12 +14,41 @@
       radial-gradient(circle at 88% 12%, rgba(255, 209, 179, 0.28), transparent 38%),
       radial-gradient(circle at 50% 100%, rgba(255, 228, 232, 0.35), transparent 50%),
       #fff8f3;
-    min-height: 100vh;
+    min-height: 100dvh;
   }
 
   h1, h2, h3, h4 {
     font-family: 'Nunito', 'Quicksand', system-ui, sans-serif;
   }
+
+  button {
+    touch-action: manipulation;
+  }
+}
+
+.safe-px {
+  padding-left: max(0.5rem, env(safe-area-inset-left));
+  padding-right: max(0.5rem, env(safe-area-inset-right));
+}
+
+.safe-pb {
+  padding-bottom: max(0.25rem, env(safe-area-inset-bottom));
+}
+
+/* Perfect square board container using CSS Container Queries */
+.monopoly-board-stage {
+  container-type: size;
+}
+
+.monopoly-board-square {
+  width: min(100cqw, 100cqh, 780px);
+  height: min(100cqw, 100cqh, 780px);
+}
+
+/* Allow ChatReactions to flex to full height inside compact landscape rail */
+.monopoly-chat-fill > div {
+  height: 100% !important;
+  min-height: 0 !important;
 }
 
 @keyframes floatUpReaction {
@@ -54,6 +89,12 @@
   100% { opacity: 1; transform: scale(1) translateY(0); }
 }
 
+@keyframes gentleRotatePhone {
+  0%, 15% { transform: rotate(0deg); }
+  45%, 70% { transform: rotate(-90deg); }
+  100% { transform: rotate(0deg); }
+}
+
 .animate-float-reaction {
   animation: floatUpReaction 2.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
@@ -70,6 +111,10 @@
   animation: popIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
+.animate-rotate-phone {
+  animation: gentleRotatePhone 2.8s ease-in-out infinite;
+}
+
 .mortgaged-pattern {
   background-image: repeating-linear-gradient(
     -45deg,
@@ -82,8 +127,8 @@
 
 /* Soft custom scrollbar */
 ::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  width: 5px;
+  height: 5px;
 }
 
 ::-webkit-scrollbar-track {

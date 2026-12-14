@@ -6,8 +6,9 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Server as SocketIOServer } from 'socket.io';
 import type {
-  MonopolyAction,
-  MonopolySettings,
+  AnyGameAction,
+  GameId,
+  PartialGameSettings,
   PlayerProfile,
   ReactionEmoji,
 } from '@couple-games/shared';
@@ -69,7 +70,8 @@ export function createAppServer(options?: { botDelayMs?: number }): {
         payload: {
           playerToken: string;
           profile: PlayerProfile;
-          settings?: Partial<MonopolySettings>;
+          settings?: PartialGameSettings;
+          gameId?: GameId;
         },
         ack?: (res: unknown) => void
       ) => {
@@ -78,7 +80,8 @@ export function createAppServer(options?: { botDelayMs?: number }): {
             socket.id,
             payload.playerToken,
             payload.profile,
-            payload.settings
+            payload.settings,
+            payload.gameId
           );
           socket.join(result.snapshot.roomCode);
           ack?.({ ok: true, playerId: result.playerId, snapshot: result.snapshot });
@@ -113,8 +116,17 @@ export function createAppServer(options?: { botDelayMs?: number }): {
 
     socket.on(
       'room:updateSettings',
-      (settings: Partial<MonopolySettings>, ack?: (res: unknown) => void) => {
+      (settings: PartialGameSettings, ack?: (res: unknown) => void) => {
         const res = roomManager.updateSettings(socket.id, settings);
+        ack?.(res);
+      }
+    );
+
+    socket.on(
+      'room:switchGame',
+      (payload: GameId | { gameId: GameId }, ack?: (res: unknown) => void) => {
+        const gameId = typeof payload === 'string' ? payload : payload?.gameId;
+        const res = roomManager.switchGame(socket.id, gameId);
         ack?.(res);
       }
     );
@@ -139,7 +151,7 @@ export function createAppServer(options?: { botDelayMs?: number }): {
       ack?.(res);
     });
 
-    socket.on('game:action', (action: MonopolyAction, ack?: (res: unknown) => void) => {
+    socket.on('game:action', (action: AnyGameAction, ack?: (res: unknown) => void) => {
       const res = roomManager.handleAction(socket.id, action);
       ack?.(res);
     });

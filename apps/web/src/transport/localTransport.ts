@@ -1,14 +1,20 @@
 import {
   BOT_PRESETS,
-  DEFAULT_MONOPOLY_SETTINGS,
-  applyMonopolyAction,
-  createInitialMonopolyState,
+  applyGameAction,
+  createGameState,
   generateRoomCode,
   getAvatarById,
-  getNextBotAction,
+  getDefaultSettingsForGame,
+  getGameBotAction,
+  getGameEngine,
+  getGameMeta,
+  isGameId,
+  isGameOver,
+  type AnyGameAction,
   type ChatMessage,
+  type GameId,
   type MonopolyAction,
-  type MonopolySettings,
+  type PartialGameSettings,
   type PlayerProfile,
   type ReactionEmoji,
   type ReactionEvent,
@@ -23,6 +29,10 @@ export class LocalTransport implements GameTransport {
   private statusListeners = new Set<(status: ConnectionStatus, message?: string) => void>();
   private botTimer: ReturnType<typeof setTimeout> | null = null;
 
+  private getMaxPlayers(gameId: GameId): number {
+    return getGameEngine(gameId)?.maxPlayers ?? getGameMeta(gameId).maxPlayers ?? 4;
+  }
+
   private emitSnapshot(): void {
     if (!this.snapshot) return;
     this.snapshot = { ...this.snapshot, updatedAt: Date.now() };
@@ -32,6 +42,20 @@ export class LocalTransport implements GameTransport {
 
   private emitStatus(status: ConnectionStatus, message?: string): void {
     for (const cb of this.statusListeners) cb(status, message);
+  }
+
+  private pushSystemChat(text: string): void {
+    if (!this.snapshot) return;
+    const msg: ChatMessage = {
+      id: `sys_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+      senderId: 'system',
+      senderName: 'Hệ thống',
+      senderAvatarId: 'bear',
+      text,
+      timestamp: Date.now(),
+      system: true,
+    };
+    this.snapshot.chat = [...this.snapshot.chat, msg].slice(-80);
   }
 
   private clearBotTimer(): void {
@@ -44,37 +68,42 @@ export class LocalTransport implements GameTransport {
   private scheduleBotIfNeeded(): void {
     this.clearBotTimer();
     if (!this.snapshot || this.snapshot.status !== 'playing' || !this.snapshot.gameState) return;
-    if (!getNextBotAction(this.snapshot.gameState)) return;
+    if (!getGameBotAction(this.snapshot.gameId, this.snapshot.gameState)) return;
 
     this.botTimer = setTimeout(() => {
       this.botTimer = null;
       if (!this.snapshot || this.snapshot.status !== 'playing' || !this.snapshot.gameState) return;
-      const action = getNextBotAction(this.snapshot.gameState);
+      const action = getGameBotAction(this.snapshot.gameId, this.snapshot.gameState);
       if (!action) return;
-      const res = applyMonopolyAction(this.snapshot.gameState, action);
+      const res = applyGameAction(this.snapshot.gameId, this.snapshot.gameState, action);
       if (res.ok) {
         this.snapshot.gameState = res.state;
-        if (res.state.phase === 'game_over') {
+        if (isGameOver(this.snapshot.gameId, res.state)) {
           this.snapshot.status = 'finished';
         }
         this.emitSnapshot();
-        this.scheduleBotIfNeeded();
+        if (this.snapshot.status === 'playing') {
+          this.scheduleBotIfNeeded();
+        }
       }
     }, 700);
   }
 
   async createRoom(
     profile: PlayerProfile,
-    settings?: Partial<MonopolySettings>
+    settings?: PartialGameSettings,
+    gameId?: GameId
   ): Promise<RoomSession> {
     this.clearBotTimer();
+    const resolvedGameId: GameId = isGameId(gameId) ? gameId : 'monopoly';
+    const meta = getGameMeta(resolvedGameId);
     const roomCode = generateRoomCode();
     const avatar = getAvatarById(profile.avatarId);
     const hostId = `local_${Math.random().toString(36).slice(2, 8)}`;
 
     this.snapshot = {
       roomCode,
-      gameId: 'monopoly',
+      gameId: resolvedGameId,
       hostId,
       status: 'lobby',
       players: [
@@ -88,7 +117,10 @@ export class LocalTransport implements GameTransport {
           connected: true,
         },
       ],
-      settings: { ...DEFAULT_MONOPOLY_SETTINGS, ...settings },
+      settings: {
+        ...getDefaultSettingsForGame(resolvedGameId),
+        ...(settings as Record<string, unknown> | undefined),
+      },
       gameState: null,
       chat: [
         {
@@ -96,7 +128,7 @@ export class LocalTransport implements GameTransport {
           senderId: 'system',
           senderName: 'Hệ thống',
           senderAvatarId: 'bear',
-          text: 'Chế độ chơi trên 1 máy / Đấu với Bot AI. Thêm người chơi thứ 2 hoặc Bot rồi nhấn Bắt đầu nhé!',
+          text: `Chế độ chơi 1 máy / Bot AI (${meta.emoji} ${meta.name}). Thêm người chơi thứ 2 hoặc Bot rồi nhấn Bắt đầu nhé!`,
           timestamp: Date.now(),
           system: true,
         },
@@ -121,13 +153,16 @@ export class LocalTransport implements GameTransport {
 
   async addLocalHuman(profile: PlayerProfile): Promise<{ ok: boolean; error?: string }> {
     if (!this.snapshot) return { ok: false, error: 'Chưa có phòng.' };
-    if (this.snapshot.players.length >= 4) return { ok: false, error: 'Phòng đã đủ 4 người.' };
+    const maxPlayers = this.getMaxPlayers(this.snapshot.gameId);
+    if (this.snapshot.players.length >= maxPlayers) {
+      return { ok: false, error: `Phòng đã đủ ${maxPlayers} người.` };
+    }
 
     const avatar = getAvatarById(profile.avatarId);
     const id = `local_${Math.random().toString(36).slice(2, 8)}`;
     this.snapshot.players.push({
       id,
-      name: profile.name.trim() || `Người thương`,
+      name: profile.name.trim() || 'Người thương',
       avatarId: avatar.id,
       color: profile.color || avatar.color,
       isBot: false,
@@ -138,16 +173,41 @@ export class LocalTransport implements GameTransport {
     return { ok: true };
   }
 
-  async updateSettings(settings: Partial<MonopolySettings>): Promise<{ ok: boolean; error?: string }> {
+  async updateSettings(settings: PartialGameSettings): Promise<{ ok: boolean; error?: string }> {
     if (!this.snapshot) return { ok: false, error: 'Chưa có phòng.' };
-    this.snapshot.settings = { ...this.snapshot.settings, ...settings };
+    this.snapshot.settings = {
+      ...this.snapshot.settings,
+      ...(settings as Record<string, unknown>),
+    };
+    this.emitSnapshot();
+    return { ok: true };
+  }
+
+  async switchGame(gameId: GameId): Promise<{ ok: boolean; error?: string }> {
+    if (!this.snapshot) return { ok: false, error: 'Chưa có phòng.' };
+    if (!isGameId(gameId)) return { ok: false, error: 'Trò chơi không hợp lệ.' };
+    if (this.snapshot.status !== 'lobby' && this.snapshot.status !== 'finished') {
+      return { ok: false, error: 'Chỉ đổi trò chơi khi đang ở sảnh chờ hoặc sau khi kết thúc trận.' };
+    }
+
+    this.clearBotTimer();
+    this.snapshot.gameId = gameId;
+    this.snapshot.status = 'lobby';
+    this.snapshot.gameState = null;
+    this.snapshot.settings = getDefaultSettingsForGame(gameId);
+
+    const meta = getGameMeta(gameId);
+    this.pushSystemChat(`🎮 Đã chuyển sang trò chơi ${meta.emoji} ${meta.name}!`);
     this.emitSnapshot();
     return { ok: true };
   }
 
   async addBot(): Promise<{ ok: boolean; error?: string }> {
     if (!this.snapshot) return { ok: false, error: 'Chưa có phòng.' };
-    if (this.snapshot.players.length >= 4) return { ok: false, error: 'Phòng đã đủ 4 người.' };
+    const maxPlayers = this.getMaxPlayers(this.snapshot.gameId);
+    if (this.snapshot.players.length >= maxPlayers) {
+      return { ok: false, error: `Phòng đã đủ ${maxPlayers} người.` };
+    }
 
     const used = new Set(this.snapshot.players.map((p) => p.avatarId));
     const preset =
@@ -177,19 +237,40 @@ export class LocalTransport implements GameTransport {
 
   async startGame(): Promise<{ ok: boolean; error?: string }> {
     if (!this.snapshot) return { ok: false, error: 'Chưa có phòng.' };
-    if (this.snapshot.players.length < 2) {
+    const engine = getGameEngine(this.snapshot.gameId);
+    const meta = getGameMeta(this.snapshot.gameId);
+    if (!engine) {
+      return { ok: false, error: `Trò chơi ${meta.name} chưa sẵn sàng để bắt đầu.` };
+    }
+    if (this.snapshot.players.length < engine.minPlayers) {
       return { ok: false, error: 'Hãy thêm người yêu (chơi chung máy) hoặc ít nhất 1 Bot AI!' };
     }
-    this.snapshot.gameState = createInitialMonopolyState(
-      this.snapshot.players.map((p) => ({
-        id: p.id,
-        name: p.name,
-        avatarId: p.avatarId,
-        color: p.color,
-        isBot: p.isBot,
-      })),
-      this.snapshot.settings
-    );
+    if (this.snapshot.players.length > engine.maxPlayers) {
+      return {
+        ok: false,
+        error: `Trò chơi ${meta.name} hỗ trợ tối đa ${engine.maxPlayers} người chơi.`,
+      };
+    }
+
+    try {
+      this.snapshot.gameState = createGameState(
+        this.snapshot.gameId,
+        this.snapshot.players.map((p) => ({
+          id: p.id,
+          name: p.name,
+          avatarId: p.avatarId,
+          color: p.color,
+          isBot: p.isBot,
+        })),
+        this.snapshot.settings
+      );
+    } catch (err) {
+      return {
+        ok: false,
+        error: err instanceof Error ? err.message : 'Không thể khởi tạo trận đấu.',
+      };
+    }
+
     this.snapshot.status = 'playing';
     this.emitSnapshot();
     this.scheduleBotIfNeeded();
@@ -205,20 +286,28 @@ export class LocalTransport implements GameTransport {
     return { ok: true };
   }
 
-  async sendAction(action: MonopolyAction): Promise<{ ok: boolean; error?: string }> {
-    if (!this.snapshot || !this.snapshot.gameState) {
+  async sendAction(action: AnyGameAction | MonopolyAction): Promise<{ ok: boolean; error?: string }> {
+    if (
+      !this.snapshot ||
+      !this.snapshot.gameState ||
+      (this.snapshot.status !== 'playing' && this.snapshot.status !== 'finished')
+    ) {
       return { ok: false, error: 'Trận đấu chưa bắt đầu.' };
     }
-    const res = applyMonopolyAction(this.snapshot.gameState, action);
+    const res = applyGameAction(this.snapshot.gameId, this.snapshot.gameState, action);
     if (!res.ok) return { ok: false, error: res.error };
 
     this.snapshot.gameState = res.state;
-    if (res.state.phase === 'game_over') {
+    if (isGameOver(this.snapshot.gameId, res.state)) {
       this.snapshot.status = 'finished';
       this.clearBotTimer();
+    } else {
+      this.snapshot.status = 'playing';
     }
     this.emitSnapshot();
-    this.scheduleBotIfNeeded();
+    if (this.snapshot.status === 'playing') {
+      this.scheduleBotIfNeeded();
+    }
     return { ok: true };
   }
 

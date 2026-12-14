@@ -1,7 +1,28 @@
-import type { ReactionEmoji } from '../games/registry.js';
-import type { MonopolyAction, MonopolySettings, MonopolyState } from '../games/monopoly/types.js';
+import type { GameId, ReactionEmoji } from '../games/registry.js';
+import {
+  DEFAULT_MONOPOLY_SETTINGS,
+  type MonopolyAction,
+  type MonopolySettings,
+} from '../games/monopoly/types.js';
 
 export type TransportMode = 'p2p' | 'socket' | 'local';
+
+export type AnyGameAction = {
+  type: string;
+  playerId: string;
+  [key: string]: unknown;
+};
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export type RoomSettings = Record<string, any>;
+export type PartialGameSettings = Partial<MonopolySettings> | Record<string, unknown>;
+
+export function asMonopolySettings(settings: RoomSettings | undefined): MonopolySettings {
+  return {
+    ...DEFAULT_MONOPOLY_SETTINGS,
+    ...(settings as Partial<MonopolySettings> | undefined),
+  };
+}
 
 export interface PlayerProfile {
   name: string;
@@ -37,14 +58,15 @@ export interface ReactionEvent {
   timestamp: number;
 }
 
-export interface RoomSnapshot {
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export interface RoomSnapshot<TState = any> {
   roomCode: string;
-  gameId: 'monopoly';
+  gameId: GameId;
   hostId: string;
   status: 'lobby' | 'playing' | 'finished';
   players: RoomPlayer[];
-  settings: MonopolySettings;
-  gameState: MonopolyState | null;
+  settings: RoomSettings;
+  gameState: TState | null;
   chat: ChatMessage[];
   recentReactions: ReactionEvent[];
   updatedAt: number;
@@ -53,7 +75,8 @@ export interface RoomSnapshot {
 export type P2PClientMessage =
   | { type: 'JOIN'; playerToken: string; profile: PlayerProfile }
   | { type: 'UPDATE_PROFILE'; playerToken: string; profile: PlayerProfile }
-  | { type: 'GAME_ACTION'; playerToken: string; action: MonopolyAction }
+  | { type: 'GAME_ACTION'; playerToken: string; action: AnyGameAction | MonopolyAction }
+  | { type: 'SWITCH_GAME'; playerToken: string; gameId: GameId }
   | { type: 'CHAT'; playerToken: string; text: string }
   | { type: 'REACTION'; playerToken: string; emoji: ReactionEmoji }
   | { type: 'LEAVE'; playerToken: string }

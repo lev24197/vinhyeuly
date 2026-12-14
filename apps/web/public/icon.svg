@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="512" y2="512" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FF6B8B" />
+      <stop offset="55%" stop-color="#FF7F82" />
+      <stop offset="100%" stop-color="#FF9A76" />
+    </linearGradient>
+    <radialGradient id="glow" cx="30%" cy="25%" r="65%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.32" />
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="heart" x1="128" y1="120" x2="384" y2="400" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" />
+      <stop offset="100%" stop-color="#FFF1F5" />
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="116" fill="url(#bg)" />
+  <rect width="512" height="512" rx="116" fill="url(#glow)" />
+  <!-- Main Heart -->
+  <path
+    d="M256 392C256 392 114 304 114 205C114 156 151 120 196 120C224 120 245 135 256 154C267 135 288 120 316 120C361 120 398 156 398 205C398 304 256 392 256 392Z"
+    fill="url(#heart)"
+  />
+  <!-- Playful Mini Die Dots Inside Heart -->
+  <circle cx="216" cy="214" r="14" fill="#FF6B8B" />
+  <circle cx="256" cy="248" r="14" fill="#FF7F82" />
+  <circle cx="296" cy="214" r="14" fill="#FF9A76" />
+  <circle cx="256" cy="296" r="12" fill="#FF6B8B" opacity="0.85" />
+  <!-- Sparkles -->
+  <path
+    d="M396 96L403 115L422 122L403 129L396 148L389 129L370 122L389 115L396 96Z"
+    fill="#FFF8F3"
+  />
+  <circle cx="118" cy="368" r="10" fill="#FFF8F3" opacity="0.8" />
+</svg>

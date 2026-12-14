@@ -1,20 +1,25 @@
 import {
   BOT_PRESETS,
-  DEFAULT_MONOPOLY_SETTINGS,
-  applyMonopolyAction,
-  createInitialMonopolyState,
+  applyGameAction,
+  createGameState,
   generateRoomCode,
   getAvatarById,
-  getNextBotAction,
+  getDefaultSettingsForGame,
+  getGameBotAction,
+  getGameEngine,
+  getGameMeta,
+  isGameId,
+  isGameOver,
   normalizeRoomCode,
+  type AnyGameAction,
   type ChatMessage,
-  type MonopolyAction,
-  type MonopolySettings,
-  type MonopolyState,
+  type GameId,
+  type PartialGameSettings,
   type PlayerProfile,
   type ReactionEmoji,
   type ReactionEvent,
   type RoomPlayer,
+  type RoomSettings,
   type RoomSnapshot,
 } from '@couple-games/shared';
 
@@ -25,12 +30,13 @@ interface InternalPlayer extends RoomPlayer {
 
 interface InternalRoom {
   roomCode: string;
-  gameId: 'monopoly';
+  gameId: GameId;
   hostId: string;
   status: 'lobby' | 'playing' | 'finished';
   players: InternalPlayer[];
-  settings: MonopolySettings;
-  gameState: MonopolyState | null;
+  settings: RoomSettings;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  gameState: any | null;
   chat: ChatMessage[];
   recentReactions: ReactionEvent[];
   updatedAt: number;
@@ -53,6 +59,10 @@ export class RoomManager {
 
   getRoomCount(): number {
     return this.rooms.size;
+  }
+
+  private getMaxPlayers(gameId: GameId): number {
+    return getGameEngine(gameId)?.maxPlayers ?? getGameMeta(gameId).maxPlayers ?? 4;
   }
 
   private toSnapshot(room: InternalRoom): RoomSnapshot {
@@ -98,22 +108,24 @@ export class RoomManager {
   private scheduleBotIfNeeded(room: InternalRoom): void {
     this.clearBotTimer(room);
     if (room.status !== 'playing' || !room.gameState) return;
-    const nextAction = getNextBotAction(room.gameState);
+    const nextAction = getGameBotAction(room.gameId, room.gameState);
     if (!nextAction) return;
 
     room.botTimer = setTimeout(() => {
       room.botTimer = null;
       if (room.status !== 'playing' || !room.gameState) return;
-      const action = getNextBotAction(room.gameState);
+      const action = getGameBotAction(room.gameId, room.gameState);
       if (!action) return;
-      const res = applyMonopolyAction(room.gameState, action);
+      const res = applyGameAction(room.gameId, room.gameState, action);
       if (res.ok) {
         room.gameState = res.state;
-        if (room.gameState.phase === 'game_over') {
+        if (isGameOver(room.gameId, room.gameState)) {
           room.status = 'finished';
         }
         this.emitUpdate(room);
-        this.scheduleBotIfNeeded(room);
+        if (room.status === 'playing') {
+          this.scheduleBotIfNeeded(room);
+        }
       }
     }, this.botDelayMs);
   }
@@ -122,9 +134,13 @@ export class RoomManager {
     socketId: string,
     playerToken: string,
     profile: PlayerProfile,
-    partialSettings?: Partial<MonopolySettings>
+    partialSettings?: PartialGameSettings,
+    gameId?: GameId
   ): { playerId: string; snapshot: RoomSnapshot } {
     this.leaveBySocket(socketId);
+
+    const resolvedGameId: GameId = isGameId(gameId) ? gameId : 'monopoly';
+    const meta = getGameMeta(resolvedGameId);
 
     let code = generateRoomCode();
     while (this.rooms.has(code)) {
@@ -147,11 +163,14 @@ export class RoomManager {
 
     const room: InternalRoom = {
       roomCode: code,
-      gameId: 'monopoly',
+      gameId: resolvedGameId,
       hostId: playerId,
       status: 'lobby',
       players: [hostPlayer],
-      settings: { ...DEFAULT_MONOPOLY_SETTINGS, ...partialSettings },
+      settings: {
+        ...getDefaultSettingsForGame(resolvedGameId),
+        ...(partialSettings as Record<string, unknown> | undefined),
+      },
       gameState: null,
       chat: [],
       recentReactions: [],
@@ -159,7 +178,10 @@ export class RoomManager {
       botTimer: null,
     };
 
-    this.pushSystemChat(room, `${hostPlayer.name} đã tạo phòng ${code}. Chia sẻ mã hoặc link mời cho người thương nhé!`);
+    this.pushSystemChat(
+      room,
+      `${hostPlayer.name} đã tạo phòng ${code} (${meta.emoji} ${meta.name}). Chia sẻ mã hoặc link mời cho người thương nhé!`
+    );
     this.rooms.set(code, room);
     this.socketToRoom.set(socketId, { roomCode: code, playerId });
 
@@ -194,8 +216,9 @@ export class RoomManager {
     if (room.status !== 'lobby') {
       return { ok: false, error: 'Phòng này đang trong trận đấu rồi!' };
     }
-    if (room.players.length >= 4) {
-      return { ok: false, error: 'Phòng đã đủ tối đa 4 người chơi.' };
+    const maxPlayers = this.getMaxPlayers(room.gameId);
+    if (room.players.length >= maxPlayers) {
+      return { ok: false, error: `Phòng đã đủ tối đa ${maxPlayers} người chơi.` };
     }
 
     this.leaveBySocket(socketId);
@@ -224,7 +247,7 @@ export class RoomManager {
 
   updateSettings(
     socketId: string,
-    partial: Partial<MonopolySettings>
+    partial: PartialGameSettings
   ): { ok: boolean; error?: string } {
     const ctx = this.getSocketContext(socketId);
     if (!ctx) return { ok: false, error: 'Bạn chưa ở trong phòng.' };
@@ -232,7 +255,32 @@ export class RoomManager {
     if (room.hostId !== player.id) return { ok: false, error: 'Chỉ chủ phòng mới đổi được cài đặt.' };
     if (room.status !== 'lobby') return { ok: false, error: 'Chỉ đổi cài đặt khi ở sảnh chờ.' };
 
-    room.settings = { ...room.settings, ...partial };
+    room.settings = {
+      ...room.settings,
+      ...(partial as Record<string, unknown>),
+    };
+    this.emitUpdate(room);
+    return { ok: true };
+  }
+
+  switchGame(socketId: string, gameId: GameId): { ok: boolean; error?: string } {
+    const ctx = this.getSocketContext(socketId);
+    if (!ctx) return { ok: false, error: 'Bạn chưa ở trong phòng.' };
+    const { room, player } = ctx;
+    if (room.hostId !== player.id) return { ok: false, error: 'Chỉ chủ phòng mới đổi được trò chơi.' };
+    if (!isGameId(gameId)) return { ok: false, error: 'Trò chơi không hợp lệ.' };
+    if (room.status !== 'lobby' && room.status !== 'finished') {
+      return { ok: false, error: 'Chỉ đổi trò chơi khi đang ở sảnh chờ hoặc sau khi trận đấu kết thúc.' };
+    }
+
+    this.clearBotTimer(room);
+    room.gameId = gameId;
+    room.status = 'lobby';
+    room.gameState = null;
+    room.settings = getDefaultSettingsForGame(gameId);
+
+    const meta = getGameMeta(gameId);
+    this.pushSystemChat(room, `🎮 ${player.name} đã chuyển sang trò chơi ${meta.emoji} ${meta.name}!`);
     this.emitUpdate(room);
     return { ok: true };
   }
@@ -243,7 +291,10 @@ export class RoomManager {
     const { room, player } = ctx;
     if (room.hostId !== player.id) return { ok: false, error: 'Chỉ chủ phòng mới thêm được Bot.' };
     if (room.status !== 'lobby') return { ok: false, error: 'Không thể thêm Bot khi đang chơi.' };
-    if (room.players.length >= 4) return { ok: false, error: 'Phòng đã đủ 4 người.' };
+    const maxPlayers = this.getMaxPlayers(room.gameId);
+    if (room.players.length >= maxPlayers) {
+      return { ok: false, error: `Phòng đã đủ ${maxPlayers} người.` };
+    }
 
     const usedAvatars = new Set(room.players.map((p) => p.avatarId));
     const preset =
@@ -290,22 +341,46 @@ export class RoomManager {
     if (!ctx) return { ok: false, error: 'Bạn chưa ở trong phòng.' };
     const { room, player } = ctx;
     if (room.hostId !== player.id) return { ok: false, error: 'Chỉ chủ phòng mới bắt đầu được trận đấu.' };
-    if (room.players.length < 2) {
-      return { ok: false, error: 'Cần ít nhất 2 người chơi (hoặc thêm 1 Bot AI) để bắt đầu!' };
+
+    const engine = getGameEngine(room.gameId);
+    const meta = getGameMeta(room.gameId);
+    if (!engine) {
+      return { ok: false, error: `Trò chơi ${meta.name} chưa sẵn sàng để bắt đầu.` };
+    }
+    if (room.players.length < engine.minPlayers) {
+      return {
+        ok: false,
+        error: `Cần ít nhất ${engine.minPlayers} người chơi (hoặc thêm Bot AI) để bắt đầu!`,
+      };
+    }
+    if (room.players.length > engine.maxPlayers) {
+      return {
+        ok: false,
+        error: `Trò chơi ${meta.name} hỗ trợ tối đa ${engine.maxPlayers} người chơi.`,
+      };
     }
 
-    room.gameState = createInitialMonopolyState(
-      room.players.map((p) => ({
-        id: p.id,
-        name: p.name,
-        avatarId: p.avatarId,
-        color: p.color,
-        isBot: p.isBot,
-      })),
-      room.settings
-    );
+    try {
+      room.gameState = createGameState(
+        room.gameId,
+        room.players.map((p) => ({
+          id: p.id,
+          name: p.name,
+          avatarId: p.avatarId,
+          color: p.color,
+          isBot: p.isBot,
+        })),
+        room.settings
+      );
+    } catch (err) {
+      return {
+        ok: false,
+        error: err instanceof Error ? err.message : 'Không thể khởi tạo trận đấu.',
+      };
+    }
+
     room.status = 'playing';
-    this.pushSystemChat(room, '🎉 Trận Cờ Tỷ Phú — Hành Trình Yêu Thương chính thức bắt đầu!');
+    this.pushSystemChat(room, `🎉 Trận ${meta.emoji} ${meta.name} chính thức bắt đầu!`);
     this.emitUpdate(room);
     this.scheduleBotIfNeeded(room);
     return { ok: true };
@@ -325,29 +400,33 @@ export class RoomManager {
     return { ok: true };
   }
 
-  handleAction(socketId: string, action: MonopolyAction): { ok: boolean; error?: string } {
+  handleAction(socketId: string, action: AnyGameAction): { ok: boolean; error?: string } {
     const ctx = this.getSocketContext(socketId);
     if (!ctx) return { ok: false, error: 'Bạn chưa ở trong phòng.' };
     const { room, player } = ctx;
-    if (room.status !== 'playing' || !room.gameState) {
+    if ((room.status !== 'playing' && room.status !== 'finished') || !room.gameState) {
       return { ok: false, error: 'Trận đấu chưa bắt đầu.' };
     }
     if (action.playerId !== player.id) {
       return { ok: false, error: 'Hành động không khớp với người chơi hiện tại.' };
     }
 
-    const res = applyMonopolyAction(room.gameState, action);
+    const res = applyGameAction(room.gameId, room.gameState, action);
     if (!res.ok) {
       return { ok: false, error: res.error };
     }
 
     room.gameState = res.state;
-    if (room.gameState.phase === 'game_over') {
+    if (isGameOver(room.gameId, room.gameState)) {
       room.status = 'finished';
       this.clearBotTimer(room);
+    } else {
+      room.status = 'playing';
     }
     this.emitUpdate(room);
-    this.scheduleBotIfNeeded(room);
+    if (room.status === 'playing') {
+      this.scheduleBotIfNeeded(room);
+    }
     return { ok: true };
   }
 

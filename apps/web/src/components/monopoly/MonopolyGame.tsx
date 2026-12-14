@@ -3,6 +3,7 @@ import {
   getCurrentPlayer,
   getPlayer,
   type MonopolyAction,
+  type MonopolyState,
   type ReactionEmoji,
   type ReactionEvent,
   type RoomSnapshot,
@@ -15,6 +16,9 @@ import {
   HelpCircle,
   Home,
   Link2,
+  MessageCircleHeart,
+  Music,
+  Users,
   Volume2,
   VolumeX,
   X,
@@ -22,6 +26,7 @@ import {
 import type { ConnectionStatus } from '../../transport/types';
 import { soundManager } from '../../utils/sound';
 import { buildInviteUrl } from '../../utils/storage';
+import { FullscreenButton, LandscapeGuard } from '../LandscapeGuard';
 import { AuctionModal } from './AuctionModal';
 import { CardPopup } from './CardPopup';
 import { ChatReactions } from './ChatReactions';
@@ -61,13 +66,16 @@ export function MonopolyGame({
   onBackToLobby,
   onLeave,
 }: MonopolyGameProps) {
-  const state = snapshot.gameState!;
+  const state = snapshot.gameState as MonopolyState;
   const isHost = snapshot.hostId === myPlayerId;
 
   const [selectedTile, setSelectedTile] = useState<number | null>(null);
   const [showTradeModal, setShowTradeModal] = useState(false);
   const [showManageModal, setShowManageModal] = useState(false);
   const [showRulesModal, setShowRulesModal] = useState(false);
+  const [mobileRailTab, setMobileRailTab] = useState<'players' | 'chat'>('players');
+  const [unreadChatCount, setUnreadChatCount] = useState(0);
+  const [musicEnabled, setMusicEnabled] = useState(() => soundManager.isMusicEnabled());
   const [toastError, setToastError] = useState<string | null>(null);
   const [copiedInvite, setCopiedInvite] = useState(false);
   const [isRollingVisual, setIsRollingVisual] = useState(false);
@@ -80,8 +88,20 @@ export function MonopolyGame({
   const seenReactionIds = useRef<Set<string>>(
     new Set(snapshot.recentReactions.map((r) => r.id))
   );
+  const prevChatLenRef = useRef<number>(snapshot.chat.length);
   const prevTurnMoveKey = useRef<string>('');
   const prevCardTs = useRef<number | null>(null);
+
+  // Track unread chat messages for compact landscape tab badge
+  useEffect(() => {
+    if (snapshot.chat.length > prevChatLenRef.current) {
+      const added = snapshot.chat.length - prevChatLenRef.current;
+      if (mobileRailTab !== 'chat') {
+        setUnreadChatCount((c) => Math.min(99, c + added));
+      }
+    }
+    prevChatLenRef.current = snapshot.chat.length;
+  }, [snapshot.chat.length, mobileRailTab]);
 
   // Determine acting player ID (in local hot-seat mode, automatically follow active human!)
   const actingPlayerId = useMemo(() => {
@@ -202,43 +222,52 @@ export function MonopolyGame({
     setTimeout(() => setCopiedInvite(false), 2000);
   };
 
+  const handleToggleMusic = () => {
+    const next = !musicEnabled;
+    setMusicEnabled(next);
+    soundManager.setMusicEnabled(next);
+  };
+
   const showActiveCard =
     state.activeCard && state.activeCard.timestamp !== dismissedCardTs;
 
   return (
-    <div className="min-h-screen flex flex-col">
-      {/* Compact Game Top Bar */}
-      <header className="sticky top-0 z-30 backdrop-blur-md bg-[#FFF8F3]/90 border-b border-rose-200/70">
-        <div className="max-w-[1440px] mx-auto px-3 sm:px-5 h-14 flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2 min-w-0">
+    <div className="h-[100dvh] w-full overflow-hidden flex flex-col">
+      <LandscapeGuard />
+
+      {/* Ultra-Compact Landscape-Friendly Game Top Bar */}
+      <header className="shrink-0 z-30 backdrop-blur-md bg-[#FFF8F3]/90 border-b border-rose-200/70">
+        <div className="max-w-[1440px] mx-auto safe-px h-10 sm:h-12 [@media(max-height:500px)]:h-10 flex items-center justify-between gap-1.5 sm:gap-2">
+          <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
             <button
               type="button"
               onClick={onLeave}
-              className="p-2 rounded-xl bg-white border border-rose-200 text-rose-600 hover:bg-rose-50 transition cursor-pointer"
+              className="p-1.5 sm:p-2 rounded-xl bg-white border border-rose-200 text-rose-600 hover:bg-rose-50 transition cursor-pointer shrink-0"
               title="Rời phòng"
             >
-              <ArrowLeft className="w-4 h-4" />
+              <ArrowLeft className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
             </button>
             <div className="min-w-0">
-              <div className="font-black text-sm sm:text-base text-[#2D1B2E] truncate flex items-center gap-2">
-                🏝️ Cờ Tỷ Phú
-                <span className="text-[11px] font-black px-2 py-0.5 rounded-lg bg-rose-100 text-rose-600">
+              <div className="font-black text-xs sm:text-sm lg:text-base text-[#2D1B2E] truncate flex items-center gap-1.5">
+                <span>🏝️</span>
+                <span className="hidden xs:inline sm:inline truncate">Cờ Tỷ Phú</span>
+                <span className="text-[10px] sm:text-[11px] font-black px-1.5 sm:px-2 py-0.5 rounded-lg bg-rose-100 text-rose-600 shrink-0">
                   #{snapshot.roomCode}
                 </span>
               </div>
             </div>
           </div>
 
-          <div className="flex items-center gap-1.5 sm:gap-2">
+          <div className="flex items-center gap-1 sm:gap-1.5">
             {mode === 'local' && actingPlayer && (
-              <span className="hidden md:inline-flex items-center gap-1 text-xs font-extrabold px-2.5 py-1 rounded-xl bg-amber-100 text-amber-800">
+              <span className="hidden xl:inline-flex items-center gap-1 text-xs font-extrabold px-2.5 py-1 rounded-xl bg-amber-100 text-amber-800">
                 Đang điều khiển: {actingPlayer.name}
               </span>
             )}
 
             {connectionStatus === 'reconnecting' && (
-              <span className="text-[11px] font-bold px-2.5 py-1 rounded-xl bg-amber-100 text-amber-700 animate-pulse">
-                Đang nối lại...
+              <span className="text-[10px] sm:text-[11px] font-bold px-2 py-0.5 rounded-xl bg-amber-100 text-amber-700 animate-pulse">
+                Nối lại...
               </span>
             )}
 
@@ -246,47 +275,73 @@ export function MonopolyGame({
               <button
                 type="button"
                 onClick={handleCopyInvite}
-                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-white border border-rose-200 text-rose-600 hover:bg-rose-50 font-extrabold text-xs transition cursor-pointer"
+                className="inline-flex items-center gap-1 px-2 py-1 sm:px-2.5 sm:py-1.5 rounded-xl bg-white border border-rose-200 text-rose-600 hover:bg-rose-50 font-extrabold text-[11px] sm:text-xs transition cursor-pointer"
+                title="Sao chép link mời"
               >
-                {copiedInvite ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Link2 className="w-3.5 h-3.5" />}
-                <span className="hidden sm:inline">{copiedInvite ? 'Đã chép' : 'Link mời'}</span>
+                {copiedInvite ? (
+                  <Check className="w-3.5 h-3.5 text-emerald-600" />
+                ) : (
+                  <Link2 className="w-3.5 h-3.5" />
+                )}
+                <span className="hidden lg:inline">{copiedInvite ? 'Đã chép' : 'Link mời'}</span>
               </button>
             )}
 
             <button
               type="button"
               onClick={() => setShowManageModal(true)}
-              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-800 font-extrabold text-xs transition cursor-pointer"
+              className="inline-flex items-center gap-1 px-2 py-1 sm:px-2.5 sm:py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-800 font-extrabold text-[11px] sm:text-xs transition cursor-pointer"
+              title="Quản lý Đất & Nhà"
             >
               <Home className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">Đất & Nhà</span>
+              <span className="hidden md:inline">Đất & Nhà</span>
             </button>
 
             <button
               type="button"
               onClick={() => setShowTradeModal(true)}
-              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-600 font-extrabold text-xs transition cursor-pointer"
+              className="inline-flex items-center gap-1 px-2 py-1 sm:px-2.5 sm:py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-600 font-extrabold text-[11px] sm:text-xs transition cursor-pointer"
+              title="Giao dịch thương lượng"
             >
               <Handshake className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">Giao dịch</span>
+              <span className="hidden md:inline">Giao dịch</span>
             </button>
+
+            <FullscreenButton />
 
             <button
               type="button"
               onClick={() => setShowRulesModal(true)}
               title="Hướng dẫn luật chơi"
-              className="p-2 rounded-xl bg-white border border-rose-200 text-slate-600 hover:bg-rose-50 transition cursor-pointer"
+              className="p-1.5 sm:p-2 rounded-xl bg-white border border-rose-200 text-slate-600 hover:bg-rose-50 transition cursor-pointer"
             >
-              <HelpCircle className="w-4 h-4" />
+              <HelpCircle className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+            </button>
+
+            <button
+              type="button"
+              onClick={handleToggleMusic}
+              title={musicEnabled ? 'Tắt nhạc nền Lo-Fi' : 'Bật nhạc nền Lo-Fi'}
+              className={`p-1.5 sm:p-2 rounded-xl border transition cursor-pointer ${
+                musicEnabled && soundEnabled
+                  ? 'bg-rose-500 border-rose-500 text-white'
+                  : 'bg-white border-rose-200 text-rose-500 hover:bg-rose-50'
+              }`}
+            >
+              <Music className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
             </button>
 
             <button
               type="button"
               onClick={onToggleSound}
               title={soundEnabled ? 'Tắt âm thanh' : 'Bật âm thanh'}
-              className="p-2 rounded-xl bg-white border border-rose-200 text-rose-600 hover:bg-rose-50 transition cursor-pointer"
+              className="p-1.5 sm:p-2 rounded-xl bg-white border border-rose-200 text-rose-600 hover:bg-rose-50 transition cursor-pointer"
             >
-              {soundEnabled ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4" />}
+              {soundEnabled ? (
+                <Volume2 className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+              ) : (
+                <VolumeX className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+              )}
             </button>
           </div>
         </div>
@@ -294,20 +349,24 @@ export function MonopolyGame({
 
       {/* Error Toast */}
       {toastError && (
-        <div className="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-2xl bg-red-600 text-white font-extrabold text-xs shadow-xl animate-pop-in">
+        <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-2xl bg-red-600 text-white font-extrabold text-xs shadow-xl animate-pop-in">
           ⚠️ {toastError}
         </div>
       )}
 
-      {/* Main Responsive Layout */}
-      <main className="flex-1 max-w-[1440px] w-full mx-auto p-3 sm:p-5 grid lg:grid-cols-12 gap-4 items-start">
-        {/* Left/Center: 40-Tile Monopoly Board */}
-        <div className="lg:col-span-8 flex flex-col gap-3">
-          <IncomingTradeBanner
-            state={state}
-            actingPlayerId={actingPlayerId}
-            onAction={dispatchAction}
-          />
+      {/* Main Zero-Scroll Responsive Stage (Landscape Phone & Desktop) */}
+      <main className="flex-1 min-h-0 max-w-[1440px] w-full mx-auto safe-px safe-pb py-1.5 lg:py-3 flex flex-col sm:flex-row gap-1.5 sm:gap-2.5 lg:gap-4 overflow-hidden">
+        {/* Left/Center: 40-Tile Square Monopoly Board */}
+        <div className="flex-1 min-w-0 min-h-0 h-full flex items-center justify-center relative monopoly-board-stage">
+          {state.pendingTrade && (
+            <div className="absolute top-1 left-1 right-1 z-30 max-w-md mx-auto">
+              <IncomingTradeBanner
+                state={state}
+                actingPlayerId={actingPlayerId}
+                onAction={dispatchAction}
+              />
+            </div>
+          )}
 
           <GameBoard
             state={state}
@@ -323,27 +382,97 @@ export function MonopolyGame({
           />
         </div>
 
-        {/* Right: Players + Couple Chat & Reactions */}
-        <div className="lg:col-span-4 space-y-4">
-          <PlayerSidebar
-            state={state}
-            roomPlayers={snapshot.players}
-            actingPlayerId={actingPlayerId}
-            onSelectTile={(idx) => setSelectedTile(idx)}
-          />
+        {/* Right Rail: Compact Tabbed Rail on Landscape Phones & Full Dual Stack on Desktop */}
+        <aside className="w-full sm:w-[270px] md:w-[340px] lg:w-[380px] xl:w-[420px] shrink-0 h-[40%] sm:h-full min-h-0 flex flex-col overflow-hidden">
+          {/* Compact Tabbed Rail (Mobile Landscape 844x390 / 667x375 & short viewports) */}
+          <div className="flex flex-col flex-1 min-h-0 gap-1.5 lg:hidden [@media(max-height:620px)]:flex">
+            <div className="shrink-0 grid grid-cols-2 gap-1 p-0.5 rounded-xl bg-white/90 border border-rose-200/80 shadow-xs text-[11px] font-extrabold">
+              <button
+                type="button"
+                onClick={() => setMobileRailTab('players')}
+                className={`py-1.5 px-2 rounded-lg flex items-center justify-center gap-1 transition cursor-pointer ${
+                  mobileRailTab === 'players'
+                    ? 'bg-gradient-to-r from-[#FF6B8B] to-[#FF8E72] text-white shadow-xs'
+                    : 'text-slate-500 hover:text-rose-600'
+                }`}
+              >
+                <Users className="w-3.5 h-3.5" />
+                Người chơi ({state.players.length})
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileRailTab('chat');
+                  setUnreadChatCount(0);
+                }}
+                className={`py-1.5 px-2 rounded-lg flex items-center justify-center gap-1 relative transition cursor-pointer ${
+                  mobileRailTab === 'chat'
+                    ? 'bg-gradient-to-r from-[#FF6B8B] to-[#FF8E72] text-white shadow-xs'
+                    : 'text-slate-500 hover:text-rose-600'
+                }`}
+              >
+                <MessageCircleHeart className="w-3.5 h-3.5" />
+                Chat & Nhật ký
+                {unreadChatCount > 0 && mobileRailTab !== 'chat' && (
+                  <span className="ml-0.5 px-1.5 py-0.2 rounded-full bg-rose-500 text-white text-[9px] font-black leading-tight">
+                    {unreadChatCount}
+                  </span>
+                )}
+              </button>
+            </div>
 
-          <ChatReactions
-            chat={snapshot.chat}
-            logs={state.logs}
-            myPlayerId={myPlayerId}
-            onSendChat={(text) => {
-              void onSendChat(text);
-            }}
-            onSendReaction={(emoji) => {
-              void onSendReaction(emoji);
-            }}
-          />
-        </div>
+            {mobileRailTab === 'players' ? (
+              <div className="flex-1 min-h-0 overflow-y-auto pr-0.5">
+                <PlayerSidebar
+                  state={state}
+                  roomPlayers={snapshot.players}
+                  actingPlayerId={actingPlayerId}
+                  onSelectTile={(idx) => setSelectedTile(idx)}
+                />
+              </div>
+            ) : (
+              <div className="flex-1 min-h-0 monopoly-chat-fill">
+                <ChatReactions
+                  chat={snapshot.chat}
+                  logs={state.logs}
+                  myPlayerId={myPlayerId}
+                  onSendChat={(text) => {
+                    void onSendChat(text);
+                  }}
+                  onSendReaction={(emoji) => {
+                    void onSendReaction(emoji);
+                  }}
+                />
+              </div>
+            )}
+          </div>
+
+          {/* Full Desktop Dual Stack (1440x900 & tall desktop viewports) */}
+          <div className="hidden lg:flex [@media(max-height:620px)]:hidden flex-col flex-1 min-h-0 gap-3">
+            <div className="max-h-[48%] overflow-y-auto pr-0.5 shrink-0">
+              <PlayerSidebar
+                state={state}
+                roomPlayers={snapshot.players}
+                actingPlayerId={actingPlayerId}
+                onSelectTile={(idx) => setSelectedTile(idx)}
+              />
+            </div>
+
+            <div className="flex-1 min-h-0 monopoly-chat-fill">
+              <ChatReactions
+                chat={snapshot.chat}
+                logs={state.logs}
+                myPlayerId={myPlayerId}
+                onSendChat={(text) => {
+                  void onSendChat(text);
+                }}
+                onSendReaction={(emoji) => {
+                  void onSendReaction(emoji);
+                }}
+              />
+            </div>
+          </div>
+        </aside>
       </main>
 
       {/* Modals */}
@@ -403,15 +532,17 @@ export function MonopolyGame({
       {/* Quick Rules Modal */}
       {showRulesModal && (
         <div
-          className="fixed inset-0 z-50 bg-[#2D1B2E]/45 backdrop-blur-xs flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-[#2D1B2E]/45 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4"
           onClick={() => setShowRulesModal(false)}
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border-2 border-rose-200 space-y-4 animate-pop-in"
+            className="bg-white rounded-3xl max-w-lg w-full max-h-[88dvh] overflow-y-auto p-5 sm:p-6 shadow-2xl border-2 border-rose-200 space-y-3 sm:space-y-4 animate-pop-in"
           >
             <div className="flex items-center justify-between">
-              <h3 className="font-black text-lg text-[#2D1B2E]">📖 Luật Cờ Tỷ Phú Nhanh</h3>
+              <h3 className="font-black text-base sm:text-lg text-[#2D1B2E]">
+                📖 Luật Cờ Tỷ Phú Nhanh
+              </h3>
               <button
                 type="button"
                 onClick={() => setShowRulesModal(false)}

@@ -1,0 +1,198 @@
+import { beforeEach, describe, expect, it } from 'vitest';
+import {
+  getScoreboardSummary,
+  loadScoreboard,
+  recordMatchResult,
+  resetScoreboard,
+} from '../scoreboard.js';
+import { COUPLE_THEMES, loadThemeId } from '../themes.js';
+
+const coupleParticipants = [
+  { name: 'Vinh', avatarId: 'bear', isBot: false },
+  { name: 'Ly', avatarId: 'bunny', isBot: false },
+];
+
+describe('Couple Scoreboard & Themes', () => {
+  beforeEach(() => {
+    resetScoreboard();
+  });
+
+  it('starts empty and records matches cleanly with persistence', () => {
+    const empty = loadScoreboard();
+    expect(empty.matches).toHaveLength(0);
+    expect(getScoreboardSummary(empty).totalMatches).toBe(0);
+
+    recordMatchResult({
+      matchKey: 'room1_m1',
+      gameId: 'monopoly',
+      gameName: 'Cờ Tỷ Phú',
+      winnerName: 'Vinh',
+      winnerAvatarId: 'bear',
+      participants: coupleParticipants,
+      summary: 'Vinh trở thành đại gia Đà Lạt!',
+      timestamp: 1700000001000,
+    });
+
+    const loaded = loadScoreboard();
+    expect(loaded.matches).toHaveLength(1);
+    const summary = getScoreboardSummary(loaded);
+    expect(summary.totalMatches).toBe(1);
+    expect(summary.mostPlayedGame?.gameId).toBe('monopoly');
+    expect(summary.players.find((p) => p.name === 'Vinh')?.wins).toBe(1);
+    expect(summary.players.find((p) => p.name === 'Ly')?.wins).toBe(0);
+  });
+
+  it('deduplicates matches by matchKey so re-renders never double-count', () => {
+    const payload = {
+      matchKey: 'room_dup_001',
+      gameId: 'caro',
+      gameName: 'Cờ Caro Tim Đôi',
+      winnerName: 'Ly',
+      winnerAvatarId: 'bunny',
+      participants: coupleParticipants,
+      summary: 'Ly ăn 5 chéo siêu đẹp!',
+      timestamp: 1700000010000,
+    };
+
+    recordMatchResult(payload);
+    recordMatchResult(payload);
+    recordMatchResult({ ...payload, winnerName: 'Vinh' }); // same matchKey must still be ignored
+
+    const summary = getScoreboardSummary(loadScoreboard());
+    expect(summary.totalMatches).toBe(1);
+    expect(summary.players.find((p) => p.name === 'Ly')?.wins).toBe(1);
+    expect(summary.players.find((p) => p.name === 'Vinh')?.wins).toBe(0);
+  });
+
+  it('computes currentStreak, bestStreak, winRate, and head-to-head rivalry accurately', () => {
+    // Chronological sequence: Vinh x3, Ly x2, Bot x1, Vinh x1
+    const matches = [
+      { key: 'm1', gameId: 'caro', gameName: 'Cờ Caro Tim Đôi', winner: 'Vinh', av: 'bear', ts: 1000 },
+      { key: 'm2', gameId: 'caro', gameName: 'Cờ Caro Tim Đôi', winner: 'Vinh', av: 'bear', ts: 2000 },
+      { key: 'm3', gameId: 'ludo', gameName: 'Cờ Cá Ngựa Hẹn Hò', winner: 'Vinh', av: 'bear', ts: 3000 },
+      { key: 'm4', gameId: 'tienlen', gameName: 'Tiến Lên Miền Nam', winner: 'Ly', av: 'bunny', ts: 4000 },
+      { key: 'm5', gameId: 'tienlen', gameName: 'Tiến Lên Miền Nam', winner: 'Ly', av: 'bunny', ts: 5000 },
+      { key: 'm6', gameId: 'ludo', gameName: 'Cờ Cá Ngựa Hẹn Hò', winner: 'Bé Mèo Bot', av: 'cat', ts: 6000 },
+      { key: 'm7', gameId: 'monopoly', gameName: 'Cờ Tỷ Phú', winner: 'Vinh', av: 'bear', ts: 7000 },
+    ];
+
+    for (const m of matches) {
+      recordMatchResult({
+        matchKey: m.key,
+        gameId: m.gameId,
+        gameName: m.gameName,
+        winnerName: m.winner,
+        winnerAvatarId: m.av,
+        participants: [
+          ...coupleParticipants,
+          { name: 'Bé Mèo Bot', avatarId: 'cat', isBot: true },
+        ],
+        summary: `${m.winner} thắng!`,
+        timestamp: m.ts,
+      });
+    }
+
+    const summary = getScoreboardSummary(loadScoreboard());
+    const vinh = summary.players.find((p) => p.name === 'Vinh')!;
+    const ly = summary.players.find((p) => p.name === 'Ly')!;
+
+    expect(vinh.wins).toBe(4);
+    expect(vinh.gamesPlayed).toBe(7);
+    expect(vinh.winRate).toBe(57);
+    expect(vinh.bestStreak).toBe(3);
+    expect(vinh.currentStreak).toBe(1);
+
+    expect(ly.wins).toBe(2);
+    expect(ly.bestStreak).toBe(2);
+    expect(ly.currentStreak).toBe(0);
+
+    // Head-to-head focuses on top 2 humans (Vinh & Ly), NOT Bot!
+    expect(summary.headToHead).not.toBeNull();
+    expect(summary.headToHead!.isDirectShared).toBe(true);
+    expect(summary.headToHead!.sharedMatches).toBe(7);
+    const pairNames = [summary.headToHead!.playerA.name, summary.headToHead!.playerB.name];
+    expect(pairNames).toContain('Vinh');
+    expect(pairNames).toContain('Ly');
+    expect(summary.headToHead!.winsA + summary.headToHead!.winsB).toBe(6); // 4 Vinh + 2 Ly (1 bot win excluded)
+  });
+
+  it('auto-unlocks all 15 couple achievements celebrating all 12 games and milestones', () => {
+    const initial = getScoreboardSummary(loadScoreboard());
+    expect(initial.achievements).toHaveLength(15);
+    expect(initial.unlockedAchievementCount).toBe(0);
+
+    const sequence = [
+      { key: 'a1', gameId: 'monopoly', gameName: 'Cờ Tỷ Phú', winner: 'Vinh', ts: 100 },
+      { key: 'a2', gameId: 'caro', gameName: 'Cờ Caro Tim Đôi', winner: 'Vinh', ts: 200 },
+      { key: 'a3', gameId: 'tienlen', gameName: 'Tiến Lên Miền Nam', winner: 'Vinh', ts: 300 },
+      { key: 'a4', gameId: 'ludo', gameName: 'Cờ Cá Ngựa Hẹn Hò', winner: 'Ly', ts: 400 },
+      { key: 'a5', gameId: 'drawguess', gameName: 'Vẽ & Đoán Ý Nhau', winner: 'Ly', ts: 500 },
+      { key: 'a6', gameId: 'lieng', gameName: 'Liêng 3 Lá', winner: 'Vinh', ts: 600 },
+      { key: 'a7', gameId: 'phom', gameName: 'Phỏm Tá Lả', winner: 'Ly', ts: 700 },
+      { key: 'a8', gameId: 'xidach', gameName: 'Xì Dách', winner: 'Vinh', ts: 800 },
+      { key: 'a9', gameId: 'uno', gameName: 'Uno Tình Yêu', winner: 'Ly', ts: 900 },
+      { key: 'a10', gameId: 'battleship', gameName: 'Bắn Tàu Hải Chiến', winner: 'Vinh', ts: 1000 },
+      { key: 'a11', gameId: 'couplequiz', gameName: 'Hiểu Nhau Bao Nhiêu %', winner: 'Vinh', ts: 1100 },
+      { key: 'a12', gameId: 'memory', gameName: 'Lật Thẻ Ký Ức', winner: 'Ly', ts: 1200 },
+    ];
+
+    for (const s of sequence) {
+      recordMatchResult({
+        matchKey: s.key,
+        gameId: s.gameId,
+        gameName: s.gameName,
+        winnerName: s.winner,
+        winnerAvatarId: s.winner === 'Vinh' ? 'bear' : 'bunny',
+        participants: coupleParticipants,
+        summary: 'Match complete',
+        timestamp: s.ts,
+      });
+    }
+
+    const summary = getScoreboardSummary(loadScoreboard());
+    expect(summary.uniqueGamesPlayed).toHaveLength(12);
+    expect(summary.unlockedAchievementCount).toBe(15);
+    expect(summary.achievements.find((b) => b.id === 'collector_6')?.unlocked).toBe(true);
+    expect(summary.achievements.find((b) => b.id === 'xidach_winner')?.unlocked).toBe(true);
+    expect(summary.achievements.find((b) => b.id === 'uno_winner')?.unlocked).toBe(true);
+    expect(summary.achievements.find((b) => b.id === 'battleship_admiral')?.unlocked).toBe(true);
+    expect(summary.achievements.find((b) => b.id === 'couplequiz_soulmates')?.unlocked).toBe(true);
+    expect(summary.achievements.find((b) => b.id === 'memory_genius')?.unlocked).toBe(true);
+    for (const badge of summary.achievements) {
+      expect(badge.unlocked).toBe(true);
+    }
+  });
+
+  it('caps recentMatches at 20 newest-first and clears completely on resetScoreboard()', () => {
+    for (let i = 1; i <= 25; i++) {
+      recordMatchResult({
+        matchKey: `hist_${i}`,
+        gameId: 'caro',
+        gameName: 'Cờ Caro Tim Đôi',
+        winnerName: i % 2 === 0 ? 'Ly' : 'Vinh',
+        winnerAvatarId: i % 2 === 0 ? 'bunny' : 'bear',
+        participants: coupleParticipants,
+        summary: `Ván #${i}`,
+        timestamp: 1700000000000 + i * 1000,
+      });
+    }
+
+    const beforeReset = getScoreboardSummary(loadScoreboard());
+    expect(beforeReset.totalMatches).toBe(25);
+    expect(beforeReset.recentMatches).toHaveLength(20);
+    expect(beforeReset.recentMatches[0].matchKey).toBe('hist_25');
+    expect(beforeReset.recentMatches[19].matchKey).toBe('hist_6');
+
+    const cleared = resetScoreboard();
+    expect(cleared.matches).toHaveLength(0);
+    const afterReset = getScoreboardSummary(loadScoreboard());
+    expect(afterReset.totalMatches).toBe(0);
+    expect(afterReset.headToHead).toBeNull();
+    expect(afterReset.unlockedAchievementCount).toBe(0);
+  });
+
+  it('exposes all 4 romantic themes and defaults safely without browser storage', () => {
+    expect(COUPLE_THEMES.map((t) => t.id)).toEqual(['peach', 'midnight', 'ocean', 'matcha']);
+    expect(loadThemeId()).toBe('peach');
+  });
+});

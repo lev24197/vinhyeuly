@@ -1,6 +1,8 @@
 import type {
+  AnyGameAction,
+  GameId,
   MonopolyAction,
-  MonopolySettings,
+  PartialGameSettings,
   PlayerProfile,
   ReactionEmoji,
   RoomSnapshot,
@@ -20,16 +22,18 @@ export interface GameTransport {
   readonly mode: TransportMode;
   createRoom(
     profile: PlayerProfile,
-    settings?: Partial<MonopolySettings>
+    settings?: PartialGameSettings,
+    gameId?: GameId
   ): Promise<RoomSession>;
   joinRoom(roomCode: string, profile: PlayerProfile): Promise<RoomSession>;
-  updateSettings(settings: Partial<MonopolySettings>): Promise<{ ok: boolean; error?: string }>;
+  updateSettings(settings: PartialGameSettings): Promise<{ ok: boolean; error?: string }>;
+  switchGame(gameId: GameId): Promise<{ ok: boolean; error?: string }>;
   addBot(): Promise<{ ok: boolean; error?: string }>;
   removeBot(botId: string): Promise<{ ok: boolean; error?: string }>;
   addLocalHuman?(profile: PlayerProfile): Promise<{ ok: boolean; error?: string }>;
   startGame(): Promise<{ ok: boolean; error?: string }>;
   backToLobby(): Promise<{ ok: boolean; error?: string }>;
-  sendAction(action: MonopolyAction): Promise<{ ok: boolean; error?: string }>;
+  sendAction(action: AnyGameAction | MonopolyAction): Promise<{ ok: boolean; error?: string }>;
   sendChat(text: string): Promise<{ ok: boolean; error?: string }>;
   sendReaction(emoji: ReactionEmoji): Promise<{ ok: boolean; error?: string }>;
   leaveRoom(): void;

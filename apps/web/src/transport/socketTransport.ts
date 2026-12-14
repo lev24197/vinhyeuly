@@ -1,8 +1,10 @@
 import { io, type Socket } from 'socket.io-client';
 import {
   normalizeRoomCode,
+  type AnyGameAction,
+  type GameId,
   type MonopolyAction,
-  type MonopolySettings,
+  type PartialGameSettings,
   type PlayerProfile,
   type ReactionEmoji,
   type RoomSnapshot,
@@ -93,7 +95,8 @@ export class SocketIOTransport implements GameTransport {
 
   async createRoom(
     profile: PlayerProfile,
-    settings?: Partial<MonopolySettings>
+    settings?: PartialGameSettings,
+    gameId?: GameId
   ): Promise<RoomSession> {
     const socket = await this.ensureSocket();
     const res = await new Promise<{
@@ -102,7 +105,11 @@ export class SocketIOTransport implements GameTransport {
       snapshot?: RoomSnapshot;
       error?: string;
     }>((resolve) => {
-      socket.emit('room:create', { playerToken: this.playerToken, profile, settings }, resolve);
+      socket.emit(
+        'room:create',
+        { playerToken: this.playerToken, profile, settings, gameId },
+        resolve
+      );
     });
 
     if (!res.ok || !res.playerId || !res.snapshot) {
@@ -155,8 +162,12 @@ export class SocketIOTransport implements GameTransport {
     });
   }
 
-  updateSettings(settings: Partial<MonopolySettings>) {
+  updateSettings(settings: PartialGameSettings) {
     return this.emitWithAck<{ ok: boolean; error?: string }>('room:updateSettings', settings);
+  }
+
+  switchGame(gameId: GameId) {
+    return this.emitWithAck<{ ok: boolean; error?: string }>('room:switchGame', gameId);
   }
 
   addBot() {
@@ -175,7 +186,7 @@ export class SocketIOTransport implements GameTransport {
     return this.emitWithAck<{ ok: boolean; error?: string }>('room:backToLobby');
   }
 
-  sendAction(action: MonopolyAction) {
+  sendAction(action: AnyGameAction | MonopolyAction) {
     return this.emitWithAck<{ ok: boolean; error?: string }>('game:action', action);
   }
 

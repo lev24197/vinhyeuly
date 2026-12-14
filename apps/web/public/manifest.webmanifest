@@ -1,0 +1,21 @@
+{
+  "name": "Góc Game Hai Đứa — Phòng Game Cặp Đôi",
+  "short_name": "Góc Game Hai Đứa",
+  "description": "Phòng game online dành riêng cho cặp đôi — Cờ Tỷ Phú, Cờ Caro, Tiến Lên, Cờ Cá Ngựa, Vẽ & Đoán!",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "landscape",
+  "theme_color": "#FF6B8B",
+  "background_color": "#FFF8F3",
+  "lang": "vi",
+  "categories": ["games", "entertainment"],
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

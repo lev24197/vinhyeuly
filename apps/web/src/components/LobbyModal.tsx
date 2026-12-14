@@ -1,8 +1,11 @@
 import { useState } from 'react';
 import {
+  COUPLE_GAMES,
   PLAYER_AVATARS,
   getAvatarById,
+  getGameMeta,
   normalizeRoomCode,
+  type GameId,
   type PlayerProfile,
   type TransportMode,
 } from '@couple-games/shared';
@@ -12,19 +15,31 @@ import { loadCustomServerUrl, saveCustomServerUrl } from '../utils/storage';
 interface LobbyModalProps {
   initialTab: 'create' | 'join';
   initialMode: TransportMode;
+  initialGameId?: GameId;
   initialRoomCode?: string;
   initialServerUrl?: string;
   serverAvailable: boolean;
   profile: PlayerProfile;
   onUpdateProfile: (profile: PlayerProfile) => void;
   onClose: () => void;
-  onCreateRoom: (mode: TransportMode, customServerUrl?: string, overrideProfile?: PlayerProfile) => Promise<void>;
-  onJoinRoom: (mode: TransportMode, roomCode: string, customServerUrl?: string, overrideProfile?: PlayerProfile) => Promise<void>;
+  onCreateRoom: (
+    mode: TransportMode,
+    customServerUrl?: string,
+    overrideProfile?: PlayerProfile,
+    gameId?: GameId
+  ) => Promise<void>;
+  onJoinRoom: (
+    mode: TransportMode,
+    roomCode: string,
+    customServerUrl?: string,
+    overrideProfile?: PlayerProfile
+  ) => Promise<void>;
 }
 
 export function LobbyModal({
   initialTab,
   initialMode,
+  initialGameId = 'monopoly',
   initialRoomCode = '',
   initialServerUrl,
   serverAvailable,
@@ -36,6 +51,7 @@ export function LobbyModal({
 }: LobbyModalProps) {
   const [tab, setTab] = useState<'create' | 'join'>(initialTab);
   const [mode, setMode] = useState<TransportMode>(initialMode);
+  const [selectedGameId, setSelectedGameId] = useState<GameId>(initialGameId);
   const [roomCode, setRoomCode] = useState(initialRoomCode);
   const [playerName, setPlayerName] = useState(profile.name);
   const [avatarId, setAvatarId] = useState(profile.avatarId);
@@ -44,6 +60,9 @@ export function LobbyModal({
   );
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  const availableGames = COUPLE_GAMES.filter((g) => g.status === 'available');
+  const selectedMeta = getGameMeta(selectedGameId);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -61,7 +80,7 @@ export function LobbyModal({
     setLoading(true);
     try {
       if (tab === 'create' || mode === 'local') {
-        await onCreateRoom(mode, customServerUrl, activeProfile);
+        await onCreateRoom(mode, customServerUrl, activeProfile, selectedGameId);
       } else {
         const clean = normalizeRoomCode(roomCode);
         if (clean.length < 4) {
@@ -77,27 +96,38 @@ export function LobbyModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-[#2D1B2E]/45 backdrop-blur-xs flex items-center justify-center p-4">
-      <div className="bg-white rounded-3xl max-w-lg w-full shadow-2xl border-2 border-rose-200/80 overflow-hidden animate-pop-in">
-        <div className="bg-gradient-to-r from-[#FF6B8B] to-[#FF9A76] px-6 py-4 text-white flex items-center justify-between">
-          <div>
-            <h3 className="font-black text-lg flex items-center gap-2">
-              🏝️ Cờ Tỷ Phú — Hành Trình Yêu Thương
+    <div className="fixed inset-0 z-50 bg-[#2D1B2E]/45 backdrop-blur-xs flex items-center justify-center p-2.5 sm:p-4">
+      <div className="bg-white rounded-3xl max-w-lg w-full max-h-[94dvh] flex flex-col shadow-2xl border-2 border-rose-200/80 overflow-hidden animate-pop-in">
+        <div
+          className="px-5 py-3.5 sm:px-6 sm:py-4 text-white flex items-center justify-between shrink-0"
+          style={{
+            backgroundImage:
+              tab === 'create'
+                ? `linear-gradient(135deg, ${selectedMeta.accentFrom}, ${selectedMeta.accentTo})`
+                : 'linear-gradient(135deg, #FF6B8B, #FF9A76)',
+          }}
+        >
+          <div className="min-w-0">
+            <h3 className="font-black text-base sm:text-lg flex items-center gap-2 truncate">
+              {tab === 'create'
+                ? `${selectedMeta.emoji} ${selectedMeta.name} — ${selectedMeta.subtitle}`
+                : '🚪 Tham Gia Phòng Chơi Cặp Đôi'}
             </h3>
-            <p className="text-xs text-rose-50 font-semibold">
-              Đang chơi với tên: <strong className="underline">{profile.name || 'Bé Gấu'}</strong>
+            <p className="text-xs text-white/90 font-semibold truncate">
+              Đang chơi với tên:{' '}
+              <strong className="underline">{playerName.trim() || 'Bé Gấu'}</strong>
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-xl bg-white/20 hover:bg-white/30 transition cursor-pointer"
+            className="p-1.5 rounded-xl bg-white/20 hover:bg-white/30 transition cursor-pointer shrink-0"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="p-6 space-y-5">
+        <form onSubmit={handleSubmit} className="p-4 sm:p-6 space-y-4 overflow-y-auto">
           {/* Tabs */}
           <div className="grid grid-cols-2 p-1 rounded-2xl bg-rose-50 border border-rose-200/60">
             <button
@@ -106,7 +136,7 @@ export function LobbyModal({
                 setTab('create');
                 setError(null);
               }}
-              className={`py-2.5 rounded-xl font-extrabold text-sm transition cursor-pointer flex items-center justify-center gap-1.5 ${
+              className={`py-2 rounded-xl font-extrabold text-xs sm:text-sm transition cursor-pointer flex items-center justify-center gap-1.5 ${
                 tab === 'create'
                   ? 'bg-white text-rose-600 shadow-sm'
                   : 'text-slate-500 hover:text-rose-500'
@@ -122,7 +152,7 @@ export function LobbyModal({
                 if (mode === 'local') setMode(serverAvailable ? 'socket' : 'p2p');
                 setError(null);
               }}
-              className={`py-2.5 rounded-xl font-extrabold text-sm transition cursor-pointer flex items-center justify-center gap-1.5 ${
+              className={`py-2 rounded-xl font-extrabold text-xs sm:text-sm transition cursor-pointer flex items-center justify-center gap-1.5 ${
                 tab === 'join'
                   ? 'bg-white text-rose-600 shadow-sm'
                   : 'text-slate-500 hover:text-rose-500'
@@ -133,8 +163,37 @@ export function LobbyModal({
             </button>
           </div>
 
+          {/* Game Picker Pills (Create Tab) */}
+          {tab === 'create' && (
+            <div className="space-y-1.5">
+              <label className="block text-[11px] font-extrabold text-slate-500 uppercase tracking-wide">
+                Trò chơi khởi đầu (đổi được ngay trong phòng)
+              </label>
+              <div className="flex flex-wrap gap-1.5">
+                {availableGames.map((g) => {
+                  const active = g.id === selectedGameId;
+                  return (
+                    <button
+                      key={g.id}
+                      type="button"
+                      onClick={() => setSelectedGameId(g.id)}
+                      className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-extrabold border-2 transition cursor-pointer ${
+                        active
+                          ? 'border-rose-400 bg-rose-50 text-rose-600 shadow-xs'
+                          : 'border-slate-200 bg-white text-slate-600 hover:border-rose-200'
+                      }`}
+                    >
+                      <span>{g.emoji}</span>
+                      <span>{g.name}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
           {/* Quick Profile Row */}
-          <div className="p-3 rounded-2xl bg-[#FFF8F3] border border-rose-200/70 space-y-2">
+          <div className="p-2.5 sm:p-3 rounded-2xl bg-[#FFF8F3] border border-rose-200/70">
             <div className="flex items-center gap-2">
               <input
                 type="text"
@@ -142,9 +201,9 @@ export function LobbyModal({
                 onChange={(e) => setPlayerName(e.target.value)}
                 placeholder="Biệt danh của bạn..."
                 maxLength={24}
-                className="flex-1 px-3 py-1.5 rounded-xl bg-white border border-rose-200 text-xs font-extrabold text-[#2D1B2E] focus:outline-none focus:border-rose-400"
+                className="flex-1 min-w-0 px-3 py-1.5 rounded-xl bg-white border border-rose-200 text-xs font-extrabold text-[#2D1B2E] focus:outline-none focus:border-rose-400"
               />
-              <div className="flex items-center gap-1">
+              <div className="flex items-center gap-1 shrink-0">
                 {PLAYER_AVATARS.map((av) => (
                   <button
                     key={av.id}
@@ -170,8 +229,8 @@ export function LobbyModal({
           </div>
 
           {/* Connection Mode Selector */}
-          <div className="space-y-2">
-            <label className="block text-xs font-extrabold text-slate-500 uppercase tracking-wide">
+          <div className="space-y-1.5">
+            <label className="block text-[11px] font-extrabold text-slate-500 uppercase tracking-wide">
               Chế độ kết nối
             </label>
             <div className="grid gap-2">
@@ -181,7 +240,7 @@ export function LobbyModal({
                   setMode('p2p');
                   setError(null);
                 }}
-                className={`p-3 rounded-2xl border-2 text-left flex items-start gap-3 transition cursor-pointer ${
+                className={`p-2.5 sm:p-3 rounded-2xl border-2 text-left flex items-start gap-2.5 transition cursor-pointer ${
                   mode === 'p2p'
                     ? 'border-rose-400 bg-rose-50/70'
                     : 'border-slate-200 hover:border-rose-200'
@@ -191,13 +250,13 @@ export function LobbyModal({
                   <Globe className="w-4 h-4" />
                 </div>
                 <div className="min-w-0">
-                  <div className="font-extrabold text-sm text-[#2D1B2E] flex items-center gap-2">
+                  <div className="font-extrabold text-xs sm:text-sm text-[#2D1B2E] flex items-center gap-2">
                     Online P2P (GitHub Pages)
                     <span className="text-[10px] px-2 py-0.5 rounded-full bg-rose-500 text-white">
                       Miễn phí
                     </span>
                   </div>
-                  <p className="text-xs text-slate-500 font-medium mt-0.5">
+                  <p className="text-[11px] sm:text-xs text-slate-500 font-medium mt-0.5">
                     Chơi online trực tiếp không cần thuê server — gửi link mời cho người yêu là vào ngay!
                   </p>
                 </div>
@@ -209,7 +268,7 @@ export function LobbyModal({
                   setMode('socket');
                   setError(null);
                 }}
-                className={`p-3 rounded-2xl border-2 text-left flex items-start gap-3 transition cursor-pointer ${
+                className={`p-2.5 sm:p-3 rounded-2xl border-2 text-left flex items-start gap-2.5 transition cursor-pointer ${
                   mode === 'socket'
                     ? 'border-emerald-400 bg-emerald-50/70'
                     : 'border-slate-200 hover:border-emerald-200'
@@ -219,7 +278,7 @@ export function LobbyModal({
                   <Server className="w-4 h-4" />
                 </div>
                 <div className="min-w-0 flex-1">
-                  <div className="font-extrabold text-sm text-[#2D1B2E] flex items-center gap-2">
+                  <div className="font-extrabold text-xs sm:text-sm text-[#2D1B2E] flex items-center gap-2">
                     Server Socket.IO
                     {serverAvailable && (
                       <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500 text-white">
@@ -227,7 +286,7 @@ export function LobbyModal({
                       </span>
                     )}
                   </div>
-                  <p className="text-xs text-slate-500 font-medium mt-0.5">
+                  <p className="text-[11px] sm:text-xs text-slate-500 font-medium mt-0.5">
                     Ổn định tối đa trên mọi mạng 4G/5G & Wi-Fi (chạy local hoặc server Render).
                   </p>
                 </div>
@@ -240,7 +299,7 @@ export function LobbyModal({
                     setMode('local');
                     setError(null);
                   }}
-                  className={`p-3 rounded-2xl border-2 text-left flex items-start gap-3 transition cursor-pointer ${
+                  className={`p-2.5 sm:p-3 rounded-2xl border-2 text-left flex items-start gap-2.5 transition cursor-pointer ${
                     mode === 'local'
                       ? 'border-amber-400 bg-amber-50/70'
                       : 'border-slate-200 hover:border-amber-200'
@@ -250,10 +309,10 @@ export function LobbyModal({
                     <Smartphone className="w-4 h-4" />
                   </div>
                   <div>
-                    <div className="font-extrabold text-sm text-[#2D1B2E]">
+                    <div className="font-extrabold text-xs sm:text-sm text-[#2D1B2E]">
                       Chơi Chung 1 Máy / Đấu Bot AI
                     </div>
-                    <p className="text-xs text-slate-500 font-medium mt-0.5">
+                    <p className="text-[11px] sm:text-xs text-slate-500 font-medium mt-0.5">
                       Không cần mạng — chơi thử với Bot hoặc chuyền tay nhau trên cùng thiết bị.
                     </p>
                   </div>
@@ -262,7 +321,7 @@ export function LobbyModal({
             </div>
           </div>
 
-          {/* Optional Custom Server URL when Socket mode selected without local server */}
+          {/* Optional Custom Server URL */}
           {mode === 'socket' && !serverAvailable && (
             <div>
               <label className="block text-xs font-bold text-slate-500 mb-1">
@@ -291,7 +350,7 @@ export function LobbyModal({
                 placeholder="VD: LOVE88"
                 maxLength={8}
                 autoFocus
-                className="w-full px-4 py-3 rounded-2xl bg-[#FFF8F3] border-2 border-rose-200 focus:border-rose-400 focus:outline-none text-center font-black text-2xl tracking-[0.25em] text-rose-600 uppercase"
+                className="w-full px-4 py-2.5 rounded-2xl bg-[#FFF8F3] border-2 border-rose-200 focus:border-rose-400 focus:outline-none text-center font-black text-xl sm:text-2xl tracking-[0.25em] text-rose-600 uppercase"
               />
             </div>
           )}
@@ -305,7 +364,7 @@ export function LobbyModal({
           <button
             type="submit"
             disabled={loading}
-            className="w-full py-3.5 rounded-2xl bg-gradient-to-r from-[#FF6B8B] to-[#FF8E72] text-white font-black text-sm shadow-lg shadow-rose-300/60 hover:brightness-105 active:scale-[0.99] transition disabled:opacity-60 flex items-center justify-center gap-2 cursor-pointer"
+            className="w-full py-3 sm:py-3.5 rounded-2xl bg-gradient-to-r from-[#FF6B8B] to-[#FF8E72] text-white font-black text-sm shadow-lg shadow-rose-300/60 hover:brightness-105 active:scale-[0.99] transition disabled:opacity-60 flex items-center justify-center gap-2 cursor-pointer"
           >
             {loading ? (
               <>
@@ -313,7 +372,7 @@ export function LobbyModal({
                 Đang kết nối...
               </>
             ) : tab === 'create' ? (
-              'Mở Phòng Chơi Ngay 💕'
+              `Mở Phòng ${selectedMeta.emoji} ${selectedMeta.name} 💕`
             ) : (
               'Tham Gia Phòng Chơi 🚀'
             )}

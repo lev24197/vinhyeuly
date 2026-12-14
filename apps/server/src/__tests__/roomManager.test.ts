@@ -1,6 +1,10 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { io as createClient, type Socket } from 'socket.io-client';
-import type { RoomSnapshot } from '@couple-games/shared';
+import {
+  registerGameEngine,
+  unregisterGameEngine,
+  type RoomSnapshot,
+} from '@couple-games/shared';
 import { createAppServer } from '../index.js';
 
 function waitForEvent<T>(socket: Socket, event: string, timeoutMs = 4000): Promise<T> {
@@ -154,5 +158,155 @@ describe('Socket.IO Multiplayer Server', () => {
     expect(rejoined.ok).toBe(true);
     expect(rejoined.playerId).toBe(joined.playerId);
     expect(rejoined.snapshot.status).toBe('playing');
+  });
+
+  it('supports room:switchGame in lobby and after finishing without kicking players or clearing chat', async () => {
+    // Register a lightweight temporary engine for 'lieng' to verify post-finish switching cleanly
+    registerGameEngine({
+      id: 'lieng',
+      minPlayers: 2,
+      maxPlayers: 4,
+      getDefaultSettings: () => ({ ante: 10 }),
+      createInitialState: (players, settings) => ({
+        phase: 'playing',
+        players,
+        settings,
+        winnerId: null as string | null,
+      }),
+      applyAction: (state, action) => {
+        if (action.type === 'FINISH_NOW') {
+          return {
+            ok: true,
+            state: { ...state, phase: 'game_over', winnerId: action.playerId },
+          };
+        }
+        return { ok: false, state, error: 'Unsupported test action' };
+      },
+      isGameOver: (state) => state.phase === 'game_over',
+    });
+    cleanups.push(() => {
+      unregisterGameEngine('lieng');
+    });
+
+    const { httpServer, io, roomManager } = createAppServer({ botDelayMs: 10 });
+    await new Promise<void>((resolve) => httpServer.listen(0, resolve));
+    const address = httpServer.address();
+    const port = typeof address === 'object' && address ? address.port : 0;
+    const url = `http://127.0.0.1:${port}`;
+
+    cleanups.push(async () => {
+      roomManager.cleanupAll();
+      io.close();
+      await new Promise<void>((resolve) => httpServer.close(() => resolve()));
+    });
+
+    const host = createClient(url, { transports: ['websocket'] });
+    const guest = createClient(url, { transports: ['websocket'] });
+    cleanups.push(() => {
+      host.disconnect();
+      guest.disconnect();
+    });
+
+    await Promise.all([waitForEvent(host, 'connect'), waitForEvent(guest, 'connect')]);
+
+    // 1. Host creates room with explicit gameId
+    const created = await new Promise<{ ok: boolean; playerId: string; snapshot: RoomSnapshot }>((resolve) =>
+      host.emit(
+        'room:create',
+        {
+          playerToken: 'tok_host_sw',
+          profile: { name: 'Vinh', avatarId: 'bear', color: '#E11D48' },
+          gameId: 'monopoly',
+        },
+        resolve
+      )
+    );
+    expect(created.ok).toBe(true);
+    expect(created.snapshot.gameId).toBe('monopoly');
+    const roomCode = created.snapshot.roomCode;
+
+    // 2. Guest joins and sends chat
+    const hostSeesGuest = waitForSnapshot(host, (s) => s.players.length === 2, 'guest join');
+    await new Promise((resolve) =>
+      guest.emit(
+        'room:join',
+        {
+          roomCode,
+          playerToken: 'tok_guest_sw',
+          profile: { name: 'Ly', avatarId: 'bunny', color: '#EA580C' },
+        },
+        resolve
+      )
+    );
+    await hostSeesGuest;
+
+    const hostSeesChat = waitForSnapshot(
+      host,
+      (s) => s.chat.some((m) => m.text === 'Đổi game chơi tiếp nha!'),
+      'chat before switch'
+    );
+    guest.emit('room:chat', 'Đổi game chơi tiếp nha!');
+    await hostSeesChat;
+
+    // 3. Guest cannot switch game
+    const guestSwitch = await new Promise<{ ok: boolean; error?: string }>((resolve) =>
+      guest.emit('room:switchGame', 'caro', resolve)
+    );
+    expect(guestSwitch.ok).toBe(false);
+
+    // 4. Host switches to 'caro' in lobby -> keeps players & chat!
+    const guestSeesCaro = waitForSnapshot(guest, (s) => s.gameId === 'caro', 'switch to caro');
+    const switchCaro = await new Promise<{ ok: boolean }>((resolve) =>
+      host.emit('room:switchGame', 'caro', resolve)
+    );
+    expect(switchCaro.ok).toBe(true);
+    const caroSnap = await guestSeesCaro;
+    expect(caroSnap.status).toBe('lobby');
+    expect(caroSnap.players).toHaveLength(2);
+    expect(caroSnap.chat.some((m) => m.text === 'Đổi game chơi tiếp nha!')).toBe(true);
+
+    // 5. Switch to registered test game 'lieng', start it, block switch mid-game, finish, then switch back to 'monopoly'
+    const guestSeesLieng = waitForSnapshot(guest, (s) => s.gameId === 'lieng', 'switch to lieng');
+    const switchLieng = await new Promise<{ ok: boolean }>((resolve) =>
+      host.emit('room:switchGame', 'lieng', resolve)
+    );
+    expect(switchLieng.ok).toBe(true);
+    const liengSnap = await guestSeesLieng;
+    expect(liengSnap.settings.ante).toBe(10);
+
+    const guestSeesPlaying = waitForSnapshot(guest, (s) => s.status === 'playing', 'lieng start');
+    const startLieng = await new Promise<{ ok: boolean }>((resolve) => host.emit('room:start', resolve));
+    expect(startLieng.ok).toBe(true);
+    await guestSeesPlaying;
+
+    // Cannot switch mid-match
+    const midMatchSwitch = await new Promise<{ ok: boolean }>((resolve) =>
+      host.emit('room:switchGame', 'monopoly', resolve)
+    );
+    expect(midMatchSwitch.ok).toBe(false);
+
+    // Finish match
+    const guestSeesFinished = waitForSnapshot(guest, (s) => s.status === 'finished', 'lieng finished');
+    const finishRes = await new Promise<{ ok: boolean }>((resolve) =>
+      host.emit('game:action', { type: 'FINISH_NOW', playerId: created.playerId }, resolve)
+    );
+    expect(finishRes.ok).toBe(true);
+    await guestSeesFinished;
+
+    // Host switches back to 'monopoly' after match finishes -> players & chat still intact!
+    const guestSeesMonopoly = waitForSnapshot(
+      guest,
+      (s) => s.gameId === 'monopoly' && s.status === 'lobby',
+      'switch after finish'
+    );
+    const switchAfterFinish = await new Promise<{ ok: boolean }>((resolve) =>
+      host.emit('room:switchGame', 'monopoly', resolve)
+    );
+    expect(switchAfterFinish.ok).toBe(true);
+    const monoSnap = await guestSeesMonopoly;
+    expect(monoSnap.gameState).toBeNull();
+    expect(monoSnap.players).toHaveLength(2);
+    expect(monoSnap.chat.some((m) => m.text === 'Đổi game chơi tiếp nha!')).toBe(true);
+    expect(monoSnap.settings.startingMoney).toBe(1500);
   });
 });

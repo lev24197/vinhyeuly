@@ -1,0 +1,1231 @@
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
+import confetti from 'canvas-confetti';
+import {
+  PHOM_RANK_LABELS,
+  PHOM_SUIT_SYMBOLS,
+  PHOM_TURNS_PER_ROUND,
+  REACTION_EMOJIS,
+  canDiscardCard,
+  canEatCard,
+  canSendCardToMeld,
+  findBestMelds,
+  findSendableTargets,
+  getAvatarById,
+  isRedSuit,
+  sortPhomCards,
+  sumCardPoints,
+  type PhomAction,
+  type PhomCard,
+  type PhomMeld,
+  type PhomState,
+  type ReactionEmoji,
+  type ReactionEvent,
+  type RoomSnapshot,
+  type TransportMode,
+} from '@couple-games/shared';
+import {
+  ArrowLeft,
+  ArrowUpDown,
+  Check,
+  Flame,
+  Home,
+  Layers,
+  Link2,
+  Lock,
+  Maximize2,
+  MessageCircle,
+  Minimize2,
+  RotateCcw,
+  Send,
+  Sparkles,
+  Trophy,
+  Volume2,
+  VolumeX,
+  X,
+} from 'lucide-react';
+import type { ConnectionStatus } from '../../transport/types';
+import { soundManager } from '../../utils/sound';
+import { buildInviteUrl } from '../../utils/storage';
+
+export interface PhomGameProps {
+  snapshot: RoomSnapshot;
+  state: PhomState;
+  myPlayerId: string;
+  mode: TransportMode;
+  connectionStatus: ConnectionStatus;
+  customServerUrl?: string;
+  soundEnabled: boolean;
+  onToggleSound: () => void;
+  onAction: (action: PhomAction) => Promise<{ ok: boolean; error?: string }>;
+  onSendChat: (text: string) => Promise<{ ok: boolean; error?: string }>;
+  onSendReaction: (emoji: ReactionEmoji) => Promise<{ ok: boolean; error?: string }>;
+  onBackToLobby: () => Promise<{ ok: boolean; error?: string }>;
+  onLeave: () => void;
+}
+
+const MELD_GROUP_STYLES = [
+  {
+    underline: 'bg-emerald-400',
+    ring: 'ring-emerald-400/80',
+    badge: 'bg-emerald-500 text-white',
+    label: 'P1',
+  },
+  {
+    underline: 'bg-sky-400',
+    ring: 'ring-sky-400/80',
+    badge: 'bg-sky-500 text-white',
+    label: 'P2',
+  },
+  {
+    underline: 'bg-amber-400',
+    ring: 'ring-amber-400/80',
+    badge: 'bg-amber-500 text-white',
+    label: 'P3',
+  },
+] as const;
+
+const QUICK_REACTIONS: readonly ReactionEmoji[] = REACTION_EMOJIS.slice(0, 6);
+
+function MiniCard({ card, highlight }: { card: PhomCard; highlight?: boolean }) {
+  const red = isRedSuit(card.suit);
+  return (
+    <span
+      className={`inline-flex items-center justify-center px-1 py-0.5 rounded bg-[#FFFDF9] border text-[10px] sm:text-[11px] font-black leading-none shadow-2xs ${
+        highlight ? 'border-amber-400 ring-1 ring-amber-300' : 'border-slate-300/90'
+      } ${red ? 'text-rose-600' : 'text-slate-800'}`}
+    >
+      {PHOM_RANK_LABELS[card.rank]}
+      {PHOM_SUIT_SYMBOLS[card.suit]}
+    </span>
+  );
+}
+
+function MeldStrip({
+  melds,
+  targetPlayerId,
+  selectedCard,
+  canSendHere,
+  onSendToMeld,
+}: {
+  melds: PhomMeld[];
+  targetPlayerId: string;
+  selectedCard: PhomCard | null;
+  canSendHere: boolean;
+  onSendToMeld?: (targetPlayerId: string, meldId: string) => void;
+}) {
+  if (melds.length === 0) return null;
+
+  return (
+    <div className="flex flex-wrap items-center gap-1">
+      {melds.map((meld) => {
+        const sendable =
+          canSendHere &&
+          selectedCard !== null &&
+          canSendCardToMeld(selectedCard, meld);
+        return (
+          <button
+            key={meld.id}
+            type="button"
+            disabled={!sendable}
+            onClick={() => {
+              if (sendable && onSendToMeld) {
+                onSendToMeld(targetPlayerId, meld.id);
+              }
+            }}
+            className={`inline-flex items-center gap-0.5 px-1 py-0.5 rounded-lg border transition ${
+              sendable
+                ? 'bg-amber-400/30 border-amber-300 ring-2 ring-amber-300 animate-pulse cursor-pointer'
+                : 'bg-black/25 border-emerald-300/30 cursor-default'
+            }`}
+            title={sendable ? 'Nhấn để gửi lá đang chọn vào Phỏm này!' : 'Phỏm đã hạ'}
+          >
+            {meld.cards.map((card) => (
+              <MiniCard key={card.id} card={card} highlight={sendable} />
+            ))}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+export function PhomGame({
+  snapshot,
+  state: propState,
+  myPlayerId,
+  mode,
+  connectionStatus,
+  customServerUrl,
+  soundEnabled,
+  onToggleSound,
+  onAction,
+  onSendChat,
+  onSendReaction,
+  onBackToLobby,
+  onLeave,
+}: PhomGameProps) {
+  const state = propState ?? (snapshot.gameState as unknown as PhomState);
+  const isHost = snapshot.hostId === myPlayerId;
+  const currentPlayer = state.players[state.currentPlayerIndex] ?? state.players[0];
+
+  // In local hot-seat mode, automatically show the active human player's perspective
+  const actingPlayerId = useMemo(() => {
+    if (mode !== 'local') return myPlayerId;
+    if (currentPlayer && !currentPlayer.isBot) return currentPlayer.id;
+    return myPlayerId;
+  }, [currentPlayer, mode, myPlayerId]);
+
+  const myPlayer = useMemo(
+    () => state.players.find((p) => p.id === actingPlayerId) ?? state.players[0],
+    [actingPlayerId, state.players]
+  );
+
+  const opponents = useMemo(() => {
+    const myIdx = state.players.findIndex((p) => p.id === myPlayer.id);
+    if (myIdx < 0) return state.players.slice(1);
+    const ordered = [];
+    for (let offset = 1; offset < state.players.length; offset++) {
+      ordered.push(state.players[(myIdx + offset) % state.players.length]);
+    }
+    return ordered;
+  }, [myPlayer.id, state.players]);
+
+  const isMyTurn = currentPlayer?.id === myPlayer.id && state.phase !== 'round_over';
+
+  const [selectedCardId, setSelectedCardId] = useState<string | null>(null);
+  const [sortBy, setSortBy] = useState<'rank' | 'suit'>('rank');
+  const [toastError, setToastError] = useState<string | null>(null);
+  const [copiedInvite, setCopiedInvite] = useState(false);
+  const [isFullscreen, setIsFullscreen] = useState(false);
+  const [chatOpen, setChatOpen] = useState(false);
+  const [chatInput, setChatInput] = useState('');
+  const [unreadChat, setUnreadChat] = useState(0);
+  const [floatingReactions, setFloatingReactions] = useState<
+    Array<ReactionEvent & { leftPct: number }>
+  >([]);
+
+  const seenReactionIds = useRef<Set<string>>(
+    new Set(snapshot.recentReactions.map((r) => r.id))
+  );
+  const prevChatCountRef = useRef<number>(snapshot.chat.length);
+  const prevPhaseRef = useRef<string>(state.phase);
+  const prevEventRef = useRef<string | null>(state.lastEvent);
+  const chatEndRef = useRef<HTMLDivElement | null>(null);
+
+  const dispatchAction = useCallback(
+    async (action: PhomAction) => {
+      const res = await onAction(action);
+      if (!res.ok && res.error) {
+        setToastError(res.error);
+        setTimeout(() => setToastError((cur) => (cur === res.error ? null : cur)), 2800);
+      }
+      return res;
+    },
+    [onAction]
+  );
+
+  // Clear selection if selected card leaves hand
+  useEffect(() => {
+    if (selectedCardId && !myPlayer.hand.some((c) => c.id === selectedCardId)) {
+      setSelectedCardId(null);
+    }
+  }, [myPlayer.hand, selectedCardId]);
+
+  // Live optimal Phỏm analysis for my hand
+  const handAnalysis = useMemo(() => {
+    if (myPlayer.hasLaidMelds) {
+      return {
+        melds: myPlayer.melds,
+        meldGroupByCardId: new Map<string, number>(),
+        deadwoodPoints: sumCardPoints(myPlayer.hand),
+        detectedCount: myPlayer.melds.length,
+      };
+    }
+    const best = findBestMelds(myPlayer.hand, myPlayer.eatenCardIds);
+    const groupMap = new Map<string, number>();
+    best.melds.forEach((m, idx) => {
+      m.cards.forEach((c) => groupMap.set(c.id, idx));
+    });
+    return {
+      melds: best.melds,
+      meldGroupByCardId: groupMap,
+      deadwoodPoints: best.deadwoodPoints,
+      detectedCount: best.melds.length,
+    };
+  }, [myPlayer.eatenCardIds, myPlayer.hand, myPlayer.hasLaidMelds, myPlayer.melds]);
+
+  const sortedHand = useMemo(
+    () => sortPhomCards(myPlayer.hand, sortBy),
+    [myPlayer.hand, sortBy]
+  );
+
+  const selectedCard = useMemo(
+    () => myPlayer.hand.find((c) => c.id === selectedCardId) ?? null,
+    [myPlayer.hand, selectedCardId]
+  );
+
+  const canEatNow = useMemo(() => {
+    if (!isMyTurn || state.phase !== 'draw_or_eat' || !state.lastDiscard) return false;
+    return canEatCard(myPlayer.hand, state.lastDiscard.card, myPlayer.eatenCardIds);
+  }, [isMyTurn, myPlayer.eatenCardIds, myPlayer.hand, state.lastDiscard, state.phase]);
+
+  const sendableTargets = useMemo(() => {
+    if (!isMyTurn || !myPlayer.hasLaidMelds || myPlayer.melds.length === 0) return [];
+    if (state.phase !== 'melding' && state.phase !== 'discarding') return [];
+    return findSendableTargets(myPlayer.hand, state.players, myPlayer.id);
+  }, [isMyTurn, myPlayer.hand, myPlayer.hasLaidMelds, myPlayer.id, myPlayer.melds.length, state.phase, state.players]);
+
+  const selectedCardSendTarget = useMemo(() => {
+    if (!selectedCard) return null;
+    return sendableTargets.find((t) => t.card.id === selectedCard.id) ?? null;
+  }, [selectedCard, sendableTargets]);
+
+  const activeEatenIds = myPlayer.hasLaidMelds ? [] : myPlayer.eatenCardIds;
+  const canDiscardSelected = useMemo(() => {
+    if (!isMyTurn || !selectedCard) return false;
+    if (state.phase !== 'discarding' && state.phase !== 'melding') return false;
+    return canDiscardCard(myPlayer.hand, selectedCard.id, activeEatenIds);
+  }, [activeEatenIds, isMyTurn, myPlayer.hand, selectedCard, state.phase]);
+
+  // Sound cues & confetti on events / round end
+  useEffect(() => {
+    if (state.lastEvent && state.lastEvent !== prevEventRef.current) {
+      prevEventRef.current = state.lastEvent;
+      if (state.lastEvent.includes('ĂN BÀI')) {
+        soundManager.playBuild();
+      } else if (state.lastEvent.includes('hạ') || state.lastEvent.includes('gửi')) {
+        soundManager.playCoin();
+      } else {
+        soundManager.playCard();
+      }
+    }
+  }, [state.lastEvent]);
+
+  useEffect(() => {
+    const prev = prevPhaseRef.current;
+    prevPhaseRef.current = state.phase;
+    if (prev === state.phase) return;
+
+    if (state.phase === 'round_over') {
+      soundManager.playWin();
+      if (state.winType === 'u' || state.winnerId === myPlayer.id) {
+        try {
+          confetti({
+            particleCount: state.winType === 'u' ? 140 : 85,
+            spread: 80,
+            origin: { y: 0.6 },
+            colors: ['#FBBF24', '#34D399', '#FF6B8B', '#38BDF8', '#F97316'],
+          });
+        } catch {
+          // ignore
+        }
+      }
+    }
+  }, [myPlayer.id, state.phase, state.winType, state.winnerId]);
+
+  // Floating reactions
+  useEffect(() => {
+    const fresh: Array<ReactionEvent & { leftPct: number }> = [];
+    for (const r of snapshot.recentReactions) {
+      if (!seenReactionIds.current.has(r.id)) {
+        seenReactionIds.current.add(r.id);
+        fresh.push({
+          ...r,
+          leftPct: 16 + Math.floor(Math.random() * 68),
+        });
+      }
+    }
+    if (fresh.length === 0) return;
+    soundManager.playReaction();
+    setFloatingReactions((prev) => [...prev, ...fresh]);
+
+    const timer = setTimeout(() => {
+      const ids = new Set(fresh.map((f) => f.id));
+      setFloatingReactions((prev) => prev.filter((item) => !ids.has(item.id)));
+    }, 2700);
+    return () => clearTimeout(timer);
+  }, [snapshot.recentReactions]);
+
+  // Chat unread badge & auto-scroll
+  useEffect(() => {
+    if (snapshot.chat.length > prevChatCountRef.current && !chatOpen) {
+      setUnreadChat((c) => c + (snapshot.chat.length - prevChatCountRef.current));
+    }
+    prevChatCountRef.current = snapshot.chat.length;
+    if (chatOpen) {
+      chatEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+    }
+  }, [chatOpen, snapshot.chat.length]);
+
+  useEffect(() => {
+    const onFs = () => setIsFullscreen(Boolean(document.fullscreenElement));
+    document.addEventListener('fullscreenchange', onFs);
+    return () => document.removeEventListener('fullscreenchange', onFs);
+  }, []);
+
+  const toggleFullscreen = async () => {
+    try {
+      if (!document.fullscreenElement) {
+        await document.documentElement.requestFullscreen();
+      } else {
+        await document.exitFullscreen();
+      }
+    } catch {
+      // ignore
+    }
+  };
+
+  const handleCopyInvite = async () => {
+    const url = buildInviteUrl(snapshot.roomCode, mode, customServerUrl);
+    try {
+      await navigator.clipboard.writeText(url);
+    } catch {
+      // ignore
+    }
+    setCopiedInvite(true);
+    setTimeout(() => setCopiedInvite(false), 1800);
+  };
+
+  const handleChatSubmit = async (e: FormEvent) => {
+    e.preventDefault();
+    const text = chatInput.trim();
+    if (!text) return;
+    setChatInput('');
+    await onSendChat(text);
+  };
+
+  const handleDiscardSelected = async () => {
+    if (!selectedCard || !canDiscardSelected) return;
+    const cid = selectedCard.id;
+    setSelectedCardId(null);
+    await dispatchAction({
+      type: 'DISCARD_CARD',
+      playerId: myPlayer.id,
+      cardId: cid,
+    });
+  };
+
+  const handleSendToMeld = async (targetPlayerId: string, meldId: string) => {
+    if (!selectedCard) return;
+    const cid = selectedCard.id;
+    setSelectedCardId(null);
+    await dispatchAction({
+      type: 'SEND_CARD',
+      playerId: myPlayer.id,
+      cardId: cid,
+      targetPlayerId,
+      meldId,
+    });
+  };
+
+  const currentTurnDisplay = Math.min(PHOM_TURNS_PER_ROUND, (currentPlayer?.turnsCompleted ?? 0) + 1);
+  const lastDiscardOwner = state.lastDiscard
+    ? state.players.find((p) => p.id === state.lastDiscard!.playerId)
+    : null;
+
+  return (
+    <div className="h-[100dvh] w-full overflow-hidden flex flex-col select-none bg-gradient-to-br from-[#0F4C45] via-[#0B3B36] to-[#072925] text-white">
+      {/* Floating Emoji Reactions */}
+      <div className="pointer-events-none fixed inset-0 z-50 overflow-hidden">
+        {floatingReactions.map((r) => (
+          <div
+            key={r.id}
+            style={{ left: `${r.leftPct}%` }}
+            className="absolute bottom-20 flex flex-col items-center animate-float-reaction"
+          >
+            <span className="text-3xl sm:text-4xl drop-shadow-md">{r.emoji}</span>
+            <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-white/95 text-emerald-900 shadow-xs">
+              {r.senderName}
+            </span>
+          </div>
+        ))}
+      </div>
+
+      {/* Toast Error */}
+      {toastError && (
+        <div className="fixed top-12 left-1/2 -translate-x-1/2 z-50 px-3.5 py-1.5 rounded-xl bg-rose-600 text-white text-xs font-extrabold shadow-lg animate-pop-in">
+          {toastError}
+        </div>
+      )}
+
+      {/* Compact Top Bar */}
+      <header className="h-10 sm:h-11 shrink-0 px-2 sm:px-4 bg-black/30 backdrop-blur-md border-b border-emerald-300/20 flex items-center justify-between gap-2 z-20">
+        <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
+          <button
+            type="button"
+            onClick={onLeave}
+            className="p-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-emerald-100 transition cursor-pointer"
+            title="Rời phòng"
+          >
+            <ArrowLeft className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+          </button>
+          <span className="font-black text-xs sm:text-sm md:text-base tracking-tight whitespace-nowrap text-amber-100">
+            🂡 Phỏm • Tá Lả
+          </span>
+          <span className="text-[10px] sm:text-xs font-extrabold px-1.5 py-0.5 rounded-lg bg-amber-400/20 border border-amber-300/35 text-amber-200 whitespace-nowrap">
+            Ván #{state.round}
+          </span>
+          <span className="text-[10px] sm:text-xs font-bold px-1.5 py-0.5 rounded-lg bg-emerald-400/15 border border-emerald-300/25 text-emerald-200 whitespace-nowrap">
+            Lượt {currentTurnDisplay}/{PHOM_TURNS_PER_ROUND}
+          </span>
+          {mode !== 'local' && (
+            <button
+              type="button"
+              onClick={handleCopyInvite}
+              className="hidden md:inline-flex items-center gap-1 text-[11px] font-extrabold px-2 py-0.5 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 text-emerald-100 transition cursor-pointer"
+              title="Sao chép link mời"
+            >
+              {copiedInvite ? (
+                <Check className="w-3 h-3 text-emerald-300" />
+              ) : (
+                <Link2 className="w-3 h-3" />
+              )}
+              <span>#{snapshot.roomCode}</span>
+            </button>
+          )}
+        </div>
+
+        {/* Center Status Pill on Desktop */}
+        <div className="hidden lg:flex items-center justify-center flex-1 min-w-0 px-2">
+          {state.lastEvent && (
+            <div className="px-3 py-0.5 rounded-full bg-black/25 border border-amber-300/25 text-xs font-bold text-amber-100 truncate max-w-md">
+              {state.lastEvent}
+            </div>
+          )}
+        </div>
+
+        {/* Right Utility Controls */}
+        <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
+          {connectionStatus === 'reconnecting' && (
+            <span className="text-[10px] font-bold px-2 py-0.5 rounded-lg bg-amber-400/20 text-amber-200 animate-pulse">
+              Nối lại...
+            </span>
+          )}
+
+          {mode === 'local' && (
+            <span className="hidden sm:inline-flex items-center gap-1 text-[11px] font-extrabold px-2 py-0.5 rounded-lg bg-amber-400/25 text-amber-100 border border-amber-300/35">
+              {getAvatarById(myPlayer.avatarId).emoji} {myPlayer.name}
+            </span>
+          )}
+
+          <button
+            type="button"
+            onClick={() => {
+              setChatOpen((o) => !o);
+              setUnreadChat(0);
+            }}
+            className="relative p-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-emerald-100 transition cursor-pointer"
+            title="Mở chat & cảm xúc"
+          >
+            <MessageCircle className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+            {unreadChat > 0 && (
+              <span className="absolute -top-1 -right-1 min-w-[15px] h-[15px] px-1 rounded-full bg-rose-500 text-white text-[9px] font-black flex items-center justify-center">
+                {unreadChat}
+              </span>
+            )}
+          </button>
+
+          <button
+            type="button"
+            onClick={toggleFullscreen}
+            className="p-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-emerald-100 transition cursor-pointer"
+            title={isFullscreen ? 'Thoát toàn màn hình' : 'Toàn màn hình'}
+          >
+            {isFullscreen ? (
+              <Minimize2 className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+            ) : (
+              <Maximize2 className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+            )}
+          </button>
+
+          <button
+            type="button"
+            onClick={onToggleSound}
+            className="p-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-emerald-100 transition cursor-pointer"
+            title={soundEnabled ? 'Tắt âm thanh' : 'Bật âm thanh'}
+          >
+            {soundEnabled ? (
+              <Volume2 className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-amber-300" />
+            ) : (
+              <VolumeX className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-emerald-300/60" />
+            )}
+          </button>
+        </div>
+      </header>
+
+      {/* Main Felt Table (Zero Vertical Scroll) */}
+      <main className="relative flex-1 min-h-0 flex flex-col justify-between p-1.5 sm:p-3 gap-1 sm:gap-2 overflow-hidden">
+        {/* Decorative felt radial highlight */}
+        <div className="pointer-events-none absolute inset-3 rounded-[2rem] border border-amber-300/15 bg-[radial-gradient(ellipse_at_center,rgba(20,184,166,0.16),transparent_70%)]" />
+
+        {/* TOP ROW: Opponent Badges + Their Discards & Laid-down Phỏm Melds */}
+        <section className="relative z-10 shrink-0 flex items-start justify-center gap-1.5 sm:gap-3 overflow-x-auto">
+          {opponents.map((opp) => {
+            const isOppTurn = currentPlayer?.id === opp.id && state.phase !== 'round_over';
+            const avatar = getAvatarById(opp.avatarId);
+            return (
+              <div
+                key={opp.id}
+                className={`flex flex-col gap-1 px-2 py-1 sm:px-3 sm:py-1.5 rounded-2xl border backdrop-blur-xs min-w-[145px] sm:min-w-[190px] max-w-[280px] transition ${
+                  isOppTurn
+                    ? 'bg-emerald-900/80 border-amber-300 shadow-[0_0_16px_rgba(251,191,36,0.28)]'
+                    : 'bg-black/25 border-emerald-200/20'
+                }`}
+              >
+                <div className="flex items-center justify-between gap-1.5 text-[11px] sm:text-xs">
+                  <div className="flex items-center gap-1 min-w-0">
+                    <span className="text-sm sm:text-base leading-none">{avatar.emoji}</span>
+                    <span className="font-extrabold truncate text-white">{opp.name}</span>
+                    {opp.isMom && (
+                      <span className="text-[9px] font-black px-1 rounded bg-rose-500/80 text-white">
+                        Móm
+                      </span>
+                    )}
+                  </div>
+                  <div className="flex items-center gap-1 shrink-0">
+                    <span className="text-[10px] font-extrabold px-1.5 py-0.5 rounded-md bg-white/10 text-emerald-100">
+                      🂠{opp.hand.length}
+                    </span>
+                    <span className="text-[10px] font-black px-1.5 py-0.5 rounded-md bg-amber-400/20 text-amber-200 tabular-nums">
+                      {opp.score}đ
+                    </span>
+                  </div>
+                </div>
+
+                {/* Opponent's discards & laid melds */}
+                <div className="flex flex-wrap items-center gap-1 min-h-[18px]">
+                  {opp.discards.map((dc) => (
+                    <MiniCard
+                      key={dc.id}
+                      card={dc}
+                      highlight={state.lastDiscard?.card.id === dc.id}
+                    />
+                  ))}
+                  {opp.melds.length > 0 && (
+                    <MeldStrip
+                      melds={opp.melds}
+                      targetPlayerId={opp.id}
+                      selectedCard={selectedCard}
+                      canSendHere={
+                        isMyTurn &&
+                        myPlayer.hasLaidMelds &&
+                        myPlayer.melds.length > 0 &&
+                        (state.phase === 'melding' || state.phase === 'discarding')
+                      }
+                      onSendToMeld={handleSendToMeld}
+                    />
+                  )}
+                </div>
+              </div>
+            );
+          })}
+        </section>
+
+        {/* CENTER FELT TABLE: Nọc (Deck Pile) + Previous Discard + My Laid Melds */}
+        <section className="relative z-10 flex-1 min-h-0 flex flex-col items-center justify-center gap-1.5 sm:gap-2">
+          {/* Mobile Event Banner */}
+          {state.lastEvent && (
+            <div className="lg:hidden px-2.5 py-0.5 rounded-full bg-black/30 border border-amber-300/25 text-[10px] sm:text-xs font-bold text-amber-100 truncate max-w-[92%]">
+              {state.lastEvent}
+            </div>
+          )}
+
+          <div className="flex items-center justify-center gap-4 sm:gap-8">
+            {/* NỌC (Deck Pile) */}
+            <button
+              type="button"
+              disabled={!isMyTurn || state.phase !== 'draw_or_eat' || state.deck.length === 0}
+              onClick={() => void dispatchAction({ type: 'DRAW_CARD', playerId: myPlayer.id })}
+              className={`group relative w-[56px] h-[78px] sm:w-[74px] sm:h-[104px] rounded-xl border-2 flex flex-col items-center justify-center shadow-lg transition ${
+                isMyTurn && state.phase === 'draw_or_eat' && state.deck.length > 0
+                  ? 'bg-gradient-to-br from-emerald-600 to-teal-800 border-amber-300 ring-2 ring-amber-300/60 hover:scale-105 cursor-pointer'
+                  : 'bg-gradient-to-br from-teal-800 to-emerald-950 border-emerald-400/35 opacity-90 cursor-default'
+              }`}
+              title="Bốc 1 lá từ Nọc"
+            >
+              <div className="absolute inset-1 rounded-lg border border-amber-200/30 pointer-events-none" />
+              <Layers className="w-4 h-4 sm:w-5 sm:h-5 text-amber-200/90 mb-0.5" />
+              <span className="text-[10px] sm:text-xs font-black text-amber-100">NỌC</span>
+              <span className="text-xs sm:text-base font-black text-white tabular-nums leading-none mt-0.5">
+                {state.deck.length}
+              </span>
+            </button>
+
+            {/* CENTER DISCARD PILE (Previous Player's Top Discard) */}
+            <div className="flex flex-col items-center gap-1">
+              {state.lastDiscard ? (
+                <button
+                  type="button"
+                  disabled={!canEatNow}
+                  onClick={() => {
+                    if (canEatNow) {
+                      void dispatchAction({ type: 'EAT_CARD', playerId: myPlayer.id });
+                    }
+                  }}
+                  className={`relative w-[58px] h-[80px] sm:w-[76px] sm:h-[106px] rounded-xl bg-[#FFFDF9] border-2 flex flex-col justify-between p-1.5 shadow-xl transition ${
+                    canEatNow
+                      ? 'border-amber-400 ring-4 ring-amber-400/60 hover:scale-105 cursor-pointer animate-pulse'
+                      : 'border-slate-300 cursor-default'
+                  }`}
+                  title={canEatNow ? 'Nhấn để Ăn Bài tạo Phỏm!' : 'Lá bài rác mới đánh'}
+                >
+                  <div
+                    className={`text-left font-black text-xs sm:text-base leading-none ${
+                      isRedSuit(state.lastDiscard.card.suit) ? 'text-rose-600' : 'text-slate-900'
+                    }`}
+                  >
+                    <div>{PHOM_RANK_LABELS[state.lastDiscard.card.rank]}</div>
+                    <div className="text-[11px] sm:text-sm">
+                      {PHOM_SUIT_SYMBOLS[state.lastDiscard.card.suit]}
+                    </div>
+                  </div>
+                  <div
+                    className={`text-center text-xl sm:text-3xl leading-none ${
+                      isRedSuit(state.lastDiscard.card.suit) ? 'text-rose-600' : 'text-slate-900'
+                    }`}
+                  >
+                    {PHOM_SUIT_SYMBOLS[state.lastDiscard.card.suit]}
+                  </div>
+                  <div className="text-[9px] font-bold text-slate-400 truncate text-center">
+                    {lastDiscardOwner?.name ?? ''}
+                  </div>
+
+                  {canEatNow && (
+                    <span className="absolute -top-2.5 left-1/2 -translate-x-1/2 px-2 py-0.5 rounded-full bg-gradient-to-r from-amber-500 to-rose-500 text-white text-[9px] sm:text-[10px] font-black whitespace-nowrap shadow-md">
+                      🔥 Ăn Bài!
+                    </span>
+                  )}
+                </button>
+              ) : (
+                <div className="w-[58px] h-[80px] sm:w-[76px] sm:h-[106px] rounded-xl border-2 border-dashed border-emerald-300/30 bg-black/15 flex flex-col items-center justify-center text-center px-1">
+                  <span className="text-[10px] sm:text-xs font-bold text-emerald-200/70">
+                    Bài rác
+                  </span>
+                </div>
+              )}
+            </div>
+
+            {/* My Discards + My Laid Melds Summary beside center on wider screens */}
+            {(myPlayer.discards.length > 0 || myPlayer.melds.length > 0) && (
+              <div className="hidden sm:flex flex-col gap-1 max-w-[230px] p-2 rounded-xl bg-black/20 border border-emerald-300/20">
+                {myPlayer.melds.length > 0 && (
+                  <div className="space-y-0.5">
+                    <div className="text-[10px] font-extrabold text-emerald-200">
+                      Phỏm bạn đã hạ:
+                    </div>
+                    <MeldStrip
+                      melds={myPlayer.melds}
+                      targetPlayerId={myPlayer.id}
+                      selectedCard={null}
+                      canSendHere={false}
+                    />
+                  </div>
+                )}
+                {myPlayer.discards.length > 0 && (
+                  <div className="space-y-0.5">
+                    <div className="text-[10px] font-bold text-emerald-200/75">
+                      Bài bạn đã đánh ({myPlayer.discards.length}):
+                    </div>
+                    <div className="flex flex-wrap gap-0.5">
+                      {myPlayer.discards.map((dc) => (
+                        <MiniCard key={dc.id} card={dc} />
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+
+          {/* Mobile Compact Strip for My Laid Melds */}
+          {myPlayer.melds.length > 0 && (
+            <div className="sm:hidden flex items-center gap-1.5 px-2 py-0.5 rounded-xl bg-black/25 border border-emerald-300/25">
+              <span className="text-[10px] font-extrabold text-emerald-200 shrink-0">
+                Phỏm của bạn:
+              </span>
+              <MeldStrip
+                melds={myPlayer.melds}
+                targetPlayerId={myPlayer.id}
+                selectedCard={null}
+                canSendHere={false}
+              />
+            </div>
+          )}
+        </section>
+
+        {/* BOTTOM SECTION: Action Bar + Fanned Hand */}
+        <section className="relative z-10 shrink-0 flex flex-col gap-1 sm:gap-1.5">
+          {/* Action Bar */}
+          <div className="h-9 sm:h-10 flex items-center justify-between gap-1.5 px-2 rounded-2xl bg-black/30 border border-emerald-300/20 backdrop-blur-xs overflow-x-auto">
+            {/* Left: Live Deadwood & Detected Phỏm Stats + Sort Toggle */}
+            <div className="flex items-center gap-1.5 shrink-0">
+              <div className="inline-flex items-center gap-1 px-2 py-1 rounded-xl bg-white/10 border border-white/15 text-[11px] sm:text-xs font-black text-amber-200 whitespace-nowrap">
+                <span>Điểm rác: {handAnalysis.deadwoodPoints}</span>
+              </div>
+              <div className="hidden sm:inline-flex items-center gap-1 px-2 py-1 rounded-xl bg-emerald-400/20 border border-emerald-300/30 text-[11px] font-extrabold text-emerald-100 whitespace-nowrap">
+                <span>{handAnalysis.detectedCount} Phỏm</span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setSortBy((prev) => (prev === 'rank' ? 'suit' : 'rank'))}
+                className="inline-flex items-center gap-1 px-2 py-1 rounded-xl bg-white/10 hover:bg-white/20 text-[10px] sm:text-xs font-extrabold text-emerald-100 transition cursor-pointer shrink-0"
+                title="Đổi kiểu xếp bài"
+              >
+                <ArrowUpDown className="w-3 h-3" />
+                <span>{sortBy === 'rank' ? 'Số' : 'Chất'}</span>
+              </button>
+            </div>
+
+            {/* Center: Context-Aware Thumb-Friendly Primary Controls */}
+            <div className="flex items-center gap-1.5 shrink-0">
+              {isMyTurn && state.phase === 'draw_or_eat' && (
+                <>
+                  <button
+                    type="button"
+                    disabled={state.deck.length === 0}
+                    onClick={() =>
+                      void dispatchAction({ type: 'DRAW_CARD', playerId: myPlayer.id })
+                    }
+                    className="px-3 sm:px-4 py-1.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:brightness-110 disabled:opacity-40 text-white font-black text-xs sm:text-sm shadow-md transition cursor-pointer whitespace-nowrap"
+                  >
+                    Bốc Nọc ({state.deck.length})
+                  </button>
+                  <button
+                    type="button"
+                    disabled={!canEatNow}
+                    onClick={() =>
+                      void dispatchAction({ type: 'EAT_CARD', playerId: myPlayer.id })
+                    }
+                    className={`inline-flex items-center gap-1 px-3 sm:px-4 py-1.5 rounded-xl font-black text-xs sm:text-sm transition whitespace-nowrap ${
+                      canEatNow
+                        ? 'bg-gradient-to-r from-amber-500 to-rose-500 hover:brightness-110 text-white shadow-md animate-pulse cursor-pointer'
+                        : 'bg-white/10 text-white/40 cursor-not-allowed'
+                    }`}
+                  >
+                    <Flame className="w-3.5 h-3.5" />
+                    Ăn Bài 🔥
+                  </button>
+                </>
+              )}
+
+              {isMyTurn && state.phase === 'melding' && (
+                <>
+                  {!myPlayer.hasLaidMelds && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        void dispatchAction({ type: 'AUTO_LAY_MELDS', playerId: myPlayer.id })
+                      }
+                      className="inline-flex items-center gap-1 px-2.5 sm:px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 hover:brightness-110 text-slate-950 font-black text-xs sm:text-sm shadow-md transition cursor-pointer whitespace-nowrap"
+                    >
+                      <Sparkles className="w-3.5 h-3.5" />
+                      Hạ Phỏm &amp; Gửi
+                    </button>
+                  )}
+
+                  {myPlayer.hasLaidMelds && sendableTargets.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const target = selectedCardSendTarget ?? sendableTargets[0];
+                        if (target) {
+                          void handleSendToMeld(target.targetPlayerId, target.meldId);
+                        }
+                      }}
+                      className="inline-flex items-center gap-1 px-2.5 sm:px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-sky-400 to-indigo-500 hover:brightness-110 text-white font-black text-xs sm:text-sm shadow-md transition cursor-pointer whitespace-nowrap"
+                    >
+                      Gửi Bài ({sendableTargets.length})
+                    </button>
+                  )}
+
+                  <button
+                    type="button"
+                    disabled={!canDiscardSelected}
+                    onClick={() => void handleDiscardSelected()}
+                    className="px-2.5 sm:px-4 py-1.5 rounded-xl bg-gradient-to-r from-[#FF6B8B] to-[#FF8E72] hover:brightness-110 disabled:opacity-40 text-white font-black text-xs sm:text-sm shadow-md transition cursor-pointer whitespace-nowrap"
+                  >
+                    {selectedCard
+                      ? `Đánh ${PHOM_RANK_LABELS[selectedCard.rank]}${PHOM_SUIT_SYMBOLS[selectedCard.suit]}`
+                      : 'Đánh Lá Đã Chọn'}
+                  </button>
+                </>
+              )}
+
+              {isMyTurn && state.phase === 'discarding' && (
+                <>
+                  {myPlayer.hasLaidMelds && sendableTargets.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const target = selectedCardSendTarget ?? sendableTargets[0];
+                        if (target) {
+                          void handleSendToMeld(target.targetPlayerId, target.meldId);
+                        }
+                      }}
+                      className="px-2.5 py-1.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-white font-black text-xs sm:text-sm shadow-sm transition cursor-pointer whitespace-nowrap"
+                    >
+                      Gửi Bài ✨
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    disabled={!canDiscardSelected}
+                    onClick={() => void handleDiscardSelected()}
+                    className="px-3 sm:px-5 py-1.5 rounded-xl bg-gradient-to-r from-[#FF6B8B] to-[#FF8E72] hover:brightness-110 disabled:opacity-40 text-white font-black text-xs sm:text-sm shadow-md transition cursor-pointer whitespace-nowrap"
+                  >
+                    {selectedCard
+                      ? `Đánh ${PHOM_RANK_LABELS[selectedCard.rank]}${PHOM_SUIT_SYMBOLS[selectedCard.suit]}`
+                      : 'Đánh Lá Đã Chọn'}
+                  </button>
+                </>
+              )}
+
+              {!isMyTurn && state.phase !== 'round_over' && (
+                <div className="px-3 py-1 rounded-xl bg-white/10 text-xs font-bold text-emerald-100 whitespace-nowrap">
+                  ⏳ Lượt của {currentPlayer?.name}...
+                </div>
+              )}
+            </div>
+
+            {/* Right: Quick Emoji Reactions */}
+            <div className="hidden md:flex items-center gap-0.5 shrink-0">
+              {QUICK_REACTIONS.map((emoji) => (
+                <button
+                  key={emoji}
+                  type="button"
+                  onClick={() => void onSendReaction(emoji)}
+                  className="w-7 h-7 rounded-lg hover:bg-white/15 active:scale-90 text-sm transition cursor-pointer flex items-center justify-center"
+                  title={`Thả ${emoji}`}
+                >
+                  {emoji}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Player's Fanned Hand with Auto-Highlighted Phỏm Underlines */}
+          <div className="h-[80px] sm:h-[108px] lg:h-[124px] flex items-end justify-center px-2 pt-2">
+            <div className="flex items-end justify-center -space-x-2.5 sm:-space-x-2 lg:-space-x-1 max-w-full">
+              {sortedHand.map((card, index) => {
+                const isSelected = card.id === selectedCardId;
+                const meldGroupIdx = handAnalysis.meldGroupByCardId.get(card.id);
+                const meldStyle =
+                  meldGroupIdx !== undefined
+                    ? MELD_GROUP_STYLES[meldGroupIdx % MELD_GROUP_STYLES.length]
+                    : null;
+                const isEaten = myPlayer.eatenCardIds.includes(card.id);
+                const red = isRedSuit(card.suit);
+                const isLockedDiscard =
+                  isMyTurn &&
+                  (state.phase === 'discarding' || state.phase === 'melding') &&
+                  !canDiscardCard(myPlayer.hand, card.id, activeEatenIds);
+                const isSendable = sendableTargets.some((t) => t.card.id === card.id);
+
+                // Subtle gentle fan tilt
+                const mid = (sortedHand.length - 1) / 2;
+                const tiltDeg = (index - mid) * 1.1;
+
+                return (
+                  <button
+                    key={card.id}
+                    type="button"
+                    onClick={() =>
+                      setSelectedCardId((cur) => (cur === card.id ? null : card.id))
+                    }
+                    style={{
+                      transform: isSelected
+                        ? 'translateY(-12px) scale(1.06)'
+                        : `rotate(${tiltDeg}deg)`,
+                      zIndex: isSelected ? 30 : index + 1,
+                    }}
+                    className={`relative w-[50px] h-[72px] sm:w-[68px] sm:h-[98px] lg:w-[78px] lg:h-[112px] rounded-xl bg-[#FFFDF9] border-2 shadow-lg flex flex-col justify-between p-1 sm:p-1.5 transition-transform duration-150 cursor-pointer shrink-0 ${
+                      isSelected
+                        ? 'border-amber-400 ring-2 ring-amber-300'
+                        : meldStyle
+                          ? `border-white ring-2 ${meldStyle.ring}`
+                          : 'border-slate-300/90 hover:-translate-y-1.5'
+                    }`}
+                  >
+                    {/* Top-Left Rank & Suit */}
+                    <div
+                      className={`flex items-start justify-between leading-none ${
+                        red ? 'text-rose-600' : 'text-slate-900'
+                      }`}
+                    >
+                      <div className="text-left font-black">
+                        <div className="text-xs sm:text-base lg:text-lg leading-none">
+                          {PHOM_RANK_LABELS[card.rank]}
+                        </div>
+                        <div className="text-[11px] sm:text-sm leading-none">
+                          {PHOM_SUIT_SYMBOLS[card.suit]}
+                        </div>
+                      </div>
+
+                      <div className="flex flex-col items-end gap-0.5">
+                        {isEaten && (
+                          <span
+                            className="text-[9px] leading-none"
+                            title="Lá bài đã ăn (bắt buộc giữ trong Phỏm)"
+                          >
+                            🔥
+                          </span>
+                        )}
+                        {isLockedDiscard && !isEaten && (
+                          <Lock className="w-2.5 h-2.5 text-amber-600" />
+                        )}
+                        {isSendable && (
+                          <span className="text-[8px] font-black px-1 rounded bg-sky-500 text-white">
+                            Gửi
+                          </span>
+                        )}
+                      </div>
+                    </div>
+
+                    {/* Center Large Suit Pip */}
+                    <div
+                      className={`text-center text-lg sm:text-2xl lg:text-3xl leading-none -mt-1 ${
+                        red ? 'text-rose-600' : 'text-slate-900'
+                      }`}
+                    >
+                      {PHOM_SUIT_SYMBOLS[card.suit]}
+                    </div>
+
+                    {/* Colored Phỏm Group Underline */}
+                    <div className="w-full h-1.5 rounded-full overflow-hidden flex items-center justify-center">
+                      {meldStyle ? (
+                        <div className={`w-full h-full ${meldStyle.underline} rounded-full`} />
+                      ) : (
+                        <div className="w-full h-full bg-transparent" />
+                      )}
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+
+        {/* ROUND OVER / Ù SUMMARY OVERLAY */}
+        {state.phase === 'round_over' && (
+          <div className="fixed inset-0 z-40 bg-black/60 backdrop-blur-xs flex items-center justify-center p-2 sm:p-4">
+            <div className="w-full max-w-lg max-h-[94dvh] overflow-y-auto bg-[#FFFDF9] text-[#2D1B2E] rounded-2xl sm:rounded-3xl border-4 border-amber-300 shadow-2xl p-3 sm:p-5 space-y-2.5 sm:space-y-3.5 animate-pop-in">
+              <div className="flex items-center justify-center gap-2.5">
+                <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-gradient-to-br from-amber-300 to-rose-400 flex items-center justify-center text-white shadow-md shrink-0">
+                  <Trophy className="w-5 h-5 sm:w-7 sm:h-7" />
+                </div>
+                <div className="text-left min-w-0">
+                  <div className="text-[10px] font-black uppercase tracking-wider text-amber-600">
+                    Tổng Kết Ván #{state.round}
+                  </div>
+                  <h2 className="text-sm sm:text-lg font-black leading-tight">
+                    {state.winReason ?? 'Kết thúc ván Phỏm!'}
+                  </h2>
+                </div>
+              </div>
+
+              <div className="space-y-1.5">
+                {state.roundRankings.map((rk) => {
+                  const p = state.players.find((pl) => pl.id === rk.playerId);
+                  if (!p) return null;
+                  const avatar = getAvatarById(p.avatarId);
+                  return (
+                    <div
+                      key={p.id}
+                      className={`p-2 sm:p-2.5 rounded-xl border text-xs ${
+                        rk.rank === 1
+                          ? 'bg-amber-50 border-amber-300'
+                          : rk.isMom
+                            ? 'bg-rose-50/70 border-rose-200'
+                            : 'bg-white border-slate-200'
+                      }`}
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="flex items-center gap-1.5 min-w-0">
+                          <span className="font-black w-5 text-center shrink-0">
+                            {rk.rank === 1 ? '👑' : `#${rk.rank}`}
+                          </span>
+                          <span>{avatar.emoji}</span>
+                          <span className="font-black truncate">{p.name}</span>
+                          {rk.isU && (
+                            <span className="px-1.5 py-0.5 rounded-full bg-amber-400 text-slate-950 text-[10px] font-black">
+                              Ù TRÒN!
+                            </span>
+                          )}
+                          {rk.isMom && (
+                            <span className="px-1.5 py-0.5 rounded-full bg-rose-500 text-white text-[10px] font-black">
+                              Móm (Cháy)
+                            </span>
+                          )}
+                        </div>
+                        <div className="flex items-center gap-2 shrink-0 tabular-nums">
+                          <span className="font-bold text-slate-500">
+                            Rác: {rk.deadwoodPoints}đ
+                          </span>
+                          <span className="font-black text-emerald-600">
+                            +{rk.roundDelta}
+                          </span>
+                          <span className="font-black text-rose-600">
+                            ({rk.totalScore}đ)
+                          </span>
+                        </div>
+                      </div>
+
+                      {/* Show laid melds & deadwood cards */}
+                      <div className="mt-1 flex flex-wrap items-center gap-1.5">
+                        {p.melds.map((m) => (
+                          <span
+                            key={m.id}
+                            className="inline-flex items-center gap-0.5 px-1 py-0.5 rounded bg-emerald-50 border border-emerald-200"
+                          >
+                            {m.cards.map((card) => (
+                              <MiniCard key={card.id} card={card} />
+                            ))}
+                          </span>
+                        ))}
+                        {p.hand.length > 0 && (
+                          <span className="inline-flex items-center gap-0.5 opacity-80">
+                            {p.hand.map((card) => (
+                              <MiniCard key={card.id} card={card} />
+                            ))}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+
+              <div className="flex flex-wrap gap-1.5 sm:gap-2 pt-1">
+                <button
+                  type="button"
+                  onClick={() =>
+                    void dispatchAction({ type: 'NEXT_ROUND', playerId: myPlayer.id })
+                  }
+                  className="flex-1 py-2 sm:py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 text-white font-black text-xs sm:text-sm shadow-md cursor-pointer"
+                >
+                  Ván tiếp theo →
+                </button>
+                <button
+                  type="button"
+                  onClick={() =>
+                    void dispatchAction({ type: 'REMATCH', playerId: myPlayer.id })
+                  }
+                  className="px-3 py-2 sm:py-2.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 font-black text-xs sm:text-sm inline-flex items-center gap-1 cursor-pointer"
+                >
+                  <RotateCcw className="w-3.5 h-3.5" />
+                  Đấu lại
+                </button>
+                {isHost && (
+                  <button
+                    type="button"
+                    onClick={() => void onBackToLobby()}
+                    className="px-3 py-2 sm:py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-black text-xs sm:text-sm cursor-pointer"
+                  >
+                    Phòng chờ
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={onLeave}
+                  className="px-3 py-2 sm:py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 font-black text-xs sm:text-sm inline-flex items-center gap-1 cursor-pointer"
+                >
+                  <Home className="w-3.5 h-3.5" />
+                  Thoát
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+      </main>
+
+      {/* Slide-Over Chat & Reactions Drawer */}
+      {chatOpen && (
+        <div className="fixed inset-0 z-50 flex justify-end bg-black/40 backdrop-blur-[1px]">
+          <div
+            className="flex-1"
+            onClick={() => setChatOpen(false)}
+            aria-hidden="true"
+          />
+          <aside className="w-[280px] sm:w-[320px] h-full bg-[#FFFDFB] text-[#2D1B2E] shadow-2xl border-l border-emerald-200 flex flex-col">
+            <div className="h-11 shrink-0 px-3 border-b border-rose-100 flex items-center justify-between">
+              <span className="font-black text-sm">💬 Trò chuyện &amp; Cảm xúc</span>
+              <button
+                type="button"
+                onClick={() => setChatOpen(false)}
+                className="p-1.5 rounded-lg hover:bg-rose-50 text-slate-500 cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            {/* Reactions row */}
+            <div className="shrink-0 p-2 border-b border-rose-100 flex items-center justify-between gap-1 bg-rose-50/40">
+              {REACTION_EMOJIS.map((emoji) => (
+                <button
+                  key={emoji}
+                  type="button"
+                  onClick={() => void onSendReaction(emoji)}
+                  className="flex-1 py-1 rounded-lg hover:bg-white active:scale-90 text-base transition cursor-pointer"
+                >
+                  {emoji}
+                </button>
+              ))}
+            </div>
+
+            {/* Chat history */}
+            <div className="flex-1 min-h-0 overflow-y-auto p-2.5 space-y-1.5">
+              {snapshot.chat.length === 0 ? (
+                <div className="h-full flex items-center justify-center text-xs font-bold text-slate-400 text-center">
+                  Nhắn trêu nhau vài câu trong lúc đánh Phỏm nào! 😄
+                </div>
+              ) : (
+                snapshot.chat.map((msg) => (
+                  <div
+                    key={msg.id}
+                    className={`px-2.5 py-1.5 rounded-xl text-xs ${
+                      msg.system
+                        ? 'bg-amber-50 text-amber-800 font-bold text-center'
+                        : msg.senderId === myPlayerId
+                          ? 'bg-emerald-50 border border-emerald-200 ml-5'
+                          : 'bg-rose-50/70 border border-rose-100 mr-5'
+                    }`}
+                  >
+                    {!msg.system && (
+                      <div className="font-black text-[10px] text-rose-600 mb-0.5">
+                        {getAvatarById(msg.senderAvatarId).emoji} {msg.senderName}
+                      </div>
+                    )}
+                    <div className="font-semibold break-words">{msg.text}</div>
+                  </div>
+                ))
+              )}
+              <div ref={chatEndRef} />
+            </div>
+
+            {/* Chat input */}
+            <form
+              onSubmit={handleChatSubmit}
+              className="shrink-0 p-2 border-t border-rose-100 flex items-center gap-1.5"
+            >
+              <input
+                type="text"
+                value={chatInput}
+                onChange={(e) => setChatInput(e.target.value)}
+                maxLength={120}
+                placeholder="Nhắn tin..."
+                className="flex-1 min-w-0 h-9 px-2.5 rounded-xl bg-white border border-rose-200 focus:border-emerald-400 focus:outline-none text-xs font-bold"
+              />
+              <button
+                type="submit"
+                disabled={!chatInput.trim()}
+                className="h-9 px-3 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 disabled:opacity-40 text-white font-black text-xs flex items-center justify-center cursor-pointer"
+              >
+                <Send className="w-3.5 h-3.5" />
+              </button>
+            </form>
+          </aside>
+        </div>
+      )}
+    </div>
+  );
+}

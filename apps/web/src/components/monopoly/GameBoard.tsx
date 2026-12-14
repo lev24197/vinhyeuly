@@ -53,9 +53,9 @@ export function GameBoard({
     state.pendingTileIndex ?? animatedPositions[currentPlayer.id] ?? currentPlayer.position;
 
   return (
-    <div className="w-full max-w-[760px] mx-auto aspect-square bg-[#FFF3EB] p-1 sm:p-1.5 rounded-3xl shadow-2xl shadow-rose-200/60 border-4 border-white">
+    <div className="monopoly-board-square h-full aspect-square max-w-full max-h-full mx-auto bg-[#FFF3EB] p-0.5 lg:p-1.5 rounded-2xl lg:rounded-3xl shadow-xl lg:shadow-2xl shadow-rose-200/60 border-2 lg:border-4 border-white">
       <div
-        className="w-full h-full grid rounded-2xl overflow-hidden border border-rose-200"
+        className="w-full h-full grid rounded-xl lg:rounded-2xl overflow-hidden border border-rose-200"
         style={{
           gridTemplateColumns: 'minmax(0, 1.38fr) repeat(9, minmax(0, 1fr)) minmax(0, 1.38fr)',
           gridTemplateRows: 'minmax(0, 1.38fr) repeat(9, minmax(0, 1fr)) minmax(0, 1.38fr)',

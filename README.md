@@ -1,35 +1,68 @@
-# Góc Game Hai Đứa 💕 (Vinh & Ly Edition)
+# Góc Game Hai Đứa 2.0 💕 (Vinh & Ly Edition)
 
-Trang web chơi game online dành riêng cho cặp đôi — mở rộng dễ dàng nhiều mini-game trong tương lai!
+Cổng game online **12 trò chơi trọn bộ** dành riêng cho cặp đôi và nhóm bạn 2–4 người — tối ưu **màn hình ngang di động (`844×390`, `100dvh`, không cuộn dọc)**, hỗ trợ chơi trực tiếp qua **Online P2P (GitHub Pages miễn phí)**, **Server Socket.IO (Render)**, và **Chơi 1 Máy / Bot AI thông minh**!
 
-## 🏝️ Trò chơi #1: Cờ Tỷ Phú — Hành Trình Yêu Thương
+---
 
-- **Bản đồ 40 ô Du Lịch Việt Nam lãng mạn**: Cần Thơ, Bến Tre, Mũi Né, Phan Thiết, Vũng Tàu, Quy Nhơn, Tuy Hòa, Nha Trang, Huế, Đà Nẵng, Hội An, Mộc Châu, Hà Giang, Sa Pa, Ninh Bình, Cát Bà, Vịnh Hạ Long, Côn Đảo, Phú Quốc, Đà Lạt, Hà Nội, TP. Hồ Chí Minh... cùng 4 Nhà Ga và 2 Hãng Tiện Ích.
-- **Đầy đủ luật Cờ Tỷ Phú chuẩn**:
-  - Tung 2 xúc xắc & luật tung đôi (tung đôi 3 lần liên tiếp ra Đảo Hoang).
-  - Mua đất hoặc mở **Đấu giá** trực tiếp giữa người chơi.
-  - Tính tiền thuê chính xác: đất đơn, trọn bộ màu nhân đôi (x2), 1–4 nhà, Khách sạn, 1–4 nhà ga, 1–2 tiện ích.
-  - **Xây nhà & Khách sạn** theo luật xây đều (even-building), bán nhà, thế chấp & chuộc lại đất.
-  - **Thương lượng / Giao dịch** đất + tiền Xu + thẻ miễn phí rời Đảo Hoang kèm lời nhắn năn nỉ dễ thương.
-  - 32 thẻ **Thư Tình Bất Ngờ (Cơ Hội)** & **Hộp Quà Kỷ Niệm (Khí Vận)**.
-  - Hai chế độ chơi: **Cổ điển** (đến khi phá sản) & **Hẹn Hò Nhanh** (25 vòng — tổng tài sản cao nhất thắng).
-- **Chơi cùng người yêu hoặc thêm 1–2 Bot AI thông minh**.
-- **Tương tác cặp đôi**: Chat trực tiếp, thả biểu cảm bay lên bàn cờ (`❤️ 😂 😭 😱 🔥 💸 🎉 😘`) và hiệu ứng âm thanh sinh động.
+## 🎮 Bộ Sưu Tập 12 Trò Chơi Trọn Bộ
+
+### 🃏 Game Bài (5 trò)
+1. **🎴 Tiến Lên Miền Nam (`tienlen`)** — 2–4 người + Bot AI. Đầy đủ 6 bộ hợp lệ (Rác, Đôi, Sám, Sảnh, Đôi thông, Tứ quý), **Chặt Heo** (3 đôi thông, Tứ quý, 4+ đôi thông), **Tới Trắng**, luật vòng 1 đánh lá nhỏ nhất, và **Hưởng Sái**.
+2. **🂡 Phỏm / Tá Lả (`phom`)** — 2–4 người + Bot AI. Chia 9/10 lá chuẩn, Bốc Nọc hoặc **Ăn Bài 🔥**, thuật toán tự động tìm Phỏm tối ưu (Sáp & Sảnh đồng chất), **Hạ Phỏm & Gửi Bài** lượt 4, xét **Móm (Cháy)**, điểm rác & **👑 Ù Tròn** tức thì!
+3. **🃏 Liêng — Poker 3 Lá Việt (`lieng`)** — 2–4 người + Bot AI. Thứ hạng chuẩn **Sáp > Liêng (`Q-K-A` → `A-2-3`) > Ảnh > Điểm**, đầy đủ **Úp bài / Theo / Tố / Tất Tay 🔥**, xử lý Pot phụ chuẩn xác và tự động nạp Xu khi hết.
+4. **♠️ Xì Dách — Blackjack Việt (`xidach`)** — 2–4 người + Bot AI. Luân phiên làm **👑 Nhà Cái**, đầy đủ **Xì Bàng (`A-A`) > Xì Dách > Ngũ Linh (5 lá ≤ 21) > 21**, tính điểm Át linh hoạt `11 / 10 / 1`, luật đủ tuổi `16 / 15` và xét bài trực quan.
+5. **🌈 Uno Tình Yêu (`uno`)** — 2–4 người + Bot AI. Bộ bài 108 lá chuẩn, luật 2 người Đảo Chiều như Mất Lượt, chồng bài `+2`, chọn màu Wild / `+4`, nút hô **UNO! 🔥** và **😈 Bắt Lỗi UNO!** cực vui.
+
+### 🎲 Cờ & Chiến Thuật (4 trò)
+6. **🏝️ Cờ Tỷ Phú — Hành Trình Yêu Thương (`monopoly`)** — 2–4 người + Bot AI. Bản đồ 40 địa danh Việt Nam lãng mạn, tung đôi, **Đấu giá**, xây nhà/Khách sạn theo luật xây đều, thế chấp, **Thương lượng giao dịch**, 32 thẻ Cơ Hội & Khí Vận, chế độ Cổ điển & Hẹn Hò Nhanh 25 vòng.
+7. **💝 Cờ Caro Tim Đôi (`caro`)** — 2 người + Bot chiến thuật. Bàn cờ gỗ ấm 15×15, quân **❤️ vs 💙** lấp lánh, tùy chọn luật **Chặn 2 đầu**, đồng hồ lượt đi và tính năng **Xin Đi Lại (Couple Undo)** dễ thương.
+8. **🦄 Cờ Cá Ngựa Hẹn Hò (`ludo`)** — 2–4 người + Bot AI. Xuất chuồng bằng 1 & 6, 8 ô **Sao An Toàn**, **💥 Đá Ngựa Về Chuồng** thưởng thêm lượt, luật tung 6 ba lần liên tiếp mất lượt và chế độ Đua Nhanh 2 ngựa / Chuẩn 4 ngựa.
+9. **🚢 Bắn Tàu Hải Chiến (`battleship`)** — 2 người + Bot AI săn tàu thông minh (Hunt & Target). 5 chiến hạm Việt Nam trên **2 lưới 10×10 đặt song song**, xếp hạm đội 1 chạm hoặc thủ công, bắn trúng thưởng lượt liên tiếp.
+
+### 💕 Cặp Đôi & Vui Nhộn (3 trò)
+10. **🎨 Vẽ & Đoán Ý Nhau (`drawguess`)** — 2–4 người + Chơi 1 máy. **177 từ khóa tiếng Việt** thuộc 5 chủ đề, bảng vẽ cảm ứng mượt mà (`10 màu`, `3 cỡ cọ`, tẩy, hoàn tác, gợi ý chữ), so đáp án **không phân biệt dấu** (`"pho bo"` = `"Phở bò"`, `"da lat"` = `"Đà Lạt"`) và tự báo **🔥 Gần đúng!** (Levenshtein).
+11. **💘 Hiểu Nhau Bao Nhiêu % (`couplequiz`)** — 2–4 người + Bot AI. **68 câu hỏi cặp đôi Việt Nam** + cho phép **💌 Thêm câu hỏi riêng** giữa ván, chọn đáp án kín, đồng hồ trái tim đo `%` đồng điệu trực tiếp, chuỗi tâm đầu ý hợp và **Chứng Nhận Độ Ăn Ý** cuối ván!
+12. **🧠 Lật Thẻ Ký Ức Đối Kháng (`memory`)** — 2–4 người + Bot AI. Lưới thẻ lật 3D `6×4` (12 cặp) hoặc `6×5` (15 cặp), cộng điểm **🔥 Combo** liên tiếp và giữ lượt khi lật trúng cặp!
+
+---
+
+## ✨ Tính Năng Nổi Bật Phiên Bản 2.0
+
+- **📱 Landscape Mobile-First (`844×390`, `667×375`, `100dvh`)**: Mọi bàn chơi vừa khít 100% khung hình ngang trên điện thoại với **0 cuộn dọc**, nút bấm lớn dễ chạm bằng ngón cái, kèm `LandscapeGuard` nhắc xoay ngang tinh tế và nút **Toàn màn hình (Fullscreen)**; tự động mở rộng rực rỡ trên Desktop (`1440×900`).
+- **🎮 Đổi Trò Chơi Ngay Trong Phòng (In-Room Game Switching)**: Chủ phòng có thể chuyển đổi qua lại giữa tất cả **12 trò chơi** ngay trong Phòng Chờ mà không cần tạo phòng mới, giữ nguyên thành viên và lịch sử trò chuyện.
+- **🎨 4 Chủ Đề Màu Lãng Mạn**: Chuyển đổi tức thì qua bộ chọn giao diện:
+  - 🌸 **Hồng Đào Lãng Mạn** (`peach`)
+  - 🌙 **Đêm Sao Tím** (`midnight`)
+  - 🌊 **Biển Xanh Phú Quốc** (`ocean`)
+  - 🍵 **Matcha Kem Sữa** (`matcha`)
+- **🏆 Bảng Vàng Cặp Đôi & Huy Hiệu**: Tự động lưu kết quả mỗi ván (chống trùng lặp), thống kê tỷ số đối đầu (Head-to-Head), chuỗi thắng dài nhất, lịch sử 20 ván gần nhất và bộ sưu tập **Huy Hiệu Cặp Đôi** tự động mở khóa.
+- **🎧 Hiệu Ứng Âm Thanh & Nhạc Nền Lo-Fi Web Audio**: Hiệu ứng tung xúc xắc, đánh bài, đoán đúng, chiến thắng cùng nút bật/tắt hợp âm **Lo-Fi chill** tổng hợp trực tiếp bằng Web Audio API (siêu nhẹ, không tốn dung lượng 4G).
+- **💬 Chat & Biểu Cảm Bay Lên Màn Hình**: Nhắn tin trong trận và thả cảm xúc (`❤️ 😂 😭 😱 🔥 💸 🎉 😘`) bay trực tiếp trên mọi bàn game.
+- **⚡ Tách Chunk Thông Minh (`React.lazy`)**: Cả 12 trò chơi đều được tải theo yêu cầu, giúp vào trang chủ tức thì trên mạng di động.
+
+---
+
+## 📲 Cài Đặt App Ra Màn Hình Chính (PWA)
+
+Ứng dụng tích hợp sẵn `manifest.webmanifest` (`orientation: "landscape"`, `display: "standalone"`) và Service Worker (`sw.js`) để chơi toàn màn hình ngang mượt như app gốc:
+
+- **Android (Chrome / Edge)**: Mở trang web → bấm nút **`📲 Cài App`** trên thanh tiêu đề để cài với 1 chạm.
+- **iPhone / iPad (Safari)**: Mở trang web → bấm nút **Chia sẻ (`⬆️`)** → chọn **"Thêm vào MH chính" (Add to Home Screen)** → mở từ biểu tượng trên màn hình chính và xoay ngang điện thoại để chơi toàn màn hình!
 
 ---
 
 ## 🌐 Cách Chơi Online Với Người Yêu
 
-### Cách 1: Chơi miễn phí ngay trên GitHub Pages (Online P2P)
+### Cách 1: Chơi miễn phí ngay trên GitHub Pages (Online P2P WebRTC)
 1. Vào GitHub repository: **Settings → Pages → Build and deployment → Source: `GitHub Actions`**.
 2. Đợi workflow `Deploy Góc Game Hai Đứa to GitHub Pages` chạy xong (~1 phút).
 3. Mở trang web tại: **`https://lev24197.github.io/vinhyeuly/`**.
-4. Một người bấm **Tạo Phòng Online (Online P2P)** → bấm **Sao chép Link Mời 💕** gửi cho người thương → vào chơi ngay!
+4. Một người chọn trò chơi → bấm **Tạo Phòng (Online P2P)** → bấm **Sao chép Link Mời 💕** gửi cho người thương → vào chơi ngay!
 
 ### Cách 2: Deploy Server Socket.IO miễn phí lên Render (ổn định 100% trên mọi mạng 4G/5G)
 1. Vào [render.com](https://render.com) → **New → Blueprint** → kết nối repository GitHub `vinhyeuly`.
 2. Render tự đọc file `render.yaml`, build cả frontend & backend và cấp đường dẫn `https://<ten-app>.onrender.com`.
-3. Hai bạn mở cùng đường dẫn đó và chọn chế độ **Server Socket.IO** để chơi siêu mượt trên cả Wi-Fi lẫn 4G/5G!
+3. Hai bạn mở cùng đường dẫn đó (hoặc nhập URL server trong mục **Server Socket.IO**) để chơi ổn định trên cả Wi-Fi lẫn 4G/5G!
 
 ---
 
@@ -42,17 +75,19 @@ npm install
 # Chạy song song Server Socket.IO (port 3001) và Web Frontend (port 5173)
 npm run dev
 
-# Chạy toàn bộ kiểm thử tự động
+# Chạy toàn bộ bộ kiểm thử tự động (shared + server + web)
 npm test
 
-# Kiểm tra TypeScript & build production
+# Kiểm tra TypeScript & build production toàn monorepo
 npm run typecheck
 npm run build
 ```
 
+---
+
 ## 📁 Cấu Trúc Dự Án
 
-- `packages/shared`: Logic game thuần TypeScript (`MonopolyEngine`, `BotAI`, bản đồ 40 ô, 32 lá bài, danh mục game).
-- `apps/server`: Backend Node.js + Express + Socket.IO quản lý phòng, reconnect, Bot loop và phục vụ static production.
-- `apps/web`: Frontend React 19 + TypeScript + Vite + Tailwind CSS với lớp `GameTransport` hỗ trợ 3 chế độ (`P2P WebRTC`, `Socket.IO`, `Chơi 1 Máy / Bot AI`).
+- `packages/shared/src/games/`: 12 game engine thuần TypeScript kèm Bot AI và unit test độc lập (`monopoly`, `caro`, `tienlen`, `ludo`, `drawguess`, `lieng`, `phom`, `xidach`, `uno`, `battleship`, `couplequiz`, `memory`), danh mục `registry.ts` và bộ điều phối chung `dispatch.ts`.
+- `apps/server`: Backend Node.js + Express + Socket.IO quản lý phòng đa trò chơi (`room:create`, `room:switchGame`), reconnect, Bot loop và phục vụ bản build production.
+- `apps/web`: Frontend React 19 + TypeScript + Vite + Tailwind CSS v4 với `GameTransport` (`P2P WebRTC`, `Socket.IO`, `1 Máy / Bot AI`), 4 chủ đề màu, Bảng Vàng Cặp Đôi, Web Audio Lo-Fi và PWA (`manifest.webmanifest`, `sw.js`).
 - `.github/workflows/deploy-pages.yml`: CI/CD tự động test, build và xuất bản lên GitHub Pages.
