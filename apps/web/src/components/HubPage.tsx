@@ -241,8 +241,8 @@ export function HubPage({
               <p className="text-rose-50/95 text-xs sm:text-sm lg:text-base font-medium max-w-xl leading-relaxed">
                 Tạo phòng trong 3 giây, gửi link mời cho người thương và đổi mượt giữa{' '}
                 <strong>{availableGames.length} trò chơi siêu vui</strong> ngay trong cùng 1 phòng — từ{' '}
-                <strong>Game Bài Việt</strong> (Tiến Lên, Sâm Lốc, Liêng, Phỏm, Xì Dách, UNO) đến{' '}
-                <strong>Cờ & Chiến Thuật</strong> và <strong>Khúc Côn Cầu & Mini-game Cặp Đôi</strong>!
+                <strong>{categoryCounts.card} Game Bài đỉnh cao</strong> (Tiến Lên, Sâm Lốc, Mậu Binh, Poker, Xì Tố, Bài Cào, Phỏm, Liêng, Cát Tê, Bài Tấn, Xì Dách, UNO) đến{' '}
+                <strong>Nối Từ Tiếng Việt</strong>, <strong>Cờ &amp; Chiến Thuật</strong> và <strong>Mini-game Cặp Đôi</strong>!
               </p>
             </div>
 
@@ -373,7 +373,7 @@ export function HubPage({
           <LoveCounterCard defaultPartnerA={profile.name} />
         </section>
 
-        {/* Couple Arcade Grid: All 14 Available Games with Category Filter Pills */}
+        {/* Couple Arcade Grid: All 22 Available Games with Category Filter Pills */}
         <section className="space-y-3.5 sm:space-y-4">
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
             <h2 className="text-lg sm:text-2xl font-black flex items-center gap-2 shrink-0">

@@ -13,7 +13,14 @@ export type GameId =
   | 'memory'
   | 'connect4'
   | 'airhockey'
-  | 'samloc';
+  | 'samloc'
+  | 'noitu'
+  | 'maubinh'
+  | 'poker'
+  | 'baicao'
+  | 'catte'
+  | 'xito'
+  | 'baitan';
 
 export const ALL_GAME_IDS: readonly GameId[] = [
   'monopoly',
@@ -31,6 +38,13 @@ export const ALL_GAME_IDS: readonly GameId[] = [
   'connect4',
   'airhockey',
   'samloc',
+  'noitu',
+  'maubinh',
+  'poker',
+  'baicao',
+  'catte',
+  'xito',
+  'baitan',
 ] as const;
 
 export type GameCategory = 'board' | 'card' | 'couple';
@@ -338,6 +352,125 @@ export const COUPLE_GAMES: CoupleGameMeta[] = [
     accentFrom: '#4F46E5',
     accentTo: '#D97706',
     tags: ['10 lá tốc độ', 'Báo Sâm x2', 'Tứ quý chặt 2'],
+  },
+  {
+    id: 'noitu',
+    name: 'Nối Từ Tiếng Việt',
+    subtitle: 'Đấu Trí Từ Vựng 2.200+ Từ',
+    description:
+      'Nối đuôi từ ghép 2 tiếng chuẩn tiếng Việt (Hạnh phúc → Phúc hậu → Hậu đậu...) với hơn 2.200 từ thông dụng, gõ không dấu siêu nhanh, Từ Độc +50 điểm & đấu 3 tim!',
+    emoji: '🔤',
+    status: 'available',
+    playersLabel: '2 – 4 người (có Bot AI)',
+    durationLabel: '5 – 15 phút',
+    minPlayers: 2,
+    maxPlayers: 4,
+    category: 'couple',
+    accentFrom: '#0EA5E9',
+    accentTo: '#6366F1',
+    tags: ['2.200+ từ Việt', 'Hỗ trợ không dấu', 'Từ độc +50đ'],
+  },
+  {
+    id: 'maubinh',
+    name: 'Mậu Binh',
+    subtitle: 'Binh Xập Xám 13 Lá • 3 Chi',
+    description:
+      'Xếp 13 lá thành 3 chi Đầu – Giữa – Cuối tránh Binh Lủng, săn Mậu Binh Tới Trắng, Sập 3 Chi ăn gấp đôi và nút ✨ Xếp Gợi Ý thông minh 1 chạm!',
+    emoji: '🀄',
+    status: 'available',
+    playersLabel: '2 – 4 người (có Bot AI)',
+    durationLabel: '8 – 15 phút',
+    minPlayers: 2,
+    maxPlayers: 4,
+    category: 'card',
+    accentFrom: '#059669',
+    accentTo: '#D97706',
+    tags: ['13 lá • 3 Chi', '✨ Xếp gợi ý AI', 'Sập 3 chi x2'],
+  },
+  {
+    id: 'poker',
+    name: "Poker Hold'em",
+    subtitle: "Texas Hold'em 4 Vòng Tố",
+    description:
+      'Đấu trí Poker quốc tế chuẩn chỉnh qua 4 vòng Pre-Flop, Flop, Turn, River — lật 5 lá bài chung, Tố / Theo / Tất tay Side-Pot và săn Sảnh Chúa đỉnh cao!',
+    emoji: '♠️',
+    status: 'available',
+    playersLabel: '2 – 4 người (có Bot AI)',
+    durationLabel: '10 – 20 phút',
+    minPlayers: 2,
+    maxPlayers: 4,
+    category: 'card',
+    accentFrom: '#047857',
+    accentTo: '#111827',
+    tags: ['5 lá chung', '4 vòng Tố', 'All-In Side Pot'],
+  },
+  {
+    id: 'baicao',
+    name: 'Bài Cào / Ba Cây',
+    subtitle: 'Nặn 3 Lá • Sáp x3 • Ba Tây x2',
+    description:
+      'Chia 3 lá bài Tết nặn từng lá cực hồi hộp! Chọn Cào Rùa ăn trọn Pot hoặc Cào Cái 1v1 so Sáp x3, Ba Tây x2 và 9 Nút siêu nhanh vui!',
+    emoji: '🎴',
+    status: 'available',
+    playersLabel: '2 – 4 người (có Bot AI)',
+    durationLabel: '3 – 8 phút',
+    minPlayers: 2,
+    maxPlayers: 4,
+    category: 'card',
+    accentFrom: '#DC2626',
+    accentTo: '#D97706',
+    tags: ['Nặn từng lá 3D', 'Cào Rùa & Cào Cái', 'Sáp x3 • Ba Tây x2'],
+  },
+  {
+    id: 'catte',
+    name: 'Cát Tê 6 Lá',
+    subtitle: 'Sắc Tê Miền Nam • Chưng Bài',
+    description:
+      'Bộ môn bài 6 lá miền Nam kinh điển: giữ Tồn qua 4 vòng tránh Chết Tùng, cướp quyền Chưng bài vòng 5 và lật lá cuối định đoạt kịch tính!',
+    emoji: '🃏',
+    status: 'available',
+    playersLabel: '2 – 4 người (có Bot AI)',
+    durationLabel: '5 – 12 phút',
+    minPlayers: 2,
+    maxPlayers: 4,
+    category: 'card',
+    accentFrom: '#7C3AED',
+    accentTo: '#C026D3',
+    tags: ['6 lá kinh điển', 'Giữ Tồn • Chưng bài', 'Thắng Trắng'],
+  },
+  {
+    id: 'xito',
+    name: 'Xì Tố 5 Lá',
+    subtitle: 'Bộ 32 Lá (7–A) • 4 Lá Ngửa',
+    description:
+      'Cân não Xì Tố chuẩn Việt chỉ dùng 32 lá từ 7 đến Át: 1 lá Tẩy bí mật + 4 lá ngửa dần mỗi vòng, đọc bài đối thủ để Tố hoặc Tất tay!',
+    emoji: '♥️',
+    status: 'available',
+    playersLabel: '2 – 4 người (có Bot AI)',
+    durationLabel: '5 – 15 phút',
+    minPlayers: 2,
+    maxPlayers: 4,
+    category: 'card',
+    accentFrom: '#1D4ED8',
+    accentTo: '#7C3AED',
+    tags: ['32 lá (7–A)', '1 Tẩy + 4 Ngửa', 'Tố 4 vòng'],
+  },
+  {
+    id: 'baitan',
+    name: 'Bài Tấn',
+    subtitle: 'Tấn Công • Đỡ Bài • Chất Chưởng',
+    description:
+      'Đấu trí Bài Tấn (Durak Việt): chia 8 lá, bốc Chất Chưởng, nối lượt Tấn cùng số cực gắt — ép đối thủ Ôm bài hoặc dọn sạch tay về nhất!',
+    emoji: '⚔️',
+    status: 'available',
+    playersLabel: '2 – 4 người (có Bot AI)',
+    durationLabel: '8 – 15 phút',
+    minPlayers: 2,
+    maxPlayers: 4,
+    category: 'card',
+    accentFrom: '#B45309',
+    accentTo: '#059669',
+    tags: ['8 lá • Chất Chưởng', 'Nối Tấn cùng số', 'Ép Ôm bài'],
   },
 ];
 

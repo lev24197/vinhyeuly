@@ -116,9 +116,9 @@ describe('Couple Scoreboard & Themes', () => {
     expect(summary.headToHead!.winsA + summary.headToHead!.winsB).toBe(6); // 4 Vinh + 2 Ly (1 bot win excluded)
   });
 
-  it('auto-unlocks all 18 couple achievements celebrating all 15 games and milestones', () => {
+  it('auto-unlocks all 25 couple achievements celebrating all 22 games and milestones', () => {
     const initial = getScoreboardSummary(loadScoreboard());
-    expect(initial.achievements).toHaveLength(18);
+    expect(initial.achievements).toHaveLength(25);
     expect(initial.unlockedAchievementCount).toBe(0);
 
     const sequence = [
@@ -137,6 +137,13 @@ describe('Couple Scoreboard & Themes', () => {
       { key: 'a13', gameId: 'connect4', gameName: 'Thả Xu 4 Hàng', winner: 'Vinh', ts: 1300 },
       { key: 'a14', gameId: 'airhockey', gameName: 'Khúc Côn Cầu Bàn', winner: 'Ly', ts: 1400 },
       { key: 'a15', gameId: 'sam-loc', gameName: 'Sâm Lốc', winner: 'Vinh', ts: 1500 },
+      { key: 'a16', gameId: 'noi-tu', gameName: 'Nối Từ Tiếng Việt', winner: 'Ly', ts: 1600 },
+      { key: 'a17', gameId: 'mau-binh', gameName: 'Mậu Binh', winner: 'Vinh', ts: 1700 },
+      { key: 'a18', gameId: 'poker', gameName: "Poker Texas Hold'em", winner: 'Ly', ts: 1800 },
+      { key: 'a19', gameId: 'bai-cao', gameName: 'Bài Cào / Ba Cây', winner: 'Vinh', ts: 1900 },
+      { key: 'a20', gameId: 'cat-te', gameName: 'Cát Tê 6 Lá', winner: 'Ly', ts: 2000 },
+      { key: 'a21', gameId: 'xi-to', gameName: 'Xì Tố 5 Lá', winner: 'Vinh', ts: 2100 },
+      { key: 'a22', gameId: 'bai-tan', gameName: 'Bài Tấn', winner: 'Ly', ts: 2200 },
     ];
 
     for (const s of sequence) {
@@ -153,17 +160,28 @@ describe('Couple Scoreboard & Themes', () => {
     }
 
     const summary = getScoreboardSummary(loadScoreboard());
-    expect(summary.uniqueGamesPlayed).toHaveLength(15);
-    expect(summary.unlockedAchievementCount).toBe(18);
-    expect(summary.achievements.find((b) => b.id === 'collector_6')?.unlocked).toBe(true);
-    expect(summary.achievements.find((b) => b.id === 'xidach_winner')?.unlocked).toBe(true);
-    expect(summary.achievements.find((b) => b.id === 'uno_winner')?.unlocked).toBe(true);
-    expect(summary.achievements.find((b) => b.id === 'battleship_admiral')?.unlocked).toBe(true);
-    expect(summary.achievements.find((b) => b.id === 'couplequiz_soulmates')?.unlocked).toBe(true);
-    expect(summary.achievements.find((b) => b.id === 'memory_genius')?.unlocked).toBe(true);
-    expect(summary.achievements.find((b) => b.id === 'connect4_king')?.unlocked).toBe(true);
-    expect(summary.achievements.find((b) => b.id === 'airhockey_reflex')?.unlocked).toBe(true);
-    expect(summary.achievements.find((b) => b.id === 'samloc_boss')?.unlocked).toBe(true);
+    expect(summary.uniqueGamesPlayed).toHaveLength(22);
+    expect(summary.unlockedAchievementCount).toBe(25);
+    for (const id of [
+      'collector_6',
+      'xidach_winner',
+      'uno_winner',
+      'battleship_admiral',
+      'couplequiz_soulmates',
+      'memory_genius',
+      'connect4_king',
+      'airhockey_reflex',
+      'samloc_boss',
+      'noitu_master',
+      'maubinh_master',
+      'poker_king',
+      'baicao_god',
+      'catte_boss',
+      'xito_shark',
+      'baitan_warlord',
+    ]) {
+      expect(summary.achievements.find((b) => b.id === id)?.unlocked).toBe(true);
+    }
     for (const badge of summary.achievements) {
       expect(badge.unlocked).toBe(true);
     }

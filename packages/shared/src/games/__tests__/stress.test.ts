@@ -173,6 +173,8 @@ function isSimultaneousPhase(gameId: string, state: Record<string, unknown>): bo
   if (gameId === 'couplequiz' && phase === 'answering') return true;
   if (gameId === 'battleship' && phase === 'setup') return true;
   if (gameId === 'xidach' && phase === 'betting') return true;
+  if (gameId === 'maubinh' && phase === 'arranging') return true;
+  if (gameId === 'baicao' && (phase === 'betting' || phase === 'peeling')) return true;
   if (gameId === 'airhockey') return true;
   return false;
 }

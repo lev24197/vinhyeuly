@@ -140,6 +140,69 @@ import {
   type SamLocSettings,
   type SamLocState,
 } from './samloc/index.js';
+import {
+  DEFAULT_NOITU_SETTINGS,
+  applyNoiTuAction,
+  createInitialNoiTuState,
+  getNextNoiTuBotAction,
+  type NoiTuAction,
+  type NoiTuSettings,
+  type NoiTuState,
+} from './noitu/index.js';
+import {
+  DEFAULT_MAUBINH_SETTINGS,
+  applyMauBinhAction,
+  createInitialMauBinhState,
+  getNextMauBinhBotAction,
+  type MauBinhAction,
+  type MauBinhSettings,
+  type MauBinhState,
+} from './maubinh/index.js';
+import {
+  DEFAULT_POKER_SETTINGS,
+  applyPokerAction,
+  createInitialPokerState,
+  getNextPokerBotAction,
+  type PokerAction,
+  type PokerSettings,
+  type PokerState,
+} from './poker/index.js';
+import {
+  DEFAULT_BAICAO_SETTINGS,
+  applyBaiCaoAction,
+  createInitialBaiCaoState,
+  getNextBaiCaoBotAction,
+  type BaiCaoAction,
+  type BaiCaoSettings,
+  type BaiCaoState,
+} from './baicao/index.js';
+import {
+  DEFAULT_CATTE_SETTINGS,
+  applyCatTeAction,
+  createInitialCatTeState,
+  getNextCatTeBotAction,
+  type CatTeAction,
+  type CatTeSettings,
+  type CatTeState,
+} from './catte/index.js';
+import {
+  DEFAULT_XITO_SETTINGS,
+  applyXiToAction,
+  createInitialXiToState,
+  getNextXiToBotAction,
+  type XiToAction,
+  type XiToSettings,
+  type XiToState,
+} from './xito/index.js';
+import {
+  DEFAULT_BAITAN_SETTINGS,
+  applyBaiTanAction,
+  createInitialBaiTanState,
+  getNextBaiTanBotAction,
+  type BaiTanAction,
+  type BaiTanSettings,
+  type BaiTanState,
+} from './baitan/index.js';
 
 export interface GameActionResult<TState = unknown> {
   state: TState;
@@ -481,5 +544,103 @@ registerGameEngine<SamLocState, SamLocAction, SamLocSettings>({
   applyAction: (state, action, rng = defaultRng) =>
     applySamLocAction(state, action, rng),
   getNextBotAction: (state) => getNextSamLocBotAction(state),
+  isGameOver: (state) => state.phase === 'round_over',
+});
+
+// 16. Nối Từ Tiếng Việt (Vietnamese 2-Syllable Word Chain Battle)
+registerGameEngine<NoiTuState, NoiTuAction, NoiTuSettings>({
+  id: 'noitu',
+  minPlayers: 2,
+  maxPlayers: 4,
+  getDefaultSettings: () => ({ ...DEFAULT_NOITU_SETTINGS }),
+  createInitialState: (players, settings, rng = defaultRng) =>
+    createInitialNoiTuState(players, settings, rng),
+  applyAction: (state, action, rng = defaultRng) =>
+    applyNoiTuAction(state, action, rng),
+  getNextBotAction: (state) => getNextNoiTuBotAction(state),
+  isGameOver: (state) => state.phase === 'game_over',
+});
+
+// 17. Mậu Binh (Binh Xập Xám — Vietnamese 13-Card 3-Chi Arrangement)
+registerGameEngine<MauBinhState, MauBinhAction, MauBinhSettings>({
+  id: 'maubinh',
+  minPlayers: 2,
+  maxPlayers: 4,
+  getDefaultSettings: () => ({ ...DEFAULT_MAUBINH_SETTINGS }),
+  createInitialState: (players, settings, rng = defaultRng) =>
+    createInitialMauBinhState(players, settings, rng),
+  applyAction: (state, action, rng = defaultRng) =>
+    applyMauBinhAction(state, action, rng),
+  getNextBotAction: (state) => getNextMauBinhBotAction(state),
+  isGameOver: (state) => state.phase === 'showdown',
+});
+
+// 18. Poker Texas Hold'em (4-Street Community Card Poker)
+registerGameEngine<PokerState, PokerAction, PokerSettings>({
+  id: 'poker',
+  minPlayers: 2,
+  maxPlayers: 4,
+  getDefaultSettings: () => ({ ...DEFAULT_POKER_SETTINGS }),
+  createInitialState: (players, settings, rng = defaultRng) =>
+    createInitialPokerState(players, settings, rng),
+  applyAction: (state, action, rng = defaultRng) =>
+    applyPokerAction(state, action, rng),
+  getNextBotAction: (state) => getNextPokerBotAction(state),
+  isGameOver: (state) => state.phase === 'showdown',
+});
+
+// 19. Bài Cào / Ba Cây (Vietnamese 3-Card Peel & Showdown)
+registerGameEngine<BaiCaoState, BaiCaoAction, BaiCaoSettings>({
+  id: 'baicao',
+  minPlayers: 2,
+  maxPlayers: 4,
+  getDefaultSettings: () => ({ ...DEFAULT_BAICAO_SETTINGS }),
+  createInitialState: (players, settings, rng = defaultRng) =>
+    createInitialBaiCaoState(players, settings, rng),
+  applyAction: (state, action, rng = defaultRng) =>
+    applyBaiCaoAction(state, action, rng),
+  getNextBotAction: (state) => getNextBaiCaoBotAction(state),
+  isGameOver: (state) => state.phase === 'showdown',
+});
+
+// 20. Cát Tê / Sắc Tê 6 Lá (Southern Vietnamese 6-Card Trick-Taking)
+registerGameEngine<CatTeState, CatTeAction, CatTeSettings>({
+  id: 'catte',
+  minPlayers: 2,
+  maxPlayers: 4,
+  getDefaultSettings: () => ({ ...DEFAULT_CATTE_SETTINGS }),
+  createInitialState: (players, settings, rng = defaultRng) =>
+    createInitialCatTeState(players, settings, rng),
+  applyAction: (state, action, rng = defaultRng) =>
+    applyCatTeAction(state, action, rng),
+  getNextBotAction: (state) => getNextCatTeBotAction(state),
+  isGameOver: (state) => state.phase === 'round_over',
+});
+
+// 21. Xì Tố 5 Lá (Vietnamese 32-Card Stud Poker, 7..A)
+registerGameEngine<XiToState, XiToAction, XiToSettings>({
+  id: 'xito',
+  minPlayers: 2,
+  maxPlayers: 4,
+  getDefaultSettings: () => ({ ...DEFAULT_XITO_SETTINGS }),
+  createInitialState: (players, settings, rng = defaultRng) =>
+    createInitialXiToState(players, settings, rng),
+  applyAction: (state, action, rng = defaultRng) =>
+    applyXiToAction(state, action, rng),
+  getNextBotAction: (state) => getNextXiToBotAction(state),
+  isGameOver: (state) => state.phase === 'showdown',
+});
+
+// 22. Bài Tấn (Vietnamese Attack & Defend / Durak)
+registerGameEngine<BaiTanState, BaiTanAction, BaiTanSettings>({
+  id: 'baitan',
+  minPlayers: 2,
+  maxPlayers: 4,
+  getDefaultSettings: () => ({ ...DEFAULT_BAITAN_SETTINGS }),
+  createInitialState: (players, settings, rng = defaultRng) =>
+    createInitialBaiTanState(players, settings, rng),
+  applyAction: (state, action, rng = defaultRng) =>
+    applyBaiTanAction(state, action, rng),
+  getNextBotAction: (state) => getNextBaiTanBotAction(state),
   isGameOver: (state) => state.phase === 'round_over',
 });

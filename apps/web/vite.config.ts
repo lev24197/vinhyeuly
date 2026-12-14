@@ -16,6 +16,12 @@ export default defineConfig({
       output: {
         manualChunks(id) {
           const normalized = id.replace(/\\/g, '/');
+          if (normalized.includes('/packages/shared/src/games/noitu/dictionary')) {
+            return 'shared-noitu-dict';
+          }
+          if (normalized.includes('/packages/shared/src/')) {
+            return 'shared-engines';
+          }
           if (!normalized.includes('/node_modules/')) return undefined;
           if (
             normalized.includes('/node_modules/react/') ||

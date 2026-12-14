@@ -4,10 +4,16 @@ import {
   type AirHockeyAction,
   type AirHockeyState,
   type AnyGameAction,
+  type BaiCaoAction,
+  type BaiCaoState,
+  type BaiTanAction,
+  type BaiTanState,
   type BattleshipAction,
   type BattleshipState,
   type CaroAction,
   type CaroState,
+  type CatTeAction,
+  type CatTeState,
   type Connect4Action,
   type Connect4State,
   type CoupleQuizAction,
@@ -19,13 +25,19 @@ import {
   type LiengState,
   type LudoAction,
   type LudoState,
+  type MauBinhAction,
+  type MauBinhState,
   type MemoryAction,
   type MemoryState,
   type MonopolyAction,
+  type NoiTuAction,
+  type NoiTuState,
   type PartialGameSettings,
   type PhomAction,
   type PhomState,
   type PlayerProfile,
+  type PokerAction,
+  type PokerState,
   type ReactionEmoji,
   type RoomSnapshot,
   type SamLocAction,
@@ -37,6 +49,8 @@ import {
   type UnoState,
   type XiDachAction,
   type XiDachState,
+  type XiToAction,
+  type XiToState,
 } from '@couple-games/shared';
 import { Loader2 } from 'lucide-react';
 import { CoupleDareWheelModal } from './components/CoupleDareWheelModal';
@@ -113,6 +127,27 @@ const AirHockeyGame = lazy(() =>
 );
 const SamLocGame = lazy(() =>
   import('./components/samloc/SamLocGame').then((m) => ({ default: m.SamLocGame }))
+);
+const NoiTuGame = lazy(() =>
+  import('./components/noitu/NoiTuGame').then((m) => ({ default: m.NoiTuGame }))
+);
+const MauBinhGame = lazy(() =>
+  import('./components/maubinh/MauBinhGame').then((m) => ({ default: m.MauBinhGame }))
+);
+const PokerGame = lazy(() =>
+  import('./components/poker/PokerGame').then((m) => ({ default: m.PokerGame }))
+);
+const BaiCaoGame = lazy(() =>
+  import('./components/baicao/BaiCaoGame').then((m) => ({ default: m.BaiCaoGame }))
+);
+const CatTeGame = lazy(() =>
+  import('./components/catte/CatTeGame').then((m) => ({ default: m.CatTeGame }))
+);
+const XiToGame = lazy(() =>
+  import('./components/xito/XiToGame').then((m) => ({ default: m.XiToGame }))
+);
+const BaiTanGame = lazy(() =>
+  import('./components/baitan/BaiTanGame').then((m) => ({ default: m.BaiTanGame }))
 );
 
 const TERMINAL_PHASES = new Set(['game_over', 'round_over', 'hand_over', 'showdown']);
@@ -526,6 +561,62 @@ export function App() {
             onAction={(action: SamLocAction) => t.sendAction(action as AnyGameAction)}
           />
         );
+      case 'noitu':
+        return (
+          <NoiTuGame
+            {...commonProps}
+            state={snap.gameState as NoiTuState}
+            onAction={(action: NoiTuAction) => t.sendAction(action as AnyGameAction)}
+          />
+        );
+      case 'maubinh':
+        return (
+          <MauBinhGame
+            {...commonProps}
+            state={snap.gameState as MauBinhState}
+            onAction={(action: MauBinhAction) => t.sendAction(action as AnyGameAction)}
+          />
+        );
+      case 'poker':
+        return (
+          <PokerGame
+            {...commonProps}
+            state={snap.gameState as PokerState}
+            onAction={(action: PokerAction) => t.sendAction(action as AnyGameAction)}
+          />
+        );
+      case 'baicao':
+        return (
+          <BaiCaoGame
+            {...commonProps}
+            state={snap.gameState as BaiCaoState}
+            onAction={(action: BaiCaoAction) => t.sendAction(action as AnyGameAction)}
+          />
+        );
+      case 'catte':
+        return (
+          <CatTeGame
+            {...commonProps}
+            state={snap.gameState as CatTeState}
+            onAction={(action: CatTeAction) => t.sendAction(action as AnyGameAction)}
+          />
+        );
+      case 'xito':
+        return (
+          <XiToGame
+            {...commonProps}
+            state={snap.gameState as XiToState}
+            onAction={(action: XiToAction) => t.sendAction(action as AnyGameAction)}
+          />
+        );
+      case 'baitan':
+        return (
+          <BaiTanGame
+            {...commonProps}
+            state={snap.gameState as BaiTanState}
+            onAction={(action: BaiTanAction) => t.sendAction(action as AnyGameAction)}
+          />
+        );
       default: {
         const meta = getGameMeta(snap.gameId);
         return (
@@ -603,7 +694,7 @@ export function App() {
           {renderActiveGame(snapshot, myPlayerId, t)}
         </Suspense>
 
-        {/* Post-game floating Couple Dare Wheel pill (appears when any of the 14 games finishes) */}
+        {/* Post-game floating Couple Dare Wheel pill (appears when any of the 22 games finishes) */}
         {terminalMatchInfo && !dareWheelState.open && (
           <button
             type="button"

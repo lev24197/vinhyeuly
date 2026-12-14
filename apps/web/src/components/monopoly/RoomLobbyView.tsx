@@ -3,17 +3,23 @@ import {
   COUPLE_GAMES,
   COUPLE_QUIZ_CATEGORIES,
   DEFAULT_AIR_HOCKEY_SETTINGS,
+  DEFAULT_BAICAO_SETTINGS,
   DEFAULT_BATTLESHIP_SETTINGS,
   DEFAULT_CARO_SETTINGS,
+  DEFAULT_CATTE_SETTINGS,
   DEFAULT_COUPLE_QUIZ_SETTINGS,
   DEFAULT_DRAWGUESS_SETTINGS,
   DEFAULT_LIENG_SETTINGS,
   DEFAULT_LUDO_SETTINGS,
+  DEFAULT_MAUBINH_SETTINGS,
   DEFAULT_MEMORY_SETTINGS,
+  DEFAULT_NOITU_SETTINGS,
+  DEFAULT_POKER_SETTINGS,
   DEFAULT_SAMLOC_SETTINGS,
   DEFAULT_TIENLEN_SETTINGS,
   DEFAULT_UNO_SETTINGS,
   DEFAULT_XIDACH_SETTINGS,
+  DEFAULT_XITO_SETTINGS,
   PLAYER_AVATARS,
   REACTION_EMOJIS,
   XIDACH_BET_PRESETS,
@@ -22,6 +28,7 @@ import {
   getGameMeta,
   type AirHockeyBotLevel,
   type AirHockeyTargetScore,
+  type BaiCaoMode,
   type GameId,
   type MemoryDifficulty,
   type PartialGameSettings,
@@ -255,6 +262,34 @@ export function RoomLobbyView({
   );
   const samLocInstantWin = Boolean(
     snapshot.settings?.instantWinEnabled ?? DEFAULT_SAMLOC_SETTINGS.instantWinEnabled
+  );
+  const noiTuStrictDictionary = Boolean(
+    snapshot.settings?.strictDictionary ?? DEFAULT_NOITU_SETTINGS.strictDictionary
+  );
+  const noiTuTurnSeconds = Number(
+    snapshot.settings?.turnSeconds ?? DEFAULT_NOITU_SETTINGS.turnSeconds
+  );
+  const noiTuMaxLives = Number(
+    snapshot.settings?.maxLives ?? DEFAULT_NOITU_SETTINGS.maxLives
+  );
+  const baiCaoMode: BaiCaoMode =
+    snapshot.settings?.mode === 'cai' ? 'cai' : DEFAULT_BAICAO_SETTINGS.mode;
+  const baiCaoAnte = Number(snapshot.settings?.ante ?? DEFAULT_BAICAO_SETTINGS.ante);
+  const pokerStartingChips = Number(
+    snapshot.settings?.startingChips ?? DEFAULT_POKER_SETTINGS.startingChips
+  );
+  const pokerBigBlind = Number(
+    snapshot.settings?.bigBlind ?? DEFAULT_POKER_SETTINGS.bigBlind
+  );
+  const xiToStartingChips = Number(
+    snapshot.settings?.startingChips ?? DEFAULT_XITO_SETTINGS.startingChips
+  );
+  const xiToAnte = Number(snapshot.settings?.ante ?? DEFAULT_XITO_SETTINGS.ante);
+  const mauBinhNaturalEnabled = Boolean(
+    snapshot.settings?.naturalEnabled ?? DEFAULT_MAUBINH_SETTINGS.naturalEnabled
+  );
+  const catTeInstantWinEnabled = Boolean(
+    snapshot.settings?.instantWinEnabled ?? DEFAULT_CATTE_SETTINGS.instantWinEnabled
   );
 
   return (
@@ -1197,6 +1232,336 @@ export function RoomLobbyView({
                     />
                   </label>
                 </div>
+              </div>
+            )}
+
+            {/* NOI TU SETTINGS */}
+            {snapshot.gameId === 'noitu' && (
+              <div className="space-y-2.5">
+                <div className="p-3 rounded-2xl bg-sky-50/80 border border-sky-200 text-xs font-semibold text-sky-950 leading-relaxed">
+                  🔤 <strong>Nối Từ Tiếng Việt (2.200+ từ):</strong> Nối tiếp bằng từ ghép 2 tiếng bắt đầu từ tiếng cuối của từ trước (VD: <em>Hạnh phúc → Phúc hậu → Hậu đậu</em>). Hỗ trợ gõ không dấu, dùng gợi ý 💡 và săn <strong>💥 Từ Độc +50 điểm</strong>!
+                </div>
+                <div className="grid sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-xs font-bold text-slate-500 mb-1.5">
+                      Thời gian mỗi lượt
+                    </label>
+                    <div className="grid grid-cols-3 gap-1.5">
+                      {[15, 20, 30].map((secs) => (
+                        <button
+                          key={secs}
+                          type="button"
+                          disabled={!isHost}
+                          onClick={() => onUpdateSettings({ turnSeconds: secs })}
+                          className={`py-2 px-2 rounded-xl border-2 text-xs font-extrabold transition ${
+                            noiTuTurnSeconds === secs
+                              ? 'border-sky-400 bg-sky-50 text-sky-700'
+                              : 'border-slate-200 text-slate-500'
+                          } ${isHost ? 'cursor-pointer' : 'opacity-75 cursor-default'}`}
+                        >
+                          {secs} giây
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold text-slate-500 mb-1.5">
+                      Số mạng tim ❤️
+                    </label>
+                    <div className="grid grid-cols-3 gap-1.5">
+                      {[2, 3, 5].map((lives) => (
+                        <button
+                          key={lives}
+                          type="button"
+                          disabled={!isHost}
+                          onClick={() => onUpdateSettings({ maxLives: lives })}
+                          className={`py-2 px-2 rounded-xl border-2 text-xs font-extrabold transition ${
+                            noiTuMaxLives === lives
+                              ? 'border-rose-400 bg-rose-50 text-rose-600'
+                              : 'border-slate-200 text-slate-500'
+                          } ${isHost ? 'cursor-pointer' : 'opacity-75 cursor-default'}`}
+                        >
+                          {lives} ❤️
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+                <label className="flex items-center justify-between p-2.5 rounded-2xl bg-[#FFF8F3] border border-rose-100 cursor-pointer">
+                  <div>
+                    <div className="text-xs font-extrabold text-[#2D1B2E]">
+                      Kiểm tra từ điển chuẩn 2.200+ từ
+                    </div>
+                    <div className="text-[11px] text-slate-400 font-semibold">
+                      Tắt chế độ này để chơi tự do mọi cụm 2 tiếng khớp vần đầu
+                    </div>
+                  </div>
+                  <input
+                    type="checkbox"
+                    disabled={!isHost}
+                    checked={noiTuStrictDictionary}
+                    onChange={(e) => onUpdateSettings({ strictDictionary: e.target.checked })}
+                    className="w-4 h-4 accent-sky-600"
+                  />
+                </label>
+              </div>
+            )}
+
+            {/* MAU BINH RULES & SETTINGS */}
+            {snapshot.gameId === 'maubinh' && (
+              <div className="space-y-2.5">
+                <div className="p-3 rounded-2xl bg-emerald-50/80 border border-emerald-200 text-xs font-semibold text-emerald-950 leading-relaxed space-y-1">
+                  <div>
+                    🀄 <strong>Luật Mậu Binh (Binh Xập Xám 13 lá — 3 Chi):</strong>
+                  </div>
+                  <ul className="list-disc pl-4 space-y-0.5 text-[11px]">
+                    <li>Xếp 13 lá thành <strong>Chi Đầu (3 lá)</strong>, <strong>Chi Giữa (5 lá)</strong> và <strong>Chi Cuối (5 lá)</strong> sao cho <strong>Chi Cuối ≥ Chi Giữa ≥ Chi Đầu</strong> (vi phạm sẽ bị <strong>Binh Lủng</strong>!).</li>
+                    <li>Thắng cả 3 chi của đối thủ đạt <strong>🔥 Sập 3 Chi (x2 điểm)</strong>; có sẵn nút <strong>✨ Xếp Gợi Ý</strong> thông minh 1 chạm!</li>
+                  </ul>
+                </div>
+                <label className="flex items-center justify-between p-2.5 rounded-2xl bg-[#FFF8F3] border border-rose-100 cursor-pointer">
+                  <div>
+                    <div className="text-xs font-extrabold text-[#2D1B2E]">
+                      Luật Mậu Binh Tới Trắng
+                    </div>
+                    <div className="text-[11px] text-slate-400 font-semibold">
+                      Sảnh Rồng, 6 Đôi, 3 Thùng, 3 Sảnh thắng thưởng ngay
+                    </div>
+                  </div>
+                  <input
+                    type="checkbox"
+                    disabled={!isHost}
+                    checked={mauBinhNaturalEnabled}
+                    onChange={(e) => onUpdateSettings({ naturalEnabled: e.target.checked })}
+                    className="w-4 h-4 accent-emerald-600"
+                  />
+                </label>
+              </div>
+            )}
+
+            {/* POKER HOLD'EM SETTINGS */}
+            {snapshot.gameId === 'poker' && (
+              <div className="space-y-2.5">
+                <div className="p-3 rounded-2xl bg-emerald-50/80 border border-emerald-200 text-xs font-semibold text-emerald-950 leading-relaxed">
+                  ♠️ <strong>Luật Poker Texas Hold&apos;em (2 – 4 người):</strong> Mỗi người 2 lá bài tẩy kết hợp 5 lá chung mở qua 4 vòng (<strong>Pre-Flop → Flop → Turn → River</strong>). Hỗ trợ đủ Side-Pot, Split-Pot và tự động cấp lại 1.000 Xu khi hết!
+                </div>
+                <div className="grid sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-xs font-bold text-slate-500 mb-1.5">
+                      Xu khởi điểm
+                    </label>
+                    <div className="grid grid-cols-2 gap-1.5">
+                      {[1000, 2000].map((chips) => (
+                        <button
+                          key={chips}
+                          type="button"
+                          disabled={!isHost}
+                          onClick={() => onUpdateSettings({ startingChips: chips })}
+                          className={`py-2 px-2.5 rounded-xl border-2 text-xs font-extrabold transition ${
+                            pokerStartingChips === chips
+                              ? 'border-emerald-500 bg-emerald-50 text-emerald-700'
+                              : 'border-slate-200 text-slate-500'
+                          } ${isHost ? 'cursor-pointer' : 'opacity-75 cursor-default'}`}
+                        >
+                          {chips.toLocaleString('vi-VN')} Xu
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold text-slate-500 mb-1.5">
+                      Mức mù (Small / Big Blind)
+                    </label>
+                    <div className="grid grid-cols-3 gap-1.5">
+                      {(
+                        [
+                          { sb: 10, bb: 20 },
+                          { sb: 20, bb: 40 },
+                          { sb: 50, bb: 100 },
+                        ] as const
+                      ).map((opt) => (
+                        <button
+                          key={opt.bb}
+                          type="button"
+                          disabled={!isHost}
+                          onClick={() =>
+                            onUpdateSettings({
+                              smallBlind: opt.sb,
+                              bigBlind: opt.bb,
+                              minRaise: opt.bb,
+                            })
+                          }
+                          className={`py-2 px-1.5 rounded-xl border-2 text-xs font-extrabold transition ${
+                            pokerBigBlind === opt.bb
+                              ? 'border-emerald-500 bg-emerald-50 text-emerald-700'
+                              : 'border-slate-200 text-slate-500'
+                          } ${isHost ? 'cursor-pointer' : 'opacity-75 cursor-default'}`}
+                        >
+                          {opt.sb}/{opt.bb}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* BAI CAO SETTINGS */}
+            {snapshot.gameId === 'baicao' && (
+              <div className="space-y-2.5">
+                <div className="p-3 rounded-2xl bg-red-50/80 border border-red-200 text-xs font-semibold text-red-950 leading-relaxed">
+                  🎴 <strong>Luật Bài Cào / Ba Cây Tết:</strong> Chia 3 lá nặn từng lá hồi hộp! Thứ hạng: <strong>Sáp (x3)</strong> &gt; <strong>Ba Tây J/Q/K (x2)</strong> &gt; <strong>9 Nút → 0 Nút (Bù)</strong>. So lá cao nhất &amp; chất (♠ &lt; ♣ &lt; ♦ &lt; ♥) khi đồng điểm!
+                </div>
+                <div className="grid sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-xs font-bold text-slate-500 mb-1.5">
+                      Chế độ chơi
+                    </label>
+                    <div className="grid grid-cols-2 gap-1.5">
+                      {(
+                        [
+                          { id: 'rua', label: '🐢 Cào Rùa' },
+                          { id: 'cai', label: '👑 Cào Cái' },
+                        ] as const
+                      ).map((opt) => (
+                        <button
+                          key={opt.id}
+                          type="button"
+                          disabled={!isHost}
+                          onClick={() => onUpdateSettings({ mode: opt.id })}
+                          className={`py-2 px-2 rounded-xl border-2 text-xs font-extrabold transition ${
+                            baiCaoMode === opt.id
+                              ? 'border-red-400 bg-red-50 text-red-700'
+                              : 'border-slate-200 text-slate-500'
+                          } ${isHost ? 'cursor-pointer' : 'opacity-75 cursor-default'}`}
+                        >
+                          {opt.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold text-slate-500 mb-1.5">
+                      Mức gà sàn (Ante)
+                    </label>
+                    <div className="grid grid-cols-4 gap-1">
+                      {[20, 50, 100, 200].map((ante) => (
+                        <button
+                          key={ante}
+                          type="button"
+                          disabled={!isHost}
+                          onClick={() => onUpdateSettings({ ante })}
+                          className={`py-2 px-1 rounded-xl border-2 text-xs font-extrabold transition ${
+                            baiCaoAnte === ante
+                              ? 'border-amber-400 bg-amber-50 text-amber-800'
+                              : 'border-slate-200 text-slate-500'
+                          } ${isHost ? 'cursor-pointer' : 'opacity-75 cursor-default'}`}
+                        >
+                          {ante}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* CAT TE RULES & SETTINGS */}
+            {snapshot.gameId === 'catte' && (
+              <div className="space-y-2.5">
+                <div className="p-3 rounded-2xl bg-purple-50/80 border border-purple-200 text-xs font-semibold text-purple-950 leading-relaxed space-y-1">
+                  <div>
+                    🃏 <strong>Luật Cát Tê / Sắc Tê 6 Lá Miền Nam:</strong>
+                  </div>
+                  <ul className="list-disc pl-4 space-y-0.5 text-[11px]">
+                    <li><strong>Vòng 1–4:</strong> Đánh lá lớn hơn cùng chất để ăn bài giữ <strong>Tồn</strong> hoặc úp bài. Ai không có Tồn sau 4 vòng bị <strong>💀 Chết Tùng</strong>!</li>
+                    <li><strong>Vòng 5 (Chưng Bài) &amp; Vòng 6:</strong> Thắng vòng 5 giành quyền dẫn lá cuối — ai lớn nhất cùng chất thắng trọn ván!</li>
+                  </ul>
+                </div>
+                <label className="flex items-center justify-between p-2.5 rounded-2xl bg-[#FFF8F3] border border-rose-100 cursor-pointer">
+                  <div>
+                    <div className="text-xs font-extrabold text-[#2D1B2E]">Luật Thắng Trắng</div>
+                    <div className="text-[11px] text-slate-400 font-semibold">
+                      Tứ quý, 6 lá đồng chất hoặc ≥5 lá nhỏ hơn 6 thắng ngay
+                    </div>
+                  </div>
+                  <input
+                    type="checkbox"
+                    disabled={!isHost}
+                    checked={catTeInstantWinEnabled}
+                    onChange={(e) => onUpdateSettings({ instantWinEnabled: e.target.checked })}
+                    className="w-4 h-4 accent-purple-600"
+                  />
+                </label>
+              </div>
+            )}
+
+            {/* XI TO SETTINGS */}
+            {snapshot.gameId === 'xito' && (
+              <div className="space-y-2.5">
+                <div className="p-3 rounded-2xl bg-blue-50/80 border border-blue-200 text-xs font-semibold text-blue-950 leading-relaxed">
+                  ♥️ <strong>Luật Xì Tố 5 Lá (32 lá từ 7 đến Át):</strong> Chia 1 lá <strong>Tẩy úp bí mật</strong> + mở dần 4 lá ngửa qua 4 vòng tố. Người có bài ngửa mạnh nhất hành động trước mỗi vòng — đọc bài đối thủ để Tố cực căng não!
+                </div>
+                <div className="grid sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-xs font-bold text-slate-500 mb-1.5">
+                      Xu khởi điểm
+                    </label>
+                    <div className="grid grid-cols-2 gap-1.5">
+                      {[1000, 2000].map((chips) => (
+                        <button
+                          key={chips}
+                          type="button"
+                          disabled={!isHost}
+                          onClick={() => onUpdateSettings({ startingChips: chips })}
+                          className={`py-2 px-2.5 rounded-xl border-2 text-xs font-extrabold transition ${
+                            xiToStartingChips === chips
+                              ? 'border-blue-500 bg-blue-50 text-blue-700'
+                              : 'border-slate-200 text-slate-500'
+                          } ${isHost ? 'cursor-pointer' : 'opacity-75 cursor-default'}`}
+                        >
+                          {chips.toLocaleString('vi-VN')} Xu
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold text-slate-500 mb-1.5">
+                      Tiền gà sàn (Ante)
+                    </label>
+                    <div className="grid grid-cols-2 gap-1.5">
+                      {[20, 50].map((ante) => (
+                        <button
+                          key={ante}
+                          type="button"
+                          disabled={!isHost}
+                          onClick={() => onUpdateSettings({ ante, minRaise: ante })}
+                          className={`py-2 px-2.5 rounded-xl border-2 text-xs font-extrabold transition ${
+                            xiToAnte === ante
+                              ? 'border-blue-500 bg-blue-50 text-blue-700'
+                              : 'border-slate-200 text-slate-500'
+                          } ${isHost ? 'cursor-pointer' : 'opacity-75 cursor-default'}`}
+                        >
+                          {ante} Xu
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* BAI TAN RULES */}
+            {snapshot.gameId === 'baitan' && (
+              <div className="p-3 rounded-2xl bg-amber-50/80 border border-amber-200 text-xs font-semibold text-amber-950 leading-relaxed space-y-1">
+                <div>
+                  ⚔️ <strong>Luật Bài Tấn (Tấn Công &amp; Đỡ Bài — 8 lá + Chất Chưởng):</strong>
+                </div>
+                <ul className="list-disc pl-4 space-y-0.5 text-[11px]">
+                  <li>Mỗi người cầm <strong>8 lá</strong>, lật lá cuối bộ bài làm <strong>★ Chất Chưởng</strong> (ăn mọi chất thường!).</li>
+                  <li>Người Tấn ra bài, người Thủ phải đỡ bằng lá <strong>cùng chất lớn hơn</strong> hoặc <strong>Chất Chưởng</strong> — nếu không đỡ nổi phải <strong>😅 Ôm Bài</strong>!</li>
+                  <li>Có thể nối Tấn thêm tối đa 6 lá có <strong>cùng số</strong> với các lá đang trên bàn. Ai đánh sạch tay khi hết Nọc sẽ thắng ngay!</li>
+                </ul>
               </div>
             )}
 

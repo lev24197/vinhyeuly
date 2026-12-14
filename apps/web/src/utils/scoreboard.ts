@@ -131,6 +131,12 @@ function normalizeGameId(gameId: string): string {
   if (cleaned === 'connect-4') return 'connect4';
   if (cleaned === 'air-hockey') return 'airhockey';
   if (cleaned === 'sam-loc') return 'samloc';
+  if (cleaned === 'noi-tu') return 'noitu';
+  if (cleaned === 'mau-binh') return 'maubinh';
+  if (cleaned === 'bai-cao') return 'baicao';
+  if (cleaned === 'cat-te') return 'catte';
+  if (cleaned === 'xi-to') return 'xito';
+  if (cleaned === 'bai-tan') return 'baitan';
   return cleaned;
 }
 
@@ -481,6 +487,55 @@ export function getScoreboardSummary(data: ScoreboardData): ScoreboardSummary {
       title: 'Trùm Báo Sâm',
       description: 'Giành chiến thắng một ván Sâm Lốc',
       unlocked: gamesWonSet.has('samloc'),
+    },
+    {
+      id: 'noitu_master',
+      emoji: '🔤',
+      title: 'Bậc Thầy Nối Từ',
+      description: 'Giành chiến thắng một ván Nối Từ Tiếng Việt',
+      unlocked: gamesWonSet.has('noitu'),
+    },
+    {
+      id: 'maubinh_master',
+      emoji: '🀄',
+      title: 'Cao Thủ Mậu Binh',
+      description: 'Giành chiến thắng một ván Mậu Binh Xập Xám',
+      unlocked: gamesWonSet.has('maubinh'),
+    },
+    {
+      id: 'poker_king',
+      emoji: '♠️',
+      title: "Vua Poker Hold'em",
+      description: "Giành chiến thắng một ván Poker Texas Hold'em",
+      unlocked: gamesWonSet.has('poker'),
+    },
+    {
+      id: 'baicao_god',
+      emoji: '🎴',
+      title: 'Thần Bài Cào',
+      description: 'Giành chiến thắng một ván Bài Cào / Ba Cây',
+      unlocked: gamesWonSet.has('baicao'),
+    },
+    {
+      id: 'catte_boss',
+      emoji: '🃏',
+      title: 'Trùm Cát Tê',
+      description: 'Giành chiến thắng một ván Cát Tê 6 Lá',
+      unlocked: gamesWonSet.has('catte'),
+    },
+    {
+      id: 'xito_shark',
+      emoji: '♥️',
+      title: 'Tay Tố Xì Tố',
+      description: 'Giành chiến thắng một ván Xì Tố 5 Lá',
+      unlocked: gamesWonSet.has('xito'),
+    },
+    {
+      id: 'baitan_warlord',
+      emoji: '⚔️',
+      title: 'Chiến Thần Bài Tấn',
+      description: 'Giành chiến thắng một ván Bài Tấn',
+      unlocked: gamesWonSet.has('baitan'),
     },
   ];
 
