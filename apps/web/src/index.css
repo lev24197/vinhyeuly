@@ -1,0 +1,100 @@
+@import "tailwindcss";
+
+@layer base {
+  body {
+    font-family: 'Quicksand', 'Nunito', system-ui, -apple-system, sans-serif;
+    background:
+      radial-gradient(circle at 12% 10%, rgba(255, 182, 193, 0.25), transparent 36%),
+      radial-gradient(circle at 88% 12%, rgba(255, 209, 179, 0.28), transparent 38%),
+      radial-gradient(circle at 50% 100%, rgba(255, 228, 232, 0.35), transparent 50%),
+      #fff8f3;
+    min-height: 100vh;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: 'Nunito', 'Quicksand', system-ui, sans-serif;
+  }
+}
+
+@keyframes floatUpReaction {
+  0% {
+    opacity: 0;
+    transform: translateY(20px) scale(0.6) rotate(-8deg);
+  }
+  15% {
+    opacity: 1;
+    transform: translateY(0px) scale(1.15) rotate(6deg);
+  }
+  75% {
+    opacity: 0.95;
+    transform: translateY(-120px) scale(1.05) rotate(-5deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-190px) scale(0.85) rotate(8deg);
+  }
+}
+
+@keyframes diceRollAnim {
+  0% { transform: rotate(0deg) scale(1); }
+  25% { transform: rotate(-18deg) scale(1.12) translateY(-5px); }
+  50% { transform: rotate(16deg) scale(0.95) translateY(2px); }
+  75% { transform: rotate(-10deg) scale(1.08) translateY(-3px); }
+  100% { transform: rotate(0deg) scale(1); }
+}
+
+@keyframes tokenHop {
+  0% { transform: scale(1) translateY(0); }
+  45% { transform: scale(1.22) translateY(-8px); }
+  100% { transform: scale(1) translateY(0); }
+}
+
+@keyframes popIn {
+  0% { opacity: 0; transform: scale(0.92) translateY(8px); }
+  100% { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+.animate-float-reaction {
+  animation: floatUpReaction 2.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-dice-roll {
+  animation: diceRollAnim 0.45s ease-in-out infinite;
+}
+
+.animate-token-hop {
+  animation: tokenHop 0.35s ease-out;
+}
+
+.animate-pop-in {
+  animation: popIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.mortgaged-pattern {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    rgba(100, 116, 139, 0.08),
+    rgba(100, 116, 139, 0.08) 6px,
+    rgba(255, 255, 255, 0.3) 6px,
+    rgba(255, 255, 255, 0.3) 12px
+  );
+}
+
+/* Soft custom scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(235, 130, 155, 0.35);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(235, 130, 155, 0.6);
+}

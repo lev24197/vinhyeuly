@@ -1,0 +1,27 @@
+{
+  "name": "vinhyeuly-couple-games",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Góc Game Hai Đứa — Cổng game online cặp đôi với Cờ Tỷ Phú Hành Trình Yêu Thương",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "dev": "npm run build:shared && concurrently -n server,web -c cyan,magenta \"npm run dev -w apps/server\" \"npm run dev -w apps/web\"",
+    "dev:web": "npm run build:shared && npm run dev -w apps/web",
+    "dev:server": "npm run build:shared && npm run dev -w apps/server",
+    "build:shared": "npm run build -w packages/shared",
+    "build:server": "npm run build -w packages/shared && npm run build -w apps/server",
+    "build:web": "npm run build -w packages/shared && npm run build -w apps/web",
+    "build": "npm run build -w packages/shared && npm run build -w apps/server && npm run build -w apps/web",
+    "typecheck": "npm run typecheck -w packages/shared && npm run typecheck -w apps/server && npm run typecheck -w apps/web",
+    "test": "vitest run",
+    "start": "npm run start -w apps/server"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2",
+    "typescript": "^5.7.3",
+    "vitest": "^3.0.5"
+  }
+}

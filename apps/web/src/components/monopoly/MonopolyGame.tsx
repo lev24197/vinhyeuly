@@ -1,0 +1,448 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+import {
+  getCurrentPlayer,
+  getPlayer,
+  type MonopolyAction,
+  type ReactionEmoji,
+  type ReactionEvent,
+  type RoomSnapshot,
+  type TransportMode,
+} from '@couple-games/shared';
+import {
+  ArrowLeft,
+  Check,
+  Handshake,
+  HelpCircle,
+  Home,
+  Link2,
+  Volume2,
+  VolumeX,
+  X,
+} from 'lucide-react';
+import type { ConnectionStatus } from '../../transport/types';
+import { soundManager } from '../../utils/sound';
+import { buildInviteUrl } from '../../utils/storage';
+import { AuctionModal } from './AuctionModal';
+import { CardPopup } from './CardPopup';
+import { ChatReactions } from './ChatReactions';
+import { GameBoard } from './GameBoard';
+import { ManagePropertiesModal } from './ManagePropertiesModal';
+import { PlayerSidebar } from './PlayerSidebar';
+import { PropertyModal } from './PropertyModal';
+import { IncomingTradeBanner, TradeModal } from './TradeModal';
+import { WinnerModal } from './WinnerModal';
+
+interface MonopolyGameProps {
+  snapshot: RoomSnapshot;
+  myPlayerId: string;
+  mode: TransportMode;
+  connectionStatus: ConnectionStatus;
+  customServerUrl?: string;
+  soundEnabled: boolean;
+  onToggleSound: () => void;
+  onAction: (action: MonopolyAction) => Promise<{ ok: boolean; error?: string }>;
+  onSendChat: (text: string) => Promise<{ ok: boolean; error?: string }>;
+  onSendReaction: (emoji: ReactionEmoji) => Promise<{ ok: boolean; error?: string }>;
+  onBackToLobby: () => Promise<{ ok: boolean; error?: string }>;
+  onLeave: () => void;
+}
+
+export function MonopolyGame({
+  snapshot,
+  myPlayerId,
+  mode,
+  connectionStatus,
+  customServerUrl,
+  soundEnabled,
+  onToggleSound,
+  onAction,
+  onSendChat,
+  onSendReaction,
+  onBackToLobby,
+  onLeave,
+}: MonopolyGameProps) {
+  const state = snapshot.gameState!;
+  const isHost = snapshot.hostId === myPlayerId;
+
+  const [selectedTile, setSelectedTile] = useState<number | null>(null);
+  const [showTradeModal, setShowTradeModal] = useState(false);
+  const [showManageModal, setShowManageModal] = useState(false);
+  const [showRulesModal, setShowRulesModal] = useState(false);
+  const [toastError, setToastError] = useState<string | null>(null);
+  const [copiedInvite, setCopiedInvite] = useState(false);
+  const [isRollingVisual, setIsRollingVisual] = useState(false);
+  const [animatedPositions, setAnimatedPositions] = useState<Record<string, number>>({});
+  const [floatingReactions, setFloatingReactions] = useState<
+    Array<ReactionEvent & { leftPct: number }>
+  >([]);
+  const [dismissedCardTs, setDismissedCardTs] = useState<number | null>(null);
+
+  const seenReactionIds = useRef<Set<string>>(
+    new Set(snapshot.recentReactions.map((r) => r.id))
+  );
+  const prevTurnMoveKey = useRef<string>('');
+  const prevCardTs = useRef<number | null>(null);
+
+  // Determine acting player ID (in local hot-seat mode, automatically follow active human!)
+  const actingPlayerId = useMemo(() => {
+    if (mode !== 'local') return myPlayerId;
+    if (state.pendingTrade) {
+      const target = getPlayer(state, state.pendingTrade.toPlayerId);
+      if (target && !target.isBot) return target.id;
+    }
+    if (state.phase === 'auction' && state.auction) {
+      const bidder = getPlayer(state, state.auction.activeBidderId);
+      if (bidder && !bidder.isBot) return bidder.id;
+    }
+    if (state.phase === 'resolving_debt' && state.debt) {
+      const debtor = getPlayer(state, state.debt.debtorId);
+      if (debtor && !debtor.isBot) return debtor.id;
+    }
+    const curr = getCurrentPlayer(state);
+    if (!curr.isBot) return curr.id;
+    return myPlayerId;
+  }, [mode, myPlayerId, state]);
+
+  const currentPlayer = getCurrentPlayer(state);
+  const isMyTurn = currentPlayer.id === actingPlayerId;
+  const actingPlayer = getPlayer(state, actingPlayerId);
+
+  // Animate step-by-step pawn movement & dice tumble
+  useEffect(() => {
+    const moveKey = `${state.turnCount}_${state.lastMovePlayerId}_${state.lastMovePath.join(',')}_${state.lastDice?.join(',') ?? ''}`;
+    if (moveKey === prevTurnMoveKey.current) return;
+    prevTurnMoveKey.current = moveKey;
+
+    if (!state.lastMovePlayerId || state.lastMovePath.length === 0) {
+      setAnimatedPositions({});
+      return;
+    }
+
+    const moverId = state.lastMovePlayerId;
+    const path = state.lastMovePath;
+    soundManager.playDice();
+    setIsRollingVisual(true);
+    const stopDice = setTimeout(() => setIsRollingVisual(false), 450);
+
+    const timers: ReturnType<typeof setTimeout>[] = [stopDice];
+    path.forEach((tileIdx, stepIdx) => {
+      const t = setTimeout(() => {
+        setAnimatedPositions((prev) => ({ ...prev, [moverId]: tileIdx }));
+      }, 140 + stepIdx * 95);
+      timers.push(t);
+    });
+
+    const clearT = setTimeout(() => {
+      setAnimatedPositions((prev) => {
+        const next = { ...prev };
+        delete next[moverId];
+        return next;
+      });
+    }, 180 + path.length * 95 + 120);
+    timers.push(clearT);
+
+    return () => timers.forEach(clearTimeout);
+  }, [state.turnCount, state.lastMovePlayerId, state.lastMovePath, state.lastDice]);
+
+  // Card popup sound
+  useEffect(() => {
+    if (state.activeCard && state.activeCard.timestamp !== prevCardTs.current) {
+      prevCardTs.current = state.activeCard.timestamp;
+      soundManager.playCard();
+    }
+  }, [state.activeCard]);
+
+  // Spawn floating reactions when new ones arrive
+  useEffect(() => {
+    const fresh: Array<ReactionEvent & { leftPct: number }> = [];
+    for (const r of snapshot.recentReactions) {
+      if (!seenReactionIds.current.has(r.id)) {
+        seenReactionIds.current.add(r.id);
+        fresh.push({
+          ...r,
+          leftPct: 16 + Math.floor(Math.random() * 68),
+        });
+      }
+    }
+    if (fresh.length === 0) return;
+    soundManager.playReaction();
+    setFloatingReactions((prev) => [...prev, ...fresh]);
+
+    const timer = setTimeout(() => {
+      const ids = new Set(fresh.map((f) => f.id));
+      setFloatingReactions((prev) => prev.filter((item) => !ids.has(item.id)));
+    }, 2700);
+    return () => clearTimeout(timer);
+  }, [snapshot.recentReactions]);
+
+  const dispatchAction = async (action: MonopolyAction) => {
+    if (action.type === 'BUY_PROPERTY' || action.type === 'UNMORTGAGE_PROPERTY' || action.type === 'PAY_DEBT') {
+      soundManager.playCoin();
+    } else if (action.type === 'BUILD_HOUSE') {
+      soundManager.playBuild();
+    } else if (action.type === 'DECLARE_BANKRUPTCY') {
+      soundManager.playAlert();
+    }
+
+    const res = await onAction(action);
+    if (!res.ok && res.error) {
+      setToastError(res.error);
+      setTimeout(() => setToastError(null), 3200);
+    }
+  };
+
+  const handleCopyInvite = async () => {
+    const url = buildInviteUrl(snapshot.roomCode, mode, customServerUrl);
+    try {
+      await navigator.clipboard.writeText(url);
+    } catch {
+      // fallback ignored
+    }
+    setCopiedInvite(true);
+    setTimeout(() => setCopiedInvite(false), 2000);
+  };
+
+  const showActiveCard =
+    state.activeCard && state.activeCard.timestamp !== dismissedCardTs;
+
+  return (
+    <div className="min-h-screen flex flex-col">
+      {/* Compact Game Top Bar */}
+      <header className="sticky top-0 z-30 backdrop-blur-md bg-[#FFF8F3]/90 border-b border-rose-200/70">
+        <div className="max-w-[1440px] mx-auto px-3 sm:px-5 h-14 flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2 min-w-0">
+            <button
+              type="button"
+              onClick={onLeave}
+              className="p-2 rounded-xl bg-white border border-rose-200 text-rose-600 hover:bg-rose-50 transition cursor-pointer"
+              title="Rời phòng"
+            >
+              <ArrowLeft className="w-4 h-4" />
+            </button>
+            <div className="min-w-0">
+              <div className="font-black text-sm sm:text-base text-[#2D1B2E] truncate flex items-center gap-2">
+                🏝️ Cờ Tỷ Phú
+                <span className="text-[11px] font-black px-2 py-0.5 rounded-lg bg-rose-100 text-rose-600">
+                  #{snapshot.roomCode}
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-1.5 sm:gap-2">
+            {mode === 'local' && actingPlayer && (
+              <span className="hidden md:inline-flex items-center gap-1 text-xs font-extrabold px-2.5 py-1 rounded-xl bg-amber-100 text-amber-800">
+                Đang điều khiển: {actingPlayer.name}
+              </span>
+            )}
+
+            {connectionStatus === 'reconnecting' && (
+              <span className="text-[11px] font-bold px-2.5 py-1 rounded-xl bg-amber-100 text-amber-700 animate-pulse">
+                Đang nối lại...
+              </span>
+            )}
+
+            {mode !== 'local' && (
+              <button
+                type="button"
+                onClick={handleCopyInvite}
+                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-white border border-rose-200 text-rose-600 hover:bg-rose-50 font-extrabold text-xs transition cursor-pointer"
+              >
+                {copiedInvite ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Link2 className="w-3.5 h-3.5" />}
+                <span className="hidden sm:inline">{copiedInvite ? 'Đã chép' : 'Link mời'}</span>
+              </button>
+            )}
+
+            <button
+              type="button"
+              onClick={() => setShowManageModal(true)}
+              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-800 font-extrabold text-xs transition cursor-pointer"
+            >
+              <Home className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">Đất & Nhà</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setShowTradeModal(true)}
+              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-600 font-extrabold text-xs transition cursor-pointer"
+            >
+              <Handshake className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">Giao dịch</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setShowRulesModal(true)}
+              title="Hướng dẫn luật chơi"
+              className="p-2 rounded-xl bg-white border border-rose-200 text-slate-600 hover:bg-rose-50 transition cursor-pointer"
+            >
+              <HelpCircle className="w-4 h-4" />
+            </button>
+
+            <button
+              type="button"
+              onClick={onToggleSound}
+              title={soundEnabled ? 'Tắt âm thanh' : 'Bật âm thanh'}
+              className="p-2 rounded-xl bg-white border border-rose-200 text-rose-600 hover:bg-rose-50 transition cursor-pointer"
+            >
+              {soundEnabled ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4" />}
+            </button>
+          </div>
+        </div>
+      </header>
+
+      {/* Error Toast */}
+      {toastError && (
+        <div className="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-2xl bg-red-600 text-white font-extrabold text-xs shadow-xl animate-pop-in">
+          ⚠️ {toastError}
+        </div>
+      )}
+
+      {/* Main Responsive Layout */}
+      <main className="flex-1 max-w-[1440px] w-full mx-auto p-3 sm:p-5 grid lg:grid-cols-12 gap-4 items-start">
+        {/* Left/Center: 40-Tile Monopoly Board */}
+        <div className="lg:col-span-8 flex flex-col gap-3">
+          <IncomingTradeBanner
+            state={state}
+            actingPlayerId={actingPlayerId}
+            onAction={dispatchAction}
+          />
+
+          <GameBoard
+            state={state}
+            actingPlayerId={actingPlayerId}
+            isMyTurn={isMyTurn}
+            isRollingVisual={isRollingVisual}
+            animatedPositions={animatedPositions}
+            floatingReactions={floatingReactions}
+            onAction={dispatchAction}
+            onSelectTile={(idx) => setSelectedTile(idx)}
+            onOpenTrade={() => setShowTradeModal(true)}
+            onOpenManage={() => setShowManageModal(true)}
+          />
+        </div>
+
+        {/* Right: Players + Couple Chat & Reactions */}
+        <div className="lg:col-span-4 space-y-4">
+          <PlayerSidebar
+            state={state}
+            roomPlayers={snapshot.players}
+            actingPlayerId={actingPlayerId}
+            onSelectTile={(idx) => setSelectedTile(idx)}
+          />
+
+          <ChatReactions
+            chat={snapshot.chat}
+            logs={state.logs}
+            myPlayerId={myPlayerId}
+            onSendChat={(text) => {
+              void onSendChat(text);
+            }}
+            onSendReaction={(emoji) => {
+              void onSendReaction(emoji);
+            }}
+          />
+        </div>
+      </main>
+
+      {/* Modals */}
+      {selectedTile !== null && (
+        <PropertyModal
+          tileIndex={selectedTile}
+          state={state}
+          actingPlayerId={actingPlayerId}
+          onAction={dispatchAction}
+          onClose={() => setSelectedTile(null)}
+        />
+      )}
+
+      {showManageModal && (
+        <ManagePropertiesModal
+          state={state}
+          actingPlayerId={actingPlayerId}
+          onAction={dispatchAction}
+          onClose={() => setShowManageModal(false)}
+        />
+      )}
+
+      {showTradeModal && (
+        <TradeModal
+          state={state}
+          actingPlayerId={actingPlayerId}
+          onAction={dispatchAction}
+          onClose={() => setShowTradeModal(false)}
+        />
+      )}
+
+      <AuctionModal
+        state={state}
+        actingPlayerId={actingPlayerId}
+        onAction={dispatchAction}
+      />
+
+      {showActiveCard && state.activeCard && (
+        <CardPopup
+          activeCard={state.activeCard}
+          state={state}
+          onDismiss={() => setDismissedCardTs(state.activeCard?.timestamp ?? null)}
+        />
+      )}
+
+      {state.phase === 'game_over' && (
+        <WinnerModal
+          state={state}
+          isHost={isHost}
+          onPlayAgain={() => {
+            void onBackToLobby();
+          }}
+          onLeave={onLeave}
+        />
+      )}
+
+      {/* Quick Rules Modal */}
+      {showRulesModal && (
+        <div
+          className="fixed inset-0 z-50 bg-[#2D1B2E]/45 backdrop-blur-xs flex items-center justify-center p-4"
+          onClick={() => setShowRulesModal(false)}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border-2 border-rose-200 space-y-4 animate-pop-in"
+          >
+            <div className="flex items-center justify-between">
+              <h3 className="font-black text-lg text-[#2D1B2E]">📖 Luật Cờ Tỷ Phú Nhanh</h3>
+              <button
+                type="button"
+                onClick={() => setShowRulesModal(false)}
+                className="p-1.5 rounded-xl hover:bg-rose-50 cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <ul className="text-xs sm:text-sm font-semibold text-slate-600 space-y-2 leading-relaxed list-disc pl-5">
+              <li>
+                <strong>Khởi Hành (+200 Xu)</strong>: Mỗi vòng đi qua ô Khởi Hành nhận thưởng 200 Xu.
+              </li>
+              <li>
+                <strong>Tung đôi</strong>: Được tung thêm lượt! Nhưng tung đôi 3 lần liên tiếp sẽ ra Đảo Hoang.
+              </li>
+              <li>
+                <strong>Mua & Đấu giá</strong>: Dừng ở đất trống có thể mua ngay hoặc mở phiên đấu giá cho mọi người tranh mua.
+              </li>
+              <li>
+                <strong>Xây nhà & Khách sạn</strong>: Sở hữu trọn bộ cùng màu được nhân đôi tiền thuê và mở khóa xây nhà (phải xây đều nhau giữa các ô cùng màu). Bấm trực tiếp vào bất kỳ ô nào trên bàn cờ để xem giá thuê & xây nhà!
+              </li>
+              <li>
+                <strong>Thế chấp & Giao dịch</strong>: Bấm nút <em>Đất & Nhà</em> để cầm cố xoay vốn khi kẹt tiền, hoặc <em>Giao dịch</em> để thương lượng đổi đất cùng người thương.
+              </li>
+              <li>
+                <strong>Đảo Hoang</strong>: Rời đảo bằng cách tung ra đôi, dùng Thẻ Miễn Phí, hoặc trả 50 Xu.
+              </li>
+            </ul>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
