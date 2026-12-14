@@ -40,6 +40,8 @@ import {
 import type { ConnectionStatus } from '../../transport/types';
 import { soundManager } from '../../utils/sound';
 import { buildInviteUrl } from '../../utils/storage';
+import { GameTable3DBackdrop } from '../../three';
+import { GraphicsQualityToggle } from '../shared/GraphicsQualityToggle';
 
 export interface DrawGuessGameProps {
   snapshot: RoomSnapshot;
@@ -562,7 +564,11 @@ export function DrawGuessGame({
     state.turnInRound >= state.players.length;
 
   return (
-    <div className="h-[100dvh] w-full overflow-hidden flex flex-col select-none bg-gradient-to-br from-[#FFF8F3] via-[#FFF3F6] to-[#FEF4EB] text-[#2D1B2E]">
+    <div className="relative h-[100dvh] w-full overflow-hidden flex flex-col select-none text-[#2D1B2E]">
+      <GameTable3DBackdrop
+        preset="pastel_sakura"
+        celebrate={state.phase === 'game_over'}
+      />
       {/* Floating Emoji Reactions Layer */}
       <div className="pointer-events-none fixed inset-0 z-50 overflow-hidden">
         {floatingReactions.map((r) => (
@@ -587,7 +593,7 @@ export function DrawGuessGame({
       )}
 
       {/* Compact Top Bar (h-10 sm:h-12 shrink-0) */}
-      <header className="h-10 sm:h-12 [@media(max-height:500px)]:h-9 shrink-0 px-2 sm:px-4 bg-white/85 backdrop-blur-md border-b border-rose-200/70 flex items-center justify-between gap-2 z-20">
+      <header className="relative h-10 sm:h-12 [@media(max-height:500px)]:h-9 shrink-0 px-2 sm:px-4 bg-white/88 backdrop-blur-md border-b border-rose-200/75 flex items-center justify-between gap-2 z-20">
         {/* Left: Back + Title + Round */}
         <div className="flex items-center gap-1.5 sm:gap-2 min-w-0 shrink-0">
           <button
@@ -709,6 +715,8 @@ export function DrawGuessGame({
             <span>{remainingSec}s</span>
           </div>
 
+          <GraphicsQualityToggle compact />
+
           <button
             type="button"
             onClick={toggleFullscreen}
@@ -738,7 +746,7 @@ export function DrawGuessGame({
       </header>
 
       {/* Main Content Row: Zero vertical scroll */}
-      <main className="flex-1 min-h-0 flex flex-row gap-2 p-1.5 sm:p-3 [@media(max-height:500px)]:p-1.5 overflow-hidden">
+      <main className="relative z-10 flex-1 min-h-0 flex flex-row gap-2 p-1.5 sm:p-3 [@media(max-height:500px)]:p-1.5 overflow-hidden">
         {/* LEFT COLUMN: Canvas + Compact Bottom Drawing Toolbar */}
         <section className="flex-1 min-w-0 h-full flex flex-col gap-1.5 min-h-0">
           {/* Responsive Canvas Stage */}
@@ -891,7 +899,7 @@ export function DrawGuessGame({
                         playerId: myPlayerId,
                       })
                     }
-                    className="w-full py-2 sm:py-2.5 rounded-xl bg-gradient-to-r from-[#FF6B8B] to-[#FF8E72] hover:brightness-105 text-white font-black text-xs sm:text-sm shadow-md transition cursor-pointer"
+                    className="arcade-btn-3d w-full py-2 sm:py-2.5 rounded-xl bg-gradient-to-r from-[#FF6B8B] to-[#FF8E72] text-white font-black text-xs sm:text-sm cursor-pointer"
                   >
                     {isFinalTurn ? 'Xem kết quả chung cuộc 🏆' : 'Lượt tiếp theo →'}
                   </button>
@@ -1122,7 +1130,7 @@ export function DrawGuessGame({
         {/* RIGHT PANEL: Compact Scores + Live Guess Stream + Quick Reactions + Guess Input */}
         <aside className="w-[210px] md:w-[235px] lg:w-[320px] shrink-0 h-full flex flex-col gap-1.5 min-h-0">
           {/* Compact Player Scores */}
-          <div className="shrink-0 rounded-xl bg-white/90 border border-rose-200/80 p-1.5 shadow-2xs">
+          <div className="shrink-0 glass-panel-v3 rounded-xl bg-white/92 p-1.5">
             <div className="grid grid-cols-2 gap-1">
               {state.players.map((p, idx) => {
                 const isCurrDrawer = idx === state.drawerIndex;
@@ -1159,7 +1167,7 @@ export function DrawGuessGame({
           </div>
 
           {/* Live Guess Stream */}
-          <div className="flex-1 min-h-0 rounded-xl bg-white/90 border border-rose-200/80 p-2 flex flex-col overflow-hidden shadow-2xs">
+          <div className="flex-1 min-h-0 glass-panel-v3 rounded-xl bg-white/92 p-2 flex flex-col overflow-hidden">
             <div className="flex-1 min-h-0 overflow-y-auto space-y-1 pr-0.5">
               {state.guesses.length === 0 ? (
                 <div className="h-full flex flex-col items-center justify-center text-center px-2 text-slate-400">
@@ -1205,7 +1213,7 @@ export function DrawGuessGame({
           </div>
 
           {/* Quick Emoji Reactions */}
-          <div className="shrink-0 flex items-center justify-between gap-1 px-1.5 py-1 rounded-xl bg-white/90 border border-rose-200/80">
+          <div className="shrink-0 glass-panel-v3 flex items-center justify-between gap-1 px-1.5 py-1 rounded-xl bg-white/92">
             {QUICK_REACTIONS.map((emoji) => (
               <button
                 key={emoji}

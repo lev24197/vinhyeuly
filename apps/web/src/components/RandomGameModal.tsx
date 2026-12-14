@@ -3,6 +3,7 @@ import confetti from 'canvas-confetti';
 import type { CoupleGameMeta, GameCategory, GameId } from '@couple-games/shared';
 import { Bot, Clock, Dices, Gamepad2, Sparkles, Users, X } from 'lucide-react';
 import { soundManager } from '../utils/sound';
+import { GameCoverArt } from './shared';
 
 export interface RandomGameModalProps {
   open: boolean;
@@ -29,7 +30,9 @@ const CATEGORY_TABS: ReadonlyArray<{
 }> = [
   { id: 'all', emoji: '✨', label: 'Tất cả' },
   { id: 'card', emoji: '🃏', label: 'Game Bài' },
-  { id: 'board', emoji: '🎲', label: 'Cờ & Chiến Thuật' },
+  { id: 'board', emoji: '♟️', label: 'Cờ' },
+  { id: 'folk', emoji: '🎲', label: 'Dân Gian 3D' },
+  { id: 'arcade', emoji: '🕹️', label: 'Arcade' },
   { id: 'couple', emoji: '💕', label: 'Cặp Đôi' },
 ];
 
@@ -55,15 +58,18 @@ export function RandomGameModal({
   );
 
   const categoryCounts = useMemo(() => {
-    let card = 0;
-    let board = 0;
-    let couple = 0;
+    const counts: Record<ModalCategoryFilter, number> = {
+      all: availableGames.length,
+      card: 0,
+      board: 0,
+      folk: 0,
+      arcade: 0,
+      couple: 0,
+    };
     for (const g of availableGames) {
-      if (g.category === 'card') card++;
-      else if (g.category === 'board') board++;
-      else couple++;
+      counts[g.category] = (counts[g.category] ?? 0) + 1;
     }
-    return { all: availableGames.length, card, board, couple };
+    return counts;
   }, [availableGames]);
 
   const candidates = useMemo(() => {
@@ -217,7 +223,7 @@ export function RandomGameModal({
           color: 'var(--theme-ink, #2D1B2E)',
           borderColor: 'var(--theme-border, #FECDD3)',
         }}
-        className="rounded-3xl max-w-xl w-full max-h-[92dvh] flex flex-col overflow-hidden shadow-2xl border-2 animate-pop-in"
+        className="glass-panel-v3 rounded-3xl max-w-xl w-full max-h-[92dvh] flex flex-col overflow-hidden shadow-2xl border-2 animate-pop-in"
       >
         {/* Compact Modal Header */}
         <div
@@ -340,17 +346,22 @@ export function RandomGameModal({
                 )}
               </div>
 
-              {/* Horizontal Game Spotlight Card (fits effortlessly inside 844x390 & 667x375) */}
+              {/* Horizontal Game Spotlight Card with GameCoverArt (fits effortlessly inside 844x390 & 667x375) */}
               <div className="flex items-center gap-3 sm:gap-4">
                 <div
-                  style={{
-                    background: `linear-gradient(135deg, ${activeGame.accentFrom}, ${activeGame.accentTo})`,
-                  }}
-                  className={`w-16 h-16 sm:w-20 sm:h-20 [@media(max-height:500px)]:w-14 [@media(max-height:500px)]:h-14 rounded-2xl flex items-center justify-center text-3xl sm:text-4xl [@media(max-height:500px)]:text-3xl shadow-md shrink-0 transition-transform duration-150 ${
-                    isShuffling ? 'scale-95 rotate-3' : 'scale-100 rotate-0'
+                  className={`relative w-24 h-20 sm:w-32 sm:h-24 [@media(max-height:500px)]:w-20 [@media(max-height:500px)]:h-16 rounded-2xl overflow-hidden shadow-md border-2 border-white/50 shrink-0 transition-transform duration-150 ${
+                    isShuffling ? 'scale-95 rotate-2' : 'scale-100 rotate-0 shimmer-foil'
                   }`}
                 >
-                  {activeGame.emoji}
+                  <GameCoverArt
+                    gameId={activeGame.id}
+                    accentFrom={activeGame.accentFrom}
+                    accentTo={activeGame.accentTo}
+                    className="w-full h-full"
+                  />
+                  <span className="absolute bottom-1 right-1 w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-black/35 backdrop-blur-xs border border-white/30 flex items-center justify-center text-lg sm:text-xl shadow-xs">
+                    {activeGame.emoji}
+                  </span>
                 </div>
 
                 <div className="min-w-0 flex-1 space-y-1">
@@ -421,7 +432,7 @@ export function RandomGameModal({
               background:
                 'linear-gradient(90deg, var(--theme-accent-from, #FF6B8B), var(--theme-accent-to, #FF9A76))',
             }}
-            className="py-2 sm:py-2.5 px-2 rounded-xl text-white font-black text-[11px] sm:text-xs shadow-md hover:brightness-105 active:scale-[0.98] disabled:opacity-50 inline-flex items-center justify-center gap-1 cursor-pointer transition whitespace-nowrap"
+            className="arcade-btn-3d py-2 sm:py-2.5 px-2 rounded-xl text-white font-black text-[11px] sm:text-xs disabled:opacity-50 inline-flex items-center justify-center gap-1 cursor-pointer transition whitespace-nowrap"
           >
             <Gamepad2 className="w-3.5 h-3.5 shrink-0" />
             <span className="truncate">Tạo Phòng Online</span>

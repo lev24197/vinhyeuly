@@ -36,6 +36,8 @@ import {
 import type { ConnectionStatus } from '../../transport/types';
 import { soundManager } from '../../utils/sound';
 import { buildInviteUrl } from '../../utils/storage';
+import { GameTable3DBackdrop } from '../../three';
+import { GraphicsQualityToggle } from '../shared/GraphicsQualityToggle';
 
 export interface MemoryGameProps {
   snapshot: RoomSnapshot;
@@ -305,9 +307,13 @@ export function MemoryGame({
   const isHard = state.rows === 5;
 
   return (
-    <div className="h-[100dvh] w-full overflow-hidden flex flex-col select-none bg-[#FFF8F3]">
+    <div className="relative h-[100dvh] w-full overflow-hidden flex flex-col select-none">
+      <GameTable3DBackdrop
+        preset="pastel_sakura"
+        celebrate={state.phase === 'game_over'}
+      />
       {/* Compact Top Bar */}
-      <header className="h-10 sm:h-11 shrink-0 backdrop-blur-md bg-[#FFF8F3]/95 border-b border-rose-200/80 px-2 sm:px-4 flex items-center justify-between gap-1.5 z-30">
+      <header className="relative h-10 sm:h-11 shrink-0 backdrop-blur-md bg-[#FFF8F3]/92 border-b border-rose-200/80 px-2 sm:px-4 flex items-center justify-between gap-1.5 z-30">
         <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
           <button
             type="button"
@@ -354,6 +360,8 @@ export function MemoryGame({
             </button>
           )}
 
+          <GraphicsQualityToggle compact />
+
           <button
             type="button"
             onClick={() => void handleToggleFullscreen()}
@@ -399,9 +407,9 @@ export function MemoryGame({
       )}
 
       {/* Main Landscape Row: Left 6x4/6x5 3D Flip-Card Board + Right Score/Chat Panel */}
-      <main className="flex-1 min-h-0 flex flex-row gap-2 sm:gap-3 p-1.5 sm:p-3 overflow-hidden">
+      <main className="relative z-10 flex-1 min-h-0 flex flex-row gap-2 sm:gap-3 p-1.5 sm:p-3 overflow-hidden">
         {/* LEFT/CENTER: 3D Flip-Card Grid */}
-        <section className="flex-1 min-w-0 h-full relative flex flex-col items-center justify-center bg-gradient-to-br from-[#FFF1F5] via-[#FFF9F5] to-[#FFEFE6] rounded-2xl sm:rounded-3xl border-2 border-rose-200/80 shadow-inner p-1.5 sm:p-3 overflow-hidden">
+        <section className="flex-1 min-w-0 h-full relative flex flex-col items-center justify-center bg-white/15 backdrop-blur-sm rounded-2xl sm:rounded-3xl border border-white/30 shadow-xl p-1.5 sm:p-3 overflow-hidden">
           {/* Floating Emoji Reactions Overlay */}
           <div className="pointer-events-none absolute inset-0 overflow-hidden z-20">
             {floatingReactions.map((r) => (
@@ -467,19 +475,20 @@ export function MemoryGame({
                       canClick ? 'group-hover:-translate-y-0.5' : ''
                     } ${isJustMatched ? 'scale-[1.03]' : ''}`}
                   >
-                    {/* CARD BACK (Face-Down Romantic Heart Pattern) */}
+                    {/* CARD BACK (Face-Down Romantic Heart Pattern + 3D Gloss) */}
                     <div
                       style={{ backfaceVisibility: 'hidden' }}
-                      className="absolute inset-0 rounded-xl sm:rounded-2xl bg-gradient-to-br from-[#FF6B8B] via-[#FF7E82] to-[#FF9A76] border-2 border-white shadow-md flex items-center justify-center p-1 overflow-hidden"
+                      className="absolute inset-0 rounded-xl sm:rounded-2xl bg-gradient-to-br from-[#FF6B8B] via-[#E11D48] to-[#9F1239] border-2 border-amber-200/90 shadow-[0_6px_14px_rgba(15,23,42,0.32),inset_0_1px_0_rgba(255,255,255,0.5)] flex items-center justify-center p-1 overflow-hidden"
                     >
-                      <div className="w-full h-full rounded-lg sm:rounded-xl border border-white/45 bg-[radial-gradient(circle_at_center,rgba(255,255,255,0.22),transparent_70%)] flex items-center justify-center">
+                      <div className="pointer-events-none absolute inset-x-0 top-0 h-1/2 bg-gradient-to-b from-white/30 to-transparent" />
+                      <div className="w-full h-full rounded-lg sm:rounded-xl border border-amber-200/60 bg-[radial-gradient(circle_at_center,rgba(255,255,255,0.22),transparent_70%)] flex items-center justify-center">
                         <span className="text-base sm:text-2xl md:text-3xl drop-shadow-xs opacity-95">
                           💕
                         </span>
                       </div>
                     </div>
 
-                    {/* CARD FRONT (Face-Up Emoji + Label + Owner Glow) */}
+                    {/* CARD FRONT (Face-Up Emoji + Label + 3D Gloss & Owner Glow) */}
                     <div
                       style={{
                         backfaceVisibility: 'hidden',
@@ -491,13 +500,14 @@ export function MemoryGame({
                           ? owner.color
                           : '#FBBF24',
                         boxShadow: owner
-                          ? `0 0 12px ${owner.color}40`
-                          : undefined,
+                          ? `0 6px 16px ${owner.color}55, inset 0 1px 0 rgba(255,255,255,0.75)`
+                          : '0 6px 14px rgba(15,23,42,0.28), inset 0 1px 0 rgba(255,255,255,0.75)',
                       }}
-                      className={`absolute inset-0 rounded-xl sm:rounded-2xl border-2 sm:border-[3px] shadow-md flex flex-col items-center justify-center p-0.5 sm:p-1 overflow-hidden ${
-                        isJustMatched ? 'ring-2 ring-amber-400' : ''
+                      className={`absolute inset-0 rounded-xl sm:rounded-2xl border-2 sm:border-[3px] flex flex-col items-center justify-center p-0.5 sm:p-1 overflow-hidden ${
+                        isJustMatched ? 'ring-2 ring-amber-400 shimmer-foil' : ''
                       } ${isMismatch ? 'ring-2 ring-rose-400/80' : ''}`}
                     >
+                      <div className="pointer-events-none absolute inset-x-0 top-0 h-2/5 bg-gradient-to-b from-white/45 to-transparent" />
                       <span
                         className={`leading-none drop-shadow-xs ${
                           isHard
@@ -531,7 +541,7 @@ export function MemoryGame({
         {/* RIGHT PANEL: Score Cards, Pairs Counter, Quick Actions & Compact Chat */}
         <aside className="w-[225px] sm:w-[275px] shrink-0 h-full flex flex-col gap-1.5 sm:gap-2 min-h-0">
           {/* Turn & Pairs Status Banner */}
-          <div className="shrink-0 bg-white rounded-2xl border border-rose-200/80 px-2.5 py-1.5 shadow-xs flex items-center justify-between gap-1.5">
+          <div className="shrink-0 glass-panel-v3 bg-white/94 rounded-2xl px-2.5 py-1.5 flex items-center justify-between gap-1.5">
             <div className="min-w-0">
               <div className="text-[10px] font-black uppercase tracking-wide text-rose-500 flex items-center gap-1">
                 <Sparkles className="w-3 h-3" />
@@ -562,7 +572,7 @@ export function MemoryGame({
                   })
                 }
                 title="Xáo lại ván mới"
-                className="inline-flex items-center gap-1 px-2 py-1 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 font-black text-[10px] sm:text-[11px] transition cursor-pointer shrink-0"
+                className="arcade-btn-3d inline-flex items-center gap-1 px-2 py-1 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 font-black text-[10px] sm:text-[11px] transition cursor-pointer shrink-0"
               >
                 <RotateCcw className="w-3 h-3" />
                 Ván mới
@@ -631,7 +641,7 @@ export function MemoryGame({
           </div>
 
           {/* Compact Chat + Emoji Reaction Strip */}
-          <div className="flex-1 min-h-0 bg-white rounded-2xl border border-rose-200/80 shadow-xs flex flex-col overflow-hidden">
+          <div className="flex-1 min-h-0 glass-panel-v3 bg-white/94 rounded-2xl flex flex-col overflow-hidden">
             {/* Quick Emoji Reaction Bar */}
             <div className="px-2 py-1 bg-gradient-to-r from-rose-50 to-amber-50 border-b border-rose-100 flex items-center justify-between shrink-0">
               {REACTION_EMOJIS.map((em) => (

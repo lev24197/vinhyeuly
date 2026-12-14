@@ -8,7 +8,7 @@ import {
   getRegisteredGameIds,
   isGameOver,
 } from '../dispatch.js';
-import type { GameId } from '../registry.js';
+import { ALL_GAME_IDS, type GameId } from '../registry.js';
 import type { RngProvider } from '../monopoly/types.js';
 import type { CreatePlayerInput } from '../monopoly/engine.js';
 
@@ -165,6 +165,40 @@ const STRESS_PROFILES: Partial<Record<string, StressProfile>> = {
     maxSteps: 40,
     getSettings: () => ({ targetScore: 5 }),
   },
+  chess: {
+    matches: 2,
+    maxSteps: 300,
+  },
+  xiangqi: {
+    matches: 2,
+    maxSteps: 300,
+  },
+  billiards: {
+    matches: 3,
+    maxSteps: 300,
+  },
+  yahtzee: {
+    matches: 4,
+    maxSteps: 600,
+  },
+  snakesladders: {
+    matches: 4,
+    maxSteps: 500,
+  },
+  pong: {
+    matches: 4,
+    maxSteps: 60,
+    getSettings: () => ({ targetScore: 5 }),
+  },
+  game2048: {
+    matches: 4,
+    maxSteps: 300,
+  },
+  truthordare: {
+    matches: 4,
+    maxSteps: 120,
+    getSettings: () => ({ totalRounds: 6 }),
+  },
 };
 
 // Games/phases where multiple players are explicitly permitted to submit actions simultaneously
@@ -176,14 +210,24 @@ function isSimultaneousPhase(gameId: string, state: Record<string, unknown>): bo
   if (gameId === 'maubinh' && phase === 'arranging') return true;
   if (gameId === 'baicao' && (phase === 'betting' || phase === 'peeling')) return true;
   if (gameId === 'airhockey') return true;
+  if (gameId === 'blackjack' && (phase === 'betting' || phase === 'insurance')) return true;
+  if (gameId === 'cardwar' && (phase === 'picking' || phase === 'war' || phase === 'round_reveal')) return true;
+  if (gameId === 'baucua' && phase === 'betting') return true;
+  if (gameId === 'taixiu' && phase === 'betting') return true;
+  if (gameId === 'game2048' && phase === 'playing') return true;
+  if (gameId === 'pong') return true;
   return false;
 }
 
 describe('Multi-Game Dispatch Fuzz & Invariant Stress Suite', () => {
   const registeredIds = getRegisteredGameIds();
 
-  it('has at least 12 registered game engines available in dispatch.ts', () => {
-    expect(registeredIds.length).toBeGreaterThanOrEqual(12);
+  it('registers EVERY SINGLE ONE of the 42 games from ALL_GAME_IDS in dispatch.ts', () => {
+    expect(ALL_GAME_IDS.length).toBe(42);
+    expect(registeredIds.length).toBe(42);
+    for (const id of ALL_GAME_IDS) {
+      expect(registeredIds, `Missing dispatch registration for ${id}`).toContain(id);
+    }
   });
 
   it('rejects non-existent actors and wrong-turn actors across EVERY registered game without corrupting state', () => {
@@ -249,7 +293,9 @@ describe('Multi-Game Dispatch Fuzz & Invariant Stress Suite', () => {
     }
   });
 
-  it('completes 100+ randomized Bot-vs-Bot stress matches across EVERY registered game with 0 stalls and valid numeric invariants', () => {
+  it(
+    'completes 180+ randomized Bot-vs-Bot stress matches across EVERY ONE of the 42 registered games with 0 stalls and valid numeric invariants',
+    () => {
     let totalMatchesCompleted = 0;
 
     for (let gIdx = 0; gIdx < registeredIds.length; gIdx++) {
@@ -315,8 +361,10 @@ describe('Multi-Game Dispatch Fuzz & Invariant Stress Suite', () => {
       }
     }
 
-    expect(totalMatchesCompleted).toBeGreaterThanOrEqual(100);
-  });
+    expect(totalMatchesCompleted).toBeGreaterThanOrEqual(180);
+  },
+    30_000
+  );
 
   it('cycles cleanly through ALL registered games with 2-player and 4-player rosters (In-Room Switch-Game integrity)', () => {
     const twoRoster = makeBotRoster(2);
@@ -343,7 +391,7 @@ describe('Multi-Game Dispatch Fuzz & Invariant Stress Suite', () => {
     const fourPlayerGames: GameId[] = registeredIds.filter(
       (id) => (getGameEngine(id)?.maxPlayers ?? 0) >= 4
     );
-    expect(fourPlayerGames.length).toBeGreaterThanOrEqual(8);
+    expect(fourPlayerGames.length).toBeGreaterThanOrEqual(28);
 
     for (const gameId of fourPlayerGames) {
       const defaults = getDefaultSettingsForGame(gameId);

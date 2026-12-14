@@ -116,9 +116,9 @@ describe('Couple Scoreboard & Themes', () => {
     expect(summary.headToHead!.winsA + summary.headToHead!.winsB).toBe(6); // 4 Vinh + 2 Ly (1 bot win excluded)
   });
 
-  it('auto-unlocks all 25 couple achievements celebrating all 22 games and milestones', () => {
+  it('auto-unlocks all 45 couple achievements celebrating all 42 games and milestones', () => {
     const initial = getScoreboardSummary(loadScoreboard());
-    expect(initial.achievements).toHaveLength(25);
+    expect(initial.achievements).toHaveLength(45);
     expect(initial.unlockedAchievementCount).toBe(0);
 
     const sequence = [
@@ -144,6 +144,26 @@ describe('Couple Scoreboard & Themes', () => {
       { key: 'a20', gameId: 'cat-te', gameName: 'Cát Tê 6 Lá', winner: 'Ly', ts: 2000 },
       { key: 'a21', gameId: 'xi-to', gameName: 'Xì Tố 5 Lá', winner: 'Vinh', ts: 2100 },
       { key: 'a22', gameId: 'bai-tan', gameName: 'Bài Tấn', winner: 'Ly', ts: 2200 },
+      { key: 'a23', gameId: 'tien-len-mb', gameName: 'Tiến Lên Miền Bắc', winner: 'Vinh', ts: 2300 },
+      { key: 'a24', gameId: 'blackjack', gameName: 'Blackjack 21', winner: 'Ly', ts: 2400 },
+      { key: 'a25', gameId: 'crazy-8', gameName: 'Bài Tám Điên', winner: 'Vinh', ts: 2500 },
+      { key: 'a26', gameId: 'card-war', gameName: 'Chiến Trận Bài 3 Làn', winner: 'Ly', ts: 2600 },
+      { key: 'a27', gameId: 'chess', gameName: 'Cờ Vua 3D', winner: 'Vinh', ts: 2700 },
+      { key: 'a28', gameId: 'xiangqi', gameName: 'Cờ Tướng Việt Nam', winner: 'Ly', ts: 2800 },
+      { key: 'a29', gameId: 'othello', gameName: 'Cờ Lật Othello', winner: 'Vinh', ts: 2900 },
+      { key: 'a30', gameId: 'checkers', gameName: 'Cờ Đam Quốc Tế', winner: 'Ly', ts: 3000 },
+      { key: 'a31', gameId: 'o-an-quan', gameName: 'Ô Ăn Quan Dân Gian', winner: 'Vinh', ts: 3100 },
+      { key: 'a32', gameId: 'bau-cua', gameName: 'Bầu Cua Tôm Cá 3D', winner: 'Ly', ts: 3200 },
+      { key: 'a33', gameId: 'tai-xiu', gameName: 'Tài Xỉu 3D Hoàng Gia', winner: 'Vinh', ts: 3300 },
+      { key: 'a34', gameId: 'snakes-ladders', gameName: 'Rắn Leo Thang Tình Yêu', winner: 'Ly', ts: 3400 },
+      { key: 'a35', gameId: 'yahtzee', gameName: 'Yahtzee 5 Viên', winner: 'Vinh', ts: 3500 },
+      { key: 'a36', gameId: 'billiards', gameName: 'Bi-a 8 Bi Mini', winner: 'Ly', ts: 3600 },
+      { key: 'a37', gameId: 'pong', gameName: 'Bóng Bàn Neon 60fps', winner: 'Vinh', ts: 3700 },
+      { key: 'a38', gameId: 'minesweeper', gameName: 'Dò Mìn Đối Kháng', winner: 'Ly', ts: 3800 },
+      { key: 'a39', gameId: 'dots-boxes', gameName: 'Nối Ô Chiếm Đất', winner: 'Vinh', ts: 3900 },
+      { key: 'a40', gameId: 'hangman', gameName: 'Đuổi Chữ Tiếng Việt', winner: 'Ly', ts: 4000 },
+      { key: 'a41', gameId: '2048', gameName: 'Đấu Trường 2048', winner: 'Vinh', ts: 4100 },
+      { key: 'a42', gameId: 'truth-or-dare', gameName: 'Thật Lòng Hay Thử Thách 3D', winner: 'Ly', ts: 4200 },
     ];
 
     for (const s of sequence) {
@@ -160,30 +180,10 @@ describe('Couple Scoreboard & Themes', () => {
     }
 
     const summary = getScoreboardSummary(loadScoreboard());
-    expect(summary.uniqueGamesPlayed).toHaveLength(22);
-    expect(summary.unlockedAchievementCount).toBe(25);
-    for (const id of [
-      'collector_6',
-      'xidach_winner',
-      'uno_winner',
-      'battleship_admiral',
-      'couplequiz_soulmates',
-      'memory_genius',
-      'connect4_king',
-      'airhockey_reflex',
-      'samloc_boss',
-      'noitu_master',
-      'maubinh_master',
-      'poker_king',
-      'baicao_god',
-      'catte_boss',
-      'xito_shark',
-      'baitan_warlord',
-    ]) {
-      expect(summary.achievements.find((b) => b.id === id)?.unlocked).toBe(true);
-    }
+    expect(summary.uniqueGamesPlayed).toHaveLength(42);
+    expect(summary.unlockedAchievementCount).toBe(45);
     for (const badge of summary.achievements) {
-      expect(badge.unlocked).toBe(true);
+      expect(badge.unlocked, `Badge ${badge.id} should unlock`).toBe(true);
     }
   });
 

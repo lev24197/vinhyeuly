@@ -45,8 +45,10 @@ import {
   X,
 } from 'lucide-react';
 import type { ConnectionStatus } from '../../transport/types';
+import { GameTable3DBackdrop } from '../../three';
 import { soundManager } from '../../utils/sound';
 import { buildInviteUrl } from '../../utils/storage';
+import { GraphicsQualityToggle } from '../shared';
 
 export interface TienLenGameProps {
   snapshot: RoomSnapshot;
@@ -619,6 +621,8 @@ export function TienLenGame({
             </button>
           )}
 
+          <GraphicsQualityToggle compact />
+
           <button
             type="button"
             onClick={() => void handleToggleFullscreen()}
@@ -677,11 +681,16 @@ export function TienLenGame({
         </div>
       )}
 
-      {/* Warm Pastel Outer Frame -> Luxury Deep-Emerald Felt Card Table */}
+      {/* Warm Pastel Outer Frame -> Luxury Deep-Emerald 3D Felt Card Table */}
       <main className="flex-1 min-h-0 p-1 [@media(min-height:520px)]:p-2.5 bg-gradient-to-b from-[#FFF3EC] to-[#FFE7E2] flex flex-col overflow-hidden">
-        <div className="flex-1 min-h-0 flex flex-col justify-between gap-0.5 [@media(min-height:520px)]:gap-2 p-1.5 [@media(min-height:520px)]:p-3 relative overflow-hidden rounded-2xl [@media(min-height:520px)]:rounded-3xl border-2 [@media(min-height:520px)]:border-4 border-[#F7C5B8] shadow-[inset_0_2px_24px_rgba(0,0,0,0.45),0_8px_24px_rgba(45,27,46,0.12)] bg-[radial-gradient(ellipse_at_center,_#12694F_0%,_#0B4C3A_58%,_#063126_100%)]">
+        <div className="flex-1 min-h-0 flex flex-col justify-between gap-0.5 [@media(min-height:520px)]:gap-2 p-1.5 [@media(min-height:520px)]:p-3 relative overflow-hidden rounded-2xl [@media(min-height:520px)]:rounded-3xl border-2 [@media(min-height:520px)]:border-4 border-[#F7C5B8] shadow-[inset_0_2px_24px_rgba(0,0,0,0.45),0_8px_24px_rgba(45,27,46,0.12)]">
+          <GameTable3DBackdrop
+            preset="casino_emerald"
+            celebrate={state.phase === 'round_over'}
+            className="z-0"
+          />
           {/* Subtle Decorative Inner Gold Felt Trim */}
-          <div className="pointer-events-none absolute inset-1 [@media(min-height:520px)]:inset-2.5 rounded-xl [@media(min-height:520px)]:rounded-2xl border border-amber-200/15" />
+          <div className="pointer-events-none absolute inset-1 [@media(min-height:520px)]:inset-2.5 z-[1] rounded-xl [@media(min-height:520px)]:rounded-2xl border border-amber-200/20" />
 
           {/* Floating Emoji Reactions Overlay */}
           <div className="pointer-events-none absolute inset-0 overflow-hidden z-20">
@@ -983,7 +992,7 @@ export function TienLenGame({
                 type="button"
                 disabled={!selectionStatus.canPlay || selectedIds.length === 0 || isSubmitting}
                 onClick={handlePlaySelected}
-                className="inline-flex items-center gap-1.5 px-4 sm:px-6 py-1 [@media(min-height:520px)]:py-2 rounded-xl bg-gradient-to-r from-[#FF6B8B] via-[#FF856D] to-[#F59E0B] hover:brightness-105 disabled:opacity-40 disabled:grayscale disabled:cursor-not-allowed text-white font-black text-xs [@media(min-height:520px)]:text-sm shadow-lg active:scale-95 transition cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-4 sm:px-6 py-1 [@media(min-height:520px)]:py-2 rounded-xl bg-gradient-to-r from-[#FF6B8B] via-[#FF856D] to-[#F59E0B] hover:brightness-105 disabled:opacity-40 disabled:grayscale disabled:cursor-not-allowed text-white font-black text-xs [@media(min-height:520px)]:text-sm shadow-lg active:scale-95 transition cursor-pointer arcade-btn-3d"
               >
                 <Play className="w-3.5 h-3.5 sm:w-4 sm:h-4 fill-current" />
                 <span>Đánh bài!</span>

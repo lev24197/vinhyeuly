@@ -39,8 +39,10 @@ import {
   type MauBinhState,
 } from '@couple-games/shared';
 import type { ConnectionStatus } from '../../transport/types';
+import { GameTable3DBackdrop } from '../../three';
 import { soundManager } from '../../utils/sound';
 import { buildInviteUrl } from '../../utils/storage';
+import { GraphicsQualityToggle } from '../shared';
 
 export interface MauBinhGameProps {
   snapshot: RoomSnapshot;
@@ -463,6 +465,8 @@ export function MauBinhGame({
             </button>
           )}
 
+          <GraphicsQualityToggle compact />
+
           <button
             type="button"
             onClick={() => void handleToggleFullscreen()}
@@ -521,11 +525,16 @@ export function MauBinhGame({
         </div>
       )}
 
-      {/* Jade-Gold Royal Felt Card Table */}
+      {/* Jade-Gold 3D Royal Felt Card Table */}
       <main className="flex-1 min-h-0 p-1 [@media(min-height:520px)]:p-2.5 bg-gradient-to-b from-[#FFF3EC] to-[#FFE7E2] flex flex-col overflow-hidden">
-        <div className="flex-1 min-h-0 relative overflow-hidden rounded-2xl [@media(min-height:520px)]:rounded-3xl border-2 [@media(min-height:520px)]:border-4 border-[#F7C5B8] shadow-[inset_0_2px_28px_rgba(0,0,0,0.48),0_8px_24px_rgba(15,118,110,0.18)] bg-[radial-gradient(ellipse_at_center,_#0F766E_0%,_#115E59_54%,_#073432_100%)] flex flex-col">
+        <div className="flex-1 min-h-0 relative overflow-hidden rounded-2xl [@media(min-height:520px)]:rounded-3xl border-2 [@media(min-height:520px)]:border-4 border-[#F7C5B8] shadow-[inset_0_2px_28px_rgba(0,0,0,0.48),0_8px_24px_rgba(15,118,110,0.18)] flex flex-col">
+          <GameTable3DBackdrop
+            preset="casino_emerald"
+            celebrate={state.phase === 'showdown'}
+            className="z-0"
+          />
           {/* Decorative Gold Trim */}
-          <div className="pointer-events-none absolute inset-1 [@media(min-height:520px)]:inset-2.5 rounded-xl [@media(min-height:520px)]:rounded-2xl border border-amber-300/20" />
+          <div className="pointer-events-none absolute inset-1 [@media(min-height:520px)]:inset-2.5 z-[1] rounded-xl [@media(min-height:520px)]:rounded-2xl border border-amber-300/25" />
 
           {/* Floating Emoji Reactions Overlay */}
           <div className="pointer-events-none absolute inset-0 overflow-hidden z-20">
@@ -706,7 +715,7 @@ export function MauBinhGame({
                         playerId: actingPlayer.id,
                       });
                     }}
-                    className="w-full py-1.5 [@media(min-height:520px)]:py-2.5 px-3 rounded-xl bg-gradient-to-r from-amber-400 to-orange-400 hover:brightness-105 disabled:opacity-45 disabled:cursor-not-allowed text-[#2D1B2E] font-black text-xs [@media(min-height:520px)]:text-sm shadow-md flex items-center justify-center gap-1.5 active:scale-95 transition cursor-pointer"
+                    className="w-full py-1.5 [@media(min-height:520px)]:py-2.5 px-3 rounded-xl bg-gradient-to-r from-amber-400 to-orange-400 hover:brightness-105 disabled:opacity-45 disabled:cursor-not-allowed text-[#2D1B2E] font-black text-xs [@media(min-height:520px)]:text-sm shadow-md flex items-center justify-center gap-1.5 active:scale-95 transition cursor-pointer arcade-btn-3d"
                   >
                     <Wand2 className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                     <span>✨ Xếp Gợi Ý</span>
@@ -721,7 +730,7 @@ export function MauBinhGame({
                         playerId: actingPlayer.id,
                       })
                     }
-                    className={`w-full py-1.5 [@media(min-height:520px)]:py-2.5 px-3 rounded-xl hover:brightness-105 disabled:opacity-45 disabled:cursor-not-allowed text-white font-black text-xs [@media(min-height:520px)]:text-sm shadow-lg flex items-center justify-center gap-1.5 active:scale-95 transition cursor-pointer ${
+                    className={`w-full py-1.5 [@media(min-height:520px)]:py-2.5 px-3 rounded-xl hover:brightness-105 disabled:opacity-45 disabled:cursor-not-allowed text-white font-black text-xs [@media(min-height:520px)]:text-sm shadow-lg flex items-center justify-center gap-1.5 active:scale-95 transition cursor-pointer arcade-btn-3d ${
                       myEval.isBinhLung && !myEval.natural
                         ? 'bg-gradient-to-r from-rose-600 to-orange-600'
                         : 'bg-gradient-to-r from-emerald-500 to-teal-500'

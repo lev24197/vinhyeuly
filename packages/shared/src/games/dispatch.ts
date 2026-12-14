@@ -203,6 +203,186 @@ import {
   type BaiTanSettings,
   type BaiTanState,
 } from './baitan/index.js';
+import {
+  DEFAULT_TIENLENMB_SETTINGS,
+  applyTienLenMBAction,
+  createInitialTienLenMBState,
+  getNextTienLenMBBotAction,
+  type TienLenMBAction,
+  type TienLenMBSettings,
+  type TienLenMBState,
+} from './tienlenmb/index.js';
+import {
+  DEFAULT_BLACKJACK_SETTINGS,
+  applyBlackjackAction,
+  createInitialBlackjackState,
+  getNextBlackjackBotAction,
+  type BlackjackAction,
+  type BlackjackSettings,
+  type BlackjackState,
+} from './blackjack/index.js';
+import {
+  DEFAULT_CRAZY8_SETTINGS,
+  applyCrazy8Action,
+  createInitialCrazy8State,
+  getNextCrazy8BotAction,
+  type Crazy8Action,
+  type Crazy8Settings,
+  type Crazy8State,
+} from './crazy8/index.js';
+import {
+  DEFAULT_CARDWAR_SETTINGS,
+  applyCardWarAction,
+  createInitialCardWarState,
+  getNextCardWarBotAction,
+  type CardWarAction,
+  type CardWarSettings,
+  type CardWarState,
+} from './cardwar/index.js';
+import {
+  DEFAULT_CHESS_SETTINGS,
+  applyChessAction,
+  createInitialChessState,
+  getNextChessBotAction,
+  type ChessAction,
+  type ChessSettings,
+  type ChessState,
+} from './chess/index.js';
+import {
+  DEFAULT_XIANGQI_SETTINGS,
+  applyXiangqiAction,
+  createInitialXiangqiState,
+  getNextXiangqiBotAction,
+  type XiangqiAction,
+  type XiangqiSettings,
+  type XiangqiState,
+} from './xiangqi/index.js';
+import {
+  DEFAULT_OTHELLO_SETTINGS,
+  applyOthelloAction,
+  createInitialOthelloState,
+  getNextOthelloBotAction,
+  type OthelloAction,
+  type OthelloSettings,
+  type OthelloState,
+} from './othello/index.js';
+import {
+  DEFAULT_CHECKERS_SETTINGS,
+  applyCheckersAction,
+  createInitialCheckersState,
+  getNextCheckersBotAction,
+  type CheckersAction,
+  type CheckersSettings,
+  type CheckersState,
+} from './checkers/index.js';
+import {
+  DEFAULT_OANQUAN_SETTINGS,
+  applyOanQuanAction,
+  createInitialOanQuanState,
+  getNextOanQuanBotAction,
+  type OanQuanAction,
+  type OanQuanSettings,
+  type OanQuanState,
+} from './oanquan/index.js';
+import {
+  DEFAULT_BAUCUA_SETTINGS,
+  applyBauCuaAction,
+  createInitialBauCuaState,
+  getNextBauCuaBotAction,
+  type BauCuaAction,
+  type BauCuaSettings,
+  type BauCuaState,
+} from './baucua/index.js';
+import {
+  DEFAULT_TAIXIU_SETTINGS,
+  applyTaiXiuAction,
+  createInitialTaiXiuState,
+  getNextTaiXiuBotAction,
+  type TaiXiuAction,
+  type TaiXiuSettings,
+  type TaiXiuState,
+} from './taixiu/index.js';
+import {
+  DEFAULT_SNAKES_LADDERS_SETTINGS,
+  applySnakesLaddersAction,
+  createInitialSnakesLaddersState,
+  getNextSnakesLaddersBotAction,
+  type SnakesLaddersAction,
+  type SnakesLaddersSettings,
+  type SnakesLaddersState,
+} from './snakesladders/index.js';
+import {
+  DEFAULT_YAHTZEE_SETTINGS,
+  applyYahtzeeAction,
+  createInitialYahtzeeState,
+  getNextYahtzeeBotAction,
+  type YahtzeeAction,
+  type YahtzeeSettings,
+  type YahtzeeState,
+} from './yahtzee/index.js';
+import {
+  DEFAULT_BILLIARDS_SETTINGS,
+  applyBilliardsAction,
+  createInitialBilliardsState,
+  getNextBilliardsBotAction,
+  type BilliardsAction,
+  type BilliardsSettings,
+  type BilliardsState,
+} from './billiards/index.js';
+import {
+  DEFAULT_PONG_SETTINGS,
+  applyPongAction,
+  createInitialPongState,
+  getNextPongBotAction,
+  type PongAction,
+  type PongSettings,
+  type PongState,
+} from './pong/index.js';
+import {
+  DEFAULT_MINESWEEPER_SETTINGS,
+  applyMinesweeperAction,
+  createInitialMinesweeperState,
+  getNextMinesweeperBotAction,
+  type MinesweeperAction,
+  type MinesweeperSettings,
+  type MinesweeperState,
+} from './minesweeper/index.js';
+import {
+  DEFAULT_DOTSBOXES_SETTINGS,
+  applyDotsBoxesAction,
+  createInitialDotsBoxesState,
+  getNextDotsBoxesBotAction,
+  type DotsBoxesAction,
+  type DotsBoxesSettings,
+  type DotsBoxesState,
+} from './dotsboxes/index.js';
+import {
+  DEFAULT_HANGMAN_SETTINGS,
+  applyHangmanAction,
+  createInitialHangmanState,
+  getNextHangmanBotAction,
+  type HangmanAction,
+  type HangmanSettings,
+  type HangmanState,
+} from './hangman/index.js';
+import {
+  DEFAULT_GAME2048_SETTINGS,
+  applyGame2048Action,
+  createInitialGame2048State,
+  getNextGame2048BotAction,
+  type Game2048Action,
+  type Game2048Settings,
+  type Game2048State,
+} from './game2048/index.js';
+import {
+  DEFAULT_TRUTHORDARE_SETTINGS,
+  applyTruthOrDareAction,
+  createInitialTruthOrDareState,
+  getNextTruthOrDareBotAction,
+  type TruthOrDareAction,
+  type TruthOrDareSettings,
+  type TruthOrDareState,
+} from './truthordare/index.js';
 
 export interface GameActionResult<TState = unknown> {
   state: TState;
@@ -336,6 +516,15 @@ export function isGameOver(
   }
   return (state as { phase?: unknown }).phase === 'game_over';
 }
+
+export function extractGamePhase(state: unknown): string {
+  if (!state || typeof state !== 'object') return '';
+  const phase = (state as { phase?: unknown }).phase;
+  return typeof phase === 'string' ? phase : '';
+}
+
+export const getBotAction = getGameBotAction;
+export const getDefaultSettings = getDefaultSettingsForGame;
 
 // 1. Monopoly (Cờ Tỷ Phú — Hành Trình Yêu Thương)
 registerGameEngine<MonopolyState, MonopolyAction, MonopolySettings>({
@@ -643,4 +832,284 @@ registerGameEngine<BaiTanState, BaiTanAction, BaiTanSettings>({
     applyBaiTanAction(state, action, rng),
   getNextBotAction: (state) => getNextBaiTanBotAction(state),
   isGameOver: (state) => state.phase === 'round_over',
+});
+
+// 23. Tiến Lên Miền Bắc (Northern Vietnamese Strict Suit/Color 13-Card Game)
+registerGameEngine<TienLenMBState, TienLenMBAction, TienLenMBSettings>({
+  id: 'tienlenmb',
+  minPlayers: 2,
+  maxPlayers: 4,
+  getDefaultSettings: () => ({ ...DEFAULT_TIENLENMB_SETTINGS }),
+  createInitialState: (players, settings, rng = defaultRng) =>
+    createInitialTienLenMBState(players, settings, rng),
+  applyAction: (state, action, rng = defaultRng) =>
+    applyTienLenMBAction(state, action, rng),
+  getNextBotAction: (state) => getNextTienLenMBBotAction(state),
+  isGameOver: (state) => state.phase === 'round_over',
+});
+
+// 24. Blackjack 21 Casino (4-Deck Shoe, Double, Split, Insurance)
+registerGameEngine<BlackjackState, BlackjackAction, BlackjackSettings>({
+  id: 'blackjack',
+  minPlayers: 2,
+  maxPlayers: 4,
+  getDefaultSettings: () => ({ ...DEFAULT_BLACKJACK_SETTINGS }),
+  createInitialState: (players, settings, rng = defaultRng) =>
+    createInitialBlackjackState(players, settings, rng),
+  applyAction: (state, action, rng = defaultRng) =>
+    applyBlackjackAction(state, action, rng),
+  getNextBotAction: (state) => getNextBlackjackBotAction(state),
+  isGameOver: (state) => state.phase === 'hand_over',
+});
+
+// 25. Bài Tám Điên (Crazy Eights)
+registerGameEngine<Crazy8State, Crazy8Action, Crazy8Settings>({
+  id: 'crazy8',
+  minPlayers: 2,
+  maxPlayers: 4,
+  getDefaultSettings: () => ({ ...DEFAULT_CRAZY8_SETTINGS }),
+  createInitialState: (players, settings, rng = defaultRng) =>
+    createInitialCrazy8State(players, settings, rng),
+  applyAction: (state, action, rng = defaultRng) =>
+    applyCrazy8Action(state, action, rng),
+  getNextBotAction: (state) => getNextCrazy8BotAction(state),
+  isGameOver: (state) => state.phase === 'game_over',
+});
+
+// 26. Chiến Trận Bài 3 Làn (Tactical Card War)
+registerGameEngine<CardWarState, CardWarAction, CardWarSettings>({
+  id: 'cardwar',
+  minPlayers: 2,
+  maxPlayers: 4,
+  getDefaultSettings: () => ({ ...DEFAULT_CARDWAR_SETTINGS }),
+  createInitialState: (players, settings, rng = defaultRng) =>
+    createInitialCardWarState(players, settings, rng),
+  applyAction: (state, action, rng = defaultRng) =>
+    applyCardWarAction(state, action, rng),
+  getNextBotAction: (state) => getNextCardWarBotAction(state),
+  isGameOver: (state) => state.phase === 'game_over',
+});
+
+// 27. Cờ Vua 3D (FIDE Chess)
+registerGameEngine<ChessState, ChessAction, ChessSettings>({
+  id: 'chess',
+  minPlayers: 2,
+  maxPlayers: 2,
+  getDefaultSettings: () => ({ ...DEFAULT_CHESS_SETTINGS }),
+  createInitialState: (players, settings, rng = defaultRng) =>
+    createInitialChessState(players, settings, rng),
+  applyAction: (state, action, rng = defaultRng) =>
+    applyChessAction(state, action, rng),
+  getNextBotAction: (state) => getNextChessBotAction(state),
+  isGameOver: (state) => state.phase === 'game_over',
+});
+
+// 28. Cờ Tướng Việt Nam (Xiangqi 9x10)
+registerGameEngine<XiangqiState, XiangqiAction, XiangqiSettings>({
+  id: 'xiangqi',
+  minPlayers: 2,
+  maxPlayers: 2,
+  getDefaultSettings: () => ({ ...DEFAULT_XIANGQI_SETTINGS }),
+  createInitialState: (players, settings, rng = defaultRng) =>
+    createInitialXiangqiState(players, settings, rng),
+  applyAction: (state, action, rng = defaultRng) =>
+    applyXiangqiAction(state, action, rng),
+  getNextBotAction: (state) => getNextXiangqiBotAction(state),
+  isGameOver: (state) => state.phase === 'game_over',
+});
+
+// 29. Cờ Lật Othello (Reversi 8x8)
+registerGameEngine<OthelloState, OthelloAction, OthelloSettings>({
+  id: 'othello',
+  minPlayers: 2,
+  maxPlayers: 2,
+  getDefaultSettings: () => ({ ...DEFAULT_OTHELLO_SETTINGS }),
+  createInitialState: (players, settings, rng = defaultRng) =>
+    createInitialOthelloState(players, settings, rng),
+  applyAction: (state, action, rng = defaultRng) =>
+    applyOthelloAction(state, action, rng),
+  getNextBotAction: (state) => getNextOthelloBotAction(state),
+  isGameOver: (state) => state.phase === 'game_over',
+});
+
+// 30. Cờ Đam Quốc Tế (Checkers 8x8)
+registerGameEngine<CheckersState, CheckersAction, CheckersSettings>({
+  id: 'checkers',
+  minPlayers: 2,
+  maxPlayers: 2,
+  getDefaultSettings: () => ({ ...DEFAULT_CHECKERS_SETTINGS }),
+  createInitialState: (players, settings, rng = defaultRng) =>
+    createInitialCheckersState(players, settings, rng),
+  applyAction: (state, action, rng = defaultRng) =>
+    applyCheckersAction(state, action, rng),
+  getNextBotAction: (state) => getNextCheckersBotAction(state),
+  isGameOver: (state) => state.phase === 'game_over',
+});
+
+// 31. Ô Ăn Quan Dân Gian (Vietnamese Mancala)
+registerGameEngine<OanQuanState, OanQuanAction, OanQuanSettings>({
+  id: 'oanquan',
+  minPlayers: 2,
+  maxPlayers: 2,
+  getDefaultSettings: () => ({ ...DEFAULT_OANQUAN_SETTINGS }),
+  createInitialState: (players, settings, rng = defaultRng) =>
+    createInitialOanQuanState(players, settings, rng),
+  applyAction: (state, action, rng = defaultRng) =>
+    applyOanQuanAction(state, action, rng),
+  getNextBotAction: (state) => getNextOanQuanBotAction(state),
+  isGameOver: (state) => state.phase === 'game_over',
+});
+
+// 32. Bầu Cua Tôm Cá 3D (Vietnamese 3-Dice Folk Game)
+registerGameEngine<BauCuaState, BauCuaAction, BauCuaSettings>({
+  id: 'baucua',
+  minPlayers: 2,
+  maxPlayers: 4,
+  getDefaultSettings: () => ({ ...DEFAULT_BAUCUA_SETTINGS }),
+  createInitialState: (players, settings, rng = defaultRng) =>
+    createInitialBauCuaState(players, settings, rng),
+  applyAction: (state, action, rng = defaultRng) =>
+    applyBauCuaAction(state, action, rng),
+  getNextBotAction: (state) => getNextBauCuaBotAction(state),
+  isGameOver: (state) => state.phase === 'round_over',
+});
+
+// 33. Tài Xỉu 3D Hoàng Gia (Sic Bo 3-Dice Royal)
+registerGameEngine<TaiXiuState, TaiXiuAction, TaiXiuSettings>({
+  id: 'taixiu',
+  minPlayers: 2,
+  maxPlayers: 4,
+  getDefaultSettings: () => ({ ...DEFAULT_TAIXIU_SETTINGS }),
+  createInitialState: (players, settings, rng = defaultRng) =>
+    createInitialTaiXiuState(players, settings, rng),
+  applyAction: (state, action, rng = defaultRng) =>
+    applyTaiXiuAction(state, action, rng),
+  getNextBotAction: (state) => getNextTaiXiuBotAction(state),
+  isGameOver: (state) => state.phase === 'round_over',
+});
+
+// 34. Rắn Leo Thang Tình Yêu (Snakes & Ladders 100-Tile)
+registerGameEngine<SnakesLaddersState, SnakesLaddersAction, SnakesLaddersSettings>({
+  id: 'snakesladders',
+  minPlayers: 2,
+  maxPlayers: 4,
+  getDefaultSettings: () => ({ ...DEFAULT_SNAKES_LADDERS_SETTINGS }),
+  createInitialState: (players, settings, rng = defaultRng) =>
+    createInitialSnakesLaddersState(players, settings, rng),
+  applyAction: (state, action, rng = defaultRng) =>
+    applySnakesLaddersAction(state, action, rng),
+  getNextBotAction: (state) => getNextSnakesLaddersBotAction(state),
+  isGameOver: (state) => state.phase === 'game_over',
+});
+
+// 35. Xúc Xắc 5 Viên (Yahtzee 13-Category)
+registerGameEngine<YahtzeeState, YahtzeeAction, YahtzeeSettings>({
+  id: 'yahtzee',
+  minPlayers: 2,
+  maxPlayers: 4,
+  getDefaultSettings: () => ({ ...DEFAULT_YAHTZEE_SETTINGS }),
+  createInitialState: (players, settings, rng = defaultRng) =>
+    createInitialYahtzeeState(players, settings, rng),
+  applyAction: (state, action, rng = defaultRng) =>
+    applyYahtzeeAction(state, action, rng),
+  getNextBotAction: (state) => getNextYahtzeeBotAction(state),
+  isGameOver: (state) => state.phase === 'game_over',
+});
+
+// 36. Bi-a 8 Bi Mini (Turn-Based 8-Ball Billiards)
+registerGameEngine<BilliardsState, BilliardsAction, BilliardsSettings>({
+  id: 'billiards',
+  minPlayers: 2,
+  maxPlayers: 2,
+  getDefaultSettings: () => ({ ...DEFAULT_BILLIARDS_SETTINGS }),
+  createInitialState: (players, settings, rng = defaultRng) =>
+    createInitialBilliardsState(players, settings, rng),
+  applyAction: (state, action, rng = defaultRng) =>
+    applyBilliardsAction(state, action, rng),
+  getNextBotAction: (state) => getNextBilliardsBotAction(state),
+  isGameOver: (state) => state.phase === 'game_over',
+});
+
+// 37. Bóng Bàn Neon 60fps (Neon Pong)
+registerGameEngine<PongState, PongAction, PongSettings>({
+  id: 'pong',
+  minPlayers: 2,
+  maxPlayers: 2,
+  getDefaultSettings: () => ({ ...DEFAULT_PONG_SETTINGS }),
+  createInitialState: (players, settings, rng = defaultRng) =>
+    createInitialPongState(players, settings, rng),
+  applyAction: (state, action, rng = defaultRng) =>
+    applyPongAction(state, action, rng),
+  getNextBotAction: (state) => getNextPongBotAction(state),
+  isGameOver: (state) => state.phase === 'game_over',
+});
+
+// 38. Dò Mìn Đối Kháng (Competitive 12x8 Minesweeper)
+registerGameEngine<MinesweeperState, MinesweeperAction, MinesweeperSettings>({
+  id: 'minesweeper',
+  minPlayers: 2,
+  maxPlayers: 2,
+  getDefaultSettings: () => ({ ...DEFAULT_MINESWEEPER_SETTINGS }),
+  createInitialState: (players, settings, rng = defaultRng) =>
+    createInitialMinesweeperState(players, settings, rng),
+  applyAction: (state, action, rng = defaultRng) =>
+    applyMinesweeperAction(state, action, rng),
+  getNextBotAction: (state) => getNextMinesweeperBotAction(state),
+  isGameOver: (state) => state.phase === 'game_over',
+});
+
+// 39. Nối Ô Chiếm Đất (Dots & Boxes)
+registerGameEngine<DotsBoxesState, DotsBoxesAction, DotsBoxesSettings>({
+  id: 'dotsboxes',
+  minPlayers: 2,
+  maxPlayers: 4,
+  getDefaultSettings: () => ({ ...DEFAULT_DOTSBOXES_SETTINGS }),
+  createInitialState: (players, settings, rng = defaultRng) =>
+    createInitialDotsBoxesState(players, settings, rng),
+  applyAction: (state, action, rng = defaultRng) =>
+    applyDotsBoxesAction(state, action, rng),
+  getNextBotAction: (state) => getNextDotsBoxesBotAction(state),
+  isGameOver: (state) => state.phase === 'game_over',
+});
+
+// 40. Đuổi Chữ Tiếng Việt (Vietnamese Hangman)
+registerGameEngine<HangmanState, HangmanAction, HangmanSettings>({
+  id: 'hangman',
+  minPlayers: 2,
+  maxPlayers: 4,
+  getDefaultSettings: () => ({ ...DEFAULT_HANGMAN_SETTINGS }),
+  createInitialState: (players, settings, rng = defaultRng) =>
+    createInitialHangmanState(players, settings, rng),
+  applyAction: (state, action, rng = defaultRng) =>
+    applyHangmanAction(state, action, rng),
+  getNextBotAction: (state) => getNextHangmanBotAction(state),
+  isGameOver: (state) => state.phase === 'game_over',
+});
+
+// 41. Đấu Trường 2048 Song Song (Parallel 2048 Duel)
+registerGameEngine<Game2048State, Game2048Action, Game2048Settings>({
+  id: 'game2048',
+  minPlayers: 2,
+  maxPlayers: 4,
+  getDefaultSettings: () => ({ ...DEFAULT_GAME2048_SETTINGS }),
+  createInitialState: (players, settings, rng = defaultRng) =>
+    createInitialGame2048State(players, settings, rng),
+  applyAction: (state, action, rng = defaultRng) =>
+    applyGame2048Action(state, action, rng),
+  getNextBotAction: (state) => getNextGame2048BotAction(state),
+  isGameOver: (state) => state.phase === 'game_over',
+});
+
+// 42. Thật Lòng Hay Thử Thách 3D (Spin-the-Bottle Truth or Dare)
+registerGameEngine<TruthOrDareState, TruthOrDareAction, TruthOrDareSettings>({
+  id: 'truthordare',
+  minPlayers: 2,
+  maxPlayers: 4,
+  getDefaultSettings: () => ({ ...DEFAULT_TRUTHORDARE_SETTINGS }),
+  createInitialState: (players, settings, rng = defaultRng) =>
+    createInitialTruthOrDareState(players, settings, rng),
+  applyAction: (state, action, rng = defaultRng) =>
+    applyTruthOrDareAction(state, action, rng),
+  getNextBotAction: (state) => getNextTruthOrDareBotAction(state),
+  isGameOver: (state) => state.phase === 'game_over',
 });

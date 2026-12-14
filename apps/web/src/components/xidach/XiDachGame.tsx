@@ -46,8 +46,10 @@ import {
   Zap,
 } from 'lucide-react';
 import type { ConnectionStatus } from '../../transport/types';
+import { GameTable3DBackdrop } from '../../three';
 import { soundManager } from '../../utils/sound';
 import { buildInviteUrl } from '../../utils/storage';
+import { GraphicsQualityToggle } from '../shared';
 
 export interface XiDachGameProps {
   snapshot: RoomSnapshot;
@@ -681,6 +683,8 @@ export function XiDachGame({
             </button>
           )}
 
+          <GraphicsQualityToggle compact />
+
           <button
             type="button"
             onClick={() => void handleToggleFullscreen()}
@@ -739,11 +743,16 @@ export function XiDachGame({
         </div>
       )}
 
-      {/* Dark-Rose / Gold Velvet Blackjack Table */}
+      {/* Dark-Rose / Crimson 3D Velvet Blackjack Table */}
       <main className="flex-1 min-h-0 p-1 sm:p-2.5 [@media(max-height:500px)]:p-1 bg-gradient-to-b from-[#FFF3EC] to-[#FFE7E2] flex flex-col overflow-hidden">
-        <div className="flex-1 min-h-0 flex flex-col justify-between gap-1 sm:gap-2 [@media(max-height:500px)]:gap-0.5 p-1.5 sm:p-3 [@media(max-height:500px)]:p-1.5 relative overflow-hidden rounded-2xl sm:rounded-3xl [@media(max-height:500px)]:rounded-2xl border-[3px] sm:border-4 [@media(max-height:500px)]:border-2 border-[#F7C5B8] shadow-[inset_0_2px_28px_rgba(0,0,0,0.55),0_8px_24px_rgba(45,27,46,0.16)] bg-[radial-gradient(ellipse_at_center,_#6B1A3B_0%,_#450F27_55%,_#240615_100%)]">
+        <div className="flex-1 min-h-0 flex flex-col justify-between gap-1 sm:gap-2 [@media(max-height:500px)]:gap-0.5 p-1.5 sm:p-3 [@media(max-height:500px)]:p-1.5 relative overflow-hidden rounded-2xl sm:rounded-3xl [@media(max-height:500px)]:rounded-2xl border-[3px] sm:border-4 [@media(max-height:500px)]:border-2 border-[#F7C5B8] shadow-[inset_0_2px_28px_rgba(0,0,0,0.55),0_8px_24px_rgba(45,27,46,0.16)]">
+          <GameTable3DBackdrop
+            preset="casino_crimson"
+            celebrate={state.phase === 'round_over'}
+            className="z-0"
+          />
           {/* Decorative Gold Velvet Inner Trim */}
-          <div className="pointer-events-none absolute inset-1.5 sm:inset-2.5 [@media(max-height:500px)]:inset-1 rounded-xl sm:rounded-2xl border border-amber-300/20" />
+          <div className="pointer-events-none absolute inset-1.5 sm:inset-2.5 [@media(max-height:500px)]:inset-1 z-[1] rounded-xl sm:rounded-2xl border border-amber-300/25" />
 
           {/* Floating Emoji Reactions Overlay */}
           <div className="pointer-events-none absolute inset-0 overflow-hidden z-20">

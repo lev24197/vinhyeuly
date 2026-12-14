@@ -1,22 +1,32 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   COUPLE_GAMES,
   COUPLE_QUIZ_CATEGORIES,
   DEFAULT_AIR_HOCKEY_SETTINGS,
   DEFAULT_BAICAO_SETTINGS,
   DEFAULT_BATTLESHIP_SETTINGS,
+  DEFAULT_BAUCUA_SETTINGS,
+  DEFAULT_BLACKJACK_SETTINGS,
   DEFAULT_CARO_SETTINGS,
   DEFAULT_CATTE_SETTINGS,
   DEFAULT_COUPLE_QUIZ_SETTINGS,
+  DEFAULT_CRAZY8_SETTINGS,
+  DEFAULT_DOTSBOXES_SETTINGS,
   DEFAULT_DRAWGUESS_SETTINGS,
+  DEFAULT_GAME2048_SETTINGS,
+  DEFAULT_HANGMAN_SETTINGS,
   DEFAULT_LIENG_SETTINGS,
   DEFAULT_LUDO_SETTINGS,
   DEFAULT_MAUBINH_SETTINGS,
   DEFAULT_MEMORY_SETTINGS,
   DEFAULT_NOITU_SETTINGS,
   DEFAULT_POKER_SETTINGS,
+  DEFAULT_PONG_SETTINGS,
   DEFAULT_SAMLOC_SETTINGS,
+  DEFAULT_SNAKES_LADDERS_SETTINGS,
+  DEFAULT_TAIXIU_SETTINGS,
   DEFAULT_TIENLEN_SETTINGS,
+  DEFAULT_TRUTHORDARE_SETTINGS,
   DEFAULT_UNO_SETTINGS,
   DEFAULT_XIDACH_SETTINGS,
   DEFAULT_XITO_SETTINGS,
@@ -29,10 +39,13 @@ import {
   type AirHockeyBotLevel,
   type AirHockeyTargetScore,
   type BaiCaoMode,
+  type GameCategory,
   type GameId,
   type MemoryDifficulty,
   type PartialGameSettings,
   type PlayerProfile,
+  type PongBotLevel,
+  type PongTargetScore,
   type ReactionEmoji,
   type ReactionEvent,
   type RoomSnapshot,
@@ -47,15 +60,28 @@ import {
   Gamepad2,
   Link2,
   Play,
+  Search,
   Send,
   Settings2,
   Trash2,
   UserPlus,
   Wifi,
+  X,
 } from 'lucide-react';
 import { soundManager } from '../../utils/sound';
 import { buildInviteUrl } from '../../utils/storage';
 import { FullscreenButton } from '../LandscapeGuard';
+
+function normalizeSearchText(raw: string): string {
+  return raw
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/đ/g, 'd')
+    .trim();
+}
+
+type LobbyCategoryFilter = 'all' | GameCategory;
 
 interface RoomLobbyViewProps {
   snapshot: RoomSnapshot;
@@ -95,6 +121,8 @@ export function RoomLobbyView({
   const [error, setError] = useState<string | null>(null);
   const [starting, setStarting] = useState(false);
   const [switchingGameId, setSwitchingGameId] = useState<GameId | null>(null);
+  const [gameSearch, setGameSearch] = useState('');
+  const [lobbyCategory, setLobbyCategory] = useState<LobbyCategoryFilter>('all');
   const [floatingReactions, setFloatingReactions] = useState<
     Array<ReactionEvent & { leftPct: number }>
   >([]);
@@ -127,7 +155,35 @@ export function RoomLobbyView({
 
   const isHost = snapshot.hostId === myPlayerId;
   const inviteUrl = buildInviteUrl(snapshot.roomCode, mode, customServerUrl);
-  const availableGames = COUPLE_GAMES.filter((g) => g.status === 'available');
+  const availableGames = useMemo(
+    () => COUPLE_GAMES.filter((g) => g.status === 'available'),
+    []
+  );
+  const categoryCounts = useMemo(() => {
+    const counts: Record<LobbyCategoryFilter, number> = {
+      all: availableGames.length,
+      card: 0,
+      board: 0,
+      folk: 0,
+      arcade: 0,
+      couple: 0,
+    };
+    for (const g of availableGames) {
+      counts[g.category] = (counts[g.category] ?? 0) + 1;
+    }
+    return counts;
+  }, [availableGames]);
+  const filteredSwitcherGames = useMemo(() => {
+    const q = normalizeSearchText(gameSearch);
+    return availableGames.filter((g) => {
+      if (lobbyCategory !== 'all' && g.category !== lobbyCategory) return false;
+      if (!q) return true;
+      const haystack = normalizeSearchText(
+        `${g.name} ${g.subtitle} ${g.id} ${g.tags.join(' ')}`
+      );
+      return haystack.includes(q);
+    });
+  }, [availableGames, lobbyCategory, gameSearch]);
   const activeMeta = getGameMeta(snapshot.gameId);
   const maxPlayers = activeMeta.maxPlayers;
   const minPlayers = activeMeta.minPlayers;
@@ -291,6 +347,46 @@ export function RoomLobbyView({
   const catTeInstantWinEnabled = Boolean(
     snapshot.settings?.instantWinEnabled ?? DEFAULT_CATTE_SETTINGS.instantWinEnabled
   );
+  const blackjackStartingChips = Number(
+    snapshot.settings?.startingChips ?? DEFAULT_BLACKJACK_SETTINGS.startingChips
+  );
+  const blackjackMinBet = Number(
+    snapshot.settings?.minBet ?? DEFAULT_BLACKJACK_SETTINGS.minBet
+  );
+  const crazy8StackTwos = Boolean(
+    snapshot.settings?.stackTwos ?? DEFAULT_CRAZY8_SETTINGS.stackTwos
+  );
+  const bauCuaStartingChips = Number(
+    snapshot.settings?.startingChips ?? DEFAULT_BAUCUA_SETTINGS.startingChips
+  );
+  const taiXiuStartingChips = Number(
+    snapshot.settings?.startingChips ?? DEFAULT_TAIXIU_SETTINGS.startingChips
+  );
+  const snakesBounce = Boolean(
+    snapshot.settings?.bounceOnOvershoot ?? DEFAULT_SNAKES_LADDERS_SETTINGS.bounceOnOvershoot
+  );
+  const pongTargetScore: PongTargetScore =
+    snapshot.settings?.targetScore === 5 || snapshot.settings?.targetScore === 10
+      ? snapshot.settings.targetScore
+      : DEFAULT_PONG_SETTINGS.targetScore;
+  const pongBotLevel: PongBotLevel =
+    snapshot.settings?.botLevel === 'chill' || snapshot.settings?.botLevel === 'pro'
+      ? snapshot.settings.botLevel
+      : DEFAULT_PONG_SETTINGS.botLevel;
+  const dotsBoxesCols = Number(snapshot.settings?.cols ?? DEFAULT_DOTSBOXES_SETTINGS.cols);
+  const hangmanTotalRounds = Number(
+    snapshot.settings?.totalRounds ?? DEFAULT_HANGMAN_SETTINGS.totalRounds
+  );
+  const hangmanCustomMode = Boolean(
+    snapshot.settings?.customWordMode ?? DEFAULT_HANGMAN_SETTINGS.customWordMode
+  );
+  const game2048TargetMoves = Number(
+    snapshot.settings?.targetMoves ?? DEFAULT_GAME2048_SETTINGS.targetMoves
+  );
+  const todTotalRounds = Number(
+    snapshot.settings?.totalRounds ?? DEFAULT_TRUTHORDARE_SETTINGS.totalRounds
+  );
+  const todMood = String(snapshot.settings?.mood ?? DEFAULT_TRUTHORDARE_SETTINGS.mood);
 
   return (
     <div className="min-h-[100dvh] py-3 sm:py-5 safe-px max-w-5xl mx-auto space-y-4 relative">
@@ -384,53 +480,128 @@ export function RoomLobbyView({
         )}
       </div>
 
-      {/* Interactive In-Room Game Switcher Pill Bar */}
-      <div className="bg-white rounded-3xl p-3.5 sm:p-4 border border-rose-200/80 shadow-sm space-y-2.5">
+      {/* Interactive In-Room Game Switcher (42 Games — Search + Category Pills + Grid) */}
+      <div className="glass-panel-v3 rounded-3xl p-3 sm:p-4 border border-rose-200/80 shadow-sm space-y-2.5">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="font-black text-xs sm:text-sm text-[#2D1B2E] flex items-center gap-1.5">
-            <Gamepad2 className="w-4 h-4 text-rose-500" />
-            🎮 Đổi Trò Chơi Ngay Trong Phòng ({availableGames.length} trò)
+          <div className="flex items-center gap-2 min-w-0">
+            <div className="font-black text-xs sm:text-sm text-[#2D1B2E] flex items-center gap-1.5">
+              <Gamepad2 className="w-4 h-4 text-rose-500 shrink-0" />
+              <span>🎮 Đổi Trò Chơi Trong Phòng ({availableGames.length})</span>
+            </div>
+            <span className="hidden md:inline text-[11px] font-bold text-slate-400">
+              {isHost ? '• Giữ nguyên người chơi & chat' : '• Chỉ chủ phòng đổi được'}
+            </span>
           </div>
-          <span className="text-[11px] font-bold text-slate-400">
-            {isHost
-              ? 'Giữ nguyên người chơi & khung chat'
-              : 'Chỉ chủ phòng được đổi trò chơi'}
-          </span>
+
+          <div className="relative flex-1 sm:flex-initial sm:w-52 min-w-[160px]">
+            <Search className="w-3.5 h-3.5 text-rose-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <input
+              type="text"
+              value={gameSearch}
+              onChange={(e) => setGameSearch(e.target.value)}
+              placeholder="Tìm game..."
+              className="w-full pl-8 pr-7 py-1.5 rounded-xl bg-white/90 border border-rose-200/90 text-xs font-bold text-[#2D1B2E] placeholder:text-slate-400 focus:outline-none focus:border-rose-400"
+            />
+            {gameSearch && (
+              <button
+                type="button"
+                onClick={() => setGameSearch('')}
+                aria-label="Xóa tìm kiếm"
+                className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-rose-500 cursor-pointer"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            )}
+          </div>
         </div>
 
-        <div className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto pb-1">
-          {availableGames.map((g) => {
-            const isSelected = g.id === snapshot.gameId;
-            const isSwitching = switchingGameId === g.id;
+        {/* Mini Category Filter Pills */}
+        <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5">
+          {(
+            [
+              { id: 'all', label: '✨ Tất cả' },
+              { id: 'card', label: '🃏 Bài' },
+              { id: 'board', label: '♟️ Cờ' },
+              { id: 'folk', label: '🎲 Dân Gian' },
+              { id: 'arcade', label: '🕹️ Arcade' },
+              { id: 'couple', label: '💕 Cặp Đôi' },
+            ] as const
+          ).map((tab) => {
+            const active = lobbyCategory === tab.id;
             return (
               <button
-                key={g.id}
+                key={tab.id}
                 type="button"
-                disabled={!isHost || isSwitching}
-                onClick={() => {
-                  void handleSwitchGame(g.id);
-                }}
-                style={
-                  isSelected
-                    ? {
-                        backgroundImage: `linear-gradient(135deg, ${g.accentFrom}, ${g.accentTo})`,
-                      }
-                    : undefined
-                }
-                className={`shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-2xl border-2 text-xs font-extrabold transition ${
-                  isSelected
-                    ? 'border-transparent text-white shadow-md scale-[1.01]'
-                    : isHost
-                    ? 'border-rose-100 bg-[#FFFDFB] text-[#2D1B2E] hover:border-rose-300 hover:bg-rose-50/50 cursor-pointer'
-                    : 'border-slate-100 bg-slate-50/70 text-slate-400 cursor-default'
+                onClick={() => setLobbyCategory(tab.id)}
+                className={`shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-extrabold border transition cursor-pointer ${
+                  active
+                    ? 'bg-gradient-to-r from-[#FF6B8B] to-[#FF9A76] text-white border-transparent shadow-xs'
+                    : 'bg-white/90 text-[#2D1B2E] border-rose-200/80 hover:bg-rose-50'
                 }`}
               >
-                <span className="text-sm sm:text-base leading-none">{g.emoji}</span>
-                <span>{g.name}</span>
+                <span>{tab.label}</span>
+                <span
+                  className={`px-1 rounded-full text-[10px] font-black ${
+                    active ? 'bg-white/25 text-white' : 'bg-rose-100 text-rose-600'
+                  }`}
+                >
+                  {categoryCounts[tab.id]}
+                </span>
               </button>
             );
           })}
         </div>
+
+        {/* Scrollable Compact 42-Game Grid */}
+        {filteredSwitcherGames.length === 0 ? (
+          <div className="py-4 text-center text-xs font-bold text-slate-400 flex items-center justify-center gap-2">
+            <span>Không tìm thấy trò chơi phù hợp.</span>
+            <button
+              type="button"
+              onClick={() => {
+                setGameSearch('');
+                setLobbyCategory('all');
+              }}
+              className="text-rose-500 underline cursor-pointer"
+            >
+              Xem tất cả
+            </button>
+          </div>
+        ) : (
+          <div className="max-h-[144px] sm:max-h-[190px] overflow-y-auto grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-1.5 pr-1">
+            {filteredSwitcherGames.map((g) => {
+              const isSelected = g.id === snapshot.gameId;
+              const isSwitching = switchingGameId === g.id;
+              return (
+                <button
+                  key={g.id}
+                  type="button"
+                  disabled={!isHost || isSwitching}
+                  onClick={() => {
+                    void handleSwitchGame(g.id);
+                  }}
+                  style={
+                    isSelected
+                      ? {
+                          backgroundImage: `linear-gradient(135deg, ${g.accentFrom}, ${g.accentTo})`,
+                        }
+                      : undefined
+                  }
+                  className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border-2 text-[11px] sm:text-xs font-extrabold transition min-w-0 text-left ${
+                    isSelected
+                      ? 'border-transparent text-white shadow-sm'
+                      : isHost
+                      ? 'border-rose-100/90 bg-white/90 text-[#2D1B2E] hover:border-rose-300 hover:bg-rose-50/70 cursor-pointer'
+                      : 'border-slate-100 bg-slate-50/70 text-slate-400 cursor-default'
+                  }`}
+                >
+                  <span className="text-sm leading-none shrink-0">{g.emoji}</span>
+                  <span className="truncate">{g.name}</span>
+                </button>
+              );
+            })}
+          </div>
+        )}
       </div>
 
       {/* Main Grid */}
@@ -438,7 +609,7 @@ export function RoomLobbyView({
         {/* Left: Players + Game-Specific Settings */}
         <div className="sm:col-span-7 space-y-4">
           {/* Players Card */}
-          <div className="bg-white rounded-3xl p-4 sm:p-5 border border-rose-200/80 shadow-md space-y-3.5">
+          <div className="glass-panel-v3 rounded-3xl p-4 sm:p-5 border border-rose-200/80 shadow-md space-y-3.5">
             <div className="flex items-center justify-between gap-2">
               <h2 className="font-black text-base sm:text-lg text-[#2D1B2E]">
                 Người chơi ({snapshot.players.length}/{maxPlayers})
@@ -552,7 +723,7 @@ export function RoomLobbyView({
           </div>
 
           {/* Game-Specific Rules Config */}
-          <div className="bg-white rounded-3xl p-4 sm:p-5 border border-rose-200/80 shadow-md space-y-3.5">
+          <div className="glass-panel-v3 rounded-3xl p-4 sm:p-5 border border-rose-200/80 shadow-md space-y-3.5">
             <h2 className="font-black text-base sm:text-lg text-[#2D1B2E] flex items-center gap-2">
               <Settings2 className="w-4 h-4 sm:w-5 sm:h-5 text-rose-500" />
               Cài đặt {activeMeta.emoji} {activeMeta.name}
@@ -1565,6 +1736,438 @@ export function RoomLobbyView({
               </div>
             )}
 
+            {/* TIEN LEN MIEN BAC RULES */}
+            {snapshot.gameId === 'tienlenmb' && (
+              <div className="p-3 rounded-2xl bg-emerald-50/80 border border-emerald-200 text-xs font-semibold text-emerald-950 leading-relaxed space-y-1">
+                <div>
+                  🎴 <strong>Luật Tiến Lên Miền Bắc Chuẩn (2 – 4 người):</strong>
+                </div>
+                <ul className="list-disc pl-4 space-y-0.5 text-[11px]">
+                  <li><strong>Đồng Chất &amp; Đồng Màu:</strong> Lá lẻ &amp; Sảnh phải chặn <strong>cùng chất</strong>; Đôi &amp; Sám phải chặn <strong>cùng màu</strong> (Đỏ ♥♦ / Đen ♠♣)!</li>
+                  <li>Tứ quý &amp; 3 đôi thông chặt được Heo (2). Cẩn thận tránh <strong>Thối 2</strong> về cuối ván!</li>
+                </ul>
+              </div>
+            )}
+
+            {/* BLACKJACK 21 SETTINGS */}
+            {snapshot.gameId === 'blackjack' && (
+              <div className="space-y-2.5">
+                <div className="p-3 rounded-2xl bg-emerald-50/80 border border-emerald-200 text-xs font-semibold text-emerald-950 leading-relaxed">
+                  ♠️ <strong>Blackjack 21 Casino (4 bộ bài):</strong> Hỗ trợ đủ <strong>Rút (Hit)</strong>, <strong>Dừng (Stand)</strong>, <strong>Gấp Đôi (Double ×2)</strong>, <strong>Tách Đôi (Split)</strong> và <strong>Bảo Hiểm 2:1</strong> khi Nhà Cái ngửa Át. Thưởng Blackjack 3:2!
+                </div>
+                <div className="grid sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-xs font-bold text-slate-500 mb-1.5">Xu khởi điểm</label>
+                    <div className="grid grid-cols-2 gap-1.5">
+                      {[1000, 2000].map((chips) => (
+                        <button
+                          key={chips}
+                          type="button"
+                          disabled={!isHost}
+                          onClick={() => onUpdateSettings({ startingChips: chips })}
+                          className={`py-2 px-2.5 rounded-xl border-2 text-xs font-extrabold transition ${
+                            blackjackStartingChips === chips
+                              ? 'border-emerald-500 bg-emerald-50 text-emerald-700'
+                              : 'border-slate-200 text-slate-500'
+                          } ${isHost ? 'cursor-pointer' : 'opacity-75 cursor-default'}`}
+                        >
+                          {chips.toLocaleString('vi-VN')} Xu
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold text-slate-500 mb-1.5">Cược tối thiểu</label>
+                    <div className="grid grid-cols-3 gap-1.5">
+                      {[20, 50, 100].map((minBet) => (
+                        <button
+                          key={minBet}
+                          type="button"
+                          disabled={!isHost}
+                          onClick={() => onUpdateSettings({ minBet })}
+                          className={`py-2 px-2 rounded-xl border-2 text-xs font-extrabold transition ${
+                            blackjackMinBet === minBet
+                              ? 'border-emerald-500 bg-emerald-50 text-emerald-700'
+                              : 'border-slate-200 text-slate-500'
+                          } ${isHost ? 'cursor-pointer' : 'opacity-75 cursor-default'}`}
+                        >
+                          {minBet} Xu
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* CRAZY 8 SETTINGS */}
+            {snapshot.gameId === 'crazy8' && (
+              <div className="space-y-2.5">
+                <div className="p-3 rounded-2xl bg-purple-50/80 border border-purple-200 text-xs font-semibold text-purple-950 leading-relaxed">
+                  🎱 <strong>Bài Tám Điên (Crazy Eights):</strong> Đánh cùng số hoặc cùng chất. <strong>Lá 8</strong> đổi chất tự do, <strong>Lá 2</strong> phạt rút +2, <strong>Lá J</strong> bỏ lượt và <strong>Lá Q</strong> đảo chiều!
+                </div>
+                <label className="flex items-center justify-between p-2.5 rounded-2xl bg-[#FFF8F3] border border-rose-100 cursor-pointer">
+                  <div>
+                    <div className="text-xs font-extrabold text-[#2D1B2E]">Chồng lá 2 liên hoàn (+2/+4...)</div>
+                    <div className="text-[11px] text-slate-400 font-semibold">Cho phép đánh tiếp lá 2 chồng lên để dồn phạt</div>
+                  </div>
+                  <input
+                    type="checkbox"
+                    disabled={!isHost}
+                    checked={crazy8StackTwos}
+                    onChange={(e) => onUpdateSettings({ stackTwos: e.target.checked })}
+                    className="w-4 h-4 accent-purple-600"
+                  />
+                </label>
+              </div>
+            )}
+
+            {/* CARD WAR RULES */}
+            {snapshot.gameId === 'cardwar' && (
+              <div className="p-3 rounded-2xl bg-red-50/80 border border-red-200 text-xs font-semibold text-red-950 leading-relaxed">
+                ⚔️ <strong>Chiến Trận Bài 3 Làn:</strong> Mỗi lượt bạn cầm 3 lá chiến thuật và chọn 1 lá xuất trận cùng lúc! Lá lớn nhất thu toàn bộ bài trên bàn — nếu hòa sẽ nổ <strong>🔥 CHIẾN TRANH (WAR)</strong> úp thêm bài cược cực gay cấn!
+              </div>
+            )}
+
+            {/* CHESS / XIANGQI / OTHELLO / CHECKERS / O AN QUAN RULES */}
+            {snapshot.gameId === 'chess' && (
+              <div className="p-3 rounded-2xl bg-amber-50/80 border border-amber-200 text-xs font-semibold text-amber-950 leading-relaxed">
+                ♟️ <strong>Cờ Vua 3D Hoàng Gia (Luật FIDE):</strong> Hỗ trợ bàn cờ Three.js 3D tương tác (chuyển đổi mượt <strong>3D / 2D</strong>), đủ Nhập thành, Bắt tốt qua đường, Phong Hậu/Xe/Tượng/Mã và Bot AI Alpha-Beta!
+              </div>
+            )}
+            {snapshot.gameId === 'xiangqi' && (
+              <div className="p-3 rounded-2xl bg-red-50/80 border border-red-200 text-xs font-semibold text-red-950 leading-relaxed">
+                🏮 <strong>Cờ Tướng Việt Nam 9×10:</strong> Quân Đỏ đi trước, đầy đủ luật Pháo qua ngòi, Mã cản chân, Tượng không qua sông, chống Lộ Mặt Tướng và Bot AI đấu trí!
+              </div>
+            )}
+            {snapshot.gameId === 'othello' && (
+              <div className="p-3 rounded-2xl bg-emerald-50/80 border border-emerald-200 text-xs font-semibold text-emerald-950 leading-relaxed">
+                ⚫ <strong>Cờ Lật Othello / Reversi 8×8:</strong> Đặt quân kẹp 2 đầu để lật quân đối thủ theo 8 hướng! Chiếm 4 góc vàng để làm chủ thế trận, hỗ trợ xem 3D &amp; 2D!
+              </div>
+            )}
+            {snapshot.gameId === 'checkers' && (
+              <div className="p-3 rounded-2xl bg-amber-50/80 border border-amber-200 text-xs font-semibold text-amber-950 leading-relaxed">
+                👑 <strong>Cờ Đam Quốc Tế 8×8:</strong> Bắt buộc ăn quân và nhảy ăn liên hoàn nhiều nước! Chạm hàng cuối để Phong Hậu đi lùi tung hoành, có chế độ 3D / 2D!
+              </div>
+            )}
+            {snapshot.gameId === 'oanquan' && (
+              <div className="p-3 rounded-2xl bg-amber-50/80 border border-amber-200 text-xs font-semibold text-amber-950 leading-relaxed">
+                💎 <strong>Ô Ăn Quan Dân Gian:</strong> Chọn 1 ô dân bên mình rồi rải trái hoặc phải — gặp ô trống kế tiếp sẽ ăn trọn ô sau (và ăn chuyền liên hoàn!). Hai Ô Quan trị giá 10 điểm mỗi ô!
+              </div>
+            )}
+
+            {/* BAU CUA SETTINGS */}
+            {snapshot.gameId === 'baucua' && (
+              <div className="space-y-2.5">
+                <div className="p-3 rounded-2xl bg-red-50/80 border border-red-200 text-xs font-semibold text-red-950 leading-relaxed">
+                  🦀 <strong>Bầu Cua Tôm Cá 3D:</strong> Cược đồng thời vào 6 cửa (Bầu, Cua, Tôm, Cá, Gà, Nai) và lắc 3 viên xúc xắc 3D Three.js ăn thưởng <strong>×1 / ×2 / ×3</strong>!
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-slate-500 mb-1.5">Xu khởi điểm</label>
+                  <div className="grid grid-cols-2 gap-1.5">
+                    {[1000, 2000].map((chips) => (
+                      <button
+                        key={chips}
+                        type="button"
+                        disabled={!isHost}
+                        onClick={() => onUpdateSettings({ startingChips: chips })}
+                        className={`py-2 px-2.5 rounded-xl border-2 text-xs font-extrabold transition ${
+                          bauCuaStartingChips === chips
+                            ? 'border-red-400 bg-red-50 text-red-700'
+                            : 'border-slate-200 text-slate-500'
+                        } ${isHost ? 'cursor-pointer' : 'opacity-75 cursor-default'}`}
+                      >
+                        {chips.toLocaleString('vi-VN')} Xu
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* TAI XIU SETTINGS */}
+            {snapshot.gameId === 'taixiu' && (
+              <div className="space-y-2.5">
+                <div className="p-3 rounded-2xl bg-purple-50/80 border border-purple-200 text-xs font-semibold text-purple-950 leading-relaxed">
+                  🎲 <strong>Tài Xỉu 3D Hoàng Gia:</strong> Lắc 3 viên xúc xắc 3D — cược <strong>Tài (11–17)</strong>, <strong>Xỉu (4–10)</strong>, <strong>Chẵn/Lẻ</strong> (×1) hoặc săn <strong>⭐ Bộ Ba Đồng Nhất (×10)</strong>!
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-slate-500 mb-1.5">Xu khởi điểm</label>
+                  <div className="grid grid-cols-2 gap-1.5">
+                    {[1000, 2000].map((chips) => (
+                      <button
+                        key={chips}
+                        type="button"
+                        disabled={!isHost}
+                        onClick={() => onUpdateSettings({ startingChips: chips })}
+                        className={`py-2 px-2.5 rounded-xl border-2 text-xs font-extrabold transition ${
+                          taiXiuStartingChips === chips
+                            ? 'border-purple-400 bg-purple-50 text-purple-700'
+                            : 'border-slate-200 text-slate-500'
+                        } ${isHost ? 'cursor-pointer' : 'opacity-75 cursor-default'}`}
+                      >
+                        {chips.toLocaleString('vi-VN')} Xu
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* SNAKES & LADDERS SETTINGS */}
+            {snapshot.gameId === 'snakesladders' && (
+              <div className="space-y-2.5">
+                <div className="p-3 rounded-2xl bg-pink-50/80 border border-pink-200 text-xs font-semibold text-pink-950 leading-relaxed">
+                  🐍 <strong>Rắn Leo Thang Tình Yêu:</strong> Đổ xúc xắc 3D đua về ô 100! Tung ra 6 được thêm lượt (tối đa 2 lần), gặp 8 thang tình yêu leo vọt &amp; né 8 rắn tinh nghịch!
+                </div>
+                <label className="flex items-center justify-between p-2.5 rounded-2xl bg-[#FFF8F3] border border-rose-100 cursor-pointer">
+                  <div>
+                    <div className="text-xs font-extrabold text-[#2D1B2E]">Dội ngược khi vượt quá ô 100</div>
+                    <div className="text-[11px] text-slate-400 font-semibold">Tắt để giữ nguyên vị trí nếu tung vượt 100</div>
+                  </div>
+                  <input
+                    type="checkbox"
+                    disabled={!isHost}
+                    checked={snakesBounce}
+                    onChange={(e) => onUpdateSettings({ bounceOnOvershoot: e.target.checked })}
+                    className="w-4 h-4 accent-pink-500"
+                  />
+                </label>
+              </div>
+            )}
+
+            {/* YAHTZEE / BILLIARDS / MINESWEEPER RULES */}
+            {snapshot.gameId === 'yahtzee' && (
+              <div className="p-3 rounded-2xl bg-blue-50/80 border border-blue-200 text-xs font-semibold text-blue-950 leading-relaxed">
+                🎯 <strong>Xúc Xắc 5 Viên (Yahtzee 3D):</strong> Mỗi lượt tung tối đa 3 lần, chạm giữ các viên xúc xắc 3D đẹp để điền đủ 13 hạng mục! Đạt ≥63 điểm phần trên thưởng nóng <strong>+35đ</strong>; săn <strong>Yahtzee 50đ</strong>!
+              </div>
+            )}
+            {snapshot.gameId === 'billiards' && (
+              <div className="p-3 rounded-2xl bg-emerald-50/80 border border-emerald-200 text-xs font-semibold text-emerald-950 leading-relaxed">
+                🎱 <strong>Bi-a 8 Bi Mini:</strong> Kéo ngắm tia dẫn đường trên bàn, điều chỉnh lực đánh để ăn hết bộ bi Trơn (1–7) hoặc Sọc (9–15) rồi chốt hạ <strong>Bi số 8</strong>!
+              </div>
+            )}
+            {snapshot.gameId === 'minesweeper' && (
+              <div className="p-3 rounded-2xl bg-sky-50/80 border border-sky-200 text-xs font-semibold text-sky-950 leading-relaxed">
+                💣 <strong>Dò Mìn Đối Kháng 12×8 (16 mìn):</strong> Lượt đầu luôn an toàn! Mở ô an toàn <strong>+1đ</strong>, cắm cờ đúng cuối ván <strong>+3đ</strong> (sai -2đ), dẫm mìn <strong>-5đ</strong>!
+              </div>
+            )}
+
+            {/* PONG SETTINGS */}
+            {snapshot.gameId === 'pong' && (
+              <div className="space-y-2.5">
+                <div className="p-3 rounded-2xl bg-cyan-50/80 border border-cyan-200 text-xs font-semibold text-cyan-950 leading-relaxed">
+                  🏓 <strong>Bóng Bàn Neon 60fps:</strong> Hỗ trợ <strong>2 ngón đa chạm</strong> trực tiếp trên 1 máy hoặc đấu Bot AI — bóng xoáy và tăng tốc cực đã theo chuỗi rally!
+                </div>
+                <div className="grid sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-xs font-bold text-slate-500 mb-1.5">Số điểm vô địch</label>
+                    <div className="grid grid-cols-3 gap-1.5">
+                      {([5, 7, 10] as const).map((score) => (
+                        <button
+                          key={score}
+                          type="button"
+                          disabled={!isHost}
+                          onClick={() => onUpdateSettings({ targetScore: score })}
+                          className={`py-2 px-2 rounded-xl border-2 text-xs font-extrabold transition ${
+                            pongTargetScore === score
+                              ? 'border-cyan-400 bg-cyan-50 text-cyan-700'
+                              : 'border-slate-200 text-slate-500'
+                          } ${isHost ? 'cursor-pointer' : 'opacity-75 cursor-default'}`}
+                        >
+                          Chạm {score}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold text-slate-500 mb-1.5">Độ khó Bot AI</label>
+                    <div className="grid grid-cols-3 gap-1.5">
+                      {(
+                        [
+                          { id: 'chill', label: '🌸 Chill' },
+                          { id: 'normal', label: '⚡ Chuẩn' },
+                          { id: 'pro', label: '🔥 Pro' },
+                        ] as const
+                      ).map((opt) => (
+                        <button
+                          key={opt.id}
+                          type="button"
+                          disabled={!isHost}
+                          onClick={() => onUpdateSettings({ botLevel: opt.id })}
+                          className={`py-2 px-1.5 rounded-xl border-2 text-xs font-extrabold transition ${
+                            pongBotLevel === opt.id
+                              ? 'border-purple-400 bg-purple-50 text-purple-700'
+                              : 'border-slate-200 text-slate-500'
+                          } ${isHost ? 'cursor-pointer' : 'opacity-75 cursor-default'}`}
+                        >
+                          {opt.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* DOTS & BOXES SETTINGS */}
+            {snapshot.gameId === 'dotsboxes' && (
+              <div className="space-y-2.5">
+                <div className="p-3 rounded-2xl bg-indigo-50/80 border border-indigo-200 text-xs font-semibold text-indigo-950 leading-relaxed">
+                  🟦 <strong>Nối Ô Chiếm Đất:</strong> Nối từng cạnh để đóng kín ô vuông — chiếm được ô sẽ được thưởng lượt đi tiếp liên hoàn!
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-slate-500 mb-1.5">Kích thước lưới ô</label>
+                  <div className="grid grid-cols-2 gap-2">
+                    {(
+                      [
+                        { cols: 5, rows: 4, label: '✨ Nhanh 5×4 (20 ô)' },
+                        { cols: 6, rows: 5, label: '🔥 Rộng 6×5 (30 ô)' },
+                      ] as const
+                    ).map((opt) => (
+                      <button
+                        key={opt.cols}
+                        type="button"
+                        disabled={!isHost}
+                        onClick={() => onUpdateSettings({ cols: opt.cols, rows: opt.rows })}
+                        className={`py-2 px-3 rounded-xl border-2 text-xs font-extrabold transition ${
+                          dotsBoxesCols === opt.cols
+                            ? 'border-indigo-400 bg-indigo-50 text-indigo-700'
+                            : 'border-slate-200 text-slate-500'
+                        } ${isHost ? 'cursor-pointer' : 'opacity-75 cursor-default'}`}
+                      >
+                        {opt.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* HANGMAN SETTINGS */}
+            {snapshot.gameId === 'hangman' && (
+              <div className="space-y-2.5">
+                <div className="p-3 rounded-2xl bg-rose-50/80 border border-rose-200 text-xs font-semibold text-rose-950 leading-relaxed">
+                  🎋 <strong>Đuổi Chữ Tiếng Việt (240+ từ):</strong> Đoán chữ không cần dấu (gõ <strong>A</strong> tự mở <em>Á/À/Ă/Â</em>!) với 6 mạng tim và gợi ý chủ đề!
+                </div>
+                <div className="grid sm:grid-cols-2 gap-3 items-center">
+                  <div>
+                    <label className="block text-xs font-bold text-slate-500 mb-1.5">Số vòng đấu</label>
+                    <div className="grid grid-cols-3 gap-1.5">
+                      {[3, 5, 7].map((rounds) => (
+                        <button
+                          key={rounds}
+                          type="button"
+                          disabled={!isHost}
+                          onClick={() => onUpdateSettings({ totalRounds: rounds })}
+                          className={`py-2 px-2 rounded-xl border-2 text-xs font-extrabold transition ${
+                            hangmanTotalRounds === rounds
+                              ? 'border-rose-400 bg-rose-50 text-rose-600'
+                              : 'border-slate-200 text-slate-500'
+                          } ${isHost ? 'cursor-pointer' : 'opacity-75 cursor-default'}`}
+                        >
+                          {rounds} vòng
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                  <label className="flex items-center justify-between p-2.5 rounded-2xl bg-[#FFF8F3] border border-rose-100 cursor-pointer">
+                    <div>
+                      <div className="text-xs font-extrabold text-[#2D1B2E]">Tự đặt từ đố nhau</div>
+                      <div className="text-[11px] text-slate-400 font-semibold">Luân phiên nhập từ bí mật</div>
+                    </div>
+                    <input
+                      type="checkbox"
+                      disabled={!isHost}
+                      checked={hangmanCustomMode}
+                      onChange={(e) => onUpdateSettings({ customWordMode: e.target.checked })}
+                      className="w-4 h-4 accent-rose-500"
+                    />
+                  </label>
+                </div>
+              </div>
+            )}
+
+            {/* GAME 2048 SETTINGS */}
+            {snapshot.gameId === 'game2048' && (
+              <div className="space-y-2.5">
+                <div className="p-3 rounded-2xl bg-violet-50/80 border border-violet-200 text-xs font-semibold text-violet-950 leading-relaxed">
+                  🔢 <strong>Đấu Trường 2048 Song Song:</strong> Hai bàn 4×4 đấu đồng thời! Ai đạt điểm cao hơn sau giới hạn nước đi (hoặc chạm ô <strong>2048</strong> trước) sẽ thắng!
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-slate-500 mb-1.5">Giới hạn nước đi</label>
+                  <div className="grid grid-cols-3 gap-1.5">
+                    {[40, 60, 100].map((moves) => (
+                      <button
+                        key={moves}
+                        type="button"
+                        disabled={!isHost}
+                        onClick={() => onUpdateSettings({ targetMoves: moves })}
+                        className={`py-2 px-2 rounded-xl border-2 text-xs font-extrabold transition ${
+                          game2048TargetMoves === moves
+                            ? 'border-violet-400 bg-violet-50 text-violet-700'
+                            : 'border-slate-200 text-slate-500'
+                        } ${isHost ? 'cursor-pointer' : 'opacity-75 cursor-default'}`}
+                      >
+                        {moves} nước
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* TRUTH OR DARE 3D SETTINGS */}
+            {snapshot.gameId === 'truthordare' && (
+              <div className="space-y-2.5">
+                <div className="p-3 rounded-2xl bg-pink-50/80 border border-pink-200 text-xs font-semibold text-pink-950 leading-relaxed">
+                  🍾 <strong>Thật Lòng Hay Thử Thách 3D (132+ thẻ):</strong> Quay chai thủy tinh 3D Three.js, chọn Thật Lòng hoặc Thử Thách và tự thêm thẻ bí mật của riêng hai đứa!
+                </div>
+                <div className="grid sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-xs font-bold text-slate-500 mb-1.5">Số lượt quay</label>
+                    <div className="grid grid-cols-3 gap-1.5">
+                      {[6, 8, 12].map((rounds) => (
+                        <button
+                          key={rounds}
+                          type="button"
+                          disabled={!isHost}
+                          onClick={() => onUpdateSettings({ totalRounds: rounds })}
+                          className={`py-2 px-2 rounded-xl border-2 text-xs font-extrabold transition ${
+                            todTotalRounds === rounds
+                              ? 'border-pink-400 bg-pink-50 text-pink-700'
+                              : 'border-slate-200 text-slate-500'
+                          } ${isHost ? 'cursor-pointer' : 'opacity-75 cursor-default'}`}
+                        >
+                          {rounds} lượt
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold text-slate-500 mb-1.5">Không khí chủ đề</label>
+                    <div className="flex flex-wrap gap-1">
+                      {(['all', 'Ngọt Ngào 🌸', 'Hài Hước 😂', 'Lãng Mạn 💘'] as const).map((mood) => (
+                        <button
+                          key={mood}
+                          type="button"
+                          disabled={!isHost}
+                          onClick={() => onUpdateSettings({ mood })}
+                          className={`py-1.5 px-2 rounded-xl border-2 text-[11px] font-extrabold transition ${
+                            todMood === mood
+                              ? 'border-pink-400 bg-pink-50 text-pink-700'
+                              : 'border-slate-200 text-slate-500'
+                          } ${isHost ? 'cursor-pointer' : 'opacity-75 cursor-default'}`}
+                        >
+                          {mood === 'all' ? '✨ Tất cả' : mood}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
+
             {error && (
               <div className="p-3 rounded-2xl bg-red-50 border border-red-200 text-red-600 text-xs font-bold">
                 ⚠️ {error}
@@ -1579,7 +2182,7 @@ export function RoomLobbyView({
                 style={{
                   backgroundImage: `linear-gradient(135deg, ${activeMeta.accentFrom}, ${activeMeta.accentTo})`,
                 }}
-                className="w-full py-3.5 sm:py-4 rounded-2xl text-white font-black text-sm sm:text-base shadow-lg shadow-rose-300/50 hover:brightness-105 active:scale-[0.99] transition disabled:opacity-50 flex items-center justify-center gap-2 cursor-pointer"
+                className="arcade-btn-3d w-full py-3.5 sm:py-4 rounded-2xl text-white font-black text-sm sm:text-base shadow-lg shadow-rose-300/50 hover:brightness-105 active:scale-[0.99] transition disabled:opacity-50 flex items-center justify-center gap-2 cursor-pointer"
               >
                 <Play className="w-5 h-5 fill-white" />
                 {snapshot.players.length < minPlayers
@@ -1597,7 +2200,7 @@ export function RoomLobbyView({
         </div>
 
         {/* Right: Lobby Chat & Reactions */}
-        <div className="sm:col-span-5 bg-white rounded-3xl p-4 sm:p-5 border border-rose-200/80 shadow-md flex flex-col h-[360px] sm:h-[480px]">
+        <div className="sm:col-span-5 glass-panel-v3 rounded-3xl p-4 sm:p-5 border border-rose-200/80 shadow-md flex flex-col h-[360px] sm:h-[480px]">
           <h3 className="font-black text-sm sm:text-base text-[#2D1B2E] pb-2.5 border-b border-rose-100">
             💬 Trò chuyện trong phòng
           </h3>

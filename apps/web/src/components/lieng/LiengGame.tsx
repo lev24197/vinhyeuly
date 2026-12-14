@@ -40,6 +40,8 @@ import {
 import type { ConnectionStatus } from '../../transport/types';
 import { soundManager } from '../../utils/sound';
 import { buildInviteUrl } from '../../utils/storage';
+import { GameTable3DBackdrop } from '../../three';
+import { GraphicsQualityToggle } from '../shared/GraphicsQualityToggle';
 
 export interface LiengGameProps {
   snapshot: RoomSnapshot;
@@ -387,9 +389,14 @@ export function LiengGame({
   const myPayout = state.payouts[myPlayer.id] ?? 0;
 
   return (
-    <div className="h-[100dvh] w-full overflow-hidden flex flex-col bg-[#1A0A14] text-white select-none relative">
+    <div className="h-[100dvh] w-full overflow-hidden flex flex-col text-white select-none relative">
+      <GameTable3DBackdrop
+        preset="casino_crimson"
+        celebrate={state.phase === 'showdown'}
+      />
+
       {/* Compact Velvet Top Bar */}
-      <header className="h-10 sm:h-12 shrink-0 bg-[#260F1E]/95 backdrop-blur-md border-b border-amber-300/20 px-2 sm:px-4 flex items-center justify-between gap-2 z-30">
+      <header className="relative h-10 sm:h-12 shrink-0 bg-[#260F1E]/78 backdrop-blur-md border-b border-amber-300/25 px-2 sm:px-4 flex items-center justify-between gap-1.5 sm:gap-2 z-30">
         <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
           <button
             type="button"
@@ -426,11 +433,13 @@ export function LiengGame({
             </span>
           )}
 
+          <GraphicsQualityToggle compact />
+
           {mode !== 'local' && (
             <button
               type="button"
               onClick={handleCopyInvite}
-              className="inline-flex items-center gap-1 px-2 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-amber-100 font-extrabold text-[11px] transition cursor-pointer"
+              className="inline-flex items-center gap-1 p-1.5 lg:px-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-amber-100 font-extrabold text-[11px] transition cursor-pointer"
               title="Copy link mời"
             >
               {copiedInvite ? (
@@ -438,7 +447,7 @@ export function LiengGame({
               ) : (
                 <Link2 className="w-3.5 h-3.5" />
               )}
-              <span className="hidden sm:inline">{copiedInvite ? 'Đã copy!' : 'Mời'}</span>
+              <span className="hidden lg:inline">{copiedInvite ? 'Đã copy!' : 'Mời'}</span>
             </button>
           )}
 
@@ -457,11 +466,11 @@ export function LiengGame({
           <button
             type="button"
             onClick={() => setShowChatDrawer((v) => !v)}
-            className="relative inline-flex items-center gap-1 px-2 py-1.5 rounded-xl bg-rose-500/25 hover:bg-rose-500/40 border border-rose-300/35 text-rose-100 font-extrabold text-[11px] transition cursor-pointer"
+            className="relative inline-flex items-center gap-1 p-1.5 lg:px-2 rounded-xl bg-rose-500/25 hover:bg-rose-500/40 border border-rose-300/35 text-rose-100 font-extrabold text-[11px] transition cursor-pointer"
             title="Mở Chat & Nhật ký"
           >
             <MessageCircleHeart className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-            <span className="hidden sm:inline">Chat</span>
+            <span className="hidden lg:inline">Chat</span>
             {unreadChat > 0 && (
               <span className="absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-amber-400 text-amber-950 text-[9px] font-black flex items-center justify-center">
                 {unreadChat > 9 ? '9+' : unreadChat}
@@ -507,8 +516,8 @@ export function LiengGame({
       </header>
 
       {/* Main Velvet Casino Table */}
-      <main className="flex-1 min-h-0 p-1.5 sm:p-3 flex flex-col overflow-hidden relative">
-        <div className="flex-1 min-h-0 rounded-2xl sm:rounded-[36px] border-[3px] sm:border-[5px] border-amber-500/45 bg-[radial-gradient(ellipse_at_center,#831843_0%,#4C0E2B_58%,#290818_100%)] shadow-[inset_0_0_60px_rgba(0,0,0,0.6),0_12px_36px_rgba(0,0,0,0.5)] px-2 py-1.5 sm:px-5 sm:py-3 flex flex-col justify-between gap-1.5 sm:gap-2.5 relative overflow-hidden">
+      <main className="relative z-10 flex-1 min-h-0 p-1.5 sm:p-3 flex flex-col overflow-hidden">
+        <div className="flex-1 min-h-0 rounded-2xl sm:rounded-[36px] border-[3px] sm:border-[5px] border-amber-500/50 bg-[radial-gradient(ellipse_at_center,rgba(131,24,67,0.38)_0%,rgba(76,14,43,0.48)_58%,rgba(41,8,24,0.68)_100%)] shadow-[inset_0_0_50px_rgba(0,0,0,0.45),0_12px_36px_rgba(0,0,0,0.45)] px-2 py-1.5 sm:px-5 sm:py-3 flex flex-col justify-between gap-1.5 sm:gap-2.5 relative overflow-hidden">
           {/* Subtle decorative inner gold rim */}
           <div className="pointer-events-none absolute inset-2 sm:inset-3 rounded-xl sm:rounded-[28px] border border-amber-300/15" />
 
@@ -607,7 +616,7 @@ export function LiengGame({
           {/* CENTER ROW: Glowing Pot (Gà) + Showdown Banner / Local Peek Toggle */}
           <section className="flex-1 min-h-0 flex flex-col items-center justify-center gap-1.5 sm:gap-2 z-10">
             {/* Glowing Pot Pill */}
-            <div className="inline-flex items-center gap-2 sm:gap-3 px-4 py-1 sm:px-6 sm:py-2 rounded-full bg-black/40 border-2 border-amber-400/75 shadow-[0_0_28px_rgba(251,191,36,0.35)]">
+            <div className="glass-panel-v3 !bg-black/45 !border-2 !border-amber-400/75 inline-flex items-center gap-2 sm:gap-3 px-4 py-1 sm:px-6 sm:py-2 rounded-full shadow-[0_0_28px_rgba(251,191,36,0.35)]">
               <div className="flex items-center gap-1.5">
                 <Coins className="w-4 h-4 sm:w-5 sm:h-5 text-amber-300" />
                 <span className="text-[11px] sm:text-xs font-extrabold uppercase tracking-wider text-amber-200/90">
@@ -626,7 +635,7 @@ export function LiengGame({
 
             {/* Showdown Result Strip */}
             {state.phase === 'showdown' && (
-              <div className="flex flex-wrap items-center justify-center gap-2 bg-black/55 backdrop-blur-md border border-amber-300/60 rounded-2xl px-3 py-1.5 sm:px-4 sm:py-2 shadow-xl animate-pop-in max-w-[96%]">
+              <div className="glass-panel-v3 !bg-black/60 !border-amber-300/65 flex flex-wrap items-center justify-center gap-2 rounded-2xl px-3 py-1.5 sm:px-4 sm:py-2 shadow-xl animate-pop-in max-w-[96%]">
                 <div className="flex items-center gap-1.5 text-xs sm:text-sm font-black text-amber-200">
                   <Sparkles className="w-4 h-4 text-amber-300 shrink-0" />
                   <span className="truncate">{state.winReason}</span>
@@ -637,7 +646,7 @@ export function LiengGame({
                     onClick={() =>
                       void dispatchAction({ type: 'NEXT_HAND', playerId: myPlayer.id })
                     }
-                    className="px-3 sm:px-4 py-1 sm:py-1.5 rounded-xl bg-gradient-to-r from-amber-400 via-orange-500 to-rose-500 hover:brightness-110 text-white font-black text-xs sm:text-sm shadow-md cursor-pointer transition"
+                    className="arcade-btn-3d px-3 sm:px-4 py-1 sm:py-1.5 rounded-xl bg-gradient-to-r from-amber-400 via-orange-500 to-rose-500 text-white font-black text-xs sm:text-sm cursor-pointer"
                   >
                     🃏 Chia Ván Tiếp Theo
                   </button>
@@ -758,7 +767,7 @@ export function LiengGame({
                       onClick={() =>
                         void dispatchAction({ type: 'CALL', playerId: myPlayer.id })
                       }
-                      className="px-3 sm:px-5 py-1.5 sm:py-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:brightness-110 text-white font-black text-[11px] sm:text-sm shadow-md inline-flex items-center gap-1 cursor-pointer transition active:scale-95"
+                      className="arcade-btn-3d px-3 sm:px-5 py-1.5 sm:py-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 text-white font-black text-[11px] sm:text-sm inline-flex items-center gap-1 cursor-pointer"
                     >
                       {toCall === 0 ? (
                         '👀 Xem bài'
@@ -776,7 +785,7 @@ export function LiengGame({
                       onClick={() =>
                         void dispatchAction({ type: 'ALL_IN', playerId: myPlayer.id })
                       }
-                      className="px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-xl bg-gradient-to-r from-amber-500 via-orange-500 to-rose-600 hover:brightness-110 disabled:opacity-40 text-white font-black text-[11px] sm:text-sm shadow-md inline-flex items-center gap-1 cursor-pointer transition active:scale-95"
+                      className="arcade-btn-3d px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-xl bg-gradient-to-r from-amber-500 via-orange-500 to-rose-600 disabled:opacity-40 text-white font-black text-[11px] sm:text-sm inline-flex items-center gap-1 cursor-pointer"
                     >
                       <Flame className="w-3.5 h-3.5" />
                       Tất tay

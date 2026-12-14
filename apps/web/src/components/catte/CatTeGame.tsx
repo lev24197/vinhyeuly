@@ -40,6 +40,8 @@ import {
 import type { ConnectionStatus } from '../../transport/types';
 import { soundManager } from '../../utils/sound';
 import { buildInviteUrl } from '../../utils/storage';
+import { GameTable3DBackdrop } from '../../three';
+import { GraphicsQualityToggle } from '../shared/GraphicsQualityToggle';
 
 export interface CatTeGameProps {
   snapshot: RoomSnapshot;
@@ -328,9 +330,14 @@ export function CatTeGame({
   const canFoldSelected = isMyTurn && !isLeading && selectedCard !== null;
 
   return (
-    <div className="h-[100dvh] w-full overflow-hidden flex flex-col bg-[#160526]">
+    <div className="relative h-[100dvh] w-full overflow-hidden flex flex-col">
+      <GameTable3DBackdrop
+        preset="casino_purple"
+        celebrate={state.phase === 'round_over'}
+      />
+
       {/* Compact Top Bar */}
-      <header className="h-9 [@media(min-height:520px)]:h-11 shrink-0 z-30 backdrop-blur-md bg-[#260840]/95 border-b border-amber-300/20 px-2 sm:px-4 flex items-center justify-between gap-1.5 text-amber-50">
+      <header className="relative h-9 [@media(min-height:520px)]:h-11 shrink-0 z-30 backdrop-blur-md bg-[#260840]/78 border-b border-amber-300/25 px-2 sm:px-4 flex items-center justify-between gap-1.5 text-amber-50">
         <div className="flex items-center gap-1.5 min-w-0">
           <button
             type="button"
@@ -363,6 +370,8 @@ export function CatTeGame({
               Nối lại...
             </span>
           )}
+
+          <GraphicsQualityToggle compact />
 
           {mode !== 'local' && (
             <button
@@ -440,13 +449,7 @@ export function CatTeGame({
       )}
 
       {/* Rich Deep-Plum & Antique-Gold Southern Felt Table */}
-      <main
-        style={{
-          background:
-            'radial-gradient(circle at 50% 44%, #581C87 0%, #311052 54%, #180629 100%)',
-        }}
-        className="flex-1 min-h-0 flex flex-col justify-between p-1.5 [@media(min-height:520px)]:p-3 relative overflow-hidden"
-      >
+      <main className="relative z-10 flex-1 min-h-0 flex flex-col justify-between p-1.5 [@media(min-height:520px)]:p-3 overflow-hidden bg-gradient-to-b from-black/15 via-transparent to-black/30">
         {/* Antique Gold Inner Felt Rim */}
         <div className="absolute inset-1.5 [@media(min-height:520px)]:inset-3 rounded-2xl sm:rounded-3xl border border-amber-300/20 pointer-events-none" />
 
@@ -526,7 +529,7 @@ export function CatTeGame({
           )}
 
           {state.phase === 'round_over' ? (
-            <div className="shrink-0 max-w-xl w-full rounded-2xl bg-black/38 backdrop-blur-md border border-amber-300/45 px-3 py-2 text-center space-y-1.5 animate-pop-in">
+            <div className="glass-panel-v3 !bg-black/48 !border-amber-300/50 shrink-0 max-w-xl w-full rounded-2xl px-3 py-2 text-center space-y-1.5 animate-pop-in">
               <div className="font-black text-xs [@media(min-height:520px)]:text-base text-amber-200">
                 🏆 {state.winReason}
               </div>
@@ -735,7 +738,7 @@ export function CatTeGame({
                         });
                       }
                     }}
-                    className="px-4 py-1.5 [@media(min-height:520px)]:py-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 text-white font-black text-xs sm:text-sm shadow-lg hover:brightness-105 active:scale-95 disabled:opacity-40 transition cursor-pointer"
+                    className="arcade-btn-3d px-4 py-1.5 [@media(min-height:520px)]:py-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 text-white font-black text-xs sm:text-sm disabled:opacity-40 cursor-pointer"
                   >
                     {isLeading
                       ? state.phase === 'chung_round'
@@ -777,7 +780,7 @@ export function CatTeGame({
                   onClick={() =>
                     void dispatchAction({ type: 'NEXT_ROUND', playerId: actingPlayer.id })
                   }
-                  className="px-4 py-1.5 [@media(min-height:520px)]:py-2 rounded-xl bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-400 text-[#2E0840] font-black text-xs sm:text-sm shadow-lg hover:brightness-105 active:scale-95 transition inline-flex items-center gap-1.5 cursor-pointer"
+                  className="arcade-btn-3d px-4 py-1.5 [@media(min-height:520px)]:py-2 rounded-xl bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-400 text-[#2E0840] font-black text-xs sm:text-sm inline-flex items-center gap-1.5 cursor-pointer"
                 >
                   <RotateCcw className="w-3.5 h-3.5" />
                   Ván Tiếp Theo

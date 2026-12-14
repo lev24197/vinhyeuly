@@ -35,6 +35,8 @@ import {
 import type { ConnectionStatus } from '../../transport/types';
 import { soundManager } from '../../utils/sound';
 import { buildInviteUrl } from '../../utils/storage';
+import { GameTable3DBackdrop } from '../../three';
+import { GraphicsQualityToggle } from '../shared/GraphicsQualityToggle';
 
 export interface CaroGameProps {
   snapshot: RoomSnapshot;
@@ -339,9 +341,14 @@ export function CaroGame({
   const pieceFontPx = boardPx > 0 ? Math.max(10, Math.floor((boardPx / boardSize) * 0.62)) : 14;
 
   return (
-    <div className="h-[100dvh] w-full overflow-hidden flex flex-col bg-[#FFF8F3] select-none">
+    <div className="relative h-[100dvh] w-full overflow-hidden flex flex-col select-none">
+      <GameTable3DBackdrop
+        preset="wood_royal"
+        celebrate={state.phase === 'game_over'}
+      />
+
       {/* Compact Top Bar */}
-      <header className="h-10 sm:h-12 shrink-0 backdrop-blur-md bg-[#FFF8F3]/95 border-b border-rose-200/80 px-2 sm:px-4 flex items-center justify-between gap-2 z-30">
+      <header className="relative h-10 sm:h-12 shrink-0 backdrop-blur-md bg-[#FFF8F3]/92 border-b border-rose-200/80 px-2 sm:px-4 flex items-center justify-between gap-2 z-30">
         <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
           <button
             type="button"
@@ -399,6 +406,8 @@ export function CaroGame({
             </button>
           )}
 
+          <GraphicsQualityToggle compact />
+
           {isHost && (
             <button
               type="button"
@@ -448,7 +457,7 @@ export function CaroGame({
       </header>
 
       {/* Main Game Row — Landscape Mobile-First & Desktop */}
-      <main className="flex-1 min-h-0 flex flex-row gap-2 sm:gap-4 p-1.5 sm:p-3 overflow-hidden">
+      <main className="relative z-10 flex-1 min-h-0 flex flex-row gap-2 sm:gap-4 p-1.5 sm:p-3 overflow-hidden">
         {/* Left/Center: Warm Wooden 15x15 Board */}
         <section
           ref={boardWrapRef}
@@ -546,7 +555,7 @@ export function CaroGame({
 
             {/* Game Over Floating Victory/Draw Strip (keeps winning 5 visible!) */}
             {state.phase === 'game_over' && (
-              <div className="absolute bottom-2.5 left-1/2 -translate-x-1/2 z-20 max-w-[94%] bg-white/95 backdrop-blur-md border-2 border-amber-300 rounded-2xl px-3 py-1.5 sm:px-4 sm:py-2 shadow-xl flex items-center gap-2 sm:gap-3 animate-pop-in">
+              <div className="absolute bottom-2.5 left-1/2 -translate-x-1/2 z-20 max-w-[94%] glass-panel-v3 bg-white/95 border-2 border-amber-300 rounded-2xl px-3 py-1.5 sm:px-4 sm:py-2 shadow-xl flex items-center gap-2 sm:gap-3 animate-pop-in">
                 <div className="flex items-center gap-1.5 min-w-0">
                   <Sparkles className="w-4 h-4 text-amber-500 shrink-0" />
                   <div className="min-w-0">
@@ -565,7 +574,7 @@ export function CaroGame({
                 <button
                   type="button"
                   onClick={handleRematchClick}
-                  className="px-2.5 sm:px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-[#FF6B8B] to-[#FF8E72] hover:brightness-105 text-white font-black text-[11px] sm:text-xs shadow-sm flex items-center gap-1 shrink-0 cursor-pointer"
+                  className="arcade-btn-3d px-2.5 sm:px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-[#FF6B8B] to-[#FF8E72] text-white font-black text-[11px] sm:text-xs flex items-center gap-1 shrink-0 cursor-pointer"
                 >
                   <RotateCcw className="w-3.5 h-3.5" />
                   Ván mới
@@ -612,14 +621,14 @@ export function CaroGame({
               return (
                 <div
                   key={player.id}
-                  className={`rounded-2xl p-1.5 sm:p-2.5 border transition-all relative overflow-hidden ${
+                  className={`glass-panel-v3 rounded-2xl p-1.5 sm:p-2.5 border transition-all relative overflow-hidden ${
                     isWinner
-                      ? 'bg-gradient-to-br from-amber-50 to-rose-50 border-amber-400 ring-2 ring-amber-300 shadow-sm'
+                      ? 'bg-gradient-to-br from-amber-50/95 to-rose-50/95 border-amber-400 ring-2 ring-amber-300 shadow-sm'
                       : isActive
                         ? isHeartRed
-                          ? 'bg-rose-50/90 border-rose-400 ring-2 ring-rose-300/80 shadow-sm'
-                          : 'bg-sky-50/90 border-sky-400 ring-2 ring-sky-300/80 shadow-sm'
-                        : 'bg-white/90 border-rose-200/70'
+                          ? 'bg-rose-50/95 border-rose-400 ring-2 ring-rose-300/80 shadow-sm'
+                          : 'bg-sky-50/95 border-sky-400 ring-2 ring-sky-300/80 shadow-sm'
+                        : 'bg-white/92 border-rose-200/70'
                   }`}
                 >
                   <div className="flex items-center justify-between gap-1">
@@ -738,9 +747,9 @@ export function CaroGame({
             <button
               type="button"
               onClick={handleRematchClick}
-              className={`py-1.5 sm:py-2 px-1 rounded-xl text-[10px] sm:text-xs font-black flex items-center justify-center gap-1 transition cursor-pointer ${
+              className={`arcade-btn-3d py-1.5 sm:py-2 px-1 rounded-xl text-[10px] sm:text-xs font-black flex items-center justify-center gap-1 transition cursor-pointer ${
                 state.phase === 'game_over'
-                  ? 'bg-gradient-to-r from-[#FF6B8B] to-[#FF8E72] text-white shadow-sm hover:brightness-105'
+                  ? 'bg-gradient-to-r from-[#FF6B8B] to-[#FF8E72] text-white'
                   : confirmRematch
                     ? 'bg-amber-500 text-white'
                     : 'bg-white border border-rose-200 text-[#2D1B2E] hover:bg-rose-50'
@@ -770,7 +779,7 @@ export function CaroGame({
           </div>
 
           {/* Compact Chat + Emoji Reaction Panel */}
-          <div className="flex-1 min-h-0 bg-white/95 rounded-2xl border border-rose-200/80 shadow-sm flex flex-col overflow-hidden">
+          <div className="flex-1 min-h-0 glass-panel-v3 bg-white/92 rounded-2xl flex flex-col overflow-hidden">
             {/* Emoji Reaction Strip */}
             <div className="px-1.5 sm:px-2.5 py-1 bg-gradient-to-r from-rose-50 to-amber-50 border-b border-rose-100 flex items-center justify-between gap-0.5 shrink-0">
               {REACTION_EMOJIS.map((em) => (

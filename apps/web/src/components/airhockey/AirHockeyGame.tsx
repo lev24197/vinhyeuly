@@ -43,6 +43,8 @@ import {
 import type { ConnectionStatus } from '../../transport/types';
 import { soundManager } from '../../utils/sound';
 import { buildInviteUrl } from '../../utils/storage';
+import { GameTable3DBackdrop } from '../../three';
+import { GraphicsQualityToggle } from '../shared/GraphicsQualityToggle';
 
 export interface AirHockeyGameProps {
   snapshot: RoomSnapshot;
@@ -864,9 +866,14 @@ export function AirHockeyGame({
   const winnerPlayer = state.winnerId ? getAirHockeyPlayer(state, state.winnerId) : undefined;
 
   return (
-    <div className="h-[100dvh] w-full overflow-hidden flex flex-col bg-[#140F24]">
-      {/* Compact Single-Row Top Bar */}
-      <header className="h-9 sm:h-11 shrink-0 z-30 backdrop-blur-md bg-[#1D1536]/95 border-b border-white/10 px-2 sm:px-4 flex items-center justify-between gap-1.5 text-white">
+    <div className="relative h-[100dvh] w-full overflow-hidden flex flex-col">
+      <GameTable3DBackdrop
+        preset="neon_arena"
+        celebrate={state.phase === 'game_over'}
+      />
+
+      {/* Compact Single-Row Neon Glassmorphism 3.0 Top Bar */}
+      <header className="relative h-9 sm:h-11 shrink-0 z-30 backdrop-blur-md bg-[#120C28]/78 border-b border-cyan-400/25 px-2 sm:px-4 flex items-center justify-between gap-1.5 text-white">
         <div className="flex items-center gap-1.5 min-w-0">
           <button
             type="button"
@@ -886,7 +893,7 @@ export function AirHockeyGame({
         </div>
 
         {/* Center Live Scoreboard Pill */}
-        <div className="shrink-0 flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3.5 py-0.5 sm:py-1 rounded-full bg-white/10 border border-white/15 shadow-inner">
+        <div className="shrink-0 glass-panel-v3 !bg-slate-950/60 !border-cyan-400/30 flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3.5 py-0.5 sm:py-1 rounded-full">
           <span className="text-xs sm:text-sm leading-none">{leftAvatar.emoji}</span>
           <span className="hidden lg:inline text-xs font-extrabold text-rose-200 max-w-[84px] truncate">
             {leftPlayer.name}
@@ -920,6 +927,8 @@ export function AirHockeyGame({
               Nối lại...
             </span>
           )}
+
+          <GraphicsQualityToggle compact />
 
           {mode !== 'local' && (
             <button
@@ -992,12 +1001,12 @@ export function AirHockeyGame({
       {/* Main Full-Bleed HiDPI 60fps Air Hockey Rink Stage */}
       <main
         ref={stageRef}
-        className="flex-1 min-h-0 flex items-center justify-center p-1 sm:p-2.5 relative overflow-hidden bg-gradient-to-br from-[#140F24] via-[#1B1333] to-[#11172D]"
+        className="relative z-10 flex-1 min-h-0 flex items-center justify-center p-1 sm:p-2.5 overflow-hidden"
       >
         {/* Crisp Aspect-Locked Ice Rink Container */}
         <div
           style={{ width: `${canvasDims.w}px`, height: `${canvasDims.h}px` }}
-          className="relative rounded-2xl sm:rounded-3xl overflow-hidden shadow-[0_0_40px_rgba(255,107,139,0.18),0_0_40px_rgba(56,189,248,0.18)] border-2 border-white/15 select-none"
+          className="relative rounded-2xl sm:rounded-3xl overflow-hidden shadow-[0_0_42px_rgba(34,211,238,0.22),0_0_42px_rgba(244,114,182,0.22)] border-2 border-cyan-300/35 select-none"
         >
           <canvas
             ref={canvasRef}
@@ -1063,7 +1072,7 @@ export function AirHockeyGame({
                   onClick={() =>
                     void onAction({ type: 'START_MATCH', playerId: actingPlayerId })
                   }
-                  className="w-full py-2.5 sm:py-3 rounded-2xl bg-gradient-to-r from-[#FF6B8B] to-[#38BDF8] text-white font-black text-sm sm:text-base shadow-lg hover:brightness-105 active:scale-[0.98] transition flex items-center justify-center gap-2 cursor-pointer"
+                  className="arcade-btn-3d w-full py-2.5 sm:py-3 rounded-2xl bg-gradient-to-r from-[#FF6B8B] to-[#38BDF8] text-white font-black text-sm sm:text-base flex items-center justify-center gap-2 cursor-pointer"
                 >
                   <Play className="w-4 h-4 fill-white" />
                   Bắt Đầu Trận Đấu! (Chạm {state.settings.targetScore})
@@ -1261,7 +1270,7 @@ export function AirHockeyGame({
                 onClick={() =>
                   void onAction({ type: 'REMATCH', playerId: actingPlayerId })
                 }
-                className="flex-1 py-2.5 px-3 rounded-2xl bg-gradient-to-r from-[#FF6B8B] to-[#FF8E72] text-white font-black text-xs sm:text-sm shadow-md flex items-center justify-center gap-1.5 cursor-pointer"
+                className="arcade-btn-3d flex-1 py-2.5 px-3 rounded-2xl bg-gradient-to-r from-[#FF6B8B] to-[#FF8E72] text-white font-black text-xs sm:text-sm flex items-center justify-center gap-1.5 cursor-pointer"
               >
                 <RotateCcw className="w-4 h-4" />
                 Đấu Ván Mới

@@ -46,6 +46,8 @@ import {
 import type { ConnectionStatus } from '../../transport/types';
 import { soundManager } from '../../utils/sound';
 import { buildInviteUrl } from '../../utils/storage';
+import { DiceRoller3D, GameTable3DBackdrop } from '../../three';
+import { GraphicsQualityToggle } from '../shared/GraphicsQualityToggle';
 
 export interface LudoGameProps {
   snapshot: RoomSnapshot;
@@ -62,15 +64,6 @@ export interface LudoGameProps {
   onBackToLobby: () => Promise<{ ok: boolean; error?: string }>;
   onLeave: () => void;
 }
-
-const PIP_MAP: Record<number, number[]> = {
-  1: [4],
-  2: [0, 8],
-  3: [0, 4, 8],
-  4: [0, 2, 6, 8],
-  5: [0, 2, 4, 6, 8],
-  6: [0, 2, 3, 5, 6, 8],
-};
 
 const START_TRACK_SLOT_MAP: Record<number, LudoSlot> = {
   [LUDO_SLOT_START_INDEX[0]]: 0,
@@ -189,62 +182,6 @@ function getMoveHint(
   else if (isSafe) label = '⭐ An toàn';
 
   return { label, toProgress, willKick, willFinish, isSafe };
-}
-
-function TactileDie({
-  value,
-  rolling,
-  canRoll,
-  onClick,
-}: {
-  value: number;
-  rolling: boolean;
-  canRoll: boolean;
-  onClick: () => void;
-}) {
-  const pips = PIP_MAP[value] ?? PIP_MAP[6];
-  const isSix = value === 6;
-
-  return (
-    <button
-      type="button"
-      onClick={canRoll ? onClick : undefined}
-      disabled={!canRoll}
-      title={canRoll ? 'Bấm để tung xúc xắc!' : `Xúc xắc: ${value}`}
-      className={`relative shrink-0 w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-white via-[#FFFDFB] to-[#FFE9EE] border-2 p-1.5 sm:p-2 grid grid-cols-3 grid-rows-3 gap-0.5 place-items-center transition-transform ${
-        isSix
-          ? 'border-amber-400 shadow-[0_4px_0_#F59E0B,0_8px_18px_rgba(245,158,11,0.3)]'
-          : 'border-rose-300 shadow-[0_4px_0_#FDA4AF,0_8px_16px_rgba(244,63,94,0.2)]'
-      } ${rolling ? 'animate-dice-roll' : ''} ${
-        canRoll
-          ? 'cursor-pointer hover:-translate-y-0.5 active:translate-y-0.5 ring-2 ring-rose-300/60'
-          : 'cursor-default'
-      }`}
-    >
-      {Array.from({ length: 9 }).map((_, idx) => {
-        const active = pips.includes(idx);
-        return (
-          <span
-            key={idx}
-            className={`w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full transition-all ${
-              active
-                ? value === 1 || value === 4
-                  ? 'bg-rose-500 shadow-inner'
-                  : isSix
-                  ? 'bg-amber-500 shadow-inner'
-                  : 'bg-[#2D1B2E] shadow-inner'
-                : 'bg-transparent'
-            }`}
-          />
-        );
-      })}
-      {isSix && !rolling && (
-        <span className="absolute -top-1.5 -right-1.5 text-[10px] leading-none bg-amber-400 text-white font-black px-1 py-0.5 rounded-full shadow-xs">
-          ★
-        </span>
-      )}
-    </button>
-  );
 }
 
 export function LudoGame({
@@ -563,9 +500,14 @@ export function LudoGame({
   }, [state.players, state.winnerId]);
 
   return (
-    <div className="h-[100dvh] w-full overflow-hidden flex flex-col bg-gradient-to-br from-[#FFF8F3] via-[#FFF4EE] to-[#FFEFF4]">
+    <div className="relative h-[100dvh] w-full overflow-hidden flex flex-col">
+      <GameTable3DBackdrop
+        preset="pastel_sakura"
+        celebrate={state.phase === 'game_over'}
+      />
+
       {/* Compact Top Bar */}
-      <header className="h-10 sm:h-12 shrink-0 z-30 backdrop-blur-md bg-[#FFF8F3]/90 border-b border-rose-200/70 px-2 sm:px-4 flex items-center justify-between gap-2">
+      <header className="relative h-10 sm:h-12 shrink-0 z-30 backdrop-blur-md bg-[#FFF8F3]/90 border-b border-rose-200/70 px-2 sm:px-4 flex items-center justify-between gap-2">
         <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
           <button
             type="button"
@@ -616,6 +558,8 @@ export function LudoGame({
             </button>
           )}
 
+          <GraphicsQualityToggle compact />
+
           <button
             type="button"
             onClick={handleToggleFullscreen}
@@ -661,7 +605,7 @@ export function LudoGame({
       )}
 
       {/* Main Landscape Row: Square 15x15 Board + Right Controls/Chat Rail */}
-      <main className="flex-1 min-h-0 flex flex-row gap-2 sm:gap-4 p-1.5 sm:p-3 overflow-hidden">
+      <main className="relative z-10 flex-1 min-h-0 flex flex-row gap-2 sm:gap-4 p-1.5 sm:p-3 overflow-hidden">
         {/* Left/Center: 15x15 Pastel Ludo Board */}
         <div className="flex-1 min-w-0 h-full flex items-center justify-center relative">
           <div className="relative h-full max-h-full aspect-square max-w-full rounded-2xl sm:rounded-3xl bg-white shadow-xl shadow-rose-200/50 border-[3px] sm:border-4 border-rose-200/90 overflow-hidden select-none">
@@ -1163,16 +1107,35 @@ export function LudoGame({
           </div>
 
           {/* Tactile 3D Die + Turn Action Card */}
-          <div className="shrink-0 bg-white rounded-2xl border border-rose-200/80 shadow-sm p-2 sm:p-2.5 space-y-1.5 sm:space-y-2">
+          <div className="shrink-0 glass-panel-v3 bg-white/92 rounded-2xl p-2 sm:p-2.5 space-y-1.5 sm:space-y-2">
             <div className="flex items-center gap-2 sm:gap-2.5">
-              <TactileDie
-                value={state.lastDice ?? 6}
-                rolling={isRollingVisual}
-                canRoll={canRollNow}
-                onClick={() =>
-                  void dispatchAction({ type: 'ROLL_DICE', playerId: actingPlayerId })
+              <button
+                type="button"
+                onClick={
+                  canRollNow
+                    ? () => void dispatchAction({ type: 'ROLL_DICE', playerId: actingPlayerId })
+                    : undefined
                 }
-              />
+                disabled={!canRollNow}
+                title={canRollNow ? 'Bấm để tung xúc xắc 3D!' : `Xúc xắc: ${state.lastDice ?? 1}`}
+                className={`relative shrink-0 rounded-2xl border-2 p-0.5 transition ${
+                  (state.lastDice ?? 1) === 6
+                    ? 'border-amber-400 bg-amber-50/90 shadow-md shadow-amber-300/40'
+                    : 'border-rose-300 bg-white/90 shadow-sm'
+                } ${canRollNow ? 'cursor-pointer hover:-translate-y-0.5 ring-2 ring-rose-300/70' : 'cursor-default'}`}
+              >
+                <DiceRoller3D
+                  values={[state.lastDice ?? 1]}
+                  size="sm"
+                  rolling={isRollingVisual}
+                  className="!h-12 !min-w-[52px] w-12 sm:!h-14 sm:w-14"
+                />
+                {(state.lastDice ?? 1) === 6 && !isRollingVisual && (
+                  <span className="pointer-events-none absolute -top-1.5 -right-1.5 text-[10px] leading-none bg-amber-400 text-white font-black px-1 py-0.5 rounded-full shadow-xs">
+                    ★
+                  </span>
+                )}
+              </button>
 
               <div className="flex-1 min-w-0 space-y-1">
                 <div className="flex items-center gap-1 flex-wrap">
@@ -1195,7 +1158,7 @@ export function LudoGame({
                     onClick={() =>
                       void dispatchAction({ type: 'ROLL_DICE', playerId: actingPlayerId })
                     }
-                    className="w-full py-1.5 sm:py-2 px-2.5 rounded-xl bg-gradient-to-r from-[#FF6B8B] to-[#FF8E72] text-white font-black text-xs sm:text-sm shadow-md shadow-rose-200/80 hover:brightness-105 active:scale-[0.98] transition flex items-center justify-center gap-1.5 cursor-pointer"
+                    className="arcade-btn-3d w-full py-1.5 sm:py-2 px-2.5 rounded-xl bg-gradient-to-r from-[#FF6B8B] to-[#FF8E72] text-white font-black text-xs sm:text-sm flex items-center justify-center gap-1.5 cursor-pointer"
                   >
                     <Dices className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                     {state.mustRollAgain ? 'Tung Tiếp!' : 'Tung Xúc Xắc!'}
@@ -1222,7 +1185,7 @@ export function LudoGame({
                     onClick={() =>
                       void dispatchAction({ type: 'REMATCH', playerId: actingPlayerId })
                     }
-                    className="w-full py-1.5 px-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 text-white font-black text-xs shadow-sm flex items-center justify-center gap-1 cursor-pointer"
+                    className="arcade-btn-3d w-full py-1.5 px-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 text-white font-black text-xs flex items-center justify-center gap-1 cursor-pointer"
                   >
                     <RotateCcw className="w-3.5 h-3.5" />
                     Chơi Ván Mới
@@ -1272,7 +1235,7 @@ export function LudoGame({
           </div>
 
           {/* Compact Tabbed Chat & Nhật Ký + Emoji Reaction Strip */}
-          <div className="flex-1 min-h-0 flex flex-col bg-white rounded-2xl border border-rose-200/80 shadow-sm overflow-hidden">
+          <div className="flex-1 min-h-0 flex flex-col glass-panel-v3 bg-white/92 rounded-2xl overflow-hidden">
             {/* Emoji Reaction Strip */}
             <div className="shrink-0 px-2 py-1 bg-gradient-to-r from-rose-50 to-amber-50 border-b border-rose-100 flex items-center justify-between gap-0.5">
               {REACTION_EMOJIS.map((em) => (

@@ -36,6 +36,8 @@ import {
 import type { ConnectionStatus } from '../../transport/types';
 import { soundManager } from '../../utils/sound';
 import { buildInviteUrl } from '../../utils/storage';
+import { GameTable3DBackdrop } from '../../three';
+import { GraphicsQualityToggle } from '../shared/GraphicsQualityToggle';
 
 export interface Connect4GameProps {
   snapshot: RoomSnapshot;
@@ -302,7 +304,11 @@ export function Connect4Game({
     state.phase === 'game_over' && dismissedWinModalRound !== state.round;
 
   return (
-    <div className="h-[100dvh] w-full overflow-hidden flex flex-col select-none bg-[#FFF8F3]">
+    <div className="relative h-[100dvh] w-full overflow-hidden flex flex-col select-none">
+      <GameTable3DBackdrop
+        preset="neon_arena"
+        celebrate={state.phase === 'game_over'}
+      />
       {/* Gravity Drop Keyframes */}
       <style>{`
         @keyframes c4GravityDrop {
@@ -319,7 +325,7 @@ export function Connect4Game({
       `}</style>
 
       {/* Compact Top Bar */}
-      <header className="h-9 [@media(min-height:520px)]:h-11 shrink-0 backdrop-blur-md bg-[#FFF8F3]/95 border-b border-rose-200/80 px-2 sm:px-4 flex items-center justify-between gap-1.5 z-30">
+      <header className="relative h-9 [@media(min-height:520px)]:h-11 shrink-0 backdrop-blur-md bg-[#FFF8F3]/92 border-b border-rose-200/80 px-2 sm:px-4 flex items-center justify-between gap-1.5 z-30">
         <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
           <button
             type="button"
@@ -349,6 +355,8 @@ export function Connect4Game({
               Đang nối lại...
             </span>
           )}
+
+          <GraphicsQualityToggle compact />
 
           {mode !== 'local' && (
             <button
@@ -411,11 +419,11 @@ export function Connect4Game({
       )}
 
       {/* Main Landscape Row: Left Connect 4 Cabinet + Right Score/Chat Panel */}
-      <main className="flex-1 min-h-0 flex flex-row gap-2 sm:gap-3 p-1.5 sm:p-3 overflow-hidden">
-        {/* LEFT/CENTER: Tactile Pastel-Indigo/Rose Slotted Connect 4 Cabinet */}
+      <main className="relative z-10 flex-1 min-h-0 flex flex-row gap-2 sm:gap-3 p-1.5 sm:p-3 overflow-hidden">
+        {/* LEFT/CENTER: Tactile Neon-Arena Slotted Connect 4 Cabinet */}
         <section
           ref={boardContainerRef}
-          className="flex-1 min-w-0 h-full relative flex flex-col items-center justify-center bg-gradient-to-br from-[#FFF2F6] via-[#FBF7FF] to-[#EEF2FF] rounded-2xl sm:rounded-3xl border-2 border-indigo-200/70 shadow-inner overflow-hidden"
+          className="flex-1 min-w-0 h-full relative flex flex-col items-center justify-center bg-slate-950/35 backdrop-blur-sm rounded-2xl sm:rounded-3xl border border-cyan-300/30 shadow-xl overflow-hidden"
         >
           {/* Floating Emoji Reactions Overlay */}
           <div className="pointer-events-none absolute inset-0 overflow-hidden z-20">
@@ -590,7 +598,7 @@ export function Connect4Game({
         {/* RIGHT PANEL: Compact Scorecards, Quick Actions, Emoji Strip & Chat */}
         <aside className="w-[215px] sm:w-[270px] lg:w-[310px] shrink-0 h-full flex flex-col gap-1.5 sm:gap-2 min-h-0">
           {/* Turn Status + Quick Rematch */}
-          <div className="shrink-0 bg-white rounded-2xl border border-rose-200/80 px-2.5 py-1.5 shadow-xs flex items-center justify-between gap-1.5">
+          <div className="shrink-0 glass-panel-v3 bg-white/94 rounded-2xl px-2.5 py-1.5 flex items-center justify-between gap-1.5">
             <div className="min-w-0">
               <div className="text-[10px] font-black uppercase tracking-wide text-indigo-600 flex items-center gap-1">
                 <Sparkles className="w-3 h-3" />
@@ -619,7 +627,7 @@ export function Connect4Game({
                 })
               }
               title="Chơi ván mới"
-              className="inline-flex items-center gap-1 px-2 py-1 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 font-black text-[10px] sm:text-[11px] transition cursor-pointer shrink-0"
+              className="arcade-btn-3d inline-flex items-center gap-1 px-2 py-1 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 font-black text-[10px] sm:text-[11px] transition cursor-pointer shrink-0"
             >
               <RotateCcw className="w-3 h-3" />
               Ván mới
@@ -637,10 +645,10 @@ export function Connect4Game({
               return (
                 <div
                   key={p.id}
-                  className={`flex items-center justify-between gap-1.5 px-2.5 py-1.5 rounded-xl border transition ${
+                  className={`glass-panel-v3 flex items-center justify-between gap-1.5 px-2.5 py-1.5 rounded-xl border transition ${
                     isTurn
-                      ? 'bg-gradient-to-r from-amber-50 to-rose-50 border-amber-400 ring-1 ring-amber-300 shadow-xs'
-                      : 'bg-white border-rose-100'
+                      ? 'bg-gradient-to-r from-amber-50/95 to-rose-50/95 border-amber-400 ring-1 ring-amber-300 shadow-xs'
+                      : 'bg-white/92 border-rose-100'
                   }`}
                 >
                   <div className="flex items-center gap-1.5 min-w-0">
@@ -673,7 +681,7 @@ export function Connect4Game({
           </div>
 
           {/* Compact Emoji Bar + Chat / Logs */}
-          <div className="flex-1 min-h-0 bg-white rounded-2xl border border-rose-200/80 shadow-xs flex flex-col overflow-hidden">
+          <div className="flex-1 min-h-0 glass-panel-v3 bg-white/94 rounded-2xl flex flex-col overflow-hidden">
             <div className="px-2 py-1 bg-gradient-to-r from-rose-50 to-amber-50 border-b border-rose-100 flex items-center justify-between shrink-0">
               {REACTION_EMOJIS.map((em) => (
                 <button

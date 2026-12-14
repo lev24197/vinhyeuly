@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 120" width="240" height="120">
+  <defs>
+    <linearGradient id="woodBase" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#6B3F24" />
+      <stop offset="50%" stop-color="#58321B" />
+      <stop offset="100%" stop-color="#673C21" />
+    </linearGradient>
+  </defs>
+  <rect width="240" height="120" fill="url(#woodBase)" />
+  <g fill="none" stroke-linecap="round">
+    <path d="M0 12 Q60 6 120 14 T240 12" stroke="#452411" stroke-opacity="0.45" stroke-width="2.4" />
+    <path d="M0 28 Q75 35 150 24 T240 28" stroke="#855132" stroke-opacity="0.35" stroke-width="1.6" />
+    <path d="M0 44 Q55 38 115 47 T240 44" stroke="#3D1F0E" stroke-opacity="0.4" stroke-width="2.1" />
+    <path d="M0 61 Q90 69 175 56 T240 61" stroke="#8C5938" stroke-opacity="0.3" stroke-width="1.4" />
+    <path d="M0 78 Q65 71 135 83 T240 78" stroke="#3B1D0D" stroke-opacity="0.42" stroke-width="2.5" />
+    <path d="M0 96 Q80 103 160 92 T240 96" stroke="#7E4C2D" stroke-opacity="0.32" stroke-width="1.5" />
+    <path d="M0 111 Q50 106 110 114 T240 111" stroke="#472613" stroke-opacity="0.4" stroke-width="2" />
+    <ellipse cx="164" cy="48" rx="14" ry="4.5" stroke="#3B1C0C" stroke-opacity="0.32" stroke-width="1.5" />
+    <ellipse cx="164" cy="48" rx="7" ry="2.2" stroke="#2D1407" stroke-opacity="0.28" stroke-width="1.2" />
+  </g>
+</svg>

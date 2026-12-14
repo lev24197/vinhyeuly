@@ -39,8 +39,10 @@ import {
   X,
 } from 'lucide-react';
 import type { ConnectionStatus } from '../../transport/types';
+import { GameTable3DBackdrop } from '../../three';
 import { soundManager } from '../../utils/sound';
 import { buildInviteUrl } from '../../utils/storage';
+import { GraphicsQualityToggle } from '../shared';
 
 export interface UnoGameProps {
   snapshot: RoomSnapshot;
@@ -485,6 +487,8 @@ export function UnoGame({
             </button>
           )}
 
+          <GraphicsQualityToggle compact />
+
           <button
             type="button"
             onClick={() => setShowChatDrawer(true)}
@@ -544,13 +548,20 @@ export function UnoGame({
         </div>
       )}
 
-      {/* Vibrant Cozy Tabletop with Live Active-Color Aura */}
-      <main
-        style={{
-          background: `radial-gradient(circle at 50% 46%, ${activeColorMeta.hex}36 0%, #241634 52%, #150D20 100%)`,
-        }}
-        className="flex-1 min-h-0 flex flex-col justify-between p-1.5 sm:p-3 relative overflow-hidden transition-all duration-500"
-      >
+      {/* Vibrant 3D Casino-Purple Tabletop with Live Active-Color Aura */}
+      <main className="flex-1 min-h-0 flex flex-col justify-between p-1.5 sm:p-3 relative overflow-hidden transition-all duration-500">
+        <GameTable3DBackdrop
+          preset="casino_purple"
+          celebrate={state.phase === 'game_over'}
+          className="z-0"
+        />
+        <div
+          aria-hidden="true"
+          style={{
+            background: `radial-gradient(circle at 50% 46%, ${activeColorMeta.hex}38 0%, transparent 62%)`,
+          }}
+          className="pointer-events-none absolute inset-0 z-[1] transition-all duration-500"
+        />
         {/* Top Opponents Bar */}
         <div className="shrink-0 z-10 flex items-center justify-center gap-1.5 sm:gap-3 flex-wrap">
           {opponents.map((opp) => {
@@ -605,7 +616,7 @@ export function UnoGame({
         </div>
 
         {/* Center Tabletop: Direction + Draw Pile + Discard Pile + UNO Button */}
-        <div className="flex-1 min-h-0 flex items-center justify-center relative">
+        <div className="flex-1 min-h-0 flex items-center justify-center relative z-10">
           {/* Dramatic Callout Banner */}
           {activeBanner && (
             <div className="absolute top-0.5 sm:top-2 left-1/2 -translate-x-1/2 z-30 pointer-events-none px-3.5 sm:px-5 py-1 sm:py-1.5 rounded-full bg-gradient-to-r from-amber-500 via-rose-500 to-pink-500 text-white font-black text-[11px] sm:text-sm shadow-xl border border-white/50 whitespace-nowrap animate-pop-in">
@@ -708,7 +719,7 @@ export function UnoGame({
                   onClick={() =>
                     void dispatchAction({ type: 'CALL_UNO', playerId: actingPlayer.id })
                   }
-                  className="px-3 sm:px-4 py-2 sm:py-2.5 rounded-2xl bg-gradient-to-r from-red-500 via-rose-500 to-amber-500 text-white font-black text-xs sm:text-sm shadow-lg shadow-red-500/40 ring-2 ring-amber-300 animate-pulse hover:scale-105 active:scale-95 transition flex items-center gap-1 cursor-pointer"
+                  className="px-3 sm:px-4 py-2 sm:py-2.5 rounded-2xl bg-gradient-to-r from-red-500 via-rose-500 to-amber-500 text-white font-black text-xs sm:text-sm shadow-lg shadow-red-500/40 ring-2 ring-amber-300 animate-pulse hover:scale-105 active:scale-95 transition flex items-center gap-1 cursor-pointer arcade-btn-3d"
                 >
                   <Flame className="w-4 h-4 fill-amber-200" />
                   UNO!

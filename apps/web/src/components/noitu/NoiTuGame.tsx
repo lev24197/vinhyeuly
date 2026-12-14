@@ -35,6 +35,8 @@ import {
 import type { ConnectionStatus } from '../../transport/types';
 import { soundManager } from '../../utils/sound';
 import { buildInviteUrl } from '../../utils/storage';
+import { GameTable3DBackdrop } from '../../three';
+import { GraphicsQualityToggle } from '../shared/GraphicsQualityToggle';
 
 export interface NoiTuGameProps {
   snapshot: RoomSnapshot;
@@ -305,7 +307,11 @@ export function NoiTuGame({
   const requiredDisplay = state.requiredStart.toUpperCase();
 
   return (
-    <div className="h-[100dvh] w-full overflow-hidden flex flex-col select-none bg-gradient-to-br from-[#FFF7F3] via-[#FFF4F8] to-[#F3F8FF] text-[#2D1B2E]">
+    <div className="relative h-[100dvh] w-full overflow-hidden flex flex-col select-none text-[#2D1B2E]">
+      <GameTable3DBackdrop
+        preset="pastel_sakura"
+        celebrate={state.phase === 'game_over'}
+      />
       {/* Floating Emoji Reactions */}
       <div className="pointer-events-none fixed inset-0 z-50 overflow-hidden">
         {floatingReactions.map((r) => (
@@ -330,7 +336,7 @@ export function NoiTuGame({
       )}
 
       {/* Compact Top Bar (h-9 sm:h-11) */}
-      <header className="h-9 sm:h-11 [@media(max-height:500px)]:h-9 shrink-0 px-2 sm:px-4 bg-white/88 backdrop-blur-md border-b border-rose-200/75 flex items-center justify-between gap-2 z-20">
+      <header className="relative h-9 sm:h-11 [@media(max-height:500px)]:h-9 shrink-0 px-2 sm:px-4 bg-white/88 backdrop-blur-md border-b border-rose-200/75 flex items-center justify-between gap-2 z-20">
         <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
           <button
             type="button"
@@ -385,6 +391,8 @@ export function NoiTuGame({
             </span>
           )}
 
+          <GraphicsQualityToggle compact />
+
           <button
             type="button"
             onClick={() => setShowRulesModal(true)}
@@ -424,11 +432,11 @@ export function NoiTuGame({
       </header>
 
       {/* Main Content Row (Zero Vertical Scroll) */}
-      <main className="flex-1 min-h-0 flex flex-row gap-2 p-1.5 sm:p-3 [@media(max-height:500px)]:p-1.5 overflow-hidden">
+      <main className="relative z-10 flex-1 min-h-0 flex flex-row gap-2 p-1.5 sm:p-3 [@media(max-height:500px)]:p-1.5 overflow-hidden">
         {/* LEFT STAGE: Spotlight Word Card + Chain Strip + Input & Controls */}
         <section className="flex-1 min-w-0 h-full flex flex-col justify-between gap-1.5 sm:gap-2.5 [@media(max-height:500px)]:gap-1.5 min-h-0">
           {/* Glowing Current Word & Required Start Syllable Spotlight Card */}
-          <div className="flex-1 min-h-0 rounded-2xl sm:rounded-3xl bg-white/95 border-2 border-rose-200/85 shadow-sm p-2.5 sm:p-5 [@media(max-height:500px)]:p-2.5 flex flex-col justify-between gap-1.5 overflow-hidden relative">
+          <div className="flex-1 min-h-0 glass-panel-v3 rounded-2xl sm:rounded-3xl bg-white/94 border-2 border-rose-200/85 p-2.5 sm:p-5 [@media(max-height:500px)]:p-2.5 flex flex-col justify-between gap-1.5 overflow-hidden relative">
             {/* Turn & Event Top Row */}
             <div className="flex items-center justify-between gap-2 shrink-0">
               <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-rose-50 border border-rose-200 text-[11px] sm:text-xs font-black text-rose-600 truncate">
@@ -515,7 +523,7 @@ export function NoiTuGame({
           </div>
 
           {/* Horizontal Scrolling Word-Chain History Pills */}
-          <div className="shrink-0 h-8 sm:h-10 [@media(max-height:500px)]:h-8 rounded-xl bg-white/85 border border-rose-200/80 px-2 flex items-center gap-1.5 overflow-x-auto">
+          <div className="shrink-0 h-8 sm:h-10 [@media(max-height:500px)]:h-8 glass-panel-v3 rounded-xl bg-white/90 px-2 flex items-center gap-1.5 overflow-x-auto">
             {state.chain.map((item, idx) => {
               const p = item.playerId
                 ? state.players.find((pl) => pl.id === item.playerId)
@@ -564,7 +572,7 @@ export function NoiTuGame({
             <button
               type="submit"
               disabled={!isMyTurn || !wordInput.trim()}
-              className="h-9 sm:h-11 [@media(max-height:500px)]:h-9 px-3 sm:px-4 rounded-xl bg-gradient-to-r from-[#FF6B8B] to-[#FF8E72] hover:brightness-105 disabled:opacity-45 text-white font-black text-xs sm:text-sm shadow-sm inline-flex items-center gap-1 transition cursor-pointer shrink-0 whitespace-nowrap"
+              className="arcade-btn-3d h-9 sm:h-11 [@media(max-height:500px)]:h-9 px-3 sm:px-4 rounded-xl bg-gradient-to-r from-[#FF6B8B] to-[#FF8E72] disabled:opacity-45 text-white font-black text-xs sm:text-sm inline-flex items-center gap-1 cursor-pointer shrink-0 whitespace-nowrap"
             >
               <span>Gửi 🚀</span>
             </button>
@@ -582,7 +590,7 @@ export function NoiTuGame({
                   void dispatchAction({ type: 'USE_HINT', playerId: currentPlayer.id });
                 }
               }}
-              className="h-9 sm:h-11 [@media(max-height:500px)]:h-9 px-2.5 sm:px-3 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-800 disabled:opacity-40 font-black text-xs inline-flex items-center gap-1 transition cursor-pointer shrink-0 whitespace-nowrap"
+              className="arcade-btn-3d h-9 sm:h-11 [@media(max-height:500px)]:h-9 px-2.5 sm:px-3 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-800 disabled:opacity-40 font-black text-xs inline-flex items-center gap-1 cursor-pointer shrink-0 whitespace-nowrap"
               title="Mở 1 từ gợi ý hợp lệ"
             >
               <Lightbulb className="w-3.5 h-3.5 text-amber-500 shrink-0" />
@@ -611,7 +619,7 @@ export function NoiTuGame({
         {/* RIGHT PANEL: Player Hearts & Scores + Emoji Reactions + Compact Chat */}
         <aside className="w-[215px] md:w-[250px] lg:w-[285px] shrink-0 h-full flex flex-col gap-1.5 min-h-0">
           {/* Player Cards with Hearts & Scores */}
-          <div className="shrink-0 rounded-xl bg-white/92 border border-rose-200/80 p-1.5 shadow-2xs space-y-1">
+          <div className="shrink-0 glass-panel-v3 rounded-xl bg-white/94 p-1.5 space-y-1">
             {state.players.map((p, idx) => {
               const isTurn = idx === state.currentPlayerIndex && state.phase === 'playing';
               const avatar = getAvatarById(p.avatarId);
@@ -654,7 +662,7 @@ export function NoiTuGame({
           </div>
 
           {/* Quick Emoji Reactions */}
-          <div className="shrink-0 flex items-center justify-between gap-1 px-1.5 py-1 rounded-xl bg-white/92 border border-rose-200/80">
+          <div className="shrink-0 glass-panel-v3 flex items-center justify-between gap-1 px-1.5 py-1 rounded-xl bg-white/94">
             {QUICK_REACTIONS.map((emoji) => (
               <button
                 key={emoji}
@@ -669,7 +677,7 @@ export function NoiTuGame({
           </div>
 
           {/* Compact Chat Box */}
-          <div className="flex-1 min-h-0 rounded-xl bg-white/92 border border-rose-200/80 p-2 flex flex-col gap-1.5 overflow-hidden shadow-2xs">
+          <div className="flex-1 min-h-0 glass-panel-v3 rounded-xl bg-white/94 p-2 flex flex-col gap-1.5 overflow-hidden">
             <div className="flex-1 min-h-0 overflow-y-auto space-y-1 pr-0.5">
               {snapshot.chat.length === 0 ? (
                 <div className="h-full flex flex-col items-center justify-center text-center px-2 text-slate-400">

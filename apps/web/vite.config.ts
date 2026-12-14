@@ -19,10 +19,42 @@ export default defineConfig({
           if (normalized.includes('/packages/shared/src/games/noitu/dictionary')) {
             return 'shared-noitu-dict';
           }
+          if (normalized.includes('/packages/shared/src/games/hangman/dictionary')) {
+            return 'shared-hangman-dict';
+          }
+          if (normalized.includes('/packages/shared/src/games/')) {
+            if (
+              /\/packages\/shared\/src\/games\/(tienlen|tienlenmb|lieng|phom|xidach|uno|samloc|maubinh|poker|baicao|catte|xito|baitan|blackjack|crazy8|cardwar)\//.test(
+                normalized
+              )
+            ) {
+              return 'shared-cards';
+            }
+            if (
+              /\/packages\/shared\/src\/games\/(monopoly|caro|ludo|battleship|connect4|chess|xiangqi|othello|checkers|oanquan)\//.test(
+                normalized
+              )
+            ) {
+              return 'shared-boards';
+            }
+            if (
+              /\/packages\/shared\/src\/games\/(baucua|taixiu|snakesladders|yahtzee|airhockey|billiards|pong|minesweeper|dotsboxes)\//.test(
+                normalized
+              )
+            ) {
+              return 'shared-folk-arcade';
+            }
+          }
           if (normalized.includes('/packages/shared/src/')) {
-            return 'shared-engines';
+            return 'shared-core';
           }
           if (!normalized.includes('/node_modules/')) return undefined;
+          if (normalized.includes('/node_modules/three/build/three.core')) {
+            return 'vendor-three-core';
+          }
+          if (normalized.includes('/node_modules/three/')) {
+            return 'vendor-three-render';
+          }
           if (
             normalized.includes('/node_modules/react/') ||
             normalized.includes('/node_modules/react-dom/') ||

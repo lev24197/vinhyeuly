@@ -14,6 +14,10 @@ export interface CoupleThemeDefinition {
   accentFrom: string;
   accentTo: string;
   border: string;
+  glassBg: string;
+  glassBorder: string;
+  accentGlow: string;
+  cardSurface: string;
   bodyGradient: string;
 }
 
@@ -34,6 +38,10 @@ export const COUPLE_THEMES: readonly CoupleThemeDefinition[] = [
     accentFrom: '#FF6B8B',
     accentTo: '#FF9A76',
     border: '#FECDD3',
+    glassBg: 'rgba(255, 255, 255, 0.74)',
+    glassBorder: 'rgba(254, 205, 211, 0.8)',
+    accentGlow: 'rgba(255, 107, 139, 0.36)',
+    cardSurface: 'rgba(255, 255, 255, 0.92)',
     bodyGradient:
       'radial-gradient(circle at 12% 10%, rgba(255, 182, 193, 0.25), transparent 36%), radial-gradient(circle at 88% 12%, rgba(255, 209, 179, 0.28), transparent 38%), radial-gradient(circle at 50% 100%, rgba(255, 228, 232, 0.35), transparent 50%), #FFF8F3',
   },
@@ -51,6 +59,10 @@ export const COUPLE_THEMES: readonly CoupleThemeDefinition[] = [
     accentFrom: '#C084FC',
     accentTo: '#F472B6',
     border: '#4C3A72',
+    glassBg: 'rgba(37, 29, 61, 0.76)',
+    glassBorder: 'rgba(192, 132, 252, 0.36)',
+    accentGlow: 'rgba(192, 132, 252, 0.42)',
+    cardSurface: 'rgba(37, 29, 61, 0.9)',
     bodyGradient:
       'radial-gradient(circle at 14% 12%, rgba(192, 132, 252, 0.24), transparent 38%), radial-gradient(circle at 86% 16%, rgba(244, 114, 182, 0.22), transparent 40%), radial-gradient(circle at 50% 100%, rgba(99, 102, 241, 0.2), transparent 55%), #18122B',
   },
@@ -68,6 +80,10 @@ export const COUPLE_THEMES: readonly CoupleThemeDefinition[] = [
     accentFrom: '#0EA5E9',
     accentTo: '#14B8A6',
     border: '#BAE6FD',
+    glassBg: 'rgba(240, 249, 255, 0.76)',
+    glassBorder: 'rgba(125, 211, 252, 0.7)',
+    accentGlow: 'rgba(14, 165, 233, 0.34)',
+    cardSurface: 'rgba(255, 255, 255, 0.93)',
     bodyGradient:
       'radial-gradient(circle at 12% 10%, rgba(56, 189, 248, 0.22), transparent 38%), radial-gradient(circle at 88% 12%, rgba(45, 212, 191, 0.22), transparent 40%), radial-gradient(circle at 50% 100%, rgba(186, 230, 253, 0.35), transparent 52%), #F0F9FF',
   },
@@ -85,6 +101,10 @@ export const COUPLE_THEMES: readonly CoupleThemeDefinition[] = [
     accentFrom: '#10B981',
     accentTo: '#84CC16',
     border: '#BBF7D0',
+    glassBg: 'rgba(244, 250, 245, 0.76)',
+    glassBorder: 'rgba(167, 243, 208, 0.78)',
+    accentGlow: 'rgba(16, 185, 129, 0.34)',
+    cardSurface: 'rgba(255, 255, 255, 0.93)',
     bodyGradient:
       'radial-gradient(circle at 12% 10%, rgba(52, 211, 153, 0.2), transparent 38%), radial-gradient(circle at 88% 12%, rgba(163, 230, 53, 0.2), transparent 40%), radial-gradient(circle at 50% 100%, rgba(187, 247, 208, 0.35), transparent 52%), #F4FAF5',
   },
@@ -196,6 +216,10 @@ export function applyThemeToDocument(id: CoupleThemeId): CoupleThemeDefinition {
   root.style.setProperty('--theme-accent-from', theme.accentFrom);
   root.style.setProperty('--theme-accent-to', theme.accentTo);
   root.style.setProperty('--theme-border', theme.border);
+  root.style.setProperty('--glass-bg', theme.glassBg);
+  root.style.setProperty('--glass-border', theme.glassBorder);
+  root.style.setProperty('--accent-glow', theme.accentGlow);
+  root.style.setProperty('--card-surface', theme.cardSurface);
   root.style.colorScheme = theme.isDark ? 'dark' : 'light';
 
   if (document.body) {

@@ -219,24 +219,41 @@ export function CoupleDareWheelModal({
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="bg-white text-[#2D1B2E] rounded-3xl max-w-3xl w-full max-h-[94dvh] flex flex-col overflow-hidden shadow-2xl border-2 border-rose-200 animate-pop-in"
+        style={{
+          backgroundColor: 'var(--theme-surface, #FFFFFF)',
+          color: 'var(--theme-ink, #2D1B2E)',
+          borderColor: 'var(--theme-border, #FECDD3)',
+        }}
+        className="glass-panel-v3 rounded-3xl max-w-3xl w-full max-h-[94dvh] flex flex-col overflow-hidden shadow-2xl border-2 animate-pop-in"
       >
         {/* Compact Modal Header */}
-        <div className="shrink-0 px-3 sm:px-5 py-2 sm:py-3 [@media(max-height:500px)]:py-1.5 bg-gradient-to-r from-rose-50 via-[#FFF8F3] to-amber-50 border-b border-rose-100 flex items-center justify-between gap-2">
+        <div
+          style={{
+            backgroundColor: 'var(--theme-bg, #FFF8F3)',
+            borderColor: 'var(--theme-border, #FECDD3)',
+          }}
+          className="shrink-0 px-3 sm:px-5 py-2 sm:py-3 [@media(max-height:500px)]:py-1.5 border-b flex items-center justify-between gap-2"
+        >
           <div className="flex items-center gap-2 min-w-0">
             <span className="text-lg sm:text-xl leading-none shrink-0">🎡</span>
             <div className="min-w-0">
-              <h2 className="font-black text-sm sm:text-base text-[#2D1B2E] truncate leading-tight">
-                Vòng Quay Hẹn Hò & Hình Phạt Vui
+              <h2 className="font-black text-sm sm:text-base truncate leading-tight">
+                Vòng Quay Hẹn Hò &amp; Hình Phạt Vui
               </h2>
               {winnerName || loserName ? (
-                <p className="text-[10px] sm:text-xs font-extrabold text-rose-500 truncate">
+                <p
+                  style={{ color: 'var(--theme-accent-from, #E11D48)' }}
+                  className="text-[10px] sm:text-xs font-extrabold truncate"
+                >
                   {winnerName ? `👑 ${winnerName} thắng` : ''}
                   {winnerName && loserName ? ' • ' : ''}
                   {loserName ? `🎯 ${loserName} nhận kèo!` : ''}
                 </p>
               ) : (
-                <p className="hidden sm:block text-[11px] font-bold text-slate-400 truncate">
+                <p
+                  style={{ color: 'var(--theme-muted-ink, #64748B)' }}
+                  className="hidden sm:block text-[11px] font-bold truncate"
+                >
                   {activePackMeta.description}
                 </p>
               )}
@@ -248,7 +265,12 @@ export function CoupleDareWheelModal({
             onClick={onClose}
             disabled={isSpinning}
             aria-label="Đóng vòng quay"
-            className="p-1.5 rounded-xl bg-white hover:bg-rose-50 border border-rose-200 text-rose-600 disabled:opacity-40 transition cursor-pointer shrink-0"
+            style={{
+              backgroundColor: 'var(--theme-surface, #FFFFFF)',
+              borderColor: 'var(--theme-border, #FECDD3)',
+              color: 'var(--theme-ink, #2D1B2E)',
+            }}
+            className="p-1.5 rounded-xl border hover:opacity-80 disabled:opacity-40 transition cursor-pointer shrink-0"
           >
             <X className="w-4 h-4" />
           </button>
@@ -272,8 +294,8 @@ export function CoupleDareWheelModal({
               </svg>
             </div>
 
-            {/* Wheel Bezel & Rotating SVG */}
-            <div className="w-[220px] h-[220px] sm:w-[270px] sm:h-[270px] [@media(max-height:500px)]:w-[228px] [@media(max-height:500px)]:h-[228px] relative rounded-full p-1.5 bg-gradient-to-br from-[#FF7B9C] via-[#FBBF24] to-[#FF9A76] shadow-[0_10px_28px_rgba(225,29,72,0.25)]">
+            {/* Luxury Glowing Wheel Bezel & Rotating SVG */}
+            <div className="w-[220px] h-[220px] sm:w-[270px] sm:h-[270px] [@media(max-height:500px)]:w-[228px] [@media(max-height:500px)]:h-[228px] relative rounded-full p-2 bg-gradient-to-br from-[#FF6B8B] via-[#FBBF24] to-[#C084FC] ring-2 ring-amber-300/75 shadow-[0_0_32px_rgba(255,107,139,0.42),0_12px_28px_rgba(245,158,11,0.3)]">
               <div className="w-full h-full rounded-full overflow-hidden bg-white relative">
                 <svg
                   viewBox="0 0 300 300"
@@ -353,7 +375,7 @@ export function CoupleDareWheelModal({
                   onClick={handleSpin}
                   disabled={isSpinning || slices.length < 2}
                   title="Quay ngay!"
-                  className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-11 h-11 sm:w-12 sm:h-12 [@media(max-height:500px)]:w-10 [@media(max-height:500px)]:h-10 rounded-full bg-gradient-to-br from-[#FF6B8B] to-[#FF9A76] border-[3px] border-white shadow-lg flex items-center justify-center text-white font-black text-[11px] sm:text-xs hover:scale-105 active:scale-95 disabled:opacity-80 transition cursor-pointer"
+                  className="arcade-btn-3d absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-11 h-11 sm:w-12 sm:h-12 [@media(max-height:500px)]:w-10 [@media(max-height:500px)]:h-10 rounded-full bg-gradient-to-br from-[#FF6B8B] to-[#FF9A76] border-[3px] border-white flex items-center justify-center text-white font-black text-[11px] sm:text-xs disabled:opacity-80 cursor-pointer"
                 >
                   {isSpinning ? '✨' : 'QUAY'}
                 </button>
@@ -373,10 +395,22 @@ export function CoupleDareWheelModal({
                     type="button"
                     disabled={isSpinning}
                     onClick={() => handleSelectPack(pack.id)}
-                    className={`px-1.5 py-1.5 rounded-xl text-[11px] font-black flex items-center justify-center gap-1 border transition cursor-pointer whitespace-nowrap ${
+                    style={
                       isActive
-                        ? 'bg-gradient-to-r from-[#FF6B8B] to-[#FF9A76] text-white border-transparent shadow-sm'
-                        : 'bg-[#FFF8F3] text-[#2D1B2E] border-rose-200 hover:bg-rose-50 disabled:opacity-50'
+                        ? {
+                            background:
+                              'linear-gradient(90deg, var(--theme-accent-from, #FF6B8B), var(--theme-accent-to, #FF9A76))',
+                            color: '#FFFFFF',
+                            borderColor: 'transparent',
+                          }
+                        : {
+                            backgroundColor: 'var(--theme-bg, #FFF8F3)',
+                            color: 'var(--theme-ink, #2D1B2E)',
+                            borderColor: 'var(--theme-border, #FECDD3)',
+                          }
+                    }
+                    className={`px-1.5 py-1.5 rounded-xl text-[11px] font-black flex items-center justify-center gap-1 border transition cursor-pointer whitespace-nowrap disabled:opacity-50 ${
+                      isActive ? 'shadow-sm' : 'hover:opacity-90'
                     }`}
                   >
                     <span>{pack.emoji}</span>
@@ -390,8 +424,14 @@ export function CoupleDareWheelModal({
             <div className="flex-1 min-h-0 overflow-y-auto pr-0.5 space-y-2">
               {/* Bold Celebratory Result Card */}
               {resultSlice && (
-                <div className="rounded-2xl bg-gradient-to-br from-rose-50 via-amber-50 to-pink-50 border-2 border-amber-300 p-2.5 sm:p-3.5 shadow-sm animate-pop-in">
-                  <div className="flex items-center gap-1.5 text-[10px] sm:text-xs font-black uppercase tracking-wider text-amber-600">
+                <div
+                  style={{
+                    backgroundColor: 'var(--theme-bg, #FFFBEB)',
+                    borderColor: '#F59E0B',
+                  }}
+                  className="shimmer-foil rounded-2xl border-2 p-2.5 sm:p-3.5 shadow-sm animate-pop-in"
+                >
+                  <div className="flex items-center gap-1.5 text-[10px] sm:text-xs font-black uppercase tracking-wider text-amber-500">
                     <Sparkles className="w-3.5 h-3.5 shrink-0" />
                     <span>🎉 Kết quả vòng quay:</span>
                   </div>
@@ -400,11 +440,14 @@ export function CoupleDareWheelModal({
                       {resultSlice.emoji}
                     </span>
                     <div className="min-w-0">
-                      <div className="text-sm sm:text-base font-black text-[#2D1B2E] leading-snug">
+                      <div className="text-sm sm:text-base font-black leading-snug">
                         {resultSlice.text}
                       </div>
                       {loserName && (
-                        <div className="text-[11px] font-bold text-rose-500 mt-0.5">
+                        <div
+                          style={{ color: 'var(--theme-accent-from, #E11D48)' }}
+                          className="text-[11px] font-bold mt-0.5"
+                        >
                           👉 Dành cho {loserName} thực hiện ngay nhé!
                         </div>
                       )}
@@ -504,10 +547,21 @@ export function CoupleDareWheelModal({
                     return (
                       <div
                         key={slice.id}
-                        className={`px-2 py-1 rounded-xl border text-[11px] font-bold flex items-center gap-1.5 min-w-0 transition ${
+                        style={
                           isHit
-                            ? 'bg-amber-100/80 border-amber-400 text-[#2D1B2E] font-black'
-                            : 'bg-[#FFFDFB] border-rose-100 text-slate-600'
+                            ? {
+                                backgroundColor: 'var(--theme-bg, #FEF3C7)',
+                                borderColor: '#F59E0B',
+                                color: 'var(--theme-ink, #2D1B2E)',
+                              }
+                            : {
+                                backgroundColor: 'var(--theme-bg, #FFFDFB)',
+                                borderColor: 'var(--theme-border, #FCE7F3)',
+                                color: 'var(--theme-ink, #475569)',
+                              }
+                        }
+                        className={`px-2 py-1 rounded-xl border text-[11px] flex items-center gap-1.5 min-w-0 transition ${
+                          isHit ? 'font-black shadow-xs' : 'font-bold opacity-90'
                         }`}
                       >
                         <span className="shrink-0 text-xs">{slice.emoji}</span>
@@ -524,7 +578,7 @@ export function CoupleDareWheelModal({
               type="button"
               disabled={isSpinning || slices.length < 2}
               onClick={handleSpin}
-              className="shrink-0 w-full py-2 sm:py-2.5 rounded-2xl bg-gradient-to-r from-[#FF6B8B] via-[#FF7B7B] to-[#FFA06B] hover:brightness-105 active:scale-[0.98] disabled:opacity-60 text-white font-black text-xs sm:text-sm shadow-md flex items-center justify-center gap-1.5 cursor-pointer transition"
+              className="arcade-btn-3d shrink-0 w-full py-2 sm:py-2.5 rounded-2xl bg-gradient-to-r from-[#FF6B8B] via-[#FF7B7B] to-[#FFA06B] disabled:opacity-60 text-white font-black text-xs sm:text-sm flex items-center justify-center gap-1.5 cursor-pointer"
             >
               <span>{isSpinning ? '✨ Đang quay hồi hộp...' : '🎡 Quay Ngay!'}</span>
             </button>

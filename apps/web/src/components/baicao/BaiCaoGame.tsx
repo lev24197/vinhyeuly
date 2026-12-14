@@ -42,6 +42,8 @@ import {
 import type { ConnectionStatus } from '../../transport/types';
 import { soundManager } from '../../utils/sound';
 import { buildInviteUrl } from '../../utils/storage';
+import { GameTable3DBackdrop } from '../../three';
+import { GraphicsQualityToggle } from '../shared/GraphicsQualityToggle';
 
 export interface BaiCaoGameProps {
   snapshot: RoomSnapshot;
@@ -334,9 +336,14 @@ export function BaiCaoGame({
   const actingSettlement = state.settlements.find((s) => s.playerId === actingPlayer.id);
 
   return (
-    <div className="h-[100dvh] w-full overflow-hidden flex flex-col bg-[#2A0810]">
+    <div className="relative h-[100dvh] w-full overflow-hidden flex flex-col">
+      <GameTable3DBackdrop
+        preset="casino_crimson"
+        celebrate={state.phase === 'showdown'}
+      />
+
       {/* Compact Top Bar */}
-      <header className="h-9 [@media(min-height:520px)]:h-11 shrink-0 z-30 backdrop-blur-md bg-[#3B0B14]/95 border-b border-amber-300/20 px-2 sm:px-4 flex items-center justify-between gap-1.5 text-amber-50">
+      <header className="relative h-9 [@media(min-height:520px)]:h-11 shrink-0 z-30 backdrop-blur-md bg-[#3B0B14]/78 border-b border-amber-300/25 px-2 sm:px-4 flex items-center justify-between gap-1.5 text-amber-50">
         <div className="flex items-center gap-1.5 min-w-0">
           <button
             type="button"
@@ -364,6 +371,8 @@ export function BaiCaoGame({
               Nối lại...
             </span>
           )}
+
+          <GraphicsQualityToggle compact />
 
           {mode !== 'local' && (
             <button
@@ -441,13 +450,7 @@ export function BaiCaoGame({
       )}
 
       {/* Festive Lucky Crimson-Gold Vietnamese Tết Felt Table */}
-      <main
-        style={{
-          background:
-            'radial-gradient(circle at 50% 45%, #881337 0%, #5B0B1B 52%, #2D060E 100%)',
-        }}
-        className="flex-1 min-h-0 flex flex-col justify-between p-1.5 [@media(min-height:520px)]:p-3 relative overflow-hidden"
-      >
+      <main className="relative z-10 flex-1 min-h-0 flex flex-col justify-between p-1.5 [@media(min-height:520px)]:p-3 overflow-hidden bg-gradient-to-b from-black/15 via-transparent to-black/30">
         {/* Subtle Gold Inner Felt Frame */}
         <div className="absolute inset-1.5 [@media(min-height:520px)]:inset-3 rounded-2xl sm:rounded-3xl border border-amber-300/20 pointer-events-none" />
 
@@ -556,7 +559,7 @@ export function BaiCaoGame({
         {/* ZONE 2: Center Pot Medallion + Showdown Summary Ribbon */}
         <div className="flex-1 min-h-0 z-10 flex flex-col items-center justify-center gap-1 [@media(min-height:520px)]:gap-2 overflow-hidden px-2">
           {/* Pot / Mode Pill */}
-          <div className="shrink-0 inline-flex items-center gap-2 px-3 [@media(min-height:520px)]:px-4 py-1 [@media(min-height:520px)]:py-1.5 rounded-full bg-gradient-to-r from-amber-500/25 via-yellow-400/25 to-amber-500/25 border border-amber-300/50 shadow-lg text-amber-100">
+          <div className="glass-panel-v3 !bg-black/40 !border-amber-300/55 shrink-0 inline-flex items-center gap-2 px-3 [@media(min-height:520px)]:px-4 py-1 [@media(min-height:520px)]:py-1.5 rounded-full shadow-lg text-amber-100">
             <Coins className="w-4 h-4 text-amber-300 shrink-0" />
             <span className="text-xs [@media(min-height:520px)]:text-sm font-black whitespace-nowrap">
               {state.settings.mode === 'rua'
@@ -567,7 +570,7 @@ export function BaiCaoGame({
 
           {/* Dramatic Showdown Summary Card or Live Banner */}
           {state.phase === 'showdown' ? (
-            <div className="shrink-0 max-w-xl w-full rounded-2xl bg-black/38 backdrop-blur-md border border-amber-300/45 px-3 py-1.5 [@media(min-height:520px)]:py-2.5 text-center space-y-1 animate-pop-in">
+            <div className="glass-panel-v3 !bg-black/48 !border-amber-300/50 shrink-0 max-w-xl w-full rounded-2xl px-3 py-1.5 [@media(min-height:520px)]:py-2.5 text-center space-y-1 animate-pop-in">
               <div className="font-black text-xs [@media(min-height:520px)]:text-base text-amber-200 truncate">
                 {state.lastBanner || state.winReason}
               </div>
@@ -744,7 +747,7 @@ export function BaiCaoGame({
                       amount: Math.min(actingPlayer.chips, selectedBet),
                     })
                   }
-                  className="px-3.5 py-1 [@media(min-height:520px)]:py-1.5 rounded-xl bg-gradient-to-r from-amber-400 to-yellow-300 text-[#450A0A] font-black text-xs sm:text-sm shadow-md hover:brightness-105 active:scale-95 transition inline-flex items-center gap-1 cursor-pointer"
+                  className="arcade-btn-3d px-3.5 py-1 [@media(min-height:520px)]:py-1.5 rounded-xl bg-gradient-to-r from-amber-400 to-yellow-300 text-[#450A0A] font-black text-xs sm:text-sm inline-flex items-center gap-1 cursor-pointer"
                 >
                   <Coins className="w-3.5 h-3.5" />
                   Đặt Cược ({Math.min(actingPlayer.chips, selectedBet)} Xu)
@@ -774,7 +777,7 @@ export function BaiCaoGame({
                       playerId: actingPlayer.id,
                     })
                   }
-                  className="px-4 py-1 [@media(min-height:520px)]:py-2 rounded-xl bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-400 text-[#450A0A] font-black text-xs sm:text-sm shadow-lg hover:brightness-105 active:scale-95 transition inline-flex items-center gap-1.5 cursor-pointer"
+                  className="arcade-btn-3d px-4 py-1 [@media(min-height:520px)]:py-2 rounded-xl bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-400 text-[#450A0A] font-black text-xs sm:text-sm inline-flex items-center gap-1.5 cursor-pointer"
                 >
                   <Sparkles className="w-3.5 h-3.5" />
                   Lật Hết 3 Lá!
@@ -795,7 +798,7 @@ export function BaiCaoGame({
                   onClick={() =>
                     void dispatchAction({ type: 'NEXT_HAND', playerId: actingPlayer.id })
                   }
-                  className="px-4 py-1.5 [@media(min-height:520px)]:py-2 rounded-xl bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-400 text-[#450A0A] font-black text-xs sm:text-sm shadow-lg hover:brightness-105 active:scale-95 transition inline-flex items-center gap-1.5 cursor-pointer"
+                  className="arcade-btn-3d px-4 py-1.5 [@media(min-height:520px)]:py-2 rounded-xl bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-400 text-[#450A0A] font-black text-xs sm:text-sm inline-flex items-center gap-1.5 cursor-pointer"
                 >
                   <RotateCcw className="w-3.5 h-3.5" />
                   Chia Ván Mới{state.settings.mode === 'cai' ? ' (Đổi Cái)' : ''}

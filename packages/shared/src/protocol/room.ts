@@ -14,6 +14,9 @@ export type AnyGameAction = {
 };
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
+export type AnyGameState = Record<string, any>;
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 export type RoomSettings = Record<string, any>;
 export type PartialGameSettings = Partial<MonopolySettings> | Record<string, unknown>;
 

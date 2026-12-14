@@ -45,6 +45,8 @@ import {
 import type { ConnectionStatus } from '../../transport/types';
 import { soundManager } from '../../utils/sound';
 import { buildInviteUrl } from '../../utils/storage';
+import { GameTable3DBackdrop } from '../../three';
+import { GraphicsQualityToggle } from '../shared/GraphicsQualityToggle';
 
 export interface BattleshipGameProps {
   snapshot: RoomSnapshot;
@@ -340,9 +342,14 @@ export function BattleshipGame({
   const cellIconPx = syncedPx > 0 ? Math.max(10, Math.floor((syncedPx / boardSize) * 0.56)) : 12;
 
   return (
-    <div className="h-[100dvh] w-full overflow-hidden flex flex-col bg-gradient-to-br from-[#061829] via-[#0A2540] to-[#0D3354] text-white select-none relative">
+    <div className="h-[100dvh] w-full overflow-hidden flex flex-col text-white select-none relative">
+      <GameTable3DBackdrop
+        preset="ocean_radar"
+        celebrate={state.phase === 'game_over'}
+      />
+
       {/* Compact Top Bar */}
-      <header className="h-10 sm:h-11 shrink-0 bg-[#051423]/90 backdrop-blur-md border-b border-sky-400/20 px-2 sm:px-3 lg:px-4 flex items-center justify-between gap-2 z-30 overflow-hidden">
+      <header className="relative h-10 sm:h-11 shrink-0 bg-[#051423]/82 backdrop-blur-md border-b border-sky-400/25 px-2 sm:px-3 lg:px-4 flex items-center justify-between gap-1.5 sm:gap-2 z-30 overflow-hidden">
         <div className="flex items-center gap-1.5 min-w-0 shrink-0">
           <button
             type="button"
@@ -365,7 +372,7 @@ export function BattleshipGame({
         </div>
 
         {/* Top Bar Fleet Pips — guaranteed single-line unclipped row */}
-        <div className="hidden sm:flex items-center gap-1.5 text-xs font-extrabold whitespace-nowrap shrink-0">
+        <div className="hidden md:flex items-center gap-1.5 text-xs font-extrabold whitespace-nowrap shrink-0">
           <div
             className="flex items-center gap-0.5 sm:gap-1 px-1.5 lg:px-2 py-0.5 rounded-lg bg-sky-500/15 border border-sky-400/25 whitespace-nowrap"
             title={`Hạm đội ${myPlayer.name}`}
@@ -427,6 +434,8 @@ export function BattleshipGame({
               Đang nối lại...
             </span>
           )}
+
+          <GraphicsQualityToggle compact />
 
           {mode !== 'local' && (
             <button
@@ -508,7 +517,7 @@ export function BattleshipGame({
       </header>
 
       {/* Main Dual-Grid Landscape Arena */}
-      <main className="flex-1 min-h-0 flex flex-row items-stretch justify-center gap-1.5 sm:gap-3 p-1.5 sm:p-3 overflow-hidden relative">
+      <main className="relative z-10 flex-1 min-h-0 flex flex-row items-stretch justify-center gap-1.5 sm:gap-3 p-1.5 sm:p-3 overflow-hidden">
         {/* LEFT COLUMN: Your 10x10 Ocean Fleet Grid */}
         <section className="flex-1 min-w-0 h-full flex flex-col items-center gap-1 min-h-0">
           <div className="h-6 sm:h-7 shrink-0 w-full flex items-center justify-center gap-2">
@@ -628,7 +637,7 @@ export function BattleshipGame({
         {/* CENTER TACTICAL STRIP */}
         <aside className="w-[88px] sm:w-[118px] lg:w-[144px] shrink-0 h-full flex flex-col items-center justify-between py-1 gap-1.5 z-10">
           {/* Score Card */}
-          <div className="w-full rounded-2xl bg-[#05182B]/80 border border-sky-400/25 p-1.5 sm:p-2 text-center space-y-1">
+          <div className="w-full glass-panel-v3 rounded-2xl !bg-[#05182B]/78 !border-sky-400/30 p-1.5 sm:p-2 text-center space-y-1">
             <div className="text-[9px] sm:text-[10px] font-extrabold uppercase tracking-wider text-sky-300/80">
               Tỉ Số
             </div>
@@ -643,7 +652,7 @@ export function BattleshipGame({
           </div>
 
           {/* Turn / Battle Status Pill */}
-          <div className="w-full rounded-2xl bg-black/30 border border-white/10 p-1.5 sm:p-2 text-center">
+          <div className="w-full glass-panel-v3 rounded-2xl !bg-[#041424]/75 !border-sky-300/25 p-1.5 sm:p-2 text-center">
             {state.phase === 'setup' ? (
               <div className="space-y-0.5">
                 <Anchor className="w-4 h-4 mx-auto text-amber-300" />
@@ -690,7 +699,7 @@ export function BattleshipGame({
           </div>
 
           {/* Quick Emoji Reactions Grid */}
-          <div className="w-full rounded-2xl bg-[#05182B]/80 border border-sky-400/20 p-1.5">
+          <div className="w-full glass-panel-v3 rounded-2xl !bg-[#05182B]/78 !border-sky-400/25 p-1.5">
             <div className="grid grid-cols-3 gap-0.5">
               {QUICK_REACTIONS.map((em) => (
                 <button
@@ -721,7 +730,7 @@ export function BattleshipGame({
                 ref={rightWrapRef}
                 className="flex-1 min-h-0 w-full flex items-center justify-center"
               >
-                <div className="w-full max-w-[360px] h-full max-h-[380px] rounded-2xl bg-[#071F36]/90 border-2 border-sky-400/35 p-2 sm:p-3 flex flex-col justify-between gap-1.5 overflow-hidden shadow-xl">
+                <div className="w-full max-w-[360px] h-full max-h-[380px] glass-panel-v3 rounded-2xl !bg-[#071F36]/86 !border-2 !border-sky-400/40 p-2 sm:p-3 flex flex-col justify-between gap-1.5 overflow-hidden shadow-xl">
                   {/* 5 Ship Pills */}
                   <div className="space-y-1 flex-1 min-h-0 overflow-y-auto pr-0.5">
                     {BATTLESHIP_FLEET.map((spec) => {

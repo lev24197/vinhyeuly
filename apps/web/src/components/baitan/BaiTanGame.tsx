@@ -43,8 +43,10 @@ import {
   type BaiTanState,
 } from '@couple-games/shared';
 import type { ConnectionStatus } from '../../transport/types';
+import { GameTable3DBackdrop } from '../../three';
 import { soundManager } from '../../utils/sound';
 import { buildInviteUrl } from '../../utils/storage';
+import { GraphicsQualityToggle } from '../shared';
 
 export interface BaiTanGameProps {
   snapshot: RoomSnapshot;
@@ -585,6 +587,8 @@ export function BaiTanGame({
             </button>
           )}
 
+          <GraphicsQualityToggle compact />
+
           <button
             type="button"
             onClick={() => void handleToggleFullscreen()}
@@ -643,11 +647,16 @@ export function BaiTanGame({
         </div>
       )}
 
-      {/* Bronze-Amber & Emerald Battle Felt Table */}
+      {/* Bronze-Amber & Emerald 3D Battle Felt Table */}
       <main className="flex-1 min-h-0 p-1 [@media(min-height:520px)]:p-2.5 bg-gradient-to-b from-[#FFF3EC] to-[#FFE7E2] flex flex-col overflow-hidden">
-        <div className="flex-1 min-h-0 flex flex-col justify-between gap-0.5 [@media(min-height:520px)]:gap-2 p-1.5 [@media(min-height:520px)]:p-3 relative overflow-hidden rounded-2xl [@media(min-height:520px)]:rounded-3xl border-2 [@media(min-height:520px)]:border-4 border-[#F7C5B8] shadow-[inset_0_2px_28px_rgba(0,0,0,0.5),0_8px_24px_rgba(59,35,20,0.2)] bg-[radial-gradient(ellipse_at_center,_#166534_0%,_#14532D_48%,_#3B2314_100%)]">
+        <div className="flex-1 min-h-0 flex flex-col justify-between gap-0.5 [@media(min-height:520px)]:gap-2 p-1.5 [@media(min-height:520px)]:p-3 relative overflow-hidden rounded-2xl [@media(min-height:520px)]:rounded-3xl border-2 [@media(min-height:520px)]:border-4 border-[#F7C5B8] shadow-[inset_0_2px_28px_rgba(0,0,0,0.5),0_8px_24px_rgba(59,35,20,0.2)]">
+          <GameTable3DBackdrop
+            preset="casino_emerald"
+            celebrate={state.phase === 'round_over'}
+            className="z-0"
+          />
           {/* Decorative Bronze-Gold Inner Trim */}
-          <div className="pointer-events-none absolute inset-1 [@media(min-height:520px)]:inset-2.5 rounded-xl [@media(min-height:520px)]:rounded-2xl border border-amber-300/20" />
+          <div className="pointer-events-none absolute inset-1 [@media(min-height:520px)]:inset-2.5 z-[1] rounded-xl [@media(min-height:520px)]:rounded-2xl border border-amber-300/25" />
 
           {/* Floating Emoji Reactions Overlay */}
           <div className="pointer-events-none absolute inset-0 overflow-hidden z-20">
@@ -927,7 +936,7 @@ export function BaiTanGame({
                 onClick={() => {
                   if (selectedCardId !== null) handlePlayCard(selectedCardId);
                 }}
-                className="inline-flex items-center gap-1.5 px-4 sm:px-6 py-1 [@media(min-height:520px)]:py-2 rounded-xl bg-gradient-to-r from-[#FF6B8B] via-[#FF856D] to-[#F59E0B] hover:brightness-105 disabled:opacity-40 disabled:grayscale disabled:cursor-not-allowed text-white font-black text-xs [@media(min-height:520px)]:text-sm shadow-lg active:scale-95 transition cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-4 sm:px-6 py-1 [@media(min-height:520px)]:py-2 rounded-xl bg-gradient-to-r from-[#FF6B8B] via-[#FF856D] to-[#F59E0B] hover:brightness-105 disabled:opacity-40 disabled:grayscale disabled:cursor-not-allowed text-white font-black text-xs [@media(min-height:520px)]:text-sm shadow-lg active:scale-95 transition cursor-pointer arcade-btn-3d"
               >
                 {isMyDefendTurn ? (
                   <>
@@ -951,7 +960,7 @@ export function BaiTanGame({
                     playerId: actingPlayer.id,
                   })
                 }
-                className="inline-flex items-center gap-1 px-3.5 sm:px-5 py-1 [@media(min-height:520px)]:py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 disabled:opacity-40 disabled:cursor-not-allowed text-white font-black text-xs [@media(min-height:520px)]:text-sm shadow-md active:scale-95 transition cursor-pointer"
+                className="inline-flex items-center gap-1 px-3.5 sm:px-5 py-1 [@media(min-height:520px)]:py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 disabled:opacity-40 disabled:cursor-not-allowed text-white font-black text-xs [@media(min-height:520px)]:text-sm shadow-md active:scale-95 transition cursor-pointer arcade-btn-3d"
               >
                 <CheckCircle2 className="w-3.5 h-3.5" />
                 <span>Thôi Tấn</span>

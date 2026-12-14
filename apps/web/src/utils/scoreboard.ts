@@ -137,6 +137,16 @@ function normalizeGameId(gameId: string): string {
   if (cleaned === 'cat-te') return 'catte';
   if (cleaned === 'xi-to') return 'xito';
   if (cleaned === 'bai-tan') return 'baitan';
+  if (cleaned === 'tien-len-mb') return 'tienlenmb';
+  if (cleaned === 'crazy-8') return 'crazy8';
+  if (cleaned === 'card-war') return 'cardwar';
+  if (cleaned === 'o-an-quan') return 'oanquan';
+  if (cleaned === 'bau-cua') return 'baucua';
+  if (cleaned === 'tai-xiu') return 'taixiu';
+  if (cleaned === 'snakes-ladders') return 'snakesladders';
+  if (cleaned === 'dots-boxes') return 'dotsboxes';
+  if (cleaned === '2048') return 'game2048';
+  if (cleaned === 'truth-or-dare') return 'truthordare';
   return cleaned;
 }
 
@@ -536,6 +546,146 @@ export function getScoreboardSummary(data: ScoreboardData): ScoreboardSummary {
       title: 'Chiến Thần Bài Tấn',
       description: 'Giành chiến thắng một ván Bài Tấn',
       unlocked: gamesWonSet.has('baitan'),
+    },
+    {
+      id: 'tienlenmb_master',
+      emoji: '🎴',
+      title: 'Trùm Tiến Lên Miền Bắc',
+      description: 'Giành chiến thắng một ván Tiến Lên Miền Bắc đồng chất',
+      unlocked: gamesWonSet.has('tienlenmb'),
+    },
+    {
+      id: 'blackjack_21',
+      emoji: '♠️',
+      title: 'Cao Thủ Blackjack 21',
+      description: 'Giành chiến thắng một ván Blackjack 21 Casino',
+      unlocked: gamesWonSet.has('blackjack'),
+    },
+    {
+      id: 'crazy8_wild',
+      emoji: '🎱',
+      title: 'Phù Thủy Tám Điên',
+      description: 'Giành chiến thắng một ván Bài Tám Điên Crazy Eights',
+      unlocked: gamesWonSet.has('crazy8'),
+    },
+    {
+      id: 'cardwar_champion',
+      emoji: '⚔️',
+      title: 'Tướng Quân Bài 3 Làn',
+      description: 'Giành chiến thắng một trận Chiến Trận Bài 3 Làn',
+      unlocked: gamesWonSet.has('cardwar'),
+    },
+    {
+      id: 'chess_gm',
+      emoji: '♟️',
+      title: 'Đại Kiện Tướng Cờ Vua',
+      description: 'Giành chiến thắng một ván Cờ Vua 3D',
+      unlocked: gamesWonSet.has('chess'),
+    },
+    {
+      id: 'xiangqi_sage',
+      emoji: '🏮',
+      title: 'Kỳ Vương Cờ Tướng',
+      description: 'Giành chiến thắng một ván Cờ Tướng Việt Nam',
+      unlocked: gamesWonSet.has('xiangqi'),
+    },
+    {
+      id: 'othello_flipper',
+      emoji: '⚫',
+      title: 'Bậc Thầy Cờ Lật',
+      description: 'Giành chiến thắng một ván Cờ Lật Othello',
+      unlocked: gamesWonSet.has('othello'),
+    },
+    {
+      id: 'checkers_king',
+      emoji: '👑',
+      title: 'Vua Cờ Đam',
+      description: 'Giành chiến thắng một ván Cờ Đam Quốc Tế',
+      unlocked: gamesWonSet.has('checkers'),
+    },
+    {
+      id: 'oanquan_folk',
+      emoji: '💎',
+      title: 'Cao Thủ Ô Ăn Quan',
+      description: 'Giành chiến thắng một ván Ô Ăn Quan Dân Gian',
+      unlocked: gamesWonSet.has('oanquan'),
+    },
+    {
+      id: 'baucua_lucky',
+      emoji: '🦀',
+      title: 'Thần Tài Bầu Cua',
+      description: 'Thắng lớn một ván Bầu Cua Tôm Cá 3D',
+      unlocked: gamesWonSet.has('baucua'),
+    },
+    {
+      id: 'taixiu_royal',
+      emoji: '🎲',
+      title: 'Vua Tài Xỉu Hoàng Gia',
+      description: 'Thắng lớn một ván Tài Xỉu 3D Hoàng Gia',
+      unlocked: gamesWonSet.has('taixiu'),
+    },
+    {
+      id: 'snakesladders_climber',
+      emoji: '🐍',
+      title: 'Quán Quân Leo Thang',
+      description: 'Chạm đỉnh ô 100 trong Rắn Leo Thang Tình Yêu',
+      unlocked: gamesWonSet.has('snakesladders'),
+    },
+    {
+      id: 'yahtzee_five',
+      emoji: '🎯',
+      title: 'Thánh Yahtzee 5 Viên',
+      description: 'Giành chiến thắng một ván Xúc Xắc 5 Viên Yahtzee',
+      unlocked: gamesWonSet.has('yahtzee'),
+    },
+    {
+      id: 'billiards_pro',
+      emoji: '🎱',
+      title: 'Cơ Thủ 8 Bi',
+      description: 'Giành chiến thắng một ván Bi-a 8 Bi Mini',
+      unlocked: gamesWonSet.has('billiards'),
+    },
+    {
+      id: 'pong_neon',
+      emoji: '🏓',
+      title: 'Tia Chớp Bóng Bàn',
+      description: 'Giành chiến thắng một trận Bóng Bàn Neon 60fps',
+      unlocked: gamesWonSet.has('pong'),
+    },
+    {
+      id: 'minesweeper_expert',
+      emoji: '💣',
+      title: 'Chuyên Gia Gỡ Mìn',
+      description: 'Giành chiến thắng một trận Dò Mìn Đối Kháng',
+      unlocked: gamesWonSet.has('minesweeper'),
+    },
+    {
+      id: 'dotsboxes_architect',
+      emoji: '🔷',
+      title: 'Bá Chủ Chiếm Đất',
+      description: 'Giành chiến thắng một ván Nối Ô Chiếm Đất',
+      unlocked: gamesWonSet.has('dotsboxes'),
+    },
+    {
+      id: 'hangman_scholar',
+      emoji: '🎋',
+      title: 'Thần Đồng Đuổi Chữ',
+      description: 'Giành chiến thắng một ván Đuổi Chữ Tiếng Việt',
+      unlocked: gamesWonSet.has('hangman'),
+    },
+    {
+      id: 'game2048_legend',
+      emoji: '🔢',
+      title: 'Huyền Thoại 2048',
+      description: 'Giành chiến thắng một trận Đấu Trường 2048 Song Song',
+      unlocked: gamesWonSet.has('game2048'),
+    },
+    {
+      id: 'truthordare_bold',
+      emoji: '🍾',
+      title: 'Can Đảm & Thật Lòng',
+      description: 'Hoàn thành một ván Thật Lòng Hay Thử Thách 3D',
+      unlocked: gamesPlayedSet.has('truthordare'),
     },
   ];
 

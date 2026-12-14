@@ -35,6 +35,8 @@ import {
 import type { ConnectionStatus } from '../../transport/types';
 import { soundManager } from '../../utils/sound';
 import { buildInviteUrl } from '../../utils/storage';
+import { GameTable3DBackdrop } from '../../three';
+import { GraphicsQualityToggle } from '../shared/GraphicsQualityToggle';
 
 export interface CoupleQuizGameProps {
   snapshot: RoomSnapshot;
@@ -286,7 +288,11 @@ export function CoupleQuizGame({
   const isLastQuestion = state.currentIndex + 1 >= state.questions.length;
 
   return (
-    <div className="h-[100dvh] w-full overflow-hidden flex flex-col select-none bg-gradient-to-br from-[#FFF5F7] via-[#FFF9F4] to-[#FDEFF6] text-[#2D1B2E]">
+    <div className="relative h-[100dvh] w-full overflow-hidden flex flex-col select-none text-[#2D1B2E]">
+      <GameTable3DBackdrop
+        preset="pastel_sakura"
+        celebrate={state.phase === 'game_over'}
+      />
       {/* Floating Emoji Reactions */}
       <div className="pointer-events-none fixed inset-0 z-50 overflow-hidden">
         {floatingReactions.map((r) => (
@@ -311,7 +317,7 @@ export function CoupleQuizGame({
       )}
 
       {/* Compact Top Bar (h-10 sm:h-11) */}
-      <header className="h-10 sm:h-11 [@media(max-height:500px)]:h-9 shrink-0 px-2 sm:px-4 bg-white/85 backdrop-blur-md border-b border-rose-200/75 flex items-center justify-between gap-2 z-20">
+      <header className="relative h-10 sm:h-11 [@media(max-height:500px)]:h-9 shrink-0 px-2 sm:px-4 bg-white/88 backdrop-blur-md border-b border-rose-200/75 flex items-center justify-between gap-2 z-20">
         <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
           <button
             type="button"
@@ -372,6 +378,8 @@ export function CoupleQuizGame({
             </button>
           )}
 
+          <GraphicsQualityToggle compact />
+
           <button
             type="button"
             onClick={toggleFullscreen}
@@ -401,11 +409,11 @@ export function CoupleQuizGame({
       </header>
 
       {/* Main Show-Stage Row (Zero Vertical Scroll) */}
-      <main className="flex-1 min-h-0 flex flex-row gap-2 sm:gap-3 [@media(max-height:500px)]:gap-2 p-1.5 sm:p-3 [@media(max-height:500px)]:p-1.5 overflow-hidden">
+      <main className="relative z-10 flex-1 min-h-0 flex flex-row gap-2 sm:gap-3 [@media(max-height:500px)]:gap-2 p-1.5 sm:p-3 [@media(max-height:500px)]:p-1.5 overflow-hidden">
         {/* LEFT STAGE: Question Spotlight + 2x2 Options + Reveal CTA */}
         <section className="flex-1 min-w-0 h-full flex flex-col justify-between gap-1.5 sm:gap-2.5 [@media(max-height:500px)]:gap-1.5 min-h-0">
           {/* Question Spotlight Card */}
-          <div className="shrink-0 rounded-2xl bg-white/95 border-2 border-rose-200/85 shadow-sm px-3 py-2 sm:px-5 sm:py-3.5 [@media(max-height:500px)]:px-3 [@media(max-height:500px)]:py-1.5 flex flex-col gap-1 [@media(max-height:500px)]:gap-0.5">
+          <div className="shrink-0 glass-panel-v3 rounded-2xl bg-white/95 border-2 border-rose-200/85 px-3 py-2 sm:px-5 sm:py-3.5 [@media(max-height:500px)]:px-3 [@media(max-height:500px)]:py-1.5 flex flex-col gap-1 [@media(max-height:500px)]:gap-0.5">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-1.5 min-w-0">
                 <span className="text-[10px] sm:text-xs [@media(max-height:500px)]:text-[10px] font-black px-2 py-0.5 rounded-full bg-rose-100 text-rose-600 truncate">
@@ -544,7 +552,7 @@ export function CoupleQuizGame({
           {/* Reveal CTA Strip */}
           {state.phase === 'reveal' && (
             <div className="shrink-0 flex items-center justify-between gap-2">
-              <div className="hidden sm:block text-xs [@media(max-height:500px)]:text-[11px] font-bold text-slate-500 truncate">
+              <div className="hidden sm:block text-xs [@media(max-height:500px)]:text-[11px] font-bold text-rose-50 drop-shadow-xs truncate">
                 {state.lastMatched
                   ? '💕 Quá ăn ý luôn! Tiếp tục giữ chuỗi nhé!'
                   : '😄 Khác nhau mới thú vị — kể nhau nghe lý do đi nào!'}
@@ -554,7 +562,7 @@ export function CoupleQuizGame({
                 onClick={() =>
                   void dispatchAction({ type: 'NEXT_QUESTION', playerId: myPlayerId })
                 }
-                className="w-full sm:w-auto sm:min-w-[190px] h-9 sm:h-10 [@media(max-height:500px)]:h-8 px-4 rounded-xl bg-gradient-to-r from-[#FF6B8B] to-[#FF8E72] hover:brightness-105 text-white font-black text-xs sm:text-sm [@media(max-height:500px)]:text-xs shadow-md inline-flex items-center justify-center gap-1.5 transition cursor-pointer shrink-0"
+                className="arcade-btn-3d w-full sm:w-auto sm:min-w-[190px] h-9 sm:h-10 [@media(max-height:500px)]:h-8 px-4 rounded-xl bg-gradient-to-r from-[#FF6B8B] to-[#FF8E72] text-white font-black text-xs sm:text-sm [@media(max-height:500px)]:text-xs inline-flex items-center justify-center gap-1.5 cursor-pointer shrink-0"
               >
                 <span>
                   {isLastQuestion ? 'Xem Chứng Nhận Đồng Điệu 💌' : 'Câu tiếp theo'}
@@ -568,7 +576,7 @@ export function CoupleQuizGame({
         {/* RIGHT PANEL: Live Heart Gauge + Lock-in Status + Reactions + Compact Chat */}
         <aside className="w-[225px] sm:w-[275px] shrink-0 h-full flex flex-col gap-1.5 sm:gap-2 min-h-0">
           {/* Live Compatibility Heart Gauge */}
-          <div className="shrink-0 rounded-2xl bg-gradient-to-r from-white via-[#FFF7FA] to-[#FFF4EC] border border-rose-200/85 p-2 sm:p-2.5 shadow-2xs flex items-center gap-2.5">
+          <div className="shrink-0 glass-panel-v3 rounded-2xl bg-gradient-to-r from-white/95 via-[#FFF7FA]/95 to-[#FFF4EC]/95 p-2 sm:p-2.5 flex items-center gap-2.5">
             <div className="relative w-12 h-12 sm:w-14 sm:h-14 shrink-0 flex items-center justify-center">
               <svg className="w-full h-full -rotate-90" viewBox="0 0 52 52">
                 <circle
@@ -622,7 +630,7 @@ export function CoupleQuizGame({
           </div>
 
           {/* Lock-in Status Chips */}
-          <div className="shrink-0 rounded-xl bg-white/90 border border-rose-200/80 p-1.5 shadow-2xs">
+          <div className="shrink-0 glass-panel-v3 rounded-xl bg-white/92 p-1.5">
             <div className="grid grid-cols-2 gap-1">
               {state.players.map((p) => {
                 const locked = state.lockedPlayerIds.includes(p.id);
@@ -650,7 +658,7 @@ export function CoupleQuizGame({
           </div>
 
           {/* Quick Emoji Reactions */}
-          <div className="shrink-0 flex items-center justify-between gap-1 px-1.5 py-1 rounded-xl bg-white/90 border border-rose-200/80">
+          <div className="shrink-0 glass-panel-v3 flex items-center justify-between gap-1 px-1.5 py-1 rounded-xl bg-white/92">
             {QUICK_REACTIONS.map((emoji) => (
               <button
                 key={emoji}
@@ -665,7 +673,7 @@ export function CoupleQuizGame({
           </div>
 
           {/* Compact Chat Box */}
-          <div className="flex-1 min-h-0 rounded-xl bg-white/90 border border-rose-200/80 p-2 flex flex-col gap-1.5 overflow-hidden shadow-2xs">
+          <div className="flex-1 min-h-0 glass-panel-v3 rounded-xl bg-white/92 p-2 flex flex-col gap-1.5 overflow-hidden">
             <div className="flex-1 min-h-0 overflow-y-auto space-y-1 pr-0.5">
               {snapshot.chat.length === 0 ? (
                 <div className="h-full flex flex-col items-center justify-center text-center px-2 text-slate-400">

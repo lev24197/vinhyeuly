@@ -46,6 +46,8 @@ import {
 import type { ConnectionStatus } from '../../transport/types';
 import { soundManager } from '../../utils/sound';
 import { buildInviteUrl } from '../../utils/storage';
+import { GameTable3DBackdrop } from '../../three';
+import { GraphicsQualityToggle } from '../shared/GraphicsQualityToggle';
 
 export interface PhomGameProps {
   snapshot: RoomSnapshot;
@@ -424,7 +426,11 @@ export function PhomGame({
     : null;
 
   return (
-    <div className="h-[100dvh] w-full overflow-hidden flex flex-col select-none bg-gradient-to-br from-[#0F4C45] via-[#0B3B36] to-[#072925] text-white">
+    <div className="relative h-[100dvh] w-full overflow-hidden flex flex-col select-none text-white">
+      <GameTable3DBackdrop
+        preset="casino_purple"
+        celebrate={state.phase === 'round_over'}
+      />
       {/* Floating Emoji Reactions */}
       <div className="pointer-events-none fixed inset-0 z-50 overflow-hidden">
         {floatingReactions.map((r) => (
@@ -449,7 +455,7 @@ export function PhomGame({
       )}
 
       {/* Compact Top Bar */}
-      <header className="h-10 sm:h-11 [@media(max-height:500px)]:h-9 shrink-0 px-2 sm:px-4 bg-black/30 backdrop-blur-md border-b border-emerald-300/20 flex items-center justify-between gap-2 z-20">
+      <header className="relative h-10 sm:h-11 [@media(max-height:500px)]:h-9 shrink-0 px-2 sm:px-4 bg-slate-950/55 backdrop-blur-md border-b border-fuchsia-300/20 flex items-center justify-between gap-1.5 sm:gap-2 z-20">
         <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
           <button
             type="button"
@@ -508,6 +514,8 @@ export function PhomGame({
             </span>
           )}
 
+          <GraphicsQualityToggle compact />
+
           <button
             type="button"
             onClick={() => {
@@ -554,9 +562,9 @@ export function PhomGame({
       </header>
 
       {/* Main Felt Table (Zero Vertical Scroll) */}
-      <main className="relative flex-1 min-h-0 flex flex-col justify-between p-1.5 sm:p-3 [@media(max-height:500px)]:p-1.5 gap-1 sm:gap-2 [@media(max-height:500px)]:gap-1 overflow-hidden">
+      <main className="relative z-10 flex-1 min-h-0 flex flex-col justify-between p-1.5 sm:p-3 [@media(max-height:500px)]:p-1.5 gap-1 sm:gap-2 [@media(max-height:500px)]:gap-1 overflow-hidden">
         {/* Decorative felt radial highlight */}
-        <div className="pointer-events-none absolute inset-3 [@media(max-height:500px)]:inset-1.5 rounded-[2rem] border border-amber-300/15 bg-[radial-gradient(ellipse_at_center,rgba(20,184,166,0.16),transparent_70%)]" />
+        <div className="pointer-events-none absolute inset-3 [@media(max-height:500px)]:inset-1.5 rounded-[2rem] border border-amber-300/20 bg-[radial-gradient(ellipse_at_center,rgba(192,132,252,0.12),transparent_72%)]" />
 
         {/* TOP ROW: Opponent Badges + Their Discards & Laid-down Phỏm Melds */}
         <section className="relative z-10 shrink-0 flex items-start justify-center gap-1.5 sm:gap-3 overflow-x-auto">
@@ -756,7 +764,7 @@ export function PhomGame({
         {/* BOTTOM SECTION: Action Bar + Fanned Hand */}
         <section className="relative z-10 shrink-0 flex flex-col gap-1 sm:gap-1.5 [@media(max-height:500px)]:gap-1">
           {/* Action Bar */}
-          <div className="h-9 sm:h-10 [@media(max-height:500px)]:h-8 flex items-center justify-between gap-1.5 px-2 rounded-2xl bg-black/30 border border-emerald-300/20 backdrop-blur-xs overflow-x-auto">
+          <div className="glass-panel-v3 !bg-slate-950/50 !border-amber-300/25 h-9 sm:h-10 [@media(max-height:500px)]:h-8 flex items-center justify-between gap-1.5 px-2 rounded-2xl overflow-x-auto">
             {/* Left: Live Deadwood & Detected Phỏm Stats + Sort Toggle */}
             <div className="flex items-center gap-1.5 shrink-0">
               <div className="inline-flex items-center gap-1 px-2 py-1 rounded-xl bg-white/10 border border-white/15 text-[11px] sm:text-xs font-black text-amber-200 whitespace-nowrap">
@@ -786,7 +794,7 @@ export function PhomGame({
                     onClick={() =>
                       void dispatchAction({ type: 'DRAW_CARD', playerId: myPlayer.id })
                     }
-                    className="px-3 sm:px-4 py-1.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:brightness-110 disabled:opacity-40 text-white font-black text-xs sm:text-sm shadow-md transition cursor-pointer whitespace-nowrap"
+                    className="arcade-btn-3d px-3 sm:px-4 py-1.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 disabled:opacity-40 text-white font-black text-xs sm:text-sm cursor-pointer whitespace-nowrap"
                   >
                     Bốc Nọc ({state.deck.length})
                   </button>

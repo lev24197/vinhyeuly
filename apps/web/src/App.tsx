@@ -1,6 +1,7 @@
 import { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
 import {
   getGameMeta,
+  isGameOver,
   type AirHockeyAction,
   type AirHockeyState,
   type AnyGameAction,
@@ -10,17 +11,37 @@ import {
   type BaiTanState,
   type BattleshipAction,
   type BattleshipState,
+  type BauCuaAction,
+  type BauCuaState,
+  type BilliardsAction,
+  type BilliardsState,
+  type BlackjackAction,
+  type BlackjackState,
+  type CardWarAction,
+  type CardWarState,
   type CaroAction,
   type CaroState,
   type CatTeAction,
   type CatTeState,
+  type CheckersAction,
+  type CheckersState,
+  type ChessAction,
+  type ChessState,
   type Connect4Action,
   type Connect4State,
   type CoupleQuizAction,
   type CoupleQuizState,
+  type Crazy8Action,
+  type Crazy8State,
+  type DotsBoxesAction,
+  type DotsBoxesState,
   type DrawGuessAction,
   type DrawGuessState,
+  type Game2048Action,
+  type Game2048State,
   type GameId,
+  type HangmanAction,
+  type HangmanState,
   type LiengAction,
   type LiengState,
   type LudoAction,
@@ -29,28 +50,48 @@ import {
   type MauBinhState,
   type MemoryAction,
   type MemoryState,
+  type MinesweeperAction,
+  type MinesweeperState,
   type MonopolyAction,
   type NoiTuAction,
   type NoiTuState,
+  type OanQuanAction,
+  type OanQuanState,
+  type OthelloAction,
+  type OthelloState,
   type PartialGameSettings,
   type PhomAction,
   type PhomState,
   type PlayerProfile,
   type PokerAction,
   type PokerState,
+  type PongAction,
+  type PongState,
   type ReactionEmoji,
   type RoomSnapshot,
   type SamLocAction,
   type SamLocState,
+  type SnakesLaddersAction,
+  type SnakesLaddersState,
+  type TaiXiuAction,
+  type TaiXiuState,
   type TienLenAction,
+  type TienLenMBAction,
+  type TienLenMBState,
   type TienLenState,
   type TransportMode,
+  type TruthOrDareAction,
+  type TruthOrDareState,
   type UnoAction,
   type UnoState,
   type XiDachAction,
   type XiDachState,
   type XiToAction,
   type XiToState,
+  type XiangqiAction,
+  type XiangqiState,
+  type YahtzeeAction,
+  type YahtzeeState,
 } from '@couple-games/shared';
 import { Loader2 } from 'lucide-react';
 import { CoupleDareWheelModal } from './components/CoupleDareWheelModal';
@@ -149,25 +190,89 @@ const XiToGame = lazy(() =>
 const BaiTanGame = lazy(() =>
   import('./components/baitan/BaiTanGame').then((m) => ({ default: m.BaiTanGame }))
 );
+const TienLenMBGame = lazy(() =>
+  import('./components/tienlenmb/TienLenMBGame').then((m) => ({ default: m.TienLenMBGame }))
+);
+const BlackjackGame = lazy(() =>
+  import('./components/blackjack/BlackjackGame').then((m) => ({ default: m.BlackjackGame }))
+);
+const Crazy8Game = lazy(() =>
+  import('./components/crazy8/Crazy8Game').then((m) => ({ default: m.Crazy8Game }))
+);
+const CardWarGame = lazy(() =>
+  import('./components/cardwar/CardWarGame').then((m) => ({ default: m.CardWarGame }))
+);
+const ChessGame = lazy(() =>
+  import('./components/chess/ChessGame').then((m) => ({ default: m.ChessGame }))
+);
+const XiangqiGame = lazy(() =>
+  import('./components/xiangqi/XiangqiGame').then((m) => ({ default: m.XiangqiGame }))
+);
+const OthelloGame = lazy(() =>
+  import('./components/othello/OthelloGame').then((m) => ({ default: m.OthelloGame }))
+);
+const CheckersGame = lazy(() =>
+  import('./components/checkers/CheckersGame').then((m) => ({ default: m.CheckersGame }))
+);
+const OAnQuanGame = lazy(() =>
+  import('./components/oanquan/OAnQuanGame').then((m) => ({ default: m.OAnQuanGame }))
+);
+const BauCuaGame = lazy(() =>
+  import('./components/baucua/BauCuaGame').then((m) => ({ default: m.BauCuaGame }))
+);
+const TaiXiuGame = lazy(() =>
+  import('./components/taixiu/TaiXiuGame').then((m) => ({ default: m.TaiXiuGame }))
+);
+const SnakesLaddersGame = lazy(() =>
+  import('./components/snakesladders/SnakesLaddersGame').then((m) => ({
+    default: m.SnakesLaddersGame,
+  }))
+);
+const YahtzeeGame = lazy(() =>
+  import('./components/yahtzee/YahtzeeGame').then((m) => ({ default: m.YahtzeeGame }))
+);
+const BilliardsGame = lazy(() =>
+  import('./components/billiards/BilliardsGame').then((m) => ({ default: m.BilliardsGame }))
+);
+const PongGame = lazy(() =>
+  import('./components/pong/PongGame').then((m) => ({ default: m.PongGame }))
+);
+const MinesweeperGame = lazy(() =>
+  import('./components/minesweeper/MinesweeperGame').then((m) => ({ default: m.MinesweeperGame }))
+);
+const DotsBoxesGame = lazy(() =>
+  import('./components/dotsboxes/DotsBoxesGame').then((m) => ({ default: m.DotsBoxesGame }))
+);
+const HangmanGame = lazy(() =>
+  import('./components/hangman/HangmanGame').then((m) => ({ default: m.HangmanGame }))
+);
+const Game2048Game = lazy(() =>
+  import('./components/game2048/Game2048Game').then((m) => ({ default: m.Game2048Game }))
+);
+const TruthOrDareGame = lazy(() =>
+  import('./components/truthordare/TruthOrDareGame').then((m) => ({ default: m.TruthOrDareGame }))
+);
 
 const TERMINAL_PHASES = new Set(['game_over', 'round_over', 'hand_over', 'showdown']);
 
 function GameLoadingScreen({ gameId }: { gameId: GameId }) {
   const meta = getGameMeta(gameId);
   return (
-    <div className="h-[100dvh] w-full flex flex-col items-center justify-center gap-3 p-6 text-center">
-      <div
-        className="w-16 h-16 rounded-3xl flex items-center justify-center text-3xl shadow-xl text-white animate-bounce"
-        style={{
-          backgroundImage: `linear-gradient(135deg, ${meta.accentFrom}, ${meta.accentTo})`,
-        }}
-      >
-        {meta.emoji}
-      </div>
-      <div className="font-black text-lg">Đang mở {meta.name}...</div>
-      <div className="inline-flex items-center gap-2 text-xs font-bold text-rose-500">
-        <Loader2 className="w-4 h-4 animate-spin" />
-        Đang chuẩn bị bàn chơi cho hai đứa 💕
+    <div className="h-[100dvh] w-full flex items-center justify-center p-6 text-center">
+      <div className="glass-panel-v3 rounded-3xl px-8 py-6 flex flex-col items-center gap-3 max-w-xs w-full shadow-2xl">
+        <div
+          className="shimmer-foil w-16 h-16 rounded-3xl flex items-center justify-center text-3xl shadow-xl text-white animate-bounce"
+          style={{
+            backgroundImage: `linear-gradient(135deg, ${meta.accentFrom}, ${meta.accentTo})`,
+          }}
+        >
+          {meta.emoji}
+        </div>
+        <div className="font-black text-lg leading-tight">Đang mở {meta.name}...</div>
+        <div className="inline-flex items-center gap-2 text-xs font-bold text-rose-500">
+          <Loader2 className="w-4 h-4 animate-spin" />
+          Đang chuẩn bị bàn chơi 3D cho hai đứa 💕
+        </div>
       </div>
     </div>
   );
@@ -245,15 +350,20 @@ export function App() {
     }
   }, []);
 
-  // Derive terminal match info for post-game Couple Dare Wheel & Scoreboard
+  // Derive terminal match info for post-game Couple Dare Wheel & Scoreboard (all 42 games)
   const terminalMatchInfo = useMemo(() => {
     if (!snapshot || !snapshot.gameState || typeof snapshot.gameState !== 'object') return null;
     const gs = snapshot.gameState as Record<string, unknown>;
     const phase = typeof gs.phase === 'string' ? gs.phase : '';
-    if (!TERMINAL_PHASES.has(phase)) return null;
+    if (!TERMINAL_PHASES.has(phase) && !isGameOver(snapshot.gameId, gs)) return null;
+    if (!isGameOver(snapshot.gameId, gs)) return null;
 
     const winnerId =
-      typeof gs.winnerId === 'string' && gs.winnerId.length > 0 ? gs.winnerId : null;
+      typeof gs.winnerId === 'string' && gs.winnerId.length > 0
+        ? gs.winnerId
+        : Array.isArray(gs.winnerIds) && typeof gs.winnerIds[0] === 'string'
+        ? gs.winnerIds[0]
+        : null;
     const winnerPlayer = winnerId
       ? snapshot.players.find((p) => p.id === winnerId) ??
         (Array.isArray(gs.players)
@@ -285,6 +395,8 @@ export function App() {
     const seqNum =
       typeof gs.handNumber === 'number'
         ? gs.handNumber
+        : typeof gs.roundNumber === 'number'
+        ? gs.roundNumber
         : typeof gs.round === 'number'
         ? gs.round
         : Array.isArray(gs.usedQuestionIds)
@@ -300,6 +412,8 @@ export function App() {
     const summary =
       typeof gs.winReason === 'string' && gs.winReason.trim()
         ? gs.winReason.trim()
+        : typeof gs.lastEvent === 'string' && gs.lastEvent.trim()
+        ? gs.lastEvent.trim()
         : `${winnerName} giành chiến thắng ${meta.name}!`;
 
     const updated = recordMatchResult({
@@ -617,6 +731,166 @@ export function App() {
             onAction={(action: BaiTanAction) => t.sendAction(action as AnyGameAction)}
           />
         );
+      case 'tienlenmb':
+        return (
+          <TienLenMBGame
+            {...commonProps}
+            state={snap.gameState as TienLenMBState}
+            onAction={(action: TienLenMBAction) => t.sendAction(action as AnyGameAction)}
+          />
+        );
+      case 'blackjack':
+        return (
+          <BlackjackGame
+            {...commonProps}
+            state={snap.gameState as BlackjackState}
+            onAction={(action: BlackjackAction) => t.sendAction(action as AnyGameAction)}
+          />
+        );
+      case 'crazy8':
+        return (
+          <Crazy8Game
+            {...commonProps}
+            state={snap.gameState as Crazy8State}
+            onAction={(action: Crazy8Action) => t.sendAction(action as AnyGameAction)}
+          />
+        );
+      case 'cardwar':
+        return (
+          <CardWarGame
+            {...commonProps}
+            state={snap.gameState as CardWarState}
+            onAction={(action: CardWarAction) => t.sendAction(action as AnyGameAction)}
+          />
+        );
+      case 'chess':
+        return (
+          <ChessGame
+            {...commonProps}
+            state={snap.gameState as ChessState}
+            onAction={(action: ChessAction) => t.sendAction(action as AnyGameAction)}
+          />
+        );
+      case 'xiangqi':
+        return (
+          <XiangqiGame
+            {...commonProps}
+            state={snap.gameState as XiangqiState}
+            onAction={(action: XiangqiAction) => t.sendAction(action as AnyGameAction)}
+          />
+        );
+      case 'othello':
+        return (
+          <OthelloGame
+            {...commonProps}
+            state={snap.gameState as OthelloState}
+            onAction={(action: OthelloAction) => t.sendAction(action as AnyGameAction)}
+          />
+        );
+      case 'checkers':
+        return (
+          <CheckersGame
+            {...commonProps}
+            state={snap.gameState as CheckersState}
+            onAction={(action: CheckersAction) => t.sendAction(action as AnyGameAction)}
+          />
+        );
+      case 'oanquan':
+        return (
+          <OAnQuanGame
+            {...commonProps}
+            state={snap.gameState as OanQuanState}
+            onAction={(action: OanQuanAction) => t.sendAction(action as AnyGameAction)}
+          />
+        );
+      case 'baucua':
+        return (
+          <BauCuaGame
+            {...commonProps}
+            state={snap.gameState as BauCuaState}
+            onAction={(action: BauCuaAction) => t.sendAction(action as AnyGameAction)}
+          />
+        );
+      case 'taixiu':
+        return (
+          <TaiXiuGame
+            {...commonProps}
+            state={snap.gameState as TaiXiuState}
+            onAction={(action: TaiXiuAction) => t.sendAction(action as AnyGameAction)}
+          />
+        );
+      case 'snakesladders':
+        return (
+          <SnakesLaddersGame
+            {...commonProps}
+            state={snap.gameState as SnakesLaddersState}
+            onAction={(action: SnakesLaddersAction) => t.sendAction(action as AnyGameAction)}
+          />
+        );
+      case 'yahtzee':
+        return (
+          <YahtzeeGame
+            {...commonProps}
+            state={snap.gameState as YahtzeeState}
+            onAction={(action: YahtzeeAction) => t.sendAction(action as AnyGameAction)}
+          />
+        );
+      case 'billiards':
+        return (
+          <BilliardsGame
+            {...commonProps}
+            state={snap.gameState as BilliardsState}
+            onAction={(action: BilliardsAction) => t.sendAction(action as AnyGameAction)}
+          />
+        );
+      case 'pong':
+        return (
+          <PongGame
+            {...commonProps}
+            state={snap.gameState as PongState}
+            onAction={(action: PongAction) => t.sendAction(action as AnyGameAction)}
+          />
+        );
+      case 'minesweeper':
+        return (
+          <MinesweeperGame
+            {...commonProps}
+            state={snap.gameState as MinesweeperState}
+            onAction={(action: MinesweeperAction) => t.sendAction(action as AnyGameAction)}
+          />
+        );
+      case 'dotsboxes':
+        return (
+          <DotsBoxesGame
+            {...commonProps}
+            state={snap.gameState as DotsBoxesState}
+            onAction={(action: DotsBoxesAction) => t.sendAction(action as AnyGameAction)}
+          />
+        );
+      case 'hangman':
+        return (
+          <HangmanGame
+            {...commonProps}
+            state={snap.gameState as HangmanState}
+            onAction={(action: HangmanAction) => t.sendAction(action as AnyGameAction)}
+          />
+        );
+      case 'game2048':
+        return (
+          <Game2048Game
+            {...commonProps}
+            state={snap.gameState as Game2048State}
+            onAction={(action: Game2048Action) => t.sendAction(action as AnyGameAction)}
+          />
+        );
+      case 'truthordare':
+        return (
+          <TruthOrDareGame
+            {...commonProps}
+            state={snap.gameState as TruthOrDareState}
+            onAction={(action: TruthOrDareAction) => t.sendAction(action as AnyGameAction)}
+          />
+        );
       default: {
         const meta = getGameMeta(snap.gameId);
         return (
@@ -694,7 +968,7 @@ export function App() {
           {renderActiveGame(snapshot, myPlayerId, t)}
         </Suspense>
 
-        {/* Post-game floating Couple Dare Wheel pill (appears when any of the 22 games finishes) */}
+        {/* Post-game floating Couple Dare Wheel pill (appears when any of the 42 games finishes) */}
         {terminalMatchInfo && !dareWheelState.open && (
           <button
             type="button"

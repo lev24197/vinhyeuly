@@ -43,6 +43,8 @@ import {
 import type { ConnectionStatus } from '../../transport/types';
 import { soundManager } from '../../utils/sound';
 import { buildInviteUrl } from '../../utils/storage';
+import { GameTable3DBackdrop } from '../../three';
+import { GraphicsQualityToggle } from '../shared/GraphicsQualityToggle';
 
 export interface PokerGameProps {
   snapshot: RoomSnapshot;
@@ -434,9 +436,14 @@ export function PokerGame({
   );
 
   return (
-    <div className="h-[100dvh] w-full overflow-hidden flex flex-col bg-[#061812] text-white select-none relative">
+    <div className="h-[100dvh] w-full overflow-hidden flex flex-col text-white select-none relative">
+      <GameTable3DBackdrop
+        preset="casino_emerald"
+        celebrate={state.phase === 'showdown'}
+      />
+
       {/* Compact Top Bar */}
-      <header className="h-9 [@media(min-height:520px)]:h-11 shrink-0 bg-[#082219]/95 backdrop-blur-md border-b border-amber-400/20 px-2 sm:px-4 flex items-center justify-between gap-2 z-30">
+      <header className="relative h-9 [@media(min-height:520px)]:h-11 shrink-0 bg-[#082219]/78 backdrop-blur-md border-b border-amber-400/25 px-2 sm:px-4 flex items-center justify-between gap-1.5 sm:gap-2 z-30">
         <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
           <button
             type="button"
@@ -467,6 +474,8 @@ export function PokerGame({
               Đang nối lại...
             </span>
           )}
+
+          <GraphicsQualityToggle compact />
 
           {mode !== 'local' && (
             <button
@@ -548,8 +557,8 @@ export function PokerGame({
       </header>
 
       {/* Main Dark-Emerald & Gold Hold'em Felt Table */}
-      <main className="flex-1 min-h-0 p-1.5 [@media(min-height:520px)]:p-3 flex flex-col overflow-hidden relative">
-        <div className="flex-1 min-h-0 rounded-2xl [@media(min-height:520px)]:rounded-[36px] border-[3px] [@media(min-height:520px)]:border-[5px] border-amber-400/45 bg-[radial-gradient(ellipse_at_center,#145A41_0%,#0B3C2B_58%,#062218_100%)] shadow-[inset_0_0_60px_rgba(0,0,0,0.6),0_12px_36px_rgba(0,0,0,0.5)] px-2 py-1.5 [@media(min-height:520px)]:px-5 [@media(min-height:520px)]:py-3 flex flex-col justify-between gap-1 [@media(min-height:520px)]:gap-2.5 relative overflow-hidden">
+      <main className="relative z-10 flex-1 min-h-0 p-1.5 [@media(min-height:520px)]:p-3 flex flex-col overflow-hidden">
+        <div className="flex-1 min-h-0 rounded-2xl [@media(min-height:520px)]:rounded-[36px] border-[3px] [@media(min-height:520px)]:border-[5px] border-amber-400/50 bg-[radial-gradient(ellipse_at_center,rgba(20,90,65,0.38)_0%,rgba(11,60,43,0.48)_58%,rgba(6,34,24,0.68)_100%)] shadow-[inset_0_0_50px_rgba(0,0,0,0.45),0_12px_36px_rgba(0,0,0,0.45)] px-2 py-1.5 [@media(min-height:520px)]:px-5 [@media(min-height:520px)]:py-3 flex flex-col justify-between gap-1 [@media(min-height:520px)]:gap-2.5 relative overflow-hidden">
           <div className="pointer-events-none absolute inset-2 [@media(min-height:520px)]:inset-3 rounded-xl [@media(min-height:520px)]:rounded-[28px] border border-amber-300/15" />
 
           {/* TOP ROW: Opponent Seats */}
@@ -648,7 +657,7 @@ export function PokerGame({
           {/* CENTER FELT: Pot Pill + 5 Community Cards + Showdown Ribbon */}
           <section className="flex-1 min-h-0 flex flex-col items-center justify-center gap-1.5 [@media(min-height:520px)]:gap-3 z-10">
             {/* Glowing Pot & Street Pill */}
-            <div className="inline-flex items-center gap-2 sm:gap-3 px-3 py-0.5 [@media(min-height:520px)]:px-5 [@media(min-height:520px)]:py-1.5 rounded-full bg-black/40 border border-amber-400/70 shadow-[0_0_24px_rgba(251,191,36,0.28)]">
+            <div className="glass-panel-v3 !bg-black/45 !border-amber-400/70 inline-flex items-center gap-2 sm:gap-3 px-3 py-0.5 [@media(min-height:520px)]:px-5 [@media(min-height:520px)]:py-1.5 rounded-full shadow-[0_0_24px_rgba(251,191,36,0.3)]">
               <div className="flex items-center gap-1">
                 <Coins className="w-3.5 h-3.5 [@media(min-height:520px)]:w-4 [@media(min-height:520px)]:h-4 text-amber-300 shrink-0" />
                 <span className="text-[10px] [@media(min-height:520px)]:text-xs font-extrabold uppercase tracking-wider text-amber-200/90">
@@ -692,7 +701,7 @@ export function PokerGame({
 
             {/* Showdown Result Strip */}
             {state.phase === 'showdown' && (
-              <div className="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 bg-black/60 backdrop-blur-md border border-amber-300/60 rounded-2xl px-2.5 py-1 [@media(min-height:520px)]:px-4 [@media(min-height:520px)]:py-2 shadow-xl animate-pop-in max-w-[96%]">
+              <div className="glass-panel-v3 !bg-black/62 !border-amber-300/65 flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 rounded-2xl px-2.5 py-1 [@media(min-height:520px)]:px-4 [@media(min-height:520px)]:py-2 shadow-xl animate-pop-in max-w-[96%]">
                 <div className="flex items-center gap-1 text-[11px] [@media(min-height:520px)]:text-sm font-black text-amber-200">
                   <Sparkles className="w-3.5 h-3.5 text-amber-300 shrink-0" />
                   <span className="truncate max-w-[340px] sm:max-w-[460px]">{state.winReason}</span>
@@ -702,7 +711,7 @@ export function PokerGame({
                   onClick={() =>
                     void dispatchAction({ type: 'NEXT_HAND', playerId: myPlayer.id })
                   }
-                  className="px-2.5 [@media(min-height:520px)]:px-4 py-1 [@media(min-height:520px)]:py-1.5 rounded-xl bg-gradient-to-r from-amber-400 via-orange-500 to-rose-500 hover:brightness-110 text-white font-black text-[11px] [@media(min-height:520px)]:text-xs shadow-md cursor-pointer transition whitespace-nowrap"
+                  className="arcade-btn-3d px-2.5 [@media(min-height:520px)]:px-4 py-1 [@media(min-height:520px)]:py-1.5 rounded-xl bg-gradient-to-r from-amber-400 via-orange-500 to-rose-500 text-white font-black text-[11px] [@media(min-height:520px)]:text-xs cursor-pointer whitespace-nowrap"
                 >
                   🃏 Chia Ván Tiếp Theo
                 </button>

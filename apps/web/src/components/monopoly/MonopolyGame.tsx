@@ -27,6 +27,8 @@ import type { ConnectionStatus } from '../../transport/types';
 import { soundManager } from '../../utils/sound';
 import { buildInviteUrl } from '../../utils/storage';
 import { FullscreenButton, LandscapeGuard } from '../LandscapeGuard';
+import { DiceRoller3D, GameTable3DBackdrop } from '../../three';
+import { GraphicsQualityToggle } from '../shared/GraphicsQualityToggle';
 import { AuctionModal } from './AuctionModal';
 import { CardPopup } from './CardPopup';
 import { ChatReactions } from './ChatReactions';
@@ -232,11 +234,15 @@ export function MonopolyGame({
     state.activeCard && state.activeCard.timestamp !== dismissedCardTs;
 
   return (
-    <div className="h-[100dvh] w-full overflow-hidden flex flex-col">
+    <div className="relative h-[100dvh] w-full overflow-hidden flex flex-col">
+      <GameTable3DBackdrop
+        preset="pastel_sakura"
+        celebrate={state.phase === 'game_over'}
+      />
       <LandscapeGuard />
 
       {/* Ultra-Compact Landscape-Friendly Game Top Bar */}
-      <header className="shrink-0 z-30 backdrop-blur-md bg-[#FFF8F3]/90 border-b border-rose-200/70">
+      <header className="relative shrink-0 z-30 backdrop-blur-md bg-[#FFF8F3]/90 border-b border-rose-200/70">
         <div className="max-w-[1440px] mx-auto safe-px h-10 sm:h-12 [@media(max-height:500px)]:h-10 flex items-center justify-between gap-1.5 sm:gap-2">
           <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
             <button
@@ -290,7 +296,7 @@ export function MonopolyGame({
             <button
               type="button"
               onClick={() => setShowManageModal(true)}
-              className="inline-flex items-center gap-1 px-2 py-1 sm:px-2.5 sm:py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-800 font-extrabold text-[11px] sm:text-xs transition cursor-pointer"
+              className="arcade-btn-3d inline-flex items-center gap-1 px-2 py-1 sm:px-2.5 sm:py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-800 font-extrabold text-[11px] sm:text-xs transition cursor-pointer"
               title="Quản lý Đất & Nhà"
             >
               <Home className="w-3.5 h-3.5" />
@@ -300,12 +306,14 @@ export function MonopolyGame({
             <button
               type="button"
               onClick={() => setShowTradeModal(true)}
-              className="inline-flex items-center gap-1 px-2 py-1 sm:px-2.5 sm:py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-600 font-extrabold text-[11px] sm:text-xs transition cursor-pointer"
+              className="arcade-btn-3d inline-flex items-center gap-1 px-2 py-1 sm:px-2.5 sm:py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-600 font-extrabold text-[11px] sm:text-xs transition cursor-pointer"
               title="Giao dịch thương lượng"
             >
               <Handshake className="w-3.5 h-3.5" />
               <span className="hidden md:inline">Giao dịch</span>
             </button>
+
+            <GraphicsQualityToggle compact />
 
             <FullscreenButton />
 
@@ -355,7 +363,7 @@ export function MonopolyGame({
       )}
 
       {/* Main Zero-Scroll Responsive Stage (Landscape Phone & Desktop) */}
-      <main className="flex-1 min-h-0 max-w-[1440px] w-full mx-auto safe-px safe-pb py-1.5 lg:py-3 flex flex-col sm:flex-row gap-1.5 sm:gap-2.5 lg:gap-4 overflow-hidden">
+      <main className="relative z-10 flex-1 min-h-0 max-w-[1440px] w-full mx-auto safe-px safe-pb py-1.5 lg:py-3 flex flex-col sm:flex-row gap-1.5 sm:gap-2.5 lg:gap-4 overflow-hidden">
         {/* Left/Center: 40-Tile Square Monopoly Board */}
         <div className="flex-1 min-w-0 min-h-0 h-full flex items-center justify-center relative monopoly-board-stage">
           {state.pendingTrade && (
@@ -383,10 +391,30 @@ export function MonopolyGame({
         </div>
 
         {/* Right Rail: Compact Tabbed Rail on Landscape Phones & Full Dual Stack on Desktop */}
-        <aside className="w-full sm:w-[270px] md:w-[340px] lg:w-[380px] xl:w-[420px] shrink-0 h-[40%] sm:h-full min-h-0 flex flex-col overflow-hidden">
+        <aside className="w-full sm:w-[270px] md:w-[340px] lg:w-[380px] xl:w-[420px] shrink-0 h-[40%] sm:h-full min-h-0 flex flex-col gap-1.5 overflow-hidden">
+          {/* Compact 3D Dice Showcase Strip */}
+          <div className="shrink-0 glass-panel-v3 rounded-2xl bg-white/88 px-2.5 py-1 flex items-center justify-between gap-2 text-[#2D1B2E]">
+            <DiceRoller3D
+              values={state.lastDice ? [state.lastDice[0], state.lastDice[1]] : [1, 1]}
+              size="sm"
+              rolling={isRollingVisual}
+              className="!h-10 !min-w-[92px] w-[96px] shrink-0"
+            />
+            <div className="flex-1 min-w-0 leading-tight">
+              <div className="text-[10px] font-black uppercase tracking-wide text-rose-600 truncate">
+                Lượt: {currentPlayer.name}
+              </div>
+              <div className="text-xs font-extrabold text-[#2D1B2E] truncate">
+                {state.lastDice
+                  ? `Xúc xắc: ${state.lastDice[0]} + ${state.lastDice[1]} = ${state.lastDice[0] + state.lastDice[1]}`
+                  : 'Sẵn sàng tung xúc xắc 3D'}
+              </div>
+            </div>
+          </div>
+
           {/* Compact Tabbed Rail (Mobile Landscape 844x390 / 667x375 & short viewports) */}
           <div className="flex flex-col flex-1 min-h-0 gap-1.5 lg:hidden [@media(max-height:620px)]:flex">
-            <div className="shrink-0 grid grid-cols-2 gap-1 p-0.5 rounded-xl bg-white/90 border border-rose-200/80 shadow-xs text-[11px] font-extrabold">
+            <div className="shrink-0 grid grid-cols-2 gap-1 p-0.5 rounded-xl glass-panel-v3 bg-white/90 text-[11px] font-extrabold">
               <button
                 type="button"
                 onClick={() => setMobileRailTab('players')}

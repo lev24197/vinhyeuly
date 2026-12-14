@@ -1,0 +1,892 @@
+import { useId } from 'react';
+import type { ReactNode } from 'react';
+
+export interface GameCoverArtProps {
+  gameId: string;
+  className?: string;
+  accentFrom?: string;
+  accentTo?: string;
+}
+
+interface CoverPalette {
+  from: string;
+  via: string;
+  to: string;
+  glow: string;
+}
+
+const COVER_PALETTES: Record<string, CoverPalette> = {
+  monopoly: { from: '#FF6B8B', via: '#FB7185', to: '#F97316', glow: '#FEF08A' },
+  caro: { from: '#7E22CE', via: '#A855F7', to: '#EC4899', glow: '#FBCFE8' },
+  tienlen: { from: '#065F46', via: '#059669', to: '#10B981', glow: '#FDE68A' },
+  ludo: { from: '#0369A1', via: '#0284C7', to: '#2563EB', glow: '#BAE6FD' },
+  drawguess: { from: '#D97706', via: '#F59E0B', to: '#EF4444', glow: '#FEF3C7' },
+  lieng: { from: '#7F1D1D', via: '#DC2626', to: '#EA580C', glow: '#FDE047' },
+  phom: { from: '#312E81', via: '#4F46E5', to: '#7C3AED', glow: '#C4B5FD' },
+  xidach: { from: '#4C0519', via: '#9F1239', to: '#E11D48', glow: '#FDE68A' },
+  uno: { from: '#BE123C', via: '#EA580C', to: '#EAB308', glow: '#FEF08A' },
+  battleship: { from: '#082F49', via: '#0369A1', to: '#1D4ED8', glow: '#38BDF8' },
+  couplequiz: { from: '#BE185D', via: '#EC4899', to: '#F43F5E', glow: '#FBCFE8' },
+  memory: { from: '#4C1D95', via: '#7C3AED', to: '#0891B2', glow: '#A5F3FC' },
+  connect4: { from: '#9F1239', via: '#E11D48', to: '#D97706', glow: '#FDE047' },
+  airhockey: { from: '#0F172A', via: '#0E7490', to: '#BE185D', glow: '#22D3EE' },
+  samloc: { from: '#1E1B4B', via: '#4338CA', to: '#D97706', glow: '#FDE047' },
+  noitu: { from: '#0369A1', via: '#0EA5E9', to: '#6366F1', glow: '#E0F2FE' },
+  maubinh: { from: '#064E3B', via: '#047857', to: '#B45309', glow: '#FDE68A' },
+  poker: { from: '#022C22', via: '#065F46', to: '#111827', glow: '#FBBF24' },
+  baicao: { from: '#7F1D1D', via: '#B91C1C', to: '#D97706', glow: '#FEF08A' },
+  catte: { from: '#3B0764', via: '#6D28D9', to: '#C026D3', glow: '#F5D0FE' },
+  xito: { from: '#172554', via: '#1D4ED8', to: '#6D28D9', glow: '#93C5FD' },
+  baitan: { from: '#78350F', via: '#B45309', to: '#047857', glow: '#FDE68A' },
+  // 20 new Wave 8 games
+  tienlenmb: { from: '#7F1D1D', via: '#991B1B', to: '#B45309', glow: '#FDE68A' },
+  blackjack: { from: '#052E16', via: '#065F46', to: '#0F172A', glow: '#FBBF24' },
+  crazy8: { from: '#581C87', via: '#DB2777', to: '#F59E0B', glow: '#FDE047' },
+  cardwar: { from: '#991B1B', via: '#4C1D95', to: '#1D4ED8', glow: '#FDBA74' },
+  chess: { from: '#29150A', via: '#78350F', to: '#B45309', glow: '#FDE68A' },
+  xiangqi: { from: '#5C1914', via: '#9A3412', to: '#B45309', glow: '#FEF3C7' },
+  othello: { from: '#022C22', via: '#047857', to: '#065F46', glow: '#6EE7B7' },
+  checkers: { from: '#451A03', via: '#92400E', to: '#9F1239', glow: '#FDE68A' },
+  oanquan: { from: '#713F12', via: '#A16207', to: '#15803D', glow: '#FEF08A' },
+  baucua: { from: '#881337', via: '#DC2626', to: '#CA8A04', glow: '#FEF08A' },
+  taixiu: { from: '#064E3B', via: '#0F766E', to: '#B45309', glow: '#FDE047' },
+  snakesladders: { from: '#047857', via: '#0D9488', to: '#EC4899', glow: '#FBCFE8' },
+  yahtzee: { from: '#1E3A8A', via: '#4338CA', to: '#0D9488', glow: '#FDE68A' },
+  billiards: { from: '#022C22', via: '#047857', to: '#1E293B', glow: '#34D399' },
+  pong: { from: '#09091F', via: '#312E81', to: '#86198F', glow: '#22D3EE' },
+  minesweeper: { from: '#1E293B', via: '#334155', to: '#0F766E', glow: '#FDA4AF' },
+  dotsboxes: { from: '#1E1B4B', via: '#4F46E5', to: '#DB2777', glow: '#38BDF8' },
+  hangman: { from: '#134E4A', via: '#0F766E', to: '#B45309', glow: '#FEF3C7' },
+  game2048: { from: '#92400E', via: '#D97706', to: '#EA580C', glow: '#FEF08A' },
+  truthordare: { from: '#4C0519', via: '#9D174D', to: '#0F766E', glow: '#F9A8D4' },
+};
+
+function MiniCardSvg({
+  x,
+  y,
+  rot = 0,
+  rank,
+  suit,
+  red = false,
+  faceDown = false,
+}: {
+  x: number;
+  y: number;
+  rot?: number;
+  rank?: string;
+  suit?: string;
+  red?: boolean;
+  faceDown?: boolean;
+}) {
+  return (
+    <g transform={`translate(${x} ${y}) rotate(${rot})`}>
+      <rect
+        x="-20"
+        y="-28"
+        width="40"
+        height="56"
+        rx="6"
+        fill={faceDown ? '#881337' : '#FFFDF9'}
+        stroke={faceDown ? '#FDE68A' : '#E2C98A'}
+        strokeWidth="1.6"
+      />
+      {faceDown ? (
+        <>
+          <rect x="-15" y="-23" width="30" height="46" rx="4" fill="none" stroke="#FDE68A" strokeOpacity="0.6" strokeWidth="1" />
+          <polygon points="0,-10 7,0 0,10 -7,0" fill="#FDE68A" />
+        </>
+      ) : (
+        <>
+          <text
+            x="-13"
+            y="-12"
+            fontSize="12"
+            fontWeight="900"
+            fill={red ? '#DC2626' : '#18181B'}
+            fontFamily="Be Vietnam Pro, system-ui, sans-serif"
+          >
+            {rank}
+          </text>
+          <text
+            x="0"
+            y="12"
+            textAnchor="middle"
+            fontSize="22"
+            fontWeight="800"
+            fill={red ? '#DC2626' : '#18181B'}
+          >
+            {suit}
+          </text>
+        </>
+      )}
+    </g>
+  );
+}
+
+function MiniDieSvg({ x, y, rot = 0, pips = 6, redOne = false }: { x: number; y: number; rot?: number; pips?: number; redOne?: boolean }) {
+  const coords: Record<number, Array<[number, number]>> = {
+    1: [[0, 0]],
+    2: [[-8, -8], [8, 8]],
+    3: [[-8, -8], [0, 0], [8, 8]],
+    4: [[-8, -8], [8, -8], [-8, 8], [8, 8]],
+    5: [[-8, -8], [8, -8], [0, 0], [-8, 8], [8, 8]],
+    6: [[-8, -9], [8, -9], [-8, 0], [8, 0], [-8, 9], [8, 9]],
+  };
+  const list = coords[pips] ?? coords[6];
+  return (
+    <g transform={`translate(${x} ${y}) rotate(${rot})`}>
+      <rect x="-17" y="-17" width="34" height="34" rx="7" fill="#FFFDF8" stroke="#EAB308" strokeWidth="1.8" />
+      {list.map(([cx, cy], i) => (
+        <circle
+          key={i}
+          cx={cx}
+          cy={cy}
+          r={pips === 1 ? 5 : 3.2}
+          fill={redOne || pips === 1 || pips === 4 ? '#E11D48' : '#1E1B2E'}
+        />
+      ))}
+    </g>
+  );
+}
+
+function renderGameArtwork(gameId: string): ReactNode {
+  switch (gameId) {
+    case 'monopoly':
+      return (
+        <g>
+          {/* Pastel resort skyline & curved road */}
+          <path d="M18 118 Q160 66 302 114" fill="none" stroke="#FEF08A" strokeWidth="12" strokeLinecap="round" strokeOpacity="0.35" />
+          <rect x="64" y="42" width="52" height="54" rx="8" fill="#FFF7ED" opacity="0.92" />
+          <polygon points="58,45 90,22 122,45" fill="#F43F5E" />
+          <rect x="82" y="64" width="16" height="32" rx="4" fill="#FB923C" />
+          <rect x="132" y="54" width="44" height="42" rx="7" fill="#FFF1F2" opacity="0.92" />
+          <polygon points="127,57 154,36 181,57" fill="#10B981" />
+          <MiniDieSvg x={226} y={58} rot={-12} pips={5} />
+          <MiniDieSvg x={256} y={84} rot={16} pips={1} redOne />
+        </g>
+      );
+
+    case 'caro':
+      return (
+        <g>
+          <g stroke="#FFFFFF" strokeOpacity="0.22" strokeWidth="1.5">
+            {[60, 100, 140, 180, 220, 260].map((x) => (
+              <line key={x} x1={x} y1="16" x2={x} y2="124" />
+            ))}
+            {[28, 56, 84, 112].map((y) => (
+              <line key={y} x1="40" y1={y} x2="280" y2={y} />
+            ))}
+          </g>
+          {/* Winning 5-in-a-row line */}
+          <line x1="78" y1="38" x2="242" y2="104" stroke="#FDE047" strokeWidth="4" strokeLinecap="round" strokeOpacity="0.85" />
+          {[0, 1, 2, 3, 4].map((i) => {
+            const cx = 80 + i * 40;
+            const cy = 40 + i * 16;
+            return (
+              <path
+                key={i}
+                d={`M${cx} ${cy + 9} C${cx - 11} ${cy} ${cx - 11} ${cy - 10} ${cx - 4} ${cy - 10} C${cx - 1} ${cy - 10} ${cx} ${cy - 7} ${cx} ${cy - 6} C${cx} ${cy - 7} ${cx + 1} ${cy - 10} ${cx + 4} ${cy - 10} C${cx + 11} ${cy - 10} ${cx + 11} ${cy} ${cx} ${cy + 9} Z`}
+                fill="#FF4D8D"
+                stroke="#FFFFFF"
+                strokeWidth="1.6"
+              />
+            );
+          })}
+          <circle cx="120" cy="96" r="10" fill="none" stroke="#38BDF8" strokeWidth="4" />
+          <circle cx="200" cy="40" r="10" fill="none" stroke="#38BDF8" strokeWidth="4" />
+        </g>
+      );
+
+    case 'tienlen':
+      return (
+        <g>
+          <ellipse cx="160" cy="112" rx="115" ry="20" fill="#022C22" fillOpacity="0.45" />
+          <MiniCardSvg x={102} y={76} rot={-20} rank="Q" suit="♠" />
+          <MiniCardSvg x={136} y={66} rot={-8} rank="K" suit="♦" red />
+          <MiniCardSvg x={174} y={64} rot={6} rank="A" suit="♣" />
+          <MiniCardSvg x={212} y={74} rot={18} rank="2" suit="♥" red />
+          <path d="M244 26 L232 50 H245 L235 72 L262 43 H248 Z" fill="#FDE047" />
+        </g>
+      );
+
+    case 'tienlenmb':
+      return (
+        <g>
+          {/* Northern lotus ring + color-matched pairs */}
+          <circle cx="160" cy="70" r="52" fill="none" stroke="#FDE68A" strokeOpacity="0.28" strokeWidth="2" strokeDasharray="6 4" />
+          <MiniCardSvg x={108} y={74} rot={-14} rank="A" suit="♠" />
+          <MiniCardSvg x={138} y={68} rot={-4} rank="A" suit="♣" />
+          <MiniCardSvg x={184} y={68} rot={5} rank="2" suit="♥" red />
+          <MiniCardSvg x={214} y={74} rot={15} rank="2" suit="♦" red />
+          <rect x="118" y="108" width="84" height="20" rx="10" fill="#FDE68A" />
+          <text x="160" y="122" textAnchor="middle" fontSize="10" fontWeight="900" fill="#7F1D1D">ĐỒNG MÀU • CHẤT</text>
+        </g>
+      );
+
+    case 'ludo':
+      return (
+        <g>
+          <rect x="92" y="18" width="136" height="104" rx="14" fill="#FFFFFF" fillOpacity="0.16" stroke="#FFFFFF" strokeOpacity="0.35" strokeWidth="2" />
+          <rect x="102" y="26" width="44" height="36" rx="8" fill="#F43F5E" />
+          <rect x="174" y="26" width="44" height="36" rx="8" fill="#10B981" />
+          <rect x="102" y="78" width="44" height="36" rx="8" fill="#3B82F6" />
+          <rect x="174" y="78" width="44" height="36" rx="8" fill="#F59E0B" />
+          <polygon points="160,48 178,70 160,92 142,70" fill="#FEF08A" />
+          <MiniDieSvg x={258} y={72} rot={14} pips={6} />
+        </g>
+      );
+
+    case 'drawguess':
+      return (
+        <g>
+          {/* Artist palette & brush */}
+          <path d="M88 94 C60 88 54 52 80 34 C108 16 152 28 158 56 C162 72 148 82 138 78 C128 74 128 96 112 98 C102 99 96 96 88 94 Z" fill="#FFF7ED" stroke="#FDE68A" strokeWidth="2" />
+          <circle cx="88" cy="48" r="6" fill="#EF4444" />
+          <circle cx="110" cy="40" r="6" fill="#3B82F6" />
+          <circle cx="132" cy="48" r="6" fill="#10B981" />
+          <circle cx="82" cy="70" r="6" fill="#A855F7" />
+          {/* Speech bubble with heart sketch */}
+          <rect x="182" y="28" width="88" height="58" rx="16" fill="#FFFFFF" fillOpacity="0.94" />
+          <polygon points="196,86 184,102 212,86" fill="#FFFFFF" fillOpacity="0.94" />
+          <path d="M200 66 Q216 40 232 60 T256 46" fill="none" stroke="#F43F5E" strokeWidth="4" strokeLinecap="round" />
+        </g>
+      );
+
+    case 'lieng':
+      return (
+        <g>
+          <MiniCardSvg x={116} y={72} rot={-18} rank="A" suit="♠" />
+          <MiniCardSvg x={160} y={62} rot={0} rank="A" suit="♥" red />
+          <MiniCardSvg x={204} y={72} rot={18} rank="A" suit="♦" red />
+          {/* Casino chips */}
+          <ellipse cx="72" cy="102" rx="22" ry="9" fill="#F59E0B" stroke="#FEF3C7" strokeWidth="2" />
+          <ellipse cx="72" cy="94" rx="22" ry="9" fill="#E11D48" stroke="#FEF3C7" strokeWidth="2" />
+          <ellipse cx="248" cy="102" rx="22" ry="9" fill="#10B981" stroke="#FEF3C7" strokeWidth="2" />
+        </g>
+      );
+
+    case 'phom':
+      return (
+        <g>
+          <MiniCardSvg x={100} y={72} rot={-14} rank="7" suit="♥" red />
+          <MiniCardSvg x={140} y={66} rot={-4} rank="8" suit="♥" red />
+          <MiniCardSvg x={180} y={66} rot={6} rank="9" suit="♥" red />
+          <MiniCardSvg x={222} y={74} rot={16} rank="10" suit="♥" red />
+          <rect x="108" y="106" width="104" height="20" rx="10" fill="#FDE047" />
+          <text x="160" y="120" textAnchor="middle" fontSize="10.5" fontWeight="900" fill="#312E81">Ù TRÒN • PHỎM</text>
+        </g>
+      );
+
+    case 'xidach':
+      return (
+        <g>
+          <MiniCardSvg x={136} y={70} rot={-12} rank="A" suit="♠" />
+          <MiniCardSvg x={184} y={68} rot={12} rank="K" suit="♥" red />
+          <circle cx="242" cy="46" r="22" fill="#FDE047" />
+          <text x="242" y="53" textAnchor="middle" fontSize="20" fontWeight="900" fill="#881337">21</text>
+        </g>
+      );
+
+    case 'blackjack':
+      return (
+        <g>
+          <path d="M40 120 Q160 72 280 120" fill="none" stroke="#FBBF24" strokeOpacity="0.55" strokeWidth="2.5" />
+          <MiniCardSvg x={132} y={66} rot={-10} rank="A" suit="♦" red />
+          <MiniCardSvg x={176} y={62} rot={10} rank="J" suit="♠" />
+          <rect x="94" y="104" width="132" height="20" rx="10" fill="#111827" fillOpacity="0.72" stroke="#FBBF24" strokeWidth="1.2" />
+          <text x="160" y="118" textAnchor="middle" fontSize="10" fontWeight="900" fill="#FDE68A">BLACKJACK • 3:2</text>
+        </g>
+      );
+
+    case 'uno':
+      return (
+        <g>
+          {[
+            { x: 102, y: 74, rot: -20, fill: '#EF4444', txt: '+2' },
+            { x: 142, y: 66, rot: -6, fill: '#3B82F6', txt: '⇄' },
+            { x: 182, y: 66, rot: 8, fill: '#10B981', txt: '7' },
+            { x: 222, y: 74, rot: 20, fill: '#F59E0B', txt: '+4' },
+          ].map((c, idx) => (
+            <g key={idx} transform={`translate(${c.x} ${c.y}) rotate(${c.rot})`}>
+              <rect x="-20" y="-28" width="40" height="56" rx="7" fill={c.fill} stroke="#FFFFFF" strokeWidth="2.2" />
+              <ellipse cx="0" cy="0" rx="14" ry="20" fill="#FFFFFF" fillOpacity="0.24" transform="rotate(24)" />
+              <text x="0" y="7" textAnchor="middle" fontSize="18" fontWeight="900" fill="#FFFFFF">{c.txt}</text>
+            </g>
+          ))}
+        </g>
+      );
+
+    case 'crazy8':
+      return (
+        <g>
+          <circle cx="160" cy="70" r="50" fill="none" stroke="#FDE047" strokeOpacity="0.4" strokeWidth="2" strokeDasharray="5 5" />
+          <MiniCardSvg x={112} y={76} rot={-18} rank="2" suit="♣" />
+          <MiniCardSvg x={208} y={76} rot={18} rank="J" suit="♦" red />
+          <g transform="translate(160 66)">
+            <rect x="-24" y="-34" width="48" height="68" rx="8" fill="#1E1B4B" stroke="#FDE047" strokeWidth="2.4" />
+            <text x="0" y="10" textAnchor="middle" fontSize="34" fontWeight="900" fill="#FDE047">8</text>
+            <text x="0" y="26" textAnchor="middle" fontSize="8.5" fontWeight="800" fill="#F9A8D4">WILD</text>
+          </g>
+        </g>
+      );
+
+    case 'cardwar':
+      return (
+        <g>
+          <MiniCardSvg x={108} y={72} rot={-14} rank="K" suit="♠" />
+          <MiniCardSvg x={212} y={72} rot={14} rank="A" suit="♥" red />
+          {/* Crossed battle swords */}
+          <path d="M138 34 L182 104 M182 34 L138 104" stroke="#FDE047" strokeWidth="5" strokeLinecap="round" />
+          <circle cx="160" cy="69" r="15" fill="#DC2626" stroke="#FDE047" strokeWidth="2" />
+          <text x="160" y="73" textAnchor="middle" fontSize="10" fontWeight="900" fill="#FFFFFF">VS</text>
+        </g>
+      );
+
+    case 'battleship':
+      return (
+        <g>
+          {/* Sonar radar rings */}
+          <circle cx="160" cy="70" r="54" fill="none" stroke="#38BDF8" strokeOpacity="0.3" strokeWidth="1.5" />
+          <circle cx="160" cy="70" r="36" fill="none" stroke="#38BDF8" strokeOpacity="0.45" strokeWidth="1.5" />
+          <circle cx="160" cy="70" r="18" fill="none" stroke="#38BDF8" strokeOpacity="0.6" strokeWidth="1.5" />
+          <line x1="160" y1="70" x2="208" y2="38" stroke="#7DD3FC" strokeWidth="2.5" />
+          {/* Ship silhouette */}
+          <path d="M88 86 L232 86 L216 104 L104 104 Z" fill="#CBD5E1" />
+          <rect x="132" y="68" width="46" height="18" rx="3" fill="#94A3B8" />
+          <rect x="148" y="54" width="16" height="14" rx="2" fill="#E2E8F0" />
+          <circle cx="196" cy="48" r="5" fill="#F43F5E" />
+        </g>
+      );
+
+    case 'couplequiz':
+      return (
+        <g>
+          <path d="M126 98 C92 72 90 42 110 40 C122 39 128 48 130 53 C132 48 138 39 150 40 C170 42 168 72 134 98 Z" fill="#FFFFFF" fillOpacity="0.92" />
+          <path d="M192 98 C158 72 156 42 176 40 C188 39 194 48 196 53 C198 48 204 39 216 40 C236 42 234 72 200 98 Z" fill="#FDE047" fillOpacity="0.92" />
+          <text x="160" y="76" textAnchor="middle" fontSize="22" fontWeight="900" fill="#BE185D">99%</text>
+        </g>
+      );
+
+    case 'memory':
+      return (
+        <g>
+          <rect x="78" y="34" width="46" height="64" rx="10" fill="#FFFFFF" fillOpacity="0.94" transform="rotate(-10 101 66)" />
+          <path d="M101 76 C91 68 91 57 97 56 C100 56 101 59 101 60 C101 59 102 56 105 56 C111 57 111 68 101 76 Z" fill="#EC4899" transform="rotate(-10 101 66)" />
+          <rect x="196" y="34" width="46" height="64" rx="10" fill="#FFFFFF" fillOpacity="0.94" transform="rotate(10 219 66)" />
+          <path d="M219 76 C209 68 209 57 215 56 C218 56 219 59 219 60 C219 59 220 56 223 56 C229 57 229 68 219 76 Z" fill="#EC4899" transform="rotate(10 219 66)" />
+          <path d="M132 54 Q160 28 188 54" fill="none" stroke="#A5F3FC" strokeWidth="3" strokeDasharray="5 4" />
+          <circle cx="160" cy="40" r="8" fill="#FDE047" />
+        </g>
+      );
+
+    case 'connect4':
+      return (
+        <g>
+          <rect x="86" y="20" width="148" height="100" rx="12" fill="#1D4ED8" stroke="#93C5FD" strokeWidth="2.5" />
+          {[0, 1, 2, 3, 4].map((c) =>
+            [0, 1, 2].map((r) => {
+              const cx = 108 + c * 26;
+              const cy = 42 + r * 28;
+              const isWin = (c === 1 && r === 2) || (c === 2 && r === 1) || (c === 3 && r === 0) || (c === 0 && r === 2);
+              const fill =
+                (c === 1 && r === 2) || (c === 2 && r === 1) || (c === 3 && r === 0)
+                  ? '#FACC15'
+                  : (c + r) % 2 === 0
+                    ? '#F43F5E'
+                    : '#0F172A';
+              return (
+                <circle
+                  key={`${c}-${r}`}
+                  cx={cx}
+                  cy={cy}
+                  r="9.5"
+                  fill={fill}
+                  stroke={isWin ? '#FFFFFF' : 'none'}
+                  strokeWidth="1.5"
+                />
+              );
+            }),
+          )}
+        </g>
+      );
+
+    case 'airhockey':
+      return (
+        <g>
+          <rect x="44" y="22" width="232" height="96" rx="18" fill="#0F172A" fillOpacity="0.65" stroke="#38BDF8" strokeWidth="2.5" />
+          <line x1="160" y1="22" x2="160" y2="118" stroke="#F472B6" strokeOpacity="0.55" strokeWidth="2" />
+          <circle cx="160" cy="70" r="20" fill="none" stroke="#38BDF8" strokeOpacity="0.55" strokeWidth="2" />
+          <circle cx="96" cy="72" r="15" fill="#22D3EE" stroke="#FFFFFF" strokeWidth="2.5" />
+          <circle cx="224" cy="64" r="15" fill="#EC4899" stroke="#FFFFFF" strokeWidth="2.5" />
+          <line x1="114" y1="70" x2="168" y2="54" stroke="#FDE047" strokeWidth="3" strokeDasharray="4 4" />
+          <circle cx="172" cy="52" r="8" fill="#FDE047" />
+        </g>
+      );
+
+    case 'samloc':
+      return (
+        <g>
+          <MiniCardSvg x={108} y={76} rot={-18} rank="10" suit="♠" />
+          <MiniCardSvg x={144} y={68} rot={-6} rank="J" suit="♥" red />
+          <MiniCardSvg x={180} y={68} rot={6} rank="Q" suit="♣" />
+          <MiniCardSvg x={216} y={76} rot={18} rank="K" suit="♦" red />
+          <path d="M168 18 L146 66 H166 L152 114 L186 58 H166 Z" fill="#FDE047" fillOpacity="0.92" />
+        </g>
+      );
+
+    case 'noitu':
+      return (
+        <g>
+          <rect x="46" y="42" width="104" height="44" rx="12" fill="#FFFFFF" fillOpacity="0.94" />
+          <text x="98" y="69" textAnchor="middle" fontSize="14" fontWeight="900" fill="#0369A1">HẠNH PHÚC</text>
+          <path d="M152 64 H172" stroke="#FDE047" strokeWidth="4" strokeLinecap="round" />
+          <polygon points="168,57 179,64 168,71" fill="#FDE047" />
+          <rect x="178" y="54" width="98" height="44" rx="12" fill="#FEF08A" />
+          <text x="227" y="81" textAnchor="middle" fontSize="14" fontWeight="900" fill="#312E81">PHÚC HẬU</text>
+        </g>
+      );
+
+    case 'maubinh':
+      return (
+        <g>
+          {/* 3-tier Mau Binh pyramid */}
+          <g transform="scale(0.62) translate(152 10)">
+            <MiniCardSvg x={84} y={40} rank="A" suit="♠" />
+            <MiniCardSvg x={126} y={40} rank="A" suit="♥" red />
+            <MiniCardSvg x={168} y={40} rank="K" suit="♦" red />
+          </g>
+          <g transform="scale(0.65) translate(102 68)">
+            <MiniCardSvg x={66} y={70} rank="9" suit="♥" red />
+            <MiniCardSvg x={108} y={70} rank="10" suit="♥" red />
+            <MiniCardSvg x={150} y={70} rank="J" suit="♥" red />
+            <MiniCardSvg x={192} y={70} rank="Q" suit="♥" red />
+            <MiniCardSvg x={234} y={70} rank="K" suit="♥" red />
+          </g>
+        </g>
+      );
+
+    case 'poker':
+      return (
+        <g>
+          <ellipse cx="160" cy="76" rx="126" ry="48" fill="#064E3B" stroke="#F59E0B" strokeWidth="3" />
+          <g transform="scale(0.74) translate(56 26)">
+            <MiniCardSvg x={78} y={66} rank="10" suit="♠" />
+            <MiniCardSvg x={118} y={66} rank="J" suit="♠" />
+            <MiniCardSvg x={158} y={66} rank="Q" suit="♠" />
+            <MiniCardSvg x={198} y={66} rank="K" suit="♠" />
+            <MiniCardSvg x={238} y={66} rank="A" suit="♠" />
+          </g>
+        </g>
+      );
+
+    case 'baicao':
+      return (
+        <g>
+          <MiniCardSvg x={118} y={72} rot={-15} rank="3" suit="♥" red />
+          <MiniCardSvg x={160} y={64} rot={0} rank="3" suit="♦" red />
+          <MiniCardSvg x={202} y={72} rot={15} rank="3" suit="♠" />
+          <circle cx="70" cy="40" r="9" fill="#FEF08A" opacity="0.8" />
+          <circle cx="254" cy="44" r="7" fill="#FDA4AF" opacity="0.85" />
+          <rect x="116" y="106" width="88" height="20" rx="10" fill="#FDE047" />
+          <text x="160" y="120" textAnchor="middle" fontSize="10.5" fontWeight="900" fill="#7F1D1D">9 NÚT • SÁP ×3</text>
+        </g>
+      );
+
+    case 'catte':
+      return (
+        <g>
+          <MiniCardSvg x={96} y={78} rot={-22} faceDown />
+          <MiniCardSvg x={128} y={70} rot={-10} faceDown />
+          <MiniCardSvg x={164} y={66} rot={2} rank="A" suit="♦" red />
+          <MiniCardSvg x={202} y={72} rot={14} rank="K" suit="♦" red />
+          <circle cx="164" cy="30" r="10" fill="#FDE047" />
+        </g>
+      );
+
+    case 'xito':
+      return (
+        <g>
+          <MiniCardSvg x={92} y={74} rot={-14} faceDown />
+          <MiniCardSvg x={134} y={68} rot={-4} rank="A" suit="♠" />
+          <MiniCardSvg x={176} y={68} rot={4} rank="K" suit="♥" red />
+          <MiniCardSvg x={218} y={74} rot={14} rank="Q" suit="♦" red />
+        </g>
+      );
+
+    case 'baitan':
+      return (
+        <g>
+          <MiniCardSvg x={130} y={78} rot={-16} rank="9" suit="♣" />
+          <MiniCardSvg x={174} y={62} rot={10} rank="A" suit="♥" red />
+          <path d="M236 42 L252 56 L236 74 L220 56 Z" fill="#FDE047" />
+          <text x="236" y="61" textAnchor="middle" fontSize="14" fontWeight="900" fill="#78350F">♥</text>
+        </g>
+      );
+
+    case 'chess':
+      return (
+        <g>
+          {/* Perspective checkered strip */}
+          <polygon points="48,118 82,82 238,82 272,118" fill="#5C3218" stroke="#FDE68A" strokeWidth="1.8" />
+          {[0, 1, 2, 3, 4, 5].map((i) => (
+            <rect
+              key={i}
+              x={84 + i * 25}
+              y="88"
+              width="25"
+              height="24"
+              fill={i % 2 === 0 ? '#F3DFC1' : '#78350F'}
+              opacity="0.9"
+            />
+          ))}
+          {/* White King & Dark Queen silhouettes */}
+          <g transform="translate(132 58)" fill="#FFFBEB" stroke="#B45309" strokeWidth="1.6">
+            <path d="M0 -34 v10 M-5 -29 h10" stroke="#FDE047" strokeWidth="3" strokeLinecap="round" />
+            <path d="M-12 24 L-9 -12 C-9 -18 9 -18 9 -12 L12 24 Z" />
+            <rect x="-15" y="24" width="30" height="7" rx="3" />
+          </g>
+          <g transform="translate(192 62)" fill="#1E1B2E" stroke="#FDE68A" strokeWidth="1.6">
+            <circle cx="-11" cy="-18" r="3" fill="#FDE047" />
+            <circle cx="0" cy="-22" r="3.5" fill="#FDE047" />
+            <circle cx="11" cy="-18" r="3" fill="#FDE047" />
+            <path d="M-13 22 L-11 -14 L-4 -4 L0 -18 L4 -4 L11 -14 L13 22 Z" />
+            <rect x="-15" y="22" width="30" height="6" rx="3" />
+          </g>
+        </g>
+      );
+
+    case 'xiangqi':
+      return (
+        <g>
+          <rect x="64" y="20" width="192" height="100" rx="10" fill="#FEF3C7" fillOpacity="0.16" stroke="#FDE68A" strokeWidth="1.6" />
+          <line x1="64" y1="70" x2="256" y2="70" stroke="#FDE68A" strokeWidth="2" strokeDasharray="6 4" />
+          <circle cx="122" cy="64" r="28" fill="#FFF8EB" stroke="#DC2626" strokeWidth="3.5" />
+          <text x="122" y="74" textAnchor="middle" fontSize="24" fontWeight="900" fill="#DC2626">帥</text>
+          <circle cx="198" cy="76" r="28" fill="#FFF8EB" stroke="#18181B" strokeWidth="3.5" />
+          <text x="198" y="86" textAnchor="middle" fontSize="24" fontWeight="900" fill="#18181B">將</text>
+        </g>
+      );
+
+    case 'othello':
+      return (
+        <g>
+          <g stroke="#A7F3D0" strokeOpacity="0.28" strokeWidth="1.5">
+            <rect x="92" y="18" width="136" height="104" rx="10" fill="#065F46" />
+            <line x1="160" y1="18" x2="160" y2="122" />
+            <line x1="92" y1="70" x2="228" y2="70" />
+          </g>
+          <circle cx="126" cy="44" r="18" fill="#FFFFFF" stroke="#E2E8F0" strokeWidth="2" />
+          <circle cx="194" cy="44" r="18" fill="#111827" stroke="#6EE7B7" strokeWidth="2" />
+          <circle cx="126" cy="96" r="18" fill="#111827" stroke="#6EE7B7" strokeWidth="2" />
+          <circle cx="194" cy="96" r="18" fill="#FFFFFF" stroke="#E2E8F0" strokeWidth="2" />
+        </g>
+      );
+
+    case 'checkers':
+      return (
+        <g>
+          <rect x="86" y="22" width="148" height="96" rx="10" fill="#5C3218" stroke="#FDE68A" strokeWidth="2" />
+          {[0, 1, 2, 3].map((c) =>
+            [0, 1, 2].map((r) => (
+              <rect
+                key={`${c}-${r}`}
+                x={92 + c * 34}
+                y={28 + r * 28}
+                width="34"
+                height="28"
+                fill={(c + r) % 2 === 0 ? '#F3DFC1' : '#78350F'}
+              />
+            )),
+          )}
+          <circle cx="143" cy="56" r="14" fill="#DC2626" stroke="#FDE047" strokeWidth="2.5" />
+          <text x="143" y="61" textAnchor="middle" fontSize="13" fontWeight="900" fill="#FDE047">★</text>
+          <circle cx="177" cy="84" r="14" fill="#18181B" stroke="#FDE68A" strokeWidth="2.5" />
+        </g>
+      );
+
+    case 'oanquan':
+      return (
+        <g>
+          {/* Traditional wooden O An Quan board */}
+          <rect x="64" y="34" width="192" height="72" rx="36" fill="#78350F" stroke="#FDE68A" strokeWidth="3" />
+          <line x1="104" y1="34" x2="104" y2="106" stroke="#FDE68A" strokeWidth="2" />
+          <line x1="216" y1="34" x2="216" y2="106" stroke="#FDE68A" strokeWidth="2" />
+          <line x1="104" y1="70" x2="216" y2="70" stroke="#FDE68A" strokeWidth="2" />
+          {/* Glowing Quan gems */}
+          <circle cx="84" cy="70" r="12" fill="#FDE047" stroke="#FFFBEB" strokeWidth="2" />
+          <circle cx="236" cy="70" r="12" fill="#F43F5E" stroke="#FFFBEB" strokeWidth="2" />
+          {/* Citizen pebbles */}
+          {[122, 146, 174, 198].map((x) => (
+            <g key={x}>
+              <circle cx={x} cy="52" r="5" fill="#6EE7B7" />
+              <circle cx={x + 5} cy="55" r="4" fill="#A7F3D0" />
+              <circle cx={x} cy="88" r="5" fill="#FDBA74" />
+              <circle cx={x - 5} cy="85" r="4" fill="#FEF08A" />
+            </g>
+          ))}
+        </g>
+      );
+
+    case 'baucua':
+      return (
+        <g>
+          {/* Three festive Bau Cua medallions */}
+          <g transform="translate(88 64)">
+            <rect x="-28" y="-34" width="56" height="68" rx="12" fill="#ECFDF5" stroke="#F59E0B" strokeWidth="2.5" />
+            <ellipse cx="0" cy="4" rx="14" ry="12" fill="#16A34A" />
+            <ellipse cx="0" cy="-10" rx="9" ry="8" fill="#16A34A" />
+            <text x="0" y="28" textAnchor="middle" fontSize="10" fontWeight="900" fill="#15803D">BẦU</text>
+          </g>
+          <g transform="translate(160 58)">
+            <rect x="-28" y="-34" width="56" height="68" rx="12" fill="#FEF2F2" stroke="#FDE047" strokeWidth="2.8" />
+            <ellipse cx="0" cy="-2" rx="15" ry="11" fill="#DC2626" />
+            <circle cx="-11" cy="-15" r="5" fill="#EF4444" />
+            <circle cx="11" cy="-15" r="5" fill="#EF4444" />
+            <text x="0" y="28" textAnchor="middle" fontSize="10" fontWeight="900" fill="#DC2626">CUA</text>
+          </g>
+          <g transform="translate(232 64)">
+            <rect x="-28" y="-34" width="56" height="68" rx="12" fill="#F0F9FF" stroke="#F59E0B" strokeWidth="2.5" />
+            <ellipse cx="-3" cy="-4" rx="15" ry="10" fill="#0284C7" />
+            <polygon points="10,-4 20,-13 20,5" fill="#0284C7" />
+            <text x="0" y="28" textAnchor="middle" fontSize="10" fontWeight="900" fill="#0284C7">CÁ</text>
+          </g>
+        </g>
+      );
+
+    case 'taixiu':
+      return (
+        <g>
+          <ellipse cx="160" cy="100" rx="108" ry="24" fill="#022C22" fillOpacity="0.55" stroke="#FBBF24" strokeWidth="2" />
+          <MiniDieSvg x={118} y={64} rot={-12} pips={6} />
+          <MiniDieSvg x={160} y={54} rot={4} pips={5} />
+          <MiniDieSvg x={202} y={64} rot={14} pips={6} />
+          <rect x="86" y="102" width="66" height="22" rx="11" fill="#DC2626" stroke="#FDE68A" strokeWidth="1.5" />
+          <text x="119" y="117" textAnchor="middle" fontSize="11" fontWeight="900" fill="#FFFFFF">TÀI</text>
+          <rect x="168" y="102" width="66" height="22" rx="11" fill="#1E293B" stroke="#FDE68A" strokeWidth="1.5" />
+          <text x="201" y="117" textAnchor="middle" fontSize="11" fontWeight="900" fill="#FDE68A">XỈU</text>
+        </g>
+      );
+
+    case 'snakesladders':
+      return (
+        <g>
+          {/* Ladder */}
+          <g stroke="#FDE047" strokeWidth="4" strokeLinecap="round">
+            <line x1="94" y1="114" x2="124" y2="26" />
+            <line x1="118" y1="114" x2="148" y2="26" />
+            <line x1="99" y1="98" x2="123" y2="98" />
+            <line x1="106" y1="78" x2="130" y2="78" />
+            <line x1="113" y1="58" x2="137" y2="58" />
+            <line x1="120" y1="38" x2="144" y2="38" />
+          </g>
+          {/* Cute coiled snake */}
+          <path d="M214 32 C178 44 242 66 198 84 C172 94 214 110 236 112" fill="none" stroke="#4ADE80" strokeWidth="11" strokeLinecap="round" />
+          <circle cx="216" cy="30" r="9" fill="#22C55E" />
+          <circle cx="219" cy="28" r="2.2" fill="#FFFFFF" />
+          <MiniDieSvg x={258} y={64} rot={14} pips={6} />
+        </g>
+      );
+
+    case 'yahtzee':
+      return (
+        <g>
+          <MiniDieSvg x={74} y={62} rot={-10} pips={6} />
+          <MiniDieSvg x={117} y={54} rot={4} pips={6} />
+          <MiniDieSvg x={160} y={60} rot={-4} pips={6} />
+          <MiniDieSvg x={203} y={54} rot={8} pips={6} />
+          <MiniDieSvg x={246} y={62} rot={-8} pips={6} />
+          <rect x="96" y="98" width="128" height="24" rx="12" fill="#FDE047" />
+          <text x="160" y="114" textAnchor="middle" fontSize="12" fontWeight="900" fill="#1E3A8A">YAHTZEE! +50</text>
+        </g>
+      );
+
+    case 'billiards':
+      return (
+        <g>
+          {/* Cue stick */}
+          <line x1="34" y1="104" x2="112" y2="78" stroke="#FDE68A" strokeWidth="6" strokeLinecap="round" />
+          {/* Cue ball */}
+          <circle cx="128" cy="72" r="14" fill="#FFFFFF" stroke="#E2E8F0" strokeWidth="2" />
+          {/* Iconic 8-ball */}
+          <circle cx="192" cy="64" r="24" fill="#09090B" stroke="#34D399" strokeWidth="2" />
+          <circle cx="192" cy="64" r="10" fill="#FFFFFF" />
+          <text x="192" y="69" textAnchor="middle" fontSize="13" fontWeight="900" fill="#09090B">8</text>
+          {/* Accent balls */}
+          <circle cx="236" cy="52" r="13" fill="#EF4444" />
+          <circle cx="238" cy="84" r="13" fill="#F59E0B" />
+        </g>
+      );
+
+    case 'pong':
+      return (
+        <g>
+          <line x1="160" y1="18" x2="160" y2="122" stroke="#FFFFFF" strokeOpacity="0.3" strokeWidth="3" strokeDasharray="8 8" />
+          <rect x="64" y="34" width="12" height="58" rx="6" fill="#22D3EE" />
+          <rect x="244" y="48" width="12" height="58" rx="6" fill="#EC4899" />
+          <path d="M90 64 L162 42 L230 74" fill="none" stroke="#FDE047" strokeOpacity="0.45" strokeWidth="3" strokeDasharray="5 5" />
+          <circle cx="164" cy="42" r="10" fill="#FDE047" stroke="#FFFFFF" strokeWidth="2" />
+        </g>
+      );
+
+    case 'minesweeper':
+      return (
+        <g>
+          <g transform="translate(86 22)">
+            {[0, 1, 2, 3].map((c) =>
+              [0, 1, 2].map((r) => {
+                const isMine = c === 2 && r === 1;
+                const isFlag = c === 1 && r === 0;
+                const x = c * 36;
+                const y = r * 32;
+                return (
+                  <g key={`${c}-${r}`} transform={`translate(${x} ${y})`}>
+                    <rect
+                      width="32"
+                      height="28"
+                      rx="6"
+                      fill={isMine ? '#E11D48' : isFlag ? '#0F766E' : '#F8FAFC'}
+                      fillOpacity={isMine || isFlag ? 0.95 : 0.85}
+                    />
+                    {isFlag && (
+                      <path d="M12 22 V7 L24 12 L12 16" fill="#FDE047" stroke="#FFFFFF" strokeWidth="1.5" />
+                    )}
+                    {isMine && (
+                      <circle cx="16" cy="14" r="7" fill="#09090B" stroke="#FDE047" strokeWidth="2" />
+                    )}
+                    {!isMine && !isFlag && (c + r) % 2 === 1 && (
+                      <text x="16" y="19" textAnchor="middle" fontSize="14" fontWeight="900" fill="#1D4ED8">
+                        {((c + r) % 3) + 1}
+                      </text>
+                    )}
+                  </g>
+                );
+              }),
+            )}
+          </g>
+        </g>
+      );
+
+    case 'dotsboxes':
+      return (
+        <g>
+          <rect x="108" y="34" width="52" height="44" rx="4" fill="#EC4899" fillOpacity="0.45" />
+          <rect x="160" y="34" width="52" height="44" rx="4" fill="#38BDF8" fillOpacity="0.45" />
+          <path d="M108 34 H212 V78 H108 Z M160 34 V112 M108 78 V112 H160" fill="none" stroke="#FFFFFF" strokeWidth="4" strokeLinecap="round" />
+          {[108, 160, 212].map((x) =>
+            [34, 78, 112].map((y) => (
+              <circle key={`${x}-${y}`} cx={x} cy={y} r="6" fill="#FDE047" stroke="#1E1B4B" strokeWidth="2" />
+            )),
+          )}
+        </g>
+      );
+
+    case 'hangman':
+      return (
+        <g>
+          {/* Bamboo ink frame */}
+          <path d="M84 114 V28 H144 V46" fill="none" stroke="#FDE68A" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
+          <circle cx="144" cy="58" r="12" fill="#F43F5E" stroke="#FDE68A" strokeWidth="2.5" />
+          {/* Word guess tiles */}
+          {['V', 'I', 'Ệ', 'T'].map((ch, idx) => (
+            <g key={ch} transform={`translate(${174 + idx * 28} 70)`}>
+              <rect x="-11" y="-16" width="22" height="30" rx="5" fill="#FFFBEB" />
+              <text x="0" y="5" textAnchor="middle" fontSize="14" fontWeight="900" fill="#134E4A">{ch}</text>
+            </g>
+          ))}
+        </g>
+      );
+
+    case 'game2048':
+      return (
+        <g>
+          <rect x="82" y="18" width="156" height="104" rx="14" fill="#451A03" fillOpacity="0.55" stroke="#FDE68A" strokeWidth="2" />
+          <rect x="92" y="28" width="64" height="38" rx="8" fill="#FEF3C7" />
+          <text x="124" y="53" textAnchor="middle" fontSize="18" fontWeight="900" fill="#92400E">512</text>
+          <rect x="164" y="28" width="64" height="38" rx="8" fill="#FDBA74" />
+          <text x="196" y="53" textAnchor="middle" fontSize="18" fontWeight="900" fill="#7C2D12">1024</text>
+          <rect x="92" y="74" width="136" height="38" rx="8" fill="#FACC15" stroke="#FFFFFF" strokeWidth="2" />
+          <text x="160" y="100" textAnchor="middle" fontSize="22" fontWeight="900" fill="#451A03">2048</text>
+        </g>
+      );
+
+    case 'truthordare':
+      return (
+        <g>
+          {/* Wooden coaster + tilted glowing glass bottle */}
+          <circle cx="160" cy="70" r="46" fill="#5A3219" stroke="#FDE68A" strokeWidth="3" />
+          <g transform="translate(160 70) rotate(-26)">
+            <rect x="34" y="-6" width="12" height="12" rx="2" fill="#D97706" />
+            <path d="M-38 -14 H6 C16 -14 20 -7 28 -7 H36 V7 H28 C20 7 16 14 6 14 H-38 C-42 14 -44 10 -44 6 V-6 C-44 -10 -42 -14 -38 -14 Z" fill="#14B8A6" stroke="#99F6E4" strokeWidth="2" />
+            <rect x="-22" y="-10" width="22" height="20" rx="3" fill="#FFF7ED" />
+            <path d="M-11 6 C-17 1 -17 -5 -13 -5 C-11.5 -5 -11 -3.5 -11 -3 C-11 -3.5 -10.5 -5 -9 -5 C-5 -5 -5 1 -11 6 Z" fill="#E11D48" />
+          </g>
+          <circle cx="94" cy="40" r="6" fill="#F9A8D4" />
+          <circle cx="228" cy="100" r="6" fill="#FDE047" />
+        </g>
+      );
+
+    default:
+      return (
+        <g>
+          <circle cx="160" cy="70" r="36" fill="#FFFFFF" fillOpacity="0.16" stroke="#FFFFFF" strokeOpacity="0.4" strokeWidth="2" />
+          <path
+            d="M160 92 C136 74 136 52 150 50 C156 49 159 54 160 57 C161 54 164 49 170 50 C184 52 184 74 160 92 Z"
+            fill="#FFFFFF"
+            fillOpacity="0.9"
+          />
+        </g>
+      );
+  }
+}
+
+export function GameCoverArt({
+  gameId,
+  className = '',
+  accentFrom,
+  accentTo,
+}: GameCoverArtProps) {
+  const uid = useId().replace(/:/g, '');
+  const palette = COVER_PALETTES[gameId] ?? {
+    from: accentFrom ?? '#FF6B8B',
+    via: accentFrom ?? '#EC4899',
+    to: accentTo ?? '#F97316',
+    glow: '#FEF08A',
+  };
+
+  const from = accentFrom ?? palette.from;
+  const to = accentTo ?? palette.to;
+
+  return (
+    <div className={`relative w-full overflow-hidden select-none ${className}`}>
+      <svg
+        viewBox="0 0 320 140"
+        preserveAspectRatio="xMidYMid slice"
+        className="block h-full w-full"
+        aria-hidden="true"
+      >
+        <defs>
+          <linearGradient id={`bg-${uid}`} x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stopColor={from} />
+            <stop offset="52%" stopColor={palette.via} />
+            <stop offset="100%" stopColor={to} />
+          </linearGradient>
+          <radialGradient id={`glow-${uid}`} cx="50%" cy="45%" r="60%">
+            <stop offset="0%" stopColor={palette.glow} stopOpacity="0.34" />
+            <stop offset="100%" stopColor={palette.glow} stopOpacity="0" />
+          </radialGradient>
+        </defs>
+
+        <rect width="320" height="140" fill={`url(#bg-${uid})`} />
+        <rect width="320" height="140" fill={`url(#glow-${uid})`} />
+
+        {/* Subtle decorative corner sparkles */}
+        <circle cx="28" cy="24" r="2.2" fill="#FFFFFF" fillOpacity="0.55" />
+        <circle cx="294" cy="26" r="2.8" fill="#FFFFFF" fillOpacity="0.45" />
+        <circle cx="38" cy="118" r="2" fill="#FFFFFF" fillOpacity="0.4" />
+        <circle cx="286" cy="112" r="2.4" fill="#FFFFFF" fillOpacity="0.45" />
+
+        {renderGameArtwork(gameId)}
+      </svg>
+    </div>
+  );
+}
