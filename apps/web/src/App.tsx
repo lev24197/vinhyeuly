@@ -1,11 +1,15 @@
-import { Suspense, lazy, useEffect, useRef, useState } from 'react';
+import { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
 import {
   getGameMeta,
+  type AirHockeyAction,
+  type AirHockeyState,
   type AnyGameAction,
   type BattleshipAction,
   type BattleshipState,
   type CaroAction,
   type CaroState,
+  type Connect4Action,
+  type Connect4State,
   type CoupleQuizAction,
   type CoupleQuizState,
   type DrawGuessAction,
@@ -33,6 +37,7 @@ import {
   type XiDachState,
 } from '@couple-games/shared';
 import { Loader2 } from 'lucide-react';
+import { CoupleDareWheelModal } from './components/CoupleDareWheelModal';
 import { HubPage } from './components/HubPage';
 import { LandscapeGuard } from './components/LandscapeGuard';
 import { LobbyModal } from './components/LobbyModal';
@@ -98,6 +103,12 @@ const CoupleQuizGame = lazy(() =>
 const MemoryGame = lazy(() =>
   import('./components/memory/MemoryGame').then((m) => ({ default: m.MemoryGame }))
 );
+const Connect4Game = lazy(() =>
+  import('./components/connect4/Connect4Game').then((m) => ({ default: m.Connect4Game }))
+);
+const AirHockeyGame = lazy(() =>
+  import('./components/airhockey/AirHockeyGame').then((m) => ({ default: m.AirHockeyGame }))
+);
 
 const TERMINAL_PHASES = new Set(['game_over', 'round_over', 'hand_over', 'showdown']);
 
@@ -129,6 +140,11 @@ export function App() {
   const [themeId, setThemeId] = useState<CoupleThemeId>(() => loadThemeId());
   const [scoreboardData, setScoreboardData] = useState<ScoreboardData>(() => loadScoreboard());
   const [showScoreboard, setShowScoreboard] = useState(false);
+  const [dareWheelState, setDareWheelState] = useState<{
+    open: boolean;
+    winnerName?: string;
+    loserName?: string;
+  }>({ open: false });
   const [serverAvailable, setServerAvailable] = useState(false);
 
   const [modalState, setModalState] = useState<{
@@ -189,13 +205,42 @@ export function App() {
     }
   }, []);
 
-  // Automatically record finished games/hands into the Couple Scoreboard (deduplicated by matchKey)
-  useEffect(() => {
-    if (!snapshot || !snapshot.gameState || typeof snapshot.gameState !== 'object') return;
+  // Derive terminal match info for post-game Couple Dare Wheel & Scoreboard
+  const terminalMatchInfo = useMemo(() => {
+    if (!snapshot || !snapshot.gameState || typeof snapshot.gameState !== 'object') return null;
     const gs = snapshot.gameState as Record<string, unknown>;
     const phase = typeof gs.phase === 'string' ? gs.phase : '';
-    const winnerId = typeof gs.winnerId === 'string' && gs.winnerId.length > 0 ? gs.winnerId : null;
-    if (!TERMINAL_PHASES.has(phase) || !winnerId) return;
+    if (!TERMINAL_PHASES.has(phase)) return null;
+
+    const winnerId =
+      typeof gs.winnerId === 'string' && gs.winnerId.length > 0 ? gs.winnerId : null;
+    const winnerPlayer = winnerId
+      ? snapshot.players.find((p) => p.id === winnerId) ??
+        (Array.isArray(gs.players)
+          ? (gs.players as Array<{ id?: string; name?: string; avatarId?: string }>).find(
+              (p) => p.id === winnerId
+            )
+          : undefined)
+      : undefined;
+    const loserPlayer =
+      winnerId && snapshot.players.length === 2
+        ? snapshot.players.find((p) => p.id !== winnerId)
+        : undefined;
+
+    return {
+      phase,
+      winnerId,
+      winnerName: winnerPlayer?.name,
+      winnerAvatarId: winnerPlayer?.avatarId ?? 'bear',
+      loserName: loserPlayer?.name,
+    };
+  }, [snapshot]);
+
+  // Automatically record finished games/hands into the Couple Scoreboard (deduplicated by matchKey)
+  useEffect(() => {
+    if (!snapshot || !snapshot.gameState || !terminalMatchInfo?.winnerId) return;
+    const gs = snapshot.gameState as Record<string, unknown>;
+    const winnerId = terminalMatchInfo.winnerId;
 
     const seqNum =
       typeof gs.handNumber === 'number'
@@ -209,15 +254,8 @@ export function App() {
     if (recordedMatchKeysRef.current.has(matchKey)) return;
     recordedMatchKeysRef.current.add(matchKey);
 
-    const winnerPlayer =
-      snapshot.players.find((p) => p.id === winnerId) ??
-      (Array.isArray(gs.players)
-        ? (gs.players as Array<{ id?: string; name?: string; avatarId?: string }>).find(
-            (p) => p.id === winnerId
-          )
-        : undefined);
-    const winnerName = winnerPlayer?.name ?? 'Người chiến thắng';
-    const winnerAvatarId = winnerPlayer?.avatarId ?? 'bear';
+    const winnerName = terminalMatchInfo.winnerName ?? 'Người chiến thắng';
+    const winnerAvatarId = terminalMatchInfo.winnerAvatarId;
     const meta = getGameMeta(snapshot.gameId);
     const summary =
       typeof gs.winReason === 'string' && gs.winReason.trim()
@@ -238,7 +276,7 @@ export function App() {
       summary,
     });
     setScoreboardData(updated);
-  }, [snapshot]);
+  }, [snapshot, terminalMatchInfo]);
 
   const cleanupTransport = () => {
     unsubsRef.current.forEach((u) => u());
@@ -459,6 +497,22 @@ export function App() {
             onAction={(action: MemoryAction) => t.sendAction(action as AnyGameAction)}
           />
         );
+      case 'connect4':
+        return (
+          <Connect4Game
+            {...commonProps}
+            state={snap.gameState as Connect4State}
+            onAction={(action: Connect4Action) => t.sendAction(action as AnyGameAction)}
+          />
+        );
+      case 'airhockey':
+        return (
+          <AirHockeyGame
+            {...commonProps}
+            state={snap.gameState as AirHockeyState}
+            onAction={(action: AirHockeyAction) => t.sendAction(action as AnyGameAction)}
+          />
+        );
       default: {
         const meta = getGameMeta(snap.gameId);
         return (
@@ -493,6 +547,15 @@ export function App() {
     }
   };
 
+  const dareWheelModal = (
+    <CoupleDareWheelModal
+      open={dareWheelState.open}
+      onClose={() => setDareWheelState({ open: false })}
+      winnerName={dareWheelState.winnerName}
+      loserName={dareWheelState.loserName}
+    />
+  );
+
   if (snapshot && myPlayerId && transportRef.current) {
     const t = transportRef.current;
 
@@ -515,6 +578,7 @@ export function App() {
             onSendReaction={(emoji: ReactionEmoji) => t.sendReaction(emoji)}
             onLeave={handleLeaveRoom}
           />
+          {dareWheelModal}
         </>
       );
     }
@@ -525,6 +589,26 @@ export function App() {
         <Suspense fallback={<GameLoadingScreen gameId={snapshot.gameId} />}>
           {renderActiveGame(snapshot, myPlayerId, t)}
         </Suspense>
+
+        {/* Post-game floating Couple Dare Wheel pill (appears when any of the 14 games finishes) */}
+        {terminalMatchInfo && !dareWheelState.open && (
+          <button
+            type="button"
+            onClick={() =>
+              setDareWheelState({
+                open: true,
+                winnerName: terminalMatchInfo.winnerName,
+                loserName: terminalMatchInfo.loserName,
+              })
+            }
+            className="fixed bottom-12 right-3 sm:bottom-14 z-40 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-gradient-to-r from-[#FF6B8B] via-[#FF8E72] to-[#F59E0B] text-white font-black text-xs shadow-xl shadow-rose-400/50 border-2 border-white/80 hover:scale-105 active:scale-95 transition cursor-pointer animate-pop-in"
+          >
+            <span className="text-sm leading-none">🎡</span>
+            <span>Quay Hình Phạt Vui!</span>
+          </button>
+        )}
+
+        {dareWheelModal}
       </>
     );
   }
@@ -551,6 +635,7 @@ export function App() {
         themeId={themeId}
         onSelectTheme={handleSelectTheme}
         onOpenScoreboard={() => setShowScoreboard(true)}
+        onOpenDareWheel={() => setDareWheelState({ open: true })}
         totalMatchesRecorded={scoreboardData.matches.length}
         serverAvailable={serverAvailable}
       />
@@ -579,6 +664,8 @@ export function App() {
           onReset={() => setScoreboardData(loadScoreboard())}
         />
       )}
+
+      {dareWheelModal}
     </>
   );
 }

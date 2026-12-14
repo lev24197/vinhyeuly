@@ -449,7 +449,7 @@ export function PhomGame({
       )}
 
       {/* Compact Top Bar */}
-      <header className="h-10 sm:h-11 shrink-0 px-2 sm:px-4 bg-black/30 backdrop-blur-md border-b border-emerald-300/20 flex items-center justify-between gap-2 z-20">
+      <header className="h-10 sm:h-11 [@media(max-height:500px)]:h-9 shrink-0 px-2 sm:px-4 bg-black/30 backdrop-blur-md border-b border-emerald-300/20 flex items-center justify-between gap-2 z-20">
         <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
           <button
             type="button"
@@ -554,9 +554,9 @@ export function PhomGame({
       </header>
 
       {/* Main Felt Table (Zero Vertical Scroll) */}
-      <main className="relative flex-1 min-h-0 flex flex-col justify-between p-1.5 sm:p-3 gap-1 sm:gap-2 overflow-hidden">
+      <main className="relative flex-1 min-h-0 flex flex-col justify-between p-1.5 sm:p-3 [@media(max-height:500px)]:p-1.5 gap-1 sm:gap-2 [@media(max-height:500px)]:gap-1 overflow-hidden">
         {/* Decorative felt radial highlight */}
-        <div className="pointer-events-none absolute inset-3 rounded-[2rem] border border-amber-300/15 bg-[radial-gradient(ellipse_at_center,rgba(20,184,166,0.16),transparent_70%)]" />
+        <div className="pointer-events-none absolute inset-3 [@media(max-height:500px)]:inset-1.5 rounded-[2rem] border border-amber-300/15 bg-[radial-gradient(ellipse_at_center,rgba(20,184,166,0.16),transparent_70%)]" />
 
         {/* TOP ROW: Opponent Badges + Their Discards & Laid-down Phỏm Melds */}
         <section className="relative z-10 shrink-0 flex items-start justify-center gap-1.5 sm:gap-3 overflow-x-auto">
@@ -566,7 +566,7 @@ export function PhomGame({
             return (
               <div
                 key={opp.id}
-                className={`flex flex-col gap-1 px-2 py-1 sm:px-3 sm:py-1.5 rounded-2xl border backdrop-blur-xs min-w-[145px] sm:min-w-[190px] max-w-[280px] transition ${
+                className={`flex flex-col gap-1 [@media(max-height:500px)]:gap-0.5 px-2 py-1 sm:px-3 sm:py-1.5 [@media(max-height:500px)]:py-1 rounded-2xl border backdrop-blur-xs min-w-[145px] sm:min-w-[190px] max-w-[280px] transition ${
                   isOppTurn
                     ? 'bg-emerald-900/80 border-amber-300 shadow-[0_0_16px_rgba(251,191,36,0.28)]'
                     : 'bg-black/25 border-emerald-200/20'
@@ -622,21 +622,21 @@ export function PhomGame({
         </section>
 
         {/* CENTER FELT TABLE: Nọc (Deck Pile) + Previous Discard + My Laid Melds */}
-        <section className="relative z-10 flex-1 min-h-0 flex flex-col items-center justify-center gap-1.5 sm:gap-2">
+        <section className="relative z-10 flex-1 min-h-0 flex flex-col items-center justify-center gap-1 sm:gap-2 [@media(max-height:500px)]:gap-1">
           {/* Mobile Event Banner */}
           {state.lastEvent && (
-            <div className="lg:hidden px-2.5 py-0.5 rounded-full bg-black/30 border border-amber-300/25 text-[10px] sm:text-xs font-bold text-amber-100 truncate max-w-[92%]">
+            <div className="lg:hidden shrink-0 px-2.5 py-0.5 rounded-full bg-black/35 border border-amber-300/30 text-[10px] sm:text-xs [@media(max-height:500px)]:text-[11px] leading-tight font-bold text-amber-100 truncate max-w-[92%]">
               {state.lastEvent}
             </div>
           )}
 
-          <div className="flex items-center justify-center gap-4 sm:gap-8">
+          <div className="shrink-0 flex items-center justify-center gap-4 sm:gap-8">
             {/* NỌC (Deck Pile) */}
             <button
               type="button"
               disabled={!isMyTurn || state.phase !== 'draw_or_eat' || state.deck.length === 0}
               onClick={() => void dispatchAction({ type: 'DRAW_CARD', playerId: myPlayer.id })}
-              className={`group relative w-[56px] h-[78px] sm:w-[74px] sm:h-[104px] rounded-xl border-2 flex flex-col items-center justify-center shadow-lg transition ${
+              className={`group relative w-[56px] h-[78px] sm:w-[74px] sm:h-[104px] [@media(max-height:500px)]:w-[58px] [@media(max-height:500px)]:h-[78px] rounded-xl border-2 flex flex-col items-center justify-center shadow-lg transition ${
                 isMyTurn && state.phase === 'draw_or_eat' && state.deck.length > 0
                   ? 'bg-gradient-to-br from-emerald-600 to-teal-800 border-amber-300 ring-2 ring-amber-300/60 hover:scale-105 cursor-pointer'
                   : 'bg-gradient-to-br from-teal-800 to-emerald-950 border-emerald-400/35 opacity-90 cursor-default'
@@ -644,9 +644,9 @@ export function PhomGame({
               title="Bốc 1 lá từ Nọc"
             >
               <div className="absolute inset-1 rounded-lg border border-amber-200/30 pointer-events-none" />
-              <Layers className="w-4 h-4 sm:w-5 sm:h-5 text-amber-200/90 mb-0.5" />
-              <span className="text-[10px] sm:text-xs font-black text-amber-100">NỌC</span>
-              <span className="text-xs sm:text-base font-black text-white tabular-nums leading-none mt-0.5">
+              <Layers className="w-4 h-4 sm:w-5 sm:h-5 [@media(max-height:500px)]:w-4 [@media(max-height:500px)]:h-4 text-amber-200/90 mb-0.5" />
+              <span className="text-[10px] sm:text-xs [@media(max-height:500px)]:text-[10px] font-black text-amber-100">NỌC</span>
+              <span className="text-xs sm:text-base [@media(max-height:500px)]:text-sm font-black text-white tabular-nums leading-none mt-0.5">
                 {state.deck.length}
               </span>
             </button>
@@ -662,7 +662,7 @@ export function PhomGame({
                       void dispatchAction({ type: 'EAT_CARD', playerId: myPlayer.id });
                     }
                   }}
-                  className={`relative w-[58px] h-[80px] sm:w-[76px] sm:h-[106px] rounded-xl bg-[#FFFDF9] border-2 flex flex-col justify-between p-1.5 shadow-xl transition ${
+                  className={`relative w-[58px] h-[80px] sm:w-[76px] sm:h-[106px] [@media(max-height:500px)]:w-[60px] [@media(max-height:500px)]:h-[80px] rounded-xl bg-[#FFFDF9] border-2 flex flex-col justify-between p-1.5 [@media(max-height:500px)]:p-1 shadow-xl transition ${
                     canEatNow
                       ? 'border-amber-400 ring-4 ring-amber-400/60 hover:scale-105 cursor-pointer animate-pulse'
                       : 'border-slate-300 cursor-default'
@@ -670,17 +670,17 @@ export function PhomGame({
                   title={canEatNow ? 'Nhấn để Ăn Bài tạo Phỏm!' : 'Lá bài rác mới đánh'}
                 >
                   <div
-                    className={`text-left font-black text-xs sm:text-base leading-none ${
+                    className={`text-left font-black text-xs sm:text-base [@media(max-height:500px)]:text-xs leading-none ${
                       isRedSuit(state.lastDiscard.card.suit) ? 'text-rose-600' : 'text-slate-900'
                     }`}
                   >
                     <div>{PHOM_RANK_LABELS[state.lastDiscard.card.rank]}</div>
-                    <div className="text-[11px] sm:text-sm">
+                    <div className="text-[11px] sm:text-sm [@media(max-height:500px)]:text-[11px]">
                       {PHOM_SUIT_SYMBOLS[state.lastDiscard.card.suit]}
                     </div>
                   </div>
                   <div
-                    className={`text-center text-xl sm:text-3xl leading-none ${
+                    className={`text-center text-xl sm:text-3xl [@media(max-height:500px)]:text-xl leading-none ${
                       isRedSuit(state.lastDiscard.card.suit) ? 'text-rose-600' : 'text-slate-900'
                     }`}
                   >
@@ -697,7 +697,7 @@ export function PhomGame({
                   )}
                 </button>
               ) : (
-                <div className="w-[58px] h-[80px] sm:w-[76px] sm:h-[106px] rounded-xl border-2 border-dashed border-emerald-300/30 bg-black/15 flex flex-col items-center justify-center text-center px-1">
+                <div className="w-[58px] h-[80px] sm:w-[76px] sm:h-[106px] [@media(max-height:500px)]:w-[60px] [@media(max-height:500px)]:h-[80px] rounded-xl border-2 border-dashed border-emerald-300/30 bg-black/15 flex flex-col items-center justify-center text-center px-1">
                   <span className="text-[10px] sm:text-xs font-bold text-emerald-200/70">
                     Bài rác
                   </span>
@@ -754,9 +754,9 @@ export function PhomGame({
         </section>
 
         {/* BOTTOM SECTION: Action Bar + Fanned Hand */}
-        <section className="relative z-10 shrink-0 flex flex-col gap-1 sm:gap-1.5">
+        <section className="relative z-10 shrink-0 flex flex-col gap-1 sm:gap-1.5 [@media(max-height:500px)]:gap-1">
           {/* Action Bar */}
-          <div className="h-9 sm:h-10 flex items-center justify-between gap-1.5 px-2 rounded-2xl bg-black/30 border border-emerald-300/20 backdrop-blur-xs overflow-x-auto">
+          <div className="h-9 sm:h-10 [@media(max-height:500px)]:h-8 flex items-center justify-between gap-1.5 px-2 rounded-2xl bg-black/30 border border-emerald-300/20 backdrop-blur-xs overflow-x-auto">
             {/* Left: Live Deadwood & Detected Phỏm Stats + Sort Toggle */}
             <div className="flex items-center gap-1.5 shrink-0">
               <div className="inline-flex items-center gap-1 px-2 py-1 rounded-xl bg-white/10 border border-white/15 text-[11px] sm:text-xs font-black text-amber-200 whitespace-nowrap">
@@ -904,7 +904,7 @@ export function PhomGame({
           </div>
 
           {/* Player's Fanned Hand with Auto-Highlighted Phỏm Underlines */}
-          <div className="h-[80px] sm:h-[108px] lg:h-[124px] flex items-end justify-center px-2 pt-2">
+          <div className="h-[80px] sm:h-[108px] lg:h-[124px] [@media(max-height:500px)]:h-[82px] flex items-end justify-center px-2 pt-2 [@media(max-height:500px)]:pt-1">
             <div className="flex items-end justify-center -space-x-2.5 sm:-space-x-2 lg:-space-x-1 max-w-full">
               {sortedHand.map((card, index) => {
                 const isSelected = card.id === selectedCardId;
@@ -934,11 +934,11 @@ export function PhomGame({
                     }
                     style={{
                       transform: isSelected
-                        ? 'translateY(-12px) scale(1.06)'
+                        ? 'translateY(-10px) scale(1.05)'
                         : `rotate(${tiltDeg}deg)`,
                       zIndex: isSelected ? 30 : index + 1,
                     }}
-                    className={`relative w-[50px] h-[72px] sm:w-[68px] sm:h-[98px] lg:w-[78px] lg:h-[112px] rounded-xl bg-[#FFFDF9] border-2 shadow-lg flex flex-col justify-between p-1 sm:p-1.5 transition-transform duration-150 cursor-pointer shrink-0 ${
+                    className={`relative w-[50px] h-[72px] sm:w-[68px] sm:h-[98px] lg:w-[78px] lg:h-[112px] [@media(max-height:500px)]:w-[54px] [@media(max-height:500px)]:h-[74px] rounded-xl bg-[#FFFDF9] border-2 shadow-lg flex flex-col justify-between p-1 sm:p-1.5 [@media(max-height:500px)]:p-1 transition-transform duration-150 cursor-pointer shrink-0 ${
                       isSelected
                         ? 'border-amber-400 ring-2 ring-amber-300'
                         : meldStyle
@@ -953,10 +953,10 @@ export function PhomGame({
                       }`}
                     >
                       <div className="text-left font-black">
-                        <div className="text-xs sm:text-base lg:text-lg leading-none">
+                        <div className="text-xs sm:text-base lg:text-lg [@media(max-height:500px)]:text-xs leading-none">
                           {PHOM_RANK_LABELS[card.rank]}
                         </div>
-                        <div className="text-[11px] sm:text-sm leading-none">
+                        <div className="text-[11px] sm:text-sm [@media(max-height:500px)]:text-[11px] leading-none">
                           {PHOM_SUIT_SYMBOLS[card.suit]}
                         </div>
                       </div>

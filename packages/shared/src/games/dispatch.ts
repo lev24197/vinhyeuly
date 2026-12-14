@@ -113,6 +113,24 @@ import {
   type MemorySettings,
   type MemoryState,
 } from './memory/index.js';
+import {
+  DEFAULT_CONNECT4_SETTINGS,
+  applyConnect4Action,
+  createInitialConnect4State,
+  getNextConnect4BotAction,
+  type Connect4Action,
+  type Connect4Settings,
+  type Connect4State,
+} from './connect4/index.js';
+import {
+  DEFAULT_AIR_HOCKEY_SETTINGS,
+  applyAirHockeyAction,
+  createInitialAirHockeyState,
+  getNextAirHockeyBotAction,
+  type AirHockeyAction,
+  type AirHockeySettings,
+  type AirHockeyState,
+} from './airhockey/index.js';
 
 export interface GameActionResult<TState = unknown> {
   state: TState;
@@ -215,7 +233,13 @@ export function applyGameAction(
       error: `Trò chơi "${meta.name}" chưa có động cơ xử lý.`,
     };
   }
-  return engine.applyAction(state, action as AnyGameAction, rng);
+  return (
+    engine.applyAction(state, action as AnyGameAction, rng) ?? {
+      state,
+      ok: false,
+      error: 'Hành động không hợp lệ.',
+    }
+  );
 }
 
 export function getGameBotAction(
@@ -406,5 +430,33 @@ registerGameEngine<MemoryState, MemoryAction, MemorySettings>({
   applyAction: (state, action, rng = defaultRng) =>
     applyMemoryAction(state, action, rng),
   getNextBotAction: (state) => getNextMemoryBotAction(state),
+  isGameOver: (state) => state.phase === 'game_over',
+});
+
+// 13. Thả Xu 4 Hàng (Connect 4 — Gravity-Drop 7x6)
+registerGameEngine<Connect4State, Connect4Action, Connect4Settings>({
+  id: 'connect4',
+  minPlayers: 2,
+  maxPlayers: 2,
+  getDefaultSettings: () => ({ ...DEFAULT_CONNECT4_SETTINGS }),
+  createInitialState: (players, settings, rng = defaultRng) =>
+    createInitialConnect4State(players, settings, rng),
+  applyAction: (state, action, rng = defaultRng) =>
+    applyConnect4Action(state, action, rng),
+  getNextBotAction: (state) => getNextConnect4BotAction(state),
+  isGameOver: (state) => state.phase === 'game_over',
+});
+
+// 14. Khúc Côn Cầu Bàn (Air Hockey 60fps Landscape Arcade)
+registerGameEngine<AirHockeyState, AirHockeyAction, AirHockeySettings>({
+  id: 'airhockey',
+  minPlayers: 2,
+  maxPlayers: 2,
+  getDefaultSettings: () => ({ ...DEFAULT_AIR_HOCKEY_SETTINGS }),
+  createInitialState: (players, settings, rng = defaultRng) =>
+    createInitialAirHockeyState(players, settings, rng),
+  applyAction: (state, action, rng = defaultRng) =>
+    applyAirHockeyAction(state, action, rng),
+  getNextBotAction: (state) => getNextAirHockeyBotAction(state),
   isGameOver: (state) => state.phase === 'game_over',
 });

@@ -872,9 +872,9 @@ export function LudoGame({
                     {occupant && (
                       <g>
                         <rect
-                          x={origin.x + 1.05}
+                          x={origin.x + 0.55}
                           y={slot < 2 ? origin.y + 0.14 : origin.y + 5.3}
-                          width="3.9"
+                          width="4.9"
                           height="0.56"
                           rx="0.28"
                           fill={isActiveSlot ? meta.accentHex : '#FFFFFF'}
@@ -886,11 +886,13 @@ export function LudoGame({
                           y={slot < 2 ? origin.y + 0.44 : origin.y + 5.6}
                           textAnchor="middle"
                           dominantBaseline="middle"
-                          fontSize="0.34"
+                          fontSize="0.33"
                           fontWeight="800"
                           fill={isActiveSlot ? '#FFFFFF' : '#2D1B2E'}
                         >
-                          {occupant.name.slice(0, 12)}
+                          {occupant.name.length > 16
+                            ? `${occupant.name.slice(0, 15)}…`
+                            : occupant.name}
                         </text>
                       </g>
                     )}
@@ -1196,7 +1198,7 @@ export function LudoGame({
                     className="w-full py-1.5 sm:py-2 px-2.5 rounded-xl bg-gradient-to-r from-[#FF6B8B] to-[#FF8E72] text-white font-black text-xs sm:text-sm shadow-md shadow-rose-200/80 hover:brightness-105 active:scale-[0.98] transition flex items-center justify-center gap-1.5 cursor-pointer"
                   >
                     <Dices className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-                    {state.mustRollAgain ? 'Tung Tiếp! 🎲' : '🎲 Tung Xúc Xắc!'}
+                    {state.mustRollAgain ? 'Tung Tiếp!' : 'Tung Xúc Xắc!'}
                   </button>
                 )}
 

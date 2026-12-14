@@ -738,51 +738,6 @@ export function UnoGame({
             </div>
           </div>
 
-          {/* Inline 4-Color Wild Picker Wheel */}
-          {pendingWildCard && (
-            <div className="absolute inset-0 z-40 bg-black/55 backdrop-blur-xs flex items-center justify-center p-3">
-              <div className="bg-white rounded-3xl p-4 sm:p-5 shadow-2xl border-2 border-rose-200 text-center space-y-3 animate-pop-in max-w-xs w-full">
-                <div className="font-black text-sm sm:text-base text-[#2D1B2E]">
-                  🌈 Chọn Màu Cho {pendingWildCard.value === 'wild4' ? 'Đổi Màu +4' : 'Đổi Màu'}
-                </div>
-
-                <div className="grid grid-cols-2 gap-2.5 w-44 h-44 sm:w-48 sm:h-48 mx-auto rounded-full overflow-hidden p-1.5 bg-slate-100 shadow-inner">
-                  {UNO_COLORS.map((color) => {
-                    const meta = UNO_COLOR_META[color];
-                    const cornerClass =
-                      color === 'red'
-                        ? 'rounded-tl-full'
-                        : color === 'yellow'
-                        ? 'rounded-tr-full'
-                        : color === 'green'
-                        ? 'rounded-bl-full'
-                        : 'rounded-br-full';
-                    return (
-                      <button
-                        key={color}
-                        type="button"
-                        onClick={() => handleChooseWildColor(color)}
-                        style={{ backgroundColor: meta.hex }}
-                        className={`${cornerClass} text-white font-black text-xs sm:text-sm flex flex-col items-center justify-center gap-0.5 hover:brightness-110 active:scale-95 transition shadow-md cursor-pointer`}
-                      >
-                        <span className="text-lg sm:text-xl leading-none">{meta.emoji}</span>
-                        <span>{meta.name}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-
-                <button
-                  type="button"
-                  onClick={() => setPendingWildCard(null)}
-                  className="px-4 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 font-extrabold text-xs cursor-pointer"
-                >
-                  Hủy chọn
-                </button>
-              </div>
-            </div>
-          )}
-
           {/* Compact Quick-Reaction Floating Bar (Bottom-Right of Center Area) */}
           <div className="hidden sm:flex absolute right-1 bottom-1 z-20 items-center gap-0.5 px-2 py-1 rounded-full bg-black/30 backdrop-blur-md border border-white/15">
             {REACTION_EMOJIS.map((em) => (
@@ -1100,6 +1055,51 @@ export function UnoGame({
                 Thoát
               </button>
             </div>
+          </div>
+        </div>
+      )}
+
+      {/* Fixed 4-Color Wild Picker Modal (never clipped on 844x390 or 667x375) */}
+      {pendingWildCard && (
+        <div
+          className="fixed inset-0 z-50 bg-[#2D1B2E]/60 backdrop-blur-xs flex items-center justify-center p-2.5 sm:p-4"
+          onClick={() => setPendingWildCard(null)}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="bg-white rounded-3xl p-3.5 sm:p-5 shadow-2xl border-2 border-rose-200 text-center space-y-2.5 sm:space-y-3.5 animate-pop-in max-w-xs sm:max-w-sm w-full max-h-[92dvh] overflow-y-auto text-[#2D1B2E]"
+          >
+            <div className="font-black text-sm sm:text-base leading-snug">
+              🌈 Chọn Màu Cho {pendingWildCard.value === 'wild4' ? 'Đổi Màu +4' : 'Đổi Màu'}
+            </div>
+
+            <div className="grid grid-cols-2 gap-2 sm:gap-2.5">
+              {UNO_COLORS.map((color) => {
+                const meta = UNO_COLOR_META[color];
+                return (
+                  <button
+                    key={color}
+                    type="button"
+                    onClick={() => handleChooseWildColor(color)}
+                    style={{
+                      background: `linear-gradient(145deg, ${meta.hex}, ${meta.darkHex})`,
+                    }}
+                    className="py-3 sm:py-4 px-2.5 rounded-2xl text-white font-black text-xs sm:text-sm flex flex-col items-center justify-center gap-1 hover:brightness-110 active:scale-95 transition shadow-md border-2 border-white/60 cursor-pointer"
+                  >
+                    <span className="text-xl sm:text-2xl leading-none">{meta.emoji}</span>
+                    <span className="leading-tight whitespace-nowrap">{meta.name}</span>
+                  </button>
+                );
+              })}
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setPendingWildCard(null)}
+              className="px-4 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 font-extrabold text-xs cursor-pointer"
+            >
+              Hủy chọn
+            </button>
           </div>
         </div>
       )}

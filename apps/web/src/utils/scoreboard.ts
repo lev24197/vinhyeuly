@@ -128,6 +128,8 @@ function normalizeGameId(gameId: string): string {
   if (cleaned === 'draw-guess') return 'drawguess';
   if (cleaned === 'couple-quiz') return 'couplequiz';
   if (cleaned === 'xi-dach') return 'xidach';
+  if (cleaned === 'connect-4') return 'connect4';
+  if (cleaned === 'air-hockey') return 'airhockey';
   return cleaned;
 }
 
@@ -457,6 +459,20 @@ export function getScoreboardSummary(data: ScoreboardData): ScoreboardSummary {
       title: 'Trí Nhớ Siêu Phàm',
       description: 'Giành chiến thắng một ván Lật Thẻ Ký Ức',
       unlocked: gamesWonSet.has('memory'),
+    },
+    {
+      id: 'connect4_king',
+      emoji: '🔴',
+      title: 'Vua Thả Xu 4 Hàng',
+      description: 'Giành chiến thắng một ván Thả Xu 4 Hàng',
+      unlocked: gamesWonSet.has('connect4'),
+    },
+    {
+      id: 'airhockey_reflex',
+      emoji: '🏒',
+      title: 'Siêu Phản Xạ',
+      description: 'Giành chiến thắng một trận Khúc Côn Cầu Bàn',
+      unlocked: gamesWonSet.has('airhockey'),
     },
   ];
 

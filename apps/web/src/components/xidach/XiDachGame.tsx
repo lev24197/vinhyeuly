@@ -121,16 +121,22 @@ function XiDachCardView({
 }: XiDachCardViewProps) {
   const dims =
     size === 'large'
-      ? 'w-[54px] h-[76px] sm:w-[74px] sm:h-[104px] md:w-[86px] md:h-[122px]'
-      : 'w-[34px] h-[48px] sm:w-[46px] sm:h-[64px] md:w-[54px] md:h-[76px]';
+      ? 'w-[54px] h-[76px] sm:w-[74px] sm:h-[104px] md:w-[86px] md:h-[122px] [@media(max-height:500px)]:w-[54px] [@media(max-height:500px)]:h-[76px]'
+      : 'w-[34px] h-[48px] sm:w-[46px] sm:h-[64px] md:w-[54px] md:h-[76px] [@media(max-height:500px)]:w-[34px] [@media(max-height:500px)]:h-[48px]';
 
   if (faceDown) {
     return (
       <div
-        className={`relative rounded-lg sm:rounded-xl border border-amber-300/60 bg-gradient-to-br from-[#7C1D42] via-[#53112B] to-[#310819] shadow-md flex items-center justify-center shrink-0 select-none ${dims} ${className}`}
+        className={`relative rounded-lg sm:rounded-xl [@media(max-height:500px)]:rounded-lg border border-amber-300/60 bg-gradient-to-br from-[#7C1D42] via-[#53112B] to-[#310819] shadow-md flex items-center justify-center shrink-0 select-none ${dims} ${className}`}
       >
         <div className="w-[76%] h-[80%] rounded border border-amber-300/40 bg-[repeating-linear-gradient(45deg,rgba(251,191,36,0.12),rgba(251,191,36,0.12)_3px,transparent_3px,transparent_6px)] flex items-center justify-center">
-          <span className={size === 'large' ? 'text-lg sm:text-2xl' : 'text-xs sm:text-sm'}>
+          <span
+            className={
+              size === 'large'
+                ? 'text-lg sm:text-2xl [@media(max-height:500px)]:text-base'
+                : 'text-xs sm:text-sm [@media(max-height:500px)]:text-[10px]'
+            }
+          >
             ♠️
           </span>
         </div>
@@ -143,7 +149,7 @@ function XiDachCardView({
 
   return (
     <div
-      className={`relative bg-white rounded-lg sm:rounded-xl border shadow-lg select-none shrink-0 flex flex-col justify-between p-1 sm:p-1.5 transition-transform duration-200 ${
+      className={`relative bg-white rounded-lg sm:rounded-xl [@media(max-height:500px)]:rounded-lg border shadow-lg select-none shrink-0 flex flex-col justify-between p-1 sm:p-1.5 [@media(max-height:500px)]:p-1 transition-transform duration-200 ${
         highlight
           ? 'border-amber-400 ring-2 ring-amber-300/70 bg-gradient-to-b from-white to-amber-50/70'
           : 'border-slate-200'
@@ -153,13 +159,19 @@ function XiDachCardView({
         <span
           className={`font-black tracking-tight ${
             size === 'large'
-              ? 'text-sm sm:text-lg md:text-xl'
-              : 'text-[10px] sm:text-xs md:text-sm'
+              ? 'text-sm sm:text-lg md:text-xl [@media(max-height:500px)]:text-sm'
+              : 'text-[10px] sm:text-xs md:text-sm [@media(max-height:500px)]:text-[10px]'
           }`}
         >
           {info.rankLabel}
         </span>
-        <span className={size === 'large' ? 'text-xs sm:text-sm -mt-0.5' : 'text-[9px] sm:text-[11px] -mt-0.5'}>
+        <span
+          className={
+            size === 'large'
+              ? 'text-xs sm:text-sm -mt-0.5 [@media(max-height:500px)]:text-[11px]'
+              : 'text-[9px] sm:text-[11px] -mt-0.5 [@media(max-height:500px)]:text-[9px]'
+          }
+        >
           {info.suitSymbol}
         </span>
       </div>
@@ -170,8 +182,8 @@ function XiDachCardView({
         <span
           className={
             size === 'large'
-              ? 'text-2xl sm:text-4xl md:text-5xl translate-y-1'
-              : 'text-sm sm:text-xl translate-y-1'
+              ? 'text-2xl sm:text-4xl md:text-5xl translate-y-1 [@media(max-height:500px)]:text-2xl'
+              : 'text-sm sm:text-xl translate-y-1 [@media(max-height:500px)]:text-sm'
           }
         >
           {info.suitSymbol}
@@ -490,7 +502,7 @@ export function XiDachGame({
     return (
       <div
         key={opp.id}
-        className={`flex items-center gap-2 px-2 sm:px-3 py-1 sm:py-1.5 rounded-xl sm:rounded-2xl backdrop-blur-xs border transition-all ${
+        className={`flex items-center gap-2 px-2 sm:px-3 py-1 sm:py-1.5 [@media(max-height:500px)]:px-2 [@media(max-height:500px)]:py-0.5 rounded-xl sm:rounded-2xl backdrop-blur-xs border transition-all ${
           isTurn
             ? 'bg-[#3D0D20]/90 border-amber-400 ring-2 ring-amber-400/75 shadow-[0_0_18px_rgba(251,191,36,0.45)]'
             : isOppDealer
@@ -522,8 +534,9 @@ export function XiDachGame({
               💰 {opp.chips.toLocaleString('vi-VN')}
             </span>
             {!isOppDealer && opp.bet > 0 && (
-              <span className="text-[9px] sm:text-[10px] font-black px-1.5 rounded bg-white/15 text-amber-100">
-                🪙 {opp.bet}
+              <span className="inline-flex items-center gap-0.5 text-[9px] sm:text-[10px] font-black px-1.5 rounded bg-white/15 text-amber-100">
+                <Coins className="w-2.5 h-2.5 text-amber-300 shrink-0" />
+                {opp.bet}
               </span>
             )}
             {state.phase === 'betting' && !isOppDealer && (
@@ -599,7 +612,11 @@ export function XiDachGame({
                     oppEval?.rank === 'xi_dach' ||
                     oppEval?.rank === 'ngu_linh')
                 }
-                className={idx === 0 ? '' : '-ml-3.5 sm:-ml-4'}
+                className={
+                  idx === 0
+                    ? ''
+                    : '-ml-3 sm:-ml-4 [@media(max-height:500px)]:-ml-3'
+                }
               />
             ))}
           </div>
@@ -611,7 +628,7 @@ export function XiDachGame({
   return (
     <div className="h-[100dvh] w-full overflow-hidden flex flex-col select-none bg-[#FFF8F3]">
       {/* Compact Top Bar */}
-      <header className="h-10 sm:h-11 shrink-0 backdrop-blur-md bg-[#FFF8F3]/95 border-b border-rose-200/80 px-2 sm:px-4 flex items-center justify-between gap-1.5 z-30">
+      <header className="h-10 sm:h-11 [@media(max-height:500px)]:h-9 shrink-0 backdrop-blur-md bg-[#FFF8F3]/95 border-b border-rose-200/80 px-2 sm:px-4 flex items-center justify-between gap-1.5 z-30">
         <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
           <button
             type="button"
@@ -723,10 +740,10 @@ export function XiDachGame({
       )}
 
       {/* Dark-Rose / Gold Velvet Blackjack Table */}
-      <main className="flex-1 min-h-0 p-1 sm:p-2.5 bg-gradient-to-b from-[#FFF3EC] to-[#FFE7E2] flex flex-col overflow-hidden">
-        <div className="flex-1 min-h-0 flex flex-col justify-between p-1.5 sm:p-3 relative overflow-hidden rounded-2xl sm:rounded-3xl border-[3px] sm:border-4 border-[#F7C5B8] shadow-[inset_0_2px_28px_rgba(0,0,0,0.55),0_8px_24px_rgba(45,27,46,0.16)] bg-[radial-gradient(ellipse_at_center,_#6B1A3B_0%,_#450F27_55%,_#240615_100%)]">
+      <main className="flex-1 min-h-0 p-1 sm:p-2.5 [@media(max-height:500px)]:p-1 bg-gradient-to-b from-[#FFF3EC] to-[#FFE7E2] flex flex-col overflow-hidden">
+        <div className="flex-1 min-h-0 flex flex-col justify-between gap-1 sm:gap-2 [@media(max-height:500px)]:gap-0.5 p-1.5 sm:p-3 [@media(max-height:500px)]:p-1.5 relative overflow-hidden rounded-2xl sm:rounded-3xl [@media(max-height:500px)]:rounded-2xl border-[3px] sm:border-4 [@media(max-height:500px)]:border-2 border-[#F7C5B8] shadow-[inset_0_2px_28px_rgba(0,0,0,0.55),0_8px_24px_rgba(45,27,46,0.16)] bg-[radial-gradient(ellipse_at_center,_#6B1A3B_0%,_#450F27_55%,_#240615_100%)]">
           {/* Decorative Gold Velvet Inner Trim */}
-          <div className="pointer-events-none absolute inset-1.5 sm:inset-2.5 rounded-xl sm:rounded-2xl border border-amber-300/20" />
+          <div className="pointer-events-none absolute inset-1.5 sm:inset-2.5 [@media(max-height:500px)]:inset-1 rounded-xl sm:rounded-2xl border border-amber-300/20" />
 
           {/* Floating Emoji Reactions Overlay */}
           <div className="pointer-events-none absolute inset-0 overflow-hidden z-20">
@@ -749,21 +766,28 @@ export function XiDachGame({
             {opponents.map(renderOpponentSeat)}
           </div>
 
-          {/* CENTER TABLE FELT: Deck, Pot, Juicy Banner & Showdown Summary */}
-          <div className="relative z-10 flex-1 min-h-0 flex flex-col items-center justify-center gap-1 sm:gap-2 px-2">
-            {state.lastBanner && (
+          {/* CENTER TABLE FELT: Deck, Pot, Juicy Banner & Showdown Summary (Zero Overflow on 390px!) */}
+          <div className="relative z-10 flex-1 min-h-0 flex flex-col [@media(max-height:500px)]:flex-row [@media(max-height:500px)]:flex-wrap items-center justify-center gap-1 sm:gap-2 [@media(max-height:500px)]:gap-1.5 px-2 overflow-hidden">
+            {state.lastBanner && state.phase !== 'round_over' && (
               <div
                 key={`${state.turnCount}_${state.lastBanner}`}
-                className="animate-pop-in px-3.5 sm:px-5 py-0.5 sm:py-1 rounded-full bg-gradient-to-r from-amber-400 via-orange-500 to-rose-500 text-white font-black text-xs sm:text-base tracking-wide shadow-[0_0_24px_rgba(251,191,36,0.65)] border border-amber-200"
+                className="animate-pop-in shrink-0 px-3 sm:px-5 [@media(max-height:500px)]:px-2.5 py-0.5 sm:py-1 [@media(max-height:500px)]:py-0.5 rounded-full bg-gradient-to-r from-amber-400 via-orange-500 to-rose-500 text-white font-black text-xs sm:text-base [@media(max-height:500px)]:text-[11px] tracking-wide shadow-[0_0_20px_rgba(251,191,36,0.55)] border border-amber-200"
               >
                 {state.lastBanner}
               </div>
             )}
 
             {state.phase === 'round_over' ? (
-              <div className="animate-pop-in bg-black/45 backdrop-blur-xs border border-amber-300/40 rounded-2xl px-3.5 sm:px-5 py-2 sm:py-3 max-w-lg w-full text-center space-y-1.5">
-                <div className="font-black text-xs sm:text-base text-amber-200">
-                  {state.winReason ?? `Kết thúc Ván ${state.round}!`}
+              <div className="animate-pop-in bg-black/50 backdrop-blur-xs border border-amber-300/40 rounded-2xl px-3 sm:px-5 [@media(max-height:500px)]:px-3 py-1.5 sm:py-2.5 [@media(max-height:500px)]:py-1 max-w-2xl w-fit text-center flex flex-col items-center gap-1 [@media(max-height:500px)]:gap-0.5">
+                <div className="flex items-center justify-center gap-1.5 flex-wrap">
+                  {state.lastBanner && (
+                    <span className="px-2 py-0.5 rounded-full bg-gradient-to-r from-amber-400 via-orange-500 to-rose-500 text-white font-black text-[10px] sm:text-xs border border-amber-200 shrink-0">
+                      {state.lastBanner}
+                    </span>
+                  )}
+                  <span className="font-black text-xs sm:text-base [@media(max-height:500px)]:text-xs text-amber-200">
+                    {state.winReason ?? `Kết thúc Ván ${state.round}!`}
+                  </span>
                 </div>
                 <div className="flex items-center justify-center gap-1.5 flex-wrap">
                   {state.settlements.map((s) => {
@@ -772,7 +796,7 @@ export function XiDachGame({
                     return (
                       <span
                         key={s.playerId}
-                        className={`text-[10px] sm:text-xs font-black px-2 py-0.5 rounded-full ${
+                        className={`text-[10px] sm:text-xs [@media(max-height:500px)]:text-[10px] font-black px-2 py-0.5 rounded-full ${
                           s.outcome === 'win'
                             ? 'bg-emerald-500/90 text-white'
                             : s.outcome === 'lose'
@@ -787,20 +811,20 @@ export function XiDachGame({
                 </div>
               </div>
             ) : (
-              <div className="flex items-center justify-center gap-2 sm:gap-4 flex-wrap">
+              <div className="flex items-center justify-center gap-1.5 sm:gap-3 [@media(max-height:500px)]:gap-1.5 flex-wrap">
                 {state.deck.length > 0 && (
-                  <div className="px-3 py-1 rounded-full bg-black/35 border border-amber-300/25 text-amber-100 text-[11px] sm:text-xs font-extrabold flex items-center gap-1.5">
+                  <div className="px-2.5 sm:px-3 py-0.5 sm:py-1 [@media(max-height:500px)]:py-0.5 rounded-full bg-black/35 border border-amber-300/25 text-amber-100 text-[10px] sm:text-xs [@media(max-height:500px)]:text-[11px] font-extrabold flex items-center gap-1">
                     <span>🃏 Nọc: {state.deck.length} lá</span>
                   </div>
                 )}
 
-                <div className="px-3 sm:px-4 py-1 rounded-full bg-amber-400/20 border border-amber-300/40 text-amber-200 text-[11px] sm:text-xs font-black flex items-center gap-1.5">
-                  <Coins className="w-3.5 h-3.5 text-amber-300" />
+                <div className="px-2.5 sm:px-3.5 py-0.5 sm:py-1 [@media(max-height:500px)]:py-0.5 rounded-full bg-amber-400/20 border border-amber-300/40 text-amber-200 text-[10px] sm:text-xs [@media(max-height:500px)]:text-[11px] font-black flex items-center gap-1">
+                  <Coins className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-amber-300 shrink-0" />
                   <span>Tổng cược: {totalTableBet.toLocaleString('vi-VN')} Xu</span>
                 </div>
 
-                <div className="px-3 py-1 rounded-full bg-black/30 border border-white/15 text-rose-100 text-[10px] sm:text-xs font-bold flex items-center gap-1">
-                  <Sparkles className="w-3 h-3 text-amber-300" />
+                <div className="px-2.5 sm:px-3 py-0.5 sm:py-1 [@media(max-height:500px)]:py-0.5 rounded-full bg-black/30 border border-white/15 text-rose-100 text-[10px] sm:text-xs [@media(max-height:500px)]:text-[11px] font-bold flex items-center gap-1">
+                  <Sparkles className="w-3 h-3 text-amber-300 shrink-0" />
                   {state.phase === 'betting'
                     ? 'Mời Nhà Con đặt cược!'
                     : state.phase === 'dealer_turn'
@@ -809,29 +833,14 @@ export function XiDachGame({
                 </div>
               </div>
             )}
-
-            {/* Quick Reaction Bar on sm+ */}
-            <div className="hidden sm:flex absolute right-2 bottom-1 items-center gap-0.5 bg-black/35 backdrop-blur-xs px-1.5 py-1 rounded-full border border-white/15">
-              {REACTION_EMOJIS.map((em) => (
-                <button
-                  key={em}
-                  type="button"
-                  onClick={() => void onSendReaction(em)}
-                  title={`Thả ${em}`}
-                  className="text-sm md:text-base hover:scale-125 active:scale-90 transition px-0.5 cursor-pointer"
-                >
-                  {em}
-                </button>
-              ))}
-            </div>
           </div>
 
           {/* BOTTOM ZONE: My Seat, Cards & Action Controls */}
-          <div className="relative z-10 shrink-0 flex flex-col items-center gap-1 sm:gap-2">
-            {/* My Identity + Chips + Live Point Badge */}
+          <div className="relative z-10 shrink-0 flex flex-col items-center gap-1 sm:gap-2 [@media(max-height:500px)]:gap-1">
+            {/* My Identity + Chips + Live Point Badge + Non-Overlapping Quick Reactions */}
             <div className="w-full max-w-4xl flex items-center justify-between gap-1.5 px-1">
               <div
-                className={`flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border text-[11px] sm:text-xs font-black transition ${
+                className={`flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border text-[11px] sm:text-xs [@media(max-height:500px)]:text-[11px] font-black transition min-w-0 ${
                   isMyDrawTurn || isMyBetTurn
                     ? 'bg-amber-400 text-[#2D1B2E] border-amber-200 shadow-[0_0_14px_rgba(251,191,36,0.55)]'
                     : 'bg-black/40 text-amber-100 border-white/15'
@@ -842,7 +851,7 @@ export function XiDachGame({
                   {actingPlayer.name}
                 </span>
                 <span
-                  className={`text-[9px] sm:text-[10px] px-1.5 rounded-full font-black ${
+                  className={`text-[9px] sm:text-[10px] px-1.5 rounded-full font-black shrink-0 ${
                     amIDealer
                       ? 'bg-[#2D1B2E] text-amber-300'
                       : 'bg-white/25 text-current'
@@ -850,9 +859,9 @@ export function XiDachGame({
                 >
                   {amIDealer ? '👑 Nhà Cái' : '🎴 Nhà Con'}
                 </span>
-                <span>💰 {actingPlayer.chips.toLocaleString('vi-VN')}</span>
+                <span className="shrink-0">💰 {actingPlayer.chips.toLocaleString('vi-VN')}</span>
                 {!amIDealer && actingPlayer.bet > 0 && (
-                  <span className="hidden sm:inline opacity-85">
+                  <span className="hidden sm:inline opacity-85 shrink-0">
                     • Cược {actingPlayer.bet}
                   </span>
                 )}
@@ -860,9 +869,9 @@ export function XiDachGame({
 
               {/* Live Hand Point Badge */}
               {actingPlayer.hand.length > 0 && !isConcealed && (
-                <div className="flex items-center gap-1.5">
+                <div className="flex items-center gap-1.5 shrink-0">
                   <span
-                    className={`px-2.5 sm:px-3 py-0.5 rounded-full text-[11px] sm:text-xs font-black border ${getBadgeStyle(
+                    className={`px-2.5 sm:px-3 py-0.5 rounded-full text-[11px] sm:text-xs [@media(max-height:500px)]:text-[11px] font-black border ${getBadgeStyle(
                       myHandEval
                     )}`}
                   >
@@ -889,14 +898,17 @@ export function XiDachGame({
                 </div>
               )}
 
-              {/* Compact Mobile Reactions */}
-              <div className="flex sm:hidden items-center gap-0.5 bg-black/35 px-1.5 py-0.5 rounded-full border border-white/15">
-                {REACTION_EMOJIS.slice(0, 4).map((em) => (
+              {/* Non-Overlapping Inline Quick Reactions (4 on compact screens, all 8 on xl) */}
+              <div className="flex items-center gap-0.5 bg-black/35 px-1.5 py-0.5 rounded-full border border-white/15 shrink-0">
+                {REACTION_EMOJIS.map((em, idx) => (
                   <button
                     key={em}
                     type="button"
                     onClick={() => void onSendReaction(em)}
-                    className="text-xs active:scale-125 transition px-0.5 cursor-pointer"
+                    title={`Thả ${em}`}
+                    className={`${
+                      idx >= 4 ? 'hidden xl:inline-flex' : 'inline-flex'
+                    } text-xs sm:text-sm hover:scale-125 active:scale-90 transition px-0.5 cursor-pointer`}
                   >
                     {em}
                   </button>
@@ -906,7 +918,7 @@ export function XiDachGame({
 
             {/* My Fanned Cards (or Local Hot-Seat Shield / Betting Prompt) */}
             {isConcealed ? (
-              <div className="h-[78px] sm:h-[108px] flex items-center justify-center">
+              <div className="h-[76px] sm:h-[104px] [@media(max-height:500px)]:h-[74px] flex items-center justify-center">
                 <button
                   type="button"
                   onClick={() => setHotSeatConcealedFor(null)}
@@ -917,7 +929,7 @@ export function XiDachGame({
                 </button>
               </div>
             ) : actingPlayer.hand.length > 0 ? (
-              <div className="flex items-center justify-center py-0.5">
+              <div className="flex items-center justify-center py-0.5 [@media(max-height:500px)]:py-0">
                 {actingPlayer.hand.map((cid, idx) => (
                   <XiDachCardView
                     key={`me_${idx}_${cid}`}
@@ -933,19 +945,24 @@ export function XiDachGame({
                 ))}
               </div>
             ) : (
-              <div className="h-[58px] sm:h-[82px] flex items-center justify-center">
-                <div className="px-4 py-2 rounded-2xl bg-black/25 border border-dashed border-amber-300/30 text-amber-100/90 font-extrabold text-xs sm:text-sm">
-                  {amIDealer
-                    ? '👑 Bạn đang làm Nhà Cái — chờ Nhà Con đặt cược để chia bài!'
-                    : actingPlayer.betConfirmed
-                    ? `✅ Bạn đã cược ${actingPlayer.bet} Xu — chờ người chơi khác...`
-                    : '🪙 Chọn mức cược bên dưới rồi bấm Đặt Cược!'}
+              <div className="h-[58px] sm:h-[82px] [@media(max-height:500px)]:h-[52px] flex items-center justify-center">
+                <div className="px-4 py-1.5 sm:py-2 rounded-2xl bg-black/25 border border-dashed border-amber-300/30 text-amber-100/90 font-extrabold text-xs sm:text-sm inline-flex items-center gap-1.5">
+                  {amIDealer ? (
+                    '👑 Bạn đang làm Nhà Cái — chờ Nhà Con đặt cược để chia bài!'
+                  ) : actingPlayer.betConfirmed ? (
+                    `✅ Bạn đã cược ${actingPlayer.bet} Xu — chờ người chơi khác...`
+                  ) : (
+                    <>
+                      <Coins className="w-3.5 h-3.5 text-amber-300 shrink-0" />
+                      <span>Chọn mức cược bên dưới rồi bấm Đặt Cược!</span>
+                    </>
+                  )}
                 </div>
               </div>
             )}
 
             {/* Thumb-Friendly Contextual Controls */}
-            <div className="flex items-center justify-center gap-1.5 sm:gap-2.5 flex-wrap w-full max-w-2xl pb-0.5">
+            <div className="flex items-center justify-center gap-1.5 sm:gap-2.5 flex-wrap w-full max-w-2xl pb-0.5 [@media(max-height:500px)]:pb-0">
               {state.phase === 'betting' && isMyBetTurn && (
                 <>
                   <div className="flex items-center gap-1 bg-black/35 p-1 rounded-xl border border-amber-300/25">
@@ -982,7 +999,7 @@ export function XiDachGame({
                         amount: selectedBet,
                       })
                     }
-                    className="inline-flex items-center gap-1.5 px-4 sm:px-6 py-1.5 sm:py-2 rounded-xl bg-gradient-to-r from-[#FF6B8B] via-[#FF856D] to-[#F59E0B] hover:brightness-105 text-white font-black text-xs sm:text-sm shadow-lg active:scale-95 transition cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-4 sm:px-6 py-1.5 sm:py-2 [@media(max-height:500px)]:py-1 rounded-xl bg-gradient-to-r from-[#FF6B8B] via-[#FF856D] to-[#F59E0B] hover:brightness-105 text-white font-black text-xs sm:text-sm shadow-lg active:scale-95 transition cursor-pointer"
                   >
                     <Coins className="w-4 h-4" />
                     <span>Đặt Cược ({selectedBet} Xu)</span>
@@ -1007,7 +1024,7 @@ export function XiDachGame({
                           playerId: actingPlayer.id,
                         })
                       }
-                      className="inline-flex items-center gap-1.5 px-4 sm:px-6 py-1.5 sm:py-2 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 hover:brightness-105 disabled:opacity-40 text-[#2D1B2E] font-black text-xs sm:text-sm shadow-lg active:scale-95 transition cursor-pointer"
+                      className="inline-flex items-center gap-1.5 px-4 sm:px-6 py-1.5 sm:py-2 [@media(max-height:500px)]:py-1 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 hover:brightness-105 disabled:opacity-40 text-[#2D1B2E] font-black text-xs sm:text-sm shadow-lg active:scale-95 transition cursor-pointer"
                     >
                       <Plus className="w-4 h-4 stroke-[3]" />
                       <span>Rút Bài 🃏</span>
@@ -1022,7 +1039,7 @@ export function XiDachGame({
                           playerId: actingPlayer.id,
                         })
                       }
-                      className="inline-flex items-center gap-1.5 px-4 sm:px-6 py-1.5 sm:py-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:brightness-105 disabled:opacity-40 disabled:grayscale disabled:cursor-not-allowed text-white font-black text-xs sm:text-sm shadow-lg active:scale-95 transition cursor-pointer"
+                      className="inline-flex items-center gap-1.5 px-4 sm:px-6 py-1.5 sm:py-2 [@media(max-height:500px)]:py-1 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:brightness-105 disabled:opacity-40 disabled:grayscale disabled:cursor-not-allowed text-white font-black text-xs sm:text-sm shadow-lg active:scale-95 transition cursor-pointer"
                     >
                       {amIDealer ? (
                         <>
@@ -1056,7 +1073,7 @@ export function XiDachGame({
                         playerId: actingPlayer.id,
                       })
                     }
-                    className="inline-flex items-center gap-1.5 px-4 sm:px-6 py-1.5 sm:py-2 rounded-xl bg-gradient-to-r from-[#FF6B8B] to-[#F59E0B] hover:brightness-105 text-white font-black text-xs sm:text-sm shadow-lg active:scale-95 transition cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-4 sm:px-6 py-1.5 sm:py-2 [@media(max-height:500px)]:py-1 rounded-xl bg-gradient-to-r from-[#FF6B8B] to-[#F59E0B] hover:brightness-105 text-white font-black text-xs sm:text-sm shadow-lg active:scale-95 transition cursor-pointer"
                   >
                     <Sparkles className="w-4 h-4" />
                     <span>Ván Tiếp Theo (Đổi Nhà Cái)</span>
@@ -1071,7 +1088,7 @@ export function XiDachGame({
                         playerId: actingPlayer.id,
                       })
                     }
-                    className="inline-flex items-center gap-1 px-3 py-1.5 sm:py-2 rounded-xl bg-white/90 hover:bg-white text-[#2D1B2E] font-extrabold text-xs shadow-sm active:scale-95 transition cursor-pointer"
+                    className="inline-flex items-center gap-1 px-3 py-1.5 sm:py-2 [@media(max-height:500px)]:py-1 rounded-xl bg-white/90 hover:bg-white text-[#2D1B2E] font-extrabold text-xs shadow-sm active:scale-95 transition cursor-pointer"
                   >
                     <RotateCcw className="w-3.5 h-3.5" />
                     <span>Đặt lại 1000 Xu</span>
@@ -1081,7 +1098,7 @@ export function XiDachGame({
                     <button
                       type="button"
                       onClick={() => void onBackToLobby()}
-                      className="inline-flex items-center gap-1 px-3 py-1.5 sm:py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 font-extrabold text-xs shadow-sm cursor-pointer"
+                      className="inline-flex items-center gap-1 px-3 py-1.5 sm:py-2 [@media(max-height:500px)]:py-1 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 font-extrabold text-xs shadow-sm cursor-pointer"
                     >
                       <Home className="w-3.5 h-3.5" />
                       <span>Sảnh chờ</span>

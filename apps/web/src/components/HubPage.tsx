@@ -22,6 +22,7 @@ import {
 } from 'lucide-react';
 import type { CoupleThemeId } from '../utils/themes';
 import { FullscreenButton } from './LandscapeGuard';
+import { LoveCounterCard } from './LoveCounterCard';
 import { PwaInstallButton } from './PwaInstallHint';
 import { ThemePicker } from './ThemePicker';
 
@@ -38,6 +39,7 @@ interface HubPageProps {
   themeId: CoupleThemeId;
   onSelectTheme: (id: CoupleThemeId) => void;
   onOpenScoreboard: () => void;
+  onOpenDareWheel: () => void;
   totalMatchesRecorded: number;
   serverAvailable: boolean;
 }
@@ -57,6 +59,7 @@ export function HubPage({
   themeId,
   onSelectTheme,
   onOpenScoreboard,
+  onOpenDareWheel,
   totalMatchesRecorded,
   serverAvailable,
 }: HubPageProps) {
@@ -119,15 +122,15 @@ export function HubPage({
       {/* Top Navbar */}
       <header className="sticky top-0 z-20 backdrop-blur-md bg-[#FFF8F3]/90 border-b border-rose-200/60">
         <div className="max-w-6xl mx-auto safe-px h-12 sm:h-16 flex items-center justify-between gap-1.5 sm:gap-2">
-          <div className="flex items-center gap-2 min-w-0">
+          <div className="flex items-center gap-2 min-w-0 flex-1 overflow-hidden">
             <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-gradient-to-br from-[#FF6B8B] to-[#FF9A76] flex items-center justify-center text-white shadow-md shadow-rose-300/50 shrink-0">
               <Heart className="w-4 h-4 sm:w-5 sm:h-5 fill-white" />
             </div>
-            <div className="min-w-0">
-              <span className="font-extrabold text-sm sm:text-lg tracking-tight text-[#2D1B2E] truncate">
+            <div className="min-w-0 flex items-center gap-2 overflow-hidden">
+              <span className="hidden min-[420px]:block font-extrabold text-sm sm:text-lg tracking-tight text-[#2D1B2E] truncate">
                 Góc Game Hai Đứa
               </span>
-              <span className="hidden lg:inline-block ml-2 text-xs font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-600">
+              <span className="hidden lg:inline-block text-xs font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-600 shrink-0">
                 Vinh & Ly Edition 💕
               </span>
             </div>
@@ -135,6 +138,16 @@ export function HubPage({
 
           <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
             <PwaInstallButton compact />
+
+            <button
+              type="button"
+              onClick={onOpenDareWheel}
+              title="Vòng Quay Hẹn Hò & Hình Phạt Vui"
+              className="inline-flex items-center gap-1 px-2 py-1.5 sm:px-2.5 sm:py-2 rounded-xl bg-gradient-to-r from-[#FF6B8B] to-[#FF9A76] text-white font-extrabold text-[11px] sm:text-xs shadow-xs hover:brightness-105 active:scale-[0.98] transition cursor-pointer"
+            >
+              <span className="leading-none text-sm">🎡</span>
+              <span className="hidden md:inline">Vòng Quay</span>
+            </button>
 
             <button
               type="button"
@@ -225,13 +238,13 @@ export function HubPage({
               </h1>
               <p className="text-rose-50/95 text-xs sm:text-sm lg:text-base font-medium max-w-xl leading-relaxed">
                 Tạo phòng trong 3 giây, gửi link mời cho người thương và đổi mượt giữa{' '}
-                <strong>12 trò chơi siêu vui</strong> ngay trong cùng 1 phòng — từ{' '}
+                <strong>{availableGames.length} trò chơi siêu vui</strong> ngay trong cùng 1 phòng — từ{' '}
                 <strong>Game Bài Việt</strong> (Tiến Lên, Liêng, Phỏm, Xì Dách, UNO) đến{' '}
-                <strong>Cờ & Chiến Thuật</strong> và <strong>Mini-game Cặp Đôi</strong>!
+                <strong>Cờ & Chiến Thuật</strong> và <strong>Khúc Côn Cầu & Mini-game Cặp Đôi</strong>!
               </p>
             </div>
 
-            <div className="relative pt-4 sm:pt-6 flex flex-wrap gap-2.5 sm:gap-3">
+            <div className="relative pt-4 sm:pt-6 flex flex-wrap gap-2 sm:gap-2.5">
               <button
                 type="button"
                 onClick={() => onOpenCreate('monopoly')}
@@ -246,7 +259,15 @@ export function HubPage({
                 className="inline-flex items-center gap-2 px-4 py-2.5 sm:px-5 sm:py-3 rounded-2xl bg-white/20 hover:bg-white/30 backdrop-blur-xs text-white border border-white/35 font-extrabold text-xs sm:text-sm transition cursor-pointer"
               >
                 <DoorOpen className="w-4 h-4" />
-                Vào Phòng Bằng Mã
+                Vào Bằng Mã
+              </button>
+              <button
+                type="button"
+                onClick={onOpenDareWheel}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2.5 sm:px-4 sm:py-3 rounded-2xl bg-white/20 hover:bg-white/30 backdrop-blur-xs text-white border border-white/35 font-extrabold text-xs sm:text-sm transition cursor-pointer"
+              >
+                <span>🎡</span>
+                Vòng Quay
               </button>
               <button
                 type="button"
@@ -300,7 +321,7 @@ export function HubPage({
                 <label className="block text-[11px] sm:text-xs font-bold text-slate-500 mb-1.5">
                   Chọn nhân vật dễ thương
                 </label>
-                <div className="grid grid-cols-3 gap-1.5 sm:gap-2">
+                <div className="grid grid-cols-2 lg:grid-cols-3 gap-1.5 sm:gap-2">
                   {PLAYER_AVATARS.map((av) => {
                     const selected = av.id === profile.avatarId;
                     return (
@@ -308,7 +329,7 @@ export function HubPage({
                         key={av.id}
                         type="button"
                         onClick={() => handleSelectAvatar(av.id)}
-                        className={`flex items-center gap-1.5 px-2 py-1.5 sm:px-2.5 sm:py-2 rounded-xl sm:rounded-2xl border-2 text-left transition cursor-pointer ${
+                        className={`flex items-center gap-1.5 px-2 py-1.5 rounded-xl sm:rounded-2xl border-2 text-left transition cursor-pointer ${
                           selected
                             ? 'shadow-sm scale-[1.02]'
                             : 'bg-white border-rose-100 hover:border-rose-200'
@@ -319,7 +340,7 @@ export function HubPage({
                             : undefined
                         }
                       >
-                        <span className="text-lg sm:text-xl leading-none">{av.emoji}</span>
+                        <span className="text-base sm:text-lg leading-none shrink-0">{av.emoji}</span>
                         <span className="text-[11px] sm:text-xs font-extrabold text-[#2D1B2E] truncate">
                           {av.name}
                         </span>
@@ -337,15 +358,20 @@ export function HubPage({
           </div>
         </section>
 
-        {/* Couple Arcade Grid: All 12 Available Games with Category Filter Pills */}
+        {/* Couple Love Counter & Daily Sweet Prompt */}
+        <section>
+          <LoveCounterCard defaultPartnerA={profile.name} />
+        </section>
+
+        {/* Couple Arcade Grid: All 14 Available Games with Category Filter Pills */}
         <section className="space-y-3.5 sm:space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-            <h2 className="text-lg sm:text-2xl font-black flex items-center gap-2">
-              <span>🌟</span> Kho 12 Trò Chơi Hai Đứa
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
+            <h2 className="text-lg sm:text-2xl font-black flex items-center gap-2 shrink-0">
+              <span>🌟</span> Kho {availableGames.length} Trò Chơi Hai Đứa
             </h2>
 
             {/* Category Filter Pills */}
-            <div className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0">
+            <div className="flex flex-wrap items-center gap-1.5">
               {filterTabs.map((tab) => {
                 const active = categoryFilter === tab.id;
                 return (
@@ -500,7 +526,7 @@ export function HubPage({
       </main>
 
       <footer className="py-5 text-center text-xs font-semibold opacity-65 safe-px">
-        Làm bằng tất cả sự yêu thương cho Góc Game Hai Đứa 💕 • 12 Trò Chơi Online Miễn Phí trên GitHub Pages & Socket.IO
+        Làm bằng tất cả sự yêu thương cho Góc Game Hai Đứa 💕 • {availableGames.length} Trò Chơi Online Miễn Phí trên GitHub Pages & Socket.IO
       </footer>
     </div>
   );

@@ -110,7 +110,7 @@ export function ScoreboardModal({
             </div>
             <div className="min-w-0">
               <h2 className="font-black text-base sm:text-lg text-[#2D1B2E] truncate">
-                🏆 Bảng Vàng Cặp Đôi
+                Bảng Vàng Cặp Đôi
               </h2>
               <p className="text-[11px] font-bold text-slate-400 truncate">
                 {summary.totalMatches} trận đã đấu • {summary.unlockedAchievementCount}/
@@ -122,7 +122,7 @@ export function ScoreboardModal({
           <button
             type="button"
             onClick={onClose}
-            aria-label="Đóng bảng vàng"
+            aria-label="Đóng"
             className="p-2 rounded-xl hover:bg-rose-50 text-slate-500 hover:text-rose-600 transition cursor-pointer"
           >
             <X className="w-4 h-4 sm:w-5 sm:h-5" />

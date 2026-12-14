@@ -587,7 +587,7 @@ export function DrawGuessGame({
       )}
 
       {/* Compact Top Bar (h-10 sm:h-12 shrink-0) */}
-      <header className="h-10 sm:h-12 shrink-0 px-2 sm:px-4 bg-white/85 backdrop-blur-md border-b border-rose-200/70 flex items-center justify-between gap-2 z-20">
+      <header className="h-10 sm:h-12 [@media(max-height:500px)]:h-9 shrink-0 px-2 sm:px-4 bg-white/85 backdrop-blur-md border-b border-rose-200/70 flex items-center justify-between gap-2 z-20">
         {/* Left: Back + Title + Round */}
         <div className="flex items-center gap-1.5 sm:gap-2 min-w-0 shrink-0">
           <button
@@ -738,7 +738,7 @@ export function DrawGuessGame({
       </header>
 
       {/* Main Content Row: Zero vertical scroll */}
-      <main className="flex-1 min-h-0 flex flex-row gap-2 p-1.5 sm:p-3 overflow-hidden">
+      <main className="flex-1 min-h-0 flex flex-row gap-2 p-1.5 sm:p-3 [@media(max-height:500px)]:p-1.5 overflow-hidden">
         {/* LEFT COLUMN: Canvas + Compact Bottom Drawing Toolbar */}
         <section className="flex-1 min-w-0 h-full flex flex-col gap-1.5 min-h-0">
           {/* Responsive Canvas Stage */}
@@ -975,9 +975,9 @@ export function DrawGuessGame({
 
           {/* Compact Bottom Drawing Toolbar */}
           {isDrawer && state.phase === 'drawing' && drawer ? (
-            <div className="h-9 sm:h-11 shrink-0 px-2 rounded-xl bg-white/95 border border-rose-200/80 shadow-xs flex items-center justify-between gap-1.5 overflow-x-auto">
+            <div className="h-9 sm:h-10 lg:h-11 [@media(max-height:500px)]:h-9 shrink-0 px-1.5 md:px-2 rounded-xl bg-white/95 border border-rose-200/80 shadow-xs flex items-center justify-between gap-1 md:gap-1.5 overflow-hidden">
               {/* 10 Color Dots */}
-              <div className="flex items-center gap-1 shrink-0">
+              <div className="flex items-center gap-[2.5px] md:gap-1 lg:gap-1.5 shrink-0">
                 {PALETTE_COLORS.map((hex) => {
                   const active = !isEraser && selectedColor === hex;
                   return (
@@ -989,7 +989,7 @@ export function DrawGuessGame({
                         setIsEraser(false);
                       }}
                       style={{ backgroundColor: hex }}
-                      className={`w-5 h-5 sm:w-6 sm:h-6 rounded-full transition cursor-pointer shrink-0 ${
+                      className={`w-4 h-4 md:w-5 md:h-5 lg:w-6 lg:h-6 rounded-full transition cursor-pointer shrink-0 ${
                         active
                           ? 'ring-2 ring-offset-1 ring-rose-500 scale-110'
                           : 'border border-black/15 hover:scale-105'
@@ -1001,10 +1001,10 @@ export function DrawGuessGame({
                 })}
               </div>
 
-              <div className="w-px h-5 bg-rose-200/80 shrink-0" />
+              <div className="w-px h-4 lg:h-5 bg-rose-200/80 shrink-0" />
 
               {/* 3 Brush Sizes */}
-              <div className="flex items-center gap-1 shrink-0">
+              <div className="flex items-center gap-[2.5px] md:gap-1 shrink-0">
                 {BRUSH_SIZES.map((b) => {
                   const active = brushSize === b.value;
                   return (
@@ -1012,7 +1012,7 @@ export function DrawGuessGame({
                       key={b.value}
                       type="button"
                       onClick={() => setBrushSize(b.value)}
-                      className={`w-6 h-6 sm:w-7 sm:h-7 rounded-lg flex items-center justify-center border transition cursor-pointer ${
+                      className={`w-[22px] h-[22px] md:w-6 md:h-6 lg:w-7 lg:h-7 rounded-lg flex items-center justify-center border transition cursor-pointer ${
                         active
                           ? 'bg-rose-100 border-rose-400 text-rose-700'
                           : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-rose-50'
@@ -1028,21 +1028,22 @@ export function DrawGuessGame({
                 })}
               </div>
 
-              <div className="w-px h-5 bg-rose-200/80 shrink-0" />
+              <div className="w-px h-4 lg:h-5 bg-rose-200/80 shrink-0" />
 
               {/* Tools: Eraser, Undo, Clear, Hint, End Turn */}
-              <div className="flex items-center gap-1 shrink-0">
+              <div className="flex items-center gap-[3px] md:gap-1 shrink-0">
                 <button
                   type="button"
                   onClick={() => setIsEraser((v) => !v)}
-                  className={`p-1.5 rounded-lg border transition cursor-pointer ${
+                  className={`w-6 h-6 lg:w-8 lg:h-8 rounded-lg border flex items-center justify-center transition cursor-pointer ${
                     isEraser
                       ? 'bg-rose-500 border-rose-600 text-white'
                       : 'bg-white border-rose-200 text-slate-600 hover:bg-rose-50'
                   }`}
                   title="Tẩy"
+                  aria-label="Tẩy"
                 >
-                  <Eraser className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                  <Eraser className="w-3.5 h-3.5 lg:w-4 lg:h-4" />
                 </button>
 
                 <button
@@ -1051,10 +1052,11 @@ export function DrawGuessGame({
                   onClick={() =>
                     void dispatchAction({ type: 'UNDO_STROKE', playerId: drawer.id })
                   }
-                  className="p-1.5 rounded-lg bg-white border border-rose-200 text-slate-600 hover:bg-rose-50 disabled:opacity-40 transition cursor-pointer"
+                  className="w-6 h-6 lg:w-8 lg:h-8 rounded-lg bg-white border border-rose-200 text-slate-600 hover:bg-rose-50 disabled:opacity-40 flex items-center justify-center transition cursor-pointer"
                   title="Hoàn tác (Ctrl+Z)"
+                  aria-label="Hoàn tác"
                 >
-                  <Undo2 className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                  <Undo2 className="w-3.5 h-3.5 lg:w-4 lg:h-4" />
                 </button>
 
                 <button
@@ -1063,10 +1065,11 @@ export function DrawGuessGame({
                   onClick={() =>
                     void dispatchAction({ type: 'CLEAR_CANVAS', playerId: drawer.id })
                   }
-                  className="p-1.5 rounded-lg bg-white border border-rose-200 text-rose-600 hover:bg-rose-50 disabled:opacity-40 transition cursor-pointer"
+                  className="w-6 h-6 lg:w-8 lg:h-8 rounded-lg bg-white border border-rose-200 text-rose-600 hover:bg-rose-50 disabled:opacity-40 flex items-center justify-center transition cursor-pointer"
                   title="Xóa toàn bộ bảng"
+                  aria-label="Xóa toàn bộ bảng"
                 >
-                  <Trash2 className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                  <Trash2 className="w-3.5 h-3.5 lg:w-4 lg:h-4" />
                 </button>
 
                 <button
@@ -1075,12 +1078,13 @@ export function DrawGuessGame({
                   onClick={() =>
                     void dispatchAction({ type: 'REVEAL_HINT', playerId: drawer.id })
                   }
-                  className="inline-flex items-center gap-0.5 px-2 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-800 disabled:opacity-40 text-[11px] font-extrabold transition cursor-pointer"
+                  className="h-6 lg:h-8 inline-flex items-center gap-0.5 px-1.5 lg:px-2 rounded-lg bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-800 disabled:opacity-40 text-[10px] lg:text-xs font-extrabold transition cursor-pointer shrink-0"
                   title="Mở 1 chữ cái gợi ý"
+                  aria-label="Mở gợi ý"
                 >
-                  <Lightbulb className="w-3.5 h-3.5 text-amber-500" />
-                  <span className="hidden md:inline">Gợi ý</span>
-                  <span>
+                  <Lightbulb className="w-3 h-3 lg:w-3.5 lg:h-3.5 text-amber-500 shrink-0" />
+                  <span className="hidden xl:inline">Gợi ý</span>
+                  <span className="tabular-nums">
                     {hintInfo.used}/{hintInfo.max}
                   </span>
                 </button>
@@ -1090,11 +1094,12 @@ export function DrawGuessGame({
                   onClick={() =>
                     void dispatchAction({ type: 'END_DRAW_TURN', playerId: drawer.id })
                   }
-                  className="inline-flex items-center gap-0.5 px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-700 text-[11px] font-extrabold transition cursor-pointer"
+                  className="h-6 lg:h-8 inline-flex items-center justify-center gap-0.5 px-1.5 lg:px-2 rounded-lg bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-700 text-[10px] lg:text-xs font-extrabold transition cursor-pointer shrink-0"
                   title="Kết thúc lượt vẽ"
+                  aria-label="Kết thúc lượt vẽ"
                 >
-                  <SkipForward className="w-3.5 h-3.5" />
-                  <span className="hidden lg:inline">Xong</span>
+                  <SkipForward className="w-3.5 h-3.5 shrink-0" />
+                  <span className="hidden xl:inline">Xong</span>
                 </button>
               </div>
             </div>
@@ -1115,7 +1120,7 @@ export function DrawGuessGame({
         </section>
 
         {/* RIGHT PANEL: Compact Scores + Live Guess Stream + Quick Reactions + Guess Input */}
-        <aside className="w-[225px] sm:w-[285px] lg:w-[320px] shrink-0 h-full flex flex-col gap-1.5 min-h-0">
+        <aside className="w-[210px] md:w-[235px] lg:w-[320px] shrink-0 h-full flex flex-col gap-1.5 min-h-0">
           {/* Compact Player Scores */}
           <div className="shrink-0 rounded-xl bg-white/90 border border-rose-200/80 p-1.5 shadow-2xs">
             <div className="grid grid-cols-2 gap-1">

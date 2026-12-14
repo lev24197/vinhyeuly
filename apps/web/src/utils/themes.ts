@@ -134,8 +134,34 @@ function ensureThemeOverrideStyles(): void {
       border-color: rgba(192, 132, 252, 0.28) !important;
       color: #F8F4FF;
     }
-    html[data-theme="midnight"] header .text-\\[\\#2D1B2E\\] {
+    html[data-theme="midnight"] header .text-\\[\\#2D1B2E\\]:not(.bg-white):not([role="listbox"] *) {
       color: #F8F4FF !important;
+    }
+    html[data-theme="midnight"] header button.bg-white:not([role="option"]),
+    html[data-theme="midnight"] header button.bg-white:not([role="option"]) .text-\\[\\#2D1B2E\\] {
+      color: #2D1B2E !important;
+    }
+    html[data-theme="midnight"] header [role="listbox"] {
+      background-color: #251C3D !important;
+      border-color: rgba(192, 132, 252, 0.45) !important;
+      color: #F8F4FF !important;
+    }
+    html[data-theme="midnight"] header [role="listbox"] button[role="option"] {
+      background-color: transparent !important;
+      color: #F8F4FF !important;
+    }
+    html[data-theme="midnight"] header [role="listbox"] button[role="option"][aria-selected="true"] {
+      background-color: rgba(192, 132, 252, 0.22) !important;
+      border-color: rgba(244, 114, 182, 0.65) !important;
+    }
+    html[data-theme="midnight"] header [role="listbox"] button[role="option"]:hover {
+      background-color: rgba(255, 255, 255, 0.08) !important;
+    }
+    html[data-theme="midnight"] header [role="listbox"] button[role="option"] .text-\\[\\#2D1B2E\\] {
+      color: #F8F4FF !important;
+    }
+    html[data-theme="midnight"] header [role="listbox"] button[role="option"] .text-slate-500 {
+      color: #C4B5FD !important;
     }
     html[data-theme="ocean"] header {
       background-color: rgba(240, 249, 255, 0.88) !important;

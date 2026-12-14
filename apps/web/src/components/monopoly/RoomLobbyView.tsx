@@ -1,7 +1,8 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   COUPLE_GAMES,
   COUPLE_QUIZ_CATEGORIES,
+  DEFAULT_AIR_HOCKEY_SETTINGS,
   DEFAULT_BATTLESHIP_SETTINGS,
   DEFAULT_CARO_SETTINGS,
   DEFAULT_COUPLE_QUIZ_SETTINGS,
@@ -18,11 +19,14 @@ import {
   asMonopolySettings,
   getAvatarById,
   getGameMeta,
+  type AirHockeyBotLevel,
+  type AirHockeyTargetScore,
   type GameId,
   type MemoryDifficulty,
   type PartialGameSettings,
   type PlayerProfile,
   type ReactionEmoji,
+  type ReactionEvent,
   type RoomSnapshot,
   type TransportMode,
 } from '@couple-games/shared';
@@ -41,6 +45,7 @@ import {
   UserPlus,
   Wifi,
 } from 'lucide-react';
+import { soundManager } from '../../utils/sound';
 import { buildInviteUrl } from '../../utils/storage';
 import { FullscreenButton } from '../LandscapeGuard';
 
@@ -82,6 +87,35 @@ export function RoomLobbyView({
   const [error, setError] = useState<string | null>(null);
   const [starting, setStarting] = useState(false);
   const [switchingGameId, setSwitchingGameId] = useState<GameId | null>(null);
+  const [floatingReactions, setFloatingReactions] = useState<
+    Array<ReactionEvent & { leftPct: number }>
+  >([]);
+  const seenReactionIds = useRef<Set<string>>(
+    new Set(snapshot.recentReactions.map((r) => r.id))
+  );
+
+  // Spawn joyful floating emoji reactions in the lobby whenever anyone reacts
+  useEffect(() => {
+    const fresh: Array<ReactionEvent & { leftPct: number }> = [];
+    for (const r of snapshot.recentReactions) {
+      if (!seenReactionIds.current.has(r.id)) {
+        seenReactionIds.current.add(r.id);
+        fresh.push({
+          ...r,
+          leftPct: 16 + Math.floor(Math.random() * 68),
+        });
+      }
+    }
+    if (fresh.length === 0) return;
+    soundManager.playReaction();
+    setFloatingReactions((prev) => [...prev, ...fresh]);
+
+    const timer = setTimeout(() => {
+      const ids = new Set(fresh.map((f) => f.id));
+      setFloatingReactions((prev) => prev.filter((item) => !ids.has(item.id)));
+    }, 2700);
+    return () => clearTimeout(timer);
+  }, [snapshot.recentReactions]);
 
   const isHost = snapshot.hostId === myPlayerId;
   const inviteUrl = buildInviteUrl(snapshot.roomCode, mode, customServerUrl);
@@ -206,9 +240,35 @@ export function RoomLobbyView({
   );
   const memoryDifficulty: MemoryDifficulty =
     snapshot.settings?.difficulty === 'hard' ? 'hard' : DEFAULT_MEMORY_SETTINGS.difficulty;
+  const airHockeyTargetScore: AirHockeyTargetScore =
+    snapshot.settings?.targetScore === 5 || snapshot.settings?.targetScore === 10
+      ? snapshot.settings.targetScore
+      : DEFAULT_AIR_HOCKEY_SETTINGS.targetScore;
+  const airHockeyBotLevel: AirHockeyBotLevel =
+    snapshot.settings?.botLevel === 'chill' || snapshot.settings?.botLevel === 'pro'
+      ? snapshot.settings.botLevel
+      : DEFAULT_AIR_HOCKEY_SETTINGS.botLevel;
 
   return (
-    <div className="min-h-[100dvh] py-3 sm:py-5 safe-px max-w-5xl mx-auto space-y-4">
+    <div className="min-h-[100dvh] py-3 sm:py-5 safe-px max-w-5xl mx-auto space-y-4 relative">
+      {/* Floating Lobby Emoji Reactions Overlay */}
+      {floatingReactions.length > 0 && (
+        <div className="fixed inset-0 pointer-events-none overflow-hidden z-40">
+          {floatingReactions.map((r) => (
+            <div
+              key={r.id}
+              style={{ left: `${r.leftPct}%`, bottom: '18%' }}
+              className="absolute animate-float-reaction flex flex-col items-center"
+            >
+              <span className="text-3xl sm:text-4xl drop-shadow-md">{r.emoji}</span>
+              <span className="text-[10px] font-black px-2 py-0.5 rounded-full bg-white/95 text-rose-600 shadow-sm border border-rose-100 whitespace-nowrap">
+                {r.senderName}
+              </span>
+            </div>
+          ))}
+        </div>
+      )}
+
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <button
@@ -1007,6 +1067,81 @@ export function RoomLobbyView({
                         {opt.label}
                       </button>
                     ))}
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* CONNECT 4 INFO */}
+            {snapshot.gameId === 'connect4' && (
+              <div className="p-3 rounded-2xl bg-rose-50/80 border border-rose-200 text-xs font-semibold text-rose-950 leading-relaxed space-y-1">
+                <div>
+                  🔴 <strong>Luật Thả Xu 4 Hàng (Connect 4 — 7×6):</strong>
+                </div>
+                <ul className="list-disc pl-4 space-y-0.5 text-[11px]">
+                  <li>Hai người luân phiên thả quân ❤️ Hồng / 💛 Vàng vào 7 cột — quân rơi theo trọng lực xuống ô trống thấp nhất.</li>
+                  <li>Xếp đủ <strong>4 quân liên tiếp</strong> theo hàng ngang, cột dọc hoặc đường chéo sẽ thắng ngay!</li>
+                  <li>Chế độ đấu Bot dùng trí tuệ Minimax Alpha-Beta phản công cực sắc bén.</li>
+                </ul>
+              </div>
+            )}
+
+            {/* AIR HOCKEY SETTINGS */}
+            {snapshot.gameId === 'airhockey' && (
+              <div className="space-y-3">
+                <div className="p-3 rounded-2xl bg-cyan-50/80 border border-cyan-200 text-xs font-semibold text-cyan-950 leading-relaxed">
+                  🏒 <strong>Khúc Côn Cầu Bàn 60fps:</strong> Hỗ trợ <strong>2 ngón đa chạm cùng lúc</strong> trên 1 điện thoại ngang (mỗi người kéo vợt ở nửa sân của mình) hoặc đấu solo với Bot AI!
+                </div>
+                <div className="grid sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-xs font-bold text-slate-500 mb-1.5">
+                      Số bàn thắng để vô địch
+                    </label>
+                    <div className="grid grid-cols-3 gap-1.5">
+                      {([5, 7, 10] as const).map((score) => (
+                        <button
+                          key={score}
+                          type="button"
+                          disabled={!isHost}
+                          onClick={() => onUpdateSettings({ targetScore: score })}
+                          className={`py-2 px-2 rounded-xl border-2 text-xs font-extrabold transition ${
+                            airHockeyTargetScore === score
+                              ? 'border-cyan-400 bg-cyan-50 text-cyan-700'
+                              : 'border-slate-200 text-slate-500'
+                          } ${isHost ? 'cursor-pointer' : 'opacity-75 cursor-default'}`}
+                        >
+                          Chạm {score}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold text-slate-500 mb-1.5">
+                      Độ khó Bot AI
+                    </label>
+                    <div className="grid grid-cols-3 gap-1.5">
+                      {(
+                        [
+                          { id: 'chill', label: '🌸 Chill' },
+                          { id: 'normal', label: '⚡ Chuẩn' },
+                          { id: 'pro', label: '🔥 Pro' },
+                        ] as const
+                      ).map((opt) => (
+                        <button
+                          key={opt.id}
+                          type="button"
+                          disabled={!isHost}
+                          onClick={() => onUpdateSettings({ botLevel: opt.id })}
+                          className={`py-2 px-1.5 rounded-xl border-2 text-xs font-extrabold transition ${
+                            airHockeyBotLevel === opt.id
+                              ? 'border-pink-400 bg-pink-50 text-pink-700'
+                              : 'border-slate-200 text-slate-500'
+                          } ${isHost ? 'cursor-pointer' : 'opacity-75 cursor-default'}`}
+                        >
+                          {opt.label}
+                        </button>
+                      ))}
+                    </div>
                   </div>
                 </div>
               </div>

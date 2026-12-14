@@ -509,7 +509,7 @@ export function applyXiDachAction(
     player.betConfirmed = true;
     state.turnCount += 1;
 
-    addLog(state, '🪙', `${player.name} đặt cược ${amount} Xu.`, rng, player.id);
+    addLog(state, '💰', `${player.name} đặt cược ${amount} Xu.`, rng, player.id);
 
     const nextBetter = findNextUnconfirmedBetter(state, playerIdx);
     if (nextBetter >= 0) {

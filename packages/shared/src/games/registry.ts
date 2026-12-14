@@ -10,7 +10,9 @@ export type GameId =
   | 'uno'
   | 'battleship'
   | 'couplequiz'
-  | 'memory';
+  | 'memory'
+  | 'connect4'
+  | 'airhockey';
 
 export const ALL_GAME_IDS: readonly GameId[] = [
   'monopoly',
@@ -25,6 +27,8 @@ export const ALL_GAME_IDS: readonly GameId[] = [
   'battleship',
   'couplequiz',
   'memory',
+  'connect4',
+  'airhockey',
 ] as const;
 
 export type GameCategory = 'board' | 'card' | 'couple';
@@ -281,6 +285,40 @@ export const COUPLE_GAMES: CoupleGameMeta[] = [
     accentFrom: '#8B5CF6',
     accentTo: '#06B6D4',
     tags: ['Lật thẻ 3D', 'Combo liên hoàn', 'Siêu vui'],
+  },
+  {
+    id: 'connect4',
+    name: 'Thả Xu 4 Hàng',
+    subtitle: 'Connect 4 Trọng Lực 7×6',
+    description:
+      'Thả quân rơi theo trọng lực xếp 4 hàng ngang – dọc – chéo liên tiếp, đấu trí cực cuốn với Bot Minimax thông minh hoặc người thương!',
+    emoji: '🔴',
+    status: 'available',
+    playersLabel: '2 người (có Bot AI)',
+    durationLabel: '3 – 8 phút',
+    minPlayers: 2,
+    maxPlayers: 2,
+    category: 'board',
+    accentFrom: '#E11D48',
+    accentTo: '#F59E0B',
+    tags: ['Bảng 7×6', 'Bot Minimax', 'Nhanh & Gay cấn'],
+  },
+  {
+    id: 'airhockey',
+    name: 'Khúc Côn Cầu Bàn',
+    subtitle: 'Đa Chạm 60fps Siêu Mượt',
+    description:
+      'Đấu khúc côn cầu tốc độ cao 60fps ngay trên điện thoại ngang — hỗ trợ 2 ngón đa chạm cùng lúc trên 1 máy hoặc đấu Bot AI siêu phản xạ!',
+    emoji: '🏒',
+    status: 'available',
+    playersLabel: '2 người (Đa chạm / Bot AI)',
+    durationLabel: '3 – 6 phút',
+    minPlayers: 2,
+    maxPlayers: 2,
+    category: 'couple',
+    accentFrom: '#06B6D4',
+    accentTo: '#EC4899',
+    tags: ['60fps Đa chạm', 'Phản xạ nhanh', 'Màn hình ngang'],
   },
 ];
 

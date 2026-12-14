@@ -342,8 +342,8 @@ export function BattleshipGame({
   return (
     <div className="h-[100dvh] w-full overflow-hidden flex flex-col bg-gradient-to-br from-[#061829] via-[#0A2540] to-[#0D3354] text-white select-none relative">
       {/* Compact Top Bar */}
-      <header className="h-10 sm:h-11 shrink-0 bg-[#051423]/90 backdrop-blur-md border-b border-sky-400/20 px-2 sm:px-4 flex items-center justify-between gap-2 z-30">
-        <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
+      <header className="h-10 sm:h-11 shrink-0 bg-[#051423]/90 backdrop-blur-md border-b border-sky-400/20 px-2 sm:px-3 lg:px-4 flex items-center justify-between gap-2 z-30 overflow-hidden">
+        <div className="flex items-center gap-1.5 min-w-0 shrink-0">
           <button
             type="button"
             onClick={onLeave}
@@ -353,21 +353,29 @@ export function BattleshipGame({
             <ArrowLeft className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
           </button>
 
-          <span className="font-black text-xs sm:text-sm text-sky-100 truncate">
-            🚢 Bắn Tàu Hải Chiến
+          <span className="font-black text-xs sm:text-sm text-sky-100 whitespace-nowrap shrink-0">
+            🚢 Bắn Tàu<span className="hidden md:inline"> Hải Chiến</span>
           </span>
-          <span className="text-[10px] sm:text-xs font-black px-1.5 py-0.5 rounded-lg bg-sky-500/25 border border-sky-400/35 text-sky-200 shrink-0">
+          <span className="text-[10px] sm:text-xs font-black px-1.5 py-0.5 rounded-lg bg-sky-500/25 border border-sky-400/35 text-sky-200 whitespace-nowrap shrink-0">
             #{snapshot.roomCode}
           </span>
-          <span className="hidden md:inline-flex items-center text-[11px] font-extrabold px-2 py-0.5 rounded-lg bg-amber-400/20 text-amber-200 shrink-0">
+          <span className="hidden lg:inline-flex items-center text-[11px] font-extrabold px-2 py-0.5 rounded-lg bg-amber-400/20 text-amber-200 whitespace-nowrap shrink-0">
             Ván {state.round}
           </span>
         </div>
 
-        {/* Top Bar Fleet Pips */}
-        <div className="hidden sm:flex items-center gap-2 text-xs font-extrabold">
-          <div className="flex items-center gap-1 px-2 py-0.5 rounded-lg bg-sky-500/15 border border-sky-400/25">
-            <span className="text-[10px] text-sky-200">{myPlayer.name}:</span>
+        {/* Top Bar Fleet Pips — guaranteed single-line unclipped row */}
+        <div className="hidden sm:flex items-center gap-1.5 text-xs font-extrabold whitespace-nowrap shrink-0">
+          <div
+            className="flex items-center gap-0.5 sm:gap-1 px-1.5 lg:px-2 py-0.5 rounded-lg bg-sky-500/15 border border-sky-400/25 whitespace-nowrap"
+            title={`Hạm đội ${myPlayer.name}`}
+          >
+            <span className="text-xs leading-none shrink-0">
+              {getAvatarById(myPlayer.avatarId).emoji}
+            </span>
+            <span className="hidden lg:inline text-[10px] text-sky-200 max-w-[78px] truncate">
+              {myPlayer.name}:
+            </span>
             {BATTLESHIP_FLEET.map((spec) => {
               const placed = myPlayer.ships.find((s) => s.shipId === spec.id);
               const sunk = placed?.sunk ?? false;
@@ -375,16 +383,26 @@ export function BattleshipGame({
                 <span
                   key={spec.id}
                   title={`${spec.name} (${spec.length} ô)`}
-                  className={`text-xs transition ${sunk ? 'opacity-25 grayscale line-through' : ''}`}
+                  className={`text-[11px] lg:text-xs leading-none transition ${
+                    sunk ? 'opacity-25 grayscale line-through' : ''
+                  }`}
                 >
                   {spec.emoji}
                 </span>
               );
             })}
           </div>
-          <span className="text-sky-400/60 font-black">VS</span>
-          <div className="flex items-center gap-1 px-2 py-0.5 rounded-lg bg-rose-500/15 border border-rose-400/25">
-            <span className="text-[10px] text-rose-200">{opponent.name}:</span>
+          <span className="text-[10px] text-sky-400/60 font-black uppercase">vs</span>
+          <div
+            className="flex items-center gap-0.5 sm:gap-1 px-1.5 lg:px-2 py-0.5 rounded-lg bg-rose-500/15 border border-rose-400/25 whitespace-nowrap"
+            title={`Hạm đội ${opponent.name}`}
+          >
+            <span className="text-xs leading-none shrink-0">
+              {getAvatarById(opponent.avatarId).emoji}
+            </span>
+            <span className="hidden lg:inline text-[10px] text-rose-200 max-w-[78px] truncate">
+              {opponent.name}:
+            </span>
             {BATTLESHIP_FLEET.map((spec) => {
               const placed = opponent.ships.find((s) => s.shipId === spec.id);
               const sunk = placed?.sunk ?? false;
@@ -392,7 +410,9 @@ export function BattleshipGame({
                 <span
                   key={spec.id}
                   title={`${spec.name} (${spec.length} ô)`}
-                  className={`text-xs transition ${sunk ? 'opacity-25 grayscale line-through' : ''}`}
+                  className={`text-[11px] lg:text-xs leading-none transition ${
+                    sunk ? 'opacity-25 grayscale line-through' : ''
+                  }`}
                 >
                   {spec.emoji}
                 </span>
@@ -401,9 +421,9 @@ export function BattleshipGame({
           </div>
         </div>
 
-        <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
+        <div className="flex items-center gap-1 shrink-0">
           {connectionStatus === 'reconnecting' && (
-            <span className="text-[10px] font-bold px-2 py-0.5 rounded-lg bg-amber-500/30 text-amber-200 animate-pulse">
+            <span className="text-[10px] font-bold px-2 py-0.5 rounded-lg bg-amber-500/30 text-amber-200 animate-pulse whitespace-nowrap">
               Đang nối lại...
             </span>
           )}
@@ -412,7 +432,7 @@ export function BattleshipGame({
             <button
               type="button"
               onClick={handleCopyInvite}
-              className="inline-flex items-center gap-1 px-2 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-sky-100 font-extrabold text-[11px] transition cursor-pointer"
+              className="inline-flex items-center gap-1 p-1.5 lg:px-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-sky-100 font-extrabold text-[11px] transition cursor-pointer whitespace-nowrap"
               title="Copy link mời"
             >
               {copiedInvite ? (
@@ -420,7 +440,7 @@ export function BattleshipGame({
               ) : (
                 <Link2 className="w-3.5 h-3.5" />
               )}
-              <span className="hidden sm:inline">{copiedInvite ? 'Đã copy!' : 'Mời'}</span>
+              <span className="hidden lg:inline">{copiedInvite ? 'Đã copy!' : 'Mời'}</span>
             </button>
           )}
 
@@ -438,11 +458,11 @@ export function BattleshipGame({
           <button
             type="button"
             onClick={() => setShowChatDrawer((v) => !v)}
-            className="relative inline-flex items-center gap-1 px-2 py-1.5 rounded-xl bg-rose-500/25 hover:bg-rose-500/40 border border-rose-300/35 text-rose-100 font-extrabold text-[11px] transition cursor-pointer"
+            className="relative inline-flex items-center gap-1 p-1.5 lg:px-2 rounded-xl bg-rose-500/25 hover:bg-rose-500/40 border border-rose-300/35 text-rose-100 font-extrabold text-[11px] transition cursor-pointer whitespace-nowrap"
             title="Mở Chat & Nhật ký"
           >
             <MessageCircleHeart className="w-3.5 h-3.5" />
-            <span className="hidden md:inline">Chat</span>
+            <span className="hidden lg:inline">Chat</span>
             {unreadChat > 0 && (
               <span className="absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-amber-400 text-amber-950 text-[9px] font-black flex items-center justify-center">
                 {unreadChat > 9 ? '9+' : unreadChat}

@@ -125,23 +125,25 @@ function PlayingCard({
     return (
       <div
         style={style}
-        className={`relative bg-white rounded-lg sm:rounded-xl border shadow-lg select-none flex flex-col justify-between p-1 sm:p-1.5 transition-transform duration-200 ${
+        className={`relative bg-white rounded-lg [@media(min-height:520px)]:rounded-xl border shadow-lg select-none flex flex-col justify-between p-1 [@media(min-height:520px)]:p-1.5 transition-transform duration-200 ${
           info.isPig ? 'border-amber-400 bg-gradient-to-b from-white to-amber-50/60' : 'border-slate-200'
-        } w-[46px] h-[64px] sm:w-[64px] sm:h-[90px] md:w-[74px] md:h-[104px] ${className}`}
+        } w-[44px] h-[60px] [@media(min-height:520px)]:w-[64px] [@media(min-height:520px)]:h-[90px] [@media(min-height:640px)_and_(min-width:768px)]:w-[74px] [@media(min-height:640px)_and_(min-width:768px)]:h-[104px] ${className}`}
       >
         <div className={`flex flex-col items-center leading-none w-fit ${colorClass}`}>
-          <span className="font-black text-xs sm:text-base md:text-lg tracking-tight">
+          <span className="font-black text-xs [@media(min-height:520px)]:text-base [@media(min-height:640px)_and_(min-width:768px)]:text-lg tracking-tight">
             {info.rankLabel}
           </span>
-          <span className="text-[11px] sm:text-sm -mt-0.5">{info.suitSymbol}</span>
+          <span className="text-[11px] [@media(min-height:520px)]:text-sm -mt-0.5">{info.suitSymbol}</span>
         </div>
         <div
           className={`absolute inset-0 flex items-center justify-center pointer-events-none ${colorClass} opacity-85`}
         >
-          <span className="text-xl sm:text-3xl md:text-4xl translate-y-1">{info.suitSymbol}</span>
+          <span className="text-xl [@media(min-height:520px)]:text-3xl [@media(min-height:640px)_and_(min-width:768px)]:text-4xl translate-y-1">
+            {info.suitSymbol}
+          </span>
         </div>
         {info.isPig && (
-          <span className="absolute top-0.5 right-0.5 text-[9px] sm:text-[11px] leading-none">
+          <span className="absolute top-0.5 right-0.5 text-[9px] [@media(min-height:520px)]:text-[11px] leading-none">
             🐷
           </span>
         )}
@@ -157,9 +159,9 @@ function PlayingCard({
       style={style}
       aria-pressed={selected}
       aria-label={`Lá ${info.label}`}
-      className={`relative bg-white rounded-lg sm:rounded-xl border text-left select-none touch-manipulation transition-all duration-150 flex flex-col justify-between p-1 sm:p-1.5 focus:outline-none ${
+      className={`relative bg-white rounded-lg [@media(min-height:520px)]:rounded-xl border text-left select-none touch-manipulation transition-all duration-150 flex flex-col justify-between p-1 [@media(min-height:520px)]:p-1.5 focus:outline-none ${
         selected
-          ? '-translate-y-3 sm:-translate-y-4 ring-2 ring-amber-400 border-amber-400 shadow-[0_10px_22px_rgba(251,191,36,0.45)] z-20'
+          ? '-translate-y-2.5 [@media(min-height:520px)]:-translate-y-4 ring-2 ring-amber-400 border-amber-400 shadow-[0_8px_18px_rgba(251,191,36,0.45)] z-20'
           : 'border-slate-300 shadow-md hover:-translate-y-1.5 active:scale-95'
       } ${
         info.isPig && !selected
@@ -167,24 +169,26 @@ function PlayingCard({
           : ''
       } ${
         disabled ? 'cursor-default' : 'cursor-pointer'
-      } w-[48px] h-[70px] sm:w-[68px] sm:h-[98px] md:w-[80px] md:h-[116px] shrink-0 ${className}`}
+      } w-[50px] h-[68px] [@media(min-width:760px)_and_(max-height:519px)]:w-[56px] [@media(min-width:760px)_and_(max-height:519px)]:h-[70px] [@media(min-height:520px)]:w-[66px] [@media(min-height:520px)]:h-[94px] [@media(min-height:640px)_and_(min-width:768px)]:w-[80px] [@media(min-height:640px)_and_(min-width:768px)]:h-[116px] shrink-0 ${className}`}
     >
       <div className={`flex flex-col items-center leading-none w-fit ${colorClass}`}>
-        <span className="font-black text-[13px] sm:text-base md:text-lg tracking-tight">
+        <span className="font-black text-[13px] [@media(min-height:520px)]:text-base [@media(min-height:640px)_and_(min-width:768px)]:text-lg tracking-tight">
           {info.rankLabel}
         </span>
-        <span className="text-xs sm:text-sm -mt-0.5">{info.suitSymbol}</span>
+        <span className="text-xs [@media(min-height:520px)]:text-sm -mt-0.5">{info.suitSymbol}</span>
       </div>
 
       <div
         className={`absolute inset-0 flex items-center justify-center pointer-events-none ${colorClass} opacity-80`}
       >
-        <span className="text-xl sm:text-3xl md:text-4xl translate-y-1.5">{info.suitSymbol}</span>
+        <span className="text-xl [@media(min-height:520px)]:text-3xl [@media(min-height:640px)_and_(min-width:768px)]:text-4xl translate-y-1.5">
+          {info.suitSymbol}
+        </span>
       </div>
 
       {info.isPig && (
         <span
-          className="absolute top-0.5 right-0.5 text-[9px] sm:text-[11px] leading-none"
+          className="absolute top-0.5 right-0.5 text-[9px] [@media(min-height:520px)]:text-[11px] leading-none"
           title="Heo (2)"
         >
           🐷
@@ -193,7 +197,7 @@ function PlayingCard({
 
       {required && (
         <span
-          className="absolute bottom-0.5 right-0.5 px-1 py-0.5 rounded bg-amber-400 text-[#2D1B2E] font-black text-[8px] sm:text-[9px] leading-none shadow-xs animate-pulse"
+          className="absolute bottom-0.5 right-0.5 px-1 py-0.5 rounded bg-amber-400 text-[#2D1B2E] font-black text-[8px] [@media(min-height:520px)]:text-[9px] leading-none shadow-xs animate-pulse"
           title="Phải đánh kèm lá này ở lượt đầu!"
         >
           ★
@@ -561,8 +565,8 @@ export function TienLenGame({
 
   return (
     <div className="h-[100dvh] w-full overflow-hidden flex flex-col select-none bg-[#FFF8F3]">
-      {/* Compact Top Bar (h-10 sm:h-11) */}
-      <header className="h-10 sm:h-11 shrink-0 backdrop-blur-md bg-[#FFF8F3]/95 border-b border-rose-200/80 px-2 sm:px-4 flex items-center justify-between gap-1.5 z-30">
+      {/* Compact Top Bar */}
+      <header className="h-9 [@media(min-height:520px)]:h-11 shrink-0 backdrop-blur-md bg-[#FFF8F3]/95 border-b border-rose-200/80 px-2 sm:px-4 flex items-center justify-between gap-1.5 z-30">
         <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
           <button
             type="button"
@@ -674,10 +678,10 @@ export function TienLenGame({
       )}
 
       {/* Warm Pastel Outer Frame -> Luxury Deep-Emerald Felt Card Table */}
-      <main className="flex-1 min-h-0 p-1 sm:p-2.5 bg-gradient-to-b from-[#FFF3EC] to-[#FFE7E2] flex flex-col overflow-hidden">
-        <div className="flex-1 min-h-0 flex flex-col justify-between p-1.5 sm:p-3 relative overflow-hidden rounded-2xl sm:rounded-3xl border-[3px] sm:border-4 border-[#F7C5B8] shadow-[inset_0_2px_24px_rgba(0,0,0,0.45),0_8px_24px_rgba(45,27,46,0.12)] bg-[radial-gradient(ellipse_at_center,_#12694F_0%,_#0B4C3A_58%,_#063126_100%)]">
+      <main className="flex-1 min-h-0 p-1 [@media(min-height:520px)]:p-2.5 bg-gradient-to-b from-[#FFF3EC] to-[#FFE7E2] flex flex-col overflow-hidden">
+        <div className="flex-1 min-h-0 flex flex-col justify-between gap-0.5 [@media(min-height:520px)]:gap-2 p-1.5 [@media(min-height:520px)]:p-3 relative overflow-hidden rounded-2xl [@media(min-height:520px)]:rounded-3xl border-2 [@media(min-height:520px)]:border-4 border-[#F7C5B8] shadow-[inset_0_2px_24px_rgba(0,0,0,0.45),0_8px_24px_rgba(45,27,46,0.12)] bg-[radial-gradient(ellipse_at_center,_#12694F_0%,_#0B4C3A_58%,_#063126_100%)]">
           {/* Subtle Decorative Inner Gold Felt Trim */}
-          <div className="pointer-events-none absolute inset-1.5 sm:inset-2.5 rounded-xl sm:rounded-2xl border border-amber-200/15" />
+          <div className="pointer-events-none absolute inset-1 [@media(min-height:520px)]:inset-2.5 rounded-xl [@media(min-height:520px)]:rounded-2xl border border-amber-200/15" />
 
           {/* Floating Emoji Reactions Overlay */}
           <div className="pointer-events-none absolute inset-0 overflow-hidden z-20">
@@ -696,7 +700,7 @@ export function TienLenGame({
           </div>
 
           {/* TOP OPPONENT BAR */}
-          <div className="relative z-10 shrink-0 flex items-center justify-center gap-1.5 sm:gap-3 flex-wrap">
+          <div className="relative z-10 shrink-0 flex items-center justify-center gap-1.5 [@media(min-height:520px)]:gap-3 flex-wrap">
             {opponents.map((opp) => {
               const isTurn =
                 state.phase === 'playing' && currentPlayer.id === opp.id && !opp.finished;
@@ -707,7 +711,7 @@ export function TienLenGame({
               return (
                 <div
                   key={opp.id}
-                  className={`flex items-center gap-1.5 sm:gap-2.5 px-2 sm:px-3 py-1 sm:py-1.5 rounded-xl sm:rounded-2xl backdrop-blur-xs border transition-all ${
+                  className={`flex items-center gap-1.5 [@media(min-height:520px)]:gap-2.5 px-2 [@media(min-height:520px)]:px-3 py-0.5 [@media(min-height:520px)]:py-1.5 rounded-xl [@media(min-height:520px)]:rounded-2xl backdrop-blur-xs border transition-all ${
                     isTurn
                       ? 'bg-emerald-950/75 border-amber-400 ring-2 ring-amber-400/70 shadow-[0_0_16px_rgba(251,191,36,0.45)]'
                       : hasPassed
@@ -716,14 +720,14 @@ export function TienLenGame({
                   }`}
                 >
                   <div
-                    className="w-7 h-7 sm:w-9 sm:h-9 rounded-full flex items-center justify-center text-base sm:text-xl shadow-xs shrink-0"
+                    className="w-6 h-6 [@media(min-height:520px)]:w-9 [@media(min-height:520px)]:h-9 rounded-full flex items-center justify-center text-sm [@media(min-height:520px)]:text-xl shadow-xs shrink-0"
                     style={{ backgroundColor: avatar.bgColor }}
                   >
                     {avatar.emoji}
                   </div>
                   <div className="min-w-0 leading-tight">
                     <div className="flex items-center gap-1">
-                      <span className="font-black text-[11px] sm:text-xs text-white truncate max-w-[78px] sm:max-w-[115px]">
+                      <span className="font-black text-[11px] [@media(min-height:520px)]:text-xs text-white truncate max-w-[85px] sm:max-w-[125px]">
                         {opp.name}
                       </span>
                       {opp.isBot && (
@@ -736,13 +740,13 @@ export function TienLenGame({
                       </span>
                     </div>
 
-                    <div className="flex items-center gap-1.5 mt-0.5">
+                    <div className="flex items-center gap-1.5">
                       {opp.finished && opp.finishRank !== null ? (
                         <span className="text-[10px] font-black px-1.5 py-0.2 rounded-md bg-amber-400 text-[#2D1B2E]">
                           {getRankMedal(opp.finishRank)}
                         </span>
                       ) : (
-                        <span className="text-[10px] sm:text-[11px] font-extrabold text-emerald-100">
+                        <span className="text-[10px] [@media(min-height:520px)]:text-[11px] font-extrabold text-emerald-100">
                           🃏 {opp.hand.length} lá
                         </span>
                       )}
@@ -765,13 +769,13 @@ export function TienLenGame({
             })}
           </div>
 
-          {/* CENTER TABLE FELT: Current Played Combo + Callout Banner + Quick Reactions */}
-          <div className="relative z-10 flex-1 min-h-0 flex flex-col items-center justify-center gap-1 sm:gap-2 px-2">
-            {/* Juicy Callout Pill */}
+          {/* CENTER TABLE FELT: Current Played Combo + Callout Banner (Zero Overlap!) */}
+          <div className="relative z-10 flex-1 min-h-0 flex flex-col items-center justify-center gap-1 [@media(min-height:520px)]:gap-2 px-2 overflow-hidden">
+            {/* Juicy Callout Pill on tall viewports (inlined beside combo pill on short phones!) */}
             {state.lastBanner && (
               <div
                 key={`${state.turnCount}_${state.lastBanner}`}
-                className="animate-pop-in px-3.5 sm:px-5 py-0.5 sm:py-1 rounded-full bg-gradient-to-r from-amber-400 via-orange-500 to-rose-500 text-white font-black text-xs sm:text-base tracking-wide shadow-[0_0_24px_rgba(251,146,60,0.7)] border border-amber-200"
+                className="hidden [@media(min-height:520px)]:block animate-pop-in px-5 py-1 rounded-full bg-gradient-to-r from-amber-400 via-orange-500 to-rose-500 text-white font-black text-sm md:text-base tracking-wide shadow-[0_0_24px_rgba(251,146,60,0.7)] border border-amber-200"
               >
                 {state.lastBanner}
               </div>
@@ -779,67 +783,63 @@ export function TienLenGame({
 
             {/* Played Cards Fan OR Empty Table Prompt */}
             {state.tableCards.length > 0 && state.tableCombo ? (
-              <div className="flex flex-col items-center gap-1 sm:gap-1.5">
+              <div className="flex flex-col items-center gap-0.5 [@media(min-height:520px)]:gap-1.5">
                 <div className="flex items-center justify-center py-0.5">
                   {state.tableCards.map((cid, idx) => {
                     const mid = (state.tableCards.length - 1) / 2;
-                    const angle = (idx - mid) * 3.5;
+                    const angle = (idx - mid) * 3;
                     return (
                       <PlayingCard
                         key={cid}
                         cardId={cid}
                         size="table"
                         style={{ transform: `rotate(${angle}deg)` }}
-                        className={idx === 0 ? '' : '-ml-3.5 sm:-ml-4'}
+                        className={
+                          idx === 0
+                            ? ''
+                            : '-ml-3 [@media(min-height:520px)]:-ml-4'
+                        }
                       />
                     );
                   })}
                 </div>
-                <div className="px-2.5 py-0.5 rounded-full bg-black/35 border border-white/15 text-[10px] sm:text-xs font-extrabold text-emerald-100 flex items-center gap-1.5">
-                  {lastPlayerObj && (
-                    <span>
-                      {getAvatarById(lastPlayerObj.avatarId).emoji} {lastPlayerObj.name}
+                <div className="flex items-center justify-center gap-1.5 flex-wrap">
+                  {state.lastBanner && (
+                    <span className="inline-flex [@media(min-height:520px)]:hidden animate-pop-in px-2.5 py-0.5 rounded-full bg-gradient-to-r from-amber-400 via-orange-500 to-rose-500 text-white font-black text-[10px] border border-amber-200">
+                      {state.lastBanner}
                     </span>
                   )}
-                  <span className="text-amber-300">• {state.tableCombo.label}</span>
+                  <div className="px-2.5 py-0.5 rounded-full bg-black/35 border border-white/15 text-[10px] [@media(min-height:520px)]:text-xs font-extrabold text-emerald-100 flex items-center gap-1.5">
+                    {lastPlayerObj && (
+                      <span>
+                        {getAvatarById(lastPlayerObj.avatarId).emoji} {lastPlayerObj.name}
+                      </span>
+                    )}
+                    <span className="text-amber-300">• {state.tableCombo.label}</span>
+                  </div>
                 </div>
               </div>
             ) : (
-              <div className="px-4 py-2 sm:px-6 sm:py-3.5 rounded-2xl border border-dashed border-emerald-200/30 bg-black/15 text-center">
-                <div className="text-xs sm:text-sm font-black text-emerald-100/90 flex items-center justify-center gap-1.5">
-                  <Sparkles className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-amber-300" />
+              <div className="px-4 py-1.5 [@media(min-height:520px)]:px-6 [@media(min-height:520px)]:py-3.5 rounded-2xl border border-dashed border-emerald-200/30 bg-black/15 text-center">
+                <div className="text-xs [@media(min-height:520px)]:text-sm font-black text-emerald-100/90 flex items-center justify-center gap-1.5">
+                  <Sparkles className="w-3.5 h-3.5 [@media(min-height:520px)]:w-4 [@media(min-height:520px)]:h-4 text-amber-300" />
                   {state.requiredFirstCardId !== null
                     ? `Vòng 1 — Phải đánh kèm ${formatCardLabel(state.requiredFirstCardId)}`
                     : 'Bàn trống — Đánh tự do!'}
                 </div>
-                <div className="text-[10px] sm:text-xs font-bold text-emerald-200/75 mt-0.5">
+                <div className="text-[10px] [@media(min-height:520px)]:text-xs font-bold text-emerald-200/75 mt-0.5">
                   Lượt của {getAvatarById(currentPlayer.avatarId).emoji} {currentPlayer.name}
                 </div>
               </div>
             )}
-
-            {/* Compact Quick-Reaction Bar tucked on bottom-right of center felt */}
-            <div className="hidden sm:flex absolute right-2 bottom-1 items-center gap-0.5 bg-black/30 backdrop-blur-xs px-1.5 py-1 rounded-full border border-white/15">
-              {REACTION_EMOJIS.map((em) => (
-                <button
-                  key={em}
-                  type="button"
-                  onClick={() => void onSendReaction(em)}
-                  title={`Thả ${em}`}
-                  className="text-sm md:text-base hover:scale-125 active:scale-90 transition px-0.5 cursor-pointer"
-                >
-                  {em}
-                </button>
-              ))}
-            </div>
           </div>
 
           {/* BOTTOM PLAYER AREA: Status + Live Combo Pill + Fanned Hand + Thumb Action Bar */}
-          <div className="relative z-10 shrink-0 flex flex-col items-center gap-1 sm:gap-2">
-            {/* Identity + Live Combo Validity Pill + Mobile Mini Reactions */}
+          <div className="relative z-10 shrink-0 flex flex-col items-center gap-1 [@media(min-height:520px)]:gap-2">
+            {/* Identity + Live Combo Validity Pill + Non-Overlapping Quick Reactions */}
             <div className="w-full max-w-4xl flex items-center justify-between gap-1.5 px-1">
               <div
-                className={`flex items-center gap-1.5 px-2 py-0.5 rounded-full border text-[11px] sm:text-xs font-black transition ${
+                className={`flex items-center gap-1.5 px-2 py-0.5 rounded-full border text-[11px] [@media(min-height:520px)]:text-xs font-black transition min-w-0 ${
                   isMyTurn
                     ? 'bg-amber-400 text-[#2D1B2E] border-amber-200 shadow-[0_0_12px_rgba(251,191,36,0.55)]'
                     : 'bg-black/35 text-emerald-100 border-white/15'
@@ -868,7 +868,7 @@ export function TienLenGame({
               {/* Live Combo Validity Pill */}
               {selectionStatus.message && (
                 <div
-                  className={`px-2.5 sm:px-3 py-0.5 rounded-full text-[10px] sm:text-xs font-black border transition truncate max-w-[55vw] ${
+                  className={`px-2.5 sm:px-3 py-0.5 rounded-full text-[10px] [@media(min-height:520px)]:text-xs font-black border transition truncate max-w-[50vw] ${
                     selectionStatus.tone === 'valid'
                       ? 'bg-emerald-500 text-white border-emerald-300 shadow-md'
                       : selectionStatus.tone === 'warn'
@@ -882,14 +882,17 @@ export function TienLenGame({
                 </div>
               )}
 
-              {/* Compact Mobile Reaction Trigger (4 favorites on narrow phones, full bar on sm+) */}
-              <div className="flex sm:hidden items-center gap-0.5 bg-black/30 px-1.5 py-0.5 rounded-full border border-white/15">
-                {REACTION_EMOJIS.slice(0, 4).map((em) => (
+              {/* Non-Overlapping Inline Quick Reactions (4 on compact, all 8 on xl) */}
+              <div className="flex items-center gap-0.5 bg-black/30 px-1.5 py-0.5 rounded-full border border-white/15 shrink-0">
+                {REACTION_EMOJIS.map((em, idx) => (
                   <button
                     key={em}
                     type="button"
                     onClick={() => void onSendReaction(em)}
-                    className="text-xs active:scale-125 transition px-0.5 cursor-pointer"
+                    title={`Thả ${em}`}
+                    className={`${
+                      idx >= 4 ? 'hidden xl:inline-flex' : 'inline-flex'
+                    } text-xs sm:text-sm hover:scale-125 active:scale-90 transition px-0.5 cursor-pointer`}
                   >
                     {em}
                   </button>
@@ -897,9 +900,9 @@ export function TienLenGame({
               </div>
             </div>
 
-            {/* Fanned Hand (or Local Hot-Seat Privacy Curtain) */}
+            {/* Fanned Hand (Fits 13 cards inside 667px with ZERO horizontal scrollbar & ZERO top lift clip!) */}
             {isConcealed ? (
-              <div className="h-[76px] sm:h-[108px] flex items-center justify-center">
+              <div className="h-[74px] [@media(min-height:520px)]:h-[108px] flex items-center justify-center">
                 <button
                   type="button"
                   onClick={() => setHotSeatConcealedFor(null)}
@@ -910,8 +913,8 @@ export function TienLenGame({
                 </button>
               </div>
             ) : (
-              <div className="w-full flex items-end justify-center pt-3 sm:pt-4 pb-0.5 overflow-x-auto no-scrollbar">
-                <div className="flex items-end justify-center px-2">
+              <div className="w-full flex items-end justify-center pt-3 [@media(min-height:520px)]:pt-4 pb-0.5 overflow-visible">
+                <div className="flex items-end justify-center max-w-full px-1">
                   {displayHand.length > 0 ? (
                     displayHand.map((cardId, idx) => (
                       <PlayingCard
@@ -928,13 +931,13 @@ export function TienLenGame({
                           idx === 0
                             ? ''
                             : displayHand.length > 10
-                            ? '-ml-4 sm:-ml-5 md:-ml-5'
-                            : '-ml-2.5 sm:-ml-3.5 md:-ml-4'
+                            ? '-ml-3 [@media(min-height:520px)]:-ml-4 [@media(min-height:640px)_and_(min-width:768px)]:-ml-5'
+                            : '-ml-2 [@media(min-height:520px)]:-ml-3 [@media(min-height:640px)_and_(min-width:768px)]:-ml-4'
                         }
                       />
                     ))
                   ) : (
-                    <div className="h-[64px] sm:h-[90px] flex items-center justify-center text-emerald-100/90 font-black text-xs sm:text-sm">
+                    <div className="h-[64px] [@media(min-height:520px)]:h-[90px] flex items-center justify-center text-emerald-100/90 font-black text-xs sm:text-sm">
                       🎉 Bạn đã đánh hết bài! Đang chờ hoàn tất vòng...
                     </div>
                   )}
@@ -947,7 +950,7 @@ export function TienLenGame({
               <button
                 type="button"
                 onClick={() => setSortMode((m) => (m === 'value' ? 'groups' : 'value'))}
-                className="inline-flex items-center gap-1 px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-xl bg-white/95 hover:bg-white text-[#2D1B2E] font-extrabold text-[11px] sm:text-xs shadow-sm border border-rose-100 active:scale-95 transition cursor-pointer"
+                className="inline-flex items-center gap-1 px-2.5 sm:px-3.5 py-1 [@media(min-height:520px)]:py-2 rounded-xl bg-white/95 hover:bg-white text-[#2D1B2E] font-extrabold text-[11px] [@media(min-height:520px)]:text-xs shadow-sm border border-rose-100 active:scale-95 transition cursor-pointer"
               >
                 <ArrowUpDown className="w-3.5 h-3.5 text-emerald-700" />
                 <span>Xếp bài</span>
@@ -960,7 +963,7 @@ export function TienLenGame({
                 type="button"
                 disabled={selectedIds.length === 0}
                 onClick={() => setSelectedIds([])}
-                className="inline-flex items-center gap-1 px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-xl bg-white/90 hover:bg-white disabled:opacity-45 disabled:cursor-not-allowed text-slate-700 font-extrabold text-[11px] sm:text-xs shadow-sm active:scale-95 transition cursor-pointer"
+                className="inline-flex items-center gap-1 px-2.5 sm:px-3.5 py-1 [@media(min-height:520px)]:py-2 rounded-xl bg-white/90 hover:bg-white disabled:opacity-45 disabled:cursor-not-allowed text-slate-700 font-extrabold text-[11px] [@media(min-height:520px)]:text-xs shadow-sm active:scale-95 transition cursor-pointer"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
                 <span>Bỏ chọn</span>
@@ -970,7 +973,7 @@ export function TienLenGame({
                 type="button"
                 disabled={!isMyTurn || !state.tableCombo || isSubmitting}
                 onClick={handlePass}
-                className="inline-flex items-center gap-1 px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl bg-rose-100 hover:bg-rose-200 disabled:opacity-40 disabled:cursor-not-allowed text-rose-700 font-black text-[11px] sm:text-xs shadow-sm active:scale-95 transition cursor-pointer"
+                className="inline-flex items-center gap-1 px-3 sm:px-4 py-1 [@media(min-height:520px)]:py-2 rounded-xl bg-rose-100 hover:bg-rose-200 disabled:opacity-40 disabled:cursor-not-allowed text-rose-700 font-black text-[11px] [@media(min-height:520px)]:text-xs shadow-sm active:scale-95 transition cursor-pointer"
               >
                 <SkipForward className="w-3.5 h-3.5" />
                 <span>Bỏ lượt</span>
@@ -980,7 +983,7 @@ export function TienLenGame({
                 type="button"
                 disabled={!selectionStatus.canPlay || selectedIds.length === 0 || isSubmitting}
                 onClick={handlePlaySelected}
-                className="inline-flex items-center gap-1.5 px-4 sm:px-6 py-1.5 sm:py-2 rounded-xl bg-gradient-to-r from-[#FF6B8B] via-[#FF856D] to-[#F59E0B] hover:brightness-105 disabled:opacity-40 disabled:grayscale disabled:cursor-not-allowed text-white font-black text-xs sm:text-sm shadow-lg active:scale-95 transition cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-4 sm:px-6 py-1 [@media(min-height:520px)]:py-2 rounded-xl bg-gradient-to-r from-[#FF6B8B] via-[#FF856D] to-[#F59E0B] hover:brightness-105 disabled:opacity-40 disabled:grayscale disabled:cursor-not-allowed text-white font-black text-xs [@media(min-height:520px)]:text-sm shadow-lg active:scale-95 transition cursor-pointer"
               >
                 <Play className="w-3.5 h-3.5 sm:w-4 sm:h-4 fill-current" />
                 <span>Đánh bài!</span>

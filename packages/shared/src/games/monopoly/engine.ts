@@ -1661,5 +1661,8 @@ export function applyMonopolyAction(
       );
       return { state, ok: true };
     }
+
+    default:
+      return { state: prevState, ok: false, error: 'Hành động không hợp lệ.' };
   }
 }

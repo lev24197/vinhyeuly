@@ -311,7 +311,7 @@ export function CoupleQuizGame({
       )}
 
       {/* Compact Top Bar (h-10 sm:h-11) */}
-      <header className="h-10 sm:h-11 shrink-0 px-2 sm:px-4 bg-white/85 backdrop-blur-md border-b border-rose-200/75 flex items-center justify-between gap-2 z-20">
+      <header className="h-10 sm:h-11 [@media(max-height:500px)]:h-9 shrink-0 px-2 sm:px-4 bg-white/85 backdrop-blur-md border-b border-rose-200/75 flex items-center justify-between gap-2 z-20">
         <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
           <button
             type="button"
@@ -401,14 +401,14 @@ export function CoupleQuizGame({
       </header>
 
       {/* Main Show-Stage Row (Zero Vertical Scroll) */}
-      <main className="flex-1 min-h-0 flex flex-row gap-2 sm:gap-3 p-1.5 sm:p-3 overflow-hidden">
+      <main className="flex-1 min-h-0 flex flex-row gap-2 sm:gap-3 [@media(max-height:500px)]:gap-2 p-1.5 sm:p-3 [@media(max-height:500px)]:p-1.5 overflow-hidden">
         {/* LEFT STAGE: Question Spotlight + 2x2 Options + Reveal CTA */}
-        <section className="flex-1 min-w-0 h-full flex flex-col justify-between gap-1.5 sm:gap-2.5 min-h-0">
+        <section className="flex-1 min-w-0 h-full flex flex-col justify-between gap-1.5 sm:gap-2.5 [@media(max-height:500px)]:gap-1.5 min-h-0">
           {/* Question Spotlight Card */}
-          <div className="shrink-0 rounded-2xl bg-white/95 border-2 border-rose-200/85 shadow-sm px-3 py-2 sm:px-5 sm:py-3.5 flex flex-col gap-1">
+          <div className="shrink-0 rounded-2xl bg-white/95 border-2 border-rose-200/85 shadow-sm px-3 py-2 sm:px-5 sm:py-3.5 [@media(max-height:500px)]:px-3 [@media(max-height:500px)]:py-1.5 flex flex-col gap-1 [@media(max-height:500px)]:gap-0.5">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-1.5 min-w-0">
-                <span className="text-[10px] sm:text-xs font-black px-2 py-0.5 rounded-full bg-rose-100 text-rose-600 truncate">
+                <span className="text-[10px] sm:text-xs [@media(max-height:500px)]:text-[10px] font-black px-2 py-0.5 rounded-full bg-rose-100 text-rose-600 truncate">
                   {currentQuestion?.emoji} {currentQuestion?.category}
                 </span>
                 {currentQuestion?.customBy && (
@@ -419,7 +419,7 @@ export function CoupleQuizGame({
               </div>
 
               {state.phase === 'answering' && activeVoter && (
-                <span className="text-[10px] sm:text-xs font-extrabold px-2 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-amber-800 shrink-0">
+                <span className="text-[10px] sm:text-xs [@media(max-height:500px)]:text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-amber-800 shrink-0">
                   {isLocalMode
                     ? `🤫 Lượt ${activeVoter.name} chọn kín`
                     : hasActiveVoterLocked
@@ -430,7 +430,7 @@ export function CoupleQuizGame({
 
               {state.phase === 'reveal' && state.lastVerdict && (
                 <span
-                  className={`text-[10px] sm:text-xs font-black px-2.5 py-0.5 rounded-full shrink-0 animate-pop-in ${
+                  className={`text-[10px] sm:text-xs [@media(max-height:500px)]:text-[10px] font-black px-2.5 py-0.5 rounded-full shrink-0 animate-pop-in ${
                     state.lastMatched
                       ? 'bg-emerald-100 text-emerald-700 border border-emerald-300'
                       : 'bg-amber-100 text-amber-800 border border-amber-300'
@@ -442,13 +442,13 @@ export function CoupleQuizGame({
               )}
             </div>
 
-            <h2 className="font-black text-sm sm:text-lg lg:text-xl text-[#2D1B2E] leading-snug">
+            <h2 className="font-black text-sm sm:text-lg lg:text-xl [@media(max-height:500px)]:text-sm [@media(max-height:500px)]:leading-tight text-[#2D1B2E] leading-snug">
               {currentQuestion?.prompt}
             </h2>
           </div>
 
           {/* 2x2 Big Touch-Friendly Option Cards */}
-          <div className="flex-1 min-h-0 grid grid-cols-2 grid-rows-2 gap-1.5 sm:gap-2.5">
+          <div className="flex-1 min-h-0 grid grid-cols-2 grid-rows-2 gap-1.5 sm:gap-2.5 [@media(max-height:500px)]:gap-1.5">
             {currentQuestion?.options.map((optText, idx) => {
               const optionIndex = idx as CoupleQuizOptionIndex;
               const theme = OPTION_THEMES[idx];
@@ -464,6 +464,11 @@ export function CoupleQuizGame({
                 state.lastMatched === true &&
                 votersForOption.length > 0;
 
+              const hasFooterBadges =
+                votersForOption.length > 0 ||
+                (isMyLockedPick && state.phase === 'answering') ||
+                isMatchedOption;
+
               return (
                 <button
                   key={`${currentQuestion.id}_${idx}`}
@@ -478,56 +483,59 @@ export function CoupleQuizGame({
                       optionIndex,
                     });
                   }}
-                  className={`relative rounded-2xl border-2 p-2 sm:p-3.5 text-left flex flex-col justify-between transition shadow-2xs overflow-hidden ${
+                  className={`relative rounded-2xl border-2 p-2 sm:p-3 [@media(max-height:500px)]:px-2.5 [@media(max-height:500px)]:py-1.5 text-left flex flex-col justify-between gap-1 transition shadow-2xs overflow-hidden ${
                     isMatchedOption
                       ? 'bg-gradient-to-br from-emerald-50 to-teal-50 border-emerald-400 ring-2 ring-emerald-300 shadow-md'
                       : isMyLockedPick
                         ? theme.selected
                         : state.phase === 'reveal' && votersForOption.length === 0
-                          ? 'bg-white/60 border-slate-200/70 opacity-60'
+                          ? 'bg-white/60 border-slate-200/70 opacity-65'
                           : theme.idle
                   } ${canPickOption ? 'cursor-pointer active:scale-[0.98]' : 'cursor-default'}`}
                 >
-                  <div className="flex items-start justify-between gap-1.5">
+                  {/* Inline Letter Badge + Crisp Readable Option Text */}
+                  <div className="flex items-start gap-2 min-h-0 flex-1 overflow-hidden">
                     <span
-                      className={`w-6 h-6 sm:w-7 sm:h-7 rounded-xl font-black text-xs sm:text-sm flex items-center justify-center shrink-0 shadow-2xs ${
+                      className={`w-6 h-6 sm:w-7 sm:h-7 [@media(max-height:500px)]:w-5 [@media(max-height:500px)]:h-5 rounded-lg sm:rounded-xl font-black text-xs sm:text-sm [@media(max-height:500px)]:text-[11px] flex items-center justify-center shrink-0 shadow-2xs mt-0.5 ${
                         isMatchedOption ? 'bg-emerald-500 text-white' : theme.badge
                       }`}
                     >
                       {theme.letter}
                     </span>
 
-                    {isMyLockedPick && state.phase === 'answering' && (
-                      <span className="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full bg-rose-500 text-white text-[10px] font-black">
-                        <Lock className="w-2.5 h-2.5" />
-                        Đã chốt
-                      </span>
-                    )}
-
-                    {isMatchedOption && (
-                      <span className="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full bg-emerald-500 text-white text-[10px] font-black">
-                        <Sparkles className="w-2.5 h-2.5" />
-                        Trùng khớp!
-                      </span>
-                    )}
+                    <div className="font-extrabold text-xs sm:text-sm lg:text-base [@media(max-height:500px)]:text-xs [@media(max-height:500px)]:leading-snug text-[#2D1B2E] leading-snug line-clamp-3 min-w-0 flex-1 my-auto">
+                      {optText}
+                    </div>
                   </div>
 
-                  <div className="font-extrabold text-xs sm:text-sm lg:text-base text-[#2D1B2E] leading-snug my-auto py-0.5 line-clamp-3">
-                    {optText}
-                  </div>
+                  {/* Compact Inline Footer: Lock / Match Pill & Reveal Avatar Badges */}
+                  {hasFooterBadges && (
+                    <div className="shrink-0 flex flex-wrap items-center gap-1 pt-0.5">
+                      {isMyLockedPick && state.phase === 'answering' && (
+                        <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-rose-500 text-white text-[9px] sm:text-[10px] font-black leading-none">
+                          <Lock className="w-2.5 h-2.5" />
+                          Đã chốt
+                        </span>
+                      )}
 
-                  {/* Reveal Avatar Badges */}
-                  <div className="min-h-[20px] flex flex-wrap items-center gap-1">
-                    {votersForOption.map((p) => (
-                      <span
-                        key={p.id}
-                        className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-white/95 border border-rose-200 text-[10px] sm:text-xs font-black text-[#2D1B2E] shadow-2xs animate-pop-in"
-                      >
-                        <span>{getAvatarById(p.avatarId).emoji}</span>
-                        <span className="truncate max-w-[70px]">{p.name}</span>
-                      </span>
-                    ))}
-                  </div>
+                      {isMatchedOption && (
+                        <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-emerald-500 text-white text-[9px] sm:text-[10px] font-black leading-none">
+                          <Sparkles className="w-2.5 h-2.5" />
+                          Trùng khớp!
+                        </span>
+                      )}
+
+                      {votersForOption.map((p) => (
+                        <span
+                          key={p.id}
+                          className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-white/95 border border-rose-200 text-[10px] [@media(max-height:500px)]:text-[9px] font-black text-[#2D1B2E] leading-none shadow-2xs animate-pop-in"
+                        >
+                          <span>{getAvatarById(p.avatarId).emoji}</span>
+                          <span className="truncate max-w-[64px]">{p.name}</span>
+                        </span>
+                      ))}
+                    </div>
+                  )}
                 </button>
               );
             })}
@@ -536,7 +544,7 @@ export function CoupleQuizGame({
           {/* Reveal CTA Strip */}
           {state.phase === 'reveal' && (
             <div className="shrink-0 flex items-center justify-between gap-2">
-              <div className="hidden sm:block text-xs font-bold text-slate-500">
+              <div className="hidden sm:block text-xs [@media(max-height:500px)]:text-[11px] font-bold text-slate-500 truncate">
                 {state.lastMatched
                   ? '💕 Quá ăn ý luôn! Tiếp tục giữ chuỗi nhé!'
                   : '😄 Khác nhau mới thú vị — kể nhau nghe lý do đi nào!'}
@@ -546,7 +554,7 @@ export function CoupleQuizGame({
                 onClick={() =>
                   void dispatchAction({ type: 'NEXT_QUESTION', playerId: myPlayerId })
                 }
-                className="w-full sm:w-auto sm:min-w-[200px] h-9 sm:h-10 px-4 rounded-xl bg-gradient-to-r from-[#FF6B8B] to-[#FF8E72] hover:brightness-105 text-white font-black text-xs sm:text-sm shadow-md inline-flex items-center justify-center gap-1.5 transition cursor-pointer"
+                className="w-full sm:w-auto sm:min-w-[190px] h-9 sm:h-10 [@media(max-height:500px)]:h-8 px-4 rounded-xl bg-gradient-to-r from-[#FF6B8B] to-[#FF8E72] hover:brightness-105 text-white font-black text-xs sm:text-sm [@media(max-height:500px)]:text-xs shadow-md inline-flex items-center justify-center gap-1.5 transition cursor-pointer shrink-0"
               >
                 <span>
                   {isLastQuestion ? 'Xem Chứng Nhận Đồng Điệu 💌' : 'Câu tiếp theo'}

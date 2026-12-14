@@ -62,23 +62,23 @@ export function BoardTile({
 
   const colorBarPositionClass =
     side === 'bottom'
-      ? 'top-0 left-0 right-0 h-2.5 sm:h-3 flex-row'
+      ? 'top-0 left-0 right-0 h-2.5 sm:h-3 [@media(max-height:460px)]:h-1.5 flex-row'
       : side === 'top'
-      ? 'bottom-0 left-0 right-0 h-2.5 sm:h-3 flex-row'
+      ? 'bottom-0 left-0 right-0 h-2.5 sm:h-3 [@media(max-height:460px)]:h-1.5 flex-row'
       : side === 'left'
-      ? 'top-0 bottom-0 right-0 w-2.5 sm:w-3 flex-col'
-      : 'top-0 bottom-0 left-0 w-2.5 sm:w-3 flex-col';
+      ? 'top-0 bottom-0 right-0 w-2.5 sm:w-3 [@media(max-height:460px)]:w-1.5 flex-col'
+      : 'top-0 bottom-0 left-0 w-2.5 sm:w-3 [@media(max-height:460px)]:w-1.5 flex-col';
 
   const contentPaddingClass =
     !groupMeta
-      ? 'p-0.5'
+      ? 'p-0.5 [@media(max-height:460px)]:p-[1px]'
       : side === 'bottom'
-      ? 'pt-2.5 sm:pt-3 px-0.5 pb-0.5'
+      ? 'pt-2.5 sm:pt-3 [@media(max-height:460px)]:pt-1.5 px-0.5 pb-0.5 [@media(max-height:460px)]:pb-0'
       : side === 'top'
-      ? 'pb-2.5 sm:pb-3 px-0.5 pt-0.5'
+      ? 'pb-2.5 sm:pb-3 [@media(max-height:460px)]:pb-1.5 px-0.5 pt-0.5 [@media(max-height:460px)]:pt-0'
       : side === 'left'
-      ? 'pr-2.5 sm:pr-3 pl-0.5 py-0.5'
-      : 'pl-2.5 sm:pl-3 pr-0.5 py-0.5';
+      ? 'pr-2.5 sm:pr-3 [@media(max-height:460px)]:pr-1.5 pl-0.5 py-0.5 [@media(max-height:460px)]:py-0'
+      : 'pl-2.5 sm:pl-3 [@media(max-height:460px)]:pl-1.5 pr-0.5 py-0.5 [@media(max-height:460px)]:py-0';
 
   const cornerBg =
     tile.type === 'go'
@@ -136,29 +136,37 @@ export function BoardTile({
       )}
 
       {/* Tile Content */}
-      <div className="flex-1 flex flex-col items-center justify-center w-full min-h-0 leading-none gap-0.5">
-        <span className={isCorner ? 'text-base sm:text-xl leading-none' : 'text-xs sm:text-sm leading-none'}>
+      <div className="flex-1 flex flex-col items-center justify-center w-full min-h-0 leading-none gap-0.5 [@media(max-height:460px)]:gap-0">
+        <span
+          className={
+            isCorner
+              ? 'text-base sm:text-xl [@media(max-height:460px)]:text-[11px] leading-none'
+              : 'text-xs sm:text-sm [@media(max-height:460px)]:text-[9px] leading-none'
+          }
+        >
           {tile.emoji}
         </span>
         <span
-          className={`font-extrabold text-[#2D1B2E] line-clamp-2 px-0.5 leading-[1.08] ${
-            isCorner ? 'text-[8.5px] sm:text-[10px]' : 'text-[7px] sm:text-[8.5px]'
+          className={`font-extrabold text-[#2D1B2E] line-clamp-2 px-0.5 leading-[1.08] [@media(max-height:460px)]:leading-[1.02] [@media(max-height:460px)]:px-0 ${
+            isCorner
+              ? 'text-[8.5px] sm:text-[10px] [@media(max-height:460px)]:text-[6.5px]'
+              : 'text-[7px] sm:text-[8.5px] [@media(max-height:460px)]:text-[5.5px]'
           }`}
         >
           {tile.name}
         </span>
         {tile.price && (
-          <span className="text-[6.5px] sm:text-[8px] font-black text-rose-500/90 leading-none">
+          <span className="text-[6.5px] sm:text-[8px] [@media(max-height:460px)]:text-[5px] font-black text-rose-500/90 leading-none">
             {mortgaged ? 'THẾ CHẤP' : `${tile.price}đ`}
           </span>
         )}
         {tile.taxAmount && (
-          <span className="text-[6.5px] sm:text-[8px] font-black text-purple-600 leading-none">
+          <span className="text-[6.5px] sm:text-[8px] [@media(max-height:460px)]:text-[5px] font-black text-purple-600 leading-none">
             -{tile.taxAmount}đ
           </span>
         )}
         {isCorner && tile.subtitle && (
-          <span className="hidden sm:block text-[7.5px] font-bold text-slate-500 leading-tight line-clamp-1">
+          <span className="hidden sm:block [@media(max-height:460px)]:hidden text-[7.5px] font-bold text-slate-500 leading-tight line-clamp-1">
             {tile.subtitle}
           </span>
         )}
@@ -173,7 +181,7 @@ export function BoardTile({
               return (
                 <div
                   key={p.id}
-                  className={`w-5 h-5 sm:w-7 sm:h-7 rounded-full flex items-center justify-center text-xs sm:text-base shadow-md border-2 border-white ${
+                  className={`w-5 h-5 sm:w-7 sm:h-7 [@media(max-height:460px)]:w-4 [@media(max-height:460px)]:h-4 rounded-full flex items-center justify-center text-xs sm:text-base [@media(max-height:460px)]:text-[9px] shadow-md border-2 [@media(max-height:460px)]:border border-white ${
                     isAnimatedLanding ? 'animate-token-hop' : ''
                   }`}
                   style={{

@@ -116,9 +116,9 @@ describe('Couple Scoreboard & Themes', () => {
     expect(summary.headToHead!.winsA + summary.headToHead!.winsB).toBe(6); // 4 Vinh + 2 Ly (1 bot win excluded)
   });
 
-  it('auto-unlocks all 15 couple achievements celebrating all 12 games and milestones', () => {
+  it('auto-unlocks all 17 couple achievements celebrating all 14 games and milestones', () => {
     const initial = getScoreboardSummary(loadScoreboard());
-    expect(initial.achievements).toHaveLength(15);
+    expect(initial.achievements).toHaveLength(17);
     expect(initial.unlockedAchievementCount).toBe(0);
 
     const sequence = [
@@ -134,6 +134,8 @@ describe('Couple Scoreboard & Themes', () => {
       { key: 'a10', gameId: 'battleship', gameName: 'Bắn Tàu Hải Chiến', winner: 'Vinh', ts: 1000 },
       { key: 'a11', gameId: 'couplequiz', gameName: 'Hiểu Nhau Bao Nhiêu %', winner: 'Vinh', ts: 1100 },
       { key: 'a12', gameId: 'memory', gameName: 'Lật Thẻ Ký Ức', winner: 'Ly', ts: 1200 },
+      { key: 'a13', gameId: 'connect4', gameName: 'Thả Xu 4 Hàng', winner: 'Vinh', ts: 1300 },
+      { key: 'a14', gameId: 'airhockey', gameName: 'Khúc Côn Cầu Bàn', winner: 'Ly', ts: 1400 },
     ];
 
     for (const s of sequence) {
@@ -150,14 +152,16 @@ describe('Couple Scoreboard & Themes', () => {
     }
 
     const summary = getScoreboardSummary(loadScoreboard());
-    expect(summary.uniqueGamesPlayed).toHaveLength(12);
-    expect(summary.unlockedAchievementCount).toBe(15);
+    expect(summary.uniqueGamesPlayed).toHaveLength(14);
+    expect(summary.unlockedAchievementCount).toBe(17);
     expect(summary.achievements.find((b) => b.id === 'collector_6')?.unlocked).toBe(true);
     expect(summary.achievements.find((b) => b.id === 'xidach_winner')?.unlocked).toBe(true);
     expect(summary.achievements.find((b) => b.id === 'uno_winner')?.unlocked).toBe(true);
     expect(summary.achievements.find((b) => b.id === 'battleship_admiral')?.unlocked).toBe(true);
     expect(summary.achievements.find((b) => b.id === 'couplequiz_soulmates')?.unlocked).toBe(true);
     expect(summary.achievements.find((b) => b.id === 'memory_genius')?.unlocked).toBe(true);
+    expect(summary.achievements.find((b) => b.id === 'connect4_king')?.unlocked).toBe(true);
+    expect(summary.achievements.find((b) => b.id === 'airhockey_reflex')?.unlocked).toBe(true);
     for (const badge of summary.achievements) {
       expect(badge.unlocked).toBe(true);
     }

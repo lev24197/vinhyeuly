@@ -758,11 +758,16 @@ export function LiengGame({
                       onClick={() =>
                         void dispatchAction({ type: 'CALL', playerId: myPlayer.id })
                       }
-                      className="px-3 sm:px-5 py-1.5 sm:py-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:brightness-110 text-white font-black text-[11px] sm:text-sm shadow-md cursor-pointer transition active:scale-95"
+                      className="px-3 sm:px-5 py-1.5 sm:py-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:brightness-110 text-white font-black text-[11px] sm:text-sm shadow-md inline-flex items-center gap-1 cursor-pointer transition active:scale-95"
                     >
-                      {toCall === 0
-                        ? '👀 Xem bài'
-                        : `🪙 Theo ${Math.min(myPlayer.chips, toCall)}`}
+                      {toCall === 0 ? (
+                        '👀 Xem bài'
+                      ) : (
+                        <>
+                          <Coins className="w-3.5 h-3.5 shrink-0" />
+                          <span>Theo {Math.min(myPlayer.chips, toCall)}</span>
+                        </>
+                      )}
                     </button>
 
                     <button
@@ -991,7 +996,9 @@ export function LiengGame({
                     key={entry.id}
                     className="text-[11px] font-semibold text-rose-100/85 bg-white/5 border border-white/10 px-2.5 py-1.5 rounded-xl leading-snug"
                   >
-                    <span className="mr-1.5">{entry.emoji}</span>
+                    <span className="mr-1.5">
+                      {entry.emoji === '\u{1FA99}' ? '💰' : entry.emoji}
+                    </span>
                     {entry.message}
                   </div>
                 ))}
