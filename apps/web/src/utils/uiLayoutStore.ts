@@ -5,6 +5,8 @@ export interface UiBlockTransform {
   dxPct: number;
   dyPct: number;
   scale: number;
+  scaleX: number;
+  scaleY: number;
   opacity: number;
   hidden: boolean;
   zIndex: number;
@@ -68,6 +70,8 @@ export const DEFAULT_BLOCK_TRANSFORM: Readonly<UiBlockTransform> = {
   dxPct: 0,
   dyPct: 0,
   scale: 1,
+  scaleX: 1,
+  scaleY: 1,
   opacity: 1,
   hidden: false,
   zIndex: 0,
@@ -110,6 +114,8 @@ export function sanitizeTransform(input?: Partial<UiBlockTransform> | null): UiB
   const dxRaw = typeof input?.dxPct === 'number' ? input.dxPct : DEFAULT_BLOCK_TRANSFORM.dxPct;
   const dyRaw = typeof input?.dyPct === 'number' ? input.dyPct : DEFAULT_BLOCK_TRANSFORM.dyPct;
   const scaleRaw = typeof input?.scale === 'number' ? input.scale : DEFAULT_BLOCK_TRANSFORM.scale;
+  const scaleXRaw = typeof input?.scaleX === 'number' ? input.scaleX : DEFAULT_BLOCK_TRANSFORM.scaleX;
+  const scaleYRaw = typeof input?.scaleY === 'number' ? input.scaleY : DEFAULT_BLOCK_TRANSFORM.scaleY;
   const opacityRaw =
     typeof input?.opacity === 'number' ? input.opacity : DEFAULT_BLOCK_TRANSFORM.opacity;
   const zIndexRaw =
@@ -119,6 +125,8 @@ export function sanitizeTransform(input?: Partial<UiBlockTransform> | null): UiB
     dxPct: round2(clamp(dxRaw, -90, 90, DEFAULT_BLOCK_TRANSFORM.dxPct)),
     dyPct: round2(clamp(dyRaw, -90, 90, DEFAULT_BLOCK_TRANSFORM.dyPct)),
     scale: round2(clamp(scaleRaw, 0.5, 1.5, DEFAULT_BLOCK_TRANSFORM.scale)),
+    scaleX: round2(clamp(scaleXRaw, 0.5, 1.8, DEFAULT_BLOCK_TRANSFORM.scaleX)),
+    scaleY: round2(clamp(scaleYRaw, 0.5, 1.8, DEFAULT_BLOCK_TRANSFORM.scaleY)),
     opacity: round2(clamp(opacityRaw, 0.2, 1, DEFAULT_BLOCK_TRANSFORM.opacity)),
     hidden: Boolean(input?.hidden),
     zIndex: Math.round(clamp(zIndexRaw, -5, 25, DEFAULT_BLOCK_TRANSFORM.zIndex)),
@@ -130,6 +138,8 @@ export function isDefaultTransform(t: UiBlockTransform): boolean {
     Math.abs(t.dxPct) < 0.01 &&
     Math.abs(t.dyPct) < 0.01 &&
     Math.abs(t.scale - 1) < 0.005 &&
+    Math.abs((t.scaleX ?? 1) - 1) < 0.005 &&
+    Math.abs((t.scaleY ?? 1) - 1) < 0.005 &&
     Math.abs(t.opacity - 1) < 0.005 &&
     !t.hidden &&
     t.zIndex === 0
@@ -789,11 +799,16 @@ export function applyLayoutToStage(
     const tx = round2((t.dxPct / 100) * stageW);
     const ty = round2((t.dyPct / 100) * stageH);
 
+    const effX = clamp(t.scale * t.scaleX, 0.4, 2.0, 1);
+    const effY = clamp(t.scale * t.scaleY, 0.4, 2.0, 1);
+    const isUnitScale = Math.abs(effX - 1) < 0.005 && Math.abs(effY - 1) < 0.005;
+
     // CSS individual translate/scale properties NEVER clobber Tailwind transform classes!
     slot.element.style.translate =
       Math.abs(tx) > 0.01 || Math.abs(ty) > 0.01 ? `${tx}px ${ty}px` : slot.element.dataset.uiOrigTranslate ?? '';
-    slot.element.style.scale =
-      Math.abs(t.scale - 1) > 0.005 ? String(t.scale) : slot.element.dataset.uiOrigScale ?? '';
+    slot.element.style.scale = isUnitScale
+      ? (slot.element.dataset.uiOrigScale ?? '')
+      : `${effX.toFixed(3)} ${effY.toFixed(3)}`;
 
     if (t.zIndex !== 0) {
       slot.element.style.zIndex = String(20 + t.zIndex);

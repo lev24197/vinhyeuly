@@ -60,12 +60,15 @@ export interface SlotOverlayBox {
   pixelHeight: number;
 }
 
+export type ResizeMode = 'uniform' | 'stretch';
+
 export interface UiLayoutEditorOverlayProps {
   gameId: GameId;
   stageRef: React.RefObject<HTMLDivElement | null>;
   slots: DiscoveredSlot[];
   layout: GameUiLayout;
   snapGrid: boolean;
+  resizeMode: ResizeMode;
   selectedSlotId: string | null;
   onSelectSlot: (slotId: string | null) => void;
   onBeforeMutate: () => void;
@@ -73,8 +76,16 @@ export interface UiLayoutEditorOverlayProps {
   measureVersion: number;
 }
 
+type DragKind =
+  | 'move'
+  | 'resize'
+  | 'stretch-right'
+  | 'stretch-left'
+  | 'stretch-bottom'
+  | 'stretch-top';
+
 interface DragState {
-  kind: 'move' | 'resize';
+  kind: DragKind;
   slotId: string;
   startClientX: number;
   startClientY: number;
@@ -89,12 +100,27 @@ interface DragState {
   startBoxPxH: number;
 }
 
+function formatScaleBadge(transform: UiBlockTransform): string | null {
+  const effX = Math.min(2, Math.max(0.4, transform.scale * transform.scaleX));
+  const effY = Math.min(2, Math.max(0.4, transform.scale * transform.scaleY));
+  const stretched =
+    Math.abs(transform.scaleX - 1) >= 0.01 || Math.abs(transform.scaleY - 1) >= 0.01;
+  if (stretched) {
+    return `${Math.round(effX * 100)}%×${Math.round(effY * 100)}%`;
+  }
+  if (Math.abs(transform.scale - 1) >= 0.01) {
+    return `${Math.round(effX * 100)}%`;
+  }
+  return null;
+}
+
 export function UiLayoutEditorOverlay({
   gameId,
   stageRef,
   slots,
   layout,
   snapGrid,
+  resizeMode,
   selectedSlotId,
   onSelectSlot,
   onBeforeMutate,
@@ -142,7 +168,7 @@ export function UiLayoutEditorOverlay({
   const startDrag = (
     e: ReactPointerEvent<HTMLElement>,
     box: SlotOverlayBox,
-    kind: 'move' | 'resize',
+    kind: DragKind,
   ) => {
     e.stopPropagation();
     e.preventDefault();
@@ -222,17 +248,47 @@ export function UiLayoutEditorOverlay({
         dyPct: nextDy,
       });
       onAfterMutate(updated);
+    } else if (drag.kind === 'stretch-right' || drag.kind === 'stretch-left') {
+      const sign = drag.kind === 'stretch-right' ? 1 : -1;
+      const deltaPxX = (e.clientX - drag.startClientX) * sign;
+      const deltaScaleX =
+        (2 * deltaPxX * drag.startTransform.scaleX) / Math.max(48, drag.startBoxPxW);
+      const updated = setBlockTransform(gameId, drag.slotId, {
+        scaleX: drag.startTransform.scaleX + deltaScaleX,
+      });
+      onAfterMutate(updated);
+    } else if (drag.kind === 'stretch-bottom' || drag.kind === 'stretch-top') {
+      const sign = drag.kind === 'stretch-bottom' ? 1 : -1;
+      const deltaPxY = (e.clientY - drag.startClientY) * sign;
+      const deltaScaleY =
+        (2 * deltaPxY * drag.startTransform.scaleY) / Math.max(40, drag.startBoxPxH);
+      const updated = setBlockTransform(gameId, drag.slotId, {
+        scaleY: drag.startTransform.scaleY + deltaScaleY,
+      });
+      onAfterMutate(updated);
     } else {
       const deltaPxX = e.clientX - drag.startClientX;
       const deltaPxY = e.clientY - drag.startClientY;
-      const scaleDelta =
-        (deltaPxX / Math.max(48, drag.startBoxPxW) + deltaPxY / Math.max(48, drag.startBoxPxH)) *
-        0.55;
-      const nextScale = drag.startTransform.scale + scaleDelta;
-      const updated = setBlockTransform(gameId, drag.slotId, {
-        scale: nextScale,
-      });
-      onAfterMutate(updated);
+      if (resizeMode === 'stretch' || e.shiftKey) {
+        const deltaScaleX =
+          (2 * deltaPxX * drag.startTransform.scaleX) / Math.max(48, drag.startBoxPxW);
+        const deltaScaleY =
+          (2 * deltaPxY * drag.startTransform.scaleY) / Math.max(40, drag.startBoxPxH);
+        const updated = setBlockTransform(gameId, drag.slotId, {
+          scaleX: drag.startTransform.scaleX + deltaScaleX,
+          scaleY: drag.startTransform.scaleY + deltaScaleY,
+        });
+        onAfterMutate(updated);
+      } else {
+        const scaleDelta =
+          (deltaPxX / Math.max(48, drag.startBoxPxW) + deltaPxY / Math.max(48, drag.startBoxPxH)) *
+          0.55;
+        const nextScale = drag.startTransform.scale + scaleDelta;
+        const updated = setBlockTransform(gameId, drag.slotId, {
+          scale: nextScale,
+        });
+        onAfterMutate(updated);
+      }
     }
   };
 
@@ -281,6 +337,7 @@ export function UiLayoutEditorOverlay({
         const isSelected = selectedSlotId === box.slotId;
         const transform = sanitizeTransform(layout[box.slotId] ?? DEFAULT_BLOCK_TRANSFORM);
         const isHidden = transform.hidden;
+        const scaleBadge = formatScaleBadge(transform);
 
         return (
           <div
@@ -320,26 +377,98 @@ export function UiLayoutEditorOverlay({
             >
               <span className="truncate">{box.label}</span>
               {isHidden && <span className="shrink-0 opacity-90">(Ẩn)</span>}
-              {!isHidden && Math.abs(transform.scale - 1) >= 0.01 && (
-                <span className="shrink-0 opacity-85">{Math.round(transform.scale * 100)}%</span>
+              {!isHidden && scaleBadge && (
+                <span className="shrink-0 opacity-90">{scaleBadge}</span>
               )}
             </div>
 
-            {/* Golden Bottom-Right Corner Scale Handle (50%-150%) */}
+            {/* 4 Sleek Cyan Edge Stretch Handles (generous >= 24px touch hit target) */}
             {isSelected && (
-              <button
-                type="button"
-                aria-label={`Kéo góc để phóng to thu nhỏ ${box.label}`}
-                title="Kéo góc để chỉnh kích thước (50%–150%)"
-                onPointerDown={(e) => startDrag(e, box, 'resize')}
-                onPointerMove={handlePointerMove}
-                onPointerUp={finishDrag}
-                onPointerCancel={finishDrag}
-                onClick={(e) => e.stopPropagation()}
-                className="absolute -bottom-2 -right-2 w-4.5 h-4.5 rounded-full bg-gradient-to-br from-amber-300 to-amber-500 border-2 border-slate-950 shadow-lg cursor-nwse-resize flex items-center justify-center z-[59]"
-              >
-                <span className="w-1.5 h-1.5 rounded-full bg-slate-950/80" />
-              </button>
+              <>
+                <button
+                  type="button"
+                  data-ui-stretch-handle="right"
+                  aria-label={`Kéo giãn ngang cạnh phải ${box.label}`}
+                  title="Kéo giãn chiều rộng (50%–180%)"
+                  onPointerDown={(e) => startDrag(e, box, 'stretch-right')}
+                  onPointerMove={handlePointerMove}
+                  onPointerUp={finishDrag}
+                  onPointerCancel={finishDrag}
+                  onClick={(e) => e.stopPropagation()}
+                  className="absolute top-1/2 -right-3 -translate-y-1/2 w-6 h-8 flex items-center justify-center cursor-ew-resize z-[59]"
+                >
+                  <span className="w-1.5 h-5 rounded-full bg-cyan-400 border border-slate-950 shadow-[0_0_8px_rgba(34,211,238,0.85)]" />
+                </button>
+
+                <button
+                  type="button"
+                  data-ui-stretch-handle="left"
+                  aria-label={`Kéo giãn ngang cạnh trái ${box.label}`}
+                  title="Kéo giãn chiều rộng (50%–180%)"
+                  onPointerDown={(e) => startDrag(e, box, 'stretch-left')}
+                  onPointerMove={handlePointerMove}
+                  onPointerUp={finishDrag}
+                  onPointerCancel={finishDrag}
+                  onClick={(e) => e.stopPropagation()}
+                  className="absolute top-1/2 -left-3 -translate-y-1/2 w-6 h-8 flex items-center justify-center cursor-ew-resize z-[59]"
+                >
+                  <span className="w-1.5 h-5 rounded-full bg-cyan-400 border border-slate-950 shadow-[0_0_8px_rgba(34,211,238,0.85)]" />
+                </button>
+
+                <button
+                  type="button"
+                  data-ui-stretch-handle="bottom"
+                  aria-label={`Kéo giãn dọc cạnh dưới ${box.label}`}
+                  title="Kéo giãn chiều cao (50%–180%)"
+                  onPointerDown={(e) => startDrag(e, box, 'stretch-bottom')}
+                  onPointerMove={handlePointerMove}
+                  onPointerUp={finishDrag}
+                  onPointerCancel={finishDrag}
+                  onClick={(e) => e.stopPropagation()}
+                  className="absolute left-1/2 -bottom-3 -translate-x-1/2 w-8 h-6 flex items-center justify-center cursor-ns-resize z-[59]"
+                >
+                  <span className="w-5 h-1.5 rounded-full bg-cyan-400 border border-slate-950 shadow-[0_0_8px_rgba(34,211,238,0.85)]" />
+                </button>
+
+                <button
+                  type="button"
+                  data-ui-stretch-handle="top"
+                  aria-label={`Kéo giãn dọc cạnh trên ${box.label}`}
+                  title="Kéo giãn chiều cao (50%–180%)"
+                  onPointerDown={(e) => startDrag(e, box, 'stretch-top')}
+                  onPointerMove={handlePointerMove}
+                  onPointerUp={finishDrag}
+                  onPointerCancel={finishDrag}
+                  onClick={(e) => e.stopPropagation()}
+                  className="absolute left-1/2 -top-3 -translate-x-1/2 w-8 h-6 flex items-center justify-center cursor-ns-resize z-[59]"
+                >
+                  <span className="w-5 h-1.5 rounded-full bg-cyan-400 border border-slate-950 shadow-[0_0_8px_rgba(34,211,238,0.85)]" />
+                </button>
+
+                {/* Golden Bottom-Right Corner Handle (Uniform or Stretch when stretch mode / Shift) */}
+                <button
+                  type="button"
+                  data-ui-corner-handle="true"
+                  aria-label={`Kéo góc để chỉnh cỡ ${box.label}`}
+                  title={
+                    resizeMode === 'stretch'
+                      ? 'Kéo góc để giãn ngang & dọc tự do (50%–180%)'
+                      : 'Kéo góc để phóng to thu nhỏ theo tỷ lệ (giữ Shift để kéo giãn tự do)'
+                  }
+                  onPointerDown={(e) => startDrag(e, box, 'resize')}
+                  onPointerMove={handlePointerMove}
+                  onPointerUp={finishDrag}
+                  onPointerCancel={finishDrag}
+                  onClick={(e) => e.stopPropagation()}
+                  className={`absolute -bottom-2 -right-2 w-4.5 h-4.5 rounded-full border-2 border-slate-950 shadow-lg cursor-nwse-resize flex items-center justify-center z-[60] ${
+                    resizeMode === 'stretch'
+                      ? 'bg-gradient-to-br from-cyan-300 to-amber-400'
+                      : 'bg-gradient-to-br from-amber-300 to-amber-500'
+                  }`}
+                >
+                  <span className="w-1.5 h-1.5 rounded-full bg-slate-950/80" />
+                </button>
+              </>
             )}
           </div>
         );
@@ -357,6 +486,8 @@ export interface SelectedBlockInspectorProps {
   slots: DiscoveredSlot[];
   layout: GameUiLayout;
   selectedSlotId: string | null;
+  resizeMode: ResizeMode;
+  onChangeResizeMode: (mode: ResizeMode) => void;
   onSelectSlot: (slotId: string | null) => void;
   onBeforeMutate: () => void;
   onAfterMutate: (nextLayout: GameUiLayout) => void;
@@ -368,6 +499,8 @@ export function SelectedBlockInspector({
   slots,
   layout,
   selectedSlotId,
+  resizeMode,
+  onChangeResizeMode,
   onSelectSlot,
   onBeforeMutate,
   onAfterMutate,
@@ -452,6 +585,14 @@ export function SelectedBlockInspector({
               <span className="text-[11px] font-black text-amber-200 truncate">
                 {selectedSlot.label}
               </span>
+              {formatScaleBadge(currentTransform) && (
+                <span
+                  data-ui-inspector-scale="true"
+                  className="px-1.5 py-0.5 rounded-md bg-cyan-500/20 border border-cyan-400/40 text-[9px] font-black text-cyan-200 shrink-0"
+                >
+                  {formatScaleBadge(currentTransform)}
+                </span>
+              )}
               <span className="hidden sm:inline text-[10px] font-bold text-slate-400 shrink-0">
                 X {currentTransform.dxPct > 0 ? `+${currentTransform.dxPct}` : currentTransform.dxPct}% ·
                 Y {currentTransform.dyPct > 0 ? `+${currentTransform.dyPct}` : currentTransform.dyPct}% ·
@@ -495,38 +636,119 @@ export function SelectedBlockInspector({
 
       {/* Selected Block Controls */}
       {selectedSlot && (!isMobile || !collapsed) && (
-        <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[10px] font-bold">
-          {/* Scale Slider 50%-150% */}
-          <label className="inline-flex items-center gap-1.5">
-            <span className="text-slate-300 whitespace-nowrap">
-              Cỡ {Math.round(currentTransform.scale * 100)}%
-            </span>
-            <input
-              type="range"
-              min={50}
-              max={150}
-              step={2}
-              value={Math.round(currentTransform.scale * 100)}
-              onPointerDown={onBeforeMutate}
-              onChange={(e) => updateSelected({ scale: Number(e.target.value) / 100 })}
-              className="w-20 sm:w-24 accent-amber-400 cursor-pointer"
-            />
-          </label>
+        <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[10px] font-bold">
+          {/* Uniform vs Stretch Mode Toggle Pill */}
+          <div className="inline-flex items-center rounded-lg bg-white/8 border border-white/15 p-0.5 shrink-0">
+            <button
+              type="button"
+              data-ui-resize-mode="uniform"
+              aria-pressed={resizeMode === 'uniform'}
+              onClick={() => onChangeResizeMode('uniform')}
+              className={`px-1.5 py-0.5 rounded-md text-[10px] font-extrabold transition cursor-pointer whitespace-nowrap ${
+                resizeMode === 'uniform'
+                  ? 'bg-amber-400 text-slate-950 shadow-xs'
+                  : 'text-slate-300 hover:text-white'
+              }`}
+            >
+              🔒 Tỷ lệ
+            </button>
+            <button
+              type="button"
+              data-ui-resize-mode="stretch"
+              aria-pressed={resizeMode === 'stretch'}
+              onClick={() => onChangeResizeMode('stretch')}
+              className={`px-1.5 py-0.5 rounded-md text-[10px] font-extrabold transition cursor-pointer whitespace-nowrap ${
+                resizeMode === 'stretch'
+                  ? 'bg-cyan-400 text-slate-950 shadow-xs'
+                  : 'text-slate-300 hover:text-white'
+              }`}
+            >
+              ↔️ Kéo giãn
+            </button>
+          </div>
+
+          {resizeMode === 'uniform' ? (
+            /* Uniform Scale Slider 50%-150% */
+            <label className="inline-flex items-center gap-1">
+              <span className="text-slate-300 whitespace-nowrap">
+                Cỡ {Math.round(currentTransform.scale * 100)}%
+              </span>
+              <input
+                type="range"
+                aria-label="Chỉnh cỡ tỷ lệ"
+                min={50}
+                max={150}
+                step={2}
+                value={Math.round(currentTransform.scale * 100)}
+                onPointerDown={onBeforeMutate}
+                onChange={(e) => updateSelected({ scale: Number(e.target.value) / 100 })}
+                className="w-16 sm:w-22 accent-amber-400 cursor-pointer"
+              />
+            </label>
+          ) : (
+            /* Independent Stretch Sliders: Width (scaleX) & Height (scaleY) 50%-180% + 1:1 Reset */
+            <>
+              <label className="inline-flex items-center gap-1">
+                <span className="text-cyan-200 whitespace-nowrap">
+                  Rộng {Math.round(currentTransform.scaleX * 100)}%
+                </span>
+                <input
+                  type="range"
+                  aria-label="Kéo giãn chiều rộng"
+                  min={50}
+                  max={180}
+                  step={2}
+                  value={Math.round(currentTransform.scaleX * 100)}
+                  onPointerDown={onBeforeMutate}
+                  onChange={(e) => updateSelected({ scaleX: Number(e.target.value) / 100 })}
+                  className="w-14 sm:w-18 accent-cyan-400 cursor-pointer"
+                />
+              </label>
+
+              <label className="inline-flex items-center gap-1">
+                <span className="text-cyan-200 whitespace-nowrap">
+                  Cao {Math.round(currentTransform.scaleY * 100)}%
+                </span>
+                <input
+                  type="range"
+                  aria-label="Kéo giãn chiều cao"
+                  min={50}
+                  max={180}
+                  step={2}
+                  value={Math.round(currentTransform.scaleY * 100)}
+                  onPointerDown={onBeforeMutate}
+                  onChange={(e) => updateSelected({ scaleY: Number(e.target.value) / 100 })}
+                  className="w-14 sm:w-18 accent-cyan-400 cursor-pointer"
+                />
+              </label>
+
+              <button
+                type="button"
+                data-ui-reset-aspect="true"
+                onClick={() => updateSelected({ scaleX: 1, scaleY: 1 }, true)}
+                title="Đặt lại kéo giãn ngang/dọc về tỷ lệ 1:1"
+                className="px-1.5 py-0.5 rounded-md bg-cyan-500/20 hover:bg-cyan-500/35 border border-cyan-400/45 text-cyan-100 font-black text-[10px] cursor-pointer"
+              >
+                1:1
+              </button>
+            </>
+          )}
 
           {/* Opacity Slider 20%-100% */}
-          <label className="inline-flex items-center gap-1.5">
+          <label className="inline-flex items-center gap-1">
             <span className="text-slate-300 whitespace-nowrap">
               Mờ {Math.round(currentTransform.opacity * 100)}%
             </span>
             <input
               type="range"
+              aria-label="Chỉnh độ mờ"
               min={20}
               max={100}
               step={5}
               value={Math.round(currentTransform.opacity * 100)}
               onPointerDown={onBeforeMutate}
               onChange={(e) => updateSelected({ opacity: Number(e.target.value) / 100 })}
-              className="w-16 sm:w-20 accent-sky-400 cursor-pointer"
+              className="w-14 sm:w-18 accent-sky-400 cursor-pointer"
             />
           </label>
 

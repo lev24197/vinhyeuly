@@ -10,6 +10,7 @@ import {
   getUiEditMode,
   hydrateFromServerLayouts,
   importLayoutsJson,
+  isDefaultTransform,
   resetAllLayouts,
   resetBlockTransform,
   resetGameLayout,
@@ -68,11 +69,13 @@ describe('uiLayoutStore', () => {
     });
   });
 
-  it('clamps out-of-range transform values and handles non-finite inputs safely', () => {
+  it('clamps out-of-range transform values (including scaleX/scaleY) and handles non-finite inputs safely', () => {
     const clamped = sanitizeTransform({
       dxPct: 240,
       dyPct: -195,
       scale: 4.2,
+      scaleX: 3.1,
+      scaleY: 0.15,
       opacity: -0.5,
       hidden: true,
       zIndex: 99,
@@ -82,6 +85,8 @@ describe('uiLayoutStore', () => {
       dxPct: 90,
       dyPct: -90,
       scale: 1.5,
+      scaleX: 1.8,
+      scaleY: 0.5,
       opacity: 0.2,
       hidden: true,
       zIndex: 25,
@@ -91,6 +96,8 @@ describe('uiLayoutStore', () => {
       dxPct: Number.NaN,
       dyPct: Number.POSITIVE_INFINITY,
       scale: 0.1,
+      scaleX: Number.NaN,
+      scaleY: Number.NEGATIVE_INFINITY,
       opacity: 2.5,
       hidden: false,
       zIndex: -20,
@@ -100,12 +107,17 @@ describe('uiLayoutStore', () => {
       dxPct: 0,
       dyPct: 0,
       scale: 0.5,
+      scaleX: 1,
+      scaleY: 1,
       opacity: 1,
       hidden: false,
       zIndex: -5,
     });
 
     expect(sanitizeTransform()).toEqual(DEFAULT_BLOCK_TRANSFORM);
+    expect(isDefaultTransform(DEFAULT_BLOCK_TRANSFORM)).toBe(true);
+    expect(isDefaultTransform({ ...DEFAULT_BLOCK_TRANSFORM, scaleX: 1.25 })).toBe(false);
+    expect(isDefaultTransform({ ...DEFAULT_BLOCK_TRANSFORM, scaleY: 0.8 })).toBe(false);
   });
 
   it('merges layouts with strict priority: localStorage > roomSyncedLayout > server/bundled defaults', () => {
@@ -115,17 +127,17 @@ describe('uiLayoutStore', () => {
       updatedAt: 100,
       layouts: {
         tienlen: {
-          hand: { dxPct: 0, dyPct: -4, scale: 0.9, opacity: 1, hidden: false, zIndex: 0 },
-          controls: { dxPct: 5, dyPct: 2, scale: 1.0, opacity: 0.9, hidden: false, zIndex: 1 },
-          opponent: { dxPct: -3, dyPct: 1, scale: 0.95, opacity: 1, hidden: false, zIndex: 0 },
+          hand: sanitizeTransform({ dxPct: 0, dyPct: -4, scale: 0.9, opacity: 1, hidden: false, zIndex: 0 }),
+          controls: sanitizeTransform({ dxPct: 5, dyPct: 2, scale: 1.0, opacity: 0.9, hidden: false, zIndex: 1 }),
+          opponent: sanitizeTransform({ dxPct: -3, dyPct: 1, scale: 0.95, opacity: 1, hidden: false, zIndex: 0 }),
         },
       },
     });
 
     // 2. Room-synced layer from host
     const roomSynced: GameUiLayout = {
-      hand: { dxPct: 2, dyPct: -8, scale: 1.05, opacity: 1, hidden: false, zIndex: 2 },
-      controls: { dxPct: 10, dyPct: -2, scale: 1.1, opacity: 0.85, hidden: false, zIndex: 3 },
+      hand: sanitizeTransform({ dxPct: 2, dyPct: -8, scale: 1.05, opacity: 1, hidden: false, zIndex: 2 }),
+      controls: sanitizeTransform({ dxPct: 10, dyPct: -2, scale: 1.1, opacity: 0.85, hidden: false, zIndex: 3 }),
     };
 
     // 3. Local user override layer
@@ -163,10 +175,28 @@ describe('uiLayoutStore', () => {
     expect(buildMergedLayoutsFile().layouts).toEqual({});
   });
 
-  it('round-trips JSON export and import and rejects malformed payloads', () => {
+  it('round-trips JSON export/import preserving scaleX/scaleY, supports legacy JSON without scaleX/scaleY, and rejects malformed payloads', () => {
     setFullGameLayout('uno', {
-      hand: sanitizeTransform({ dxPct: 4.5, dyPct: -6.25, scale: 1.15, opacity: 0.95, hidden: false, zIndex: 2 }),
-      controls: sanitizeTransform({ dxPct: -10, dyPct: 3, scale: 0.85, opacity: 0.8, hidden: true, zIndex: 4 }),
+      hand: sanitizeTransform({
+        dxPct: 4.5,
+        dyPct: -6.25,
+        scale: 1.15,
+        scaleX: 1.35,
+        scaleY: 0.82,
+        opacity: 0.95,
+        hidden: false,
+        zIndex: 2,
+      }),
+      controls: sanitizeTransform({
+        dxPct: -10,
+        dyPct: 3,
+        scale: 0.85,
+        scaleX: 1,
+        scaleY: 1.4,
+        opacity: 0.8,
+        hidden: true,
+        zIndex: 4,
+      }),
     });
 
     const exported = exportLayoutsJson();
@@ -178,12 +208,34 @@ describe('uiLayoutStore', () => {
     if (imported.ok) {
       expect(imported.file.version).toBe(1);
       expect(imported.file.layouts.uno.hand.dxPct).toBe(4.5);
+      expect(imported.file.layouts.uno.hand.scaleX).toBe(1.35);
+      expect(imported.file.layouts.uno.hand.scaleY).toBe(0.82);
+      expect(imported.file.layouts.uno.controls.scaleY).toBe(1.4);
       expect(imported.file.layouts.uno.controls.hidden).toBe(true);
     }
 
     const restored = getMergedGameLayout('uno');
     expect(restored.hand.scale).toBe(1.15);
+    expect(restored.hand.scaleX).toBe(1.35);
+    expect(restored.hand.scaleY).toBe(0.82);
     expect(restored.controls.hidden).toBe(true);
+
+    // Backward compatibility: legacy JSON missing scaleX / scaleY defaults both to 1
+    const legacyJson = JSON.stringify({
+      version: 1,
+      updatedAt: 12345,
+      layouts: {
+        tienlen: {
+          hand: { dxPct: 2, dyPct: -5, scale: 1.1, opacity: 0.9, hidden: false, zIndex: 1 },
+        },
+      },
+    });
+    const legacyImported = importLayoutsJson(legacyJson);
+    expect(legacyImported.ok).toBe(true);
+    const legacyHand = getMergedGameLayout('tienlen').hand;
+    expect(legacyHand.scale).toBe(1.1);
+    expect(legacyHand.scaleX).toBe(1);
+    expect(legacyHand.scaleY).toBe(1);
 
     // Invalid JSON syntax
     expect(importLayoutsJson('{ not valid json')).toEqual(

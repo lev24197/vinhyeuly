@@ -36,6 +36,7 @@ import {
   SaveDefaultsModal,
   SelectedBlockInspector,
   UiLayoutEditorOverlay,
+  type ResizeMode,
 } from './UiLayoutEditorOverlay';
 
 export interface LandscapeStudioFrameProps {
@@ -84,6 +85,7 @@ export function LandscapeStudioFrame({
   const [viewport, setViewport] = useState(detectDesktopViewport);
   const [snapGrid, setSnapGrid] = useState(true);
   const [showSafeArea, setShowSafeArea] = useState(true);
+  const [resizeMode, setResizeMode] = useState<ResizeMode>('uniform');
   const [selectedSlotId, setSelectedSlotId] = useState<string | null>(null);
   const [showSaveModal, setShowSaveModal] = useState(false);
   const [discoveredSlots, setDiscoveredSlots] = useState<DiscoveredSlot[]>([]);
@@ -582,7 +584,7 @@ export function LandscapeStudioFrame({
               </div>
             )}
 
-            {/* Interactive Drag / Resize / Alignment Guide Overlay */}
+            {/* Interactive Drag / Resize / Stretch / Alignment Guide Overlay */}
             {isEditing && (
               <UiLayoutEditorOverlay
                 gameId={gameId}
@@ -590,6 +592,7 @@ export function LandscapeStudioFrame({
                 slots={discoveredSlots}
                 layout={layout}
                 snapGrid={snapGrid}
+                resizeMode={resizeMode}
                 selectedSlotId={selectedSlotId}
                 onSelectSlot={setSelectedSlotId}
                 onBeforeMutate={pushUndoSnapshot}
@@ -608,6 +611,8 @@ export function LandscapeStudioFrame({
           slots={discoveredSlots}
           layout={layout}
           selectedSlotId={selectedSlotId}
+          resizeMode={resizeMode}
+          onChangeResizeMode={setResizeMode}
           onSelectSlot={setSelectedSlotId}
           onBeforeMutate={pushUndoSnapshot}
           onAfterMutate={handleAfterMutate}

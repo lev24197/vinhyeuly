@@ -388,17 +388,62 @@ describe('Socket.IO Multiplayer Server', () => {
       data: { version: 1, updatedAt: 0, layouts: {} },
     });
 
-    // 2. Valid PUT -> atomic write -> persistence round-trip via GET & disk check
+    // 2. Valid PUT -> atomic write -> persistence round-trip via GET & disk check (including scaleX/scaleY & legacy default=1)
     const validPayload = {
       version: 1,
       updatedAt: 0,
       layouts: {
         tienlen: {
-          hand: { dxPct: 4.5, dyPct: -3, scale: 1.15, opacity: 0.95, hidden: false, zIndex: 5 },
+          hand: {
+            dxPct: 4.5,
+            dyPct: -3,
+            scale: 1.15,
+            scaleX: 1.35,
+            scaleY: 0.78,
+            opacity: 0.95,
+            hidden: false,
+            zIndex: 5,
+          },
           spotlight: { dxPct: 22, dyPct: 2, scale: 0.9, opacity: 0.85, hidden: false, zIndex: 12 },
         },
         chess: {
           sidebar: { dxPct: -2, dyPct: 0, scale: 1, opacity: 1, hidden: true, zIndex: 0 },
+        },
+      },
+    };
+    const expectedPersistedLayouts = {
+      tienlen: {
+        hand: {
+          dxPct: 4.5,
+          dyPct: -3,
+          scale: 1.15,
+          scaleX: 1.35,
+          scaleY: 0.78,
+          opacity: 0.95,
+          hidden: false,
+          zIndex: 5,
+        },
+        spotlight: {
+          dxPct: 22,
+          dyPct: 2,
+          scale: 0.9,
+          scaleX: 1,
+          scaleY: 1,
+          opacity: 0.85,
+          hidden: false,
+          zIndex: 12,
+        },
+      },
+      chess: {
+        sidebar: {
+          dxPct: -2,
+          dyPct: 0,
+          scale: 1,
+          scaleX: 1,
+          scaleY: 1,
+          opacity: 1,
+          hidden: true,
+          zIndex: 0,
         },
       },
     };
@@ -410,12 +455,12 @@ describe('Socket.IO Multiplayer Server', () => {
     expect(putValidRes.status).toBe(200);
     const putValidJson = (await putValidRes.json()) as {
       ok: boolean;
-      data: { version: number; updatedAt: number; layouts: typeof validPayload.layouts };
+      data: { version: number; updatedAt: number; layouts: typeof expectedPersistedLayouts };
     };
     expect(putValidJson.ok).toBe(true);
     expect(putValidJson.data.version).toBe(1);
     expect(putValidJson.data.updatedAt).toBeGreaterThan(0);
-    expect(putValidJson.data.layouts).toEqual(validPayload.layouts);
+    expect(putValidJson.data.layouts).toEqual(expectedPersistedLayouts);
     expect(fs.existsSync(tempLayoutsPath)).toBe(true);
 
     const getPersistedRes = await fetch(`${baseUrl}/api/ui-layouts`);
@@ -423,9 +468,9 @@ describe('Socket.IO Multiplayer Server', () => {
     const persistedJson = (await getPersistedRes.json()) as typeof putValidJson;
     expect(persistedJson.ok).toBe(true);
     expect(persistedJson.data.updatedAt).toBe(putValidJson.data.updatedAt);
-    expect(persistedJson.data.layouts).toEqual(validPayload.layouts);
+    expect(persistedJson.data.layouts).toEqual(expectedPersistedLayouts);
 
-    // 3. Reject malformed & out-of-range payloads with 400
+    // 3. Reject malformed & out-of-range payloads with 400 (including out-of-range scaleX/scaleY)
     const badPayloads: unknown[] = [
       { version: 2, layouts: {} },
       { version: 1, layouts: 'not-an-object' },
@@ -442,6 +487,46 @@ describe('Socket.IO Multiplayer Server', () => {
         layouts: {
           caro: {
             board: { dxPct: 0, dyPct: 0, scale: 2.5, opacity: 1, hidden: false, zIndex: 0 },
+          },
+        },
+      },
+      {
+        version: 1,
+        layouts: {
+          caro: {
+            board: { dxPct: 0, dyPct: 0, scale: 1, scaleX: 2.2, opacity: 1, hidden: false, zIndex: 0 },
+          },
+        },
+      },
+      {
+        version: 1,
+        layouts: {
+          caro: {
+            board: { dxPct: 0, dyPct: 0, scale: 1, scaleX: 0.3, opacity: 1, hidden: false, zIndex: 0 },
+          },
+        },
+      },
+      {
+        version: 1,
+        layouts: {
+          caro: {
+            board: { dxPct: 0, dyPct: 0, scale: 1, scaleY: 2.5, opacity: 1, hidden: false, zIndex: 0 },
+          },
+        },
+      },
+      {
+        version: 1,
+        layouts: {
+          caro: {
+            board: { dxPct: 0, dyPct: 0, scale: 1, scaleY: 0.25, opacity: 1, hidden: false, zIndex: 0 },
+          },
+        },
+      },
+      {
+        version: 1,
+        layouts: {
+          caro: {
+            board: { dxPct: 0, dyPct: 0, scale: 1, scaleX: 'wide', opacity: 1, hidden: false, zIndex: 0 },
           },
         },
       },
@@ -493,6 +578,6 @@ describe('Socket.IO Multiplayer Server', () => {
     // Persisted file remains intact after rejected writes
     const getAfterBadRes = await fetch(`${baseUrl}/api/ui-layouts`);
     const afterBadJson = (await getAfterBadRes.json()) as typeof putValidJson;
-    expect(afterBadJson.data.layouts).toEqual(validPayload.layouts);
+    expect(afterBadJson.data.layouts).toEqual(expectedPersistedLayouts);
   });
 });

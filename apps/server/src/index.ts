@@ -21,6 +21,8 @@ interface UiBlockTransform {
   dxPct: number;
   dyPct: number;
   scale: number;
+  scaleX: number;
+  scaleY: number;
   opacity: number;
   hidden: boolean;
   zIndex: number;
@@ -98,7 +100,7 @@ function validateUiLayoutsPayload(
         return { ok: false, error: `Cấu hình khối "${gameId}.${slotId}" phải là đối tượng.` };
       }
 
-      const { dxPct, dyPct, scale, opacity, hidden, zIndex } = rawTransform;
+      const { dxPct, dyPct, scale, scaleX, scaleY, opacity, hidden, zIndex } = rawTransform;
       if (!isFiniteInRange(dxPct, -100, 100)) {
         return { ok: false, error: `dxPct của "${gameId}.${slotId}" phải nằm trong [-100, 100].` };
       }
@@ -107,6 +109,14 @@ function validateUiLayoutsPayload(
       }
       if (!isFiniteInRange(scale, 0.4, 1.8)) {
         return { ok: false, error: `scale của "${gameId}.${slotId}" phải nằm trong [0.4, 1.8].` };
+      }
+      const resolvedScaleX = scaleX === undefined ? 1 : scaleX;
+      if (!isFiniteInRange(resolvedScaleX, 0.4, 2.0)) {
+        return { ok: false, error: `scaleX của "${gameId}.${slotId}" phải nằm trong [0.4, 2.0].` };
+      }
+      const resolvedScaleY = scaleY === undefined ? 1 : scaleY;
+      if (!isFiniteInRange(resolvedScaleY, 0.4, 2.0)) {
+        return { ok: false, error: `scaleY của "${gameId}.${slotId}" phải nằm trong [0.4, 2.0].` };
       }
       if (!isFiniteInRange(opacity, 0.15, 1)) {
         return { ok: false, error: `opacity của "${gameId}.${slotId}" phải nằm trong [0.15, 1].` };
@@ -122,6 +132,8 @@ function validateUiLayoutsPayload(
         dxPct,
         dyPct,
         scale,
+        scaleX: resolvedScaleX,
+        scaleY: resolvedScaleY,
         opacity,
         hidden,
         zIndex,
