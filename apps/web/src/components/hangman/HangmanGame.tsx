@@ -414,7 +414,11 @@ export function HangmanGame({
         {/* LEFT COLUMN: Mascot + Category + Hint + Masked Word Tiles + Full-Word Guess Input */}
         <div className="flex-1 min-w-0 h-full flex flex-col justify-between gap-1.5 [@media(min-height:520px)]:gap-3 min-h-0">
           {/* Top Scores + Lives Bar */}
-          <div className="shrink-0 flex items-center justify-between gap-2 flex-wrap">
+          <div
+            data-ui-slot="opponent"
+            data-ui-label="Điểm & Mạng Sống"
+            className="shrink-0 flex items-center justify-between gap-2 flex-wrap"
+          >
             <div className="flex items-center gap-1.5 flex-wrap">
               {state.players.map((p) => {
                 const isActive = state.phase === 'playing' && activePlayer?.id === p.id;
@@ -456,7 +460,11 @@ export function HangmanGame({
           </div>
 
           {/* Center Word Stage Card */}
-          <div className="flex-1 min-h-0 rounded-3xl glass-panel-dark bg-slate-950/82 border border-rose-200/30 p-2.5 [@media(min-height:520px)]:p-5 flex flex-col items-center justify-center gap-2 [@media(min-height:520px)]:gap-4 overflow-hidden">
+          <div
+            data-ui-slot="board"
+            data-ui-label="Ô Chữ Bí Mật"
+            className="flex-1 min-h-0 rounded-3xl glass-panel-dark bg-slate-950/82 border border-rose-200/30 p-2.5 [@media(min-height:520px)]:p-5 flex flex-col items-center justify-center gap-2 [@media(min-height:520px)]:gap-4 overflow-hidden"
+          >
             {/* Mascot + Category & Hint */}
             <div className="w-full flex items-center justify-center gap-3 [@media(min-height:520px)]:gap-5">
               <HeartBalloonMascot
@@ -510,7 +518,12 @@ export function HangmanGame({
           </div>
 
           {/* Full-Word Guess Form */}
-          <form onSubmit={handleGuessWordSubmit} className="shrink-0 flex items-center gap-1.5">
+          <form
+            data-ui-slot="controls"
+            data-ui-label="Ô Nhập Đáp Án"
+            onSubmit={handleGuessWordSubmit}
+            className="shrink-0 flex items-center gap-1.5"
+          >
             <input
               value={wordGuessInput}
               onChange={(e) => setWordGuessInput(e.target.value)}
@@ -533,7 +546,11 @@ export function HangmanGame({
         </div>
 
         {/* RIGHT COLUMN: Compact 26-Key A-Z Keyboard */}
-        <div className="w-[238px] sm:w-[290px] [@media(min-height:520px)]:w-[340px] shrink-0 h-full rounded-3xl glass-panel-dark bg-slate-950/82 border border-white/20 p-2 [@media(min-height:520px)]:p-3.5 flex flex-col justify-between gap-1.5 min-h-0">
+        <div
+          data-ui-slot="hand"
+          data-ui-label="Bàn Phím Chữ Cái"
+          className="w-[238px] sm:w-[290px] [@media(min-height:520px)]:w-[340px] shrink-0 h-full rounded-3xl glass-panel-dark bg-slate-950/82 border border-white/20 p-2 [@media(min-height:520px)]:p-3.5 flex flex-col justify-between gap-1.5 min-h-0"
+        >
           <div className="flex items-center justify-between px-1">
             <span className="text-[11px] [@media(min-height:520px)]:text-xs font-black text-rose-100">
               {isMyTurn ? '✨ Chọn chữ cái' : `Lượt ${activePlayer?.name ?? ''}`}

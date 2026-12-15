@@ -418,7 +418,11 @@ export function XiangqiGame({
     >
       <div className="flex-1 min-h-0 flex flex-row gap-2 [@media(min-height:520px)]:gap-3 px-2 py-1.5 [@media(min-height:520px)]:p-3 overflow-hidden">
         {/* LEFT/CENTER: Authentic 9x10 Rosewood Xiangqi SVG Board */}
-        <div className="flex-1 min-w-0 h-full flex items-center justify-center relative overflow-hidden">
+        <div
+          data-ui-slot="board"
+          data-ui-label="Bàn Chơi"
+          className="flex-1 min-w-0 h-full flex items-center justify-center relative overflow-hidden"
+        >
           <div className="h-full max-h-full max-w-full aspect-[496/548] p-1.5 [@media(min-height:520px)]:p-2 rounded-2xl bg-gradient-to-br from-[#6D3B1D] via-[#4A2511] to-[#2C1308] border-2 border-amber-400/55 shadow-[0_14px_38px_rgba(0,0,0,0.6)] flex items-center justify-center">
             <svg
               viewBox={`0 0 ${VB_W} ${VB_H}`}
@@ -821,6 +825,8 @@ export function XiangqiGame({
 
         {/* RIGHT HUD RAIL */}
         <aside
+          data-ui-slot="sidebar"
+          data-ui-label="Bảng Điểm & Thao Tác"
           className={`w-[205px] sm:w-[235px] [@media(min-height:520px)]:w-[270px] shrink-0 h-full flex flex-col gap-1.5 [@media(min-height:520px)]:gap-2 min-h-0 ${
             isGameOver ? 'pb-11' : ''
           }`}

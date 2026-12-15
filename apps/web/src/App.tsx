@@ -1,4 +1,4 @@
-import { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   getGameMeta,
   isGameOver,
@@ -100,6 +100,13 @@ import { LandscapeGuard } from './components/LandscapeGuard';
 import { LobbyModal } from './components/LobbyModal';
 import { ScoreboardModal } from './components/ScoreboardModal';
 import { RoomLobbyView } from './components/monopoly/RoomLobbyView';
+import {
+  LandscapeStudioFrame,
+  UiEditorFloatingTrigger,
+  fetchServerDefaultLayouts,
+  hydrateFromServerLayouts,
+  type GameUiLayout,
+} from './components/editor';
 import { ActionSpotlightHUD } from './components/shared';
 import { LocalTransport } from './transport/localTransport';
 import { PeerJSTransport } from './transport/peerTransport';
@@ -310,16 +317,32 @@ export function App() {
   const transportRef = useRef<GameTransport | null>(null);
   const unsubsRef = useRef<Array<() => void>>([]);
   const recordedMatchKeysRef = useRef<Set<string>>(new Set());
+  const snapshotRef = useRef<RoomSnapshot | null>(null);
   const [activeMode, setActiveMode] = useState<TransportMode>('p2p');
   const [activeServerUrl, setActiveServerUrl] = useState<string | undefined>(undefined);
   const [myPlayerId, setMyPlayerId] = useState<string | null>(null);
   const [snapshot, setSnapshot] = useState<RoomSnapshot | null>(null);
+  snapshotRef.current = snapshot;
   const [connectionStatus, setConnectionStatus] = useState<ConnectionStatus>('idle');
 
   // Apply persisted Couple Theme on mount & whenever changed
   useEffect(() => {
     applyThemeToDocument(themeId);
   }, [themeId]);
+
+  // Hydrate global default UI layouts from local Node server when available
+  useEffect(() => {
+    if (!serverAvailable) return;
+    let cancelled = false;
+    void fetchServerDefaultLayouts().then((data) => {
+      if (!cancelled && data) {
+        hydrateFromServerLayouts(data);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [serverAvailable]);
 
   // Detect whether Socket.IO server is available on same origin & parse invite link
   useEffect(() => {
@@ -926,6 +949,38 @@ export function App() {
     }
   };
 
+  const syncedLayoutForGame = useMemo<GameUiLayout | undefined>(() => {
+    if (!snapshot) return undefined;
+    const settingsObj = snapshot.settings as Record<string, unknown> | undefined;
+    const rawMap = settingsObj?.uiLayouts;
+    if (!rawMap || typeof rawMap !== 'object' || Array.isArray(rawMap)) return undefined;
+    const candidate = (rawMap as Record<string, unknown>)[snapshot.gameId];
+    if (!candidate || typeof candidate !== 'object' || Array.isArray(candidate)) return undefined;
+    return candidate as GameUiLayout;
+  }, [snapshot]);
+
+  const handleSyncLayoutToRoom = useCallback(
+    (layout: GameUiLayout) => {
+      const t = transportRef.current;
+      const snap = snapshotRef.current;
+      if (!t || !snap || !myPlayerId) return;
+      if (snap.hostId !== myPlayerId) return;
+      const settingsObj = (snap.settings as Record<string, unknown> | undefined) ?? {};
+      const rawExisting = settingsObj.uiLayouts;
+      const existingMap =
+        rawExisting && typeof rawExisting === 'object' && !Array.isArray(rawExisting)
+          ? (rawExisting as Record<string, GameUiLayout>)
+          : {};
+      void t.updateSettings({
+        uiLayouts: {
+          ...existingMap,
+          [snap.gameId]: layout,
+        },
+      } as PartialGameSettings);
+    },
+    [myPlayerId]
+  );
+
   const dareWheelModal = (
     <CoupleDareWheelModal
       open={dareWheelState.open}
@@ -965,35 +1020,46 @@ export function App() {
     return (
       <>
         <LandscapeGuard />
-        <Suspense fallback={<GameLoadingScreen gameId={snapshot.gameId} />}>
-          {renderActiveGame(snapshot, myPlayerId, t)}
-        </Suspense>
-
-        {/* Global Bot Thinking & Animated Move Spotlight Toast across all 42 games */}
-        <ActionSpotlightHUD
+        <LandscapeStudioFrame
           gameId={snapshot.gameId}
-          state={snapshot.gameState}
-          players={snapshot.players}
-          myPlayerId={myPlayerId}
-        />
+          roomSyncedLayout={syncedLayoutForGame}
+          serverAvailable={serverAvailable}
+          onSyncLayoutToRoom={snapshot.hostId === myPlayerId ? handleSyncLayoutToRoom : undefined}
+        >
+          <Suspense fallback={<GameLoadingScreen gameId={snapshot.gameId} />}>
+            {renderActiveGame(snapshot, myPlayerId, t)}
+          </Suspense>
 
-        {/* Post-game floating Couple Dare Wheel pill (appears when any of the 42 games finishes) */}
-        {terminalMatchInfo && !dareWheelState.open && (
-          <button
-            type="button"
-            onClick={() =>
-              setDareWheelState({
-                open: true,
-                winnerName: terminalMatchInfo.winnerName,
-                loserName: terminalMatchInfo.loserName,
-              })
-            }
-            className="fixed bottom-12 right-3 sm:bottom-14 z-40 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-gradient-to-r from-[#FF6B8B] via-[#FF8E72] to-[#F59E0B] text-white font-black text-xs shadow-xl shadow-rose-400/50 border-2 border-white/80 hover:scale-105 active:scale-95 transition cursor-pointer animate-pop-in"
-          >
-            <span className="text-sm leading-none">🎡</span>
-            <span>Quay Hình Phạt Vui!</span>
-          </button>
-        )}
+          {/* Global Bot Thinking & Animated Move Spotlight Toast across all 42 games */}
+          <ActionSpotlightHUD
+            gameId={snapshot.gameId}
+            state={snapshot.gameState}
+            players={snapshot.players}
+            myPlayerId={myPlayerId}
+          />
+
+          {/* Post-game floating Couple Dare Wheel pill (appears when any of the 42 games finishes) */}
+          {terminalMatchInfo && !dareWheelState.open && (
+            <button
+              type="button"
+              data-ui-slot="darewheel"
+              data-ui-label="Vòng Quay Hình Phạt"
+              onClick={() =>
+                setDareWheelState({
+                  open: true,
+                  winnerName: terminalMatchInfo.winnerName,
+                  loserName: terminalMatchInfo.loserName,
+                })
+              }
+              className="fixed bottom-12 right-3 sm:bottom-14 z-40 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-gradient-to-r from-[#FF6B8B] via-[#FF8E72] to-[#F59E0B] text-white font-black text-xs shadow-xl shadow-rose-400/50 border-2 border-white/80 hover:scale-105 active:scale-95 transition cursor-pointer animate-pop-in"
+            >
+              <span className="text-sm leading-none">🎡</span>
+              <span>Quay Hình Phạt Vui!</span>
+            </button>
+          )}
+        </LandscapeStudioFrame>
+
+        <UiEditorFloatingTrigger />
 
         {dareWheelModal}
       </>

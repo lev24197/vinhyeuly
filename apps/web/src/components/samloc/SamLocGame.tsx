@@ -568,7 +568,11 @@ export function SamLocGame({
   return (
     <div className="h-[100dvh] w-full overflow-hidden flex flex-col select-none bg-[#FFF8F3]">
       {/* Compact Top Bar */}
-      <header className="h-9 [@media(min-height:520px)]:h-11 shrink-0 backdrop-blur-md bg-[#FFF8F3]/95 border-b border-rose-200/80 px-2 sm:px-4 flex items-center justify-between gap-1.5 z-30">
+      <header
+        data-ui-slot="header"
+        data-ui-label="Thanh Tiêu Đề"
+        className="h-9 [@media(min-height:520px)]:h-11 shrink-0 backdrop-blur-md bg-[#FFF8F3]/95 border-b border-rose-200/80 px-2 sm:px-4 flex items-center justify-between gap-1.5 z-30"
+      >
         <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
           <button
             type="button"
@@ -709,7 +713,11 @@ export function SamLocGame({
           </div>
 
           {/* TOP OPPONENT BAR */}
-          <div className="relative z-10 shrink-0 flex items-center justify-center gap-1.5 [@media(min-height:520px)]:gap-3 flex-wrap">
+          <div
+            data-ui-slot="opponent"
+            data-ui-label="Khu Đối Thủ"
+            className="relative z-10 shrink-0 flex items-center justify-center gap-1.5 [@media(min-height:520px)]:gap-3 flex-wrap"
+          >
             {opponents.map((opp) => {
               const isTurn =
                 (state.phase === 'playing' || state.phase === 'bao_sam') &&
@@ -788,7 +796,11 @@ export function SamLocGame({
           </div>
 
           {/* CENTER TABLE FELT: Báo Sâm Banner OR Played Combo Fan (Zero Overlap!) */}
-          <div className="relative z-10 flex-1 min-h-0 flex flex-col items-center justify-center gap-1 [@media(min-height:520px)]:gap-2 px-2 overflow-hidden">
+          <div
+            data-ui-slot="table"
+            data-ui-label="Sân Bài Giữa"
+            className="relative z-10 flex-1 min-h-0 flex flex-col items-center justify-center gap-1 [@media(min-height:520px)]:gap-2 px-2 overflow-hidden"
+          >
             {state.phase === 'bao_sam' ? (
               <div className="animate-pop-in bg-black/45 backdrop-blur-xs border-2 border-amber-400/70 rounded-2xl px-3.5 sm:px-6 py-2 [@media(min-height:520px)]:py-4 max-w-md w-fit text-center space-y-1.5 [@media(min-height:520px)]:space-y-3 shadow-[0_0_24px_rgba(251,191,36,0.3)]">
                 <div className="flex items-center justify-center gap-1.5 text-amber-300 font-black text-xs [@media(min-height:520px)]:text-base">
@@ -1000,7 +1012,11 @@ export function SamLocGame({
                 </button>
               </div>
             ) : (
-              <div className="w-full flex items-end justify-center pt-3 [@media(min-height:520px)]:pt-4 pb-0.5 overflow-visible">
+              <div
+                data-ui-slot="hand"
+                data-ui-label="Bài Trên Tay"
+                className="w-full flex items-end justify-center pt-3 [@media(min-height:520px)]:pt-4 pb-0.5 overflow-visible"
+              >
                 <div className="flex items-end justify-center max-w-full px-1">
                   {displayHand.length > 0 ? (
                     displayHand.map((cardId, idx) => (
@@ -1031,7 +1047,11 @@ export function SamLocGame({
             )}
 
             {/* Thumb-Friendly Action Bar */}
-            <div className="flex items-center justify-center gap-1.5 sm:gap-2.5 w-full max-w-2xl">
+            <div
+              data-ui-slot="controls"
+              data-ui-label="Thanh Thao Tác"
+              className="flex items-center justify-center gap-1.5 sm:gap-2.5 w-full max-w-2xl"
+            >
               <button
                 type="button"
                 onClick={() => setSortMode((m) => (m === 'value' ? 'groups' : 'value'))}

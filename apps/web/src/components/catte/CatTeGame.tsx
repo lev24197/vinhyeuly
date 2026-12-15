@@ -337,7 +337,11 @@ export function CatTeGame({
       />
 
       {/* Compact Top Bar */}
-      <header className="relative h-9 [@media(min-height:520px)]:h-11 shrink-0 z-30 backdrop-blur-md bg-[#260840]/78 border-b border-amber-300/25 px-2 sm:px-4 flex items-center justify-between gap-1.5 text-amber-50">
+      <header
+        data-ui-slot="header"
+        data-ui-label="Thanh Tiêu Đề"
+        className="relative h-9 [@media(min-height:520px)]:h-11 shrink-0 z-30 backdrop-blur-md bg-[#260840]/78 border-b border-amber-300/25 px-2 sm:px-4 flex items-center justify-between gap-1.5 text-amber-50"
+      >
         <div className="flex items-center gap-1.5 min-w-0">
           <button
             type="button"
@@ -470,7 +474,11 @@ export function CatTeGame({
         </div>
 
         {/* ZONE 1: Top Opponent Seats */}
-        <div className="shrink-0 z-10 flex items-center justify-center gap-1.5 sm:gap-3 flex-wrap">
+        <div
+          data-ui-slot="opponent"
+          data-ui-label="Khu Đối Thủ"
+          className="shrink-0 z-10 flex items-center justify-center gap-1.5 sm:gap-3 flex-wrap"
+        >
           {opponents.map((opp) => {
             const av = getAvatarById(opp.avatarId);
             const isOppTurn = state.phase !== 'round_over' && currentPlayer.id === opp.id;
@@ -520,7 +528,11 @@ export function CatTeGame({
         </div>
 
         {/* ZONE 2: Center Trick Felt & Final 6th-Card Showdown */}
-        <div className="flex-1 min-h-0 z-10 flex flex-col items-center justify-center gap-1 [@media(min-height:520px)]:gap-2 overflow-hidden px-2">
+        <div
+          data-ui-slot="table"
+          data-ui-label="Sân Bài Giữa"
+          className="flex-1 min-h-0 z-10 flex flex-col items-center justify-center gap-1 [@media(min-height:520px)]:gap-2 overflow-hidden px-2"
+        >
           {/* Inline Banner / Status */}
           {state.lastBanner && (
             <div className="shrink-0 px-3 py-0.5 rounded-full bg-gradient-to-r from-amber-500/30 via-yellow-400/30 to-amber-500/30 border border-amber-300/50 text-amber-100 font-black text-[10px] [@media(min-height:520px)]:text-xs whitespace-nowrap shadow-sm">
@@ -618,7 +630,11 @@ export function CatTeGame({
         {/* ZONE 3: Bottom 6-Card Hand + 2 Crystal-Clear Actions */}
         <div className="shrink-0 z-20 flex flex-col items-center gap-1 [@media(min-height:520px)]:gap-2">
           {/* Identity Bar + Turn Prompt + Docked Quick Reactions */}
-          <div className="w-full max-w-3xl flex items-center justify-between gap-2 px-1">
+          <div
+            data-ui-slot="status"
+            data-ui-label="Thông Tin & Cảm Xúc"
+            className="w-full max-w-3xl flex items-center justify-between gap-2 px-1"
+          >
             <div className="flex items-center gap-1.5 min-w-0">
               <span className="text-base [@media(min-height:520px)]:text-lg leading-none">
                 {getAvatarById(actingPlayer.avatarId).emoji}
@@ -687,7 +703,11 @@ export function CatTeGame({
 
           {/* 6-Card Hand OR Local Hot-Seat Privacy Curtain */}
           {needsPrivacyShield ? (
-            <div className="h-[78px] [@media(min-height:520px)]:h-[114px] w-full max-w-md rounded-2xl bg-black/35 backdrop-blur-md border border-amber-300/35 flex items-center justify-center gap-3 px-4">
+            <div
+              data-ui-slot="hand"
+              data-ui-label="Bài Trên Tay"
+              className="h-[78px] [@media(min-height:520px)]:h-[114px] w-full max-w-md rounded-2xl bg-black/35 backdrop-blur-md border border-amber-300/35 flex items-center justify-center gap-3 px-4"
+            >
               <span className="text-2xl">{getAvatarById(actingPlayer.avatarId).emoji}</span>
               <div className="text-left text-amber-50">
                 <div className="text-xs sm:text-sm font-black">Lượt của {actingPlayer.name}</div>
@@ -709,7 +729,11 @@ export function CatTeGame({
               </button>
             </div>
           ) : (
-            <div className="flex items-end justify-center gap-1.5 [@media(min-height:520px)]:gap-2.5 pt-2 [@media(min-height:520px)]:pt-3">
+            <div
+              data-ui-slot="hand"
+              data-ui-label="Bài Trên Tay"
+              className="flex items-end justify-center gap-1.5 [@media(min-height:520px)]:gap-2.5 pt-2 [@media(min-height:520px)]:pt-3"
+            >
               {actingPlayer.hand.map((card) => {
                 const beats =
                   isMyTurn &&
@@ -735,7 +759,11 @@ export function CatTeGame({
           )}
 
           {/* Action Buttons Row */}
-          <div className="shrink-0 flex items-center justify-center gap-2 flex-wrap">
+          <div
+            data-ui-slot="controls"
+            data-ui-label="Thanh Thao Tác"
+            className="shrink-0 flex items-center justify-center gap-2 flex-wrap"
+          >
             {state.phase !== 'round_over' ? (
               isMyTurn && !needsPrivacyShield ? (
                 <>

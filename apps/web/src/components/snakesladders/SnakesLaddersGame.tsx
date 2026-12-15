@@ -574,7 +574,11 @@ export function SnakesLaddersGame({
       {/* Main Landscape Zero-Scroll Layout */}
       <div className="flex-1 min-h-0 flex flex-row gap-2 p-1.5 [@media(min-height:520px)]:gap-3 [@media(min-height:520px)]:p-3 overflow-hidden">
         {/* LEFT / CENTER: 10×10 Serpentine Board with Rose Ladders & Curved Snakes */}
-        <section className="flex-1 min-w-0 h-full flex items-center justify-center relative">
+        <section
+          data-ui-slot="board"
+          data-ui-label="Bàn Chơi"
+          className="flex-1 min-w-0 h-full flex items-center justify-center relative"
+        >
           <div className="relative h-full max-h-full aspect-square max-w-full rounded-2xl overflow-hidden border-2 border-pink-200/55 shadow-2xl bg-slate-950/60">
             {/* 10x10 CSS Grid */}
             <div
@@ -695,7 +699,11 @@ export function SnakesLaddersGame({
         {/* RIGHT CONTROL PANEL: 3D Die + Roll Button + Event Banner + Player Progress */}
         <aside className="w-[225px] sm:w-[260px] [@media(min-height:520px)]:w-[320px] shrink-0 h-full flex flex-col gap-1 [@media(min-height:520px)]:gap-2 min-h-0">
           {/* 3D Dice & Primary Action Card (at top so always clear of bottom-right Dare Wheel!) */}
-          <div className="shrink-0 rounded-2xl bg-gradient-to-b from-pink-950/85 to-slate-950/90 border border-pink-300/35 p-1.5 [@media(min-height:520px)]:p-2 flex flex-col items-center gap-1 [@media(min-height:520px)]:gap-1.5 shadow-lg">
+          <div
+            data-ui-slot="dice"
+            data-ui-label="Khay Xúc Xắc 3D"
+            className="shrink-0 rounded-2xl bg-gradient-to-b from-pink-950/85 to-slate-950/90 border border-pink-300/35 p-1.5 [@media(min-height:520px)]:p-2 flex flex-col items-center gap-1 [@media(min-height:520px)]:gap-1.5 shadow-lg"
+          >
             <div className="w-full flex items-center justify-between gap-1 text-[11px] font-extrabold">
               <span className="truncate text-pink-100">
                 {state.phase === 'game_over' && winnerPlayer
@@ -758,6 +766,8 @@ export function SnakesLaddersGame({
           {/* Live Move / Romantic Event Banner */}
           <div
             key={state.lastMove?.jumpKind ? rollFingerprint : 'banner'}
+            data-ui-slot="controls"
+            data-ui-label="Thông Báo Lượt"
             className={`shrink-0 rounded-xl border px-2 py-1 [@media(min-height:520px)]:px-2.5 [@media(min-height:520px)]:py-1.5 text-[10px] [@media(min-height:520px)]:text-[11px] font-bold leading-tight [@media(min-height:520px)]:leading-snug ${
               state.lastMove?.jumpKind === 'ladder'
                 ? 'anim-tile-pop bg-emerald-500/25 border-emerald-300/45 text-emerald-100'
@@ -775,7 +785,11 @@ export function SnakesLaddersGame({
           </div>
 
           {/* Player Progress Cards */}
-          <div className="flex-1 min-h-0 overflow-y-auto rounded-2xl bg-slate-950/60 border border-white/15 p-1 [@media(min-height:520px)]:p-1.5 flex flex-col gap-1 [@media(min-height:520px)]:gap-1.5">
+          <div
+            data-ui-slot="sidebar"
+            data-ui-label="Bảng Điểm & Thao Tác"
+            className="flex-1 min-h-0 overflow-y-auto rounded-2xl bg-slate-950/60 border border-white/15 p-1 [@media(min-height:520px)]:p-1.5 flex flex-col gap-1 [@media(min-height:520px)]:gap-1.5"
+          >
             {state.players.map((p) => {
               const avatar = getAvatarById(p.avatarId);
               const isTurn = currentPlayer.id === p.id && state.phase === 'playing';
@@ -827,7 +841,11 @@ export function SnakesLaddersGame({
 
           {/* Quick Emoji Reactions (hidden on game_over to clear bottom-right Dare Wheel) */}
           {state.phase === 'playing' && (
-            <div className="shrink-0 flex items-center justify-between gap-0.5 rounded-xl bg-slate-950/60 border border-white/15 px-1.5 py-0.5 [@media(min-height:520px)]:py-1">
+            <div
+              data-ui-slot="reactions"
+              data-ui-label="Thanh Cảm Xúc"
+              className="shrink-0 flex items-center justify-between gap-0.5 rounded-xl bg-slate-950/60 border border-white/15 px-1.5 py-0.5 [@media(min-height:520px)]:py-1"
+            >
               {REACTION_EMOJIS.slice(0, 6).map((emoji) => (
                 <button
                   key={emoji}

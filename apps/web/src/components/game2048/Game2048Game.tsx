@@ -479,7 +479,11 @@ export function Game2048Game({
         {/* LEFT SIDE: My Interactive 4x4 Board + Compact On-Screen D-Pad */}
         {myPlayer && myBoard && (
           <div className="flex items-center gap-2 sm:gap-3 h-full min-h-0">
-            <div className="flex flex-col items-center justify-center gap-1.5 h-full min-h-0">
+            <div
+              data-ui-slot="board"
+              data-ui-label="Bàn 2048 Của Bạn"
+              className="flex flex-col items-center justify-center gap-1.5 h-full min-h-0"
+            >
               {/* My Header & Moves Bar */}
               <div className="w-full max-w-[240px] [@media(min-height:520px)]:max-w-[330px] rounded-xl glass-panel-dark bg-slate-950/82 border border-cyan-300/45 px-2.5 py-1 space-y-1">
                 <div className="flex items-center justify-between gap-2">
@@ -525,7 +529,11 @@ export function Game2048Game({
             </div>
 
             {/* Compact Tactile D-Pad */}
-            <div className="flex flex-col items-center justify-center gap-1.5 shrink-0">
+            <div
+              data-ui-slot="controls"
+              data-ui-label="Phím Điều Hướng"
+              className="flex flex-col items-center justify-center gap-1.5 shrink-0"
+            >
               <div className="grid grid-cols-3 gap-1 p-1.5 rounded-2xl glass-panel-dark bg-slate-950/82 border border-cyan-300/35">
                 <div />
                 <button
@@ -580,7 +588,11 @@ export function Game2048Game({
 
         {/* RIGHT SIDE: Live Opponent / Bot 4x4 Board + Score Race */}
         {activeRival && rivalBoard && (
-          <div className="flex flex-col items-center justify-center gap-1.5 h-full min-h-0">
+          <div
+            data-ui-slot="opponent"
+            data-ui-label="Bàn Đối Thủ"
+            className="flex flex-col items-center justify-center gap-1.5 h-full min-h-0"
+          >
             {/* Rival switcher tabs when 3-4 players */}
             {rivals.length > 1 && (
               <div className="flex items-center gap-1">

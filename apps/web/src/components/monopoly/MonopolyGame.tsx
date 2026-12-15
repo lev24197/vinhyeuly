@@ -293,7 +293,11 @@ export function MonopolyGame({
       <LandscapeGuard />
 
       {/* Ultra-Compact Landscape-Friendly Game Top Bar */}
-      <header className="relative shrink-0 z-30 backdrop-blur-md bg-[#FFF8F3]/90 border-b border-rose-200/70">
+      <header
+        data-ui-slot="header"
+        data-ui-label="Thanh Tiêu Đề"
+        className="relative shrink-0 z-30 backdrop-blur-md bg-[#FFF8F3]/90 border-b border-rose-200/70"
+      >
         <div className="max-w-[1440px] mx-auto safe-px h-10 sm:h-12 [@media(max-height:500px)]:h-10 flex items-center justify-between gap-1.5 sm:gap-2">
           <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
             <button
@@ -416,7 +420,11 @@ export function MonopolyGame({
       {/* Main Zero-Scroll Responsive Stage (Landscape Phone & Desktop) */}
       <main className="relative z-10 flex-1 min-h-0 max-w-[1440px] w-full mx-auto safe-px safe-pb py-1.5 lg:py-3 flex flex-col sm:flex-row gap-1.5 sm:gap-2.5 lg:gap-4 overflow-hidden">
         {/* Left/Center: 40-Tile Square Monopoly Board */}
-        <div className="flex-1 min-w-0 min-h-0 h-full flex items-center justify-center relative monopoly-board-stage">
+        <div
+          data-ui-slot="board"
+          data-ui-label="Bàn Chơi"
+          className="flex-1 min-w-0 min-h-0 h-full flex items-center justify-center relative monopoly-board-stage"
+        >
           {state.pendingTrade && (
             <div className="absolute top-1 left-1 right-1 z-30 max-w-md mx-auto">
               <IncomingTradeBanner
@@ -442,7 +450,11 @@ export function MonopolyGame({
         </div>
 
         {/* Right Rail: Compact Tabbed Rail on Landscape Phones & Full Dual Stack on Desktop */}
-        <aside className="w-full sm:w-[270px] md:w-[340px] lg:w-[380px] xl:w-[420px] shrink-0 h-[40%] sm:h-full min-h-0 flex flex-col gap-1.5 overflow-hidden">
+        <aside
+          data-ui-slot="sidebar"
+          data-ui-label="Bảng Điểm & Thao Tác"
+          className="w-full sm:w-[270px] md:w-[340px] lg:w-[380px] xl:w-[420px] shrink-0 h-[40%] sm:h-full min-h-0 flex flex-col gap-1.5 overflow-hidden"
+        >
           {/* Compact 3D Dice Showcase Strip */}
           <div
             className={`shrink-0 glass-panel-v3 rounded-2xl bg-white/88 px-2.5 py-1 flex items-center justify-between gap-2 text-[#2D1B2E] ${

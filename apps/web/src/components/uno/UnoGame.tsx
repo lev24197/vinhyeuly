@@ -442,7 +442,11 @@ export function UnoGame({
   return (
     <div className="h-[100dvh] w-full overflow-hidden flex flex-col bg-[#1B1226]">
       {/* Compact Top Bar */}
-      <header className="h-10 sm:h-11 shrink-0 z-30 backdrop-blur-md bg-[#241734]/95 border-b border-white/10 px-2 sm:px-4 flex items-center justify-between gap-2 text-white">
+      <header
+        data-ui-slot="header"
+        data-ui-label="Thanh Tiêu Đề"
+        className="h-10 sm:h-11 shrink-0 z-30 backdrop-blur-md bg-[#241734]/95 border-b border-white/10 px-2 sm:px-4 flex items-center justify-between gap-2 text-white"
+      >
         <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
           <button
             type="button"
@@ -563,7 +567,11 @@ export function UnoGame({
           className="pointer-events-none absolute inset-0 z-[1] transition-all duration-500"
         />
         {/* Top Opponents Bar */}
-        <div className="shrink-0 z-10 flex items-center justify-center gap-1.5 sm:gap-3 flex-wrap">
+        <div
+          data-ui-slot="opponent"
+          data-ui-label="Khu Đối Thủ"
+          className="shrink-0 z-10 flex items-center justify-center gap-1.5 sm:gap-3 flex-wrap"
+        >
           {opponents.map((opp) => {
             const avatar = getAvatarById(opp.avatarId);
             const isOppTurn = currentPlayer.id === opp.id && state.phase === 'playing';
@@ -616,7 +624,11 @@ export function UnoGame({
         </div>
 
         {/* Center Tabletop: Banner + Direction + Draw Pile + Discard Pile + UNO Button */}
-        <div className="flex-1 min-h-0 flex flex-col items-center justify-center gap-1 [@media(min-height:520px)]:gap-2 relative z-10">
+        <div
+          data-ui-slot="table"
+          data-ui-label="Sân Bài Giữa"
+          className="flex-1 min-h-0 flex flex-col items-center justify-center gap-1 [@media(min-height:520px)]:gap-2 relative z-10"
+        >
           {/* Dramatic Callout Banner (in normal flow so 0px overlap with piles or opponent bar!) */}
           {activeBanner && (
             <div className="shrink-0 z-30 pointer-events-none px-3 [@media(min-height:520px)]:px-5 py-0.5 [@media(min-height:520px)]:py-1.5 rounded-full bg-gradient-to-r from-amber-500 via-rose-500 to-pink-500 text-white font-black text-[11px] [@media(min-height:520px)]:text-sm shadow-xl border border-white/50 whitespace-nowrap animate-pop-in">
@@ -776,7 +788,11 @@ export function UnoGame({
         </div>
 
         {/* Bottom Player Status & Fanned Hand */}
-        <div className="shrink-0 z-20 flex flex-col items-center gap-1 sm:gap-1.5">
+        <div
+          data-ui-slot="hand"
+          data-ui-label="Bài Trên Tay"
+          className="shrink-0 z-20 flex flex-col items-center gap-1 sm:gap-1.5"
+        >
           {/* Status Strip + Mobile Reactions */}
           <div className="w-full max-w-3xl flex items-center justify-between gap-2 px-1">
             <div className="flex items-center gap-1.5 min-w-0">

@@ -412,7 +412,11 @@ export function MauBinhGame({
   return (
     <div className="h-[100dvh] w-full overflow-hidden flex flex-col select-none bg-[#FFF8F3]">
       {/* Compact Top Bar */}
-      <header className="h-9 [@media(min-height:520px)]:h-11 shrink-0 backdrop-blur-md bg-[#FFF8F3]/95 border-b border-rose-200/80 px-2 sm:px-4 flex items-center justify-between gap-1.5 z-30">
+      <header
+        data-ui-slot="header"
+        data-ui-label="Thanh Tiêu Đề"
+        className="h-9 [@media(min-height:520px)]:h-11 shrink-0 backdrop-blur-md bg-[#FFF8F3]/95 border-b border-rose-200/80 px-2 sm:px-4 flex items-center justify-between gap-1.5 z-30"
+      >
         <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
           <button
             type="button"
@@ -556,7 +560,11 @@ export function MauBinhGame({
             /* ARRANGING PHASE: Left 3 Chi Rows + Right Status & Action Rail */
             <div className="relative z-10 flex-1 min-h-0 flex flex-row gap-2 sm:gap-3 p-1.5 [@media(min-height:520px)]:p-3 overflow-hidden">
               {/* LEFT: 3 Crisp Horizontal Chi Rows */}
-              <div className="flex-1 min-w-0 h-full flex flex-col justify-center gap-1 [@media(min-height:520px)]:gap-2.5">
+              <div
+                data-ui-slot="hand"
+                data-ui-label="Bài Trên Tay"
+                className="flex-1 min-w-0 h-full flex flex-col justify-center gap-1 [@media(min-height:520px)]:gap-2.5"
+              >
                 {isConcealed ? (
                   <div className="flex-1 flex items-center justify-center">
                     <button
@@ -654,7 +662,11 @@ export function MauBinhGame({
               </div>
 
               {/* RIGHT RAIL: Players Status + Auto-Arrange + Confirm + Reactions */}
-              <aside className="w-[190px] sm:w-[235px] lg:w-[270px] shrink-0 h-full flex flex-col justify-between gap-1.5 [@media(min-height:520px)]:gap-2.5 min-h-0">
+              <aside
+                data-ui-slot="sidebar"
+                data-ui-label="Bảng Điểm & Chat"
+                className="w-[190px] sm:w-[235px] lg:w-[270px] shrink-0 h-full flex flex-col justify-between gap-1.5 [@media(min-height:520px)]:gap-2.5 min-h-0"
+              >
                 {/* Players Lock-In List */}
                 <div className="flex-1 min-h-0 bg-black/30 backdrop-blur-xs rounded-2xl border border-white/15 p-2 flex flex-col gap-1 overflow-y-auto">
                   <div className="text-[10px] [@media(min-height:520px)]:text-xs font-black uppercase tracking-wide text-amber-200 flex items-center justify-between px-0.5">
@@ -769,7 +781,11 @@ export function MauBinhGame({
             /* SHOWDOWN PHASE: Side-by-Side 3-Chi Comparison + Controls */
             <div className="relative z-10 flex-1 min-h-0 flex flex-col gap-1.5 [@media(min-height:520px)]:gap-2.5 p-1.5 [@media(min-height:520px)]:p-3 overflow-hidden">
               {/* Showdown Banner & Round Controls */}
-              <div className="shrink-0 flex items-center justify-between gap-2 flex-wrap bg-black/35 backdrop-blur-xs border border-amber-300/35 rounded-2xl px-3 py-1.5">
+              <div
+                data-ui-slot="controls"
+                data-ui-label="Thanh Thao Tác"
+                className="shrink-0 flex items-center justify-between gap-2 flex-wrap bg-black/35 backdrop-blur-xs border border-amber-300/35 rounded-2xl px-3 py-1.5"
+              >
                 <div className="flex items-center gap-2 min-w-0">
                   {state.lastBanner && (
                     <span className="px-2.5 py-0.5 rounded-full bg-gradient-to-r from-amber-400 via-orange-500 to-rose-500 text-white font-black text-[10px] [@media(min-height:520px)]:text-xs shadow-sm shrink-0">
@@ -826,7 +842,11 @@ export function MauBinhGame({
               </div>
 
               {/* Side-by-Side 3-Chi Comparison Cards */}
-              <div className="flex-1 min-h-0 overflow-y-auto grid grid-cols-2 gap-1.5 [@media(min-height:520px)]:gap-2.5 content-start pr-0.5">
+              <div
+                data-ui-slot="table"
+                data-ui-label="Sân Bài Giữa"
+                className="flex-1 min-h-0 overflow-y-auto grid grid-cols-2 gap-1.5 [@media(min-height:520px)]:gap-2.5 content-start pr-0.5"
+              >
                 {state.roundResults.map((rr) => {
                   const pl = getMauBinhPlayer(state, rr.playerId);
                   if (!pl) return null;

@@ -72,6 +72,7 @@ import { useGamePace } from '../../utils/gamePace';
 import { soundManager } from '../../utils/sound';
 import { buildInviteUrl } from '../../utils/storage';
 import { FullscreenButton } from '../LandscapeGuard';
+import { UiEditorToggleButton } from '../editor';
 import { GamePaceToggle } from '../shared';
 
 function normalizeSearchText(raw: string): string {
@@ -435,6 +436,7 @@ export function RoomLobbyView({
 
         <div className="flex flex-wrap items-center gap-2">
           <GamePaceToggle />
+          <UiEditorToggleButton compact />
           <span
             className={`text-[11px] sm:text-xs font-extrabold px-3 py-1.5 rounded-full flex items-center gap-1.5 ${modeBadge.cls}`}
           >

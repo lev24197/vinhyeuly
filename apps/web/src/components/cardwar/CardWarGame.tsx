@@ -349,7 +349,11 @@ export function CardWarGame({
     >
       <div className="relative flex-1 min-h-0 flex flex-col justify-between p-1.5 [@media(min-height:520px)]:p-3 gap-1.5 [@media(min-height:520px)]:gap-2 overflow-hidden">
         {/* Top Opponents Strip */}
-        <div className="shrink-0 flex items-center justify-center gap-2 flex-wrap">
+        <div
+          data-ui-slot="opponent"
+          data-ui-label="Khu Đối Thủ"
+          className="shrink-0 flex items-center justify-center gap-2 flex-wrap"
+        >
           {opponents.map((opp) => {
             const avatar = getAvatarById(opp.avatarId);
             const picked = state.selectedCards[opp.id] !== null && state.selectedCards[opp.id] !== undefined;
@@ -393,7 +397,11 @@ export function CardWarGame({
         </div>
 
         {/* Center Battle Arena */}
-        <div className="relative flex-1 min-h-0 flex flex-col items-center justify-center gap-1.5 [@media(min-height:520px)]:gap-2.5 rounded-2xl border border-amber-300/25 bg-slate-950/35 backdrop-blur-sm px-2 py-1.5 overflow-hidden">
+        <div
+          data-ui-slot="table"
+          data-ui-label="Sân Bài Giữa"
+          className="relative flex-1 min-h-0 flex flex-col items-center justify-center gap-1.5 [@media(min-height:520px)]:gap-2.5 rounded-2xl border border-amber-300/25 bg-slate-950/35 backdrop-blur-sm px-2 py-1.5 overflow-hidden"
+        >
           {/* War Banner & Pot Stack */}
           {isWar ? (
             <div className="flex items-center gap-2 px-3 py-1 rounded-full bg-gradient-to-r from-rose-600 via-amber-500 to-rose-600 text-white text-xs [@media(min-height:520px)]:text-sm font-black shadow-lg border border-amber-200/70 animate-pulse">
@@ -557,7 +565,11 @@ export function CardWarGame({
 
         {/* Bottom 3-Card Tactical Hand Dock */}
         {me && (
-          <div className="shrink-0 flex items-center justify-between gap-2 px-2.5 py-1.5 [@media(min-height:520px)]:px-4 [@media(min-height:520px)]:py-2 rounded-2xl bg-slate-950/55 border border-white/15 backdrop-blur-md">
+          <div
+            data-ui-slot="hand"
+            data-ui-label="Bài Trên Tay"
+            className="shrink-0 flex items-center justify-between gap-2 px-2.5 py-1.5 [@media(min-height:520px)]:px-4 [@media(min-height:520px)]:py-2 rounded-2xl bg-slate-950/55 border border-white/15 backdrop-blur-md"
+          >
             {/* Left My Stats */}
             <div className="flex flex-col gap-0.5 min-w-[96px] sm:min-w-[130px] leading-tight">
               <div className="text-[11px] font-black text-amber-200 flex items-center gap-1">

@@ -536,7 +536,11 @@ export function YahtzeeGame({
         {/* LEFT COLUMN: 5-Dice 3D Stage + Roll CTA + Player Standings + Reactions */}
         <aside className="w-[245px] sm:w-[290px] [@media(min-height:520px)]:w-[375px] shrink-0 h-full flex flex-col gap-1.5 [@media(min-height:520px)]:gap-2 min-h-0">
           {/* 5-Dice 3D Arena */}
-          <div className="shrink-0 rounded-2xl bg-gradient-to-b from-blue-950/90 to-slate-950/90 border border-sky-300/35 p-2 flex flex-col items-center gap-1.5 shadow-xl">
+          <div
+            data-ui-slot="dice"
+            data-ui-label="Khay Xúc Xắc 3D"
+            className="shrink-0 rounded-2xl bg-gradient-to-b from-blue-950/90 to-slate-950/90 border border-sky-300/35 p-2 flex flex-col items-center gap-1.5 shadow-xl"
+          >
             <div className="w-full flex items-center justify-between text-[10px] [@media(min-height:520px)]:text-xs font-extrabold">
               <span className="text-sky-200 truncate">
                 {currentAvatar.emoji} {currentPlayer.name}
@@ -616,7 +620,11 @@ export function YahtzeeGame({
           </div>
 
           {/* Players Scoreboard Cards (Click any player to inspect their scorecard) */}
-          <div className="flex-1 min-h-0 overflow-y-auto rounded-2xl bg-slate-950/60 border border-white/15 p-1.5 flex flex-col gap-1">
+          <div
+            data-ui-slot="players"
+            data-ui-label="Người Chơi"
+            className="flex-1 min-h-0 overflow-y-auto rounded-2xl bg-slate-950/60 border border-white/15 p-1.5 flex flex-col gap-1"
+          >
             {state.players.map((p) => {
               const avatar = getAvatarById(p.avatarId);
               const isTurn = currentPlayer.id === p.id && state.phase === 'playing';
@@ -662,7 +670,11 @@ export function YahtzeeGame({
           </div>
 
           {/* Quick Emoji Bar safely on bottom-left (never collides with bottom-right Dare Wheel) */}
-          <div className="shrink-0 flex items-center justify-between gap-0.5 rounded-xl bg-slate-950/60 border border-white/15 px-1.5 py-1">
+          <div
+            data-ui-slot="reactions"
+            data-ui-label="Thanh Cảm Xúc"
+            className="shrink-0 flex items-center justify-between gap-0.5 rounded-xl bg-slate-950/60 border border-white/15 px-1.5 py-1"
+          >
             {REACTION_EMOJIS.slice(0, 6).map((emoji) => (
               <button
                 key={emoji}
@@ -678,7 +690,11 @@ export function YahtzeeGame({
         </aside>
 
         {/* RIGHT SECTION: Compact 2-Column 13-Category Scorecard */}
-        <section className="flex-1 min-w-0 h-full flex flex-col rounded-2xl bg-slate-950/65 border border-sky-300/25 p-1.5 [@media(min-height:520px)]:p-2.5 overflow-hidden">
+        <section
+          data-ui-slot="sidebar"
+          data-ui-label="Bảng Điểm & Thao Tác"
+          className="flex-1 min-w-0 h-full flex flex-col rounded-2xl bg-slate-950/65 border border-sky-300/25 p-1.5 [@media(min-height:520px)]:p-2.5 overflow-hidden"
+        >
           {/* Scorecard Header */}
           <div className="shrink-0 flex items-center justify-between gap-2 pb-1 mb-1 border-b border-white/10">
             <div className="flex items-center gap-1.5 min-w-0">

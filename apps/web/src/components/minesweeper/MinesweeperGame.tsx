@@ -337,7 +337,11 @@ export function MinesweeperGame({
         )}
 
         {/* Left 12x8 Tactical Minefield Grid */}
-        <div className="relative flex-1 min-w-0 h-full min-h-0 flex items-center justify-center">
+        <div
+          data-ui-slot="board"
+          data-ui-label="Bàn Chơi"
+          className="relative flex-1 min-w-0 h-full min-h-0 flex items-center justify-center"
+        >
           <div
             className={`relative rounded-2xl p-1.5 [@media(min-height:520px)]:p-2 bg-slate-950/75 border-2 transition ${
               mineFlash
@@ -441,7 +445,11 @@ export function MinesweeperGame({
         </div>
 
         {/* Right Tactical Control Sidebar */}
-        <aside className="w-44 sm:w-56 [@media(min-height:520px)]:w-68 h-full min-h-0 shrink-0 flex flex-col justify-between gap-1.5 [@media(min-height:520px)]:gap-2 rounded-2xl glass-panel-dark bg-slate-950/80 border border-cyan-300/20 p-2 [@media(min-height:520px)]:p-3 overflow-hidden">
+        <aside
+          data-ui-slot="sidebar"
+          data-ui-label="Bảng Điểm & Chat"
+          className="w-44 sm:w-56 [@media(min-height:520px)]:w-68 h-full min-h-0 shrink-0 flex flex-col justify-between gap-1.5 [@media(min-height:520px)]:gap-2 rounded-2xl glass-panel-dark bg-slate-950/80 border border-cyan-300/20 p-2 [@media(min-height:520px)]:p-3 overflow-hidden"
+        >
           {/* Touch Mode Switcher: Mở Ô vs Cắm Cờ */}
           <div className="grid grid-cols-2 gap-1 p-1 rounded-xl bg-black/40 border border-white/10">
             <button

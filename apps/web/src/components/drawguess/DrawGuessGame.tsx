@@ -593,7 +593,11 @@ export function DrawGuessGame({
       )}
 
       {/* Compact Top Bar (h-10 sm:h-12 shrink-0) */}
-      <header className="relative h-10 sm:h-12 [@media(max-height:500px)]:h-9 shrink-0 px-2 sm:px-4 bg-white/88 backdrop-blur-md border-b border-rose-200/75 flex items-center justify-between gap-2 z-20">
+      <header
+        data-ui-slot="header"
+        data-ui-label="Thanh Tiêu Đề"
+        className="relative h-10 sm:h-12 [@media(max-height:500px)]:h-9 shrink-0 px-2 sm:px-4 bg-white/88 backdrop-blur-md border-b border-rose-200/75 flex items-center justify-between gap-2 z-20"
+      >
         {/* Left: Back + Title + Round */}
         <div className="flex items-center gap-1.5 sm:gap-2 min-w-0 shrink-0">
           <button
@@ -752,6 +756,8 @@ export function DrawGuessGame({
           {/* Responsive Canvas Stage */}
           <div
             ref={canvasWrapRef}
+            data-ui-slot="board"
+            data-ui-label="Bảng Vẽ"
             className="relative flex-1 min-h-0 w-full rounded-2xl bg-white border-2 border-rose-200/80 shadow-sm overflow-hidden"
           >
             <canvas
@@ -986,7 +992,11 @@ export function DrawGuessGame({
 
           {/* Compact Bottom Drawing Toolbar */}
           {isDrawer && state.phase === 'drawing' && drawer ? (
-            <div className="h-9 sm:h-10 lg:h-11 [@media(max-height:500px)]:h-9 shrink-0 px-1.5 md:px-2 rounded-xl bg-white/95 border border-rose-200/80 shadow-xs flex items-center justify-between gap-1 md:gap-1.5 overflow-hidden">
+            <div
+              data-ui-slot="controls"
+              data-ui-label="Thanh Công Cụ Vẽ"
+              className="h-9 sm:h-10 lg:h-11 [@media(max-height:500px)]:h-9 shrink-0 px-1.5 md:px-2 rounded-xl bg-white/95 border border-rose-200/80 shadow-xs flex items-center justify-between gap-1 md:gap-1.5 overflow-hidden"
+            >
               {/* 10 Color Dots */}
               <div className="flex items-center gap-[2.5px] md:gap-1 lg:gap-1.5 shrink-0">
                 {PALETTE_COLORS.map((hex) => {
@@ -1131,7 +1141,11 @@ export function DrawGuessGame({
         </section>
 
         {/* RIGHT PANEL: Compact Scores + Live Guess Stream + Quick Reactions + Guess Input */}
-        <aside className="w-[210px] md:w-[235px] lg:w-[320px] shrink-0 h-full flex flex-col gap-1.5 min-h-0">
+        <aside
+          data-ui-slot="sidebar"
+          data-ui-label="Điểm & Ô Đoán Chữ"
+          className="w-[210px] md:w-[235px] lg:w-[320px] shrink-0 h-full flex flex-col gap-1.5 min-h-0"
+        >
           {/* Compact Player Scores */}
           <div className="shrink-0 glass-panel-v3 rounded-xl bg-white/92 p-1.5">
             <div className="grid grid-cols-2 gap-1">

@@ -493,10 +493,20 @@ export function OAnQuanGame({
     >
       <div className="flex-1 min-h-0 w-full max-w-5xl mx-auto px-2 py-1.5 [@media(min-height:520px)]:py-3 flex flex-col gap-1.5 [@media(min-height:520px)]:gap-2.5 overflow-hidden">
         {/* Top opponent score bar */}
-        <div className="shrink-0">{renderPlayerBar(topPlayer, true)}</div>
+        <div
+          data-ui-slot="opponent"
+          data-ui-label="Khu Đối Thủ"
+          className="shrink-0"
+        >
+          {renderPlayerBar(topPlayer, true)}
+        </div>
 
         {/* Carved Wooden Ô Ăn Quan Board */}
-        <div className="relative flex-1 min-h-0 flex items-center justify-center">
+        <div
+          data-ui-slot="board"
+          data-ui-label="Bàn Ô Ăn Quan"
+          className="relative flex-1 min-h-0 flex items-center justify-center"
+        >
           <div className="w-full h-full max-h-[235px] [@media(min-height:520px)]:max-h-[380px] rounded-[46px] p-2 [@media(min-height:520px)]:p-3.5 bg-gradient-to-b from-[#8b5229] via-[#6b3c1b] to-[#4c2810] border-2 border-amber-400/55 shadow-[0_14px_36px_rgba(0,0,0,0.6),inset_0_2px_4px_rgba(254,243,199,0.28)] flex items-stretch gap-1.5 [@media(min-height:520px)]:gap-2.5">
             {/* Left Semicircular Quan */}
             {leftQuan && renderQuanPit(leftQuan, 'left')}
@@ -558,7 +568,11 @@ export function OAnQuanGame({
         </div>
 
         {/* Bottom bar: My Score + Compact Hint */}
-        <div className="shrink-0 flex items-center gap-2">
+        <div
+          data-ui-slot="controls"
+          data-ui-label="Bảng Điểm & Gợi Ý"
+          className="shrink-0 flex items-center gap-2"
+        >
           <div className="flex-1 min-w-0">{renderPlayerBar(bottomPlayer, false)}</div>
           <div className="hidden sm:flex items-center px-3 py-1.5 rounded-xl bg-slate-950/45 border border-white/12 text-[11px] font-bold text-amber-200/90 shrink-0">
             {isMyTurn

@@ -161,11 +161,17 @@ export class PeerJSTransport implements GameTransport {
       return { ok: false, error: 'Chỉ đổi trò chơi khi đang ở sảnh chờ hoặc sau khi kết thúc trận.' };
     }
 
+    const preservedPace = this.snapshot.settings?.gamePace;
+    const preservedUiLayouts = this.snapshot.settings?.uiLayouts;
     this.clearBotTimer();
     this.snapshot.gameId = gameId;
     this.snapshot.status = 'lobby';
     this.snapshot.gameState = null;
-    this.snapshot.settings = getDefaultSettingsForGame(gameId);
+    this.snapshot.settings = {
+      ...getDefaultSettingsForGame(gameId),
+      ...(preservedPace ? { gamePace: preservedPace } : {}),
+      ...(preservedUiLayouts ? { uiLayouts: preservedUiLayouts } : {}),
+    };
 
     const meta = getGameMeta(gameId);
     this.pushSystemChat(`🎮 Đã chuyển sang trò chơi ${meta.emoji} ${meta.name}!`);

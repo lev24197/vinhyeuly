@@ -316,6 +316,8 @@ export function ActionSpotlightHUD({
   return (
     <div
       aria-live="polite"
+      data-ui-slot="spotlight"
+      data-ui-label="Thông Báo Bot"
       className="fixed top-[42px] left-1/2 -translate-x-1/2 z-30 pointer-events-none flex justify-center px-2 w-full max-w-[min(90vw,440px)]"
     >
       {toast ? (

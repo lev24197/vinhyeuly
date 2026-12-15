@@ -384,7 +384,11 @@ export function DotsBoxesGame({
     >
       <div className="flex-1 min-h-0 flex flex-row gap-2 [@media(min-height:520px)]:gap-3 px-2 py-1.5 [@media(min-height:520px)]:p-3 overflow-hidden">
         {/* LEFT/CENTER: Glowing Interactive Dots & Boxes Territory SVG */}
-        <div className="flex-1 min-w-0 h-full flex items-center justify-center relative overflow-hidden">
+        <div
+          data-ui-slot="board"
+          data-ui-label="Bàn Chơi"
+          className="flex-1 min-w-0 h-full flex items-center justify-center relative overflow-hidden"
+        >
           <div
             style={{ aspectRatio: `${vbW} / ${vbH}` }}
             className="h-full max-h-full max-w-full rounded-2xl glass-panel-dark bg-slate-950/80 border border-white/15 shadow-[0_14px_40px_rgba(15,23,42,0.5)] p-1.5 [@media(min-height:520px)]:p-3 flex items-center justify-center"
@@ -721,6 +725,8 @@ export function DotsBoxesGame({
 
         {/* RIGHT HUD RAIL */}
         <aside
+          data-ui-slot="sidebar"
+          data-ui-label="Bảng Điểm & Thao Tác"
           className={`w-[205px] sm:w-[235px] [@media(min-height:520px)]:w-[270px] shrink-0 h-full flex flex-col gap-1.5 [@media(min-height:520px)]:gap-2 min-h-0 ${
             isGameOver ? 'pb-11' : ''
           }`}

@@ -325,7 +325,11 @@ export function Connect4Game({
       `}</style>
 
       {/* Compact Top Bar */}
-      <header className="relative h-9 [@media(min-height:520px)]:h-11 shrink-0 backdrop-blur-md bg-[#FFF8F3]/92 border-b border-rose-200/80 px-2 sm:px-4 flex items-center justify-between gap-1.5 z-30">
+      <header
+        data-ui-slot="header"
+        data-ui-label="Thanh Tiêu Đề"
+        className="relative h-9 [@media(min-height:520px)]:h-11 shrink-0 backdrop-blur-md bg-[#FFF8F3]/92 border-b border-rose-200/80 px-2 sm:px-4 flex items-center justify-between gap-1.5 z-30"
+      >
         <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
           <button
             type="button"
@@ -423,6 +427,8 @@ export function Connect4Game({
         {/* LEFT/CENTER: Tactile Neon-Arena Slotted Connect 4 Cabinet */}
         <section
           ref={boardContainerRef}
+          data-ui-slot="board"
+          data-ui-label="Bàn Chơi"
           className="flex-1 min-w-0 h-full relative flex flex-col items-center justify-center bg-slate-950/35 backdrop-blur-sm rounded-2xl sm:rounded-3xl border border-cyan-300/30 shadow-xl overflow-hidden"
         >
           {/* Floating Emoji Reactions Overlay */}
@@ -596,7 +602,11 @@ export function Connect4Game({
         </section>
 
         {/* RIGHT PANEL: Compact Scorecards, Quick Actions, Emoji Strip & Chat */}
-        <aside className="w-[215px] sm:w-[270px] lg:w-[310px] shrink-0 h-full flex flex-col gap-1.5 sm:gap-2 min-h-0">
+        <aside
+          data-ui-slot="sidebar"
+          data-ui-label="Bảng Điểm & Chat"
+          className="w-[215px] sm:w-[270px] lg:w-[310px] shrink-0 h-full flex flex-col gap-1.5 sm:gap-2 min-h-0"
+        >
           {/* Turn Status + Quick Rematch */}
           <div className="shrink-0 glass-panel-v3 bg-white/94 rounded-2xl px-2.5 py-1.5 flex items-center justify-between gap-1.5">
             <div className="min-w-0">

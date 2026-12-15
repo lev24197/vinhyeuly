@@ -398,7 +398,11 @@ export function CheckersGame({
     >
       <div className="relative flex-1 min-h-0 flex items-center justify-center gap-2 sm:gap-3 p-1.5 [@media(min-height:520px)]:p-3 overflow-hidden">
         {/* Main 8x8 Walnut & Cream Stage */}
-        <div className="relative flex-1 min-w-0 h-full min-h-0 flex items-center justify-center">
+        <div
+          data-ui-slot="board"
+          data-ui-label="Bàn Chơi"
+          className="relative flex-1 min-w-0 h-full min-h-0 flex items-center justify-center"
+        >
           {viewMode === '3d' ? (
             <div className="w-full h-full max-w-[min(100%,calc(100dvh-54px))] max-h-full">
               <Board3DStage
@@ -528,7 +532,11 @@ export function CheckersGame({
         </div>
 
         {/* Right HUD Sidebar */}
-        <aside className="w-48 sm:w-60 [@media(min-height:520px)]:w-72 h-full min-h-0 shrink-0 flex flex-col justify-between gap-1.5 [@media(min-height:520px)]:gap-2.5 rounded-2xl glass-panel-dark bg-slate-950/80 border border-white/15 p-2 [@media(min-height:520px)]:p-3 overflow-hidden">
+        <aside
+          data-ui-slot="sidebar"
+          data-ui-label="Bảng Điểm & Chat"
+          className="w-48 sm:w-60 [@media(min-height:520px)]:w-72 h-full min-h-0 shrink-0 flex flex-col justify-between gap-1.5 [@media(min-height:520px)]:gap-2.5 rounded-2xl glass-panel-dark bg-slate-950/80 border border-white/15 p-2 [@media(min-height:520px)]:p-3 overflow-hidden"
+        >
           {/* Mandatory Capture / Multi-Jump Alert */}
           {state.phase === 'playing' && (state.mustContinueFrom || state.mustCapture) && (
             <div className="px-2.5 py-1.5 rounded-xl bg-rose-500/25 border border-rose-300/60 text-rose-100 text-[11px] font-black flex items-center gap-1.5">

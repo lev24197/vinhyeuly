@@ -432,7 +432,11 @@ export function TaiXiuGame({
         {/* LEFT / CENTER: History Bead Strip + TÀI / XỈU Pads + Side Bets + Chip Bar */}
         <section className="flex-1 min-w-0 h-full flex flex-col gap-1.5 [@media(min-height:520px)]:gap-2.5 min-h-0">
           {/* Live Rolling History Bead Strip */}
-          <div className="shrink-0 flex items-center justify-between gap-2 rounded-xl bg-slate-950/60 border border-white/15 px-2.5 py-1">
+          <div
+            data-ui-slot="history"
+            data-ui-label="Lịch Sử Cầu"
+            className="shrink-0 flex items-center justify-between gap-2 rounded-xl bg-slate-950/60 border border-white/15 px-2.5 py-1"
+          >
             <span className="shrink-0 text-[10px] [@media(min-height:520px)]:text-xs font-extrabold text-purple-200">
               Cầu gần đây:
             </span>
@@ -463,7 +467,11 @@ export function TaiXiuGame({
           </div>
 
           {/* Main Glowing TÀI & XỈU Pads */}
-          <div className="flex-1 min-h-0 grid grid-cols-2 gap-2 [@media(min-height:520px)]:gap-3">
+          <div
+            data-ui-slot="board"
+            data-ui-label="Bàn Chơi"
+            className="flex-1 min-h-0 grid grid-cols-2 gap-2 [@media(min-height:520px)]:gap-3"
+          >
             {/* XỈU Pad */}
             {(() => {
               const myBet = activePlayer?.bets.xiu ?? 0;
@@ -564,7 +572,11 @@ export function TaiXiuGame({
           </div>
 
           {/* Side-Bet Pills: Chẵn / Lẻ / Bộ Ba ×10 */}
-          <div className="shrink-0 grid grid-cols-3 gap-1.5 [@media(min-height:520px)]:gap-2.5">
+          <div
+            data-ui-slot="sidebets"
+            data-ui-label="Cửa Phụ"
+            className="shrink-0 grid grid-cols-3 gap-1.5 [@media(min-height:520px)]:gap-2.5"
+          >
             {(
               [
                 {
@@ -627,7 +639,11 @@ export function TaiXiuGame({
           </div>
 
           {/* Bottom Chip Selector & Roll Bar */}
-          <div className="shrink-0 flex flex-wrap sm:flex-nowrap items-center justify-between gap-1.5 rounded-xl bg-slate-950/65 border border-white/15 px-2 py-1.5">
+          <div
+            data-ui-slot="controls"
+            data-ui-label="Thanh Thao Tác"
+            className="shrink-0 flex flex-wrap sm:flex-nowrap items-center justify-between gap-1.5 rounded-xl bg-slate-950/65 border border-white/15 px-2 py-1.5"
+          >
             <div className="flex items-center gap-1">
               {TAIXIU_BET_CHIPS.map((chip) => {
                 const isSelected = selectedChip === chip;
@@ -703,7 +719,11 @@ export function TaiXiuGame({
 
         {/* RIGHT SIDEBAR: 3D Royal Dice Tray + Player Chips + Reactions */}
         <aside className="w-[215px] sm:w-[245px] [@media(min-height:520px)]:w-[300px] shrink-0 h-full flex flex-col gap-1.5 [@media(min-height:520px)]:gap-2 min-h-0">
-          <div className="shrink-0 rounded-2xl bg-gradient-to-b from-purple-950/85 to-slate-950/90 border border-amber-400/35 p-1.5 [@media(min-height:520px)]:p-2.5 flex flex-col items-center shadow-lg">
+          <div
+            data-ui-slot="dice"
+            data-ui-label="Khay Xúc Xắc 3D"
+            className="shrink-0 rounded-2xl bg-gradient-to-b from-purple-950/85 to-slate-950/90 border border-amber-400/35 p-1.5 [@media(min-height:520px)]:p-2.5 flex flex-col items-center shadow-lg"
+          >
             <div className="w-full flex items-center justify-between text-[10px] [@media(min-height:520px)]:text-xs font-extrabold text-amber-200 mb-0.5">
               <span className="inline-flex items-center gap-1">
                 <Crown className="w-3.5 h-3.5 text-amber-300" />
@@ -763,7 +783,11 @@ export function TaiXiuGame({
           </div>
 
           {/* Players & Chips */}
-          <div className="flex-1 min-h-0 overflow-y-auto rounded-2xl bg-slate-950/60 border border-white/15 p-1.5 flex flex-col gap-1">
+          <div
+            data-ui-slot="sidebar"
+            data-ui-label="Bảng Điểm & Thao Tác"
+            className="flex-1 min-h-0 overflow-y-auto rounded-2xl bg-slate-950/60 border border-white/15 p-1.5 flex flex-col gap-1"
+          >
             {state.players.map((p) => {
               const avatar = getAvatarById(p.avatarId);
               const totalBet = getTaiXiuTotalBet(p.bets);
@@ -833,7 +857,11 @@ export function TaiXiuGame({
           </div>
 
           {state.phase === 'betting' && (
-            <div className="shrink-0 flex items-center justify-between gap-0.5 rounded-xl bg-slate-950/60 border border-white/15 px-1.5 py-1">
+            <div
+              data-ui-slot="reactions"
+              data-ui-label="Thanh Cảm Xúc"
+              className="shrink-0 flex items-center justify-between gap-0.5 rounded-xl bg-slate-950/60 border border-white/15 px-1.5 py-1"
+            >
               {REACTION_EMOJIS.slice(0, 6).map((emoji) => (
                 <button
                   key={emoji}

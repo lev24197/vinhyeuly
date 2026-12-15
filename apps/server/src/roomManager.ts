@@ -304,11 +304,17 @@ export class RoomManager {
     if (!ctx) return { ok: false, error: 'Bạn chưa ở trong phòng.' };
     const { room, player } = ctx;
     if (room.hostId !== player.id) return { ok: false, error: 'Chỉ chủ phòng mới đổi được cài đặt.' };
-    if (room.status !== 'lobby') return { ok: false, error: 'Chỉ đổi cài đặt khi ở sảnh chờ.' };
+
+    const partialObj = (partial ?? {}) as Record<string, unknown>;
+    const keys = Object.keys(partialObj);
+    const isUiLayoutsOnly = keys.length > 0 && keys.every((k) => k === 'uiLayouts');
+    if (room.status !== 'lobby' && !isUiLayoutsOnly) {
+      return { ok: false, error: 'Chỉ đổi cài đặt khi ở sảnh chờ.' };
+    }
 
     room.settings = {
       ...room.settings,
-      ...(partial as Record<string, unknown>),
+      ...partialObj,
     };
     this.emitUpdate(room);
     return { ok: true };
@@ -325,6 +331,7 @@ export class RoomManager {
     }
 
     const preservedPace = room.settings?.gamePace;
+    const preservedUiLayouts = room.settings?.uiLayouts;
     this.clearBotTimer(room);
     room.gameId = gameId;
     room.status = 'lobby';
@@ -332,6 +339,7 @@ export class RoomManager {
     room.settings = {
       ...getDefaultSettingsForGame(gameId),
       ...(preservedPace ? { gamePace: preservedPace } : {}),
+      ...(preservedUiLayouts ? { uiLayouts: preservedUiLayouts } : {}),
     };
 
     const meta = getGameMeta(gameId);

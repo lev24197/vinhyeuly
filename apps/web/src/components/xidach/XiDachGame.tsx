@@ -634,7 +634,11 @@ export function XiDachGame({
   return (
     <div className="h-[100dvh] w-full overflow-hidden flex flex-col select-none bg-[#FFF8F3]">
       {/* Compact Top Bar */}
-      <header className="h-10 sm:h-11 [@media(max-height:500px)]:h-9 shrink-0 backdrop-blur-md bg-[#FFF8F3]/95 border-b border-rose-200/80 px-2 sm:px-4 flex items-center justify-between gap-1.5 z-30">
+      <header
+        data-ui-slot="header"
+        data-ui-label="Thanh Tiêu Đề"
+        className="h-10 sm:h-11 [@media(max-height:500px)]:h-9 shrink-0 backdrop-blur-md bg-[#FFF8F3]/95 border-b border-rose-200/80 px-2 sm:px-4 flex items-center justify-between gap-1.5 z-30"
+      >
         <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
           <button
             type="button"
@@ -775,12 +779,20 @@ export function XiDachGame({
           </div>
 
           {/* TOP ZONE: Dealer & Opponent Seats */}
-          <div className="relative z-10 shrink-0 flex items-center justify-center gap-1.5 sm:gap-3 flex-wrap">
+          <div
+            data-ui-slot="opponent"
+            data-ui-label="Khu Đối Thủ"
+            className="relative z-10 shrink-0 flex items-center justify-center gap-1.5 sm:gap-3 flex-wrap"
+          >
             {opponents.map(renderOpponentSeat)}
           </div>
 
           {/* CENTER TABLE FELT: Deck, Pot, Juicy Banner & Showdown Summary (Zero Overflow on 390px!) */}
-          <div className="relative z-10 flex-1 min-h-0 flex flex-col [@media(max-height:500px)]:flex-row [@media(max-height:500px)]:flex-wrap items-center justify-center gap-1 sm:gap-2 [@media(max-height:500px)]:gap-1.5 px-2 overflow-hidden">
+          <div
+            data-ui-slot="table"
+            data-ui-label="Sân Bài Giữa"
+            className="relative z-10 flex-1 min-h-0 flex flex-col [@media(max-height:500px)]:flex-row [@media(max-height:500px)]:flex-wrap items-center justify-center gap-1 sm:gap-2 [@media(max-height:500px)]:gap-1.5 px-2 overflow-hidden"
+          >
             {state.lastBanner && state.phase !== 'round_over' && (
               <div
                 key={`${state.turnCount}_${state.lastBanner}`}
@@ -942,7 +954,11 @@ export function XiDachGame({
                 </button>
               </div>
             ) : actingPlayer.hand.length > 0 ? (
-              <div className="flex items-center justify-center py-0.5 [@media(max-height:500px)]:py-0">
+              <div
+                data-ui-slot="hand"
+                data-ui-label="Bài Trên Tay"
+                className="flex items-center justify-center py-0.5 [@media(max-height:500px)]:py-0"
+              >
                 {actingPlayer.hand.map((cid, idx) => (
                   <div
                     key={`${state.round}_me_${idx}_${cid}`}
@@ -979,7 +995,11 @@ export function XiDachGame({
             )}
 
             {/* Thumb-Friendly Contextual Controls */}
-            <div className="flex items-center justify-center gap-1.5 sm:gap-2.5 flex-wrap w-full max-w-2xl pb-0.5 [@media(max-height:500px)]:pb-0">
+            <div
+              data-ui-slot="controls"
+              data-ui-label="Thanh Thao Tác"
+              className="flex items-center justify-center gap-1.5 sm:gap-2.5 flex-wrap w-full max-w-2xl pb-0.5 [@media(max-height:500px)]:pb-0"
+            >
               {state.phase === 'betting' && isMyBetTurn && (
                 <>
                   <div className="flex items-center gap-1 bg-black/35 p-1 rounded-xl border border-amber-300/25">

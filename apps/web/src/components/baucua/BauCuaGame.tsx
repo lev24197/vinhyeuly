@@ -463,7 +463,11 @@ export function BauCuaGame({
         {/* LEFT / CENTER: 6 Festive Doors + Chips + Controls */}
         <section className="flex-1 min-w-0 h-full flex flex-col gap-1.5 [@media(min-height:520px)]:gap-2.5 min-h-0">
           {/* Status & Recent History Bar */}
-          <div className="shrink-0 flex items-center justify-between gap-2 rounded-xl bg-slate-950/55 border border-white/15 px-2.5 py-1">
+          <div
+            data-ui-slot="status"
+            data-ui-label="Thông Báo & Lịch Sử"
+            className="shrink-0 flex items-center justify-between gap-2 rounded-xl bg-slate-950/55 border border-white/15 px-2.5 py-1"
+          >
             <div className="min-w-0 flex items-center gap-1.5 truncate text-[11px] [@media(min-height:520px)]:text-xs font-bold text-amber-100">
               <Sparkles className="w-3.5 h-3.5 shrink-0 text-amber-300" />
               <span className="truncate">
@@ -492,7 +496,11 @@ export function BauCuaGame({
           </div>
 
           {/* 3x2 Vietnamese Bầu Cua Doors Grid */}
-          <div className="flex-1 min-h-0 grid grid-cols-3 grid-rows-2 gap-1.5 [@media(min-height:520px)]:gap-2.5">
+          <div
+            data-ui-slot="board"
+            data-ui-label="Bàn Chơi"
+            className="flex-1 min-h-0 grid grid-cols-3 grid-rows-2 gap-1.5 [@media(min-height:520px)]:gap-2.5"
+          >
             {BAUCUA_SYMBOLS.map((sym) => {
               const myDoorBet = activePlayer?.bets[sym.id] ?? 0;
               const totalDoorBet = doorTotals[sym.id] ?? 0;
@@ -561,7 +569,11 @@ export function BauCuaGame({
           </div>
 
           {/* Bottom Chip Selector & Action Bar */}
-          <div className="shrink-0 flex flex-wrap sm:flex-nowrap items-center justify-between gap-1.5 rounded-xl bg-slate-950/65 border border-white/15 px-2 py-1.5">
+          <div
+            data-ui-slot="controls"
+            data-ui-label="Thanh Thao Tác"
+            className="shrink-0 flex flex-wrap sm:flex-nowrap items-center justify-between gap-1.5 rounded-xl bg-slate-950/65 border border-white/15 px-2 py-1.5"
+          >
             {/* Chip Denomination Pills */}
             <div className="flex items-center gap-1">
               <span className="hidden md:inline-flex items-center gap-1 text-[10px] font-bold text-amber-200/80 mr-0.5">
@@ -645,7 +657,11 @@ export function BauCuaGame({
         {/* RIGHT SIDEBAR: 3D Dice Bowl + Player Chips + Reactions */}
         <aside className="w-[215px] sm:w-[245px] [@media(min-height:520px)]:w-[300px] shrink-0 h-full flex flex-col gap-1.5 [@media(min-height:520px)]:gap-2 min-h-0">
           {/* 3D Bầu Cua Bowl Stage */}
-          <div className="shrink-0 rounded-2xl bg-gradient-to-b from-rose-950/80 to-slate-950/85 border border-amber-400/35 p-1.5 [@media(min-height:520px)]:p-2.5 flex flex-col items-center shadow-lg">
+          <div
+            data-ui-slot="dice"
+            data-ui-label="Khay Xúc Xắc 3D"
+            className="shrink-0 rounded-2xl bg-gradient-to-b from-rose-950/80 to-slate-950/85 border border-amber-400/35 p-1.5 [@media(min-height:520px)]:p-2.5 flex flex-col items-center shadow-lg"
+          >
             <div className="w-full flex items-center justify-between text-[10px] [@media(min-height:520px)]:text-xs font-extrabold text-amber-200 mb-0.5">
               <span>🥣 Bát Bầu Cua 3D</span>
               <span className="rounded-full bg-white/10 px-1.5 py-0.5 text-[9px] text-amber-100">
@@ -702,7 +718,11 @@ export function BauCuaGame({
           </div>
 
           {/* Players & Chips List */}
-          <div className="flex-1 min-h-0 overflow-y-auto rounded-2xl bg-slate-950/60 border border-white/15 p-1.5 flex flex-col gap-1">
+          <div
+            data-ui-slot="sidebar"
+            data-ui-label="Bảng Điểm & Thao Tác"
+            className="flex-1 min-h-0 overflow-y-auto rounded-2xl bg-slate-950/60 border border-white/15 p-1.5 flex flex-col gap-1"
+          >
             {state.players.map((p) => {
               const avatar = getAvatarById(p.avatarId);
               const totalBet = getBauCuaTotalBet(p.bets);
@@ -773,7 +793,11 @@ export function BauCuaGame({
 
           {/* Quick Emoji Reactions (hidden on round_over to leave bottom-right clear for Dare Wheel) */}
           {state.phase === 'betting' && (
-            <div className="shrink-0 flex items-center justify-between gap-0.5 rounded-xl bg-slate-950/60 border border-white/15 px-1.5 py-1">
+            <div
+              data-ui-slot="reactions"
+              data-ui-label="Thanh Cảm Xúc"
+              className="shrink-0 flex items-center justify-between gap-0.5 rounded-xl bg-slate-950/60 border border-white/15 px-1.5 py-1"
+            >
               {REACTION_EMOJIS.slice(0, 6).map((emoji) => (
                 <button
                   key={emoji}

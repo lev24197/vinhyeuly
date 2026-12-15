@@ -1,3 +1,6 @@
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { io as createClient, type Socket } from 'socket.io-client';
 import {
@@ -140,6 +143,34 @@ describe('Socket.IO Multiplayer Server', () => {
     expect(rollRes.ok).toBe(true);
     const snapRoll = await guestGetsRoll;
     expect(snapRoll.gameState?.players[0].position).toBeGreaterThan(0);
+
+    // 5b. Mid-game uiLayouts-only update succeeds & syncs to guest, while gameplay settings stay blocked mid-game
+    const midGameGameplaySetting = await new Promise<{ ok: boolean }>((resolve) =>
+      host.emit('room:updateSettings', { startingMoney: 9999 }, resolve)
+    );
+    expect(midGameGameplaySetting.ok).toBe(false);
+
+    const guestGetsLayoutSync = waitForSnapshot(
+      guest,
+      (s) => Boolean((s.settings?.uiLayouts as Record<string, unknown> | undefined)?.monopoly),
+      'mid-game uiLayouts sync'
+    );
+    const midGameLayoutRes = await new Promise<{ ok: boolean }>((resolve) =>
+      host.emit(
+        'room:updateSettings',
+        {
+          uiLayouts: {
+            monopoly: {
+              sidebar: { dxPct: -3, dyPct: 2, scale: 0.95, opacity: 1, hidden: false, zIndex: 1 },
+            },
+          },
+        },
+        resolve
+      )
+    );
+    expect(midGameLayoutRes.ok).toBe(true);
+    const snapLayout = await guestGetsLayoutSync;
+    expect(snapLayout.settings?.uiLayouts).toBeTruthy();
 
     // 6. Guest disconnects and reconnects with same playerToken mid-game
     guest.disconnect();
@@ -321,5 +352,147 @@ describe('Socket.IO Multiplayer Server', () => {
     expect(normalizeRoomCode('#4-2-8!')).toBe('428');
     expect(normalizeRoomCode('987654')).toBe('987');
     expect(normalizeRoomCode('abc')).toBe('');
+  });
+
+  it('persists and validates global UI layouts via GET/PUT /api/ui-layouts without touching repo files', async () => {
+    const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'gg2d-layouts-test-'));
+    const tempLayoutsPath = path.join(tempDir, 'defaultLayouts.json');
+    cleanups.push(() => {
+      fs.rmSync(tempDir, { recursive: true, force: true });
+    });
+
+    const { httpServer, io, roomManager } = createAppServer({
+      botDelayMs: 10,
+      layoutsFilePath: tempLayoutsPath,
+    });
+    await new Promise<void>((resolve) => httpServer.listen(0, resolve));
+    const address = httpServer.address();
+    const port = typeof address === 'object' && address ? address.port : 0;
+    const baseUrl = `http://127.0.0.1:${port}`;
+
+    cleanups.push(async () => {
+      roomManager.cleanupAll();
+      io.close();
+      await new Promise<void>((resolve) => httpServer.close(() => resolve()));
+    });
+
+    // 1. Default GET when file does not exist yet
+    const getDefaultRes = await fetch(`${baseUrl}/api/ui-layouts`);
+    expect(getDefaultRes.status).toBe(200);
+    const defaultJson = (await getDefaultRes.json()) as {
+      ok: boolean;
+      data: { version: number; updatedAt: number; layouts: Record<string, unknown> };
+    };
+    expect(defaultJson).toEqual({
+      ok: true,
+      data: { version: 1, updatedAt: 0, layouts: {} },
+    });
+
+    // 2. Valid PUT -> atomic write -> persistence round-trip via GET & disk check
+    const validPayload = {
+      version: 1,
+      updatedAt: 0,
+      layouts: {
+        tienlen: {
+          hand: { dxPct: 4.5, dyPct: -3, scale: 1.15, opacity: 0.95, hidden: false, zIndex: 5 },
+          spotlight: { dxPct: 22, dyPct: 2, scale: 0.9, opacity: 0.85, hidden: false, zIndex: 12 },
+        },
+        chess: {
+          sidebar: { dxPct: -2, dyPct: 0, scale: 1, opacity: 1, hidden: true, zIndex: 0 },
+        },
+      },
+    };
+    const putValidRes = await fetch(`${baseUrl}/api/ui-layouts`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(validPayload),
+    });
+    expect(putValidRes.status).toBe(200);
+    const putValidJson = (await putValidRes.json()) as {
+      ok: boolean;
+      data: { version: number; updatedAt: number; layouts: typeof validPayload.layouts };
+    };
+    expect(putValidJson.ok).toBe(true);
+    expect(putValidJson.data.version).toBe(1);
+    expect(putValidJson.data.updatedAt).toBeGreaterThan(0);
+    expect(putValidJson.data.layouts).toEqual(validPayload.layouts);
+    expect(fs.existsSync(tempLayoutsPath)).toBe(true);
+
+    const getPersistedRes = await fetch(`${baseUrl}/api/ui-layouts`);
+    expect(getPersistedRes.status).toBe(200);
+    const persistedJson = (await getPersistedRes.json()) as typeof putValidJson;
+    expect(persistedJson.ok).toBe(true);
+    expect(persistedJson.data.updatedAt).toBe(putValidJson.data.updatedAt);
+    expect(persistedJson.data.layouts).toEqual(validPayload.layouts);
+
+    // 3. Reject malformed & out-of-range payloads with 400
+    const badPayloads: unknown[] = [
+      { version: 2, layouts: {} },
+      { version: 1, layouts: 'not-an-object' },
+      {
+        version: 1,
+        layouts: {
+          caro: {
+            board: { dxPct: 120, dyPct: 0, scale: 1, opacity: 1, hidden: false, zIndex: 0 },
+          },
+        },
+      },
+      {
+        version: 1,
+        layouts: {
+          caro: {
+            board: { dxPct: 0, dyPct: 0, scale: 2.5, opacity: 1, hidden: false, zIndex: 0 },
+          },
+        },
+      },
+      {
+        version: 1,
+        layouts: {
+          caro: {
+            board: { dxPct: 0, dyPct: 0, scale: 1, opacity: 0.05, hidden: false, zIndex: 0 },
+          },
+        },
+      },
+      {
+        version: 1,
+        layouts: {
+          caro: {
+            board: { dxPct: 0, dyPct: 0, scale: 1, opacity: 1, hidden: 'yes', zIndex: 0 },
+          },
+        },
+      },
+      {
+        version: 1,
+        layouts: {
+          caro: {
+            board: { dxPct: 0, dyPct: 0, scale: 1, opacity: 1, hidden: false, zIndex: 99 },
+          },
+        },
+      },
+    ];
+
+    for (const bad of badPayloads) {
+      const badRes = await fetch(`${baseUrl}/api/ui-layouts`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(bad),
+      });
+      expect(badRes.status).toBe(400);
+      const badJson = (await badRes.json()) as { ok: boolean; error?: string };
+      expect(badJson.ok).toBe(false);
+    }
+
+    // Also reject raw malformed JSON syntax with 400
+    const brokenJsonRes = await fetch(`${baseUrl}/api/ui-layouts`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: '{invalid-json',
+    });
+    expect(brokenJsonRes.status).toBe(400);
+
+    // Persisted file remains intact after rejected writes
+    const getAfterBadRes = await fetch(`${baseUrl}/api/ui-layouts`);
+    const afterBadJson = (await getAfterBadRes.json()) as typeof putValidJson;
+    expect(afterBadJson.data.layouts).toEqual(validPayload.layouts);
   });
 });

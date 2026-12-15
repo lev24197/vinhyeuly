@@ -336,7 +336,11 @@ export function NoiTuGame({
       )}
 
       {/* Compact Top Bar (h-9 sm:h-11) */}
-      <header className="relative h-9 sm:h-11 [@media(max-height:500px)]:h-9 shrink-0 px-2 sm:px-4 bg-white/88 backdrop-blur-md border-b border-rose-200/75 flex items-center justify-between gap-2 z-20">
+      <header
+        data-ui-slot="header"
+        data-ui-label="Thanh Tiêu Đề"
+        className="relative h-9 sm:h-11 [@media(max-height:500px)]:h-9 shrink-0 px-2 sm:px-4 bg-white/88 backdrop-blur-md border-b border-rose-200/75 flex items-center justify-between gap-2 z-20"
+      >
         <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
           <button
             type="button"
@@ -436,7 +440,11 @@ export function NoiTuGame({
         {/* LEFT STAGE: Spotlight Word Card + Chain Strip + Input & Controls */}
         <section className="flex-1 min-w-0 h-full flex flex-col justify-between gap-1.5 sm:gap-2.5 [@media(max-height:500px)]:gap-1.5 min-h-0">
           {/* Glowing Current Word & Required Start Syllable Spotlight Card */}
-          <div className="flex-1 min-h-0 glass-panel-v3 rounded-2xl sm:rounded-3xl bg-white/94 border-2 border-rose-200/85 p-2.5 sm:p-5 [@media(max-height:500px)]:p-2.5 flex flex-col justify-between gap-1.5 overflow-hidden relative">
+          <div
+            data-ui-slot="board"
+            data-ui-label="Khung Nối Từ"
+            className="flex-1 min-h-0 glass-panel-v3 rounded-2xl sm:rounded-3xl bg-white/94 border-2 border-rose-200/85 p-2.5 sm:p-5 [@media(max-height:500px)]:p-2.5 flex flex-col justify-between gap-1.5 overflow-hidden relative"
+          >
             {/* Turn & Event Top Row */}
             <div className="flex items-center justify-between gap-2 shrink-0">
               <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-rose-50 border border-rose-200 text-[11px] sm:text-xs font-black text-rose-600 truncate">
@@ -526,7 +534,11 @@ export function NoiTuGame({
           </div>
 
           {/* Horizontal Scrolling Word-Chain History Pills */}
-          <div className="shrink-0 h-8 sm:h-10 [@media(max-height:500px)]:h-8 glass-panel-v3 rounded-xl bg-white/90 px-2 flex items-center gap-1.5 overflow-x-auto">
+          <div
+            data-ui-slot="table"
+            data-ui-label="Chuỗi Từ Đã Nối"
+            className="shrink-0 h-8 sm:h-10 [@media(max-height:500px)]:h-8 glass-panel-v3 rounded-xl bg-white/90 px-2 flex items-center gap-1.5 overflow-x-auto"
+          >
             {state.chain.map((item, idx) => {
               const p = item.playerId
                 ? state.players.find((pl) => pl.id === item.playerId)
@@ -555,7 +567,12 @@ export function NoiTuGame({
           </div>
 
           {/* Input + Submit + Hint + Skip Controls */}
-          <form onSubmit={handleSubmitWord} className="shrink-0 flex items-center gap-1.5">
+          <form
+            data-ui-slot="controls"
+            data-ui-label="Ô Nhập & Gợi Ý"
+            onSubmit={handleSubmitWord}
+            className="shrink-0 flex items-center gap-1.5"
+          >
             <input
               ref={wordInputRef}
               type="text"
@@ -620,7 +637,11 @@ export function NoiTuGame({
         </section>
 
         {/* RIGHT PANEL: Player Hearts & Scores + Emoji Reactions + Compact Chat */}
-        <aside className="w-[215px] md:w-[250px] lg:w-[285px] shrink-0 h-full flex flex-col gap-1.5 min-h-0">
+        <aside
+          data-ui-slot="sidebar"
+          data-ui-label="Bảng Điểm & Chat"
+          className="w-[215px] md:w-[250px] lg:w-[285px] shrink-0 h-full flex flex-col gap-1.5 min-h-0"
+        >
           {/* Player Cards with Hearts & Scores */}
           <div className="shrink-0 glass-panel-v3 rounded-xl bg-white/94 p-1.5 space-y-1">
             {state.players.map((p, idx) => {

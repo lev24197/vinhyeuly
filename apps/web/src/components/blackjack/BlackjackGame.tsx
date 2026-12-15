@@ -387,7 +387,11 @@ export function BlackjackGame({
     >
       <div className="relative flex-1 min-h-0 flex flex-col justify-between gap-1.5 [@media(min-height:520px)]:gap-2.5 px-2.5 py-1.5 [@media(min-height:520px)]:px-4 [@media(min-height:520px)]:py-3 overflow-hidden">
         {/* TOP ROW: Dealer + Other Seats */}
-        <div className="shrink-0 flex items-stretch justify-between gap-2 min-h-0">
+        <div
+          data-ui-slot="opponent"
+          data-ui-label="Khu Đối Thủ"
+          className="shrink-0 flex items-stretch justify-between gap-2 min-h-0"
+        >
           {/* Dealer Table Zone */}
           <div className="flex-1 min-w-0 rounded-2xl bg-slate-950/45 border border-amber-300/30 px-3 py-1.5 [@media(min-height:520px)]:p-3 flex items-center justify-between gap-3">
             <div className="flex flex-col gap-0.5 shrink-0">
@@ -520,7 +524,11 @@ export function BlackjackGame({
         </div>
 
         {/* CENTER ROW: Active Player Hands OR Betting Tray OR Insurance Prompt */}
-        <div className="flex-1 min-h-0 flex flex-col items-center justify-center gap-1.5 relative overflow-hidden">
+        <div
+          data-ui-slot="board"
+          data-ui-label="Sân Bài Giữa"
+          className="flex-1 min-h-0 flex flex-col items-center justify-center gap-1.5 relative overflow-hidden"
+        >
           {/* Status / Error Banner */}
           <div className="px-3 py-0.5 rounded-full bg-slate-950/60 border border-white/15 text-[11px] font-bold text-emerald-100 max-w-full truncate">
             {actionError ?? state.lastEvent}
@@ -732,6 +740,8 @@ export function BlackjackGame({
 
         {/* BOTTOM ACTION DOCK (Extra right padding on hand_over so Dare Wheel NEVER overlaps!) */}
         <div
+          data-ui-slot="controls"
+          data-ui-label="Thanh Thao Tác"
           className={`shrink-0 rounded-2xl bg-slate-950/60 border border-white/15 px-2.5 py-1.5 [@media(min-height:520px)]:px-4 [@media(min-height:520px)]:py-2.5 flex items-center justify-between gap-2 ${
             isHandOver ? 'pr-44 sm:pr-52' : ''
           }`}

@@ -317,7 +317,11 @@ export function CoupleQuizGame({
       )}
 
       {/* Compact Top Bar (h-10 sm:h-11) */}
-      <header className="relative h-10 sm:h-11 [@media(max-height:500px)]:h-9 shrink-0 px-2 sm:px-4 bg-white/88 backdrop-blur-md border-b border-rose-200/75 flex items-center justify-between gap-2 z-20">
+      <header
+        data-ui-slot="header"
+        data-ui-label="Thanh Tiêu Đề"
+        className="relative h-10 sm:h-11 [@media(max-height:500px)]:h-9 shrink-0 px-2 sm:px-4 bg-white/88 backdrop-blur-md border-b border-rose-200/75 flex items-center justify-between gap-2 z-20"
+      >
         <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
           <button
             type="button"
@@ -413,7 +417,11 @@ export function CoupleQuizGame({
         {/* LEFT STAGE: Question Spotlight + 2x2 Options + Reveal CTA */}
         <section className="flex-1 min-w-0 h-full flex flex-col justify-between gap-1.5 sm:gap-2.5 [@media(max-height:500px)]:gap-1.5 min-h-0">
           {/* Question Spotlight Card */}
-          <div className="shrink-0 glass-panel-v3 rounded-2xl bg-white/95 border-2 border-rose-200/85 px-3 py-2 sm:px-5 sm:py-3.5 [@media(max-height:500px)]:px-3 [@media(max-height:500px)]:py-1.5 flex flex-col gap-1 [@media(max-height:500px)]:gap-0.5">
+          <div
+            data-ui-slot="board"
+            data-ui-label="Câu Hỏi Cặp Đôi"
+            className="shrink-0 glass-panel-v3 rounded-2xl bg-white/95 border-2 border-rose-200/85 px-3 py-2 sm:px-5 sm:py-3.5 [@media(max-height:500px)]:px-3 [@media(max-height:500px)]:py-1.5 flex flex-col gap-1 [@media(max-height:500px)]:gap-0.5"
+          >
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-1.5 min-w-0">
                 <span className="text-[10px] sm:text-xs [@media(max-height:500px)]:text-[10px] font-black px-2 py-0.5 rounded-full bg-rose-100 text-rose-600 truncate">
@@ -460,7 +468,11 @@ export function CoupleQuizGame({
           </div>
 
           {/* 2x2 Big Touch-Friendly Option Cards */}
-          <div className="flex-1 min-h-0 grid grid-cols-2 grid-rows-2 gap-1.5 sm:gap-2.5 [@media(max-height:500px)]:gap-1.5">
+          <div
+            data-ui-slot="controls"
+            data-ui-label="Lựa Chọn Đáp Án"
+            className="flex-1 min-h-0 grid grid-cols-2 grid-rows-2 gap-1.5 sm:gap-2.5 [@media(max-height:500px)]:gap-1.5"
+          >
             {currentQuestion?.options.map((optText, idx) => {
               const optionIndex = idx as CoupleQuizOptionIndex;
               const theme = OPTION_THEMES[idx];
@@ -580,7 +592,11 @@ export function CoupleQuizGame({
         </section>
 
         {/* RIGHT PANEL: Live Heart Gauge + Lock-in Status + Reactions + Compact Chat */}
-        <aside className="w-[225px] sm:w-[275px] shrink-0 h-full flex flex-col gap-1.5 sm:gap-2 min-h-0">
+        <aside
+          data-ui-slot="sidebar"
+          data-ui-label="Đồng Hồ Tim & Chat"
+          className="w-[225px] sm:w-[275px] shrink-0 h-full flex flex-col gap-1.5 sm:gap-2 min-h-0"
+        >
           {/* Live Compatibility Heart Gauge */}
           <div className="shrink-0 glass-panel-v3 rounded-2xl bg-gradient-to-r from-white/95 via-[#FFF7FA]/95 to-[#FFF4EC]/95 p-2 sm:p-2.5 flex items-center gap-2.5">
             <div className="relative w-12 h-12 sm:w-14 sm:h-14 shrink-0 flex items-center justify-center">

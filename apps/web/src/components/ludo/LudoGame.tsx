@@ -605,7 +605,11 @@ export function LudoGame({
       />
 
       {/* Compact Top Bar */}
-      <header className="relative h-10 sm:h-12 shrink-0 z-30 backdrop-blur-md bg-[#FFF8F3]/90 border-b border-rose-200/70 px-2 sm:px-4 flex items-center justify-between gap-2">
+      <header
+        data-ui-slot="header"
+        data-ui-label="Thanh Tiêu Đề"
+        className="relative h-10 sm:h-12 shrink-0 z-30 backdrop-blur-md bg-[#FFF8F3]/90 border-b border-rose-200/70 px-2 sm:px-4 flex items-center justify-between gap-2"
+      >
         <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
           <button
             type="button"
@@ -705,7 +709,11 @@ export function LudoGame({
       {/* Main Landscape Row: Square 15x15 Board + Right Controls/Chat Rail */}
       <main className="relative z-10 flex-1 min-h-0 flex flex-row gap-2 sm:gap-4 p-1.5 sm:p-3 overflow-hidden">
         {/* Left/Center: 15x15 Pastel Ludo Board */}
-        <div className="flex-1 min-w-0 h-full flex items-center justify-center relative">
+        <div
+          data-ui-slot="board"
+          data-ui-label="Bàn Chơi"
+          className="flex-1 min-w-0 h-full flex items-center justify-center relative"
+        >
           <div className="relative h-full max-h-full aspect-square max-w-full rounded-2xl sm:rounded-3xl bg-white shadow-xl shadow-rose-200/50 border-[3px] sm:border-4 border-rose-200/90 overflow-hidden select-none">
             {/* 15x15 Vector Board */}
             <svg
@@ -1136,7 +1144,11 @@ export function LudoGame({
         {/* Right Panel: Compact Players + Tactile 3D Die & Moves + Tabbed Chat/Logs */}
         <aside className="w-[235px] sm:w-[300px] lg:w-[340px] shrink-0 h-full flex flex-col gap-1.5 sm:gap-2 [@media(max-height:500px)]:gap-1 min-h-0">
           {/* Compact Player Cards Grid */}
-          <div className="shrink-0 grid grid-cols-2 gap-1 sm:gap-1.5">
+          <div
+            data-ui-slot="players"
+            data-ui-label="Người Chơi"
+            className="shrink-0 grid grid-cols-2 gap-1 sm:gap-1.5"
+          >
             {state.players.map((player) => {
               const slotMeta = LUDO_SLOT_META[player.slot];
               const avatar = getAvatarById(player.avatarId);
@@ -1217,7 +1229,11 @@ export function LudoGame({
           </div>
 
           {/* Tactile 3D Die + Turn Action Card */}
-          <div className="shrink-0 glass-panel-v3 bg-white/92 rounded-2xl p-2 sm:p-2.5 [@media(max-height:500px)]:p-1.5 space-y-1.5 sm:space-y-2 [@media(max-height:500px)]:space-y-1">
+          <div
+            data-ui-slot="dice"
+            data-ui-label="Khay Xúc Xắc 3D"
+            className="shrink-0 glass-panel-v3 bg-white/92 rounded-2xl p-2 sm:p-2.5 [@media(max-height:500px)]:p-1.5 space-y-1.5 sm:space-y-2 [@media(max-height:500px)]:space-y-1"
+          >
             <div className="flex items-center gap-2 sm:gap-2.5 [@media(max-height:500px)]:gap-1.5">
               <button
                 type="button"
@@ -1351,7 +1367,11 @@ export function LudoGame({
           </div>
 
           {/* Compact Tabbed Chat & Nhật Ký + Emoji Reaction Strip */}
-          <div className="flex-1 min-h-0 flex flex-col glass-panel-v3 bg-white/92 rounded-2xl overflow-hidden">
+          <div
+            data-ui-slot="sidebar"
+            data-ui-label="Bảng Điểm & Thao Tác"
+            className="flex-1 min-h-0 flex flex-col glass-panel-v3 bg-white/92 rounded-2xl overflow-hidden"
+          >
             {/* Emoji Reaction Strip */}
             <div className="shrink-0 px-2 py-1 bg-gradient-to-r from-rose-50 to-amber-50 border-b border-rose-100 flex items-center justify-between gap-0.5">
               {REACTION_EMOJIS.map((em) => (

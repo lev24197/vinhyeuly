@@ -349,7 +349,11 @@ export function BattleshipGame({
       />
 
       {/* Compact Top Bar */}
-      <header className="relative h-10 sm:h-11 shrink-0 bg-[#051423]/82 backdrop-blur-md border-b border-sky-400/25 px-2 sm:px-3 lg:px-4 flex items-center justify-between gap-1.5 sm:gap-2 z-30 overflow-hidden">
+      <header
+        data-ui-slot="header"
+        data-ui-label="Thanh Tiêu Đề"
+        className="relative h-10 sm:h-11 shrink-0 bg-[#051423]/82 backdrop-blur-md border-b border-sky-400/25 px-2 sm:px-3 lg:px-4 flex items-center justify-between gap-1.5 sm:gap-2 z-30 overflow-hidden"
+      >
         <div className="flex items-center gap-1.5 min-w-0 shrink-0">
           <button
             type="button"
@@ -519,7 +523,11 @@ export function BattleshipGame({
       {/* Main Dual-Grid Landscape Arena */}
       <main className="relative z-10 flex-1 min-h-0 flex flex-row items-stretch justify-center gap-1.5 sm:gap-3 p-1.5 sm:p-3 overflow-hidden">
         {/* LEFT COLUMN: Your 10x10 Ocean Fleet Grid */}
-        <section className="flex-1 min-w-0 h-full flex flex-col items-center gap-1 min-h-0">
+        <section
+          data-ui-slot="board"
+          data-ui-label="Biển Của Bạn"
+          className="flex-1 min-w-0 h-full flex flex-col items-center gap-1 min-h-0"
+        >
           <div className="h-6 sm:h-7 shrink-0 w-full flex items-center justify-center gap-2">
             <span className="text-[11px] sm:text-xs font-black text-sky-200 flex items-center gap-1 truncate">
               🌊 Hạm Đội Của {myPlayer.name}
@@ -658,7 +666,11 @@ export function BattleshipGame({
         </section>
 
         {/* CENTER TACTICAL STRIP */}
-        <aside className="w-[88px] sm:w-[118px] lg:w-[144px] shrink-0 h-full flex flex-col items-center justify-between py-1 gap-1.5 z-10">
+        <aside
+          data-ui-slot="sidebar"
+          data-ui-label="Bảng Điểm & Thao Tác"
+          className="w-[88px] sm:w-[118px] lg:w-[144px] shrink-0 h-full flex flex-col items-center justify-between py-1 gap-1.5 z-10"
+        >
           {/* Score Card */}
           <div className="w-full glass-panel-v3 rounded-2xl !bg-[#05182B]/78 !border-sky-400/30 p-1.5 sm:p-2 text-center space-y-1">
             <div className="text-[9px] sm:text-[10px] font-extrabold uppercase tracking-wider text-sky-300/80">
@@ -740,7 +752,11 @@ export function BattleshipGame({
         </aside>
 
         {/* RIGHT COLUMN: Setup Shipyard Panel OR Enemy 10x10 Radar Grid */}
-        <section className="flex-1 min-w-0 h-full flex flex-col items-center gap-1 min-h-0">
+        <section
+          data-ui-slot="opponent"
+          data-ui-label="Radar Đối Thủ"
+          className="flex-1 min-w-0 h-full flex flex-col items-center gap-1 min-h-0"
+        >
           {state.phase === 'setup' && !myPlayer.ready ? (
             <>
               <div className="h-6 sm:h-7 shrink-0 w-full flex items-center justify-center">

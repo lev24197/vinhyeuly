@@ -335,7 +335,11 @@ export function Crazy8Game({
     >
       <div className="flex-1 min-h-0 w-full max-w-5xl mx-auto px-2 py-1 [@media(min-height:520px)]:py-3 flex flex-col justify-between gap-1 [@media(min-height:520px)]:gap-3 overflow-hidden">
         {/* Top Row: Opponents Strip */}
-        <div className="shrink-0 flex items-center justify-center gap-2 flex-wrap">
+        <div
+          data-ui-slot="opponent"
+          data-ui-label="Khu Đối Thủ"
+          className="shrink-0 flex items-center justify-center gap-2 flex-wrap"
+        >
           {opponents.map((opp) => {
             const isOppTurn = state.phase === 'playing' && activePlayer?.id === opp.id;
             const avatar = getAvatarById(opp.avatarId);
@@ -377,7 +381,11 @@ export function Crazy8Game({
         </div>
 
         {/* Center Felt Arena: Draw Deck · Discard Pile · Active Suit & +2 Stack Badge */}
-        <div className="flex-1 min-h-0 flex items-center justify-center">
+        <div
+          data-ui-slot="table"
+          data-ui-label="Sân Bài Giữa"
+          className="flex-1 min-h-0 flex items-center justify-center"
+        >
           <div className="flex items-center justify-center gap-3 sm:gap-6 [@media(min-height:520px)]:gap-10 px-4 py-2 [@media(min-height:520px)]:px-8 [@media(min-height:520px)]:py-5 rounded-3xl glass-panel-dark bg-slate-950/80 border border-fuchsia-300/25 shadow-2xl">
             {/* Draw Deck */}
             <div className="flex flex-col items-center gap-1">
@@ -491,7 +499,11 @@ export function Crazy8Game({
         </div>
 
         {/* Bottom Player Hand Fan + Status */}
-        <div className="shrink-0 flex flex-col gap-1">
+        <div
+          data-ui-slot="hand"
+          data-ui-label="Bài Trên Tay"
+          className="shrink-0 flex flex-col gap-1"
+        >
           <div className="flex items-center justify-between px-2">
             <div className="flex items-center gap-2">
               {myPlayer && (

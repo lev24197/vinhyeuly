@@ -1003,7 +1003,11 @@ export function BilliardsGame({
     >
       <div className="flex-1 min-h-0 flex flex-row gap-2 [@media(min-height:520px)]:gap-3 px-2 py-1.5 [@media(min-height:520px)]:p-3 overflow-hidden">
         {/* LEFT/CENTER: HiDPI Interactive Pool Table */}
-        <div className="flex-1 min-w-0 h-full flex items-center justify-center relative overflow-hidden">
+        <div
+          data-ui-slot="board"
+          data-ui-label="Bàn Chơi"
+          className="flex-1 min-w-0 h-full flex items-center justify-center relative overflow-hidden"
+        >
           <div className="w-full max-w-full max-h-full aspect-[2/1] flex items-center justify-center relative">
             <canvas
               ref={canvasRef}
@@ -1071,6 +1075,8 @@ export function BilliardsGame({
 
         {/* RIGHT HUD RAIL: Players + Group Balls + Power Control */}
         <aside
+          data-ui-slot="sidebar"
+          data-ui-label="Bảng Điểm & Thao Tác"
           className={`w-[195px] sm:w-[225px] [@media(min-height:520px)]:w-[260px] shrink-0 h-full flex flex-col gap-1.5 [@media(min-height:520px)]:gap-2 min-h-0 ${
             isGameOver ? 'pb-11' : ''
           }`}

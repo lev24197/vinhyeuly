@@ -584,7 +584,11 @@ export function TienLenMBGame({
       {/* Main table container */}
       <div className="relative flex-1 min-h-0 flex flex-col justify-between px-2 py-1 [@media(min-height:520px)]:p-3 gap-1 [@media(min-height:520px)]:gap-2 overflow-hidden">
         {/* Top Opponents Row */}
-        <div className="shrink-0 flex items-center justify-center gap-1.5 sm:gap-2.5 flex-wrap">
+        <div
+          data-ui-slot="opponent"
+          data-ui-label="Khu Đối Thủ"
+          className="shrink-0 flex items-center justify-center gap-1.5 sm:gap-2.5 flex-wrap"
+        >
           {opponents.map((opp) => {
             const avatar = getAvatarById(opp.avatarId);
             const active = state.phase === 'playing' && currentPlayer?.id === opp.id;
@@ -628,7 +632,11 @@ export function TienLenMBGame({
         </div>
 
         {/* Center Felt Table */}
-        <div className="relative flex-1 min-h-0 flex flex-col items-center justify-center gap-1.5 [@media(min-height:520px)]:gap-2.5 px-2">
+        <div
+          data-ui-slot="table"
+          data-ui-label="Sân Bài Giữa"
+          className="relative flex-1 min-h-0 flex flex-col items-center justify-center gap-1.5 [@media(min-height:520px)]:gap-2.5 px-2"
+        >
           {/* Đồng Chất / Đồng Màu Rule Indicator Pill */}
           <div
             className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 [@media(min-height:520px)]:py-1 rounded-full border text-[10px] [@media(min-height:520px)]:text-xs font-extrabold backdrop-blur-md shadow-sm ${reqToneClasses}`}
@@ -736,7 +744,11 @@ export function TienLenMBGame({
         {/* Bottom Player Hand & Action Bar */}
         <div className="shrink-0 flex flex-col items-center gap-1 [@media(min-height:520px)]:gap-2 pb-0.5 [@media(min-height:520px)]:pb-1">
           {/* Action & Validation Strip */}
-          <div className="w-full max-w-3xl flex items-center justify-between gap-1.5 px-2 py-1 rounded-xl bg-slate-950/55 border border-white/15 backdrop-blur-md">
+          <div
+            data-ui-slot="controls"
+            data-ui-label="Thanh Thao Tác"
+            className="w-full max-w-3xl flex items-center justify-between gap-1.5 px-2 py-1 rounded-xl bg-slate-950/55 border border-white/15 backdrop-blur-md"
+          >
             <div className="flex items-center gap-1.5 min-w-0">
               {me && (
                 <span className="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-white/10 text-[11px] font-extrabold shrink-0">
@@ -798,7 +810,11 @@ export function TienLenMBGame({
           </div>
 
           {/* 13-Card Compact Landscape Fan */}
-          <div className="w-full flex items-end justify-center pt-2.5 [@media(min-height:520px)]:pt-3 px-2 overflow-visible min-h-[76px] [@media(min-height:520px)]:min-h-[104px]">
+          <div
+            data-ui-slot="hand"
+            data-ui-label="Bài Trên Tay"
+            className="w-full flex items-end justify-center pt-2.5 [@media(min-height:520px)]:pt-3 px-2 overflow-visible min-h-[76px] [@media(min-height:520px)]:min-h-[104px]"
+          >
             {sortedHand.length > 0 ? (
               <div className="flex items-end justify-center max-w-full">
                 {sortedHand.map((cid, idx) => {

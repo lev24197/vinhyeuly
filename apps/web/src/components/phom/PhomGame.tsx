@@ -455,7 +455,11 @@ export function PhomGame({
       )}
 
       {/* Compact Top Bar */}
-      <header className="relative h-10 sm:h-11 [@media(max-height:500px)]:h-9 shrink-0 px-2 sm:px-4 bg-slate-950/55 backdrop-blur-md border-b border-fuchsia-300/20 flex items-center justify-between gap-1.5 sm:gap-2 z-20">
+      <header
+        data-ui-slot="header"
+        data-ui-label="Thanh Tiêu Đề"
+        className="relative h-10 sm:h-11 [@media(max-height:500px)]:h-9 shrink-0 px-2 sm:px-4 bg-slate-950/55 backdrop-blur-md border-b border-fuchsia-300/20 flex items-center justify-between gap-1.5 sm:gap-2 z-20"
+      >
         <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
           <button
             type="button"
@@ -567,7 +571,11 @@ export function PhomGame({
         <div className="pointer-events-none absolute inset-3 [@media(max-height:500px)]:inset-1.5 rounded-[2rem] border border-amber-300/20 bg-[radial-gradient(ellipse_at_center,rgba(192,132,252,0.12),transparent_72%)]" />
 
         {/* TOP ROW: Opponent Badges + Their Discards & Laid-down Phỏm Melds */}
-        <section className="relative z-10 shrink-0 flex items-start justify-center gap-1.5 sm:gap-3 overflow-x-auto">
+        <section
+          data-ui-slot="opponent"
+          data-ui-label="Khu Đối Thủ"
+          className="relative z-10 shrink-0 flex items-start justify-center gap-1.5 sm:gap-3 overflow-x-auto"
+        >
           {opponents.map((opp) => {
             const isOppTurn = currentPlayer?.id === opp.id && state.phase !== 'round_over';
             const avatar = getAvatarById(opp.avatarId);
@@ -635,7 +643,11 @@ export function PhomGame({
         </section>
 
         {/* CENTER FELT TABLE: Nọc (Deck Pile) + Previous Discard + My Laid Melds */}
-        <section className="relative z-10 flex-1 min-h-0 flex flex-col items-center justify-center gap-1 sm:gap-2 [@media(max-height:500px)]:gap-1">
+        <section
+          data-ui-slot="table"
+          data-ui-label="Sân Bài Giữa"
+          className="relative z-10 flex-1 min-h-0 flex flex-col items-center justify-center gap-1 sm:gap-2 [@media(max-height:500px)]:gap-1"
+        >
           {/* Mobile Event Banner */}
           {state.lastEvent && (
             <div className="lg:hidden shrink-0 px-2.5 py-0.5 rounded-full bg-black/35 border border-amber-300/30 text-[10px] sm:text-xs [@media(max-height:500px)]:text-[11px] leading-tight font-bold text-amber-100 truncate max-w-[92%]">
@@ -780,7 +792,11 @@ export function PhomGame({
         {/* BOTTOM SECTION: Action Bar + Fanned Hand */}
         <section className="relative z-10 shrink-0 flex flex-col gap-1 sm:gap-1.5 [@media(max-height:500px)]:gap-1">
           {/* Action Bar */}
-          <div className="glass-panel-v3 !bg-slate-950/50 !border-amber-300/25 h-9 sm:h-10 [@media(max-height:500px)]:h-8 flex items-center justify-between gap-1.5 px-2 rounded-2xl overflow-x-auto">
+          <div
+            data-ui-slot="controls"
+            data-ui-label="Thanh Thao Tác"
+            className="glass-panel-v3 !bg-slate-950/50 !border-amber-300/25 h-9 sm:h-10 [@media(max-height:500px)]:h-8 flex items-center justify-between gap-1.5 px-2 rounded-2xl overflow-x-auto"
+          >
             {/* Left: Live Deadwood & Detected Phỏm Stats + Sort Toggle */}
             <div className="flex items-center gap-1.5 shrink-0">
               <div className="inline-flex items-center gap-1 px-2 py-1 rounded-xl bg-white/10 border border-white/15 text-[11px] sm:text-xs font-black text-amber-200 whitespace-nowrap">
@@ -928,7 +944,11 @@ export function PhomGame({
           </div>
 
           {/* Player's Fanned Hand with Auto-Highlighted Phỏm Underlines */}
-          <div className="h-[80px] sm:h-[108px] lg:h-[124px] [@media(max-height:500px)]:h-[82px] flex items-end justify-center px-2 pt-2 [@media(max-height:500px)]:pt-1">
+          <div
+            data-ui-slot="hand"
+            data-ui-label="Bài Trên Tay"
+            className="h-[80px] sm:h-[108px] lg:h-[124px] [@media(max-height:500px)]:h-[82px] flex items-end justify-center px-2 pt-2 [@media(max-height:500px)]:pt-1"
+          >
             <div className="flex items-end justify-center -space-x-2.5 sm:-space-x-2 lg:-space-x-1 max-w-full">
               {sortedHand.map((card, index) => {
                 const isSelected = card.id === selectedCardId;

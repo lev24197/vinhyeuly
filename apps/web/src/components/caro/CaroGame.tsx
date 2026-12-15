@@ -348,7 +348,11 @@ export function CaroGame({
       />
 
       {/* Compact Top Bar */}
-      <header className="relative h-10 sm:h-12 shrink-0 backdrop-blur-md bg-[#FFF8F3]/92 border-b border-rose-200/80 px-2 sm:px-4 flex items-center justify-between gap-2 z-30">
+      <header
+        data-ui-slot="header"
+        data-ui-label="Thanh Tiêu Đề"
+        className="relative h-10 sm:h-12 shrink-0 backdrop-blur-md bg-[#FFF8F3]/92 border-b border-rose-200/80 px-2 sm:px-4 flex items-center justify-between gap-2 z-30"
+      >
         <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
           <button
             type="button"
@@ -461,6 +465,8 @@ export function CaroGame({
         {/* Left/Center: Warm Wooden 15x15 Board */}
         <section
           ref={boardWrapRef}
+          data-ui-slot="board"
+          data-ui-label="Bàn Chơi"
           className="flex-1 min-w-0 h-full flex items-center justify-center relative"
         >
           <div
@@ -617,7 +623,11 @@ export function CaroGame({
         </section>
 
         {/* Right Panel: Scoreboard, Undo Banner, Quick Actions, Chat & Reactions */}
-        <aside className="w-[235px] sm:w-[300px] lg:w-[340px] shrink-0 h-full flex flex-col gap-1.5 sm:gap-2 min-h-0 overflow-hidden">
+        <aside
+          data-ui-slot="sidebar"
+          data-ui-label="Bảng Điểm & Thao Tác"
+          className="w-[235px] sm:w-[300px] lg:w-[340px] shrink-0 h-full flex flex-col gap-1.5 sm:gap-2 min-h-0 overflow-hidden"
+        >
           {/* Compact Scoreboard Cards */}
           <div className="grid grid-cols-2 gap-1.5 shrink-0">
             {state.players.map((player, idx) => {

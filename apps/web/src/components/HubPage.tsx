@@ -26,6 +26,7 @@ import { HubHero3D } from '../three/HubHero3D';
 import { GameCoverArt } from './shared/GameCoverArt';
 import { GamePaceToggle } from './shared/GamePaceToggle';
 import { GraphicsQualityToggle } from './shared/GraphicsQualityToggle';
+import { UiEditorToggleButton } from './editor/UiEditorToggleButton';
 import { FullscreenButton } from './LandscapeGuard';
 import { LoveCounterCard } from './LoveCounterCard';
 import { PwaInstallButton } from './PwaInstallHint';
@@ -272,6 +273,8 @@ export function HubPage({
           {/* Right Action Cluster */}
           <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
             <PwaInstallButton compact />
+
+            <UiEditorToggleButton compact />
 
             <GamePaceToggle compact />
 

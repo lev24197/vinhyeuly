@@ -314,7 +314,11 @@ export function TruthOrDareGame({
     >
       <div className="flex-1 min-h-0 w-full max-w-6xl mx-auto p-1.5 sm:p-2.5 [@media(min-height:520px)]:p-4 flex flex-row gap-2 sm:gap-4 overflow-hidden">
         {/* LEFT STAGE: 3D Spin Bottle Arena + Circular Player Seat Badges */}
-        <div className="relative flex-1 min-w-0 h-full rounded-3xl glass-panel-dark bg-slate-950/82 border border-rose-200/25 flex items-center justify-center overflow-hidden p-2">
+        <div
+          data-ui-slot="board"
+          data-ui-label="Bàn Quay Chai 3D"
+          className="relative flex-1 min-w-0 h-full rounded-3xl glass-panel-dark bg-slate-950/82 border border-rose-200/25 flex items-center justify-center overflow-hidden p-2"
+        >
           {/* Decorative compass ring */}
           <div className="pointer-events-none absolute w-[220px] h-[220px] [@media(min-height:520px)]:w-[320px] [@media(min-height:520px)]:h-[320px] rounded-full border border-dashed border-rose-200/30" />
 
@@ -367,7 +371,11 @@ export function TruthOrDareGame({
         </div>
 
         {/* RIGHT STAGE: Interactive Action Card (Spin -> Truth/Dare -> Prompt & Rating) */}
-        <div className="w-[268px] sm:w-[330px] [@media(min-height:520px)]:w-[410px] shrink-0 h-full flex flex-col justify-between gap-1.5 [@media(min-height:520px)]:gap-3 min-h-0">
+        <div
+          data-ui-slot="sidebar"
+          data-ui-label="Thẻ Thử Thách & Điểm"
+          className="w-[268px] sm:w-[330px] [@media(min-height:520px)]:w-[410px] shrink-0 h-full flex flex-col justify-between gap-1.5 [@media(min-height:520px)]:gap-3 min-h-0"
+        >
           {/* Top Mood & Custom Count Pill */}
           <div className="shrink-0 flex items-center justify-between gap-2 px-2.5 py-1 rounded-xl bg-slate-950/45 border border-white/15">
             <span className="text-[11px] font-extrabold text-rose-100 inline-flex items-center gap-1">

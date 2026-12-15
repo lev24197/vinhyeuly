@@ -344,7 +344,11 @@ export function BaiCaoGame({
       />
 
       {/* Compact Top Bar */}
-      <header className="relative h-9 [@media(min-height:520px)]:h-11 shrink-0 z-30 backdrop-blur-md bg-[#3B0B14]/78 border-b border-amber-300/25 px-2 sm:px-4 flex items-center justify-between gap-1.5 text-amber-50">
+      <header
+        data-ui-slot="header"
+        data-ui-label="Thanh Tiêu Đề"
+        className="relative h-9 [@media(min-height:520px)]:h-11 shrink-0 z-30 backdrop-blur-md bg-[#3B0B14]/78 border-b border-amber-300/25 px-2 sm:px-4 flex items-center justify-between gap-1.5 text-amber-50"
+      >
         <div className="flex items-center gap-1.5 min-w-0">
           <button
             type="button"
@@ -472,7 +476,11 @@ export function BaiCaoGame({
         </div>
 
         {/* ZONE 1: Top Opponent Seats */}
-        <div className="shrink-0 z-10 flex items-center justify-center gap-1.5 sm:gap-3 flex-wrap">
+        <div
+          data-ui-slot="opponent"
+          data-ui-label="Khu Đối Thủ"
+          className="shrink-0 z-10 flex items-center justify-center gap-1.5 sm:gap-3 flex-wrap"
+        >
           {opponents.map((opp) => {
             const av = getAvatarById(opp.avatarId);
             const oppIsDealer = state.settings.mode === 'cai' && opp.id === dealer.id;
@@ -558,7 +566,11 @@ export function BaiCaoGame({
         </div>
 
         {/* ZONE 2: Center Pot Medallion + Showdown Summary Ribbon */}
-        <div className="flex-1 min-h-0 z-10 flex flex-col items-center justify-center gap-1 [@media(min-height:520px)]:gap-2 overflow-hidden px-2">
+        <div
+          data-ui-slot="table"
+          data-ui-label="Sân Bài Giữa"
+          className="flex-1 min-h-0 z-10 flex flex-col items-center justify-center gap-1 [@media(min-height:520px)]:gap-2 overflow-hidden px-2"
+        >
           {/* Pot / Mode Pill */}
           <div className="glass-panel-v3 !bg-black/40 !border-amber-300/55 shrink-0 inline-flex items-center gap-2 px-3 [@media(min-height:520px)]:px-4 py-1 [@media(min-height:520px)]:py-1.5 rounded-full shadow-lg text-amber-100">
             <Coins className="w-4 h-4 text-amber-300 shrink-0" />
@@ -604,7 +616,11 @@ export function BaiCaoGame({
         {/* ZONE 3: Bottom Player Zone — Identity Strip + 3 Tactile Peel Cards + Action Row */}
         <div className="shrink-0 z-20 flex flex-col items-center gap-1 [@media(min-height:520px)]:gap-2">
           {/* Identity & Hand Strength + Non-Overlapping Quick Reactions */}
-          <div className="w-full max-w-3xl flex items-center justify-between gap-2 px-1">
+          <div
+            data-ui-slot="status"
+            data-ui-label="Thông Tin & Cảm Xúc"
+            className="w-full max-w-3xl flex items-center justify-between gap-2 px-1"
+          >
             <div className="flex items-center gap-1.5 min-w-0">
               <span className="text-base [@media(min-height:520px)]:text-lg leading-none">
                 {getAvatarById(actingPlayer.avatarId).emoji}
@@ -674,7 +690,11 @@ export function BaiCaoGame({
 
           {/* 3 Large Tactile Peel Cards OR Hot-Seat Privacy Curtain */}
           {needsPrivacyShield ? (
-            <div className="h-[82px] [@media(min-height:520px)]:h-[124px] w-full max-w-md rounded-2xl bg-black/35 backdrop-blur-md border border-amber-300/35 flex items-center justify-center gap-3 px-4">
+            <div
+              data-ui-slot="hand"
+              data-ui-label="Bài Trên Tay"
+              className="h-[82px] [@media(min-height:520px)]:h-[124px] w-full max-w-md rounded-2xl bg-black/35 backdrop-blur-md border border-amber-300/35 flex items-center justify-center gap-3 px-4"
+            >
               <span className="text-2xl">{getAvatarById(actingPlayer.avatarId).emoji}</span>
               <div className="text-left text-amber-50">
                 <div className="text-xs sm:text-sm font-black">
@@ -696,7 +716,11 @@ export function BaiCaoGame({
               </button>
             </div>
           ) : (
-            <div className="flex items-center justify-center gap-2.5 [@media(min-height:520px)]:gap-4">
+            <div
+              data-ui-slot="hand"
+              data-ui-label="Bài Trên Tay"
+              className="flex items-center justify-center gap-2.5 [@media(min-height:520px)]:gap-4"
+            >
               {actingPlayer.hand.map((card, idx) => {
                 const isRevealed =
                   state.phase === 'showdown' || actingPlayer.revealedIndices.includes(idx);
@@ -721,7 +745,11 @@ export function BaiCaoGame({
           )}
 
           {/* Thumb-Friendly Action Bar */}
-          <div className="shrink-0 flex items-center justify-center gap-1.5 sm:gap-2 flex-wrap">
+          <div
+            data-ui-slot="controls"
+            data-ui-label="Thanh Thao Tác"
+            className="shrink-0 flex items-center justify-center gap-1.5 sm:gap-2 flex-wrap"
+          >
             {canPlaceBetNow && (
               <>
                 {BAICAO_BET_PRESETS.map((amt) => (

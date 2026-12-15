@@ -315,7 +315,11 @@ export function MemoryGame({
         celebrate={state.phase === 'game_over'}
       />
       {/* Compact Top Bar */}
-      <header className="relative h-10 sm:h-11 shrink-0 backdrop-blur-md bg-[#FFF8F3]/92 border-b border-rose-200/80 px-2 sm:px-4 flex items-center justify-between gap-1.5 z-30">
+      <header
+        data-ui-slot="header"
+        data-ui-label="Thanh Tiêu Đề"
+        className="relative h-10 sm:h-11 shrink-0 backdrop-blur-md bg-[#FFF8F3]/92 border-b border-rose-200/80 px-2 sm:px-4 flex items-center justify-between gap-1.5 z-30"
+      >
         <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
           <button
             type="button"
@@ -411,7 +415,11 @@ export function MemoryGame({
       {/* Main Landscape Row: Left 6x4/6x5 3D Flip-Card Board + Right Score/Chat Panel */}
       <main className="relative z-10 flex-1 min-h-0 flex flex-row gap-2 sm:gap-3 p-1.5 sm:p-3 overflow-hidden">
         {/* LEFT/CENTER: 3D Flip-Card Grid */}
-        <section className="flex-1 min-w-0 h-full relative flex flex-col items-center justify-center bg-white/15 backdrop-blur-sm rounded-2xl sm:rounded-3xl border border-white/30 shadow-xl p-1.5 sm:p-3 overflow-hidden">
+        <section
+          data-ui-slot="board"
+          data-ui-label="Bàn Chơi"
+          className="flex-1 min-w-0 h-full relative flex flex-col items-center justify-center bg-white/15 backdrop-blur-sm rounded-2xl sm:rounded-3xl border border-white/30 shadow-xl p-1.5 sm:p-3 overflow-hidden"
+        >
           {/* Floating Emoji Reactions Overlay */}
           <div className="pointer-events-none absolute inset-0 overflow-hidden z-20">
             {floatingReactions.map((r) => (
@@ -543,7 +551,11 @@ export function MemoryGame({
         </section>
 
         {/* RIGHT PANEL: Score Cards, Pairs Counter, Quick Actions & Compact Chat */}
-        <aside className="w-[225px] sm:w-[275px] shrink-0 h-full flex flex-col gap-1.5 sm:gap-2 min-h-0">
+        <aside
+          data-ui-slot="sidebar"
+          data-ui-label="Bảng Điểm & Chat"
+          className="w-[225px] sm:w-[275px] shrink-0 h-full flex flex-col gap-1.5 sm:gap-2 min-h-0"
+        >
           {/* Turn & Pairs Status Banner */}
           <div className="shrink-0 glass-panel-v3 bg-white/94 rounded-2xl px-2.5 py-1.5 flex items-center justify-between gap-1.5">
             <div className="min-w-0">

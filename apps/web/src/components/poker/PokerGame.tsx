@@ -451,7 +451,11 @@ export function PokerGame({
       />
 
       {/* Compact Top Bar */}
-      <header className="relative h-9 [@media(min-height:520px)]:h-11 shrink-0 bg-[#082219]/78 backdrop-blur-md border-b border-amber-400/25 px-2 sm:px-4 flex items-center justify-between gap-1.5 sm:gap-2 z-30">
+      <header
+        data-ui-slot="header"
+        data-ui-label="Thanh Tiêu Đề"
+        className="relative h-9 [@media(min-height:520px)]:h-11 shrink-0 bg-[#082219]/78 backdrop-blur-md border-b border-amber-400/25 px-2 sm:px-4 flex items-center justify-between gap-1.5 sm:gap-2 z-30"
+      >
         <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
           <button
             type="button"
@@ -570,7 +574,11 @@ export function PokerGame({
           <div className="pointer-events-none absolute inset-2 [@media(min-height:520px)]:inset-3 rounded-xl [@media(min-height:520px)]:rounded-[28px] border border-amber-300/15" />
 
           {/* TOP ROW: Opponent Seats */}
-          <section className="shrink-0 flex items-stretch justify-center gap-1.5 sm:gap-2.5 z-10">
+          <section
+            data-ui-slot="opponent"
+            data-ui-label="Khu Đối Thủ"
+            className="shrink-0 flex items-stretch justify-center gap-1.5 sm:gap-2.5 z-10"
+          >
             {opponents.map(({ player: opp, seatIdx }) => {
               const isOppTurn = state.phase !== 'showdown' && currentPlayer.id === opp.id;
               const isOppWinner = state.phase === 'showdown' && state.winnerIds.includes(opp.id);
@@ -665,7 +673,11 @@ export function PokerGame({
           </section>
 
           {/* CENTER FELT: Pot Pill + 5 Community Cards + Showdown Ribbon */}
-          <section className="flex-1 min-h-0 flex flex-col items-center justify-center gap-1.5 [@media(min-height:520px)]:gap-3 z-10">
+          <section
+            data-ui-slot="board"
+            data-ui-label="Sân Bài Giữa"
+            className="flex-1 min-h-0 flex flex-col items-center justify-center gap-1.5 [@media(min-height:520px)]:gap-3 z-10"
+          >
             {/* Glowing Pot & Street Pill */}
             <div className="glass-panel-v3 !bg-black/45 !border-amber-400/70 inline-flex items-center gap-2 sm:gap-3 px-3 py-0.5 [@media(min-height:520px)]:px-5 [@media(min-height:520px)]:py-1.5 rounded-full shadow-[0_0_24px_rgba(251,191,36,0.3)]">
               <div className="flex items-center gap-1">
@@ -765,7 +777,11 @@ export function PokerGame({
           {/* BOTTOM ROW: Your 2 Hole Cards + Live Best-Hand Hint + Single-Row Betting Controls */}
           <section className="shrink-0 flex flex-row items-end justify-between gap-2 sm:gap-3 z-10">
             {/* Left: Your 2 Hole Cards + Live Hand Badge + Seat Info */}
-            <div className="flex items-end gap-2 sm:gap-3 min-w-0">
+            <div
+              data-ui-slot="hand"
+              data-ui-label="Bài Trên Tay"
+              className="flex items-end gap-2 sm:gap-3 min-w-0"
+            >
               <div className="flex items-center -space-x-2 shrink-0 pb-0.5">
                 {myPlayer.cards.map((cid, idx) => (
                   <PokerCard
@@ -831,7 +847,11 @@ export function PokerGame({
             </div>
 
             {/* Right: Thumb-Friendly Betting Controls & Compact Quick Reactions */}
-            <div className="flex flex-col items-end gap-1 shrink-0 max-w-[60%]">
+            <div
+              data-ui-slot="controls"
+              data-ui-label="Thanh Thao Tác"
+              className="flex flex-col items-end gap-1 shrink-0 max-w-[60%]"
+            >
               {isMyTurn ? (
                 <>
                   {/* Primary Actions + Quick Raises */}

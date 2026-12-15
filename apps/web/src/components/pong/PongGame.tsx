@@ -1024,7 +1024,11 @@ export function PongGame({
       </div>
 
       {/* Top Compact Arena Status Bar */}
-      <div className="shrink-0 flex items-center justify-between gap-2 px-2.5 py-1 bg-slate-950/50 border-b border-white/10 text-[11px] font-bold">
+      <div
+        data-ui-slot="controls"
+        data-ui-label="Thanh Thao Tác"
+        className="shrink-0 flex items-center justify-between gap-2 px-2.5 py-1 bg-slate-950/50 border-b border-white/10 text-[11px] font-bold"
+      >
         <div className="flex items-center gap-2">
           <span className="inline-flex items-center gap-1 rounded-full bg-amber-400/20 border border-amber-300/35 px-2 py-0.5 text-amber-200 font-black">
             <Trophy className="w-3 h-3" />
@@ -1069,6 +1073,8 @@ export function PongGame({
       {/* Full-Bleed HiDPI 60fps Multi-Touch Neon Arena */}
       <div
         ref={stageRef}
+        data-ui-slot="board"
+        data-ui-label="Bàn Chơi"
         className="relative flex-1 min-h-0 w-full flex items-center justify-center overflow-hidden p-1 [@media(min-height:520px)]:p-2.5"
       >
         <div
