@@ -1,6 +1,8 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { io as createClient, type Socket } from 'socket.io-client';
 import {
+  generateRoomCode,
+  normalizeRoomCode,
   registerGameEngine,
   unregisterGameEngine,
   type RoomSnapshot,
@@ -83,7 +85,7 @@ describe('Socket.IO Multiplayer Server', () => {
     );
     expect(created.ok).toBe(true);
     const roomCode = created.snapshot.roomCode;
-    expect(roomCode).toHaveLength(6);
+    expect(roomCode).toMatch(/^\d{3}$/);
 
     // 2. Guest joins room
     const hostGetsJoin = waitForSnapshot(host, (s) => s.players.length === 2, 'guest join');
@@ -224,6 +226,7 @@ describe('Socket.IO Multiplayer Server', () => {
     expect(created.ok).toBe(true);
     expect(created.snapshot.gameId).toBe('monopoly');
     const roomCode = created.snapshot.roomCode;
+    expect(roomCode).toMatch(/^\d{3}$/);
 
     // 2. Guest joins and sends chat
     const hostSeesGuest = waitForSnapshot(host, (s) => s.players.length === 2, 'guest join');
@@ -308,5 +311,15 @@ describe('Socket.IO Multiplayer Server', () => {
     expect(monoSnap.players).toHaveLength(2);
     expect(monoSnap.chat.some((m) => m.text === 'Đổi game chơi tiếp nha!')).toBe(true);
     expect(monoSnap.settings.startingMoney).toBe(1500);
+  });
+
+  it('generates and normalizes 3-digit numeric room codes cleanly', () => {
+    for (let i = 0; i < 30; i++) {
+      expect(generateRoomCode()).toMatch(/^\d{3}$/);
+    }
+    expect(normalizeRoomCode(' 042 ')).toBe('042');
+    expect(normalizeRoomCode('#4-2-8!')).toBe('428');
+    expect(normalizeRoomCode('987654')).toBe('987');
+    expect(normalizeRoomCode('abc')).toBe('');
   });
 });

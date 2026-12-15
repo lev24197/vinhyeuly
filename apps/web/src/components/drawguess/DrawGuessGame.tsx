@@ -850,12 +850,15 @@ export function DrawGuessGame({
             {/* In-Canvas Overlay: ROUND_SUMMARY */}
             {state.phase === 'round_summary' && (
               <div className="absolute inset-0 z-10 bg-[#2D1B2E]/35 backdrop-blur-[2px] flex items-center justify-center p-2 sm:p-4">
-                <div className="w-full max-w-sm bg-white/95 rounded-2xl sm:rounded-3xl border-2 border-amber-200 shadow-xl p-3 sm:p-5 text-center space-y-2 sm:space-y-3 animate-pop-in">
+                <div
+                  key={`draw_sum_${state.round}_${state.turnInRound}`}
+                  className="anim-tile-pop w-full max-w-sm bg-white/95 rounded-2xl sm:rounded-3xl border-2 border-amber-200 shadow-xl p-3 sm:p-5 text-center space-y-2 sm:space-y-3"
+                >
                   <div className="text-[10px] sm:text-xs font-black uppercase tracking-wider text-amber-600">
                     Kết thúc lượt vẽ • Vòng {state.round}/{state.settings.totalRounds}
                   </div>
 
-                  <div className="py-1.5 sm:py-2 px-3 rounded-xl bg-gradient-to-r from-rose-50 to-amber-50 border border-rose-200">
+                  <div className="anim-cell-ripple py-1.5 sm:py-2 px-3 rounded-xl bg-gradient-to-r from-rose-50 to-amber-50 border border-rose-200">
                     <div className="text-[10px] sm:text-xs font-bold text-slate-500">
                       Từ khóa bí mật là
                     </div>
@@ -1138,12 +1141,12 @@ export function DrawGuessGame({
                 const avatar = getAvatarById(p.avatarId);
                 return (
                   <div
-                    key={p.id}
+                    key={`${p.id}_${pGuessed ? 'hit' : 'wait'}`}
                     className={`flex items-center justify-between gap-1 px-1.5 py-1 rounded-lg border text-[11px] sm:text-xs transition ${
                       isCurrDrawer
                         ? 'bg-rose-50 border-rose-300'
                         : pGuessed
-                          ? 'bg-emerald-50 border-emerald-300'
+                          ? 'anim-tile-pop anim-cell-ripple bg-emerald-50 border-emerald-300'
                           : 'bg-[#FFFDFB] border-rose-100'
                     }`}
                   >
@@ -1184,9 +1187,9 @@ export function DrawGuessGame({
                     key={g.id}
                     className={`px-2 py-1 rounded-lg text-[11px] sm:text-xs leading-snug break-words border ${
                       g.status === 'correct'
-                        ? 'bg-emerald-50 border-emerald-200 text-emerald-700 font-extrabold'
+                        ? 'anim-tile-pop anim-cell-ripple bg-emerald-50 border-emerald-300 text-emerald-700 font-extrabold'
                         : g.status === 'close'
-                          ? 'bg-amber-50 border-amber-200 text-amber-800 font-bold'
+                          ? 'anim-tile-pop bg-amber-50 border-amber-200 text-amber-800 font-bold'
                           : 'bg-[#FFFDFB] border-rose-100/80 text-slate-700 font-semibold'
                     }`}
                   >

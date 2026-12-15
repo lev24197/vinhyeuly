@@ -438,7 +438,8 @@ export function CoupleQuizGame({
 
               {state.phase === 'reveal' && state.lastVerdict && (
                 <span
-                  className={`text-[10px] sm:text-xs [@media(max-height:500px)]:text-[10px] font-black px-2.5 py-0.5 rounded-full shrink-0 animate-pop-in ${
+                  key={`verdict_${currentQuestion?.id}_${state.answeredCount}`}
+                  className={`anim-tile-pop text-[10px] sm:text-xs [@media(max-height:500px)]:text-[10px] font-black px-2.5 py-0.5 rounded-full shrink-0 ${
                     state.lastMatched
                       ? 'bg-emerald-100 text-emerald-700 border border-emerald-300'
                       : 'bg-amber-100 text-amber-800 border border-amber-300'
@@ -450,7 +451,10 @@ export function CoupleQuizGame({
               )}
             </div>
 
-            <h2 className="font-black text-sm sm:text-lg lg:text-xl [@media(max-height:500px)]:text-sm [@media(max-height:500px)]:leading-tight text-[#2D1B2E] leading-snug">
+            <h2
+              key={`prompt_${currentQuestion?.id}`}
+              className="anim-tile-pop font-black text-sm sm:text-lg lg:text-xl [@media(max-height:500px)]:text-sm [@media(max-height:500px)]:leading-tight text-[#2D1B2E] leading-snug"
+            >
               {currentQuestion?.prompt}
             </h2>
           </div>
@@ -479,7 +483,7 @@ export function CoupleQuizGame({
 
               return (
                 <button
-                  key={`${currentQuestion.id}_${idx}`}
+                  key={`${currentQuestion.id}_${idx}_${state.phase === 'reveal' && votersForOption.length > 0 ? 'rev' : 'pick'}`}
                   type="button"
                   disabled={!canPickOption}
                   onClick={() => {
@@ -493,12 +497,14 @@ export function CoupleQuizGame({
                   }}
                   className={`relative rounded-2xl border-2 p-2 sm:p-3 [@media(max-height:500px)]:px-2.5 [@media(max-height:500px)]:py-1.5 text-left flex flex-col justify-between gap-1 transition shadow-2xs overflow-hidden ${
                     isMatchedOption
-                      ? 'bg-gradient-to-br from-emerald-50 to-teal-50 border-emerald-400 ring-2 ring-emerald-300 shadow-md'
-                      : isMyLockedPick
-                        ? theme.selected
-                        : state.phase === 'reveal' && votersForOption.length === 0
-                          ? 'bg-white/90 border-slate-200/80 opacity-90'
-                          : theme.idle
+                      ? 'anim-tile-pop anim-cell-ripple bg-gradient-to-br from-emerald-50 to-teal-50 border-emerald-400 ring-2 ring-emerald-300 shadow-md'
+                      : state.phase === 'reveal' && votersForOption.length > 0
+                        ? `anim-tile-pop ${isMyLockedPick ? theme.selected : theme.idle}`
+                        : isMyLockedPick
+                          ? theme.selected
+                          : state.phase === 'reveal' && votersForOption.length === 0
+                            ? 'bg-white/90 border-slate-200/80 opacity-90'
+                            : theme.idle
                   } ${canPickOption ? 'cursor-pointer active:scale-[0.98]' : 'cursor-default'}`}
                 >
                   {/* Inline Letter Badge + Crisp Readable Option Text */}
@@ -606,7 +612,10 @@ export function CoupleQuizGame({
                   </linearGradient>
                 </defs>
               </svg>
-              <span className="absolute text-xs sm:text-sm font-black text-rose-600 tabular-nums">
+              <span
+                key={`sync_${state.answeredCount}`}
+                className={`${state.answeredCount > 0 ? 'anim-tile-pop ' : ''}absolute text-xs sm:text-sm font-black text-rose-600 tabular-nums`}
+              >
                 {state.syncPercent}%
               </span>
             </div>

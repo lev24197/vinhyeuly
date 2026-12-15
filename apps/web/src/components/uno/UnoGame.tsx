@@ -656,8 +656,9 @@ export function UnoGame({
                 {state.direction === 1 ? '↻' : '↺'}
               </div>
               <span
+                key={`${state.round}_${state.activeColor}`}
                 style={{ backgroundColor: activeColorMeta.hex }}
-                className="text-[10px] sm:text-xs font-black text-white px-2 sm:px-2.5 py-0.5 rounded-full shadow-md whitespace-nowrap"
+                className="anim-tile-pop text-[10px] sm:text-xs font-black text-white px-2 sm:px-2.5 py-0.5 rounded-full shadow-md whitespace-nowrap"
               >
                 {activeColorMeta.emoji} {activeColorMeta.name}
               </span>
@@ -705,7 +706,16 @@ export function UnoGame({
                 </div>
               )}
               {topDiscard && (
-                <div className="relative rotate-3 transition-transform duration-300">
+                <div
+                  key={`${state.round}_${state.discardPile.length}_${topDiscard.id}`}
+                  className={`relative rotate-3 transition-transform duration-300 ${
+                    state.lastPlayedBy === null
+                      ? 'anim-tile-pop'
+                      : state.lastPlayedBy === actingPlayer.id
+                        ? 'anim-card-from-bottom'
+                        : 'anim-card-from-top'
+                  }`}
+                >
                   <UnoCardFace card={topDiscard} size="pile" />
                 </div>
               )}

@@ -82,6 +82,7 @@ export function MonopolyGame({
   const [copiedInvite, setCopiedInvite] = useState(false);
   const [isRollingVisual, setIsRollingVisual] = useState(false);
   const [animatedPositions, setAnimatedPositions] = useState<Record<string, number>>({});
+  const [landingFlashKey, setLandingFlashKey] = useState<string | null>(null);
   const [floatingReactions, setFloatingReactions] = useState<
     Array<ReactionEvent & { leftPct: number }>
   >([]);
@@ -183,7 +184,7 @@ export function MonopolyGame({
     diceRollTimerRef.current = setTimeout(() => {
       diceRollTimerRef.current = null;
       setIsRollingVisual(false);
-    }, 450);
+    }, 850);
 
     const path = lastMovePathKey ? lastMovePathKey.split(',').map(Number) : [];
     if (!state.lastMovePlayerId || path.length === 0) {
@@ -196,18 +197,23 @@ export function MonopolyGame({
     path.forEach((tileIdx, stepIdx) => {
       const t = setTimeout(() => {
         setAnimatedPositions((prev) => ({ ...prev, [moverId]: tileIdx }));
-      }, 140 + stepIdx * 95);
+      }, 180 + stepIdx * 220);
       timers.push(t);
     });
 
+    const landAt = 180 + path.length * 220;
     const clearT = setTimeout(() => {
       setAnimatedPositions((prev) => {
         const next = { ...prev };
         delete next[moverId];
         return next;
       });
-    }, 180 + path.length * 95 + 120);
-    timers.push(clearT);
+      setLandingFlashKey(latestRollLogId);
+    }, landAt + 120);
+    const clearFlashT = setTimeout(() => {
+      setLandingFlashKey(null);
+    }, landAt + 1050);
+    timers.push(clearT, clearFlashT);
     pawnAnimTimersRef.current = timers;
   }, [latestRollLogId, state.lastMovePlayerId, lastMovePathKey]);
 
@@ -438,14 +444,21 @@ export function MonopolyGame({
         {/* Right Rail: Compact Tabbed Rail on Landscape Phones & Full Dual Stack on Desktop */}
         <aside className="w-full sm:w-[270px] md:w-[340px] lg:w-[380px] xl:w-[420px] shrink-0 h-[40%] sm:h-full min-h-0 flex flex-col gap-1.5 overflow-hidden">
           {/* Compact 3D Dice Showcase Strip */}
-          <div className="shrink-0 glass-panel-v3 rounded-2xl bg-white/88 px-2.5 py-1 flex items-center justify-between gap-2 text-[#2D1B2E]">
+          <div
+            className={`shrink-0 glass-panel-v3 rounded-2xl bg-white/88 px-2.5 py-1 flex items-center justify-between gap-2 text-[#2D1B2E] ${
+              landingFlashKey ? 'anim-cell-ripple ring-2 ring-amber-400/80' : ''
+            }`}
+          >
             <DiceRoller3D
               values={state.lastDice ? [state.lastDice[0], state.lastDice[1]] : [1, 1]}
               size="sm"
               rolling={isRollingVisual}
               className="!h-10 !min-w-[92px] w-[96px] shrink-0"
             />
-            <div className="flex-1 min-w-0 leading-tight">
+            <div
+              key={landingFlashKey ?? 'idle'}
+              className={`flex-1 min-w-0 leading-tight ${landingFlashKey ? 'anim-piece-drop' : ''}`}
+            >
               <div className="text-[10px] font-black uppercase tracking-wide text-rose-600 truncate">
                 Lượt: {currentPlayer.name}
               </div>

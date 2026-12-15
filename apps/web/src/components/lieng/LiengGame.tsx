@@ -65,6 +65,8 @@ interface PlayingCardProps {
   size?: 'sm' | 'lg';
   tiltClass?: string;
   highlight?: boolean;
+  animClass?: string;
+  animDelayMs?: number;
 }
 
 function PlayingCard({
@@ -73,16 +75,20 @@ function PlayingCard({
   size = 'lg',
   tiltClass = '',
   highlight = false,
+  animClass = 'animate-pop-in',
+  animDelayMs = 0,
 }: PlayingCardProps) {
   const dims =
     size === 'sm'
       ? 'w-7 h-10 sm:w-9 sm:h-13 rounded-md sm:rounded-lg'
       : 'w-12 h-[68px] sm:w-[68px] sm:h-24 lg:w-20 lg:h-28 rounded-xl sm:rounded-2xl';
+  const delayStyle = animDelayMs > 0 ? { animationDelay: `${animDelayMs}ms` } : undefined;
 
   if (faceDown || !cardId) {
     return (
       <div
-        className={`${dims} ${tiltClass} shrink-0 bg-gradient-to-br from-[#9F1239] via-[#BE185D] to-[#881337] border border-amber-300/70 shadow-md flex items-center justify-center relative overflow-hidden`}
+        style={delayStyle}
+        className={`${dims} ${tiltClass} ${animClass} shrink-0 bg-gradient-to-br from-[#9F1239] via-[#BE185D] to-[#881337] border border-amber-300/70 shadow-md flex items-center justify-center relative overflow-hidden`}
       >
         <div className="inset-[3px] absolute rounded-[inherit] border border-amber-200/35 flex items-center justify-center bg-[radial-gradient(circle_at_center,rgba(251,191,36,0.22),transparent_70%)]">
           <span className={size === 'sm' ? 'text-[10px]' : 'text-lg sm:text-2xl'}>💝</span>
@@ -97,9 +103,10 @@ function PlayingCard({
   if (size === 'sm') {
     return (
       <div
-        className={`${dims} ${tiltClass} shrink-0 bg-gradient-to-b from-white to-[#FFF8F3] border ${
+        style={delayStyle}
+        className={`${dims} ${tiltClass} ${animClass} shrink-0 bg-gradient-to-b from-white to-[#FFF8F3] border ${
           highlight ? 'border-amber-400 ring-2 ring-amber-300/80' : 'border-slate-200'
-        } shadow-md flex flex-col items-center justify-between py-0.5 px-0.5 font-black ${textColor} animate-pop-in`}
+        } shadow-md flex flex-col items-center justify-between py-0.5 px-0.5 font-black ${textColor}`}
       >
         <span className="text-[9px] sm:text-[11px] leading-none self-start">{card.rank}</span>
         <span className="text-xs sm:text-sm leading-none">{card.suitSymbol}</span>
@@ -109,11 +116,12 @@ function PlayingCard({
 
   return (
     <div
-      className={`${dims} ${tiltClass} shrink-0 bg-gradient-to-b from-white via-[#FFFCFA] to-[#FFF2EA] border-2 ${
+      style={delayStyle}
+      className={`${dims} ${tiltClass} ${animClass} shrink-0 bg-gradient-to-b from-white via-[#FFFCFA] to-[#FFF2EA] border-2 ${
         highlight
           ? 'border-amber-400 ring-2 ring-amber-300 shadow-[0_0_20px_rgba(251,191,36,0.55)]'
           : 'border-rose-100 shadow-[0_8px_20px_rgba(0,0,0,0.42)]'
-      } flex flex-col justify-between p-1 sm:p-1.5 font-black ${textColor} transition-transform hover:-translate-y-1 animate-pop-in`}
+      } flex flex-col justify-between p-1 sm:p-1.5 font-black ${textColor} transition-transform hover:-translate-y-1`}
     >
       <div className="flex flex-col items-start leading-none">
         <span className="text-xs sm:text-base lg:text-lg tracking-tighter">{card.rank}</span>
@@ -599,12 +607,14 @@ export function LiengGame({
                   <div className="flex items-center -space-x-2 sm:-space-x-2.5 shrink-0">
                     {(opp.cards.length === 3 ? opp.cards : ['', '', '']).map((cid, idx) => (
                       <PlayingCard
-                        key={`${opp.id}_${idx}`}
+                        key={`${state.handNumber}_${opp.id}_${idx}_${showOppCards ? 'open' : 'hide'}`}
                         cardId={showOppCards ? cid : undefined}
                         faceDown={!showOppCards}
                         size="sm"
                         highlight={isOppWinner}
                         tiltClass={idx === 0 ? '-rotate-6' : idx === 2 ? 'rotate-6' : ''}
+                        animClass="anim-card-from-top"
+                        animDelayMs={idx * 65}
                       />
                     ))}
                   </div>
@@ -622,7 +632,10 @@ export function LiengGame({
                 <span className="text-[11px] sm:text-xs font-extrabold uppercase tracking-wider text-amber-200/90">
                   Gà (Pot)
                 </span>
-                <span className="text-base sm:text-2xl font-black text-amber-300 leading-none">
+                <span
+                  key={`pot-${state.pot}`}
+                  className="inline-block text-base sm:text-2xl font-black text-amber-300 leading-none anim-tile-pop"
+                >
                   {state.pot.toLocaleString('vi-VN')}
                 </span>
                 <span className="text-[10px] sm:text-xs font-bold text-amber-200/80">xu</span>
@@ -691,12 +704,14 @@ export function LiengGame({
               <div className="flex items-center -space-x-2 sm:-space-x-3 shrink-0 pb-0.5">
                 {myPlayer.cards.map((cid, idx) => (
                   <PlayingCard
-                    key={`${myPlayer.id}_${cid}_${idx}`}
+                    key={`${state.handNumber}_${myPlayer.id}_${cid}_${idx}`}
                     cardId={showMyCardsFaceUp ? cid : undefined}
                     faceDown={!showMyCardsFaceUp}
                     size="lg"
                     tiltClass={CARD_TILTS[idx] ?? ''}
                     highlight={isMySeatWinner}
+                    animClass="anim-card-from-bottom"
+                    animDelayMs={idx * 70}
                   />
                 ))}
               </div>

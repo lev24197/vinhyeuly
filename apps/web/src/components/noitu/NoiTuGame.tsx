@@ -460,9 +460,12 @@ export function NoiTuGame({
             {/* Center Dramatic Word-Chain Prompt */}
             <div className="flex-1 min-h-0 flex flex-col items-center justify-center gap-1.5 sm:gap-3 [@media(max-height:500px)]:gap-1">
               {latestWord && (
-                <div className="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2.5">
+                <div
+                  key={`noitu_spot_${state.chain.length}_${latestWord.id}`}
+                  className="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2.5"
+                >
                   {/* Previous Word */}
-                  <div className="inline-flex items-center gap-1.5 px-3 py-1.5 sm:px-4 sm:py-2 [@media(max-height:500px)]:px-2.5 [@media(max-height:500px)]:py-1 rounded-2xl bg-slate-50 border border-slate-200 shadow-2xs">
+                  <div className="anim-tile-pop inline-flex items-center gap-1.5 px-3 py-1.5 sm:px-4 sm:py-2 [@media(max-height:500px)]:px-2.5 [@media(max-height:500px)]:py-1 rounded-2xl bg-slate-50 border border-slate-200 shadow-2xs">
                     <span className="font-extrabold text-sm sm:text-xl lg:text-2xl [@media(max-height:500px)]:text-base text-slate-400 capitalize">
                       {latestWord.firstSyllable}
                     </span>
@@ -474,7 +477,7 @@ export function NoiTuGame({
                   <ArrowRight className="w-4 h-4 sm:w-6 sm:h-6 text-rose-400 shrink-0" />
 
                   {/* Next Required Prompt */}
-                  <div className="inline-flex items-center gap-1.5 px-3 py-1.5 sm:px-4 sm:py-2 [@media(max-height:500px)]:px-2.5 [@media(max-height:500px)]:py-1 rounded-2xl bg-gradient-to-r from-rose-50 to-amber-50 border-2 border-rose-300 shadow-xs">
+                  <div className="anim-tile-pop anim-cell-ripple inline-flex items-center gap-1.5 px-3 py-1.5 sm:px-4 sm:py-2 [@media(max-height:500px)]:px-2.5 [@media(max-height:500px)]:py-1 rounded-2xl bg-gradient-to-r from-rose-50 to-amber-50 border-2 border-rose-300 shadow-xs">
                     <span className="font-black text-sm sm:text-xl lg:text-2xl [@media(max-height:500px)]:text-base text-rose-600 uppercase tracking-wide">
                       {requiredDisplay}
                     </span>
@@ -535,7 +538,7 @@ export function NoiTuGame({
                   <span
                     className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full border text-[11px] sm:text-xs font-extrabold whitespace-nowrap ${
                       isTail
-                        ? 'bg-rose-500 border-rose-600 text-white shadow-2xs'
+                        ? 'anim-tile-pop anim-cell-ripple bg-rose-500 border-rose-600 text-white shadow-2xs'
                         : item.isSeed
                           ? 'bg-amber-50 border-amber-200 text-amber-800'
                           : 'bg-[#FFFDFB] border-rose-200 text-[#2D1B2E]'

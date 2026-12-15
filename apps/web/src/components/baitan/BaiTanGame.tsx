@@ -774,22 +774,40 @@ export function BaiTanGame({
                 <div className="flex items-center justify-center gap-2 [@media(min-height:520px)]:gap-4 flex-wrap">
                   {state.tablePairs.map((pair, idx) => (
                     <div
-                      key={`${pair.attackCard}_${idx}`}
+                      key={`${state.round}_${pair.attackCard}_${idx}`}
                       className="relative flex items-center justify-center pr-2 pb-1.5 [@media(min-height:520px)]:pr-3 [@media(min-height:520px)]:pb-2.5"
                     >
-                      <BaiTanCard
-                        cardId={pair.attackCard}
-                        trumpSuit={state.trumpSuit}
-                        size="table"
-                      />
-                      {pair.defenseCard !== null ? (
+                      <div
+                        key={`att_${state.round}_${pair.attackCard}`}
+                        className={
+                          attacker.id === actingPlayer.id
+                            ? 'anim-card-from-bottom'
+                            : 'anim-card-from-top'
+                        }
+                      >
                         <BaiTanCard
-                          cardId={pair.defenseCard}
+                          cardId={pair.attackCard}
                           trumpSuit={state.trumpSuit}
                           size="table"
-                          style={{ transform: 'rotate(8deg)' }}
-                          className="absolute left-2.5 top-2 [@media(min-height:520px)]:left-3.5 [@media(min-height:520px)]:top-3 z-10 ring-1 ring-emerald-300"
                         />
+                      </div>
+                      {pair.defenseCard !== null ? (
+                        <div
+                          key={`def_${state.round}_${pair.defenseCard}`}
+                          className={`absolute left-2.5 top-2 [@media(min-height:520px)]:left-3.5 [@media(min-height:520px)]:top-3 z-10 ${
+                            defender.id === actingPlayer.id
+                              ? 'anim-card-from-bottom'
+                              : 'anim-card-from-top'
+                          }`}
+                        >
+                          <BaiTanCard
+                            cardId={pair.defenseCard}
+                            trumpSuit={state.trumpSuit}
+                            size="table"
+                            style={{ transform: 'rotate(8deg)' }}
+                            className="ring-1 ring-emerald-300"
+                          />
+                        </div>
                       ) : (
                         <span className="absolute -bottom-1 right-0 z-10 px-1.5 py-0.2 rounded-full bg-amber-400 text-[#2D1B2E] font-black text-[8px] [@media(min-height:520px)]:text-[10px] shadow-xs animate-pulse">
                           ⚔️ Đỡ!

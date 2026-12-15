@@ -92,14 +92,9 @@ export type P2PHostMessage =
   | { type: 'PONG'; timestamp: number };
 
 export function generateRoomCode(): string {
-  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-  let code = '';
-  for (let i = 0; i < 6; i++) {
-    code += chars[Math.floor(Math.random() * chars.length)];
-  }
-  return code;
+  return String(Math.floor(Math.random() * 1000)).padStart(3, '0');
 }
 
 export function normalizeRoomCode(code: string): string {
-  return code.trim().toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8);
+  return code.trim().replace(/\D/g, '').slice(0, 3);
 }

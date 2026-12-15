@@ -26,8 +26,9 @@ import {
   type RoomSnapshot,
 } from '@couple-games/shared';
 import type { ConnectionStatus, GameTransport, RoomSession } from './types';
+import { getBotDelayMs } from '../utils/gamePace';
 
-const PEER_PREFIX = 'gg2d-v1-';
+const PEER_PREFIX = 'gg2d-vinhly-r3-';
 
 const ICE_CONFIG = {
   iceServers: [
@@ -133,6 +134,7 @@ export class PeerJSTransport implements GameTransport {
     }
     if (!getGameBotAction(this.snapshot.gameId, this.snapshot.gameState)) return;
 
+    const delayMs = getBotDelayMs(this.snapshot.gameId, this.snapshot.gameState);
     this.botTimer = setTimeout(() => {
       this.botTimer = null;
       if (!this.snapshot || this.snapshot.status !== 'playing' || !this.snapshot.gameState) return;
@@ -149,7 +151,7 @@ export class PeerJSTransport implements GameTransport {
           this.scheduleBotIfNeeded();
         }
       }
-    }, 750);
+    }, delayMs);
   }
 
   private applyHostSwitchGame(gameId: GameId): { ok: boolean; error?: string } {
@@ -180,33 +182,60 @@ export class PeerJSTransport implements GameTransport {
     this.isHost = true;
     const resolvedGameId: GameId = isGameId(gameId) ? gameId : 'monopoly';
     const meta = getGameMeta(resolvedGameId);
-    const roomCode = generateRoomCode();
-    const peerId = `${PEER_PREFIX}${roomCode}`;
     this.emitStatus('connecting', 'Đang mở phòng Online P2P...');
 
-    await new Promise<void>((resolve, reject) => {
-      const peer = new Peer(peerId, { config: ICE_CONFIG, debug: 0 });
-      this.peer = peer;
+    const MAX_CODE_ATTEMPTS = 5;
+    let roomCode = '';
+    for (let attempt = 1; attempt <= MAX_CODE_ATTEMPTS; attempt++) {
+      const candidateCode = generateRoomCode();
+      const peerId = `${PEER_PREFIX}${candidateCode}`;
+      try {
+        await new Promise<void>((resolve, reject) => {
+          const peer = new Peer(peerId, { config: ICE_CONFIG, debug: 0 });
+          this.peer = peer;
 
-      const timeout = setTimeout(() => {
-        peer.destroy();
-        reject(new Error('Kết nối tới máy chủ P2P bị quá giờ. Hãy thử lại sau vài giây!'));
-      }, 12000);
+          const timeout = setTimeout(() => {
+            peer.destroy();
+            reject({
+              retryable: false,
+              error: new Error('Kết nối tới máy chủ P2P bị quá giờ. Hãy thử lại sau vài giây!'),
+            });
+          }, 12000);
 
-      peer.once('open', () => {
-        clearTimeout(timeout);
-        this.emitStatus('connected');
-        resolve();
-      });
+          peer.once('open', () => {
+            clearTimeout(timeout);
+            this.emitStatus('connected');
+            resolve();
+          });
 
-      peer.once('error', (err) => {
-        clearTimeout(timeout);
-        this.emitStatus('error', err.message);
-        reject(new Error(`Không thể mở phòng P2P (${err.type}). Thử lại nhé!`));
-      });
+          peer.once('error', (err) => {
+            clearTimeout(timeout);
+            if (err.type === 'unavailable-id' && attempt < MAX_CODE_ATTEMPTS) {
+              peer.destroy();
+              reject({ retryable: true, error: err });
+              return;
+            }
+            this.emitStatus('error', err.message);
+            reject({
+              retryable: false,
+              error: new Error(`Không thể mở phòng P2P (${err.type}). Thử lại nhé!`),
+            });
+          });
 
-      peer.on('connection', (conn) => this.handleIncomingConnection(conn));
-    });
+          peer.on('connection', (conn) => this.handleIncomingConnection(conn));
+        });
+        roomCode = candidateCode;
+        break;
+      } catch (wrapped) {
+        const info = wrapped as { retryable?: boolean; error?: unknown };
+        if (info?.retryable && attempt < MAX_CODE_ATTEMPTS) {
+          continue;
+        }
+        throw info?.error instanceof Error
+          ? info.error
+          : new Error('Không thể mở phòng P2P. Thử lại nhé!');
+      }
+    }
 
     const avatar = getAvatarById(profile.avatarId);
     const hostId = `p_${Math.random().toString(36).slice(2, 10)}`;
@@ -423,7 +452,9 @@ export class PeerJSTransport implements GameTransport {
     this.leaveRoom();
     this.isHost = false;
     const roomCode = normalizeRoomCode(rawCode);
-    if (!roomCode) throw new Error('Mã phòng không hợp lệ.');
+    if (roomCode.length !== 3) {
+      throw new Error('Hãy nhập đúng mã phòng 3 chữ số (VD: 428)!');
+    }
 
     this.emitStatus('connecting', `Đang kết nối vào phòng ${roomCode}...`);
 

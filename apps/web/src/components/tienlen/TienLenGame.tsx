@@ -797,18 +797,21 @@ export function TienLenGame({
                   {state.tableCards.map((cid, idx) => {
                     const mid = (state.tableCards.length - 1) / 2;
                     const angle = (idx - mid) * 3;
+                    const fromMe = state.lastPlayedBy === actingPlayerId;
                     return (
-                      <PlayingCard
-                        key={cid}
-                        cardId={cid}
-                        size="table"
-                        style={{ transform: `rotate(${angle}deg)` }}
-                        className={
-                          idx === 0
-                            ? ''
-                            : '-ml-3 [@media(min-height:520px)]:-ml-4'
-                        }
-                      />
+                      <div
+                        key={`${state.round}_${state.turnCount}_${cid}`}
+                        style={{ animationDelay: `${idx * 55}ms` }}
+                        className={`${
+                          idx === 0 ? '' : '-ml-3 [@media(min-height:520px)]:-ml-4'
+                        } ${fromMe ? 'anim-card-from-bottom' : 'anim-card-from-top'}`}
+                      >
+                        <PlayingCard
+                          cardId={cid}
+                          size="table"
+                          style={{ transform: `rotate(${angle}deg)` }}
+                        />
+                      </div>
                     );
                   })}
                 </div>
@@ -818,7 +821,10 @@ export function TienLenGame({
                       {state.lastBanner}
                     </span>
                   )}
-                  <div className="px-2.5 py-0.5 rounded-full bg-black/35 border border-white/15 text-[10px] [@media(min-height:520px)]:text-xs font-extrabold text-emerald-100 flex items-center gap-1.5">
+                  <div
+                    key={`tl_combo_${state.round}_${state.turnCount}`}
+                    className="anim-tile-pop px-2.5 py-0.5 rounded-full bg-black/40 border border-amber-300/30 text-[10px] [@media(min-height:520px)]:text-xs font-extrabold text-emerald-100 flex items-center gap-1.5"
+                  >
                     {lastPlayerObj && (
                       <span>
                         {getAvatarById(lastPlayerObj.avatarId).emoji} {lastPlayerObj.name}

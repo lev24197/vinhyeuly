@@ -603,23 +603,27 @@ export function XiDachGame({
         {opp.hand.length > 0 && (
           <div className="flex items-center shrink-0">
             {opp.hand.map((cid, idx) => (
-              <XiDachCardView
-                key={`${opp.id}_${idx}_${cid}`}
-                cardId={cid}
-                faceDown={!revealCards}
-                size="mini"
-                highlight={
-                  revealCards &&
-                  (oppEval?.rank === 'xi_bang' ||
-                    oppEval?.rank === 'xi_dach' ||
-                    oppEval?.rank === 'ngu_linh')
-                }
-                className={
+              <div
+                key={`${state.round}_${opp.id}_${idx}_${cid}_${revealCards ? 'rev' : 'hid'}`}
+                style={{ animationDelay: `${idx * 55}ms` }}
+                className={`anim-card-from-top ${
                   idx === 0
                     ? ''
                     : '-ml-3 sm:-ml-4 [@media(max-height:500px)]:-ml-3'
-                }
-              />
+                }`}
+              >
+                <XiDachCardView
+                  cardId={cid}
+                  faceDown={!revealCards}
+                  size="mini"
+                  highlight={
+                    revealCards &&
+                    (oppEval?.rank === 'xi_bang' ||
+                      oppEval?.rank === 'xi_dach' ||
+                      oppEval?.rank === 'ngu_linh')
+                  }
+                />
+              </div>
             ))}
           </div>
         )}
@@ -940,17 +944,21 @@ export function XiDachGame({
             ) : actingPlayer.hand.length > 0 ? (
               <div className="flex items-center justify-center py-0.5 [@media(max-height:500px)]:py-0">
                 {actingPlayer.hand.map((cid, idx) => (
-                  <XiDachCardView
-                    key={`me_${idx}_${cid}`}
-                    cardId={cid}
-                    size="large"
-                    highlight={
-                      myHandEval.rank === 'xi_bang' ||
-                      myHandEval.rank === 'xi_dach' ||
-                      myHandEval.rank === 'ngu_linh'
-                    }
-                    className={idx === 0 ? '' : '-ml-3 sm:-ml-3.5'}
-                  />
+                  <div
+                    key={`${state.round}_me_${idx}_${cid}`}
+                    style={{ animationDelay: `${idx * 55}ms` }}
+                    className={`anim-card-from-bottom ${idx === 0 ? '' : '-ml-3 sm:-ml-3.5'}`}
+                  >
+                    <XiDachCardView
+                      cardId={cid}
+                      size="large"
+                      highlight={
+                        myHandEval.rank === 'xi_bang' ||
+                        myHandEval.rank === 'xi_dach' ||
+                        myHandEval.rank === 'ngu_linh'
+                      }
+                    />
+                  </div>
                 ))}
               </div>
             ) : (

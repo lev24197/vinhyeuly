@@ -285,6 +285,8 @@ interface TrackedPieceNode {
   targetX: number;
   targetZ: number;
   moveT: number;
+  dropT: number;
+  flipT: number;
 }
 
 export function Board3DStage({
@@ -460,11 +462,38 @@ export function Board3DStage({
     });
 
     const lastMoveGeom = new PlaneGeometry(tileSize * 0.94, tileSize * 0.94);
-    const lastMoveMat = new MeshBasicMaterial({
+    const originPadMat = new MeshBasicMaterial({
       color: 0xf59e0b,
       side: DoubleSide,
       transparent: true,
-      opacity: 0.32,
+      opacity: 0.24,
+    });
+    const destPadMat = new MeshBasicMaterial({
+      color: 0xfacc15,
+      side: DoubleSide,
+      transparent: true,
+      opacity: 0.36,
+    });
+    const originRingGeom = new RingGeometry(0.32, 0.44, 32);
+    const originRingMat = new MeshBasicMaterial({
+      color: 0xf59e0b,
+      side: DoubleSide,
+      transparent: true,
+      opacity: 0.9,
+    });
+    const destRingGeom = new RingGeometry(0.35, 0.47, 32);
+    const destRingMat = new MeshBasicMaterial({
+      color: 0xfde047,
+      side: DoubleSide,
+      transparent: true,
+      opacity: 0.96,
+    });
+    const destPulseRingGeom = new RingGeometry(0.41, 0.48, 32);
+    const destPulseRingMat = new MeshBasicMaterial({
+      color: 0xfbbf24,
+      side: DoubleSide,
+      transparent: true,
+      opacity: 0.82,
     });
 
     // Piece materials
@@ -495,6 +524,10 @@ export function Board3DStage({
     stage.scene.add(piecesGroup);
     const trackedPieces = new Map<string, TrackedPieceNode>();
     let pulsingRings: Mesh[] = [];
+    let destPulseRings: Mesh[] = [];
+    let originPulseRings: Mesh[] = [];
+    let hasSyncedOnce = false;
+    let lastAnimatedMoveKey = '';
 
     const syncScene = () => {
       const {
@@ -504,18 +537,45 @@ export function Board3DStage({
         lastMove: lm,
       } = propsRef.current;
 
-      // 1. Rebuild lightweight highlight overlays
+      // 1. Rebuild lightweight highlight overlays (glowing 3D origin amber ring + destination pulsing golden ring)
       overlaysGroup.clear();
       pulsingRings = [];
+      destPulseRings = [];
+      originPulseRings = [];
 
       if (lm) {
-        for (const cell of [lm.from, lm.to]) {
-          const [wx, wz] = cellToWorld(cell.row, cell.col);
-          const pad = new Mesh(lastMoveGeom, lastMoveMat);
-          pad.rotation.x = -Math.PI * 0.5;
-          pad.position.set(wx, 0.008, wz);
-          overlaysGroup.add(pad);
+        const isDistinctOrigin = lm.from.row !== lm.to.row || lm.from.col !== lm.to.col;
+
+        if (isDistinctOrigin) {
+          const [fx, fz] = cellToWorld(lm.from.row, lm.from.col);
+          const originPad = new Mesh(lastMoveGeom, originPadMat);
+          originPad.rotation.x = -Math.PI * 0.5;
+          originPad.position.set(fx, 0.008, fz);
+          overlaysGroup.add(originPad);
+
+          const originRing = new Mesh(originRingGeom, originRingMat);
+          originRing.rotation.x = -Math.PI * 0.5;
+          originRing.position.set(fx, 0.014, fz);
+          overlaysGroup.add(originRing);
+          originPulseRings.push(originRing);
         }
+
+        const [tx, tz] = cellToWorld(lm.to.row, lm.to.col);
+        const destPad = new Mesh(lastMoveGeom, destPadMat);
+        destPad.rotation.x = -Math.PI * 0.5;
+        destPad.position.set(tx, 0.009, tz);
+        overlaysGroup.add(destPad);
+
+        const destRing = new Mesh(destRingGeom, destRingMat);
+        destRing.rotation.x = -Math.PI * 0.5;
+        destRing.position.set(tx, 0.016, tz);
+        overlaysGroup.add(destRing);
+
+        const destPulse = new Mesh(destPulseRingGeom, destPulseRingMat);
+        destPulse.rotation.x = -Math.PI * 0.5;
+        destPulse.position.set(tx, 0.017, tz);
+        overlaysGroup.add(destPulse);
+        destPulseRings.push(destPulse);
       }
 
       if (sel) {
@@ -540,7 +600,10 @@ export function Board3DStage({
         overlaysGroup.add(core);
       }
 
-      // 2. Reconcile 3D piece meshes by ID (preserving smooth move animations!)
+      const lmKey = lm ? `${lm.from.row},${lm.from.col}->${lm.to.row},${lm.to.col}` : '';
+      const isFreshLastMove = Boolean(hasSyncedOnce && lmKey && lmKey !== lastAnimatedMoveKey);
+
+      // 2. Reconcile 3D piece meshes by ID (preserving dramatic 580ms parabolic hop-slide, drop, & flip animations!)
       const activeIds = new Set<string>();
       for (const p of curPieces) {
         activeIds.add(p.id);
@@ -560,6 +623,8 @@ export function Board3DStage({
             existing.targetX = tx;
             existing.targetZ = tz;
             existing.moveT = 0;
+            existing.dropT = 1;
+            existing.flipT = 1;
             existing.row = p.row;
             existing.col = p.col;
             existing.group.traverse((child) => {
@@ -567,6 +632,22 @@ export function Board3DStage({
             });
           }
         } else {
+          const wasSameCellFlip = Boolean(
+            hasSyncedOnce &&
+              existing &&
+              existing.row === p.row &&
+              existing.col === p.col &&
+              existing.side !== p.side,
+          );
+          const wasPromotedOrMoved = Boolean(
+            isFreshLastMove &&
+              lm &&
+              lm.to.row === p.row &&
+              lm.to.col === p.col &&
+              (lm.from.row !== lm.to.row || lm.from.col !== lm.to.col),
+          );
+          const wasFreshDrop = Boolean(hasSyncedOnce && !existing && !wasPromotedOrMoved);
+
           if (existing) {
             piecesGroup.remove(existing.group);
             trackedPieces.delete(p.id);
@@ -579,7 +660,27 @@ export function Board3DStage({
             p.side === 'a' ? sideAAccent : sideBAccent,
             p.label,
           );
-          group.position.set(tx, 0.01, tz);
+
+          let startX = tx;
+          let startZ = tz;
+          let startY = 0.01;
+          let moveT = 1;
+          let dropT = 1;
+          let flipT = 1;
+
+          if (wasPromotedOrMoved && lm) {
+            const [fx, fz] = cellToWorld(lm.from.row, lm.from.col);
+            startX = fx;
+            startZ = fz;
+            moveT = 0;
+          } else if (wasSameCellFlip) {
+            flipT = 0;
+          } else if (wasFreshDrop) {
+            startY = 0.85;
+            dropT = 0;
+          }
+
+          group.position.set(startX, startY, startZ);
           group.traverse((child) => {
             child.userData.cell = { row: p.row, col: p.col };
           });
@@ -592,11 +693,13 @@ export function Board3DStage({
             label: p.label,
             row: p.row,
             col: p.col,
-            startX: tx,
-            startZ: tz,
+            startX,
+            startZ,
             targetX: tx,
             targetZ: tz,
-            moveT: 1,
+            moveT,
+            dropT,
+            flipT,
           });
         }
       }
@@ -607,6 +710,9 @@ export function Board3DStage({
           trackedPieces.delete(id);
         }
       }
+
+      hasSyncedOnce = true;
+      lastAnimatedMoveKey = lmKey;
     };
 
     syncSceneRef.current = syncScene;
@@ -687,18 +793,50 @@ export function Board3DStage({
         ring.scale.setScalar(pulse);
       }
 
-      // Animate piece slide + hop & selected hover
+      // Pulse glowing 3D last-move destination & origin rings so Bot moves are unmistakable
+      const destWave = (elapsed * 1.35) % 1;
+      destPulseRingMat.opacity = (1 - destWave) * 0.85;
+      const destScale = 0.92 + destWave * 0.34;
+      for (const ring of destPulseRings) {
+        ring.scale.setScalar(destScale);
+      }
+      const originScale = 1 + Math.sin(elapsed * 3.8) * 0.05;
+      for (const ring of originPulseRings) {
+        ring.scale.setScalar(originScale);
+      }
+
+      // Animate dramatic 580ms parabolic hop-slide (0.85u arc), drop-in, 3D disc flip & selected hover
       for (const node of trackedPieces.values()) {
         if (node.moveT < 1) {
-          node.moveT = Math.min(1, node.moveT + dt * 4.8);
-          const ease = 1 - Math.pow(1 - node.moveT, 3);
+          node.moveT = Math.min(1, node.moveT + dt / 0.58);
+          const t = node.moveT;
+          const ease = 1 - Math.pow(1 - t, 3);
           node.group.position.x = node.startX + (node.targetX - node.startX) * ease;
           node.group.position.z = node.startZ + (node.targetZ - node.startZ) * ease;
-          node.group.position.y = 0.01 + Math.sin(node.moveT * Math.PI) * 0.42;
+          node.group.position.y = 0.01 + Math.sin(t * Math.PI) * 0.85;
+          const scalePulse = t > 0.82 ? 1 + Math.sin(((t - 0.82) / 0.18) * Math.PI) * 0.07 : 1;
+          node.group.scale.setScalar(scalePulse);
+          node.group.rotation.x = 0;
+        } else if (node.dropT < 1) {
+          node.dropT = Math.min(1, node.dropT + dt / 0.44);
+          const t = node.dropT;
+          const inv = 1 - t;
+          const bounce = t > 0.72 ? Math.sin(((t - 0.72) / 0.28) * Math.PI) * 0.14 : 0;
+          node.group.position.y = 0.01 + inv * inv * 0.84 + bounce;
+          node.group.scale.setScalar(1);
+          node.group.rotation.x = 0;
+        } else if (node.flipT < 1) {
+          node.flipT = Math.min(1, node.flipT + dt / 0.52);
+          const t = node.flipT;
+          node.group.position.y = 0.01 + Math.sin(t * Math.PI) * 0.48;
+          node.group.rotation.x = Math.PI * (1 - t);
+          node.group.scale.setScalar(1);
         } else {
           const isSelected = sel && sel.row === node.row && sel.col === node.col;
           const targetY = isSelected ? 0.16 + Math.sin(elapsed * 5) * 0.04 : 0.01;
           node.group.position.y += (targetY - node.group.position.y) * Math.min(1, dt * 12);
+          node.group.rotation.x = 0;
+          node.group.scale.setScalar(1);
         }
       }
     });
@@ -767,9 +905,13 @@ export function Board3DStage({
               const piece = pieceMap2D.get(key);
               const isSelected = selectedCell?.row === r && selectedCell?.col === c;
               const isValid = validTargetSet2D.has(key);
-              const isLast =
-                (lastMove?.from.row === r && lastMove?.from.col === c) ||
-                (lastMove?.to.row === r && lastMove?.to.col === c);
+              const isLastFrom = Boolean(
+                lastMove &&
+                  lastMove.from.row === r &&
+                  lastMove.from.col === c &&
+                  (lastMove.from.row !== lastMove.to.row || lastMove.from.col !== lastMove.to.col),
+              );
+              const isLastTo = Boolean(lastMove && lastMove.to.row === r && lastMove.to.col === c);
 
               return (
                 <button
@@ -777,13 +919,15 @@ export function Board3DStage({
                   type="button"
                   onClick={() => onCellClick(r, c)}
                   aria-label={`Ô ${r + 1}-${c + 1}`}
-                  className="relative flex items-center justify-center cursor-pointer focus:outline-none"
+                  className={`relative flex items-center justify-center cursor-pointer focus:outline-none ${
+                    isLastFrom ? 'anim-origin-marker' : isLastTo ? 'anim-cell-ripple' : ''
+                  }`}
                   style={{
                     backgroundColor: isDark ? darkColor : lightColor,
                     boxShadow: isSelected
                       ? 'inset 0 0 0 3px #FACC15'
-                      : isLast
-                        ? 'inset 0 0 0 99px rgba(245, 158, 11, 0.28)'
+                      : isLastTo
+                        ? 'inset 0 0 0 99px rgba(250, 204, 21, 0.30)'
                         : undefined,
                   }}
                 >
@@ -792,13 +936,15 @@ export function Board3DStage({
                   )}
                   {piece && (() => {
                     const norm = normalizePieceKind(piece.kind);
+                    const animPieceClass = isLastTo ? 'anim-piece-drop' : '';
                     if (norm === 'disc' || norm === 'king_disc') {
                       return (
                         <span
+                          key={`${piece.id}-${piece.row}-${piece.col}-${piece.side}`}
                           style={{
                             backgroundColor: piece.side === 'a' ? sideAColor : sideBColor,
                           }}
-                          className={`relative z-10 w-[76%] h-[76%] rounded-full flex items-center justify-center text-[10px] font-black shadow-md border-2 ${
+                          className={`relative z-10 w-[76%] h-[76%] rounded-full flex items-center justify-center text-[10px] font-black shadow-md border-2 ${animPieceClass} ${
                             piece.side === 'a'
                               ? 'text-amber-200 border-amber-400'
                               : 'text-amber-700 border-amber-500/80'
@@ -811,7 +957,8 @@ export function Board3DStage({
                     const glyph = CHESS_GLYPH_2D[norm][piece.side];
                     return (
                       <span
-                        className={`relative z-10 leading-none text-base sm:text-xl font-bold drop-shadow ${
+                        key={`${piece.id}-${piece.row}-${piece.col}-${piece.side}`}
+                        className={`relative z-10 leading-none text-base sm:text-xl font-bold drop-shadow ${animPieceClass} ${
                           piece.side === 'a' ? 'text-white [text-shadow:0_1px_2px_#18181B]' : 'text-[#18181B] [text-shadow:0_1px_1px_rgba(255,255,255,0.45)]'
                         }`}
                       >

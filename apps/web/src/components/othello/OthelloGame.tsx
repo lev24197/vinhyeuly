@@ -345,12 +345,12 @@ export function OthelloGame({
     >
       <style>{`
         @keyframes othelloFlipAnim {
-          0% { transform: perspective(360px) rotateY(180deg) scale(1.1); }
-          55% { transform: perspective(360px) rotateY(90deg) scale(1.18); }
+          0% { transform: perspective(360px) rotateY(180deg) scale(1.12); }
+          52% { transform: perspective(360px) rotateY(90deg) scale(1.22); }
           100% { transform: perspective(360px) rotateY(0deg) scale(1); }
         }
         .othello-disc-flip {
-          animation: othelloFlipAnim 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+          animation: othelloFlipAnim 0.52s cubic-bezier(0.22, 1, 0.36, 1) both;
         }
       `}</style>
 
@@ -408,7 +408,7 @@ export function OthelloGame({
                           : (r + c) % 2 === 0
                             ? 'bg-[#0F766E]/80 cursor-default'
                             : 'bg-[#0D9488]/55 cursor-default'
-                      } ${isLastPlaced ? 'ring-2 ring-inset ring-amber-300/90' : ''}`}
+                      } ${isLastPlaced ? 'ring-2 ring-inset ring-amber-300/95 anim-cell-ripple' : ''}`}
                     >
                       {/* Valid move glowing ring */}
                       {isValid && cell === 0 && (
@@ -418,9 +418,19 @@ export function OthelloGame({
                       {/* Othello Disc */}
                       {cell !== 0 && (
                         <span
-                          key={isFlipped ? `flip-${state.turnCount}-${key}` : `disc-${key}`}
+                          key={
+                            isLastPlaced
+                              ? `placed-${state.turnCount}-${key}`
+                              : isFlipped
+                                ? `flip-${state.turnCount}-${key}`
+                                : `disc-${key}`
+                          }
                           className={`w-[82%] h-[82%] rounded-full transition-transform ${
-                            isFlipped ? 'othello-disc-flip' : ''
+                            isLastPlaced
+                              ? 'anim-piece-drop'
+                              : isFlipped
+                                ? 'othello-disc-flip'
+                                : ''
                           } ${
                             cell === 1
                               ? 'bg-[radial-gradient(circle_at_30%_28%,#475569_0%,#0F172A_55%,#020617_100%)] border border-slate-500/60 shadow-[0_3px_8px_rgba(0,0,0,0.65)]'

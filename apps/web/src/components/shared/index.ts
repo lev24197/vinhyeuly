@@ -4,6 +4,16 @@ export {
 } from './GraphicsQualityToggle';
 
 export {
+  GamePaceToggle,
+  type GamePaceToggleProps,
+} from './GamePaceToggle';
+
+export {
+  ActionSpotlightHUD,
+  type ActionSpotlightHUDProps,
+} from './ActionSpotlightHUD';
+
+export {
   PlayingCardV3,
   type PlayingCardSuitInput,
   type PlayingCardV3Props,

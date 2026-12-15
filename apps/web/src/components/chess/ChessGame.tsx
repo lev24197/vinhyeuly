@@ -589,10 +589,13 @@ export function ChessGame({
                   const isDark = (r + c) % 2 === 1;
                   const isSelected = selectedCell?.row === r && selectedCell?.col === c;
                   const isTarget = validTargetSet.has(`${r},${c}`);
-                  const isLast =
-                    (state.lastMove?.fromRow === r && state.lastMove?.fromCol === c) ||
-                    (state.lastMove?.toRow === r && state.lastMove?.toCol === c);
+                  const isLastFrom =
+                    state.lastMove?.fromRow === r && state.lastMove?.fromCol === c;
+                  const isLastTo =
+                    state.lastMove?.toRow === r && state.lastMove?.toCol === c;
+                  const isLast = isLastFrom || isLastTo;
                   const isCheckedKing = checkedKingPos?.row === r && checkedKingPos?.col === c;
+                  const moveSeq = state.moveHistory.length;
 
                   return (
                     <button
@@ -605,6 +608,18 @@ export function ChessGame({
                         isSelected ? 'ring-inset ring-3 ring-yellow-300 bg-amber-300/45' : ''
                       } ${isCheckedKing ? 'bg-rose-500/85 animate-pulse' : ''}`}
                     >
+                      {isLastFrom && (
+                        <span
+                          key={`chess-from-${moveSeq}`}
+                          className="pointer-events-none absolute inset-1 rounded-md border-2 border-dashed border-amber-300/90 bg-amber-400/20 anim-origin-marker"
+                        />
+                      )}
+                      {isLastTo && (
+                        <span
+                          key={`chess-to-${moveSeq}`}
+                          className="pointer-events-none absolute inset-0.5 rounded-md ring-2 ring-amber-300 bg-amber-300/20 anim-cell-ripple"
+                        />
+                      )}
                       {dispCol === 0 && (
                         <span
                           className={`pointer-events-none absolute top-0.5 left-0.5 text-[8px] [@media(min-height:520px)]:text-[10px] font-black leading-none ${
@@ -633,7 +648,10 @@ export function ChessGame({
 
                       {piece && (
                         <span
+                          key={isLastTo ? `chess-drop-${moveSeq}` : undefined}
                           className={`relative z-10 text-xl sm:text-2xl [@media(min-height:520px)]:text-4xl leading-none select-none ${
+                            isLastTo ? 'anim-piece-drop' : ''
+                          } ${
                             piece.color === 'w'
                               ? 'text-white drop-shadow-[0_2px_2px_rgba(15,23,42,0.85)]'
                               : 'text-slate-950 drop-shadow-[0_1px_1px_rgba(255,255,255,0.55)]'

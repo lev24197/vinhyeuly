@@ -859,18 +859,21 @@ export function SamLocGame({
                       {state.tableCards.map((cid, idx) => {
                         const mid = (state.tableCards.length - 1) / 2;
                         const angle = (idx - mid) * 3;
+                        const fromMe = state.lastPlayedBy === actingPlayerId;
                         return (
-                          <SamLocCard
-                            key={cid}
-                            cardId={cid}
-                            size="table"
-                            style={{ transform: `rotate(${angle}deg)` }}
-                            className={
-                              idx === 0
-                                ? ''
-                                : '-ml-3 [@media(min-height:520px)]:-ml-4'
-                            }
-                          />
+                          <div
+                            key={`${state.round}_${state.turnCount}_${cid}`}
+                            style={{ animationDelay: `${idx * 55}ms` }}
+                            className={`${
+                              idx === 0 ? '' : '-ml-3 [@media(min-height:520px)]:-ml-4'
+                            } ${fromMe ? 'anim-card-from-bottom' : 'anim-card-from-top'}`}
+                          >
+                            <SamLocCard
+                              cardId={cid}
+                              size="table"
+                              style={{ transform: `rotate(${angle}deg)` }}
+                            />
+                          </div>
                         );
                       })}
                     </div>

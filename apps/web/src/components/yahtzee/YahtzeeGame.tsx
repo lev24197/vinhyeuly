@@ -94,6 +94,11 @@ export function YahtzeeGame({
 
   const [viewingPlayerId, setViewingPlayerId] = useState<string>(currentPlayer.id);
   const [isRolling, setIsRolling] = useState(false);
+  const [justScored, setJustScored] = useState<{
+    playerId: string;
+    category: YahtzeeCategory;
+    key: number;
+  } | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   const [showRulesModal, setShowRulesModal] = useState(false);
   const [showChatDrawer, setShowChatDrawer] = useState(false);
@@ -109,6 +114,9 @@ export function YahtzeeGame({
   const rollSig = `${state.roundNumber}_${state.turnNumber}_${state.rollsLeft}_${state.hasRolledThisTurn}_${state.logs[0]?.id ?? ''}`;
   const prevRollSigRef = useRef<string>(rollSig);
   const rollTimerRef = useRef<number | null>(null);
+  const prevScorecardsRef = useRef<Map<string, Record<YahtzeeCategory, number | null>>>(
+    new Map(state.players.map((p) => [p.id, { ...p.scorecard }]))
+  );
   const prevWinnerIdRef = useRef<string | null>(state.winnerId);
   const prevChatCountRef = useRef<number>(snapshot.chat.length);
   const seenReactionIdsRef = useRef<Set<string>>(
@@ -138,6 +146,26 @@ export function YahtzeeGame({
     }
   }, [state.phase, state.roundNumber, state.hasRolledThisTurn]);
 
+  // Detect newly locked category (Human OR Bot) for golden `.anim-tile-pop` feedback
+  useEffect(() => {
+    let found: { playerId: string; category: YahtzeeCategory } | null = null;
+    for (const p of state.players) {
+      const prev = prevScorecardsRef.current.get(p.id);
+      if (prev) {
+        for (const meta of YAHTZEE_CATEGORY_META) {
+          if (prev[meta.id] === null && p.scorecard[meta.id] !== null) {
+            found = { playerId: p.id, category: meta.id };
+          }
+        }
+      }
+      prevScorecardsRef.current.set(p.id, { ...p.scorecard });
+    }
+    if (!found) return;
+    setJustScored({ ...found, key: Date.now() });
+    const timer = window.setTimeout(() => setJustScored(null), 1350);
+    return () => window.clearTimeout(timer);
+  }, [state.players]);
+
   // Trigger 3D 5-dice tumble animation when a roll occurs
   useEffect(() => {
     if (rollSig === prevRollSigRef.current) return;
@@ -149,7 +177,7 @@ export function YahtzeeGame({
       rollTimerRef.current = window.setTimeout(() => {
         rollTimerRef.current = null;
         setIsRolling(false);
-      }, 480);
+      }, 920);
     }
   }, [rollSig, state.hasRolledThisTurn]);
 
@@ -239,7 +267,7 @@ export function YahtzeeGame({
     rollTimerRef.current = window.setTimeout(() => {
       rollTimerRef.current = null;
       setIsRolling(false);
-    }, 520);
+    }, 920);
     const res = await dispatchAction({ type: 'roll_dice', playerId: actingPlayerId });
     if (!res.ok) {
       clearRollTimer();
@@ -325,22 +353,28 @@ export function YahtzeeGame({
     const preview = previewMap[cat];
     const canPick = isViewingScorable && !isFilled;
     const isBestHint = canPick && bestOpenScore > 0 && preview === bestOpenScore;
+    const isJustScored =
+      justScored !== null &&
+      justScored.playerId === viewingPlayer.id &&
+      justScored.category === cat;
 
     return (
       <button
-        key={cat}
+        key={isJustScored ? `${cat}-${justScored.key}` : cat}
         type="button"
         disabled={!canPick}
         onClick={() => void handleScoreCategory(cat)}
         title={meta.hint}
         className={`flex-1 min-h-0 w-full flex items-center justify-between gap-1.5 rounded-lg border px-2 py-0.5 text-left transition ${
-          isFilled
-            ? 'bg-white/5 border-white/10 text-white/75'
-            : canPick
-              ? isBestHint
-                ? 'bg-amber-400/20 border-amber-300/80 hover:bg-amber-400/30 text-white cursor-pointer shadow-[0_0_12px_rgba(251,191,36,0.28)]'
-                : 'bg-sky-500/15 border-sky-300/35 hover:bg-sky-400/25 hover:border-sky-200 text-white cursor-pointer'
-              : 'bg-white/[0.03] border-white/10 text-white/50'
+          isJustScored
+            ? 'anim-tile-pop anim-cell-ripple bg-amber-400/25 border-amber-300 text-amber-100 shadow-[0_0_16px_rgba(251,191,36,0.5)]'
+            : isFilled
+              ? 'bg-white/5 border-white/10 text-white/75'
+              : canPick
+                ? isBestHint
+                  ? 'bg-amber-400/20 border-amber-300/80 hover:bg-amber-400/30 text-white cursor-pointer shadow-[0_0_12px_rgba(251,191,36,0.28)]'
+                  : 'bg-sky-500/15 border-sky-300/35 hover:bg-sky-400/25 hover:border-sky-200 text-white cursor-pointer'
+                : 'bg-white/[0.03] border-white/10 text-white/50'
         }`}
       >
         <div className="min-w-0 flex flex-col justify-center">

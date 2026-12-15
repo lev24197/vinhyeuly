@@ -100,16 +100,42 @@ function NeonGridBoard({
   player,
   compact = false,
   interactive = false,
+  flashBoard = false,
   onSwipe,
 }: {
   board: Game2048Board;
   player: Game2048Player;
   compact?: boolean;
   interactive?: boolean;
+  flashBoard?: boolean;
   onSwipe?: (dir: Game2048Direction) => void;
 }) {
   const dragStartRef = useRef<{ x: number; y: number } | null>(null);
+  const prevBoardRef = useRef<Game2048Board | null>(null);
+  const prevMovesRef = useRef<number>(player.movesUsed);
+  const [poppedSet, setPoppedSet] = useState<Set<string>>(() => new Set());
   const spawned = player.lastMove?.spawnedTile;
+
+  useEffect(() => {
+    if (player.movesUsed !== prevMovesRef.current) {
+      const nextPop = new Set<string>();
+      const prev = prevBoardRef.current;
+      for (let r = 0; r < board.length; r++) {
+        for (let c = 0; c < board[r].length; c++) {
+          const val = board[r][c];
+          if (val <= 0) continue;
+          const prevVal = prev?.[r]?.[c] ?? 0;
+          const isSpawn = spawned && spawned.row === r && spawned.col === c;
+          if (isSpawn || val > prevVal) {
+            nextPop.add(`${r}-${c}`);
+          }
+        }
+      }
+      setPoppedSet(nextPop);
+      prevMovesRef.current = player.movesUsed;
+    }
+    prevBoardRef.current = board.map((row) => [...row]);
+  }, [board, player.movesUsed, spawned]);
 
   const handlePointerDown = (e: ReactPointerEvent<HTMLDivElement>) => {
     if (!interactive || !onSwipe) return;
@@ -141,21 +167,26 @@ function NeonGridBoard({
         compact
           ? 'w-[170px] sm:w-[205px] [@media(min-height:520px)]:w-[280px]'
           : 'w-[205px] sm:w-[240px] [@media(min-height:520px)]:w-[330px]'
-      } rounded-2xl p-1.5 [@media(min-height:520px)]:p-2.5 bg-slate-950/75 border-2 ${
-        interactive
-          ? 'border-cyan-300/65 shadow-[0_0_26px_rgba(34,211,238,0.28)]'
-          : 'border-fuchsia-400/45 shadow-[0_0_20px_rgba(232,121,249,0.2)]'
+      } rounded-2xl p-1.5 [@media(min-height:520px)]:p-2.5 bg-slate-950/75 border-2 transition-colors duration-200 ${
+        flashBoard
+          ? 'anim-cell-ripple border-amber-300 shadow-[0_0_28px_rgba(251,191,36,0.55)]'
+          : interactive
+            ? 'border-cyan-300/65 shadow-[0_0_26px_rgba(34,211,238,0.28)]'
+            : 'border-fuchsia-400/45 shadow-[0_0_20px_rgba(232,121,249,0.2)]'
       } grid grid-cols-4 grid-rows-4 gap-1 [@media(min-height:520px)]:gap-2 select-none relative`}
     >
       {board.map((row, r) =>
         row.map((val, c) => {
           const isNew = spawned && spawned.row === r && spawned.col === c;
+          const isPopped = val > 0 && (isNew || poppedSet.has(`${r}-${c}`));
           return (
             <div
-              key={`${r}-${c}`}
+              key={`${r}-${c}-${isPopped ? player.movesUsed : 's'}`}
               className={`rounded-xl border flex items-center justify-center font-black tabular-nums transition-all duration-100 ${getTileClasses(
                 val
-              )} ${getTileFontSize(val, compact)} ${isNew ? 'ring-2 ring-cyan-200 scale-[1.03]' : ''}`}
+              )} ${getTileFontSize(val, compact)} ${
+                isPopped ? 'anim-tile-pop ' : ''
+              }${isNew ? 'ring-2 ring-cyan-200' : ''}`}
             >
               {val > 0 ? val : ''}
             </div>
@@ -203,7 +234,9 @@ export function Game2048Game({
   const [showChat, setShowChat] = useState(false);
   const [chatInput, setChatInput] = useState('');
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const [rivalFlash, setRivalFlash] = useState(false);
   const prevPhaseRef = useRef(state.phase);
+  const prevRivalMovesRef = useRef<number>(0);
 
   const myPlayer = useMemo(
     () => state.players.find((p) => p.id === myPlayerId) ?? state.players[0],
@@ -229,6 +262,17 @@ export function Game2048Game({
 
   const myBoard = myPlayer ? state.boards[myPlayer.id] : undefined;
   const rivalBoard = activeRival ? state.boards[activeRival.id] : undefined;
+
+  useEffect(() => {
+    const rivalMoves = activeRival?.movesUsed ?? 0;
+    if (rivalMoves > prevRivalMovesRef.current && activeRival?.id !== myPlayer?.id) {
+      setRivalFlash(true);
+      const t = window.setTimeout(() => setRivalFlash(false), 680);
+      prevRivalMovesRef.current = rivalMoves;
+      return () => window.clearTimeout(t);
+    }
+    prevRivalMovesRef.current = rivalMoves;
+  }, [activeRival?.movesUsed, activeRival?.id, myPlayer?.id]);
 
   useEffect(() => {
     if (state.phase === 'game_over' && prevPhaseRef.current !== 'game_over') {
@@ -572,7 +616,10 @@ export function Game2048Game({
                   <span className="px-1.5 py-0.5 rounded-md bg-fuchsia-400/20 text-[10px] font-black text-fuchsia-200 tabular-nums">
                     Ô {activeRival.maxTile}
                   </span>
-                  <span className="text-xs [@media(min-height:520px)]:text-sm font-black text-amber-200 tabular-nums">
+                  <span
+                    key={`rival_score_${activeRival.movesUsed}`}
+                    className={`${activeRival.movesUsed > 0 ? 'anim-tile-pop ' : ''}text-xs [@media(min-height:520px)]:text-sm font-black text-amber-200 tabular-nums`}
+                  >
                     {activeRival.score}đ
                   </span>
                 </div>
@@ -594,6 +641,7 @@ export function Game2048Game({
               board={rivalBoard}
               player={activeRival}
               compact
+              flashBoard={rivalFlash}
               interactive={isLocalTwoHuman && !activeRival.finished && state.phase === 'playing'}
               onSwipe={
                 isLocalTwoHuman

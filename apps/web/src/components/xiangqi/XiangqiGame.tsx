@@ -589,29 +589,45 @@ export function XiangqiGame({
                 );
               })}
 
-              {/* Last Move Highlights */}
-              {state.lastMove && (
-                <>
-                  {[
-                    { row: state.lastMove.fromRow, col: state.lastMove.fromCol, dashed: true },
-                    { row: state.lastMove.toRow, col: state.lastMove.toCol, dashed: false },
-                  ].map((pt, i) => {
-                    const { x, y } = coordToSvg(pt.row, pt.col, flipped);
-                    return (
-                      <circle
-                        key={`lm-${i}`}
-                        cx={x}
-                        cy={y}
-                        r={23.5}
-                        fill={pt.dashed ? 'rgba(245,158,11,0.12)' : 'rgba(245,158,11,0.22)'}
-                        stroke="#D97706"
-                        strokeWidth="2.4"
-                        strokeDasharray={pt.dashed ? '4 3' : undefined}
-                      />
-                    );
-                  })}
-                </>
-              )}
+              {/* Last Move Origin + Destination Ripple + Capture Flash */}
+              {state.lastMove && (() => {
+                const fromPt = coordToSvg(state.lastMove.fromRow, state.lastMove.fromCol, flipped);
+                const toPt = coordToSvg(state.lastMove.toRow, state.lastMove.toCol, flipped);
+                const moveSeq = state.moveHistory.length;
+                return (
+                  <g key={`xq-lm-${moveSeq}`} className="pointer-events-none">
+                    {/* Origin marker */}
+                    <circle
+                      cx={fromPt.x}
+                      cy={fromPt.y}
+                      r={20}
+                      fill="rgba(245,158,11,0.16)"
+                      stroke="#D97706"
+                      strokeWidth="2.6"
+                      strokeDasharray="5 3"
+                      className="anim-origin-marker"
+                      style={{ transformBox: 'fill-box', transformOrigin: 'center' }}
+                    />
+                    <circle cx={fromPt.x} cy={fromPt.y} r={5} fill="#D97706" fillOpacity="0.7" />
+
+                    {/* Destination ripple & capture flash */}
+                    <circle
+                      cx={toPt.x}
+                      cy={toPt.y}
+                      r={24}
+                      fill={
+                        state.lastMove.captured
+                          ? 'rgba(239,68,68,0.34)'
+                          : 'rgba(245,158,11,0.26)'
+                      }
+                      stroke={state.lastMove.captured ? '#EF4444' : '#F59E0B'}
+                      strokeWidth="3.2"
+                      className="anim-cell-ripple"
+                      style={{ transformBox: 'fill-box', transformOrigin: 'center' }}
+                    />
+                  </g>
+                );
+              })()}
 
               {/* Interactive Intersection Targets + Pieces */}
               {Array.from({ length: XIANGQI_ROWS * XIANGQI_COLS }).map((_, idx) => {
@@ -623,6 +639,8 @@ export function XiangqiGame({
                 const isTarget = validTargetMap.has(`${r},${c}`);
                 const isCheckedGen =
                   checkedGeneralPos?.row === r && checkedGeneralPos?.col === c;
+                const isLastTo =
+                  state.lastMove?.toRow === r && state.lastMove?.toCol === c;
                 const isRed = piece?.side === 'r';
 
                 return (
@@ -651,7 +669,16 @@ export function XiangqiGame({
 
                     {/* Piece Disc */}
                     {piece && (
-                      <g filter="url(#xqDiscShadow)">
+                      <g
+                        key={isLastTo ? `xq-drop-${state.moveHistory.length}` : undefined}
+                        filter="url(#xqDiscShadow)"
+                        className={isLastTo ? 'anim-piece-drop' : undefined}
+                        style={
+                          isLastTo
+                            ? { transformBox: 'fill-box', transformOrigin: 'center' }
+                            : undefined
+                        }
+                      >
                         {/* Checked General Crimson Pulse */}
                         {isCheckedGen && (
                           <circle

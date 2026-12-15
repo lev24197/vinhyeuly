@@ -209,6 +209,16 @@ export function LudoGame({
   const [isRollingVisual, setIsRollingVisual] = useState(false);
   const [hoveredTokenIndex, setHoveredTokenIndex] = useState<number | null>(null);
   const [activeBanner, setActiveBanner] = useState<string | null>(null);
+  const [animatedHop, setAnimatedHop] = useState<{
+    playerId: string;
+    tokenIndex: number;
+    progress: number;
+  } | null>(null);
+  const [landingRipple, setLandingRipple] = useState<{
+    leftPct: number;
+    topPct: number;
+    key: number;
+  } | null>(null);
   const [floatingReactions, setFloatingReactions] = useState<
     Array<ReactionEvent & { leftPct: number }>
   >([]);
@@ -221,6 +231,7 @@ export function LudoGame({
   const prevMoveTs = useRef<number | null>(null);
   const prevWinnerId = useRef<string | null>(null);
   const diceRollTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const hopTimersRef = useRef<Array<ReturnType<typeof setTimeout>>>([]);
 
   // Follow active human automatically in local pass-and-play mode
   const actingPlayerId = useMemo(() => {
@@ -266,14 +277,15 @@ export function LudoGame({
     [state.logs]
   );
 
-  // Clear dice roll timer on unmount
+  // Clear dice roll & hop timers on unmount
   useEffect(() => {
     return () => {
       if (diceRollTimerRef.current) clearTimeout(diceRollTimerRef.current);
+      hopTimersRef.current.forEach(clearTimeout);
     };
   }, []);
 
-  // Ensure rolling visual always resets cleanly on game over or rematch/round reset
+  // Ensure rolling visual & hops always reset cleanly on game over or rematch/round reset
   useEffect(() => {
     if (state.phase === 'game_over' || state.lastDice === null) {
       if (diceRollTimerRef.current) {
@@ -282,7 +294,13 @@ export function LudoGame({
       }
       setIsRollingVisual(false);
     }
-  }, [state.phase, state.lastDice, state.round]);
+    if (state.lastMove === null) {
+      hopTimersRef.current.forEach(clearTimeout);
+      hopTimersRef.current = [];
+      setAnimatedHop(null);
+      setLandingRipple(null);
+    }
+  }, [state.phase, state.lastDice, state.round, state.lastMove]);
 
   // Dice roll tumble & sound (keyed strictly by unique roll log ID + ref timer so fast
   // MOVE_TOKEN clicks, consecutive 1/6 bonus rolls, or REMATCH can NEVER leave isRollingVisual stuck true!)
@@ -302,24 +320,67 @@ export function LudoGame({
     diceRollTimerRef.current = setTimeout(() => {
       diceRollTimerRef.current = null;
       setIsRollingVisual(false);
-    }, 380);
+    }, 850);
   }, [latestRollLogId, state.lastDice]);
 
-  // Move sounds (kick / finish / spawn)
+  // Tile-by-tile 220ms/step horse hop animation + landing ripple + move sounds
   useEffect(() => {
     if (!state.lastMove || state.lastMove.timestamp === prevMoveTs.current) return;
     prevMoveTs.current = state.lastMove.timestamp;
 
-    if (state.lastMove.kicked.length > 0) {
+    hopTimersRef.current.forEach(clearTimeout);
+    hopTimersRef.current = [];
+
+    const move = state.lastMove;
+    const mover = getLudoPlayer(state, move.playerId);
+
+    if (move.kicked.length > 0) {
       soundManager.playAlert();
-    } else if (state.lastMove.finished) {
+    } else if (move.finished) {
       soundManager.playCoin();
-    } else if (state.lastMove.fromProgress === -1) {
+    } else if (move.fromProgress === -1) {
       soundManager.playBuild();
     } else {
       soundManager.playReaction();
     }
-  }, [state.lastMove]);
+
+    const triggerLanding = () => {
+      setAnimatedHop(null);
+      if (mover) {
+        const [landRow, landCol] = getTokenBoardCoord(mover.slot, move.tokenIndex, move.toProgress);
+        setLandingRipple({
+          leftPct: ((landCol + 0.5) / 15) * 100,
+          topPct: ((landRow + 0.5) / 15) * 100,
+          key: move.timestamp,
+        });
+        const clearRipple = setTimeout(() => setLandingRipple(null), 950);
+        hopTimersRef.current.push(clearRipple);
+      }
+    };
+
+    if (move.fromProgress >= 0 && move.toProgress > move.fromProgress) {
+      const steps: number[] = [];
+      for (let p = move.fromProgress + 1; p <= move.toProgress; p++) {
+        steps.push(p);
+      }
+      steps.forEach((prog, idx) => {
+        const t = setTimeout(() => {
+          setAnimatedHop({
+            playerId: move.playerId,
+            tokenIndex: move.tokenIndex,
+            progress: prog,
+          });
+          if (idx === steps.length - 1) {
+            const doneT = setTimeout(triggerLanding, 160);
+            hopTimersRef.current.push(doneT);
+          }
+        }, idx * 220);
+        hopTimersRef.current.push(t);
+      });
+    } else {
+      triggerLanding();
+    }
+  }, [state.lastMove, state.players]);
 
   // Banner auto-fade toast
   useEffect(() => {
@@ -438,11 +499,17 @@ export function LudoGame({
 
     for (const player of state.players) {
       for (const token of player.tokens) {
-        const [row, col] = getTokenBoardCoord(player.slot, token.id, token.progress);
+        const displayProgress =
+          animatedHop &&
+          animatedHop.playerId === player.id &&
+          animatedHop.tokenIndex === token.id
+            ? animatedHop.progress
+            : token.progress;
+        const [row, col] = getTokenBoardCoord(player.slot, token.id, displayProgress);
         const cellKey =
-          token.progress === LUDO_FINISH_PROGRESS
+          displayProgress === LUDO_FINISH_PROGRESS
             ? `finish_${player.slot}`
-            : token.progress === -1
+            : displayProgress === -1
             ? `yard_${player.slot}_${token.id}`
             : `${row},${col}`;
 
@@ -456,7 +523,7 @@ export function LudoGame({
         const item: RawItem = {
           player,
           tokenIndex: token.id,
-          progress: token.progress,
+          progress: displayProgress,
           row,
           col,
           cellKey,
@@ -501,7 +568,7 @@ export function LudoGame({
         stacked,
       };
     });
-  }, [state.players, state.validTokenIndices, state.lastMove, canChooseToken, currentPlayer.id]);
+  }, [state.players, state.validTokenIndices, state.lastMove, canChooseToken, currentPlayer.id, animatedHop]);
 
   // Preview target destination cell when hovering a movable horse
   const previewTarget = useMemo(() => {
@@ -936,6 +1003,18 @@ export function LudoGame({
               </g>
             </svg>
 
+            {/* Landing Tile Ripple Beacon */}
+            {landingRipple && (
+              <div
+                key={landingRipple.key}
+                style={{
+                  left: `${landingRipple.leftPct}%`,
+                  top: `${landingRipple.topPct}%`,
+                }}
+                className="pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 z-15 w-[7.2%] h-[7.2%] rounded-full border-2 border-amber-400 bg-amber-300/35 anim-cell-ripple"
+              />
+            )}
+
             {/* Target Destination Preview Beacon */}
             {previewTarget && (
               <div
@@ -1000,11 +1079,11 @@ export function LudoGame({
                     }}
                     title={`${item.player.name} — Ngựa #${item.tokenIndex + 1}`}
                     aria-label={`${item.player.name} Ngựa ${item.tokenIndex + 1}`}
-                    className={`absolute -translate-x-1/2 -translate-y-1/2 rounded-full flex items-center justify-center transition-all duration-300 ease-out border-2 border-white shadow-md ${sizeClass} ${
+                    className={`absolute -translate-x-1/2 -translate-y-1/2 rounded-full flex items-center justify-center transition-all duration-200 ease-out border-2 border-white shadow-md ${sizeClass} ${
                       item.isMovable
                         ? 'pointer-events-auto cursor-pointer z-25 ring-2 sm:ring-3 ring-amber-400 scale-110 hover:scale-125'
                         : item.isLastMoved
-                        ? 'z-15 ring-2 ring-white/80 animate-token-hop'
+                        ? 'z-15 ring-2 ring-amber-300/90 anim-piece-drop animate-token-hop'
                         : 'z-10'
                     } ${isHovered ? 'scale-125 ring-amber-300' : ''}`}
                   >

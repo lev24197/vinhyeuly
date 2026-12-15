@@ -318,7 +318,7 @@ export function SnakesLaddersGame({
       } else if (jumpKind === 'snake') {
         soundManager.playAlert();
       }
-    }, 520);
+    }, 920);
   }, [rollFingerprint, state.lastMove]);
 
   // Victory celebration confetti
@@ -398,7 +398,7 @@ export function SnakesLaddersGame({
     rollTimerRef.current = window.setTimeout(() => {
       rollTimerRef.current = null;
       setIsRolling(false);
-    }, 540);
+    }, 920);
     const res = await onAction({ type: 'roll_dice', playerId: actingPlayerId });
     if (!res.ok) {
       clearRollTimer();
@@ -608,6 +608,14 @@ export function SnakesLaddersGame({
                       isLastLanded ? 'ring-2 ring-inset ring-amber-500 z-10' : ''
                     }`}
                   >
+                    {isLastLanded && (
+                      <span
+                        key={rollFingerprint}
+                        className={`pointer-events-none absolute inset-0 rounded-[2px] anim-cell-ripple ${
+                          state.lastMove?.jumpKind ? 'anim-tile-pop ring-2 ring-amber-400/90' : ''
+                        }`}
+                      />
+                    )}
                     <span className="text-[7px] sm:text-[8px] [@media(min-height:520px)]:text-[10px] font-black leading-none opacity-75">
                       {tile}
                     </span>
@@ -655,6 +663,8 @@ export function SnakesLaddersGame({
                   occupants.length > 1 ? PAWN_OFFSETS[slotIdx % PAWN_OFFSETS.length] : [0, 0];
                 const avatar = getAvatarById(p.avatarId);
                 const isTurn = currentPlayer.id === p.id && state.phase === 'playing';
+                const justJumped =
+                  state.lastMove?.playerId === p.id && Boolean(state.lastMove?.jumpKind);
 
                 return (
                   <div
@@ -669,7 +679,12 @@ export function SnakesLaddersGame({
                     }`}
                     title={`${p.name} (Ô ${p.position})`}
                   >
-                    <span className="leading-none">{avatar.emoji}</span>
+                    <span
+                      key={justJumped ? rollFingerprint : 'steady'}
+                      className={`leading-none ${justJumped ? 'anim-tile-pop inline-block' : ''}`}
+                    >
+                      {avatar.emoji}
+                    </span>
                   </div>
                 );
               })}
@@ -742,11 +757,12 @@ export function SnakesLaddersGame({
 
           {/* Live Move / Romantic Event Banner */}
           <div
+            key={state.lastMove?.jumpKind ? rollFingerprint : 'banner'}
             className={`shrink-0 rounded-xl border px-2 py-1 [@media(min-height:520px)]:px-2.5 [@media(min-height:520px)]:py-1.5 text-[10px] [@media(min-height:520px)]:text-[11px] font-bold leading-tight [@media(min-height:520px)]:leading-snug ${
               state.lastMove?.jumpKind === 'ladder'
-                ? 'bg-emerald-500/25 border-emerald-300/45 text-emerald-100'
+                ? 'anim-tile-pop bg-emerald-500/25 border-emerald-300/45 text-emerald-100'
                 : state.lastMove?.jumpKind === 'snake'
-                  ? 'bg-rose-500/25 border-rose-300/45 text-rose-100'
+                  ? 'anim-tile-pop bg-rose-500/25 border-rose-300/45 text-rose-100'
                   : 'bg-slate-950/60 border-white/15 text-pink-100'
             }`}
           >

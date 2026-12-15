@@ -105,6 +105,11 @@ export function Crazy8Game({
 
   const prevTurnRef = useRef(state.turnCount);
   const prevPhaseRef = useRef(state.phase);
+  const prevDiscardLenRef = useRef(state.discardPile.length);
+  const prevActiveIdRef = useRef<string | null>(
+    state.players[state.currentPlayerIndex]?.id ?? null
+  );
+  const [lastDiscarderId, setLastDiscarderId] = useState<string | null>(null);
 
   const activePlayer = state.players[state.currentPlayerIndex] ?? state.players[0];
   const isLocalHotseat = mode === 'local' && state.players.every((p) => !p.isBot);
@@ -135,6 +140,16 @@ export function Crazy8Game({
   useEffect(() => {
     setPendingWildCard(null);
   }, [state.turnCount, state.phase, viewerId]);
+
+  useEffect(() => {
+    if (state.discardPile.length > prevDiscardLenRef.current) {
+      setLastDiscarderId(prevActiveIdRef.current);
+    } else if (state.discardPile.length <= 1) {
+      setLastDiscarderId(null);
+    }
+    prevDiscardLenRef.current = state.discardPile.length;
+    prevActiveIdRef.current = activePlayer?.id ?? null;
+  }, [state.discardPile.length, state.turnCount, activePlayer?.id]);
 
   useEffect(() => {
     if (state.turnCount !== prevTurnRef.current) {
@@ -396,12 +411,23 @@ export function Crazy8Game({
             {/* Active Discard Card */}
             <div className="flex flex-col items-center gap-1">
               {topCard ? (
-                <PlayingCardV3
-                  rank={topCard.rank}
-                  suit={topCard.suit}
-                  size="md"
-                  badge={topCard.rank === '8' ? 'WILD' : undefined}
-                />
+                <div
+                  key={`discard_${state.discardPile.length}_${topCard.id}`}
+                  className={
+                    state.discardPile.length > 1
+                      ? lastDiscarderId === viewerId
+                        ? 'anim-card-from-bottom'
+                        : 'anim-card-from-top'
+                      : ''
+                  }
+                >
+                  <PlayingCardV3
+                    rank={topCard.rank}
+                    suit={topCard.suit}
+                    size="md"
+                    badge={topCard.rank === '8' ? 'WILD' : undefined}
+                  />
+                </div>
               ) : (
                 <div className="w-[54px] h-[78px] rounded-xl border-2 border-dashed border-white/25" />
               )}
@@ -416,7 +442,8 @@ export function Crazy8Game({
                 Chất hiện tại
               </div>
               <div
-                className={`inline-flex items-center gap-1.5 px-3 py-1 [@media(min-height:520px)]:px-4 [@media(min-height:520px)]:py-1.5 rounded-xl border-2 font-black text-xs [@media(min-height:520px)]:text-base shadow-lg ${suitInfo.pillClass}`}
+                key={`suit_${state.activeSuit}_${state.discardPile.length}`}
+                className={`${state.discardPile.length > 1 ? 'anim-tile-pop ' : ''}inline-flex items-center gap-1.5 px-3 py-1 [@media(min-height:520px)]:px-4 [@media(min-height:520px)]:py-1.5 rounded-xl border-2 font-black text-xs [@media(min-height:520px)]:text-base shadow-lg ${suitInfo.pillClass}`}
               >
                 <span className="text-base [@media(min-height:520px)]:text-xl leading-none">
                   {suitInfo.symbol}

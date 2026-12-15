@@ -608,14 +608,37 @@ export function BattleshipGame({
                                 : ''
                       } ${isLastIncoming ? 'ring-2 ring-inset ring-amber-300 z-10' : ''}`}
                     >
+                      {isLastIncoming && (
+                        <>
+                          <span
+                            key={`bs-in-rip-${state.logs.length}`}
+                            className={`pointer-events-none absolute inset-0 rounded-xs ring-2 anim-cell-ripple ${
+                              shot === 2
+                                ? 'ring-amber-300 bg-orange-500/35'
+                                : 'ring-cyan-300 bg-sky-400/25'
+                            }`}
+                          />
+                          <span
+                            key={`bs-in-ping-${state.logs.length}`}
+                            className={`pointer-events-none absolute inset-0.5 rounded-full border-2 animate-ping opacity-70 ${
+                              shot === 2 ? 'border-rose-400' : 'border-cyan-300'
+                            }`}
+                          />
+                        </>
+                      )}
                       {shot === 2 ? (
-                        <span style={{ fontSize: `${cellIconPx}px` }} className="animate-pop-in">
+                        <span
+                          key={isLastIncoming ? `bs-in-hit-${state.logs.length}` : undefined}
+                          style={{ fontSize: `${cellIconPx}px` }}
+                          className={isLastIncoming ? 'anim-piece-drop' : 'animate-pop-in'}
+                        >
                           {ship?.sunk ? '💀' : '🔥'}
                         </span>
                       ) : shot === 1 ? (
                         <span
+                          key={isLastIncoming ? `bs-in-miss-${state.logs.length}` : undefined}
                           style={{ fontSize: `${Math.max(8, cellIconPx - 2)}px` }}
-                          className="opacity-75"
+                          className={isLastIncoming ? 'anim-piece-drop opacity-95' : 'opacity-75'}
                         >
                           💧
                         </span>
@@ -894,6 +917,24 @@ export function BattleshipGame({
                                     : ''
                           } ${isLastOutgoing ? 'ring-2 ring-inset ring-amber-300 z-10' : ''}`}
                         >
+                          {isLastOutgoing && (
+                            <>
+                              <span
+                                key={`bs-out-rip-${state.logs.length}`}
+                                className={`pointer-events-none absolute inset-0 rounded-xs ring-2 anim-cell-ripple ${
+                                  shot === 2
+                                    ? 'ring-amber-300 bg-orange-500/35'
+                                    : 'ring-cyan-300 bg-sky-400/25'
+                                }`}
+                              />
+                              <span
+                                key={`bs-out-ping-${state.logs.length}`}
+                                className={`pointer-events-none absolute inset-0.5 rounded-full border-2 animate-ping opacity-70 ${
+                                  shot === 2 ? 'border-amber-300' : 'border-cyan-300'
+                                }`}
+                              />
+                            </>
+                          )}
                           {canFire && (
                             <span className="opacity-0 group-hover:opacity-80 text-amber-300 text-[10px] pointer-events-none">
                               ⊕
@@ -902,20 +943,26 @@ export function BattleshipGame({
 
                           {showSunkShip ? (
                             <span
+                              key={isLastOutgoing ? `bs-out-sunk-${state.logs.length}` : undefined}
                               style={{ fontSize: `${cellIconPx}px` }}
-                              className="animate-pop-in drop-shadow-xs"
+                              className={`${isLastOutgoing ? 'anim-piece-drop' : 'animate-pop-in'} drop-shadow-xs`}
                               title={`Đã đánh chìm ${oppShip.name}`}
                             >
                               {oppShip.row === row && oppShip.col === col ? oppShip.emoji : '💀'}
                             </span>
                           ) : shot === 2 ? (
-                            <span style={{ fontSize: `${cellIconPx}px` }} className="animate-pop-in">
+                            <span
+                              key={isLastOutgoing ? `bs-out-hit-${state.logs.length}` : undefined}
+                              style={{ fontSize: `${cellIconPx}px` }}
+                              className={isLastOutgoing ? 'anim-piece-drop' : 'animate-pop-in'}
+                            >
                               🔥
                             </span>
                           ) : shot === 1 ? (
                             <span
+                              key={isLastOutgoing ? `bs-out-miss-${state.logs.length}` : undefined}
                               style={{ fontSize: `${Math.max(8, cellIconPx - 2)}px` }}
-                              className="opacity-70"
+                              className={isLastOutgoing ? 'anim-piece-drop opacity-95' : 'opacity-70'}
                             >
                               💧
                             </span>

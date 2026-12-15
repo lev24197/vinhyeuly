@@ -556,7 +556,7 @@ export function Connect4Game({
                                     : undefined
                                 }
                                 className={`w-[92%] h-[92%] rounded-full flex items-center justify-center relative ${
-                                  isLastMove ? 'c4-disc-drop' : ''
+                                  isLastMove ? 'anim-connect4-drop anim-cell-ripple' : ''
                                 } ${
                                   cell === 1
                                     ? 'bg-gradient-to-br from-[#FF85A1] via-[#F43F5E] to-[#BE123C] shadow-[inset_0_2px_5px_rgba(255,255,255,0.55),inset_0_-3px_6px_rgba(136,19,55,0.55)]'

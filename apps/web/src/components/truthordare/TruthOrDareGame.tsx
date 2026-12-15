@@ -414,7 +414,10 @@ export function TruthOrDareGame({
                 </button>
               </div>
             ) : state.phase === 'choosing' ? (
-              <div className="space-y-3 w-full">
+              <div
+                key={`choose_${state.roundNumber}_${state.spinCount}`}
+                className="anim-tile-pop space-y-3 w-full"
+              >
                 <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-400/25 border border-amber-200/60 text-xs font-black text-amber-100">
                   🎯 Mũi chai chọn: {targetPlayer?.name}
                 </div>
@@ -445,7 +448,10 @@ export function TruthOrDareGame({
                 </div>
               </div>
             ) : state.phase === 'performing' && state.currentPrompt ? (
-              <div className="w-full h-full flex flex-col justify-between gap-2">
+              <div
+                key={`prompt_${state.roundNumber}_${state.currentPrompt.id}`}
+                className="anim-tile-pop w-full h-full flex flex-col justify-between gap-2"
+              >
                 <div className="flex items-center justify-between gap-1.5 flex-wrap">
                   <span
                     className={`px-2.5 py-0.5 rounded-full text-[11px] font-black border ${
@@ -462,7 +468,7 @@ export function TruthOrDareGame({
                   </span>
                 </div>
 
-                <div className="flex-1 min-h-0 flex items-center justify-center rounded-2xl bg-slate-950/45 border border-white/15 px-3 py-2 overflow-y-auto">
+                <div className="anim-cell-ripple flex-1 min-h-0 flex items-center justify-center rounded-2xl bg-slate-950/45 border border-rose-300/35 px-3 py-2 overflow-y-auto">
                   <p className="text-xs sm:text-sm [@media(min-height:520px)]:text-lg font-extrabold text-white leading-snug">
                     “{state.currentPrompt.text}”
                   </p>
@@ -497,7 +503,10 @@ export function TruthOrDareGame({
                 </div>
               </div>
             ) : state.phase === 'round_over' ? (
-              <div className="space-y-3 w-full">
+              <div
+                key={`roundover_${state.roundNumber}_${state.lastOutcome ?? 'done'}`}
+                className="anim-tile-pop space-y-3 w-full"
+              >
                 <div className="text-3xl [@media(min-height:520px)]:text-4xl">
                   {state.lastOutcome === 'completed' ? '🎉' : '🙈'}
                 </div>

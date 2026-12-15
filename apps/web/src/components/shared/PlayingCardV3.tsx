@@ -23,6 +23,7 @@ export interface PlayingCardV3Props {
   highlighted?: boolean;
   badge?: string;
   size?: 'xs' | 'sm' | 'md' | 'lg';
+  animateFrom?: 'top' | 'bottom' | 'none';
   onClick?: () => void;
   className?: string;
 }
@@ -216,6 +217,7 @@ export function PlayingCardV3({
   highlighted = false,
   badge,
   size = 'md',
+  animateFrom = 'none',
   onClick,
   className = '',
 }: PlayingCardV3Props) {
@@ -316,7 +318,14 @@ export function PlayingCardV3({
     </div>
   );
 
-  const sharedClass = `relative inline-flex shrink-0 select-none transition-all duration-150 ${sz.card} ${stateClasses} ${interactiveClasses} ${disabledClasses} ${className}`;
+  const animClass =
+    animateFrom === 'top'
+      ? 'anim-card-from-top'
+      : animateFrom === 'bottom'
+        ? 'anim-card-from-bottom'
+        : '';
+
+  const sharedClass = `relative inline-flex shrink-0 select-none transition-all duration-150 ${sz.card} ${stateClasses} ${interactiveClasses} ${disabledClasses} ${animClass} ${className}`;
 
   if (onClick) {
     return (

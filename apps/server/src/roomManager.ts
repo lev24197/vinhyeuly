@@ -43,9 +43,19 @@ interface InternalRoom {
   botTimer: ReturnType<typeof setTimeout> | null;
 }
 
+const DRAMATIC_BOT_PHASES = new Set([
+  'war',
+  'round_reveal',
+  'showdown',
+  'rolling',
+  'revealing',
+  'spinning',
+]);
+
 export class RoomManager {
   private rooms = new Map<string, InternalRoom>();
   private socketToRoom = new Map<string, { roomCode: string; playerId: string }>();
+  private customBotDelayMs: number | undefined;
   private botDelayMs: number;
   private onRoomUpdated?: (roomCode: string, snapshot: RoomSnapshot) => void;
 
@@ -53,7 +63,8 @@ export class RoomManager {
     botDelayMs?: number;
     onRoomUpdated?: (roomCode: string, snapshot: RoomSnapshot) => void;
   }) {
-    this.botDelayMs = options?.botDelayMs ?? 750;
+    this.customBotDelayMs = options?.botDelayMs;
+    this.botDelayMs = options?.botDelayMs ?? 1500;
     this.onRoomUpdated = options?.onRoomUpdated;
   }
 
@@ -105,12 +116,36 @@ export class RoomManager {
     }
   }
 
+  private resolveBotDelayMs(room: InternalRoom): number {
+    if (typeof this.customBotDelayMs === 'number') {
+      return this.customBotDelayMs;
+    }
+    const pace = room.settings?.gamePace;
+    let base = this.botDelayMs;
+    if (pace === 'relaxed') base = 2300;
+    else if (pace === 'fast') base = 850;
+    else if (pace === 'normal') base = 1500;
+
+    const phase =
+      room.gameState && typeof room.gameState === 'object'
+        ? (room.gameState as { phase?: unknown }).phase
+        : null;
+    if (
+      room.gameId === 'memory' ||
+      (typeof phase === 'string' && DRAMATIC_BOT_PHASES.has(phase))
+    ) {
+      return base + 450;
+    }
+    return base;
+  }
+
   private scheduleBotIfNeeded(room: InternalRoom): void {
     this.clearBotTimer(room);
     if (room.status !== 'playing' || !room.gameState) return;
     const nextAction = getGameBotAction(room.gameId, room.gameState);
     if (!nextAction) return;
 
+    const delayMs = this.resolveBotDelayMs(room);
     room.botTimer = setTimeout(() => {
       room.botTimer = null;
       if (room.status !== 'playing' || !room.gameState) return;
@@ -127,7 +162,7 @@ export class RoomManager {
           this.scheduleBotIfNeeded(room);
         }
       }
-    }, this.botDelayMs);
+    }, delayMs);
   }
 
   createRoom(
@@ -143,8 +178,24 @@ export class RoomManager {
     const meta = getGameMeta(resolvedGameId);
 
     let code = generateRoomCode();
-    while (this.rooms.has(code)) {
+    let attempts = 0;
+    while (this.rooms.has(code) && attempts < 1000) {
       code = generateRoomCode();
+      attempts++;
+    }
+    if (this.rooms.has(code)) {
+      let found: string | null = null;
+      for (let i = 0; i < 1000; i++) {
+        const candidate = String(i).padStart(3, '0');
+        if (!this.rooms.has(candidate)) {
+          found = candidate;
+          break;
+        }
+      }
+      if (!found) {
+        throw new Error('Hiện tại tất cả 1000 mã phòng đang bận, vui lòng thử lại sau ít phút!');
+      }
+      code = found;
     }
 
     const avatar = getAvatarById(profile.avatarId);
@@ -273,11 +324,15 @@ export class RoomManager {
       return { ok: false, error: 'Chỉ đổi trò chơi khi đang ở sảnh chờ hoặc sau khi trận đấu kết thúc.' };
     }
 
+    const preservedPace = room.settings?.gamePace;
     this.clearBotTimer(room);
     room.gameId = gameId;
     room.status = 'lobby';
     room.gameState = null;
-    room.settings = getDefaultSettingsForGame(gameId);
+    room.settings = {
+      ...getDefaultSettingsForGame(gameId),
+      ...(preservedPace ? { gamePace: preservedPace } : {}),
+    };
 
     const meta = getGameMeta(gameId);
     this.pushSystemChat(room, `🎮 ${player.name} đã chuyển sang trò chơi ${meta.emoji} ${meta.name}!`);

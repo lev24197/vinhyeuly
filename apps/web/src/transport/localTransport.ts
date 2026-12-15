@@ -21,6 +21,7 @@ import {
   type RoomSnapshot,
 } from '@couple-games/shared';
 import type { ConnectionStatus, GameTransport, RoomSession } from './types';
+import { getBotDelayMs } from '../utils/gamePace';
 
 export class LocalTransport implements GameTransport {
   readonly mode = 'local' as const;
@@ -70,6 +71,7 @@ export class LocalTransport implements GameTransport {
     if (!this.snapshot || this.snapshot.status !== 'playing' || !this.snapshot.gameState) return;
     if (!getGameBotAction(this.snapshot.gameId, this.snapshot.gameState)) return;
 
+    const delayMs = getBotDelayMs(this.snapshot.gameId, this.snapshot.gameState);
     this.botTimer = setTimeout(() => {
       this.botTimer = null;
       if (!this.snapshot || this.snapshot.status !== 'playing' || !this.snapshot.gameState) return;
@@ -86,7 +88,7 @@ export class LocalTransport implements GameTransport {
           this.scheduleBotIfNeeded();
         }
       }
-    }, 700);
+    }, delayMs);
   }
 
   async createRoom(

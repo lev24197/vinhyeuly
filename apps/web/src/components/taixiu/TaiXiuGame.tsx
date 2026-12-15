@@ -159,7 +159,7 @@ export function TaiXiuGame({
         } else if (mySettlement && mySettlement.totalStaked > 0) {
           soundManager.playAlert();
         }
-      }, 650);
+      }, 920);
     } else if (latestHistoryRound === 0) {
       prevHistoryRoundRef.current = 0;
     }
@@ -257,7 +257,7 @@ export function TaiXiuGame({
     rollTimerRef.current = window.setTimeout(() => {
       rollTimerRef.current = null;
       setIsRolling(false);
-    }, 520);
+    }, 920);
     const res = await onAction({ type: 'ready_roll', playerId: activePlayer.id });
     if (!res.ok) {
       clearRollTimer();
@@ -442,10 +442,12 @@ export function TaiXiuGame({
                   Chưa có kết quả — Đặt cửa Tài / Xỉu rồi tung xúc xắc!
                 </span>
               ) : (
-                state.history.slice(0, 12).map((h) => (
+                state.history.slice(0, 12).map((h, idx) => (
                   <span
                     key={h.roundNumber}
                     className={`shrink-0 inline-flex items-center gap-0.5 rounded-full px-1.5 py-0.5 text-[10px] font-black border ${
+                      idx === 0 ? 'anim-tile-pop ring-1 ring-amber-300/70 ' : ''
+                    }${
                       h.result === 'tai'
                         ? 'bg-rose-500/25 border-rose-400/50 text-rose-100'
                         : h.result === 'xiu'
@@ -473,7 +475,7 @@ export function TaiXiuGame({
                   onClick={() => void handlePlaceBet('xiu')}
                   className={`relative flex flex-col items-center justify-center rounded-2xl border-2 p-2 transition-all overflow-hidden ${
                     isWin
-                      ? 'border-sky-300 bg-gradient-to-b from-sky-500/45 via-blue-900/75 to-slate-950/90 shadow-[0_0_28px_rgba(56,189,248,0.6)] scale-[1.01]'
+                      ? 'anim-tile-pop anim-cell-ripple border-sky-300 bg-gradient-to-b from-sky-500/45 via-blue-900/75 to-slate-950/90 shadow-[0_0_28px_rgba(56,189,248,0.6)] scale-[1.01]'
                       : myBet > 0
                         ? 'border-sky-400/80 bg-gradient-to-b from-blue-900/65 to-slate-950/85 shadow-lg'
                         : 'border-sky-400/30 bg-gradient-to-b from-sky-950/60 to-slate-950/75 hover:border-sky-300/70'
@@ -522,7 +524,7 @@ export function TaiXiuGame({
                   onClick={() => void handlePlaceBet('tai')}
                   className={`relative flex flex-col items-center justify-center rounded-2xl border-2 p-2 transition-all overflow-hidden ${
                     isWin
-                      ? 'border-rose-300 bg-gradient-to-b from-rose-500/45 via-red-900/75 to-slate-950/90 shadow-[0_0_28px_rgba(244,63,94,0.6)] scale-[1.01]'
+                      ? 'anim-tile-pop anim-cell-ripple border-rose-300 bg-gradient-to-b from-rose-500/45 via-red-900/75 to-slate-950/90 shadow-[0_0_28px_rgba(244,63,94,0.6)] scale-[1.01]'
                       : myBet > 0
                         ? 'border-rose-400/80 bg-gradient-to-b from-rose-900/65 to-slate-950/85 shadow-lg'
                         : 'border-rose-400/30 bg-gradient-to-b from-rose-950/60 to-slate-950/75 hover:border-rose-300/70'
@@ -601,7 +603,7 @@ export function TaiXiuGame({
                   onClick={() => void handlePlaceBet(opt.id)}
                   className={`flex flex-col items-center justify-center rounded-xl border-2 px-1.5 py-1.5 [@media(min-height:520px)]:py-2.5 transition ${
                     isWin
-                      ? opt.winBg
+                      ? `anim-tile-pop anim-cell-ripple ${opt.winBg}`
                       : myBet > 0
                         ? 'border-amber-400/80 bg-slate-900/80'
                         : `${opt.ring} bg-slate-950/60`

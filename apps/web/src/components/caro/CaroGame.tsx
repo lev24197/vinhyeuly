@@ -526,8 +526,11 @@ export function CaroGame({
                     {/* Placed Heart Piece */}
                     {cell !== 0 && (
                       <span
+                        key={isLast ? `caro-stone-${state.moveHistory.length}` : cellKey}
                         style={{ fontSize: `${pieceFontPx}px` }}
-                        className={`relative flex items-center justify-center leading-none transition-transform animate-pop-in ${
+                        className={`relative flex items-center justify-center leading-none transition-transform ${
+                          isLast ? 'anim-piece-drop' : 'animate-pop-in'
+                        } ${
                           cell === 1
                             ? 'drop-shadow-[0_0_6px_rgba(244,63,94,0.55)]'
                             : 'drop-shadow-[0_0_6px_rgba(37,99,235,0.55)]'
@@ -537,9 +540,15 @@ export function CaroGame({
                       </span>
                     )}
 
-                    {/* Pulsing highlight ring on last move */}
+                    {/* Pulsing golden ripple + highlight ring on last move */}
                     {isLast && !isWinningCell && (
-                      <span className="pointer-events-none absolute inset-0.5 rounded-md ring-2 ring-amber-400/90 animate-pulse" />
+                      <>
+                        <span
+                          key={`caro-ripple-${state.moveHistory.length}`}
+                          className="pointer-events-none absolute inset-0 rounded-md ring-2 ring-amber-400 anim-cell-ripple"
+                        />
+                        <span className="pointer-events-none absolute inset-0.5 rounded-md ring-2 ring-amber-400/90 animate-pulse" />
+                      </>
                     )}
 
                     {/* Golden sparkle badge on winning 5-in-a-row */}

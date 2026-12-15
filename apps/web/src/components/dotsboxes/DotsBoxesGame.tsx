@@ -423,7 +423,15 @@ export function DotsBoxesGame({
                   const emoji = ownerId ? playerAvatarMap.get(ownerId) ?? '💖' : null;
 
                   return (
-                    <g key={`box-${r}-${c}`}>
+                    <g
+                      key={isNewlyClaimed ? `box-${r}-${c}-pop-${state.turnCount}` : `box-${r}-${c}`}
+                      className={isNewlyClaimed ? 'anim-tile-pop' : undefined}
+                      style={
+                        isNewlyClaimed
+                          ? { transformBox: 'fill-box', transformOrigin: 'center' }
+                          : undefined
+                      }
+                    >
                       <rect
                         x={bx + 7}
                         y={by + 7}
@@ -431,13 +439,13 @@ export function DotsBoxesGame({
                         height={STEP - 14}
                         rx={12}
                         fill={fillCol ?? 'rgba(255,255,255,0.03)'}
-                        fillOpacity={ownerId ? (isNewlyClaimed ? 0.45 : 0.28) : 1}
+                        fillOpacity={ownerId ? (isNewlyClaimed ? 0.48 : 0.28) : 1}
                         stroke={
                           isNewlyClaimed
                             ? '#FDE047'
                             : fillCol ?? 'rgba(255,255,255,0.06)'
                         }
-                        strokeWidth={isNewlyClaimed ? 2.6 : ownerId ? 1.5 : 1}
+                        strokeWidth={isNewlyClaimed ? 3 : ownerId ? 1.5 : 1}
                       />
                       {emoji && (
                         <text
@@ -490,6 +498,21 @@ export function DotsBoxesGame({
                       {/* Base guide slot or drawn glowing edge */}
                       {ownerId ? (
                         <>
+                          {isLast && (
+                            <line
+                              key={`h-rip-${state.turnCount}`}
+                              x1={x1 + 8}
+                              y1={y1}
+                              x2={x2 - 8}
+                              y2={y1}
+                              stroke="#FEF08A"
+                              strokeWidth={14}
+                              strokeOpacity={0.55}
+                              strokeLinecap="round"
+                              className="anim-cell-ripple"
+                              style={{ transformBox: 'fill-box', transformOrigin: 'center' }}
+                            />
+                          )}
                           <line
                             x1={x1 + 9}
                             y1={y1}
@@ -507,7 +530,7 @@ export function DotsBoxesGame({
                               x2={x2 - 12}
                               y2={y1}
                               stroke="#FEF08A"
-                              strokeWidth={3}
+                              strokeWidth={3.2}
                               strokeLinecap="round"
                             />
                           )}
@@ -565,6 +588,21 @@ export function DotsBoxesGame({
                       />
                       {ownerId ? (
                         <>
+                          {isLast && (
+                            <line
+                              key={`v-rip-${state.turnCount}`}
+                              x1={x1}
+                              y1={y1 + 8}
+                              x2={x1}
+                              y2={y2 - 8}
+                              stroke="#FEF08A"
+                              strokeWidth={14}
+                              strokeOpacity={0.55}
+                              strokeLinecap="round"
+                              className="anim-cell-ripple"
+                              style={{ transformBox: 'fill-box', transformOrigin: 'center' }}
+                            />
+                          )}
                           <line
                             x1={x1}
                             y1={y1 + 9}
@@ -582,7 +620,7 @@ export function DotsBoxesGame({
                               x2={x1}
                               y2={y2 - 12}
                               stroke="#FEF08A"
-                              strokeWidth={3}
+                              strokeWidth={3.2}
                               strokeLinecap="round"
                             />
                           )}

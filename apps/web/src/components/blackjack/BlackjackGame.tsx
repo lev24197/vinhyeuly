@@ -425,7 +425,11 @@ export function BlackjackGame({
                     const parsed = parseBlackjackCard(cid);
                     const hideHole = !state.dealerRevealed && idx === 1;
                     return (
-                      <div key={`${cid}-${idx}`} className={idx > 0 ? '-ml-3 [@media(min-height:520px)]:-ml-4' : ''}>
+                      <div
+                        key={`dealer-${state.roundNumber}-${cid}-${idx}-${hideHole ? 'down' : 'up'}`}
+                        style={{ animationDelay: `${idx * 65}ms` }}
+                        className={`anim-card-from-top ${idx > 0 ? '-ml-3 [@media(min-height:520px)]:-ml-4' : ''}`}
+                      >
                         <PlayingCardV3
                           rank={parsed.rank}
                           suit={parsed.suit}
@@ -475,7 +479,11 @@ export function BlackjackGame({
                           {mainHand.cards.slice(0, 4).map((cid, i) => {
                             const p = parseBlackjackCard(cid);
                             return (
-                              <div key={`${cid}-${i}`} className={i > 0 ? '-ml-4' : ''}>
+                              <div
+                                key={`op-${state.roundNumber}-${op.id}-${cid}-${i}`}
+                                style={{ animationDelay: `${i * 55}ms` }}
+                                className={`anim-card-from-top ${i > 0 ? '-ml-4' : ''}`}
+                              >
                                 <PlayingCardV3 rank={p.rank} suit={p.suit} size="xs" />
                               </div>
                             );
@@ -661,7 +669,10 @@ export function BlackjackGame({
                                 ? `Mềm ${evalH.total}`
                                 : `${evalH.total} điểm`}
                           </span>
-                          <span className="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full bg-amber-400/20 border border-amber-300/40 text-[10px] font-black text-amber-200">
+                          <span
+                            key={`bet-${handIdx}-${hand.bet}`}
+                            className="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full bg-amber-400/20 border border-amber-300/40 text-[10px] font-black text-amber-200 anim-tile-pop"
+                          >
                             <Coins className="w-3 h-3" />
                             {hand.bet}
                             {hand.doubled ? ' (×2)' : ''}
@@ -673,14 +684,15 @@ export function BlackjackGame({
                             const parsed = parseBlackjackCard(cid);
                             return (
                               <div
-                                key={`${cid}-${cIdx}`}
-                                className={
+                                key={`my-${state.roundNumber}-${handIdx}-${cid}-${cIdx}`}
+                                style={{ animationDelay: `${cIdx * 65}ms` }}
+                                className={`anim-card-from-bottom ${
                                   cIdx > 0
                                     ? isSplit
                                       ? '-ml-3'
                                       : '-ml-2 [@media(min-height:520px)]:-ml-3'
                                     : ''
-                                }
+                                }`}
                               >
                                 <PlayingCardV3
                                   rank={parsed.rank}
@@ -735,7 +747,10 @@ export function BlackjackGame({
                   {myPlayer.name}
                 </div>
                 <div className="flex items-center gap-2 text-[11px] font-extrabold text-amber-200">
-                  <span className="inline-flex items-center gap-0.5">
+                  <span
+                    key={`my-chips-${myPlayer.chips}`}
+                    className="inline-flex items-center gap-0.5 anim-tile-pop"
+                  >
                     <Coins className="w-3.5 h-3.5 text-amber-300" />
                     {myPlayer.chips}
                   </span>

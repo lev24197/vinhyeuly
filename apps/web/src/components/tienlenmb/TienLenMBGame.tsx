@@ -651,8 +651,15 @@ export function TienLenMBGame({
                 <div className="flex items-center justify-center">
                   {state.tableCards.map((cid, idx) => {
                     const info = getTienLenMBCardInfo(cid);
+                    const fromMe = state.lastPlayedBy === myPlayerId;
                     return (
-                      <div key={cid} className={idx > 0 ? '-ml-3 [@media(min-height:520px)]:-ml-3.5' : ''}>
+                      <div
+                        key={`${state.roundNumber}_${state.turnCount}_${cid}`}
+                        style={{ animationDelay: `${idx * 55}ms` }}
+                        className={`${idx > 0 ? '-ml-3 [@media(min-height:520px)]:-ml-3.5' : ''} ${
+                          fromMe ? 'anim-card-from-bottom' : 'anim-card-from-top'
+                        }`}
+                      >
                         <PlayingCardV3
                           rank={info.rankLabel}
                           suit={info.suitSymbol}
@@ -664,7 +671,10 @@ export function TienLenMBGame({
                   })}
                 </div>
                 {state.tableCombo && (
-                  <div className="text-[10px] [@media(min-height:520px)]:text-xs font-extrabold text-emerald-100/90 bg-slate-950/45 px-2.5 py-0.5 rounded-full border border-white/10">
+                  <div
+                    key={`combo_${state.roundNumber}_${state.turnCount}`}
+                    className="anim-tile-pop text-[10px] [@media(min-height:520px)]:text-xs font-extrabold text-emerald-100/90 bg-slate-950/55 px-2.5 py-0.5 rounded-full border border-amber-300/35"
+                  >
                     {state.tableCombo.label}
                     {state.lastPlayedBy && (
                       <span className="text-amber-300">

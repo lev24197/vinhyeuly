@@ -105,6 +105,12 @@ export function OAnQuanGame({
   onLeave,
 }: OAnQuanGameProps) {
   const [selectedCell, setSelectedCell] = useState<number | null>(null);
+  const [capturePop, setCapturePop] = useState<{
+    key: number;
+    points: number;
+    isQuan: boolean;
+    actorName: string;
+  } | null>(null);
   const [errorToast, setErrorToast] = useState<string | null>(null);
   const [showRules, setShowRules] = useState(false);
   const [showChat, setShowChat] = useState(false);
@@ -159,7 +165,7 @@ export function OAnQuanGame({
     setSelectedCell(null);
   }, [state.turnCount, state.phase, state.currentPlayerIndex]);
 
-  // Sound & confetti cues
+  // Sound, capture pop badge & confetti cues
   useEffect(() => {
     if (state.turnCount !== prevTurnRef.current) {
       prevTurnRef.current = state.turnCount;
@@ -170,8 +176,23 @@ export function OAnQuanGame({
       } else {
         soundManager.playStone();
       }
+      if (state.lastMove && state.lastMove.capturedPoints > 0) {
+        const mover = state.players.find((p) => p.id === state.lastMove?.playerId);
+        setCapturePop({
+          key: state.turnCount,
+          points: state.lastMove.capturedPoints,
+          isQuan: state.lastMove.capturedQuanCount > 0,
+          actorName: mover?.name ?? 'Người chơi',
+        });
+      }
     }
-  }, [state.turnCount, state.lastMove]);
+  }, [state.turnCount, state.lastMove, state.players]);
+
+  useEffect(() => {
+    if (!capturePop) return;
+    const t = window.setTimeout(() => setCapturePop(null), 1900);
+    return () => window.clearTimeout(t);
+  }, [capturePop]);
 
   useEffect(() => {
     if (state.phase === 'game_over' && prevPhaseRef.current !== 'game_over') {
@@ -257,13 +278,14 @@ export function OAnQuanGame({
     const wasVisited = visitedSet.has(cell.index);
     return (
       <div
+        key={`quan_${cell.index}_${wasCaptured || wasVisited ? state.turnCount : 0}`}
         className={`relative w-[68px] sm:w-[94px] [@media(min-height:520px)]:w-[116px] shrink-0 h-full ${
           side === 'left' ? 'rounded-l-[48px] rounded-r-xl' : 'rounded-r-[48px] rounded-l-xl'
         } border-2 transition-all duration-300 flex flex-col items-center justify-center p-1.5 overflow-hidden ${
           wasCaptured
-            ? 'border-amber-300 bg-gradient-to-b from-amber-700/80 to-amber-950/90 shadow-[inset_0_0_24px_rgba(251,191,36,0.5)]'
+            ? 'anim-cell-ripple border-amber-300 bg-gradient-to-b from-amber-700/80 to-amber-950/90 shadow-[inset_0_0_24px_rgba(251,191,36,0.5)]'
             : wasVisited
-              ? 'border-amber-400/75 bg-gradient-to-b from-[#6a3b1e]/95 to-[#3d200e]/95 shadow-[inset_0_4px_14px_rgba(0,0,0,0.65)]'
+              ? 'anim-tile-pop border-amber-400/75 bg-gradient-to-b from-[#6a3b1e]/95 to-[#3d200e]/95 shadow-[inset_0_4px_14px_rgba(0,0,0,0.65)]'
               : 'border-amber-500/45 bg-gradient-to-b from-[#5c3118]/95 to-[#351b0c]/95 shadow-[inset_0_4px_14px_rgba(0,0,0,0.65)]'
         }`}
       >
@@ -285,25 +307,28 @@ export function OAnQuanGame({
     const canPick =
       isMyTurn && myOwnIndices.includes(idx) && cell.smallStones > 0;
     const isSelected = selectedCell === idx;
+    const isOrigin = state.turnCount > 0 && state.lastMove?.startCell === idx;
     const wasCaptured = capturedSet.has(idx);
-    const wasVisited = visitedSet.has(idx);
+    const wasVisited = visitedSet.has(idx) && !isOrigin && !wasCaptured;
 
     return (
       <button
-        key={idx}
+        key={`${idx}_${isOrigin || wasCaptured || wasVisited ? state.turnCount : 0}`}
         type="button"
         disabled={!canPick}
         onClick={() => handlePitClick(cell)}
         className={`relative h-full w-full min-h-0 rounded-2xl border-2 transition-all duration-200 overflow-hidden flex flex-col items-center justify-between p-1 ${
           isSelected
             ? 'border-amber-300 bg-gradient-to-b from-amber-600/80 to-amber-900/90 scale-[1.04] ring-2 ring-amber-300/80 shadow-[0_0_20px_rgba(251,191,36,0.55)] cursor-pointer'
-            : canPick
-              ? 'border-amber-400/55 bg-gradient-to-b from-[#6e3d1e]/95 to-[#3c1f0e]/95 hover:border-amber-300 hover:brightness-110 active:scale-95 cursor-pointer shadow-[inset_0_3px_10px_rgba(0,0,0,0.6)]'
-              : wasCaptured
-                ? 'border-rose-400/70 bg-gradient-to-b from-rose-950/70 to-[#341a0c]/95 shadow-[inset_0_3px_10px_rgba(0,0,0,0.65)]'
-                : wasVisited
-                  ? 'border-amber-300/40 bg-gradient-to-b from-[#5d3319]/90 to-[#341a0c]/95 shadow-[inset_0_3px_10px_rgba(0,0,0,0.65)]'
-                  : 'border-amber-700/40 bg-gradient-to-b from-[#502b14]/90 to-[#2e170a]/95 shadow-[inset_0_3px_10px_rgba(0,0,0,0.65)]'
+            : wasCaptured
+              ? 'anim-cell-ripple border-amber-300 bg-gradient-to-b from-rose-900/80 to-[#341a0c]/95 shadow-[inset_0_3px_12px_rgba(251,191,36,0.45)]'
+              : isOrigin
+                ? `anim-origin-marker border-amber-300/80 bg-gradient-to-b from-[#693a1d]/95 to-[#351b0c]/95 shadow-[inset_0_3px_10px_rgba(0,0,0,0.65)] ${canPick ? 'cursor-pointer hover:brightness-110' : ''}`
+                : canPick
+                  ? `${wasVisited ? 'anim-tile-pop ' : ''}border-amber-400/55 bg-gradient-to-b from-[#6e3d1e]/95 to-[#3c1f0e]/95 hover:border-amber-300 hover:brightness-110 active:scale-95 cursor-pointer shadow-[inset_0_3px_10px_rgba(0,0,0,0.6)]`
+                  : wasVisited
+                    ? 'anim-tile-pop border-amber-300/60 bg-gradient-to-b from-[#63371b]/95 to-[#341a0c]/95 shadow-[inset_0_3px_10px_rgba(0,0,0,0.65)]'
+                    : 'border-amber-700/40 bg-gradient-to-b from-[#502b14]/90 to-[#2e170a]/95 shadow-[inset_0_3px_10px_rgba(0,0,0,0.65)]'
         }`}
         aria-label={`Ô dân số ${idx}, ${cell.smallStones} quân`}
       >
@@ -489,6 +514,19 @@ export function OAnQuanGame({
             {/* Right Semicircular Quan */}
             {rightQuan && renderQuanPit(rightQuan, 'right')}
           </div>
+
+          {/* Floating Capture Score Pop Badge */}
+          {capturePop && selectedCell === null && (
+            <div
+              key={`cap_pop_${capturePop.key}`}
+              className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-30 anim-tile-pop px-4 py-1.5 rounded-2xl bg-gradient-to-r from-amber-400 via-yellow-300 to-orange-400 text-amber-950 border-2 border-white shadow-[0_8px_28px_rgba(245,158,11,0.75)] flex items-center gap-1.5 font-black text-xs sm:text-sm [@media(min-height:520px)]:text-base"
+            >
+              <span>{capturePop.isQuan ? '💎' : '✨'}</span>
+              <span>
+                {capturePop.actorName} {capturePop.isQuan ? 'ĂN QUAN ' : ''}+{capturePop.points} điểm!
+              </span>
+            </div>
+          )}
 
           {/* Floating Direction Action Pills when a pit is selected */}
           {selectedCell !== null && isMyTurn && (

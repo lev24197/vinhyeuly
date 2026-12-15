@@ -78,6 +78,8 @@ interface StudCardProps {
   isHoleTag?: boolean;
   size?: 'sm' | 'lg';
   highlight?: boolean;
+  animClass?: string;
+  animDelayMs?: number;
 }
 
 function StudCard({
@@ -86,16 +88,20 @@ function StudCard({
   isHoleTag = false,
   size = 'lg',
   highlight = false,
+  animClass = 'animate-pop-in',
+  animDelayMs = 0,
 }: StudCardProps) {
   const dims =
     size === 'sm'
       ? 'w-7 h-10 [@media(min-height:520px)]:w-9 [@media(min-height:520px)]:h-13 rounded-md'
       : 'w-10 h-14 [@media(min-height:520px)]:w-14 [@media(min-height:520px)]:h-20 lg:w-16 lg:h-24 rounded-lg [@media(min-height:520px)]:rounded-xl';
+  const delayStyle = animDelayMs > 0 ? { animationDelay: `${animDelayMs}ms` } : undefined;
 
   if (faceDown || !cardId) {
     return (
       <div
-        className={`${dims} shrink-0 bg-gradient-to-br from-[#1E3A8A] via-[#1D4ED8] to-[#0F172A] border border-amber-300/75 shadow-md flex flex-col items-center justify-center relative overflow-hidden`}
+        style={delayStyle}
+        className={`${dims} ${animClass} shrink-0 bg-gradient-to-br from-[#1E3A8A] via-[#1D4ED8] to-[#0F172A] border border-amber-300/75 shadow-md flex flex-col items-center justify-center relative overflow-hidden`}
       >
         <div className="inset-[2.5px] absolute rounded-[inherit] border border-amber-200/35 flex flex-col items-center justify-center bg-[radial-gradient(circle_at_center,rgba(251,191,36,0.22),transparent_70%)]">
           <span className={size === 'sm' ? 'text-[9px] font-black text-amber-200' : 'text-[11px] font-black text-amber-200'}>
@@ -112,13 +118,14 @@ function StudCard({
   if (size === 'sm') {
     return (
       <div
-        className={`${dims} shrink-0 bg-gradient-to-b from-white to-[#F8FAFC] border ${
+        style={delayStyle}
+        className={`${dims} ${animClass} shrink-0 bg-gradient-to-b from-white to-[#F8FAFC] border ${
           highlight
             ? 'border-amber-400 ring-2 ring-amber-300/80'
             : isHoleTag
               ? 'border-amber-300'
               : 'border-slate-200'
-        } shadow-md flex flex-col items-center justify-between py-0.5 px-0.5 font-black ${textColor} relative animate-pop-in`}
+        } shadow-md flex flex-col items-center justify-between py-0.5 px-0.5 font-black ${textColor} relative`}
       >
         <span className="text-[9px] [@media(min-height:520px)]:text-[11px] leading-none self-start">
           {card.rank}
@@ -132,13 +139,14 @@ function StudCard({
 
   return (
     <div
-      className={`${dims} shrink-0 bg-gradient-to-b from-white via-[#FFFEFC] to-[#F1F5F9] border-2 ${
+      style={delayStyle}
+      className={`${dims} ${animClass} shrink-0 bg-gradient-to-b from-white via-[#FFFEFC] to-[#F1F5F9] border-2 ${
         highlight
           ? 'border-amber-400 ring-2 ring-amber-300 shadow-[0_0_18px_rgba(251,191,36,0.55)]'
           : isHoleTag
             ? 'border-amber-300 shadow-[0_6px_16px_rgba(251,191,36,0.28)]'
             : 'border-sky-100 shadow-[0_6px_16px_rgba(0,0,0,0.42)]'
-      } flex flex-col justify-between p-1 [@media(min-height:520px)]:p-1.5 font-black ${textColor} relative animate-pop-in`}
+      } flex flex-col justify-between p-1 [@media(min-height:520px)]:p-1.5 font-black ${textColor} relative`}
     >
       {isHoleTag && (
         <span className="absolute -top-2 left-1/2 -translate-x-1/2 px-1 py-0.2 rounded bg-amber-400 text-amber-950 text-[8px] font-black inline-flex items-center gap-0.5 shadow-xs whitespace-nowrap">
@@ -595,12 +603,14 @@ export function XiToGame({
                       const faceDown = isHole && !revealOppHole;
                       return (
                         <StudCard
-                          key={`${opp.id}_${idx}_${cid}`}
+                          key={`${state.handNumber}_${opp.id}_${idx}_${cid}_${faceDown ? 'd' : 'u'}`}
                           cardId={faceDown ? undefined : cid}
                           faceDown={faceDown}
                           isHoleTag={isHole && revealOppHole}
                           size="sm"
                           highlight={isOppWinner}
+                          animClass="anim-card-from-top"
+                          animDelayMs={idx < 2 ? idx * 65 : 0}
                         />
                       );
                     })}
@@ -619,7 +629,10 @@ export function XiToGame({
                 <span className="text-[10px] [@media(min-height:520px)]:text-xs font-extrabold uppercase tracking-wider text-amber-200/90">
                   Gà (Pot)
                 </span>
-                <span className="text-base [@media(min-height:520px)]:text-2xl font-black text-amber-300 leading-none">
+                <span
+                  key={`pot-${state.pot}`}
+                  className="inline-block text-base [@media(min-height:520px)]:text-2xl font-black text-amber-300 leading-none anim-tile-pop"
+                >
                   {state.pot.toLocaleString('vi-VN')}
                 </span>
                 <span className="text-[10px] font-bold text-amber-200/80">xu</span>
@@ -714,12 +727,14 @@ export function XiToGame({
                   const faceDown = isHole && !showMyHoleFaceUp;
                   return (
                     <StudCard
-                      key={`${myPlayer.id}_${idx}_${cid}`}
+                      key={`${state.handNumber}_${myPlayer.id}_${idx}_${cid}_${faceDown ? 'd' : 'u'}`}
                       cardId={faceDown ? undefined : cid}
                       faceDown={faceDown}
                       isHoleTag={isHole && !faceDown}
                       size="lg"
                       highlight={isMySeatWinner}
+                      animClass="anim-card-from-bottom"
+                      animDelayMs={idx < 2 ? idx * 65 : 0}
                     />
                   );
                 })}

@@ -478,22 +478,34 @@ export function HangmanGame({
 
             {/* Vietnamese Word Masked Slots */}
             <div className="w-full flex flex-wrap items-center justify-center gap-x-3.5 gap-y-1.5 [@media(min-height:520px)]:gap-x-5 [@media(min-height:520px)]:gap-y-3 px-1">
-              {wordGroups.map((group, gIdx) => (
-                <div key={gIdx} className="inline-flex items-center gap-1">
-                  {group.map((slot, sIdx) => (
-                    <span
-                      key={sIdx}
-                      className={`w-6 h-8 sm:w-7 sm:h-9 [@media(min-height:520px)]:w-10 [@media(min-height:520px)]:h-12 rounded-lg border-2 flex items-center justify-center font-black text-sm sm:text-base [@media(min-height:520px)]:text-xl transition-all duration-200 ${
-                        slot.revealed
-                          ? 'bg-white/95 border-rose-300 text-rose-950 shadow-md scale-100'
-                          : 'bg-slate-950/45 border-white/30 text-transparent'
-                      }`}
-                    >
-                      {slot.revealed ? slot.char.toUpperCase() : '_'}
-                    </span>
-                  ))}
-                </div>
-              ))}
+              {wordGroups.map((group, gIdx) => {
+                const latestGuess = state.guessHistory[state.guessHistory.length - 1] ?? null;
+                const guessKey = state.guessHistory.length;
+                return (
+                  <div key={gIdx} className="inline-flex items-center gap-1">
+                    {group.map((slot, sIdx) => {
+                      const isJustRevealed =
+                        slot.revealed &&
+                        Boolean(latestGuess?.correct) &&
+                        (latestGuess?.kind === 'word' || slot.base === latestGuess?.value);
+                      return (
+                        <span
+                          key={`${gIdx}-${sIdx}-${isJustRevealed ? guessKey : 'base'}`}
+                          className={`w-6 h-8 sm:w-7 sm:h-9 [@media(min-height:520px)]:w-10 [@media(min-height:520px)]:h-12 rounded-lg border-2 flex items-center justify-center font-black text-sm sm:text-base [@media(min-height:520px)]:text-xl transition-all duration-200 ${
+                            isJustRevealed
+                              ? 'anim-tile-pop anim-cell-ripple bg-amber-50 border-amber-400 text-rose-950 shadow-lg ring-2 ring-amber-300/80'
+                              : slot.revealed
+                                ? 'bg-white/95 border-rose-300 text-rose-950 shadow-md scale-100'
+                                : 'bg-slate-950/45 border-white/30 text-transparent'
+                          }`}
+                        >
+                          {slot.revealed ? slot.char.toUpperCase() : '_'}
+                        </span>
+                      );
+                    })}
+                  </div>
+                );
+              })}
             </div>
           </div>
 
@@ -536,13 +548,18 @@ export function HangmanGame({
               const isHit = guessedSet.has(letter);
               const isMiss = wrongSet.has(letter);
               const disabled = !isMyTurn || isHit || isMiss;
+              const latestGuess = state.guessHistory[state.guessHistory.length - 1] ?? null;
+              const isJustClicked =
+                latestGuess?.kind === 'letter' && latestGuess.value === letter;
               return (
                 <button
-                  key={letter}
+                  key={`${letter}_${isJustClicked ? state.guessHistory.length : 'idle'}`}
                   type="button"
                   disabled={disabled}
                   onClick={() => handleGuessLetter(letter)}
                   className={`h-8 sm:h-9 [@media(min-height:520px)]:h-11 rounded-xl font-black text-xs sm:text-sm [@media(min-height:520px)]:text-base border transition-all flex items-center justify-center ${
+                    isJustClicked ? 'anim-tile-pop anim-cell-ripple ' : ''
+                  }${
                     isHit
                       ? 'bg-emerald-500/80 border-emerald-200 text-white shadow-sm'
                       : isMiss

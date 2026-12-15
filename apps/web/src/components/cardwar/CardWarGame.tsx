@@ -447,7 +447,13 @@ export function CardWarGame({
                       {burned.length > 0 && (
                         <div className="flex items-center mr-1.5">
                           {burned.slice(0, 2).map((bCard, bi) => (
-                            <div key={bCard} className={bi > 0 ? '-ml-5' : ''}>
+                            <div
+                              key={`burn_${state.battleNumber}_${bCard}`}
+                              style={{ animationDelay: `${bi * 65}ms` }}
+                              className={`${bi > 0 ? '-ml-5' : ''} ${
+                                isMeCard ? 'anim-card-from-bottom' : 'anim-card-from-top'
+                              }`}
+                            >
                               <PlayingCardV3
                                 rank="A"
                                 suit="♠"
@@ -462,26 +468,41 @@ export function CardWarGame({
 
                       {/* Active Battle Card */}
                       {showFace ? (
-                        <PlayingCardV3
-                          rank={CARDWAR_RANK_LABELS[getCardWarRank(revealedCard)]}
-                          suit={CARDWAR_SUIT_SYMBOLS[getCardWarSuit(revealedCard)]}
-                          size="md"
-                          highlighted={isBattleWin}
-                          badge={isBattleWin ? 'WIN' : undefined}
-                        />
-                      ) : hasPicked ? (
-                        isMeCard ? (
+                        <div
+                          key={`rev_${state.roundNumber}_${state.battleNumber}_${state.warDepth}_${pl.id}_${revealedCard}`}
+                          className={`${isMeCard ? 'anim-card-from-bottom' : 'anim-card-from-top'} ${
+                            isBattleWin ? 'anim-cell-ripple rounded-xl' : ''
+                          }`}
+                        >
                           <PlayingCardV3
-                            rank={CARDWAR_RANK_LABELS[getCardWarRank(selectedCard)]}
-                            suit={CARDWAR_SUIT_SYMBOLS[getCardWarSuit(selectedCard)]}
+                            rank={CARDWAR_RANK_LABELS[getCardWarRank(revealedCard)]}
+                            suit={CARDWAR_SUIT_SYMBOLS[getCardWarSuit(revealedCard)]}
                             size="md"
-                            badge="ĐÃ CHỌN"
+                            highlighted={isBattleWin}
+                            badge={isBattleWin ? 'WIN' : undefined}
                           />
-                        ) : (
-                          <PlayingCardV3 rank="A" suit="♠" faceDown size="md" badge="SẴN SÀNG" />
-                        )
+                        </div>
+                      ) : hasPicked ? (
+                        <div
+                          key={`pick_${state.roundNumber}_${state.battleNumber}_${state.warDepth}_${pl.id}_${selectedCard}`}
+                          className={isMeCard ? 'anim-card-from-bottom' : 'anim-card-from-top'}
+                        >
+                          {isMeCard ? (
+                            <PlayingCardV3
+                              rank={CARDWAR_RANK_LABELS[getCardWarRank(selectedCard)]}
+                              suit={CARDWAR_SUIT_SYMBOLS[getCardWarSuit(selectedCard)]}
+                              size="md"
+                              badge="ĐÃ CHỌN"
+                            />
+                          ) : (
+                            <PlayingCardV3 rank="A" suit="♠" faceDown size="md" badge="SẴN SÀNG" />
+                          )}
+                        </div>
                       ) : isWar && revealedCard !== undefined ? (
-                        <div className="relative">
+                        <div
+                          key={`war_${state.roundNumber}_${state.battleNumber}_${state.warDepth}_${pl.id}_${revealedCard}`}
+                          className="relative anim-tile-pop"
+                        >
                           <PlayingCardV3
                             rank={CARDWAR_RANK_LABELS[getCardWarRank(revealedCard)]}
                             suit={CARDWAR_SUIT_SYMBOLS[getCardWarSuit(revealedCard)]}

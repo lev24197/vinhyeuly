@@ -356,7 +356,7 @@ export function BilliardsGame({
 
       const timer = window.setTimeout(() => {
         setIsReplaying(false);
-      }, 650);
+      }, 1080);
       prevShotCountRef.current = state.shotCount;
       prevBallsRef.current = state.balls;
       return () => window.clearTimeout(timer);
@@ -693,9 +693,9 @@ export function BilliardsGame({
         ctx.fill();
       }
 
-      // 4. Cue Path Trail from Last Shot (visible during replay & subtly after)
+      // 4. Cue Path Trail from Last Shot (visible during 1.05s replay & subtly after)
       const replayElapsed = now - replayStartRef.current;
-      const replayT = isReplaying ? Math.min(1, Math.max(0, replayElapsed / 620)) : 1;
+      const replayT = isReplaying ? Math.min(1, Math.max(0, replayElapsed / 1050)) : 1;
       const easeOut = 1 - Math.pow(1 - replayT, 3);
 
       if (state.lastShot && state.lastShot.cuePath.length > 1) {
@@ -766,15 +766,30 @@ export function BilliardsGame({
         ctx.restore();
       }
 
-      // 7. Aiming Ray + Ghost Ball + Cue Stick
-      if (state.phase === 'aiming' && isMyTurn && !isReplaying && cueBall && !cueBall.pocketed) {
-        const hit = computeAimRay(cueBall, state.balls, aimAngle);
+      // 7. Aiming Ray + Ghost Ball + Cue Stick (Human aiming OR Bot thinking preview!)
+      const isBotAimPreview =
+        state.phase === 'aiming' &&
+        Boolean(currentPlayer?.isBot) &&
+        !isReplaying &&
+        Boolean(cueBall && !cueBall.pocketed);
+
+      if (
+        (state.phase === 'aiming' && isMyTurn && !isReplaying && cueBall && !cueBall.pocketed) ||
+        isBotAimPreview
+      ) {
+        const previewAngle = isBotAimPreview
+          ? aimAngle + Math.sin(now / 260) * 0.04
+          : aimAngle;
+        const hit = computeAimRay(cueBall, state.balls, previewAngle);
 
         // Sight line
         ctx.save();
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.82)';
-        ctx.lineWidth = 2;
+        ctx.strokeStyle = isBotAimPreview
+          ? 'rgba(251, 191, 36, 0.85)'
+          : 'rgba(255, 255, 255, 0.82)';
+        ctx.lineWidth = isBotAimPreview ? 2.4 : 2;
         ctx.setLineDash([7, 6]);
+        ctx.lineDashOffset = isBotAimPreview ? -(now / 30) : 0;
         ctx.beginPath();
         ctx.moveTo(cueBall.x, cueBall.y);
         ctx.lineTo(hit.endX, hit.endY);
@@ -784,7 +799,9 @@ export function BilliardsGame({
         ctx.setLineDash([]);
         ctx.beginPath();
         ctx.arc(hit.endX, hit.endY, BALL_RADIUS, 0, Math.PI * 2);
-        ctx.strokeStyle = 'rgba(253, 224, 71, 0.85)';
+        ctx.strokeStyle = isBotAimPreview
+          ? 'rgba(56, 189, 248, 0.88)'
+          : 'rgba(253, 224, 71, 0.85)';
         ctx.lineWidth = 2;
         ctx.stroke();
 
@@ -793,7 +810,7 @@ export function BilliardsGame({
           const isFoulTarget =
             (currentPlayer?.group === 'solid' && hit.hitBall.group === 'stripe') ||
             (currentPlayer?.group === 'stripe' && hit.hitBall.group === 'solid');
-          ctx.strokeStyle = isFoulTarget ? '#FB7185' : '#34D399';
+          ctx.strokeStyle = isFoulTarget ? '#FB7185' : isBotAimPreview ? '#FBBF24' : '#34D399';
           ctx.lineWidth = 3;
           ctx.beginPath();
           ctx.moveTo(hit.hitBall.x, hit.hitBall.y);
@@ -813,17 +830,21 @@ export function BilliardsGame({
         }
         ctx.restore();
 
-        // Wooden Pool Cue Stick behind cue ball (pulls back with power!)
-        const pullBack = 20 + power * 66;
+        // Wooden Pool Cue Stick behind cue ball (pulls back with power or gentle Bot backswing!)
+        const activePower = isBotAimPreview
+          ? 0.45 + Math.abs(Math.sin(now / 320)) * 0.35
+          : power;
+        const pullBack = 20 + activePower * 66;
         const stickLen = 210;
-        const cosA = Math.cos(aimAngle);
-        const sinA = Math.sin(aimAngle);
+        const cosA = Math.cos(previewAngle);
+        const sinA = Math.sin(previewAngle);
         const tipX = cueBall.x - cosA * pullBack;
         const tipY = cueBall.y - sinA * pullBack;
         const buttX = cueBall.x - cosA * (pullBack + stickLen);
         const buttY = cueBall.y - sinA * (pullBack + stickLen);
 
         ctx.save();
+        ctx.globalAlpha = isBotAimPreview ? 0.78 : 1;
         ctx.lineCap = 'round';
         // Drop shadow
         ctx.strokeStyle = 'rgba(0,0,0,0.4)';
@@ -850,7 +871,7 @@ export function BilliardsGame({
 
       ctx.restore();
 
-      if (isReplaying) {
+      if (isReplaying || isBotAimPreview) {
         rafId = requestAnimationFrame(renderFrame);
       }
     };

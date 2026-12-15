@@ -68,9 +68,11 @@ import {
   Wifi,
   X,
 } from 'lucide-react';
+import { useGamePace } from '../../utils/gamePace';
 import { soundManager } from '../../utils/sound';
 import { buildInviteUrl } from '../../utils/storage';
 import { FullscreenButton } from '../LandscapeGuard';
+import { GamePaceToggle } from '../shared';
 
 function normalizeSearchText(raw: string): string {
   return raw
@@ -123,6 +125,8 @@ export function RoomLobbyView({
   const [switchingGameId, setSwitchingGameId] = useState<GameId | null>(null);
   const [gameSearch, setGameSearch] = useState('');
   const [lobbyCategory, setLobbyCategory] = useState<LobbyCategoryFilter>('all');
+  const [gamePace] = useGamePace();
+  const lastSyncedPaceKeyRef = useRef<string>('');
   const [floatingReactions, setFloatingReactions] = useState<
     Array<ReactionEvent & { leftPct: number }>
   >([]);
@@ -155,6 +159,16 @@ export function RoomLobbyView({
 
   const isHost = snapshot.hostId === myPlayerId;
   const inviteUrl = buildInviteUrl(snapshot.roomCode, mode, customServerUrl);
+
+  // Sync host's chosen Bot pace into room settings so Socket.IO rooms honor it
+  useEffect(() => {
+    if (!isHost) return;
+    if (snapshot.settings?.gamePace === gamePace) return;
+    const syncKey = `${snapshot.roomCode}:${snapshot.gameId}:${gamePace}`;
+    if (lastSyncedPaceKeyRef.current === syncKey) return;
+    lastSyncedPaceKeyRef.current = syncKey;
+    void onUpdateSettings({ gamePace });
+  }, [isHost, gamePace, snapshot.roomCode, snapshot.gameId, snapshot.settings?.gamePace, onUpdateSettings]);
   const availableGames = useMemo(
     () => COUPLE_GAMES.filter((g) => g.status === 'available'),
     []
@@ -419,7 +433,8 @@ export function RoomLobbyView({
           Rời phòng
         </button>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <GamePaceToggle />
           <span
             className={`text-[11px] sm:text-xs font-extrabold px-3 py-1.5 rounded-full flex items-center gap-1.5 ${modeBadge.cls}`}
           >
@@ -442,8 +457,8 @@ export function RoomLobbyView({
             Sảnh chờ • {activeMeta.emoji} {activeMeta.name} — {activeMeta.subtitle}
           </div>
           <div className="flex items-center justify-center sm:justify-start gap-2.5">
-            <span className="text-xs sm:text-sm font-bold text-white/90">Mã phòng:</span>
-            <span className="text-2xl sm:text-3xl font-black tracking-[0.2em] bg-white/20 px-3.5 py-1 rounded-2xl">
+            <span className="text-xs sm:text-sm font-bold text-white/90">Mã phòng 3 số:</span>
+            <span className="text-2xl sm:text-3xl font-black tracking-[0.35em] bg-white/25 px-4 py-1 rounded-2xl border border-white/30">
               {snapshot.roomCode}
             </span>
           </div>

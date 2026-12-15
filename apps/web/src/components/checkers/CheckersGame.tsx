@@ -441,9 +441,10 @@ export function CheckersGame({
                   const isSelected = selected?.r === r && selected?.c === c;
                   const isTarget = activeTargetSet.has(key);
                   const isMovable = movableSources.has(key);
-                  const isLast =
-                    (state.lastMove?.fromR === r && state.lastMove?.fromC === c) ||
-                    (state.lastMove?.toR === r && state.lastMove?.toC === c);
+                  const isLastFrom =
+                    state.lastMove?.fromR === r && state.lastMove?.fromC === c;
+                  const isLastTo =
+                    state.lastMove?.toR === r && state.lastMove?.toC === c;
 
                   return (
                     <button
@@ -456,9 +457,11 @@ export function CheckersGame({
                       } ${isTarget || isMovable ? 'cursor-pointer' : 'cursor-default'} ${
                         isSelected
                           ? 'ring-2 ring-inset ring-amber-300 bg-[#8C4A22]'
-                          : isLast
-                            ? 'ring-2 ring-inset ring-amber-400/50'
-                            : ''
+                          : isLastTo
+                            ? 'ring-2 ring-inset ring-amber-300/90 anim-cell-ripple'
+                            : isLastFrom
+                              ? 'anim-origin-marker'
+                              : ''
                       }`}
                     >
                       {/* Target destination ring */}
@@ -469,7 +472,10 @@ export function CheckersGame({
                       {/* Checker Piece */}
                       {owner !== null && (
                         <span
+                          key={isLastTo ? `land-${state.turnCount}-${key}` : `piece-${key}`}
                           className={`relative w-[80%] h-[80%] rounded-full flex items-center justify-center transition-transform ${
+                            isLastTo ? 'anim-piece-drop' : ''
+                          } ${
                             isSelected ? 'scale-110 -translate-y-0.5' : ''
                           } ${
                             isMovable && state.mustCapture

@@ -224,11 +224,11 @@ export function DiceRoller3D({
     const updateCameraFit = (width: number, height: number) => {
       const aspect = Math.max(0.4, width / Math.max(1, height));
       const vFovRad = (stage.camera.fov * Math.PI) / 180;
-      const distForWidth = (totalSpan * 0.56) / (Math.tan(vFovRad / 2) * aspect);
-      const distForHeight = 1.25 / Math.tan(vFovRad / 2);
-      const zDist = Math.max(distForWidth, distForHeight, 4.1);
-      stage.camera.position.set(0, zDist * 0.14, zDist);
-      stage.camera.lookAt(0, 0, 0);
+      const distForWidth = (totalSpan * 0.58) / (Math.tan(vFovRad / 2) * aspect);
+      const distForHeight = 1.48 / Math.tan(vFovRad / 2);
+      const zDist = Math.max(distForWidth, distForHeight, 4.4);
+      stage.camera.position.set(0, zDist * 0.16, zDist);
+      stage.camera.lookAt(0, 0.08, 0);
     };
     const { width, height } = stage.getSize();
     updateCameraFit(width, height);
@@ -282,18 +282,22 @@ export function DiceRoller3D({
         halo,
         baseX,
         spinSpeed: {
-          x: 9.5 + (idx % 3) * 2.1,
-          y: 11.2 + ((idx + 1) % 3) * 1.9,
-          z: 6.4 + ((idx + 2) % 3) * 1.6,
+          x: 11.8 + (idx % 3) * 2.3,
+          y: 13.4 + ((idx + 1) % 3) * 2.1,
+          z: 8.8 + ((idx + 2) % 3) * 1.8,
         },
+        spinDir: idx % 2 === 0 ? 1 : -1,
         bouncePhase: idx * 1.15,
-        settleEnergy: 0,
+        rollTime: 0,
+        settleT: 1,
+        settleStartQuat: mesh.quaternion.clone(),
       };
     });
 
     const spinDeltaQuat = new Quaternion();
     const spinEuler = new Euler();
     let wasRolling = stateRef.current.rolling;
+    let rollCounter = 0;
 
     const handleResize = () => {
       const s = stage.getSize();
@@ -305,9 +309,25 @@ export function DiceRoller3D({
     stage.startLoop((dt, elapsed) => {
       const { values: curValues, rolling: isRolling, heldSet, faceMode: curMode } = stateRef.current;
 
+      // Fresh roll started -> reset bounce arc & alternate spin direction for organic variety
+      if (!wasRolling && isRolling) {
+        rollCounter += 1;
+        for (let i = 0; i < diceNodes.length; i++) {
+          const node = diceNodes[i];
+          node.rollTime = 0;
+          node.settleT = 1;
+          node.spinDir = (rollCounter + i) % 2 === 0 ? 1 : -1;
+        }
+      }
+
+      // Roll finished -> capture start quaternion & launch damped bounce settle (~440ms tail -> ~880ms total arc)
       if (wasRolling && !isRolling) {
-        for (const node of diceNodes) {
-          node.settleEnergy = 1;
+        for (let i = 0; i < diceNodes.length; i++) {
+          const node = diceNodes[i];
+          if (!heldSet.has(i)) {
+            node.settleStartQuat.copy(node.mesh.quaternion);
+            node.settleT = 0;
+          }
         }
       }
       wasRolling = isRolling;
@@ -325,31 +345,55 @@ export function DiceRoller3D({
         const targetQuat = FACE_INDEX_TO_QUATERNION[faceIdx];
 
         if (isRolling && !isHeld) {
+          node.rollTime += dt;
+          const speedScale = Math.max(0.55, 1 - node.rollTime * 0.34);
           spinEuler.set(
-            node.spinSpeed.x * dt,
-            node.spinSpeed.y * dt,
-            node.spinSpeed.z * dt,
+            node.spinSpeed.x * speedScale * dt,
+            node.spinSpeed.y * node.spinDir * speedScale * dt,
+            node.spinSpeed.z * speedScale * dt,
           );
           spinDeltaQuat.setFromEuler(spinEuler);
           node.mesh.quaternion.premultiply(spinDeltaQuat).normalize();
-          node.mesh.position.y = Math.abs(Math.sin(elapsed * 11 + node.bouncePhase)) * 0.28;
-          node.mesh.position.z = Math.sin(elapsed * 8 + node.bouncePhase) * 0.14;
-        } else {
-          // Smooth spring-settle to exact face quaternion
-          const slerpFactor = Math.min(1, dt * 11.5);
-          node.mesh.quaternion.slerp(targetQuat, slerpFactor);
 
-          if (node.settleEnergy > 0.005) {
-            node.settleEnergy *= Math.max(0, 1 - dt * 6.5);
-            node.mesh.position.y = Math.abs(Math.sin(elapsed * 16 + node.bouncePhase)) * 0.18 * node.settleEnergy;
+          // Unmistakable vertical bounce arc + forward toss + subtle lateral dance
+          const arcAmp = 0.56 * Math.max(0.42, 1 - node.rollTime * 0.32);
+          node.mesh.position.y = Math.abs(Math.sin(node.rollTime * 7.6 + node.bouncePhase)) * arcAmp;
+          node.mesh.position.z = Math.sin(node.rollTime * 6.2 + node.bouncePhase) * 0.24;
+          node.mesh.position.x =
+            node.baseX + Math.sin(node.rollTime * 8.4 + node.bouncePhase) * 0.08;
+          node.mesh.scale.setScalar(1 + Math.sin(node.rollTime * 7.6 + node.bouncePhase) * 0.04);
+        } else if (node.settleT < 1 && !isHeld) {
+          // Smooth damped double-bounce landing directly onto the exact face quaternion
+          node.settleT = Math.min(1, node.settleT + dt / 0.44);
+          const t = node.settleT;
+          const ease = 1 - Math.pow(1 - t, 3);
+          node.mesh.quaternion.copy(node.settleStartQuat).slerp(targetQuat, ease);
+
+          const decay = Math.pow(1 - t, 1.8);
+          node.mesh.position.y = Math.abs(Math.sin(t * Math.PI * 2.5)) * 0.34 * decay;
+          node.mesh.position.x += (node.baseX - node.mesh.position.x) * Math.min(1, dt * 14);
+          node.mesh.position.z += (0 - node.mesh.position.z) * Math.min(1, dt * 14);
+          node.mesh.scale.setScalar(1 + Math.sin(t * Math.PI) * 0.055 * decay);
+
+          if (t >= 1) {
+            node.mesh.quaternion.copy(targetQuat);
+            node.mesh.position.set(node.baseX, 0, 0);
+            node.mesh.scale.setScalar(1);
+          }
+        } else {
+          // Crisp lock onto target face (handles external value updates even when rolling=false)
+          if (node.mesh.quaternion.angleTo(targetQuat) > 0.004) {
+            node.mesh.quaternion.slerp(targetQuat, Math.min(1, dt * 12));
           } else {
-            node.settleEnergy = 0;
-            const targetY = isHeld ? 0.06 : Math.sin(elapsed * 2.2 + i) * 0.025;
-            node.mesh.position.y += (targetY - node.mesh.position.y) * Math.min(1, dt * 10);
+            node.mesh.quaternion.copy(targetQuat);
           }
 
+          const targetY = isHeld ? 0.08 : 0;
           const targetZ = isHeld ? 0.16 : 0;
-          node.mesh.position.z += (targetZ - node.mesh.position.z) * Math.min(1, dt * 10);
+          node.mesh.position.x += (node.baseX - node.mesh.position.x) * Math.min(1, dt * 14);
+          node.mesh.position.y += (targetY - node.mesh.position.y) * Math.min(1, dt * 14);
+          node.mesh.position.z += (targetZ - node.mesh.position.z) * Math.min(1, dt * 14);
+          node.mesh.scale.setScalar(1);
         }
       }
     });

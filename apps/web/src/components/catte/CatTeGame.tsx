@@ -536,26 +536,36 @@ export function CatTeGame({
 
               {state.finalReveals.length > 0 && (
                 <div className="flex items-center justify-center gap-2 sm:gap-4 flex-wrap">
-                  {state.finalReveals.map((rev) => (
-                    <div key={rev.playerId} className="flex flex-col items-center gap-0.5">
-                      <CatTeCardFace
-                        card={rev.card}
-                        size="table"
-                        isWinning={rev.isWinner}
-                        dimmed={!rev.matchesLedSuit}
-                      />
-                      <span
-                        className={`text-[9px] [@media(min-height:520px)]:text-[11px] font-black px-1.5 py-0.2 rounded-full ${
-                          rev.isWinner
-                            ? 'bg-amber-300 text-[#2E0840]'
-                            : 'bg-white/12 text-amber-100'
+                  {state.finalReveals.map((rev) => {
+                    const fromSelf = rev.playerId === actingPlayer.id;
+                    return (
+                      <div
+                        key={`${state.round}_final_${rev.playerId}_${rev.card.id}`}
+                        className={`flex flex-col items-center gap-0.5 ${
+                          fromSelf ? 'anim-card-from-bottom' : 'anim-card-from-top'
                         }`}
                       >
-                        {rev.isWinner ? '👑 ' : rev.isLeader ? '🎯 ' : ''}
-                        {rev.playerName}
-                      </span>
-                    </div>
-                  ))}
+                        <div className={rev.isWinner ? 'anim-tile-pop rounded-xl' : ''}>
+                          <CatTeCardFace
+                            card={rev.card}
+                            size="table"
+                            isWinning={rev.isWinner}
+                            dimmed={!rev.matchesLedSuit}
+                          />
+                        </div>
+                        <span
+                          className={`text-[9px] [@media(min-height:520px)]:text-[11px] font-black px-1.5 py-0.2 rounded-full ${
+                            rev.isWinner
+                              ? 'bg-amber-300 text-[#2E0840]'
+                              : 'bg-white/12 text-amber-100'
+                          }`}
+                        >
+                          {rev.isWinner ? '👑 ' : rev.isLeader ? '🎯 ' : ''}
+                          {rev.playerName}
+                        </span>
+                      </div>
+                    );
+                  })}
                 </div>
               )}
             </div>
@@ -573,10 +583,13 @@ export function CatTeGame({
                     tp.action === 'play' &&
                     state.trickWinnerId === tp.playerId &&
                     state.trickWinningCard?.id === tp.card.id;
+                  const fromSelf = tp.playerId === actingPlayer.id;
                   return (
                     <div
-                      key={`${tp.playerId}_${idx}`}
-                      className="flex flex-col items-center gap-0.5"
+                      key={`${state.round}_${state.trickNumber}_${tp.playerId}_${tp.card.id}_${idx}`}
+                      className={`flex flex-col items-center gap-0.5 ${
+                        fromSelf ? 'anim-card-from-bottom' : 'anim-card-from-top'
+                      }`}
                     >
                       <CatTeCardFace
                         card={tp.card}

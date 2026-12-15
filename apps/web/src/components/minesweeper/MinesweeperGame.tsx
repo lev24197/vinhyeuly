@@ -360,12 +360,16 @@ export function MinesweeperGame({
               {state.board.map((cell) => {
                 const key = `${cell.r}:${cell.c}`;
                 const isRecent = lastRevealedSet.has(key);
+                const isLastClicked =
+                  state.lastAction?.r === cell.r && state.lastAction?.c === cell.c;
+                const isJustFlagged =
+                  isLastClicked && state.lastAction?.type === 'place_flag';
                 const flagColor = cell.flaggedBy ? playerColorMap.get(cell.flaggedBy) : undefined;
                 const showUnexplodedMine = isGameOver && cell.hasMine && !cell.revealed && !cell.flaggedBy;
 
                 return (
                   <button
-                    key={key}
+                    key={isRecent || isJustFlagged ? `${key}_t${state.turnCount}` : key}
                     type="button"
                     onClick={() => void triggerCellAction(cell.r, cell.c, false)}
                     onContextMenu={(e) => {
@@ -376,17 +380,17 @@ export function MinesweeperGame({
                     aria-label={`Ô ${cell.r + 1}-${cell.c + 1}`}
                     className={`relative rounded-[4px] flex items-center justify-center font-black text-[11px] sm:text-xs [@media(min-height:520px)]:text-sm transition select-none ${
                       cell.exploded
-                        ? 'bg-rose-600/90 border border-rose-200 text-white shadow-[0_0_12px_rgba(244,63,94,0.75)]'
+                        ? `bg-rose-600/90 border border-rose-200 text-white shadow-[0_0_12px_rgba(244,63,94,0.75)] ${isLastClicked ? 'anim-tile-pop anim-cell-ripple' : ''}`
                         : cell.revealed
                           ? isRecent
-                            ? 'bg-cyan-950/90 border border-cyan-300/60'
+                            ? `bg-cyan-950/90 border border-cyan-300/80 anim-tile-pop ${isLastClicked ? 'anim-cell-ripple ring-1 ring-amber-300' : ''}`
                             : 'bg-slate-900/90 border border-slate-700/60'
                           : cell.flaggedBy
                             ? isGameOver
                               ? cell.hasMine
                                 ? 'bg-emerald-700/75 border border-emerald-300'
                                 : 'bg-rose-900/75 border border-rose-400'
-                              : 'bg-slate-700/90 border border-amber-300/80 cursor-pointer hover:bg-slate-600'
+                              : `bg-slate-700/90 border border-amber-300/80 cursor-pointer hover:bg-slate-600 ${isJustFlagged ? 'anim-tile-pop anim-cell-ripple' : ''}`
                             : isMyTurn
                               ? 'bg-gradient-to-br from-slate-600 to-slate-700 hover:from-cyan-700 hover:to-slate-700 border border-white/20 cursor-pointer active:scale-95'
                               : 'bg-gradient-to-br from-slate-700 to-slate-800 border border-white/10 cursor-default'

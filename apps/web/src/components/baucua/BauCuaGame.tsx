@@ -164,7 +164,7 @@ export function BauCuaGame({
         } else if (mySettlement && mySettlement.totalStaked > 0) {
           soundManager.playAlert();
         }
-      }, 650);
+      }, 920);
     } else if (latestHistoryRound === 0) {
       prevHistoryRoundRef.current = 0;
     }
@@ -276,7 +276,7 @@ export function BauCuaGame({
     rollTimerRef.current = window.setTimeout(() => {
       rollTimerRef.current = null;
       setIsRolling(false);
-    }, 520);
+    }, 920);
     const res = await onAction({ type: 'ready_roll', playerId: activePlayer.id });
     if (!res.ok) {
       clearRollTimer();
@@ -474,10 +474,12 @@ export function BauCuaGame({
             </div>
             {state.history.length > 0 && (
               <div className="hidden sm:flex items-center gap-1 shrink-0">
-                {state.history.slice(0, 4).map((h) => (
+                {state.history.slice(0, 4).map((h, idx) => (
                   <span
                     key={h.roundNumber}
-                    className="inline-flex items-center gap-0.5 rounded-full bg-white/10 border border-white/10 px-1.5 py-0.5 text-[10px]"
+                    className={`inline-flex items-center gap-0.5 rounded-full bg-white/10 border border-white/10 px-1.5 py-0.5 text-[10px] ${
+                      idx === 0 ? 'anim-tile-pop border-amber-300/60 bg-amber-400/20' : ''
+                    }`}
                     title={`Ván #${h.roundNumber}`}
                   >
                     {h.dice.map((sym, i) => (
@@ -508,7 +510,7 @@ export function BauCuaGame({
                   onClick={() => void handlePlaceBet(sym.id)}
                   className={`group relative flex flex-col items-center justify-center rounded-2xl border-2 px-1.5 py-1 transition-all duration-150 overflow-hidden ${
                     isHit
-                      ? 'border-amber-300 bg-gradient-to-b from-amber-500/40 via-rose-900/65 to-slate-950/85 shadow-[0_0_22px_rgba(251,191,36,0.55)] scale-[1.01]'
+                      ? 'anim-tile-pop anim-cell-ripple border-amber-300 bg-gradient-to-b from-amber-500/40 via-rose-900/65 to-slate-950/85 shadow-[0_0_22px_rgba(251,191,36,0.55)] scale-[1.01]'
                       : myDoorBet > 0
                         ? 'border-amber-400/80 bg-gradient-to-b from-rose-900/65 to-slate-950/80 shadow-md'
                         : 'border-white/15 bg-slate-950/55 hover:bg-slate-900/70 hover:border-amber-300/50'

@@ -118,8 +118,8 @@ export function LobbyModal({
         await onCreateRoom(mode, customServerUrl, activeProfile, selectedGameId);
       } else {
         const clean = normalizeRoomCode(roomCode);
-        if (clean.length < 4) {
-          throw new Error('Hãy nhập mã phòng hợp lệ (6 ký tự)!');
+        if (clean.length !== 3) {
+          throw new Error('Hãy nhập đúng mã phòng 3 chữ số (VD: 428)!');
         }
         await onJoinRoom(mode, clean, customServerUrl, activeProfile);
       }
@@ -548,28 +548,30 @@ export function LobbyModal({
             </div>
           )}
 
-          {/* Room Code Input on Join tab */}
+          {/* Room Code Input on Join tab (3-digit numeric code) */}
           {tab === 'join' && (
             <div>
               <label
                 style={{ color: 'var(--theme-muted-ink, #64748B)' }}
                 className="block text-xs font-bold mb-1.5"
               >
-                Nhập mã phòng 6 ký tự
+                Nhập mã phòng 3 chữ số (VD: 428)
               </label>
               <input
                 type="text"
+                inputMode="numeric"
+                pattern="[0-9]*"
                 value={roomCode}
                 onChange={(e) => setRoomCode(normalizeRoomCode(e.target.value))}
-                placeholder="VD: LOVE88"
-                maxLength={8}
+                placeholder="VD: 428"
+                maxLength={3}
                 autoFocus
                 style={{
                   backgroundColor: 'var(--theme-bg, #FFF8F3)',
                   borderColor: 'var(--theme-accent-from, #FB7185)',
                   color: 'var(--theme-accent-from, #E11D48)',
                 }}
-                className="w-full px-4 py-2.5 rounded-2xl border-2 focus:outline-none text-center font-black text-xl sm:text-2xl tracking-[0.25em] uppercase"
+                className="w-full px-4 py-2.5 rounded-2xl border-2 focus:outline-none text-center font-black text-2xl tracking-[0.55em]"
               />
             </div>
           )}

@@ -35,6 +35,7 @@ import {
 } from 'lucide-react';
 import type { ConnectionStatus } from '../../transport/types';
 import { soundManager } from '../../utils/sound';
+import { getPaceMultiplier } from '../../utils/gamePace';
 import { buildInviteUrl } from '../../utils/storage';
 import { GameTable3DBackdrop } from '../../three';
 import { GraphicsQualityToggle } from '../shared/GraphicsQualityToggle';
@@ -144,7 +145,8 @@ export function MemoryGame({
       mode === 'local' || currentPlayer.id === myPlayerId;
     if (!isActiveClient && !isHost) return;
 
-    const delayMs = isActiveClient ? 950 : 1250;
+    const paceMult = getPaceMultiplier();
+    const delayMs = Math.round((isActiveClient ? 1450 : 1650) * paceMult);
     const timer = setTimeout(() => {
       void onAction({
         type: 'RESOLVE_MISMATCH',
@@ -471,9 +473,11 @@ export function MemoryGame({
                       transformStyle: 'preserve-3d',
                       transform: isFaceUp ? 'rotateY(180deg)' : 'rotateY(0deg)',
                     }}
-                    className={`relative w-full h-full transition-transform duration-300 ease-out rounded-xl sm:rounded-2xl ${
+                    className={`relative w-full h-full transition-transform duration-500 ease-out rounded-xl sm:rounded-2xl ${
                       canClick ? 'group-hover:-translate-y-0.5' : ''
-                    } ${isJustMatched ? 'scale-[1.03]' : ''}`}
+                    } ${isFlipped ? 'anim-cell-ripple ring-2 ring-amber-300' : ''} ${
+                      isJustMatched ? 'scale-[1.03] anim-tile-pop' : ''
+                    }`}
                   >
                     {/* CARD BACK (Face-Down Romantic Heart Pattern + 3D Gloss) */}
                     <div

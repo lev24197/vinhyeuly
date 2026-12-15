@@ -78,6 +78,8 @@ interface PokerCardProps {
   variant?: 'opponent' | 'board' | 'hole';
   highlight?: boolean;
   tiltClass?: string;
+  animClass?: string;
+  animDelayMs?: number;
 }
 
 function PokerCard({
@@ -86,6 +88,8 @@ function PokerCard({
   variant = 'hole',
   highlight = false,
   tiltClass = '',
+  animClass = 'animate-pop-in',
+  animDelayMs = 0,
 }: PokerCardProps) {
   const dims =
     variant === 'opponent'
@@ -93,11 +97,13 @@ function PokerCard({
       : variant === 'board'
         ? 'w-10 h-14 [@media(min-height:520px)]:w-14 [@media(min-height:520px)]:h-20 lg:w-16 lg:h-24 rounded-lg [@media(min-height:520px)]:rounded-xl'
         : 'w-11 h-16 [@media(min-height:520px)]:w-[68px] [@media(min-height:520px)]:h-24 lg:w-20 lg:h-28 rounded-xl';
+  const delayStyle = animDelayMs > 0 ? { animationDelay: `${animDelayMs}ms` } : undefined;
 
   if (faceDown || !cardId) {
     return (
       <div
-        className={`${dims} ${tiltClass} shrink-0 bg-gradient-to-br from-[#0F5132] via-[#157347] to-[#0A3622] border border-amber-300/70 shadow-md flex items-center justify-center relative overflow-hidden`}
+        style={delayStyle}
+        className={`${dims} ${tiltClass} ${animClass} shrink-0 bg-gradient-to-br from-[#0F5132] via-[#157347] to-[#0A3622] border border-amber-300/70 shadow-md flex items-center justify-center relative overflow-hidden`}
       >
         <div className="inset-[3px] absolute rounded-[inherit] border border-amber-200/35 flex items-center justify-center bg-[radial-gradient(circle_at_center,rgba(251,191,36,0.22),transparent_70%)]">
           <span className={variant === 'opponent' ? 'text-[10px]' : 'text-base [@media(min-height:520px)]:text-xl'}>
@@ -114,9 +120,10 @@ function PokerCard({
   if (variant === 'opponent') {
     return (
       <div
-        className={`${dims} ${tiltClass} shrink-0 bg-gradient-to-b from-white to-[#F8FAFC] border ${
+        style={delayStyle}
+        className={`${dims} ${tiltClass} ${animClass} shrink-0 bg-gradient-to-b from-white to-[#F8FAFC] border ${
           highlight ? 'border-amber-400 ring-2 ring-amber-300/80' : 'border-slate-200'
-        } shadow-md flex flex-col items-center justify-between py-0.5 px-0.5 font-black ${textColor} animate-pop-in`}
+        } shadow-md flex flex-col items-center justify-between py-0.5 px-0.5 font-black ${textColor}`}
       >
         <span className="text-[9px] [@media(min-height:520px)]:text-[11px] leading-none self-start">
           {card.rank}
@@ -130,11 +137,12 @@ function PokerCard({
 
   return (
     <div
-      className={`${dims} ${tiltClass} shrink-0 bg-gradient-to-b from-white via-[#FFFEFC] to-[#F5F7FA] border-2 ${
+      style={delayStyle}
+      className={`${dims} ${tiltClass} ${animClass} shrink-0 bg-gradient-to-b from-white via-[#FFFEFC] to-[#F5F7FA] border-2 ${
         highlight
           ? 'border-amber-400 ring-2 ring-amber-300 shadow-[0_0_18px_rgba(251,191,36,0.6)]'
           : 'border-emerald-100/90 shadow-[0_6px_16px_rgba(0,0,0,0.42)]'
-      } flex flex-col justify-between p-1 [@media(min-height:520px)]:p-1.5 font-black ${textColor} animate-pop-in`}
+      } flex flex-col justify-between p-1 [@media(min-height:520px)]:p-1.5 font-black ${textColor}`}
     >
       <div className="flex flex-col items-start leading-none">
         <span className="text-[11px] [@media(min-height:520px)]:text-base tracking-tighter">
@@ -640,12 +648,14 @@ export function PokerGame({
                   <div className="flex items-center -space-x-1.5 shrink-0">
                     {(opp.cards.length === 2 ? opp.cards : ['', '']).map((cid, idx) => (
                       <PokerCard
-                        key={`${opp.id}_${idx}`}
+                        key={`${state.handNumber}_${opp.id}_${idx}_${showOppCards ? 'show' : 'hide'}`}
                         cardId={showOppCards ? cid : undefined}
                         faceDown={!showOppCards}
                         variant="opponent"
                         highlight={isOppWinner && showOppCards && winningBestSet.has(cid)}
                         tiltClass={idx === 0 ? '-rotate-6' : 'rotate-6'}
+                        animClass="anim-card-from-top"
+                        animDelayMs={idx * 70}
                       />
                     ))}
                   </div>
@@ -663,7 +673,10 @@ export function PokerGame({
                 <span className="text-[10px] [@media(min-height:520px)]:text-xs font-extrabold uppercase tracking-wider text-amber-200/90">
                   Pot
                 </span>
-                <span className="text-sm [@media(min-height:520px)]:text-xl font-black text-amber-300 leading-none">
+                <span
+                  key={`pot-${state.pot}`}
+                  className="inline-block text-sm [@media(min-height:520px)]:text-xl font-black text-amber-300 leading-none anim-tile-pop"
+                >
                   {state.pot.toLocaleString('vi-VN')}
                 </span>
                 <span className="text-[10px] font-bold text-amber-200/80">xu</span>
@@ -690,10 +703,12 @@ export function PokerGame({
                 }
                 return (
                   <PokerCard
-                    key={cid}
+                    key={`${state.handNumber}_board_${cid}`}
                     cardId={cid}
                     variant="board"
                     highlight={winningBestSet.has(cid)}
+                    animClass="anim-card-from-top"
+                    animDelayMs={idx < 3 ? idx * 80 : 0}
                   />
                 );
               })}
@@ -754,12 +769,14 @@ export function PokerGame({
               <div className="flex items-center -space-x-2 shrink-0 pb-0.5">
                 {myPlayer.cards.map((cid, idx) => (
                   <PokerCard
-                    key={`${myPlayer.id}_${cid}_${idx}`}
+                    key={`${state.handNumber}_${myPlayer.id}_${cid}_${idx}`}
                     cardId={showMyCardsFaceUp ? cid : undefined}
                     faceDown={!showMyCardsFaceUp}
                     variant="hole"
                     tiltClass={idx === 0 ? '-rotate-4' : 'rotate-4'}
                     highlight={isMySeatWinner || (showMyCardsFaceUp && winningBestSet.has(cid))}
+                    animClass="anim-card-from-bottom"
+                    animDelayMs={idx * 75}
                   />
                 ))}
               </div>

@@ -610,18 +610,23 @@ export function PhomGame({
                     />
                   ))}
                   {opp.melds.length > 0 && (
-                    <MeldStrip
-                      melds={opp.melds}
-                      targetPlayerId={opp.id}
-                      selectedCard={selectedCard}
-                      canSendHere={
-                        isMyTurn &&
-                        myPlayer.hasLaidMelds &&
-                        myPlayer.melds.length > 0 &&
-                        (state.phase === 'melding' || state.phase === 'discarding')
-                      }
-                      onSendToMeld={handleSendToMeld}
-                    />
+                    <div
+                      key={`opp_melds_${opp.id}_${opp.melds.length}`}
+                      className="anim-tile-pop inline-flex"
+                    >
+                      <MeldStrip
+                        melds={opp.melds}
+                        targetPlayerId={opp.id}
+                        selectedCard={selectedCard}
+                        canSendHere={
+                          isMyTurn &&
+                          myPlayer.hasLaidMelds &&
+                          myPlayer.melds.length > 0 &&
+                          (state.phase === 'melding' || state.phase === 'discarding')
+                        }
+                        onSendToMeld={handleSendToMeld}
+                      />
+                    </div>
                   )}
                 </div>
               </div>
@@ -663,6 +668,7 @@ export function PhomGame({
             <div className="flex flex-col items-center gap-1">
               {state.lastDiscard ? (
                 <button
+                  key={`phom_discard_${state.lastDiscard.card.id}_${state.deck.length}`}
                   type="button"
                   disabled={!canEatNow}
                   onClick={() => {
@@ -671,9 +677,13 @@ export function PhomGame({
                     }
                   }}
                   className={`relative w-[58px] h-[80px] sm:w-[76px] sm:h-[106px] [@media(max-height:500px)]:w-[60px] [@media(max-height:500px)]:h-[80px] rounded-xl bg-[#FFFDF9] border-2 flex flex-col justify-between p-1.5 [@media(max-height:500px)]:p-1 shadow-xl transition ${
+                    state.lastDiscard.playerId === myPlayer.id
+                      ? 'anim-card-from-bottom'
+                      : 'anim-card-from-top'
+                  } ${
                     canEatNow
-                      ? 'border-amber-400 ring-4 ring-amber-400/60 hover:scale-105 cursor-pointer animate-pulse'
-                      : 'border-slate-300 cursor-default'
+                      ? 'anim-cell-ripple border-amber-400 ring-4 ring-amber-400/60 hover:scale-105 cursor-pointer animate-pulse'
+                      : 'anim-cell-ripple border-amber-300/80 cursor-default'
                   }`}
                   title={canEatNow ? 'Nhấn để Ăn Bài tạo Phỏm!' : 'Lá bài rác mới đánh'}
                 >
@@ -717,7 +727,10 @@ export function PhomGame({
             {(myPlayer.discards.length > 0 || myPlayer.melds.length > 0) && (
               <div className="hidden sm:flex flex-col gap-1 max-w-[230px] p-2 rounded-xl bg-black/20 border border-emerald-300/20">
                 {myPlayer.melds.length > 0 && (
-                  <div className="space-y-0.5">
+                  <div
+                    key={`my_melds_desk_${myPlayer.melds.length}`}
+                    className="anim-tile-pop space-y-0.5"
+                  >
                     <div className="text-[10px] font-extrabold text-emerald-200">
                       Phỏm bạn đã hạ:
                     </div>
@@ -747,7 +760,10 @@ export function PhomGame({
 
           {/* Mobile Compact Strip for My Laid Melds */}
           {myPlayer.melds.length > 0 && (
-            <div className="sm:hidden flex items-center gap-1.5 px-2 py-0.5 rounded-xl bg-black/25 border border-emerald-300/25">
+            <div
+              key={`my_melds_mob_${myPlayer.melds.length}`}
+              className="anim-tile-pop sm:hidden flex items-center gap-1.5 px-2 py-0.5 rounded-xl bg-black/25 border border-emerald-300/25"
+            >
               <span className="text-[10px] font-extrabold text-emerald-200 shrink-0">
                 Phỏm của bạn:
               </span>

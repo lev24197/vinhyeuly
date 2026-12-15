@@ -117,7 +117,8 @@ function PeelCardVisual({
 
   return (
     <div
-      className={`relative shrink-0 select-none ${dims} bg-white border-2 border-amber-200 shadow-lg flex flex-col items-center justify-center overflow-hidden animate-pop-in ${
+      key={`revealed-${card.id}`}
+      className={`relative shrink-0 select-none ${dims} bg-white border-2 border-amber-200 shadow-lg flex flex-col items-center justify-center overflow-hidden anim-tile-pop ${
         isRed ? 'text-rose-600' : 'text-slate-900'
       }`}
     >

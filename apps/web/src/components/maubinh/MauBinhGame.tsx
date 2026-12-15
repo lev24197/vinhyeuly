@@ -898,14 +898,24 @@ export function MauBinhGame({
                       </div>
 
                       <div className="space-y-1">
-                        {showdownChis.map((sc) => (
+                        {showdownChis.map((sc, chiIdx) => (
                           <div
                             key={sc.name}
                             className="flex items-center justify-between gap-1.5 bg-black/25 rounded-xl px-1.5 py-0.5"
                           >
                             <div className="flex items-center gap-0.5">
-                              {sc.cards.map((cid) => (
-                                <MauBinhCardView key={cid} cardId={cid} size="mini" />
+                              {sc.cards.map((cid, cardIdx) => (
+                                <div
+                                  key={`${state.round}_${pl.id}_${chiIdx}_${cid}`}
+                                  style={{ animationDelay: `${chiIdx * 130 + cardIdx * 35}ms` }}
+                                  className={
+                                    pl.id === actingPlayer.id
+                                      ? 'anim-card-from-bottom'
+                                      : 'anim-card-from-top'
+                                  }
+                                >
+                                  <MauBinhCardView cardId={cid} size="mini" />
+                                </div>
                               ))}
                             </div>
                             <div className="text-right min-w-0">

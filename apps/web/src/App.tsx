@@ -100,6 +100,7 @@ import { LandscapeGuard } from './components/LandscapeGuard';
 import { LobbyModal } from './components/LobbyModal';
 import { ScoreboardModal } from './components/ScoreboardModal';
 import { RoomLobbyView } from './components/monopoly/RoomLobbyView';
+import { ActionSpotlightHUD } from './components/shared';
 import { LocalTransport } from './transport/localTransport';
 import { PeerJSTransport } from './transport/peerTransport';
 import { SocketIOTransport } from './transport/socketTransport';
@@ -967,6 +968,14 @@ export function App() {
         <Suspense fallback={<GameLoadingScreen gameId={snapshot.gameId} />}>
           {renderActiveGame(snapshot, myPlayerId, t)}
         </Suspense>
+
+        {/* Global Bot Thinking & Animated Move Spotlight Toast across all 42 games */}
+        <ActionSpotlightHUD
+          gameId={snapshot.gameId}
+          state={snapshot.gameState}
+          players={snapshot.players}
+          myPlayerId={myPlayerId}
+        />
 
         {/* Post-game floating Couple Dare Wheel pill (appears when any of the 42 games finishes) */}
         {terminalMatchInfo && !dareWheelState.open && (
