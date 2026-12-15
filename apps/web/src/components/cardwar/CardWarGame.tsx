@@ -274,7 +274,8 @@ export function CardWarGame({
           )}
           <span className="inline-flex items-center gap-1 text-xs font-black text-amber-200 truncate">
             <span>⚔️</span>
-            <span className="hidden min-[480px]:inline">Chiến Trận Bài 3 Làn</span>
+            <span className="hidden md:inline">Chiến Trận Bài 3 Làn</span>
+            <span className="hidden min-[480px]:inline md:hidden">Chiến Trận</span>
             <span className="px-1.5 py-0.5 rounded bg-white/10 text-[10px] font-mono text-white/85">
               #{snapshot.roomCode}
             </span>
@@ -282,9 +283,10 @@ export function CardWarGame({
         </>
       }
       centerSlot={
-        <div className="inline-flex items-center gap-1.5 text-[11px] font-extrabold truncate">
-          <span className="px-2 py-0.5 rounded-full bg-rose-500/25 border border-rose-300/45 text-rose-100">
-            Hiệp {state.battleNumber}/{state.settings.maxRounds}
+        <div className="inline-flex items-center gap-1 sm:gap-1.5 text-[11px] font-extrabold min-w-0">
+          <span className="px-1.5 sm:px-2 py-0.5 rounded-full bg-rose-500/25 border border-rose-300/45 text-rose-100 shrink-0">
+            <span className="sm:hidden">H{state.battleNumber}/{state.settings.maxRounds}</span>
+            <span className="hidden sm:inline">Hiệp {state.battleNumber}/{state.settings.maxRounds}</span>
           </span>
           <span
             className={`px-2 py-0.5 rounded-full border truncate ${
@@ -296,14 +298,14 @@ export function CardWarGame({
             }`}
           >
             {isGameOver
-              ? '🏁 Kết thúc trận'
+              ? '🏁 Hết trận'
               : isWar
-                ? `🔥 CHIẾN TRANH #${state.warDepth}!`
+                ? `🔥 WAR #${state.warDepth}!`
                 : isReveal
-                  ? '✨ Công bố chiến thắng'
+                  ? '✨ Kết quả'
                   : canPickNow
-                    ? '⚔️ Chọn 1 lá xuất trận'
-                    : '⏳ Đợi đối thủ chọn...'}
+                    ? '⚔️ Chọn bài!'
+                    : '⏳ Chờ chọn...'}
           </span>
         </div>
       }
@@ -611,7 +613,7 @@ export function CardWarGame({
       {/* Centered Game Over Modal */}
       {isGameOver && (
         <div className="fixed inset-0 z-30 flex items-center justify-center bg-slate-950/65 backdrop-blur-sm p-3 pb-16">
-          <div className="w-full max-w-md rounded-2xl glass-panel-v3 bg-slate-900/92 border border-amber-300/45 p-4 text-white shadow-2xl">
+          <div className="w-full max-w-md rounded-2xl glass-panel-dark bg-slate-950/92 border border-amber-300/45 p-4 text-white shadow-2xl">
             <div className="flex items-center justify-center gap-2 mb-2">
               <Trophy className="w-6 h-6 text-amber-300" />
               <h2 className="text-base font-black text-amber-200">
@@ -641,7 +643,17 @@ export function CardWarGame({
                   </div>
                 ))}
             </div>
-            <div className="flex items-center justify-end gap-2">
+            <div className="flex items-center justify-end gap-2 flex-wrap">
+              {isHost && (
+                <button
+                  type="button"
+                  onClick={() => void onBackToLobby()}
+                  className="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-bold inline-flex items-center gap-1 cursor-pointer"
+                >
+                  <ArrowLeft className="w-3.5 h-3.5" />
+                  <span>Sảnh</span>
+                </button>
+              )}
               <button
                 type="button"
                 onClick={() => void handleResetGame()}

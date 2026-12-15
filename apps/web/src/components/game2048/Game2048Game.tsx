@@ -353,22 +353,35 @@ export function Game2048Game({
       celebrate={state.phase === 'game_over'}
       leftSlot={
         <>
+          {isHost && onBackToLobby && (
+            <button
+              type="button"
+              onClick={() => void onBackToLobby()}
+              className="h-7 px-2 rounded-lg bg-white/15 hover:bg-white/25 border border-white/20 inline-flex items-center gap-1 text-[11px] font-bold text-white transition cursor-pointer shrink-0"
+              title="Quay lại sảnh phòng (đổi game)"
+              aria-label="Về sảnh phòng"
+            >
+              <ArrowLeft className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">Sảnh</span>
+            </button>
+          )}
           {onLeave && (
             <button
               type="button"
               onClick={onLeave}
-              className="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white cursor-pointer"
+              className="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white cursor-pointer shrink-0"
               title="Rời phòng"
+              aria-label="Rời phòng"
             >
               <Home className="w-3.5 h-3.5" />
             </button>
           )}
-          <span className="font-black text-xs sm:text-sm tracking-tight text-cyan-200 flex items-center gap-1">
+          <span className="font-black text-xs sm:text-sm tracking-tight text-cyan-200 flex items-center gap-1 shrink-0">
             <span>🔢</span>
-            <span className="hidden min-[460px]:inline">Đấu Trường 2048</span>
+            <span className="hidden md:inline">Đấu Trường 2048</span>
           </span>
-          <span className="px-1.5 py-0.5 rounded-md bg-cyan-400/20 border border-cyan-300/35 text-[10px] font-bold text-cyan-100">
-            Mục tiêu {state.settings.targetTile}
+          <span className="hidden sm:inline-block px-1.5 py-0.5 rounded-md bg-cyan-400/20 border border-cyan-300/35 text-[10px] font-bold text-cyan-100 shrink-0">
+            Ô {state.settings.targetTile}
           </span>
         </>
       }
@@ -424,7 +437,7 @@ export function Game2048Game({
           <div className="flex items-center gap-2 sm:gap-3 h-full min-h-0">
             <div className="flex flex-col items-center justify-center gap-1.5 h-full min-h-0">
               {/* My Header & Moves Bar */}
-              <div className="w-full max-w-[240px] [@media(min-height:520px)]:max-w-[330px] rounded-xl glass-panel-v3 border border-cyan-300/45 px-2.5 py-1 space-y-1">
+              <div className="w-full max-w-[240px] [@media(min-height:520px)]:max-w-[330px] rounded-xl glass-panel-dark bg-slate-950/82 border border-cyan-300/45 px-2.5 py-1 space-y-1">
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-1.5 min-w-0">
                     <span
@@ -469,7 +482,7 @@ export function Game2048Game({
 
             {/* Compact Tactile D-Pad */}
             <div className="flex flex-col items-center justify-center gap-1.5 shrink-0">
-              <div className="grid grid-cols-3 gap-1 p-1.5 rounded-2xl glass-panel-v3 border border-cyan-300/35">
+              <div className="grid grid-cols-3 gap-1 p-1.5 rounded-2xl glass-panel-dark bg-slate-950/82 border border-cyan-300/35">
                 <div />
                 <button
                   type="button"
@@ -544,7 +557,7 @@ export function Game2048Game({
               </div>
             )}
 
-            <div className="w-full max-w-[205px] [@media(min-height:520px)]:max-w-[280px] rounded-xl glass-panel-v3 border border-fuchsia-300/45 px-2.5 py-1 space-y-1">
+            <div className="w-full max-w-[205px] [@media(min-height:520px)]:max-w-[280px] rounded-xl glass-panel-dark bg-slate-950/82 border border-fuchsia-300/45 px-2.5 py-1 space-y-1">
               <div className="flex items-center justify-between gap-1.5">
                 <div className="flex items-center gap-1.5 min-w-0">
                   <span
@@ -595,7 +608,7 @@ export function Game2048Game({
       {/* Centered Game Over Modal */}
       {state.phase === 'game_over' && (
         <div className="fixed inset-0 z-40 flex items-center justify-center bg-slate-950/70 backdrop-blur-sm p-3">
-          <div className="w-full max-w-md rounded-3xl glass-panel-v3 border border-cyan-300/50 p-4 [@media(min-height:520px)]:p-6 text-center shadow-2xl space-y-3">
+          <div className="w-full max-w-md rounded-3xl glass-panel-dark bg-slate-950/90 border border-cyan-300/50 p-4 [@media(min-height:520px)]:p-6 text-center shadow-2xl space-y-3">
             <div className="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-cyan-400/25 border border-cyan-200/60 text-amber-200 mx-auto">
               <Trophy className="w-6 h-6" />
             </div>
@@ -657,7 +670,7 @@ export function Game2048Game({
       {/* Rules Modal */}
       {showRules && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 backdrop-blur-sm p-3">
-          <div className="w-full max-w-md rounded-3xl glass-panel-v3 border border-white/20 p-4 space-y-2.5 text-left">
+          <div className="w-full max-w-md rounded-3xl glass-panel-dark bg-slate-950/90 border border-white/20 p-4 space-y-2.5 text-left">
             <div className="flex items-center justify-between">
               <h3 className="font-black text-base text-cyan-200">🔢 Luật Đấu Trường 2048 Song Song</h3>
               <button
@@ -680,7 +693,7 @@ export function Game2048Game({
 
       {/* Chat Drawer */}
       {showChat && onSendChat && (
-        <div className="fixed right-2 top-11 bottom-2 w-64 sm:w-72 z-40 rounded-2xl glass-panel-v3 border border-white/20 flex flex-col overflow-hidden shadow-2xl">
+        <div className="fixed right-2 top-11 bottom-2 w-64 sm:w-72 z-40 rounded-2xl glass-panel-dark bg-slate-950/90 border border-white/20 flex flex-col overflow-hidden shadow-2xl">
           <div className="flex items-center justify-between px-3 py-2 border-b border-white/15">
             <span className="text-xs font-black text-cyan-100">💬 Trò chuyện</span>
             <button

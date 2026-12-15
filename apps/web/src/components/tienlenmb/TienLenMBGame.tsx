@@ -502,7 +502,8 @@ export function TienLenMBGame({
           )}
           <span className="inline-flex items-center gap-1 text-xs font-black tracking-tight text-amber-200 truncate">
             <span>🎴</span>
-            <span className="hidden min-[480px]:inline">Tiến Lên MB</span>
+            <span className="hidden md:inline">Tiến Lên MB</span>
+            <span className="hidden min-[480px]:inline md:hidden">TLMB</span>
             <span className="px-1.5 py-0.5 rounded bg-white/10 text-[10px] font-mono text-white/85">
               #{snapshot.roomCode}
             </span>
@@ -510,9 +511,10 @@ export function TienLenMBGame({
         </>
       }
       centerSlot={
-        <div className="inline-flex items-center gap-1.5 text-[11px] font-extrabold truncate">
-          <span className="px-2 py-0.5 rounded-full bg-emerald-400/20 border border-emerald-300/40 text-emerald-100">
-            Vòng {state.roundNumber}
+        <div className="inline-flex items-center gap-1 sm:gap-1.5 text-[11px] font-extrabold min-w-0">
+          <span className="px-1.5 sm:px-2 py-0.5 rounded-full bg-emerald-400/20 border border-emerald-300/40 text-emerald-100 shrink-0">
+            <span className="sm:hidden">V{state.roundNumber}</span>
+            <span className="hidden sm:inline">Vòng {state.roundNumber}</span>
           </span>
           <span
             className={`px-2 py-0.5 rounded-full border truncate ${
@@ -522,10 +524,10 @@ export function TienLenMBGame({
             }`}
           >
             {isRoundOver
-              ? '🏁 Kết thúc vòng'
+              ? '🏁 Hết vòng'
               : isMyTurn
-                ? '⚡ Lượt của bạn!'
-                : `⏳ Lượt ${currentPlayer?.name ?? '...'}`}
+                ? '⚡ Lượt bạn!'
+                : `⏳ ${currentPlayer?.name ?? '...'}`}
           </span>
         </div>
       }
@@ -825,7 +827,7 @@ export function TienLenMBGame({
       {/* Round Over Centered Summary Modal (clear of bottom-right Dare Wheel pill) */}
       {isRoundOver && (
         <div className="fixed inset-0 z-30 flex items-center justify-center bg-slate-950/60 backdrop-blur-sm p-3 pb-16">
-          <div className="w-full max-w-md rounded-2xl glass-panel-v3 bg-slate-900/92 border border-amber-300/40 p-3.5 [@media(min-height:520px)]:p-5 shadow-2xl text-white">
+          <div className="w-full max-w-md rounded-2xl glass-panel-dark bg-slate-950/92 border border-amber-300/40 p-3.5 [@media(min-height:520px)]:p-5 shadow-2xl text-white">
             <div className="flex items-center justify-between gap-2 mb-2">
               <div className="flex items-center gap-2">
                 <Trophy className="w-5 h-5 text-amber-300" />
@@ -875,7 +877,17 @@ export function TienLenMBGame({
               })}
             </div>
 
-            <div className="flex items-center justify-end gap-2">
+            <div className="flex items-center justify-end gap-2 flex-wrap">
+              {isHost && (
+                <button
+                  type="button"
+                  onClick={() => void onBackToLobby()}
+                  className="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-bold inline-flex items-center gap-1 cursor-pointer"
+                >
+                  <ArrowLeft className="w-3.5 h-3.5" />
+                  <span>Sảnh</span>
+                </button>
+              )}
               <button
                 type="button"
                 onClick={() => void handleResetGame()}

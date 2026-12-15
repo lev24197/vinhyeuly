@@ -518,7 +518,7 @@ export function HubPage({
                   >
                     Chọn nhân vật dễ thương
                   </span>
-                  <div className="grid grid-cols-3 gap-1.5">
+                  <div className="grid grid-cols-2 lg:grid-cols-3 gap-1.5">
                     {PLAYER_AVATARS.map((av) => {
                       const selected = av.id === profile.avatarId;
                       return (

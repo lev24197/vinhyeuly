@@ -497,7 +497,7 @@ export function CoupleQuizGame({
                       : isMyLockedPick
                         ? theme.selected
                         : state.phase === 'reveal' && votersForOption.length === 0
-                          ? 'bg-white/60 border-slate-200/70 opacity-65'
+                          ? 'bg-white/90 border-slate-200/80 opacity-90'
                           : theme.idle
                   } ${canPickOption ? 'cursor-pointer active:scale-[0.98]' : 'cursor-default'}`}
                 >

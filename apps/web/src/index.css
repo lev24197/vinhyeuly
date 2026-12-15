@@ -34,43 +34,6 @@
 }
 
 /* UI 3.0 Glassmorphism 2.0, Tactile Arcade 3D Buttons & Shimmer Foil */
-.glass-panel-v3 {
-  background: var(--glass-bg, rgba(255, 255, 255, 0.72));
-  border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.35));
-  backdrop-filter: blur(14px) saturate(1.25);
-  -webkit-backdrop-filter: blur(14px) saturate(1.25);
-  box-shadow:
-    0 8px 28px -8px rgba(15, 23, 42, 0.2),
-    inset 0 1px 0 rgba(255, 255, 255, 0.4);
-}
-
-.arcade-btn-3d {
-  position: relative;
-  transform: translateY(0);
-  transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.14s ease, filter 0.14s ease;
-  box-shadow:
-    0 4px 0 rgba(15, 23, 42, 0.26),
-    0 8px 18px -6px var(--accent-glow, rgba(255, 107, 139, 0.38)),
-    inset 0 1px 0 rgba(255, 255, 255, 0.38);
-}
-
-.arcade-btn-3d:hover:not(:disabled) {
-  transform: translateY(-1px);
-  filter: brightness(1.04);
-  box-shadow:
-    0 5px 0 rgba(15, 23, 42, 0.26),
-    0 12px 22px -6px var(--accent-glow, rgba(255, 107, 139, 0.46)),
-    inset 0 1px 0 rgba(255, 255, 255, 0.45);
-}
-
-.arcade-btn-3d:active:not(:disabled) {
-  transform: translateY(2px);
-  box-shadow:
-    0 1px 0 rgba(15, 23, 42, 0.28),
-    0 3px 8px -3px var(--accent-glow, rgba(255, 107, 139, 0.3)),
-    inset 0 1px 0 rgba(255, 255, 255, 0.25);
-}
-
 @keyframes shimmerFoilSweep {
   0% {
     transform: translateX(-140%) skewX(-22deg);
@@ -80,24 +43,71 @@
   }
 }
 
-.shimmer-foil {
-  position: relative;
-  overflow: hidden;
-}
+@layer components {
+  .glass-panel-v3 {
+    background: var(--glass-bg, rgba(255, 255, 255, 0.72));
+    border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.35));
+    backdrop-filter: blur(14px) saturate(1.25);
+    -webkit-backdrop-filter: blur(14px) saturate(1.25);
+    box-shadow:
+      0 8px 28px -8px rgba(15, 23, 42, 0.2),
+      inset 0 1px 0 rgba(255, 255, 255, 0.4);
+  }
 
-.shimmer-foil::after {
-  content: '';
-  pointer-events: none;
-  position: absolute;
-  inset: 0;
-  width: 45%;
-  background: linear-gradient(
-    90deg,
-    transparent 0%,
-    rgba(255, 255, 255, 0.42) 50%,
-    transparent 100%
-  );
-  animation: shimmerFoilSweep 2.6s ease-in-out infinite;
+  .glass-panel-dark {
+    background: rgba(15, 23, 42, 0.80);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+  }
+
+  .arcade-btn-3d {
+    position: relative;
+    transform: translateY(0);
+    transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.14s ease, filter 0.14s ease;
+    box-shadow:
+      0 4px 0 rgba(15, 23, 42, 0.26),
+      0 8px 18px -6px var(--accent-glow, rgba(255, 107, 139, 0.38)),
+      inset 0 1px 0 rgba(255, 255, 255, 0.38);
+  }
+
+  .arcade-btn-3d:hover:not(:disabled) {
+    transform: translateY(-1px);
+    filter: brightness(1.04);
+    box-shadow:
+      0 5px 0 rgba(15, 23, 42, 0.26),
+      0 12px 22px -6px var(--accent-glow, rgba(255, 107, 139, 0.46)),
+      inset 0 1px 0 rgba(255, 255, 255, 0.45);
+  }
+
+  .arcade-btn-3d:active:not(:disabled) {
+    transform: translateY(2px);
+    box-shadow:
+      0 1px 0 rgba(15, 23, 42, 0.28),
+      0 3px 8px -3px var(--accent-glow, rgba(255, 107, 139, 0.3)),
+      inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  }
+
+  .shimmer-foil {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .shimmer-foil::after {
+    content: '';
+    pointer-events: none;
+    position: absolute;
+    inset: 0;
+    width: 45%;
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      rgba(255, 255, 255, 0.42) 50%,
+      transparent 100%
+    );
+    animation: shimmerFoilSweep 2.6s ease-in-out infinite;
+  }
 }
 
 .safe-px {

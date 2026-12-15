@@ -106,9 +106,9 @@ export function YahtzeeGame({
     Array<ReactionEvent & { leftPct: number }>
   >([]);
 
-  const prevRollSigRef = useRef<string>(
-    `${state.turnNumber}_${state.rollsLeft}_${state.hasRolledThisTurn}`
-  );
+  const rollSig = `${state.roundNumber}_${state.turnNumber}_${state.rollsLeft}_${state.hasRolledThisTurn}_${state.logs[0]?.id ?? ''}`;
+  const prevRollSigRef = useRef<string>(rollSig);
+  const rollTimerRef = useRef<number | null>(null);
   const prevWinnerIdRef = useRef<string | null>(state.winnerId);
   const prevChatCountRef = useRef<number>(snapshot.chat.length);
   const seenReactionIdsRef = useRef<Set<string>>(
@@ -116,24 +116,42 @@ export function YahtzeeGame({
   );
   const chatEndRef = useRef<HTMLDivElement>(null);
 
+  const clearRollTimer = () => {
+    if (rollTimerRef.current !== null) {
+      window.clearTimeout(rollTimerRef.current);
+      rollTimerRef.current = null;
+    }
+  };
+
+  useEffect(() => () => clearRollTimer(), []);
+
   // Follow active turn's player scorecard automatically when turn changes
   useEffect(() => {
     setViewingPlayerId(currentPlayer.id);
   }, [currentPlayer.id, state.turnNumber]);
 
+  // Clear spinning immediately on rematch/reset/turn-end
+  useEffect(() => {
+    if (state.phase !== 'playing' || !state.hasRolledThisTurn) {
+      clearRollTimer();
+      setIsRolling(false);
+    }
+  }, [state.phase, state.roundNumber, state.hasRolledThisTurn]);
+
   // Trigger 3D 5-dice tumble animation when a roll occurs
   useEffect(() => {
-    const sig = `${state.turnNumber}_${state.rollsLeft}_${state.hasRolledThisTurn}`;
-    if (sig !== prevRollSigRef.current) {
-      prevRollSigRef.current = sig;
-      if (state.hasRolledThisTurn) {
-        setIsRolling(true);
-        soundManager.playDice();
-        const timer = window.setTimeout(() => setIsRolling(false), 480);
-        return () => window.clearTimeout(timer);
-      }
+    if (rollSig === prevRollSigRef.current) return;
+    prevRollSigRef.current = rollSig;
+    if (state.hasRolledThisTurn) {
+      setIsRolling(true);
+      soundManager.playDice();
+      clearRollTimer();
+      rollTimerRef.current = window.setTimeout(() => {
+        rollTimerRef.current = null;
+        setIsRolling(false);
+      }, 480);
     }
-  }, [state.turnNumber, state.rollsLeft, state.hasRolledThisTurn]);
+  }, [rollSig, state.hasRolledThisTurn]);
 
   // Confetti on match finish
   useEffect(() => {
@@ -217,8 +235,16 @@ export function YahtzeeGame({
     if (!isMyTurn || state.rollsLeft <= 0 || isRolling) return;
     setIsRolling(true);
     soundManager.playDice();
+    clearRollTimer();
+    rollTimerRef.current = window.setTimeout(() => {
+      rollTimerRef.current = null;
+      setIsRolling(false);
+    }, 520);
     const res = await dispatchAction({ type: 'roll_dice', playerId: actingPlayerId });
-    if (!res.ok) setIsRolling(false);
+    if (!res.ok) {
+      clearRollTimer();
+      setIsRolling(false);
+    }
   };
 
   const handleToggleHold = async (dieIndex: number) => {
@@ -442,6 +468,8 @@ export function YahtzeeGame({
               type="button"
               onClick={() => void onBackToLobby()}
               className="flex items-center gap-1 rounded-lg bg-white/10 hover:bg-white/20 px-2 py-1 text-[11px] font-bold transition cursor-pointer"
+              title="Quay lại sảnh phòng"
+              aria-label="Quay lại sảnh phòng"
             >
               <Home className="w-3.5 h-3.5" />
               <span className="hidden md:inline">Sảnh</span>
@@ -526,9 +554,9 @@ export function YahtzeeGame({
                   : !isMyTurn
                     ? `Chờ ${currentPlayer.name}...`
                     : !state.hasRolledThisTurn
-                      ? '🎲 Tung 5 Xúc Xắc!'
+                      ? 'Tung 5 Xúc Xắc!'
                       : state.rollsLeft > 0
-                        ? `🎲 Tung Lại (còn ${state.rollsLeft} lần)`
+                        ? `Tung Lại (còn ${state.rollsLeft} lần)`
                         : 'Chọn ô điểm bên phải →'}
               </button>
             ) : (

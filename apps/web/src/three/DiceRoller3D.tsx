@@ -107,7 +107,10 @@ function Dice2DFallbackFace({
   size: 'sm' | 'md';
 }) {
   const faceIdx = valueToFaceIndex(value, faceMode);
-  const dimClass = size === 'sm' ? 'w-12 h-12 rounded-xl' : 'w-16 h-16 rounded-2xl';
+  const dimClass =
+    size === 'sm'
+      ? 'h-full max-h-12 aspect-square rounded-xl'
+      : 'h-full max-h-16 aspect-square rounded-2xl';
 
   if (faceMode === 'baucua') {
     const meta = BAUCUA_SYMBOLS[faceIdx] ?? BAUCUA_SYMBOLS[0];
@@ -366,8 +369,14 @@ export function DiceRoller3D({
       role="group"
       aria-label={faceMode === 'baucua' ? 'Xúc xắc Bầu Cua 3D' : 'Xúc xắc 3D'}
     >
+      {/* Keep WebGL mount node always attached so 2D -> 3D toggling cleanly recreates the canvas */}
+      <div
+        ref={containerRef}
+        className={`h-full w-full ${show2D ? 'invisible pointer-events-none absolute inset-0' : ''}`}
+      />
+
       {show2D ? (
-        <div className="flex h-full w-full items-center justify-center gap-2.5 px-2">
+        <div className="relative flex h-full w-full items-center justify-center gap-2.5 px-2">
           {clampedValues.map((val, idx) => {
             const held = heldIndices.includes(idx);
             const Interactive = onToggleHold ? 'button' : 'div';
@@ -404,7 +413,6 @@ export function DiceRoller3D({
         </div>
       ) : (
         <>
-          <div ref={containerRef} className="h-full w-full" />
           {/* Transparent hit-button overlay for accessible Yahtzee hold toggles */}
           {(onToggleHold || heldIndices.length > 0) && (
             <div className="pointer-events-none absolute inset-0 flex items-center justify-center">

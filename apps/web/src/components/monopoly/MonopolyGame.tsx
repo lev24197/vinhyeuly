@@ -93,6 +93,8 @@ export function MonopolyGame({
   const prevChatLenRef = useRef<number>(snapshot.chat.length);
   const prevTurnMoveKey = useRef<string>('');
   const prevCardTs = useRef<number | null>(null);
+  const diceRollTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const pawnAnimTimersRef = useRef<Array<ReturnType<typeof setTimeout>>>([]);
 
   // Track unread chat messages for compact landscape tab badge
   useEffect(() => {
@@ -129,24 +131,68 @@ export function MonopolyGame({
   const isMyTurn = currentPlayer.id === actingPlayerId;
   const actingPlayer = getPlayer(state, actingPlayerId);
 
-  // Animate step-by-step pawn movement & dice tumble
-  useEffect(() => {
-    const moveKey = `${state.turnCount}_${state.lastMovePlayerId}_${state.lastMovePath.join(',')}_${state.lastDice?.join(',') ?? ''}`;
-    if (moveKey === prevTurnMoveKey.current) return;
-    prevTurnMoveKey.current = moveKey;
+  const latestRollLogId = useMemo(
+    () =>
+      state.logs.find(
+        (l) => l.emoji === '🎲' || (l.emoji === '🚨' && l.message.includes('tung đôi'))
+      )?.id ?? '',
+    [state.logs]
+  );
+  const lastMovePathKey = state.lastMovePath.join(',');
 
-    if (!state.lastMovePlayerId || state.lastMovePath.length === 0) {
+  // Clear pending dice/pawn animation timers on unmount
+  useEffect(() => {
+    return () => {
+      if (diceRollTimerRef.current) clearTimeout(diceRollTimerRef.current);
+      pawnAnimTimersRef.current.forEach(clearTimeout);
+    };
+  }, []);
+
+  // Ensure rolling visual resets cleanly on game over or fresh round state
+  useEffect(() => {
+    if (state.phase === 'game_over' || state.lastDice === null) {
+      if (diceRollTimerRef.current) {
+        clearTimeout(diceRollTimerRef.current);
+        diceRollTimerRef.current = null;
+      }
+      setIsRollingVisual(false);
+    }
+  }, [state.phase, state.lastDice]);
+
+  // Animate step-by-step pawn movement & dice tumble (keyed strictly by unique roll log ID + ref timers
+  // so subsequent actions like BUY_PROPERTY / END_TURN / doubles can NEVER cancel stopDice or freeze pawns!)
+  useEffect(() => {
+    if (!latestRollLogId) {
+      prevTurnMoveKey.current = '';
+      setAnimatedPositions({});
+      setIsRollingVisual(false);
+      return;
+    }
+    if (latestRollLogId === prevTurnMoveKey.current) return;
+    prevTurnMoveKey.current = latestRollLogId;
+
+    if (diceRollTimerRef.current) {
+      clearTimeout(diceRollTimerRef.current);
+      diceRollTimerRef.current = null;
+    }
+    pawnAnimTimersRef.current.forEach(clearTimeout);
+    pawnAnimTimersRef.current = [];
+
+    soundManager.playDice();
+    setIsRollingVisual(true);
+    diceRollTimerRef.current = setTimeout(() => {
+      diceRollTimerRef.current = null;
+      setIsRollingVisual(false);
+    }, 450);
+
+    const path = lastMovePathKey ? lastMovePathKey.split(',').map(Number) : [];
+    if (!state.lastMovePlayerId || path.length === 0) {
       setAnimatedPositions({});
       return;
     }
 
     const moverId = state.lastMovePlayerId;
-    const path = state.lastMovePath;
-    soundManager.playDice();
-    setIsRollingVisual(true);
-    const stopDice = setTimeout(() => setIsRollingVisual(false), 450);
-
-    const timers: ReturnType<typeof setTimeout>[] = [stopDice];
+    const timers: Array<ReturnType<typeof setTimeout>> = [];
     path.forEach((tileIdx, stepIdx) => {
       const t = setTimeout(() => {
         setAnimatedPositions((prev) => ({ ...prev, [moverId]: tileIdx }));
@@ -162,9 +208,8 @@ export function MonopolyGame({
       });
     }, 180 + path.length * 95 + 120);
     timers.push(clearT);
-
-    return () => timers.forEach(clearTimeout);
-  }, [state.turnCount, state.lastMovePlayerId, state.lastMovePath, state.lastDice]);
+    pawnAnimTimersRef.current = timers;
+  }, [latestRollLogId, state.lastMovePlayerId, lastMovePathKey]);
 
   // Card popup sound
   useEffect(() => {

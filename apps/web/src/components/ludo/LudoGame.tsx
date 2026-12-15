@@ -220,6 +220,7 @@ export function LudoGame({
   const prevRollKey = useRef<string>('');
   const prevMoveTs = useRef<number | null>(null);
   const prevWinnerId = useRef<string | null>(null);
+  const diceRollTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // Follow active human automatically in local pass-and-play mode
   const actingPlayerId = useMemo(() => {
@@ -260,19 +261,49 @@ export function LudoGame({
     return () => document.removeEventListener('fullscreenchange', handleFsChange);
   }, []);
 
-  // Dice roll tumble & sound
-  useEffect(() => {
-    const rollKey = `${state.round}_${state.turnCount}_${state.phase}_${state.lastDice ?? ''}_${state.consecutiveSixes}_${state.logs[0]?.id ?? ''}`;
-    if (rollKey === prevRollKey.current) return;
-    prevRollKey.current = rollKey;
+  const latestRollLogId = useMemo(
+    () => state.logs.find((l) => l.emoji === '🎲' || l.emoji === '😱')?.id ?? '',
+    [state.logs]
+  );
 
-    if (state.lastDice !== null && (state.phase === 'choosing_move' || state.lastBanner?.includes('MẤT LƯỢT'))) {
-      soundManager.playDice();
-      setIsRollingVisual(true);
-      const t = setTimeout(() => setIsRollingVisual(false), 380);
-      return () => clearTimeout(t);
+  // Clear dice roll timer on unmount
+  useEffect(() => {
+    return () => {
+      if (diceRollTimerRef.current) clearTimeout(diceRollTimerRef.current);
+    };
+  }, []);
+
+  // Ensure rolling visual always resets cleanly on game over or rematch/round reset
+  useEffect(() => {
+    if (state.phase === 'game_over' || state.lastDice === null) {
+      if (diceRollTimerRef.current) {
+        clearTimeout(diceRollTimerRef.current);
+        diceRollTimerRef.current = null;
+      }
+      setIsRollingVisual(false);
     }
-  }, [state.round, state.turnCount, state.phase, state.lastDice, state.consecutiveSixes, state.lastBanner, state.logs]);
+  }, [state.phase, state.lastDice, state.round]);
+
+  // Dice roll tumble & sound (keyed strictly by unique roll log ID + ref timer so fast
+  // MOVE_TOKEN clicks, consecutive 1/6 bonus rolls, or REMATCH can NEVER leave isRollingVisual stuck true!)
+  useEffect(() => {
+    if (!latestRollLogId || state.lastDice === null) {
+      prevRollKey.current = latestRollLogId;
+      return;
+    }
+    if (latestRollLogId === prevRollKey.current) return;
+    prevRollKey.current = latestRollLogId;
+
+    if (diceRollTimerRef.current) {
+      clearTimeout(diceRollTimerRef.current);
+    }
+    soundManager.playDice();
+    setIsRollingVisual(true);
+    diceRollTimerRef.current = setTimeout(() => {
+      diceRollTimerRef.current = null;
+      setIsRollingVisual(false);
+    }, 380);
+  }, [latestRollLogId, state.lastDice]);
 
   // Move sounds (kick / finish / spawn)
   useEffect(() => {
@@ -1024,7 +1055,7 @@ export function LudoGame({
         </div>
 
         {/* Right Panel: Compact Players + Tactile 3D Die & Moves + Tabbed Chat/Logs */}
-        <aside className="w-[235px] sm:w-[300px] lg:w-[340px] shrink-0 h-full flex flex-col gap-1.5 sm:gap-2 min-h-0">
+        <aside className="w-[235px] sm:w-[300px] lg:w-[340px] shrink-0 h-full flex flex-col gap-1.5 sm:gap-2 [@media(max-height:500px)]:gap-1 min-h-0">
           {/* Compact Player Cards Grid */}
           <div className="shrink-0 grid grid-cols-2 gap-1 sm:gap-1.5">
             {state.players.map((player) => {
@@ -1040,7 +1071,7 @@ export function LudoGame({
                     borderColor: isTurn ? slotMeta.accentHex : slotMeta.borderHex,
                     backgroundColor: isTurn ? slotMeta.pastelBg : '#FFFFFF',
                   }}
-                  className={`rounded-xl sm:rounded-2xl border-2 px-1.5 py-1 sm:px-2.5 sm:py-1.5 transition-all ${
+                  className={`rounded-xl sm:rounded-2xl border-2 px-1.5 py-1 sm:px-2.5 sm:py-1.5 [@media(max-height:500px)]:py-0.5 transition-all ${
                     isTurn ? 'shadow-sm scale-[1.01]' : 'opacity-90'
                   }`}
                 >
@@ -1107,8 +1138,8 @@ export function LudoGame({
           </div>
 
           {/* Tactile 3D Die + Turn Action Card */}
-          <div className="shrink-0 glass-panel-v3 bg-white/92 rounded-2xl p-2 sm:p-2.5 space-y-1.5 sm:space-y-2">
-            <div className="flex items-center gap-2 sm:gap-2.5">
+          <div className="shrink-0 glass-panel-v3 bg-white/92 rounded-2xl p-2 sm:p-2.5 [@media(max-height:500px)]:p-1.5 space-y-1.5 sm:space-y-2 [@media(max-height:500px)]:space-y-1">
+            <div className="flex items-center gap-2 sm:gap-2.5 [@media(max-height:500px)]:gap-1.5">
               <button
                 type="button"
                 onClick={
@@ -1118,7 +1149,7 @@ export function LudoGame({
                 }
                 disabled={!canRollNow}
                 title={canRollNow ? 'Bấm để tung xúc xắc 3D!' : `Xúc xắc: ${state.lastDice ?? 1}`}
-                className={`relative shrink-0 rounded-2xl border-2 p-0.5 transition ${
+                className={`relative shrink-0 rounded-xl [@media(min-height:501px)]:rounded-2xl border-2 p-0.5 transition ${
                   (state.lastDice ?? 1) === 6
                     ? 'border-amber-400 bg-amber-50/90 shadow-md shadow-amber-300/40'
                     : 'border-rose-300 bg-white/90 shadow-sm'
@@ -1128,7 +1159,7 @@ export function LudoGame({
                   values={[state.lastDice ?? 1]}
                   size="sm"
                   rolling={isRollingVisual}
-                  className="!h-12 !min-w-[52px] w-12 sm:!h-14 sm:w-14"
+                  className="!h-10 !min-w-[40px] w-10 [@media(min-height:501px)]:!h-14 [@media(min-height:501px)]:!min-w-[56px] [@media(min-height:501px)]:w-14"
                 />
                 {(state.lastDice ?? 1) === 6 && !isRollingVisual && (
                   <span className="pointer-events-none absolute -top-1.5 -right-1.5 text-[10px] leading-none bg-amber-400 text-white font-black px-1 py-0.5 rounded-full shadow-xs">
@@ -1137,7 +1168,7 @@ export function LudoGame({
                 )}
               </button>
 
-              <div className="flex-1 min-w-0 space-y-1">
+              <div className="flex-1 min-w-0 space-y-1 [@media(max-height:500px)]:space-y-0.5">
                 <div className="flex items-center gap-1 flex-wrap">
                   <span
                     className="inline-flex items-center gap-1 text-[10px] sm:text-xs font-black px-2 py-0.5 rounded-full text-white truncate max-w-full"
@@ -1158,7 +1189,7 @@ export function LudoGame({
                     onClick={() =>
                       void dispatchAction({ type: 'ROLL_DICE', playerId: actingPlayerId })
                     }
-                    className="arcade-btn-3d w-full py-1.5 sm:py-2 px-2.5 rounded-xl bg-gradient-to-r from-[#FF6B8B] to-[#FF8E72] text-white font-black text-xs sm:text-sm flex items-center justify-center gap-1.5 cursor-pointer"
+                    className="arcade-btn-3d w-full py-1.5 sm:py-2 [@media(max-height:500px)]:py-1 px-2.5 rounded-xl bg-gradient-to-r from-[#FF6B8B] to-[#FF8E72] text-white font-black text-xs sm:text-sm flex items-center justify-center gap-1.5 cursor-pointer"
                   >
                     <Dices className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                     {state.mustRollAgain ? 'Tung Tiếp!' : 'Tung Xúc Xắc!'}
@@ -1166,13 +1197,18 @@ export function LudoGame({
                 )}
 
                 {canChooseToken && (
-                  <div className="text-[10px] sm:text-xs font-extrabold text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-2 py-1 leading-tight">
-                    ✨ Ra <strong>{state.lastDice}</strong>! Bấm ngựa phát sáng hoặc chọn bên dưới:
+                  <div className="text-[10px] sm:text-xs font-extrabold text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-2 py-1 [@media(max-height:500px)]:py-0.5 [@media(max-height:500px)]:truncate leading-tight">
+                    <span className="[@media(min-height:501px)]:hidden">
+                      ✨ Ra <strong>{state.lastDice}</strong>! Chọn ngựa bên dưới:
+                    </span>
+                    <span className="hidden [@media(min-height:501px)]:inline">
+                      ✨ Ra <strong>{state.lastDice}</strong>! Bấm ngựa phát sáng hoặc chọn bên dưới:
+                    </span>
                   </div>
                 )}
 
                 {!isMyTurn && state.phase !== 'game_over' && (
-                  <div className="text-[10px] sm:text-xs font-bold text-slate-500 bg-rose-50/70 rounded-lg px-2 py-1 truncate">
+                  <div className="text-[10px] sm:text-xs font-bold text-slate-500 bg-rose-50/70 rounded-lg px-2 py-1 [@media(max-height:500px)]:py-0.5 truncate">
                     {currentPlayer.isBot
                       ? `🤖 ${currentPlayer.name} đang đi...`
                       : `⏳ Đang chờ ${currentPlayer.name}...`}
@@ -1194,9 +1230,9 @@ export function LudoGame({
               </div>
             </div>
 
-            {/* Quick Movable Horse Buttons (Ngựa #1..#4) */}
+            {/* Quick Movable Horse Buttons (compact 4-col single row on <=500px height so Chat never clips!) */}
             {canChooseToken && (
-              <div className="grid grid-cols-2 gap-1 sm:gap-1.5">
+              <div className="grid grid-cols-4 [@media(min-height:501px)]:grid-cols-2 gap-1 [@media(min-height:501px)]:gap-1.5">
                 {state.validTokenIndices.map((tokenIdx) => {
                   const hint = getMoveHint(state, currentPlayer, tokenIdx);
                   const slotMeta = LUDO_SLOT_META[currentPlayer.slot];
@@ -1219,12 +1255,13 @@ export function LudoGame({
                         backgroundColor:
                           hint.willKick || hint.willFinish ? '#FFFBEB' : slotMeta.pastelBg,
                       }}
-                      className="px-2 py-1 sm:py-1.5 rounded-xl border-2 text-left hover:brightness-98 active:scale-[0.97] transition cursor-pointer flex items-center justify-between gap-1"
+                      title={`Ngựa #${tokenIdx + 1} (${hint.label})`}
+                      className="px-1 py-1 [@media(min-height:501px)]:px-2 [@media(min-height:501px)]:py-1.5 rounded-lg [@media(min-height:501px)]:rounded-xl border-2 text-center [@media(min-height:501px)]:text-left hover:brightness-98 active:scale-[0.97] transition cursor-pointer flex items-center justify-center [@media(min-height:501px)]:justify-between gap-0.5 [@media(min-height:501px)]:gap-1"
                     >
-                      <span className="font-black text-[10px] sm:text-xs text-[#2D1B2E]">
-                        Ngựa #{tokenIdx + 1}
+                      <span className="font-black text-[10px] sm:text-xs text-[#2D1B2E] whitespace-nowrap">
+                        <span className="hidden [@media(min-height:501px)]:inline">Ngựa </span>#{tokenIdx + 1}
                       </span>
-                      <span className="text-[9px] sm:text-[10px] font-extrabold text-rose-600 truncate">
+                      <span className="hidden [@media(min-height:501px)]:inline text-[9px] sm:text-[10px] font-extrabold text-rose-600 truncate">
                         {hint.label}
                       </span>
                     </button>

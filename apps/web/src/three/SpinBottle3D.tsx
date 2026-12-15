@@ -189,8 +189,8 @@ export function SpinBottle3D({
     }
     setFallbackMode(false);
 
-    stage.camera.position.set(0, 5.2, 3.6);
-    stage.camera.lookAt(0, 0, 0);
+    stage.camera.position.set(0, 6.2, 4.5);
+    stage.camera.lookAt(0, -0.08, 0);
 
     // Lighting
     const ambient = new AmbientLight(0xffffff, 0.9);
@@ -350,7 +350,13 @@ export function SpinBottle3D({
       role="img"
       aria-label="Chai thủy tinh xoay 3D"
     >
-      {show2D ? (
+      {/* Keep WebGL mount node always attached so 2D -> 3D toggling cleanly recreates the canvas */}
+      <div
+        ref={containerRef}
+        className={`h-full w-full ${show2D ? 'invisible pointer-events-none absolute inset-0' : ''}`}
+      />
+
+      {show2D && (
         <div className="relative flex h-full w-full items-center justify-center">
           {/* Wooden coaster circle */}
           <div className="h-[88%] w-[88%] rounded-full border-4 border-amber-400/80 bg-gradient-to-br from-amber-900 via-[#5A3219] to-amber-950 shadow-xl flex items-center justify-center">
@@ -386,8 +392,6 @@ export function SpinBottle3D({
             </div>
           </div>
         </div>
-      ) : (
-        <div ref={containerRef} className="h-full w-full" />
       )}
     </div>
   );

@@ -266,7 +266,10 @@ export function SnakesLaddersGame({
     Array<ReactionEvent & { leftPct: number }>
   >([]);
 
-  const prevTurnCountRef = useRef<number>(state.turnCount);
+  const rollFingerprint = `${state.roundNumber}_${state.logs[0]?.id ?? ''}_${state.turnCount}_${state.lastMove?.playerId ?? ''}_${state.lastMove?.fromPos ?? ''}_${state.lastMove?.finalPos ?? ''}_${state.lastMove?.dice ?? ''}_${state.consecutiveSixes}`;
+  const prevRollFingerprintRef = useRef<string>(rollFingerprint);
+  const prevRoundNumberRef = useRef<number>(state.roundNumber);
+  const rollTimerRef = useRef<number | null>(null);
   const prevWinnerIdRef = useRef<string | null>(state.winnerId);
   const prevChatCountRef = useRef<number>(snapshot.chat.length);
   const seenReactionIdsRef = useRef<Set<string>>(
@@ -274,25 +277,49 @@ export function SnakesLaddersGame({
   );
   const chatEndRef = useRef<HTMLDivElement>(null);
 
-  // Trigger 3D dice spin + jump SFX whenever a turn executes
-  useEffect(() => {
-    if (state.turnCount > prevTurnCountRef.current) {
-      prevTurnCountRef.current = state.turnCount;
-      setIsRolling(true);
-      soundManager.playDice();
-
-      const timer = window.setTimeout(() => {
-        setIsRolling(false);
-        if (state.lastMove?.jumpKind === 'ladder') {
-          soundManager.playCorrect();
-        } else if (state.lastMove?.jumpKind === 'snake') {
-          soundManager.playAlert();
-        }
-      }, 520);
-      return () => window.clearTimeout(timer);
+  const clearRollTimer = () => {
+    if (rollTimerRef.current !== null) {
+      window.clearTimeout(rollTimerRef.current);
+      rollTimerRef.current = null;
     }
-    prevTurnCountRef.current = state.turnCount;
-  }, [state.turnCount, state.lastMove?.jumpKind]);
+  };
+
+  useEffect(() => () => clearRollTimer(), []);
+
+  // Immediately clear any roll animation on phase exit or rematch/reset
+  useEffect(() => {
+    if (state.phase !== 'playing' || state.roundNumber !== prevRoundNumberRef.current) {
+      prevRoundNumberRef.current = state.roundNumber;
+      clearRollTimer();
+      setIsRolling(false);
+    }
+  }, [state.phase, state.roundNumber]);
+
+  // Trigger 3D dice spin + jump SFX on EVERY roll (including bonus 6 rolls & winning roll)
+  useEffect(() => {
+    if (rollFingerprint === prevRollFingerprintRef.current) return;
+    prevRollFingerprintRef.current = rollFingerprint;
+
+    if (!state.lastMove) {
+      clearRollTimer();
+      setIsRolling(false);
+      return;
+    }
+
+    const jumpKind = state.lastMove.jumpKind;
+    setIsRolling(true);
+    soundManager.playDice();
+    clearRollTimer();
+    rollTimerRef.current = window.setTimeout(() => {
+      rollTimerRef.current = null;
+      setIsRolling(false);
+      if (jumpKind === 'ladder') {
+        soundManager.playCorrect();
+      } else if (jumpKind === 'snake') {
+        soundManager.playAlert();
+      }
+    }, 520);
+  }, [rollFingerprint, state.lastMove]);
 
   // Victory celebration confetti
   useEffect(() => {
@@ -367,8 +394,14 @@ export function SnakesLaddersGame({
     if (!canRoll || isRolling) return;
     setIsRolling(true);
     soundManager.playDice();
+    clearRollTimer();
+    rollTimerRef.current = window.setTimeout(() => {
+      rollTimerRef.current = null;
+      setIsRolling(false);
+    }, 540);
     const res = await onAction({ type: 'roll_dice', playerId: actingPlayerId });
     if (!res.ok) {
+      clearRollTimer();
       setIsRolling(false);
       if (res.error) setActionError(res.error);
       soundManager.playAlert();
@@ -509,6 +542,8 @@ export function SnakesLaddersGame({
               type="button"
               onClick={() => void onBackToLobby()}
               className="flex items-center gap-1 rounded-lg bg-white/10 hover:bg-white/20 px-2 py-1 text-[11px] font-bold transition cursor-pointer"
+              title="Quay lại sảnh phòng"
+              aria-label="Quay lại sảnh phòng"
             >
               <Home className="w-3.5 h-3.5" />
               <span className="hidden md:inline">Sảnh</span>
@@ -643,9 +678,9 @@ export function SnakesLaddersGame({
         </section>
 
         {/* RIGHT CONTROL PANEL: 3D Die + Roll Button + Event Banner + Player Progress */}
-        <aside className="w-[225px] sm:w-[260px] [@media(min-height:520px)]:w-[320px] shrink-0 h-full flex flex-col gap-1.5 [@media(min-height:520px)]:gap-2 min-h-0">
+        <aside className="w-[225px] sm:w-[260px] [@media(min-height:520px)]:w-[320px] shrink-0 h-full flex flex-col gap-1 [@media(min-height:520px)]:gap-2 min-h-0">
           {/* 3D Dice & Primary Action Card (at top so always clear of bottom-right Dare Wheel!) */}
-          <div className="shrink-0 rounded-2xl bg-gradient-to-b from-pink-950/85 to-slate-950/90 border border-pink-300/35 p-2 flex flex-col items-center gap-1.5 shadow-lg">
+          <div className="shrink-0 rounded-2xl bg-gradient-to-b from-pink-950/85 to-slate-950/90 border border-pink-300/35 p-1.5 [@media(min-height:520px)]:p-2 flex flex-col items-center gap-1 [@media(min-height:520px)]:gap-1.5 shadow-lg">
             <div className="w-full flex items-center justify-between gap-1 text-[11px] font-extrabold">
               <span className="truncate text-pink-100">
                 {state.phase === 'game_over' && winnerPlayer
@@ -664,7 +699,7 @@ export function SnakesLaddersGame({
               faceMode="pips"
               rolling={isRolling}
               size="sm"
-              className="w-full h-14 [@media(min-height:520px)]:h-20"
+              className="w-full h-12 [@media(min-height:520px)]:h-20"
             />
 
             {state.phase === 'playing' ? (
@@ -672,15 +707,15 @@ export function SnakesLaddersGame({
                 type="button"
                 disabled={!canRoll || isRolling}
                 onClick={() => void handleRollDice()}
-                className="w-full inline-flex items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-pink-400 via-rose-400 to-amber-300 hover:brightness-110 disabled:opacity-45 px-3 py-2 text-xs [@media(min-height:520px)]:text-sm font-black text-slate-950 shadow-lg transition cursor-pointer active:scale-95"
+                className="w-full inline-flex items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-pink-400 via-rose-400 to-amber-300 hover:brightness-110 disabled:opacity-45 px-3 py-1.5 [@media(min-height:520px)]:py-2 text-xs [@media(min-height:520px)]:text-sm font-black text-slate-950 shadow-lg transition cursor-pointer active:scale-95"
               >
                 <Dices className="w-4 h-4" />
                 {currentPlayer.isBot
                   ? `🤖 ${currentPlayer.name} đang tung...`
                   : canRoll
                     ? state.mustRollAgain
-                      ? '🎲 Đổ Thêm Lượt!'
-                      : '🎲 Đổ Xúc Xắc!'
+                      ? 'Đổ Thêm Lượt!'
+                      : 'Đổ Xúc Xắc!'
                     : `Đang chờ ${currentPlayer.name}...`}
               </button>
             ) : (
@@ -688,7 +723,7 @@ export function SnakesLaddersGame({
                 <button
                   type="button"
                   onClick={() => void handleNextRound()}
-                  className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-emerald-400 to-teal-400 hover:brightness-110 px-3 py-2 text-xs font-black text-emerald-950 shadow-lg transition cursor-pointer"
+                  className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-emerald-400 to-teal-400 hover:brightness-110 px-3 py-1.5 [@media(min-height:520px)]:py-2 text-xs font-black text-emerald-950 shadow-lg transition cursor-pointer"
                 >
                   <Sparkles className="w-4 h-4" />
                   Ván Tiếp Theo
@@ -696,7 +731,7 @@ export function SnakesLaddersGame({
                 <button
                   type="button"
                   onClick={() => void handleResetGame()}
-                  className="inline-flex items-center justify-center rounded-xl bg-white/10 hover:bg-white/20 p-2 text-white transition cursor-pointer"
+                  className="inline-flex items-center justify-center rounded-xl bg-white/10 hover:bg-white/20 p-1.5 [@media(min-height:520px)]:p-2 text-white transition cursor-pointer"
                   title="Reset điểm"
                 >
                   <RotateCcw className="w-4 h-4" />
@@ -707,7 +742,7 @@ export function SnakesLaddersGame({
 
           {/* Live Move / Romantic Event Banner */}
           <div
-            className={`shrink-0 rounded-xl border px-2.5 py-1.5 text-[11px] font-bold leading-snug ${
+            className={`shrink-0 rounded-xl border px-2 py-1 [@media(min-height:520px)]:px-2.5 [@media(min-height:520px)]:py-1.5 text-[10px] [@media(min-height:520px)]:text-[11px] font-bold leading-tight [@media(min-height:520px)]:leading-snug ${
               state.lastMove?.jumpKind === 'ladder'
                 ? 'bg-emerald-500/25 border-emerald-300/45 text-emerald-100'
                 : state.lastMove?.jumpKind === 'snake'
@@ -716,20 +751,22 @@ export function SnakesLaddersGame({
             }`}
           >
             {state.lastBanner ? (
-              <div className="font-black text-amber-200 mb-0.5 truncate">{state.lastBanner}</div>
+              <div className="font-black text-amber-200 truncate">{state.lastBanner}</div>
             ) : null}
-            <div className="line-clamp-2">{state.lastEvent}</div>
+            <div className={state.lastBanner ? 'truncate [@media(min-height:520px)]:line-clamp-2' : 'line-clamp-2'}>
+              {state.lastEvent}
+            </div>
           </div>
 
           {/* Player Progress Cards */}
-          <div className="flex-1 min-h-0 overflow-y-auto rounded-2xl bg-slate-950/60 border border-white/15 p-1.5 flex flex-col gap-1.5">
+          <div className="flex-1 min-h-0 overflow-y-auto rounded-2xl bg-slate-950/60 border border-white/15 p-1 [@media(min-height:520px)]:p-1.5 flex flex-col gap-1 [@media(min-height:520px)]:gap-1.5">
             {state.players.map((p) => {
               const avatar = getAvatarById(p.avatarId);
               const isTurn = currentPlayer.id === p.id && state.phase === 'playing';
               return (
                 <div
                   key={p.id}
-                  className={`rounded-xl px-2 py-1.5 border transition ${
+                  className={`rounded-xl px-2 py-1 [@media(min-height:520px)]:py-1.5 border transition ${
                     isTurn
                       ? 'bg-pink-500/20 border-amber-300/70 shadow'
                       : 'bg-white/5 border-white/10'
@@ -754,7 +791,7 @@ export function SnakesLaddersGame({
                     </div>
                   </div>
                   {/* Progress Bar */}
-                  <div className="mt-1 h-1.5 w-full rounded-full bg-white/10 overflow-hidden">
+                  <div className="mt-0.5 [@media(min-height:520px)]:mt-1 h-1 [@media(min-height:520px)]:h-1.5 w-full rounded-full bg-white/10 overflow-hidden">
                     <div
                       className="h-full rounded-full transition-all duration-500"
                       style={{
@@ -774,7 +811,7 @@ export function SnakesLaddersGame({
 
           {/* Quick Emoji Reactions (hidden on game_over to clear bottom-right Dare Wheel) */}
           {state.phase === 'playing' && (
-            <div className="shrink-0 flex items-center justify-between gap-0.5 rounded-xl bg-slate-950/60 border border-white/15 px-1.5 py-1">
+            <div className="shrink-0 flex items-center justify-between gap-0.5 rounded-xl bg-slate-950/60 border border-white/15 px-1.5 py-0.5 [@media(min-height:520px)]:py-1">
               {REACTION_EMOJIS.slice(0, 6).map((emoji) => (
                 <button
                   key={emoji}

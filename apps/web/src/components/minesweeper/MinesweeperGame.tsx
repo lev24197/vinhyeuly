@@ -437,7 +437,7 @@ export function MinesweeperGame({
         </div>
 
         {/* Right Tactical Control Sidebar */}
-        <aside className="w-44 sm:w-56 [@media(min-height:520px)]:w-68 h-full min-h-0 shrink-0 flex flex-col justify-between gap-1.5 [@media(min-height:520px)]:gap-2 rounded-2xl glass-panel-v3 bg-slate-950/60 border border-cyan-300/20 p-2 [@media(min-height:520px)]:p-3 overflow-hidden">
+        <aside className="w-44 sm:w-56 [@media(min-height:520px)]:w-68 h-full min-h-0 shrink-0 flex flex-col justify-between gap-1.5 [@media(min-height:520px)]:gap-2 rounded-2xl glass-panel-dark bg-slate-950/80 border border-cyan-300/20 p-2 [@media(min-height:520px)]:p-3 overflow-hidden">
           {/* Touch Mode Switcher: Mở Ô vs Cắm Cờ */}
           <div className="grid grid-cols-2 gap-1 p-1 rounded-xl bg-black/40 border border-white/10">
             <button
@@ -551,7 +551,7 @@ export function MinesweeperGame({
       {/* Centered Game Over Breakdown Modal */}
       {isGameOver && (
         <div className="fixed inset-0 z-30 flex items-center justify-center bg-slate-950/65 backdrop-blur-sm p-3 pb-16">
-          <div className="w-full max-w-md rounded-2xl glass-panel-v3 bg-slate-900/92 border border-cyan-300/45 p-4 text-white shadow-2xl">
+          <div className="w-full max-w-md rounded-2xl glass-panel-dark bg-slate-950/92 border border-cyan-300/45 p-4 text-white shadow-2xl">
             <div className="flex items-center justify-center gap-2 mb-2">
               <Trophy className="w-6 h-6 text-amber-300" />
               <h2 className="text-base font-black text-cyan-200">
@@ -586,7 +586,17 @@ export function MinesweeperGame({
                   </div>
                 ))}
             </div>
-            <div className="flex items-center justify-end gap-2">
+            <div className="flex items-center justify-end gap-2 flex-wrap">
+              {isHost && (
+                <button
+                  type="button"
+                  onClick={() => void onBackToLobby()}
+                  className="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-bold inline-flex items-center gap-1 cursor-pointer"
+                >
+                  <ArrowLeft className="w-3.5 h-3.5" />
+                  <span>Sảnh</span>
+                </button>
+              )}
               <button
                 type="button"
                 onClick={() => void handleResetGame()}

@@ -399,6 +399,7 @@ export function GameTable3DBackdrop({
   }, [preset, quality]);
 
   const cfg = PRESET_CONFIGS[preset] ?? PRESET_CONFIGS.casino_emerald;
+  const showFallback = fallbackMode || quality === 'off';
 
   return (
     <div
@@ -406,10 +407,12 @@ export function GameTable3DBackdrop({
       className={`pointer-events-none absolute inset-0 overflow-hidden ${className}`}
       style={{ background: cfg.bgCss }}
     >
-      {!fallbackMode && quality !== 'off' && (
-        <div ref={containerRef} className="h-full w-full" />
-      )}
-      {(fallbackMode || quality === 'off') && (
+      {/* Keep WebGL mount node always attached so 2D -> 3D toggling cleanly recreates the canvas */}
+      <div
+        ref={containerRef}
+        className={`h-full w-full ${showFallback ? 'invisible absolute inset-0' : ''}`}
+      />
+      {showFallback && (
         <div
           className="h-full w-full opacity-55"
           style={{
@@ -421,7 +424,7 @@ export function GameTable3DBackdrop({
           }}
         />
       )}
-      {celebrate && (fallbackMode || quality === 'off') && (
+      {celebrate && showFallback && (
         <div className="absolute inset-0 animate-pulse bg-[radial-gradient(circle_at_50%_40%,rgba(253,224,71,0.28),transparent_60%)]" />
       )}
     </div>

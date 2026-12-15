@@ -49,10 +49,28 @@ export interface DotsBoxesGameProps {
   onLeave: () => void;
 }
 
-const FALLBACK_COLORS = ['#FB7185', '#38BDF8', '#F59E0B', '#A855F7'];
+const NEON_SEAT_PALETTE = ['#FF4D8D', '#00E5FF', '#FBBF24', '#34D399'];
 const QUICK_REACTIONS: ReactionEmoji[] = ['❤️', '🔥', '😂', '😱', '😘', '🎉'];
 const PAD = 34;
 const STEP = 76;
+
+function parseHexRgb(hex: string): [number, number, number] | null {
+  const clean = hex.trim().replace('#', '');
+  if (!/^[0-9a-fA-F]{6}$/.test(clean)) return null;
+  return [
+    parseInt(clean.slice(0, 2), 16),
+    parseInt(clean.slice(2, 4), 16),
+    parseInt(clean.slice(4, 6), 16),
+  ];
+}
+
+function areColorsTooClose(a: string, b: string): boolean {
+  if (a.trim().toLowerCase() === b.trim().toLowerCase()) return true;
+  const rgbA = parseHexRgb(a);
+  const rgbB = parseHexRgb(b);
+  if (!rgbA || !rgbB) return false;
+  return Math.hypot(rgbA[0] - rgbB[0], rgbA[1] - rgbB[1], rgbA[2] - rgbB[2]) < 90;
+}
 
 export function DotsBoxesGame({
   snapshot,
@@ -109,8 +127,17 @@ export function DotsBoxesGame({
 
   const playerColorMap = useMemo(() => {
     const map = new Map<string, string>();
+    const assigned: string[] = [];
     state.players.forEach((p, idx) => {
-      map.set(p.id, p.color || FALLBACK_COLORS[idx % FALLBACK_COLORS.length]);
+      const preferred = p.color?.trim() || NEON_SEAT_PALETTE[idx % NEON_SEAT_PALETTE.length];
+      const collides = assigned.some((c) => areColorsTooClose(c, preferred));
+      const chosen = collides
+        ? NEON_SEAT_PALETTE.find(
+            (candidate) => !assigned.some((c) => areColorsTooClose(c, candidate)),
+          ) ?? NEON_SEAT_PALETTE[idx % NEON_SEAT_PALETTE.length]
+        : preferred;
+      assigned.push(chosen);
+      map.set(p.id, chosen);
     });
     return map;
   }, [state.players]);
@@ -263,6 +290,7 @@ export function DotsBoxesGame({
             type="button"
             onClick={() => (isHost ? void onBackToLobby() : onLeave())}
             className="h-7 px-2 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 inline-flex items-center gap-1 text-[11px] font-bold transition cursor-pointer"
+            title={isHost ? 'Về sảnh phòng' : 'Rời phòng'}
           >
             {isHost ? <ArrowLeft className="w-3.5 h-3.5" /> : <Home className="w-3.5 h-3.5" />}
             <span className="hidden sm:inline">{isHost ? 'Sảnh' : 'Thoát'}</span>
@@ -359,7 +387,7 @@ export function DotsBoxesGame({
         <div className="flex-1 min-w-0 h-full flex items-center justify-center relative overflow-hidden">
           <div
             style={{ aspectRatio: `${vbW} / ${vbH}` }}
-            className="h-full max-h-full max-w-full rounded-2xl glass-panel-v3 border border-pink-200/35 shadow-[0_14px_40px_rgba(15,23,42,0.45)] p-1.5 [@media(min-height:520px)]:p-3 flex items-center justify-center bg-slate-950/45"
+            className="h-full max-h-full max-w-full rounded-2xl glass-panel-dark bg-slate-950/80 border border-white/15 shadow-[0_14px_40px_rgba(15,23,42,0.5)] p-1.5 [@media(min-height:520px)]:p-3 flex items-center justify-center"
           >
             <svg
               viewBox={`0 0 ${vbW} ${vbH}`}
@@ -368,7 +396,14 @@ export function DotsBoxesGame({
               aria-label={`Bàn Nối Ô Chiếm Đất ${cols}x${rows}`}
             >
               <defs>
-                <filter id="dbEdgeGlow" x="-30%" y="-30%" width="160%" height="160%">
+                <filter
+                  id="dbEdgeGlow"
+                  filterUnits="userSpaceOnUse"
+                  x="0"
+                  y="0"
+                  width={vbW}
+                  height={vbH}
+                >
                   <feGaussianBlur stdDeviation="2.8" result="blur" />
                   <feMerge>
                     <feMergeNode in="blur" />
@@ -613,7 +648,7 @@ export function DotsBoxesGame({
           {/* Terminal Winner Overlay (centered over board, clear of bottom-right Dare Wheel!) */}
           {isGameOver && (
             <div className="absolute inset-0 z-30 flex items-center justify-center bg-slate-950/55 backdrop-blur-[2px] p-3">
-              <div className="glass-panel-v3 rounded-2xl p-4 [@media(min-height:520px)]:p-5 max-w-xs w-full text-center border border-pink-300/55 shadow-2xl space-y-2.5 animate-pop-in">
+              <div className="glass-panel-dark bg-slate-950/88 rounded-2xl p-4 [@media(min-height:520px)]:p-5 max-w-xs w-full text-center border border-pink-300/55 shadow-2xl space-y-2.5 animate-pop-in">
                 <div className="text-3xl leading-none">{winnerPlayer ? '👑' : '🤝'}</div>
                 <div className="text-base [@media(min-height:520px)]:text-lg font-black text-amber-200">
                   {winnerPlayer ? `${winnerPlayer.name} chiến thắng!` : 'Hòa lãnh thổ!'}
@@ -655,7 +690,7 @@ export function DotsBoxesGame({
           {/* Player Territory Cards */}
           <div className="flex flex-col gap-1.5 shrink-0">
             {state.players.map((p, idx) => {
-              const color = playerColorMap.get(p.id) ?? FALLBACK_COLORS[idx % FALLBACK_COLORS.length];
+              const color = playerColorMap.get(p.id) ?? NEON_SEAT_PALETTE[idx % NEON_SEAT_PALETTE.length];
               const emoji = playerAvatarMap.get(p.id) ?? '💖';
               const boxes = state.boxCounts[p.id] ?? 0;
               const pct = Math.round((boxes / Math.max(1, totalBoxes)) * 100);
@@ -811,7 +846,7 @@ export function DotsBoxesGame({
           onClick={() => setShowRules(false)}
         >
           <div
-            className="glass-panel-v3 rounded-2xl max-w-md w-full p-4 border border-pink-300/40 space-y-2.5 text-xs text-white/90"
+            className="glass-panel-dark bg-slate-950/90 rounded-2xl max-w-md w-full p-4 border border-pink-300/40 space-y-2.5 text-xs text-white/90"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between">

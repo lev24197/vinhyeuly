@@ -87,8 +87,8 @@ function UnoCardFace({
   const isWild = card.color === 'wild';
   const sizeClasses =
     size === 'pile'
-      ? 'w-[62px] h-[92px] sm:w-[86px] sm:h-[126px] rounded-xl sm:rounded-2xl'
-      : 'w-[52px] h-[78px] sm:w-[70px] sm:h-[104px] rounded-xl sm:rounded-2xl';
+      ? 'w-[62px] h-[90px] [@media(min-height:520px)]:w-[86px] [@media(min-height:520px)]:h-[126px] rounded-xl [@media(min-height:520px)]:rounded-2xl'
+      : 'w-[50px] h-[72px] [@media(min-height:520px)]:w-[70px] [@media(min-height:520px)]:h-[104px] rounded-xl [@media(min-height:520px)]:rounded-2xl';
 
   return (
     <button
@@ -615,11 +615,11 @@ export function UnoGame({
           })}
         </div>
 
-        {/* Center Tabletop: Direction + Draw Pile + Discard Pile + UNO Button */}
-        <div className="flex-1 min-h-0 flex items-center justify-center relative z-10">
-          {/* Dramatic Callout Banner */}
+        {/* Center Tabletop: Banner + Direction + Draw Pile + Discard Pile + UNO Button */}
+        <div className="flex-1 min-h-0 flex flex-col items-center justify-center gap-1 [@media(min-height:520px)]:gap-2 relative z-10">
+          {/* Dramatic Callout Banner (in normal flow so 0px overlap with piles or opponent bar!) */}
           {activeBanner && (
-            <div className="absolute top-0.5 sm:top-2 left-1/2 -translate-x-1/2 z-30 pointer-events-none px-3.5 sm:px-5 py-1 sm:py-1.5 rounded-full bg-gradient-to-r from-amber-500 via-rose-500 to-pink-500 text-white font-black text-[11px] sm:text-sm shadow-xl border border-white/50 whitespace-nowrap animate-pop-in">
+            <div className="shrink-0 z-30 pointer-events-none px-3 [@media(min-height:520px)]:px-5 py-0.5 [@media(min-height:520px)]:py-1.5 rounded-full bg-gradient-to-r from-amber-500 via-rose-500 to-pink-500 text-white font-black text-[11px] [@media(min-height:520px)]:text-sm shadow-xl border border-white/50 whitespace-nowrap animate-pop-in">
               {activeBanner}
             </div>
           )}
@@ -675,7 +675,7 @@ export function UnoGame({
                   ? `Rút phạt +${state.pendingDrawCount} lá`
                   : 'Bốc 1 lá từ nọc'
               }
-              className={`relative w-[62px] h-[92px] sm:w-[86px] sm:h-[126px] rounded-xl sm:rounded-2xl border-[2.5px] sm:border-[3px] border-white bg-gradient-to-br from-[#2D1B2E] via-[#4C1D3D] to-[#1F1228] shadow-xl flex flex-col items-center justify-center transition-all ${
+              className={`relative w-[62px] h-[90px] [@media(min-height:520px)]:w-[86px] [@media(min-height:520px)]:h-[126px] rounded-xl [@media(min-height:520px)]:rounded-2xl border-[2.5px] [@media(min-height:520px)]:border-[3px] border-white bg-gradient-to-br from-[#2D1B2E] via-[#4C1D3D] to-[#1F1228] shadow-xl flex flex-col items-center justify-center transition-all ${
                 canDrawFromPile
                   ? mustDrawNow || state.pendingDrawCount > 0
                     ? 'cursor-pointer ring-3 ring-amber-400 scale-105 hover:scale-110 animate-pulse'

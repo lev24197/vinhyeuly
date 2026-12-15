@@ -389,7 +389,7 @@ export function RoomLobbyView({
   const todMood = String(snapshot.settings?.mood ?? DEFAULT_TRUTHORDARE_SETTINGS.mood);
 
   return (
-    <div className="min-h-[100dvh] py-3 sm:py-5 safe-px max-w-5xl mx-auto space-y-4 relative">
+    <div className="min-h-[100dvh] py-3 sm:py-5 safe-px max-w-5xl mx-auto space-y-4 relative text-[var(--theme-ink)]">
       {/* Floating Lobby Emoji Reactions Overlay */}
       {floatingReactions.length > 0 && (
         <div className="fixed inset-0 pointer-events-none overflow-hidden z-40">
@@ -413,7 +413,7 @@ export function RoomLobbyView({
         <button
           type="button"
           onClick={onLeave}
-          className="inline-flex items-center gap-1.5 px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-2xl bg-white border border-rose-200 text-rose-600 font-bold text-xs sm:text-sm hover:bg-rose-50 transition cursor-pointer"
+          className="inline-flex items-center gap-1.5 px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-2xl bg-[var(--card-surface)] border border-[var(--theme-border)] text-[var(--theme-ink)] font-bold text-xs sm:text-sm hover:border-rose-400 transition cursor-pointer shadow-xs"
         >
           <ArrowLeft className="w-4 h-4" />
           Rời phòng
@@ -481,14 +481,14 @@ export function RoomLobbyView({
       </div>
 
       {/* Interactive In-Room Game Switcher (42 Games — Search + Category Pills + Grid) */}
-      <div className="glass-panel-v3 rounded-3xl p-3 sm:p-4 border border-rose-200/80 shadow-sm space-y-2.5">
+      <div className="glass-panel-v3 rounded-3xl p-3 sm:p-4 border border-[var(--glass-border)] text-[var(--theme-ink)] shadow-sm space-y-2.5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2 min-w-0">
-            <div className="font-black text-xs sm:text-sm text-[#2D1B2E] flex items-center gap-1.5">
+            <div className="font-black text-xs sm:text-sm text-[var(--theme-ink)] flex items-center gap-1.5">
               <Gamepad2 className="w-4 h-4 text-rose-500 shrink-0" />
               <span>🎮 Đổi Trò Chơi Trong Phòng ({availableGames.length})</span>
             </div>
-            <span className="hidden md:inline text-[11px] font-bold text-slate-400">
+            <span className="hidden md:inline text-[11px] font-bold text-[var(--theme-muted-ink)]">
               {isHost ? '• Giữ nguyên người chơi & chat' : '• Chỉ chủ phòng đổi được'}
             </span>
           </div>
@@ -500,14 +500,14 @@ export function RoomLobbyView({
               value={gameSearch}
               onChange={(e) => setGameSearch(e.target.value)}
               placeholder="Tìm game..."
-              className="w-full pl-8 pr-7 py-1.5 rounded-xl bg-white/90 border border-rose-200/90 text-xs font-bold text-[#2D1B2E] placeholder:text-slate-400 focus:outline-none focus:border-rose-400"
+              className="w-full pl-8 pr-7 py-1.5 rounded-xl bg-[var(--card-surface)] border border-[var(--theme-border)] text-xs font-bold text-[var(--theme-ink)] placeholder:text-[var(--theme-muted-ink)] focus:outline-none focus:border-rose-400"
             />
             {gameSearch && (
               <button
                 type="button"
                 onClick={() => setGameSearch('')}
                 aria-label="Xóa tìm kiếm"
-                className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-rose-500 cursor-pointer"
+                className="absolute right-2 top-1/2 -translate-y-1/2 text-[var(--theme-muted-ink)] hover:text-rose-500 cursor-pointer"
               >
                 <X className="w-3.5 h-3.5" />
               </button>
@@ -536,13 +536,15 @@ export function RoomLobbyView({
                 className={`shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-extrabold border transition cursor-pointer ${
                   active
                     ? 'bg-gradient-to-r from-[#FF6B8B] to-[#FF9A76] text-white border-transparent shadow-xs'
-                    : 'bg-white/90 text-[#2D1B2E] border-rose-200/80 hover:bg-rose-50'
+                    : 'bg-[var(--card-surface)] text-[var(--theme-ink)] border-[var(--theme-border)] hover:border-rose-400'
                 }`}
               >
                 <span>{tab.label}</span>
                 <span
                   className={`px-1 rounded-full text-[10px] font-black ${
-                    active ? 'bg-white/25 text-white' : 'bg-rose-100 text-rose-600'
+                    active
+                      ? 'bg-white/25 text-white'
+                      : 'bg-[var(--theme-bg)] text-[var(--theme-ink)] border border-[var(--theme-border)]'
                   }`}
                 >
                   {categoryCounts[tab.id]}
@@ -554,7 +556,7 @@ export function RoomLobbyView({
 
         {/* Scrollable Compact 42-Game Grid */}
         {filteredSwitcherGames.length === 0 ? (
-          <div className="py-4 text-center text-xs font-bold text-slate-400 flex items-center justify-center gap-2">
+          <div className="py-4 text-center text-xs font-bold text-[var(--theme-muted-ink)] flex items-center justify-center gap-2">
             <span>Không tìm thấy trò chơi phù hợp.</span>
             <button
               type="button"
@@ -562,7 +564,7 @@ export function RoomLobbyView({
                 setGameSearch('');
                 setLobbyCategory('all');
               }}
-              className="text-rose-500 underline cursor-pointer"
+              className="text-rose-400 underline cursor-pointer"
             >
               Xem tất cả
             </button>
@@ -591,8 +593,8 @@ export function RoomLobbyView({
                     isSelected
                       ? 'border-transparent text-white shadow-sm'
                       : isHost
-                      ? 'border-rose-100/90 bg-white/90 text-[#2D1B2E] hover:border-rose-300 hover:bg-rose-50/70 cursor-pointer'
-                      : 'border-slate-100 bg-slate-50/70 text-slate-400 cursor-default'
+                      ? 'border-[var(--theme-border)] bg-[var(--card-surface)] text-[var(--theme-ink)] hover:border-rose-400 cursor-pointer'
+                      : 'border-[var(--theme-border)] bg-[var(--theme-bg)] text-[var(--theme-muted-ink)] opacity-80 cursor-default'
                   }`}
                 >
                   <span className="text-sm leading-none shrink-0">{g.emoji}</span>
@@ -609,9 +611,9 @@ export function RoomLobbyView({
         {/* Left: Players + Game-Specific Settings */}
         <div className="sm:col-span-7 space-y-4">
           {/* Players Card */}
-          <div className="glass-panel-v3 rounded-3xl p-4 sm:p-5 border border-rose-200/80 shadow-md space-y-3.5">
+          <div className="glass-panel-v3 rounded-3xl p-4 sm:p-5 border border-[var(--glass-border)] text-[var(--theme-ink)] shadow-md space-y-3.5">
             <div className="flex items-center justify-between gap-2">
-              <h2 className="font-black text-base sm:text-lg text-[#2D1B2E]">
+              <h2 className="font-black text-base sm:text-lg text-[var(--theme-ink)]">
                 Người chơi ({snapshot.players.length}/{maxPlayers})
               </h2>
               {isHost && snapshot.players.length < maxPlayers && (
@@ -642,8 +644,10 @@ export function RoomLobbyView({
                 return (
                   <div
                     key={p.id}
-                    className="flex items-center justify-between p-3 rounded-2xl border-2 bg-[#FFFDFB]"
-                    style={{ borderColor: p.id === myPlayerId ? p.color : '#FCE7F3' }}
+                    className="flex items-center justify-between p-3 rounded-2xl border-2 bg-[var(--card-surface)]"
+                    style={{
+                      borderColor: p.id === myPlayerId ? p.color : 'var(--theme-border)',
+                    }}
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
                       <div
@@ -653,23 +657,33 @@ export function RoomLobbyView({
                         {av.emoji}
                       </div>
                       <div className="min-w-0">
-                        <div className="font-extrabold text-xs sm:text-sm text-[#2D1B2E] flex items-center gap-1 truncate">
+                        <div className="font-extrabold text-xs sm:text-sm text-[var(--theme-ink)] flex items-center gap-1 truncate">
                           {p.name}
                           {p.id === myPlayerId && (
-                            <span className="text-[10px] px-1.5 py-0.5 rounded-md bg-rose-100 text-rose-600">
+                            <span className="text-[10px] px-1.5 py-0.5 rounded-md bg-rose-100 text-rose-700 font-black">
                               Bạn
                             </span>
                           )}
                         </div>
-                        <div className="text-[11px] font-bold text-slate-400 flex items-center gap-1.5">
+                        <div className="text-[11px] font-bold text-[var(--theme-muted-ink)] flex items-center gap-1.5 mt-0.5">
                           {p.isHost && (
-                            <span className="inline-flex items-center gap-0.5 text-amber-600">
+                            <span className="inline-flex items-center gap-0.5 px-1.5 py-0.2 rounded-md bg-amber-100 text-amber-800 text-[10px] font-extrabold">
                               <Crown className="w-3 h-3" /> Chủ phòng
                             </span>
                           )}
-                          {p.isBot && <span className="text-indigo-500">🤖 Bot AI</span>}
+                          {p.isBot && (
+                            <span className="px-1.5 py-0.2 rounded-md bg-indigo-100 text-indigo-800 text-[10px] font-extrabold">
+                              🤖 Bot AI
+                            </span>
+                          )}
                           {!p.isBot && !p.isHost && (
-                            <span className={p.connected ? 'text-emerald-600' : 'text-slate-400'}>
+                            <span
+                              className={
+                                p.connected
+                                  ? 'px-1.5 py-0.2 rounded-md bg-emerald-100 text-emerald-800 text-[10px] font-extrabold'
+                                  : 'text-[var(--theme-muted-ink)]'
+                              }
+                            >
                               {p.connected ? '● Đã sẵn sàng' : '○ Đang nối lại'}
                             </span>
                           )}
@@ -682,7 +696,7 @@ export function RoomLobbyView({
                         type="button"
                         onClick={() => onRemoveBot(p.id)}
                         title="Xóa khỏi phòng"
-                        className="p-1.5 rounded-xl text-slate-400 hover:text-red-500 hover:bg-red-50 transition cursor-pointer"
+                        className="p-1.5 rounded-xl text-[var(--theme-muted-ink)] hover:text-red-500 hover:bg-red-500/15 transition cursor-pointer"
                       >
                         <Trash2 className="w-4 h-4" />
                       </button>
@@ -692,7 +706,7 @@ export function RoomLobbyView({
               })}
 
               {snapshot.players.length < minPlayers && (
-                <div className="p-3 rounded-2xl border-2 border-dashed border-rose-200 flex flex-col items-center justify-center text-center text-xs font-bold text-rose-400 min-h-[68px]">
+                <div className="p-3 rounded-2xl border-2 border-dashed border-[var(--theme-border)] bg-[var(--theme-bg)] flex flex-col items-center justify-center text-center text-xs font-bold text-[var(--theme-muted-ink)] min-h-[68px]">
                   {mode === 'local'
                     ? 'Thêm người yêu hoặc Bot AI để bắt đầu'
                     : 'Đang chờ người thương vào phòng... 💕'}
@@ -708,7 +722,7 @@ export function RoomLobbyView({
                   onChange={(e) => setPartnerName(e.target.value)}
                   placeholder="Tên người chơi tiếp theo (chơi chung máy)..."
                   maxLength={24}
-                  className="flex-1 min-w-0 px-3 py-2 rounded-xl bg-[#FFF8F3] border border-rose-200 text-xs sm:text-sm font-bold text-[#2D1B2E] focus:outline-none focus:border-rose-400"
+                  className="flex-1 min-w-0 px-3 py-2 rounded-xl bg-[var(--theme-bg)] border border-[var(--theme-border)] text-xs sm:text-sm font-bold text-[var(--theme-ink)] placeholder:text-[var(--theme-muted-ink)] focus:outline-none focus:border-rose-400"
                 />
                 <button
                   type="button"
@@ -723,8 +737,8 @@ export function RoomLobbyView({
           </div>
 
           {/* Game-Specific Rules Config */}
-          <div className="glass-panel-v3 rounded-3xl p-4 sm:p-5 border border-rose-200/80 shadow-md space-y-3.5">
-            <h2 className="font-black text-base sm:text-lg text-[#2D1B2E] flex items-center gap-2">
+          <div className="glass-panel-v3 rounded-3xl p-4 sm:p-5 border border-[var(--glass-border)] text-[var(--theme-ink)] shadow-md space-y-3.5">
+            <h2 className="font-black text-base sm:text-lg text-[var(--theme-ink)] flex items-center gap-2">
               <Settings2 className="w-4 h-4 sm:w-5 sm:h-5 text-rose-500" />
               Cài đặt {activeMeta.emoji} {activeMeta.name}
             </h2>
@@ -734,7 +748,7 @@ export function RoomLobbyView({
               <>
                 <div className="grid sm:grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-xs font-bold text-slate-500 mb-1.5">
+                    <label className="block text-xs font-bold text-[var(--theme-muted-ink)] mb-1.5">
                       Chế độ thời lượng
                     </label>
                     <div className="grid grid-cols-2 gap-1.5">
@@ -752,7 +766,7 @@ export function RoomLobbyView({
                           className={`py-2 px-2.5 rounded-xl border-2 text-xs font-extrabold transition ${
                             monopolySettings.mode === opt.id
                               ? 'border-rose-400 bg-rose-50 text-rose-600'
-                              : 'border-slate-200 text-slate-500'
+                              : 'border-[var(--theme-border)] bg-[var(--card-surface)] text-[var(--theme-ink)] hover:border-rose-400/70'
                           } ${isHost ? 'cursor-pointer' : 'opacity-75 cursor-default'}`}
                         >
                           {opt.label}
@@ -762,7 +776,7 @@ export function RoomLobbyView({
                   </div>
 
                   <div>
-                    <label className="block text-xs font-bold text-slate-500 mb-1.5">
+                    <label className="block text-xs font-bold text-[var(--theme-muted-ink)] mb-1.5">
                       Xu khởi điểm
                     </label>
                     <div className="grid grid-cols-2 gap-1.5">
@@ -775,7 +789,7 @@ export function RoomLobbyView({
                           className={`py-2 px-2.5 rounded-xl border-2 text-xs font-extrabold transition ${
                             monopolySettings.startingMoney === money
                               ? 'border-rose-400 bg-rose-50 text-rose-600'
-                              : 'border-slate-200 text-slate-500'
+                              : 'border-[var(--theme-border)] bg-[var(--card-surface)] text-[var(--theme-ink)] hover:border-rose-400/70'
                           } ${isHost ? 'cursor-pointer' : 'opacity-75 cursor-default'}`}
                         >
                           {money.toLocaleString('vi-VN')} Xu
@@ -786,12 +800,12 @@ export function RoomLobbyView({
                 </div>
 
                 <div className="grid sm:grid-cols-2 gap-2.5 pt-0.5">
-                  <label className="flex items-center justify-between p-2.5 sm:p-3 rounded-2xl bg-[#FFF8F3] border border-rose-100 cursor-pointer">
+                  <label className="flex items-center justify-between p-2.5 sm:p-3 rounded-2xl bg-[var(--theme-bg)] border border-[var(--theme-border)] cursor-pointer">
                     <div>
-                      <div className="text-xs font-extrabold text-[#2D1B2E]">
+                      <div className="text-xs font-extrabold text-[var(--theme-ink)]">
                         Quỹ thưởng Trạm Nghỉ
                       </div>
-                      <div className="text-[11px] text-slate-400 font-semibold">
+                      <div className="text-[11px] text-[var(--theme-muted-ink)] font-semibold">
                         Tiền thuế dồn vào ô Trạm Nghỉ
                       </div>
                     </div>
@@ -804,12 +818,12 @@ export function RoomLobbyView({
                     />
                   </label>
 
-                  <label className="flex items-center justify-between p-2.5 sm:p-3 rounded-2xl bg-[#FFF8F3] border border-rose-100 cursor-pointer">
+                  <label className="flex items-center justify-between p-2.5 sm:p-3 rounded-2xl bg-[var(--theme-bg)] border border-[var(--theme-border)] cursor-pointer">
                     <div>
-                      <div className="text-xs font-extrabold text-[#2D1B2E]">
+                      <div className="text-xs font-extrabold text-[var(--theme-ink)]">
                         Đấu giá đất trống
                       </div>
-                      <div className="text-[11px] text-slate-400 font-semibold">
+                      <div className="text-[11px] text-[var(--theme-muted-ink)] font-semibold">
                         Mở đấu giá khi từ chối mua
                       </div>
                     </div>
@@ -829,7 +843,7 @@ export function RoomLobbyView({
             {snapshot.gameId === 'caro' && (
               <div className="space-y-3">
                 <div>
-                  <label className="block text-xs font-bold text-slate-500 mb-1.5">
+                  <label className="block text-xs font-bold text-[var(--theme-muted-ink)] mb-1.5">
                     Thời gian mỗi lượt đi
                   </label>
                   <div className="grid grid-cols-4 gap-1.5">
@@ -847,7 +861,7 @@ export function RoomLobbyView({
                         className={`py-2 px-2 rounded-xl border-2 text-xs font-extrabold transition ${
                           caroTurnSeconds === opt.value
                             ? 'border-purple-400 bg-purple-50 text-purple-700'
-                            : 'border-slate-200 text-slate-500'
+                            : 'border-[var(--theme-border)] bg-[var(--card-surface)] text-[var(--theme-ink)] hover:border-rose-400/70'
                         } ${isHost ? 'cursor-pointer' : 'opacity-75 cursor-default'}`}
                       >
                         {opt.label}
@@ -856,10 +870,10 @@ export function RoomLobbyView({
                   </div>
                 </div>
 
-                <label className="flex items-center justify-between p-3 rounded-2xl bg-[#FFF8F3] border border-rose-100 cursor-pointer">
+                <label className="flex items-center justify-between p-3 rounded-2xl bg-[var(--theme-bg)] border border-[var(--theme-border)] cursor-pointer">
                   <div>
-                    <div className="text-xs font-extrabold text-[#2D1B2E]">Luật chặn 2 đầu</div>
-                    <div className="text-[11px] text-slate-400 font-semibold">
+                    <div className="text-xs font-extrabold text-[var(--theme-ink)]">Luật chặn 2 đầu</div>
+                    <div className="text-[11px] text-[var(--theme-muted-ink)] font-semibold">
                       5 quân liên tiếp bị đối phương chặn cả 2 đầu sẽ không tính thắng
                     </div>
                   </div>
@@ -878,7 +892,7 @@ export function RoomLobbyView({
             {snapshot.gameId === 'ludo' && (
               <div className="space-y-3">
                 <div>
-                  <label className="block text-xs font-bold text-slate-500 mb-1.5">
+                  <label className="block text-xs font-bold text-[var(--theme-muted-ink)] mb-1.5">
                     Số ngựa về đích để chiến thắng
                   </label>
                   <div className="grid grid-cols-2 gap-2">
@@ -896,7 +910,7 @@ export function RoomLobbyView({
                         className={`py-2 px-3 rounded-xl border-2 text-xs font-extrabold transition ${
                           ludoTokensToWin === opt.value
                             ? 'border-sky-400 bg-sky-50 text-sky-700'
-                            : 'border-slate-200 text-slate-500'
+                            : 'border-[var(--theme-border)] bg-[var(--card-surface)] text-[var(--theme-ink)] hover:border-rose-400/70'
                         } ${isHost ? 'cursor-pointer' : 'opacity-75 cursor-default'}`}
                       >
                         {opt.label}
@@ -905,12 +919,12 @@ export function RoomLobbyView({
                   </div>
                 </div>
 
-                <label className="flex items-center justify-between p-3 rounded-2xl bg-[#FFF8F3] border border-rose-100 cursor-pointer">
+                <label className="flex items-center justify-between p-3 rounded-2xl bg-[var(--theme-bg)] border border-[var(--theme-border)] cursor-pointer">
                   <div>
-                    <div className="text-xs font-extrabold text-[#2D1B2E]">
+                    <div className="text-xs font-extrabold text-[var(--theme-ink)]">
                       Xuất chuồng bằng 1 hoặc 6
                     </div>
-                    <div className="text-[11px] text-slate-400 font-semibold">
+                    <div className="text-[11px] text-[var(--theme-muted-ink)] font-semibold">
                       Luật Cờ Cá Ngựa Việt Nam cổ điển (tắt nếu chỉ ra quân khi tung 6)
                     </div>
                   </div>
@@ -929,7 +943,7 @@ export function RoomLobbyView({
             {snapshot.gameId === 'drawguess' && (
               <div className="grid sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-bold text-slate-500 mb-1.5">
+                  <label className="block text-xs font-bold text-[var(--theme-muted-ink)] mb-1.5">
                     Số vòng vẽ
                   </label>
                   <div className="grid grid-cols-3 gap-1.5">
@@ -942,7 +956,7 @@ export function RoomLobbyView({
                         className={`py-2 px-2 rounded-xl border-2 text-xs font-extrabold transition ${
                           drawTotalRounds === rounds
                             ? 'border-amber-400 bg-amber-50 text-amber-800'
-                            : 'border-slate-200 text-slate-500'
+                            : 'border-[var(--theme-border)] bg-[var(--card-surface)] text-[var(--theme-ink)] hover:border-rose-400/70'
                         } ${isHost ? 'cursor-pointer' : 'opacity-75 cursor-default'}`}
                       >
                         {rounds} vòng
@@ -952,7 +966,7 @@ export function RoomLobbyView({
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-slate-500 mb-1.5">
+                  <label className="block text-xs font-bold text-[var(--theme-muted-ink)] mb-1.5">
                     Thời gian mỗi lượt vẽ
                   </label>
                   <div className="grid grid-cols-3 gap-1.5">
@@ -965,7 +979,7 @@ export function RoomLobbyView({
                         className={`py-2 px-2 rounded-xl border-2 text-xs font-extrabold transition ${
                           drawSeconds === secs
                             ? 'border-amber-400 bg-amber-50 text-amber-800'
-                            : 'border-slate-200 text-slate-500'
+                            : 'border-[var(--theme-border)] bg-[var(--card-surface)] text-[var(--theme-ink)] hover:border-rose-400/70'
                         } ${isHost ? 'cursor-pointer' : 'opacity-75 cursor-default'}`}
                       >
                         {secs} giây
@@ -979,18 +993,18 @@ export function RoomLobbyView({
             {/* TIEN LEN SETTINGS & INFO */}
             {snapshot.gameId === 'tienlen' && (
               <div className="space-y-2.5">
-                <div className="p-3 rounded-2xl bg-emerald-50/80 border border-emerald-200 text-xs font-semibold text-emerald-900 leading-relaxed">
+                <div className="p-3 rounded-2xl bg-emerald-50/95 border border-emerald-200 text-xs font-semibold text-emerald-900 leading-relaxed">
                   🎴 <strong>Luật Tiến Lên Miền Nam chuẩn (2 – 4 người):</strong> Chia 13 lá mỗi người.
                   3 đôi thông chặt Heo đơn, Tứ quý chặt đôi Heo & 3 đôi thông, 4 đôi thông chặt Tứ quý.
                   Hết bài trước giành Nhất & giữ quyền đánh trước ván sau!
                 </div>
                 <div className="grid sm:grid-cols-2 gap-2.5">
-                  <label className="flex items-center justify-between p-2.5 rounded-2xl bg-[#FFF8F3] border border-rose-100 cursor-pointer">
+                  <label className="flex items-center justify-between p-2.5 rounded-2xl bg-[var(--theme-bg)] border border-[var(--theme-border)] cursor-pointer">
                     <div>
-                      <div className="text-xs font-extrabold text-[#2D1B2E]">
+                      <div className="text-xs font-extrabold text-[var(--theme-ink)]">
                         Ván 1 kèm lá nhỏ nhất
                       </div>
-                      <div className="text-[11px] text-slate-400 font-semibold">
+                      <div className="text-[11px] text-[var(--theme-muted-ink)] font-semibold">
                         Người giữ 3♠ (hoặc nhỏ nhất) đi trước
                       </div>
                     </div>
@@ -1004,10 +1018,10 @@ export function RoomLobbyView({
                       className="w-4 h-4 accent-emerald-500"
                     />
                   </label>
-                  <label className="flex items-center justify-between p-2.5 rounded-2xl bg-[#FFF8F3] border border-rose-100 cursor-pointer">
+                  <label className="flex items-center justify-between p-2.5 rounded-2xl bg-[var(--theme-bg)] border border-[var(--theme-border)] cursor-pointer">
                     <div>
-                      <div className="text-xs font-extrabold text-[#2D1B2E]">Luật Tới Trắng</div>
-                      <div className="text-[11px] text-slate-400 font-semibold">
+                      <div className="text-xs font-extrabold text-[var(--theme-ink)]">Luật Tới Trắng</div>
+                      <div className="text-[11px] text-[var(--theme-muted-ink)] font-semibold">
                         Sảnh Rồng, 6 đôi, 5 đôi thông, Tứ quý 2
                       </div>
                     </div>
@@ -1026,12 +1040,12 @@ export function RoomLobbyView({
             {/* LIENG SETTINGS */}
             {snapshot.gameId === 'lieng' && (
               <div className="space-y-2.5">
-                <div className="p-3 rounded-2xl bg-orange-50/80 border border-orange-200 text-xs font-semibold text-orange-900 leading-relaxed">
+                <div className="p-3 rounded-2xl bg-orange-50/95 border border-orange-200 text-xs font-semibold text-orange-900 leading-relaxed">
                   🔥 <strong>Luật Liêng Ba Cây chuẩn:</strong> Sáp (3 lá giống nhau) &gt; Liêng (3 lá liên tiếp, Q-K-A lớn nhất) &gt; Ảnh (3 lá hình J/Q/K) &gt; Điểm (0–9). Hết Xu sẽ tự động cấp lại 1.000 Xu để chơi tiếp cực vui!
                 </div>
                 <div className="grid sm:grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-xs font-bold text-slate-500 mb-1.5">
+                    <label className="block text-xs font-bold text-[var(--theme-muted-ink)] mb-1.5">
                       Xu khởi điểm
                     </label>
                     <div className="grid grid-cols-2 gap-1.5">
@@ -1044,7 +1058,7 @@ export function RoomLobbyView({
                           className={`py-2 px-2.5 rounded-xl border-2 text-xs font-extrabold transition ${
                             liengStartingChips === chips
                               ? 'border-orange-400 bg-orange-50 text-orange-700'
-                              : 'border-slate-200 text-slate-500'
+                              : 'border-[var(--theme-border)] bg-[var(--card-surface)] text-[var(--theme-ink)] hover:border-rose-400/70'
                           } ${isHost ? 'cursor-pointer' : 'opacity-75 cursor-default'}`}
                         >
                           {chips.toLocaleString('vi-VN')} Xu
@@ -1053,7 +1067,7 @@ export function RoomLobbyView({
                     </div>
                   </div>
                   <div>
-                    <label className="block text-xs font-bold text-slate-500 mb-1.5">
+                    <label className="block text-xs font-bold text-[var(--theme-muted-ink)] mb-1.5">
                       Tiền gà sàn (Ante)
                     </label>
                     <div className="grid grid-cols-2 gap-1.5">
@@ -1066,7 +1080,7 @@ export function RoomLobbyView({
                           className={`py-2 px-2.5 rounded-xl border-2 text-xs font-extrabold transition ${
                             liengAnte === ante
                               ? 'border-orange-400 bg-orange-50 text-orange-700'
-                              : 'border-slate-200 text-slate-500'
+                              : 'border-[var(--theme-border)] bg-[var(--card-surface)] text-[var(--theme-ink)] hover:border-rose-400/70'
                           } ${isHost ? 'cursor-pointer' : 'opacity-75 cursor-default'}`}
                         >
                           {ante} Xu
@@ -1080,7 +1094,7 @@ export function RoomLobbyView({
 
             {/* PHOM INFO */}
             {snapshot.gameId === 'phom' && (
-              <div className="p-3 rounded-2xl bg-indigo-50/80 border border-indigo-200 text-xs font-semibold text-indigo-950 leading-relaxed space-y-1">
+              <div className="p-3 rounded-2xl bg-indigo-50/95 border border-indigo-200 text-xs font-semibold text-indigo-950 leading-relaxed space-y-1">
                 <div>
                   🂡 <strong>Luật Phỏm (Tá Lả) chuẩn 2 – 4 người:</strong>
                 </div>
@@ -1095,12 +1109,12 @@ export function RoomLobbyView({
             {/* XIDACH SETTINGS */}
             {snapshot.gameId === 'xidach' && (
               <div className="space-y-2.5">
-                <div className="p-3 rounded-2xl bg-rose-50/80 border border-rose-200 text-xs font-semibold text-rose-900 leading-relaxed">
+                <div className="p-3 rounded-2xl bg-rose-50/95 border border-rose-200 text-xs font-semibold text-rose-900 leading-relaxed">
                   ♠️ <strong>Luật Xì Dách chuẩn:</strong> Xì Bàng (A-A) &gt; Xì Dách (A + 10/J/Q/K) &gt; Ngũ Linh (5 lá ≤21) &gt; 16–21 điểm &gt; Quắc (&gt;21). Xì Bàng / Xì Dách / Ngũ Linh ăn gấp đôi và đổi phiên Nhà Cái mỗi ván!
                 </div>
                 <div className="grid sm:grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-xs font-bold text-slate-500 mb-1.5">
+                    <label className="block text-xs font-bold text-[var(--theme-muted-ink)] mb-1.5">
                       Xu khởi điểm
                     </label>
                     <div className="grid grid-cols-2 gap-1.5">
@@ -1113,7 +1127,7 @@ export function RoomLobbyView({
                           className={`py-2 px-2.5 rounded-xl border-2 text-xs font-extrabold transition ${
                             xiDachStartingChips === chips
                               ? 'border-rose-400 bg-rose-50 text-rose-600'
-                              : 'border-slate-200 text-slate-500'
+                              : 'border-[var(--theme-border)] bg-[var(--card-surface)] text-[var(--theme-ink)] hover:border-rose-400/70'
                           } ${isHost ? 'cursor-pointer' : 'opacity-75 cursor-default'}`}
                         >
                           {chips.toLocaleString('vi-VN')} Xu
@@ -1122,7 +1136,7 @@ export function RoomLobbyView({
                     </div>
                   </div>
                   <div>
-                    <label className="block text-xs font-bold text-slate-500 mb-1.5">
+                    <label className="block text-xs font-bold text-[var(--theme-muted-ink)] mb-1.5">
                       Mức cược mặc định
                     </label>
                     <div className="grid grid-cols-4 gap-1">
@@ -1135,7 +1149,7 @@ export function RoomLobbyView({
                           className={`py-2 px-1.5 rounded-xl border-2 text-xs font-extrabold transition ${
                             xiDachDefaultBet === bet
                               ? 'border-rose-400 bg-rose-50 text-rose-600'
-                              : 'border-slate-200 text-slate-500'
+                              : 'border-[var(--theme-border)] bg-[var(--card-surface)] text-[var(--theme-ink)] hover:border-rose-400/70'
                           } ${isHost ? 'cursor-pointer' : 'opacity-75 cursor-default'}`}
                         >
                           {bet}
@@ -1150,15 +1164,15 @@ export function RoomLobbyView({
             {/* UNO SETTINGS */}
             {snapshot.gameId === 'uno' && (
               <div className="space-y-2.5">
-                <div className="p-3 rounded-2xl bg-amber-50/80 border border-amber-200 text-xs font-semibold text-amber-950 leading-relaxed">
+                <div className="p-3 rounded-2xl bg-amber-50/95 border border-amber-200 text-xs font-semibold text-amber-950 leading-relaxed">
                   🃏 <strong>Luật Uno Tình Yêu 108 lá:</strong> Mỗi người 7 lá. Ở chế độ 2 người, lá Đổi Chiều (↺) tính như Mất Lượt (🚫) cho đi tiếp! Nhớ bấm <strong>UNO!</strong> khi còn 1 lá kẻo bị người thương bắt lỗi +2 nhé!
                 </div>
-                <label className="flex items-center justify-between p-3 rounded-2xl bg-[#FFF8F3] border border-rose-100 cursor-pointer">
+                <label className="flex items-center justify-between p-3 rounded-2xl bg-[var(--theme-bg)] border border-[var(--theme-border)] cursor-pointer">
                   <div>
-                    <div className="text-xs font-extrabold text-[#2D1B2E]">
+                    <div className="text-xs font-extrabold text-[var(--theme-ink)]">
                       Chồng lá +2 liên hoàn (Stack +2)
                     </div>
-                    <div className="text-[11px] text-slate-400 font-semibold">
+                    <div className="text-[11px] text-[var(--theme-muted-ink)] font-semibold">
                       Cho phép đánh tiếp +2 chồng lên +2 để dồn phạt +4, +6... cực kịch tính
                     </div>
                   </div>
@@ -1176,15 +1190,15 @@ export function RoomLobbyView({
             {/* BATTLESHIP SETTINGS */}
             {snapshot.gameId === 'battleship' && (
               <div className="space-y-2.5">
-                <div className="p-3 rounded-2xl bg-sky-50/80 border border-sky-200 text-xs font-semibold text-sky-950 leading-relaxed">
+                <div className="p-3 rounded-2xl bg-sky-50/95 border border-sky-200 text-xs font-semibold text-sky-950 leading-relaxed">
                   🚢 <strong>Hải Chiến 10×10 (2 người):</strong> Dàn trận 5 tàu chiến (Tàu Sân Bay 5, Thiết Giáp Hạm 4, Tuần Dương 3, Tàu Ngầm 3, Khu Trục 2) rồi bắn dò tọa độ trên Radar đối phương!
                 </div>
-                <label className="flex items-center justify-between p-3 rounded-2xl bg-[#FFF8F3] border border-rose-100 cursor-pointer">
+                <label className="flex items-center justify-between p-3 rounded-2xl bg-[var(--theme-bg)] border border-[var(--theme-border)] cursor-pointer">
                   <div>
-                    <div className="text-xs font-extrabold text-[#2D1B2E]">
+                    <div className="text-xs font-extrabold text-[var(--theme-ink)]">
                       Bắn trúng được bắn tiếp
                     </div>
-                    <div className="text-[11px] text-slate-400 font-semibold">
+                    <div className="text-[11px] text-[var(--theme-muted-ink)] font-semibold">
                       Giữ lượt xả pháo liên tiếp khi bắn trúng tàu đối phương
                     </div>
                   </div>
@@ -1203,7 +1217,7 @@ export function RoomLobbyView({
             {snapshot.gameId === 'couplequiz' && (
               <div className="space-y-3">
                 <div>
-                  <label className="block text-xs font-bold text-slate-500 mb-1.5">
+                  <label className="block text-xs font-bold text-[var(--theme-muted-ink)] mb-1.5">
                     Số câu hỏi mỗi ván
                   </label>
                   <div className="grid grid-cols-3 gap-1.5">
@@ -1216,7 +1230,7 @@ export function RoomLobbyView({
                         className={`py-2 px-2.5 rounded-xl border-2 text-xs font-extrabold transition ${
                           quizTotalQuestions === count
                             ? 'border-pink-400 bg-pink-50 text-pink-700'
-                            : 'border-slate-200 text-slate-500'
+                            : 'border-[var(--theme-border)] bg-[var(--card-surface)] text-[var(--theme-ink)] hover:border-rose-400/70'
                         } ${isHost ? 'cursor-pointer' : 'opacity-75 cursor-default'}`}
                       >
                         {count} câu hỏi
@@ -1226,7 +1240,7 @@ export function RoomLobbyView({
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-slate-500 mb-1.5">
+                  <label className="block text-xs font-bold text-[var(--theme-muted-ink)] mb-1.5">
                     Chủ đề câu hỏi
                   </label>
                   <div className="flex flex-wrap gap-1.5">
@@ -1239,7 +1253,7 @@ export function RoomLobbyView({
                         className={`py-1.5 px-2.5 rounded-xl border-2 text-[11px] font-extrabold transition ${
                           quizCategory === cat
                             ? 'border-pink-400 bg-pink-50 text-pink-700'
-                            : 'border-slate-200 text-slate-500'
+                            : 'border-[var(--theme-border)] bg-[var(--card-surface)] text-[var(--theme-ink)] hover:border-rose-400/70'
                         } ${isHost ? 'cursor-pointer' : 'opacity-75 cursor-default'}`}
                       >
                         {cat === 'all' ? '✨ Tất cả chủ đề' : cat}
@@ -1253,11 +1267,11 @@ export function RoomLobbyView({
             {/* MEMORY SETTINGS */}
             {snapshot.gameId === 'memory' && (
               <div className="space-y-2.5">
-                <div className="p-3 rounded-2xl bg-violet-50/80 border border-violet-200 text-xs font-semibold text-violet-950 leading-relaxed">
+                <div className="p-3 rounded-2xl bg-violet-50/95 border border-violet-200 text-xs font-semibold text-violet-950 leading-relaxed">
                   🧠 <strong>Lật Thẻ Ký Ức Đối Kháng:</strong> Lật đúng cặp giữ lượt tiếp & cộng thưởng Combo (+100, +125, +150...). Ai nhiều điểm nhất khi mở hết bảng sẽ chiến thắng!
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-slate-500 mb-1.5">
+                  <label className="block text-xs font-bold text-[var(--theme-muted-ink)] mb-1.5">
                     Kích thước bảng thẻ
                   </label>
                   <div className="grid grid-cols-2 gap-2">
@@ -1275,7 +1289,7 @@ export function RoomLobbyView({
                         className={`py-2 px-3 rounded-xl border-2 text-xs font-extrabold transition ${
                           memoryDifficulty === opt.id
                             ? 'border-violet-400 bg-violet-50 text-violet-700'
-                            : 'border-slate-200 text-slate-500'
+                            : 'border-[var(--theme-border)] bg-[var(--card-surface)] text-[var(--theme-ink)] hover:border-rose-400/70'
                         } ${isHost ? 'cursor-pointer' : 'opacity-75 cursor-default'}`}
                       >
                         {opt.label}
@@ -1288,7 +1302,7 @@ export function RoomLobbyView({
 
             {/* CONNECT 4 INFO */}
             {snapshot.gameId === 'connect4' && (
-              <div className="p-3 rounded-2xl bg-rose-50/80 border border-rose-200 text-xs font-semibold text-rose-950 leading-relaxed space-y-1">
+              <div className="p-3 rounded-2xl bg-rose-50/95 border border-rose-200 text-xs font-semibold text-rose-950 leading-relaxed space-y-1">
                 <div>
                   🔴 <strong>Luật Thả Xu 4 Hàng (Connect 4 — 7×6):</strong>
                 </div>
@@ -1303,12 +1317,12 @@ export function RoomLobbyView({
             {/* AIR HOCKEY SETTINGS */}
             {snapshot.gameId === 'airhockey' && (
               <div className="space-y-3">
-                <div className="p-3 rounded-2xl bg-cyan-50/80 border border-cyan-200 text-xs font-semibold text-cyan-950 leading-relaxed">
+                <div className="p-3 rounded-2xl bg-cyan-50/95 border border-cyan-200 text-xs font-semibold text-cyan-950 leading-relaxed">
                   🏒 <strong>Khúc Côn Cầu Bàn 60fps:</strong> Hỗ trợ <strong>2 ngón đa chạm cùng lúc</strong> trên 1 điện thoại ngang (mỗi người kéo vợt ở nửa sân của mình) hoặc đấu solo với Bot AI!
                 </div>
                 <div className="grid sm:grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-xs font-bold text-slate-500 mb-1.5">
+                    <label className="block text-xs font-bold text-[var(--theme-muted-ink)] mb-1.5">
                       Số bàn thắng để vô địch
                     </label>
                     <div className="grid grid-cols-3 gap-1.5">
@@ -1321,7 +1335,7 @@ export function RoomLobbyView({
                           className={`py-2 px-2 rounded-xl border-2 text-xs font-extrabold transition ${
                             airHockeyTargetScore === score
                               ? 'border-cyan-400 bg-cyan-50 text-cyan-700'
-                              : 'border-slate-200 text-slate-500'
+                              : 'border-[var(--theme-border)] bg-[var(--card-surface)] text-[var(--theme-ink)] hover:border-rose-400/70'
                           } ${isHost ? 'cursor-pointer' : 'opacity-75 cursor-default'}`}
                         >
                           Chạm {score}
@@ -1330,7 +1344,7 @@ export function RoomLobbyView({
                     </div>
                   </div>
                   <div>
-                    <label className="block text-xs font-bold text-slate-500 mb-1.5">
+                    <label className="block text-xs font-bold text-[var(--theme-muted-ink)] mb-1.5">
                       Độ khó Bot AI
                     </label>
                     <div className="grid grid-cols-3 gap-1.5">
@@ -1349,7 +1363,7 @@ export function RoomLobbyView({
                           className={`py-2 px-1.5 rounded-xl border-2 text-xs font-extrabold transition ${
                             airHockeyBotLevel === opt.id
                               ? 'border-pink-400 bg-pink-50 text-pink-700'
-                              : 'border-slate-200 text-slate-500'
+                              : 'border-[var(--theme-border)] bg-[var(--card-surface)] text-[var(--theme-ink)] hover:border-rose-400/70'
                           } ${isHost ? 'cursor-pointer' : 'opacity-75 cursor-default'}`}
                         >
                           {opt.label}
@@ -1364,16 +1378,16 @@ export function RoomLobbyView({
             {/* SAM LOC SETTINGS */}
             {snapshot.gameId === 'samloc' && (
               <div className="space-y-2.5">
-                <div className="p-3 rounded-2xl bg-indigo-50/80 border border-indigo-200 text-xs font-semibold text-indigo-950 leading-relaxed">
+                <div className="p-3 rounded-2xl bg-indigo-50/95 border border-indigo-200 text-xs font-semibold text-indigo-950 leading-relaxed">
                   ⚡ <strong>Luật Sâm Lốc chuẩn (2 – 4 người):</strong> Chia 10 lá/người, so điểm <strong>không phân chất</strong> (3 &lt; 4..A &lt; 2; hỗ trợ sảnh A-2-3 &amp; 2-3-4), Tứ quý chặt Heo (2). Mở ván có thể <strong>Báo Sâm ăn x2</strong> (nhưng bị chặn sẽ <strong>Đền Sâm</strong>!) và nhớ cảnh giác <strong>🚨 Báo 1 Lá</strong>!
                 </div>
                 <div className="grid sm:grid-cols-2 gap-2.5">
-                  <label className="flex items-center justify-between p-2.5 rounded-2xl bg-[#FFF8F3] border border-rose-100 cursor-pointer">
+                  <label className="flex items-center justify-between p-2.5 rounded-2xl bg-[var(--theme-bg)] border border-[var(--theme-border)] cursor-pointer">
                     <div>
-                      <div className="text-xs font-extrabold text-[#2D1B2E]">
+                      <div className="text-xs font-extrabold text-[var(--theme-ink)]">
                         Ván 1 kèm lá nhỏ nhất
                       </div>
-                      <div className="text-[11px] text-slate-400 font-semibold">
+                      <div className="text-[11px] text-[var(--theme-muted-ink)] font-semibold">
                         Người giữ lá nhỏ nhất mở lượt ván đầu
                       </div>
                     </div>
@@ -1387,10 +1401,10 @@ export function RoomLobbyView({
                       className="w-4 h-4 accent-indigo-600"
                     />
                   </label>
-                  <label className="flex items-center justify-between p-2.5 rounded-2xl bg-[#FFF8F3] border border-rose-100 cursor-pointer">
+                  <label className="flex items-center justify-between p-2.5 rounded-2xl bg-[var(--theme-bg)] border border-[var(--theme-border)] cursor-pointer">
                     <div>
-                      <div className="text-xs font-extrabold text-[#2D1B2E]">Luật Tới Trắng</div>
-                      <div className="text-[11px] text-slate-400 font-semibold">
+                      <div className="text-xs font-extrabold text-[var(--theme-ink)]">Luật Tới Trắng</div>
+                      <div className="text-[11px] text-[var(--theme-muted-ink)] font-semibold">
                         Sảnh 10 lá, Tứ quý 2, 10 lá đồng màu, 5 đôi
                       </div>
                     </div>
@@ -1409,12 +1423,12 @@ export function RoomLobbyView({
             {/* NOI TU SETTINGS */}
             {snapshot.gameId === 'noitu' && (
               <div className="space-y-2.5">
-                <div className="p-3 rounded-2xl bg-sky-50/80 border border-sky-200 text-xs font-semibold text-sky-950 leading-relaxed">
+                <div className="p-3 rounded-2xl bg-sky-50/95 border border-sky-200 text-xs font-semibold text-sky-950 leading-relaxed">
                   🔤 <strong>Nối Từ Tiếng Việt (2.200+ từ):</strong> Nối tiếp bằng từ ghép 2 tiếng bắt đầu từ tiếng cuối của từ trước (VD: <em>Hạnh phúc → Phúc hậu → Hậu đậu</em>). Hỗ trợ gõ không dấu, dùng gợi ý 💡 và săn <strong>💥 Từ Độc +50 điểm</strong>!
                 </div>
                 <div className="grid sm:grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-xs font-bold text-slate-500 mb-1.5">
+                    <label className="block text-xs font-bold text-[var(--theme-muted-ink)] mb-1.5">
                       Thời gian mỗi lượt
                     </label>
                     <div className="grid grid-cols-3 gap-1.5">
@@ -1427,7 +1441,7 @@ export function RoomLobbyView({
                           className={`py-2 px-2 rounded-xl border-2 text-xs font-extrabold transition ${
                             noiTuTurnSeconds === secs
                               ? 'border-sky-400 bg-sky-50 text-sky-700'
-                              : 'border-slate-200 text-slate-500'
+                              : 'border-[var(--theme-border)] bg-[var(--card-surface)] text-[var(--theme-ink)] hover:border-rose-400/70'
                           } ${isHost ? 'cursor-pointer' : 'opacity-75 cursor-default'}`}
                         >
                           {secs} giây
@@ -1436,7 +1450,7 @@ export function RoomLobbyView({
                     </div>
                   </div>
                   <div>
-                    <label className="block text-xs font-bold text-slate-500 mb-1.5">
+                    <label className="block text-xs font-bold text-[var(--theme-muted-ink)] mb-1.5">
                       Số mạng tim ❤️
                     </label>
                     <div className="grid grid-cols-3 gap-1.5">
@@ -1449,7 +1463,7 @@ export function RoomLobbyView({
                           className={`py-2 px-2 rounded-xl border-2 text-xs font-extrabold transition ${
                             noiTuMaxLives === lives
                               ? 'border-rose-400 bg-rose-50 text-rose-600'
-                              : 'border-slate-200 text-slate-500'
+                              : 'border-[var(--theme-border)] bg-[var(--card-surface)] text-[var(--theme-ink)] hover:border-rose-400/70'
                           } ${isHost ? 'cursor-pointer' : 'opacity-75 cursor-default'}`}
                         >
                           {lives} ❤️
@@ -1458,12 +1472,12 @@ export function RoomLobbyView({
                     </div>
                   </div>
                 </div>
-                <label className="flex items-center justify-between p-2.5 rounded-2xl bg-[#FFF8F3] border border-rose-100 cursor-pointer">
+                <label className="flex items-center justify-between p-2.5 rounded-2xl bg-[var(--theme-bg)] border border-[var(--theme-border)] cursor-pointer">
                   <div>
-                    <div className="text-xs font-extrabold text-[#2D1B2E]">
+                    <div className="text-xs font-extrabold text-[var(--theme-ink)]">
                       Kiểm tra từ điển chuẩn 2.200+ từ
                     </div>
-                    <div className="text-[11px] text-slate-400 font-semibold">
+                    <div className="text-[11px] text-[var(--theme-muted-ink)] font-semibold">
                       Tắt chế độ này để chơi tự do mọi cụm 2 tiếng khớp vần đầu
                     </div>
                   </div>
@@ -1481,7 +1495,7 @@ export function RoomLobbyView({
             {/* MAU BINH RULES & SETTINGS */}
             {snapshot.gameId === 'maubinh' && (
               <div className="space-y-2.5">
-                <div className="p-3 rounded-2xl bg-emerald-50/80 border border-emerald-200 text-xs font-semibold text-emerald-950 leading-relaxed space-y-1">
+                <div className="p-3 rounded-2xl bg-emerald-50/95 border border-emerald-200 text-xs font-semibold text-emerald-950 leading-relaxed space-y-1">
                   <div>
                     🀄 <strong>Luật Mậu Binh (Binh Xập Xám 13 lá — 3 Chi):</strong>
                   </div>
@@ -1490,12 +1504,12 @@ export function RoomLobbyView({
                     <li>Thắng cả 3 chi của đối thủ đạt <strong>🔥 Sập 3 Chi (x2 điểm)</strong>; có sẵn nút <strong>✨ Xếp Gợi Ý</strong> thông minh 1 chạm!</li>
                   </ul>
                 </div>
-                <label className="flex items-center justify-between p-2.5 rounded-2xl bg-[#FFF8F3] border border-rose-100 cursor-pointer">
+                <label className="flex items-center justify-between p-2.5 rounded-2xl bg-[var(--theme-bg)] border border-[var(--theme-border)] cursor-pointer">
                   <div>
-                    <div className="text-xs font-extrabold text-[#2D1B2E]">
+                    <div className="text-xs font-extrabold text-[var(--theme-ink)]">
                       Luật Mậu Binh Tới Trắng
                     </div>
-                    <div className="text-[11px] text-slate-400 font-semibold">
+                    <div className="text-[11px] text-[var(--theme-muted-ink)] font-semibold">
                       Sảnh Rồng, 6 Đôi, 3 Thùng, 3 Sảnh thắng thưởng ngay
                     </div>
                   </div>
@@ -1513,12 +1527,12 @@ export function RoomLobbyView({
             {/* POKER HOLD'EM SETTINGS */}
             {snapshot.gameId === 'poker' && (
               <div className="space-y-2.5">
-                <div className="p-3 rounded-2xl bg-emerald-50/80 border border-emerald-200 text-xs font-semibold text-emerald-950 leading-relaxed">
+                <div className="p-3 rounded-2xl bg-emerald-50/95 border border-emerald-200 text-xs font-semibold text-emerald-950 leading-relaxed">
                   ♠️ <strong>Luật Poker Texas Hold&apos;em (2 – 4 người):</strong> Mỗi người 2 lá bài tẩy kết hợp 5 lá chung mở qua 4 vòng (<strong>Pre-Flop → Flop → Turn → River</strong>). Hỗ trợ đủ Side-Pot, Split-Pot và tự động cấp lại 1.000 Xu khi hết!
                 </div>
                 <div className="grid sm:grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-xs font-bold text-slate-500 mb-1.5">
+                    <label className="block text-xs font-bold text-[var(--theme-muted-ink)] mb-1.5">
                       Xu khởi điểm
                     </label>
                     <div className="grid grid-cols-2 gap-1.5">
@@ -1531,7 +1545,7 @@ export function RoomLobbyView({
                           className={`py-2 px-2.5 rounded-xl border-2 text-xs font-extrabold transition ${
                             pokerStartingChips === chips
                               ? 'border-emerald-500 bg-emerald-50 text-emerald-700'
-                              : 'border-slate-200 text-slate-500'
+                              : 'border-[var(--theme-border)] bg-[var(--card-surface)] text-[var(--theme-ink)] hover:border-rose-400/70'
                           } ${isHost ? 'cursor-pointer' : 'opacity-75 cursor-default'}`}
                         >
                           {chips.toLocaleString('vi-VN')} Xu
@@ -1540,7 +1554,7 @@ export function RoomLobbyView({
                     </div>
                   </div>
                   <div>
-                    <label className="block text-xs font-bold text-slate-500 mb-1.5">
+                    <label className="block text-xs font-bold text-[var(--theme-muted-ink)] mb-1.5">
                       Mức mù (Small / Big Blind)
                     </label>
                     <div className="grid grid-cols-3 gap-1.5">
@@ -1565,7 +1579,7 @@ export function RoomLobbyView({
                           className={`py-2 px-1.5 rounded-xl border-2 text-xs font-extrabold transition ${
                             pokerBigBlind === opt.bb
                               ? 'border-emerald-500 bg-emerald-50 text-emerald-700'
-                              : 'border-slate-200 text-slate-500'
+                              : 'border-[var(--theme-border)] bg-[var(--card-surface)] text-[var(--theme-ink)] hover:border-rose-400/70'
                           } ${isHost ? 'cursor-pointer' : 'opacity-75 cursor-default'}`}
                         >
                           {opt.sb}/{opt.bb}
@@ -1580,12 +1594,12 @@ export function RoomLobbyView({
             {/* BAI CAO SETTINGS */}
             {snapshot.gameId === 'baicao' && (
               <div className="space-y-2.5">
-                <div className="p-3 rounded-2xl bg-red-50/80 border border-red-200 text-xs font-semibold text-red-950 leading-relaxed">
+                <div className="p-3 rounded-2xl bg-red-50/95 border border-red-200 text-xs font-semibold text-red-950 leading-relaxed">
                   🎴 <strong>Luật Bài Cào / Ba Cây Tết:</strong> Chia 3 lá nặn từng lá hồi hộp! Thứ hạng: <strong>Sáp (x3)</strong> &gt; <strong>Ba Tây J/Q/K (x2)</strong> &gt; <strong>9 Nút → 0 Nút (Bù)</strong>. So lá cao nhất &amp; chất (♠ &lt; ♣ &lt; ♦ &lt; ♥) khi đồng điểm!
                 </div>
                 <div className="grid sm:grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-xs font-bold text-slate-500 mb-1.5">
+                    <label className="block text-xs font-bold text-[var(--theme-muted-ink)] mb-1.5">
                       Chế độ chơi
                     </label>
                     <div className="grid grid-cols-2 gap-1.5">
@@ -1603,7 +1617,7 @@ export function RoomLobbyView({
                           className={`py-2 px-2 rounded-xl border-2 text-xs font-extrabold transition ${
                             baiCaoMode === opt.id
                               ? 'border-red-400 bg-red-50 text-red-700'
-                              : 'border-slate-200 text-slate-500'
+                              : 'border-[var(--theme-border)] bg-[var(--card-surface)] text-[var(--theme-ink)] hover:border-rose-400/70'
                           } ${isHost ? 'cursor-pointer' : 'opacity-75 cursor-default'}`}
                         >
                           {opt.label}
@@ -1612,7 +1626,7 @@ export function RoomLobbyView({
                     </div>
                   </div>
                   <div>
-                    <label className="block text-xs font-bold text-slate-500 mb-1.5">
+                    <label className="block text-xs font-bold text-[var(--theme-muted-ink)] mb-1.5">
                       Mức gà sàn (Ante)
                     </label>
                     <div className="grid grid-cols-4 gap-1">
@@ -1625,7 +1639,7 @@ export function RoomLobbyView({
                           className={`py-2 px-1 rounded-xl border-2 text-xs font-extrabold transition ${
                             baiCaoAnte === ante
                               ? 'border-amber-400 bg-amber-50 text-amber-800'
-                              : 'border-slate-200 text-slate-500'
+                              : 'border-[var(--theme-border)] bg-[var(--card-surface)] text-[var(--theme-ink)] hover:border-rose-400/70'
                           } ${isHost ? 'cursor-pointer' : 'opacity-75 cursor-default'}`}
                         >
                           {ante}
@@ -1640,7 +1654,7 @@ export function RoomLobbyView({
             {/* CAT TE RULES & SETTINGS */}
             {snapshot.gameId === 'catte' && (
               <div className="space-y-2.5">
-                <div className="p-3 rounded-2xl bg-purple-50/80 border border-purple-200 text-xs font-semibold text-purple-950 leading-relaxed space-y-1">
+                <div className="p-3 rounded-2xl bg-purple-50/95 border border-purple-200 text-xs font-semibold text-purple-950 leading-relaxed space-y-1">
                   <div>
                     🃏 <strong>Luật Cát Tê / Sắc Tê 6 Lá Miền Nam:</strong>
                   </div>
@@ -1649,10 +1663,10 @@ export function RoomLobbyView({
                     <li><strong>Vòng 5 (Chưng Bài) &amp; Vòng 6:</strong> Thắng vòng 5 giành quyền dẫn lá cuối — ai lớn nhất cùng chất thắng trọn ván!</li>
                   </ul>
                 </div>
-                <label className="flex items-center justify-between p-2.5 rounded-2xl bg-[#FFF8F3] border border-rose-100 cursor-pointer">
+                <label className="flex items-center justify-between p-2.5 rounded-2xl bg-[var(--theme-bg)] border border-[var(--theme-border)] cursor-pointer">
                   <div>
-                    <div className="text-xs font-extrabold text-[#2D1B2E]">Luật Thắng Trắng</div>
-                    <div className="text-[11px] text-slate-400 font-semibold">
+                    <div className="text-xs font-extrabold text-[var(--theme-ink)]">Luật Thắng Trắng</div>
+                    <div className="text-[11px] text-[var(--theme-muted-ink)] font-semibold">
                       Tứ quý, 6 lá đồng chất hoặc ≥5 lá nhỏ hơn 6 thắng ngay
                     </div>
                   </div>
@@ -1670,12 +1684,12 @@ export function RoomLobbyView({
             {/* XI TO SETTINGS */}
             {snapshot.gameId === 'xito' && (
               <div className="space-y-2.5">
-                <div className="p-3 rounded-2xl bg-blue-50/80 border border-blue-200 text-xs font-semibold text-blue-950 leading-relaxed">
+                <div className="p-3 rounded-2xl bg-blue-50/95 border border-blue-200 text-xs font-semibold text-blue-950 leading-relaxed">
                   ♥️ <strong>Luật Xì Tố 5 Lá (32 lá từ 7 đến Át):</strong> Chia 1 lá <strong>Tẩy úp bí mật</strong> + mở dần 4 lá ngửa qua 4 vòng tố. Người có bài ngửa mạnh nhất hành động trước mỗi vòng — đọc bài đối thủ để Tố cực căng não!
                 </div>
                 <div className="grid sm:grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-xs font-bold text-slate-500 mb-1.5">
+                    <label className="block text-xs font-bold text-[var(--theme-muted-ink)] mb-1.5">
                       Xu khởi điểm
                     </label>
                     <div className="grid grid-cols-2 gap-1.5">
@@ -1688,7 +1702,7 @@ export function RoomLobbyView({
                           className={`py-2 px-2.5 rounded-xl border-2 text-xs font-extrabold transition ${
                             xiToStartingChips === chips
                               ? 'border-blue-500 bg-blue-50 text-blue-700'
-                              : 'border-slate-200 text-slate-500'
+                              : 'border-[var(--theme-border)] bg-[var(--card-surface)] text-[var(--theme-ink)] hover:border-rose-400/70'
                           } ${isHost ? 'cursor-pointer' : 'opacity-75 cursor-default'}`}
                         >
                           {chips.toLocaleString('vi-VN')} Xu
@@ -1697,7 +1711,7 @@ export function RoomLobbyView({
                     </div>
                   </div>
                   <div>
-                    <label className="block text-xs font-bold text-slate-500 mb-1.5">
+                    <label className="block text-xs font-bold text-[var(--theme-muted-ink)] mb-1.5">
                       Tiền gà sàn (Ante)
                     </label>
                     <div className="grid grid-cols-2 gap-1.5">
@@ -1710,7 +1724,7 @@ export function RoomLobbyView({
                           className={`py-2 px-2.5 rounded-xl border-2 text-xs font-extrabold transition ${
                             xiToAnte === ante
                               ? 'border-blue-500 bg-blue-50 text-blue-700'
-                              : 'border-slate-200 text-slate-500'
+                              : 'border-[var(--theme-border)] bg-[var(--card-surface)] text-[var(--theme-ink)] hover:border-rose-400/70'
                           } ${isHost ? 'cursor-pointer' : 'opacity-75 cursor-default'}`}
                         >
                           {ante} Xu
@@ -1724,7 +1738,7 @@ export function RoomLobbyView({
 
             {/* BAI TAN RULES */}
             {snapshot.gameId === 'baitan' && (
-              <div className="p-3 rounded-2xl bg-amber-50/80 border border-amber-200 text-xs font-semibold text-amber-950 leading-relaxed space-y-1">
+              <div className="p-3 rounded-2xl bg-amber-50/95 border border-amber-200 text-xs font-semibold text-amber-950 leading-relaxed space-y-1">
                 <div>
                   ⚔️ <strong>Luật Bài Tấn (Tấn Công &amp; Đỡ Bài — 8 lá + Chất Chưởng):</strong>
                 </div>
@@ -1738,7 +1752,7 @@ export function RoomLobbyView({
 
             {/* TIEN LEN MIEN BAC RULES */}
             {snapshot.gameId === 'tienlenmb' && (
-              <div className="p-3 rounded-2xl bg-emerald-50/80 border border-emerald-200 text-xs font-semibold text-emerald-950 leading-relaxed space-y-1">
+              <div className="p-3 rounded-2xl bg-emerald-50/95 border border-emerald-200 text-xs font-semibold text-emerald-950 leading-relaxed space-y-1">
                 <div>
                   🎴 <strong>Luật Tiến Lên Miền Bắc Chuẩn (2 – 4 người):</strong>
                 </div>
@@ -1752,12 +1766,12 @@ export function RoomLobbyView({
             {/* BLACKJACK 21 SETTINGS */}
             {snapshot.gameId === 'blackjack' && (
               <div className="space-y-2.5">
-                <div className="p-3 rounded-2xl bg-emerald-50/80 border border-emerald-200 text-xs font-semibold text-emerald-950 leading-relaxed">
+                <div className="p-3 rounded-2xl bg-emerald-50/95 border border-emerald-200 text-xs font-semibold text-emerald-950 leading-relaxed">
                   ♠️ <strong>Blackjack 21 Casino (4 bộ bài):</strong> Hỗ trợ đủ <strong>Rút (Hit)</strong>, <strong>Dừng (Stand)</strong>, <strong>Gấp Đôi (Double ×2)</strong>, <strong>Tách Đôi (Split)</strong> và <strong>Bảo Hiểm 2:1</strong> khi Nhà Cái ngửa Át. Thưởng Blackjack 3:2!
                 </div>
                 <div className="grid sm:grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-xs font-bold text-slate-500 mb-1.5">Xu khởi điểm</label>
+                    <label className="block text-xs font-bold text-[var(--theme-muted-ink)] mb-1.5">Xu khởi điểm</label>
                     <div className="grid grid-cols-2 gap-1.5">
                       {[1000, 2000].map((chips) => (
                         <button
@@ -1768,7 +1782,7 @@ export function RoomLobbyView({
                           className={`py-2 px-2.5 rounded-xl border-2 text-xs font-extrabold transition ${
                             blackjackStartingChips === chips
                               ? 'border-emerald-500 bg-emerald-50 text-emerald-700'
-                              : 'border-slate-200 text-slate-500'
+                              : 'border-[var(--theme-border)] bg-[var(--card-surface)] text-[var(--theme-ink)] hover:border-rose-400/70'
                           } ${isHost ? 'cursor-pointer' : 'opacity-75 cursor-default'}`}
                         >
                           {chips.toLocaleString('vi-VN')} Xu
@@ -1777,7 +1791,7 @@ export function RoomLobbyView({
                     </div>
                   </div>
                   <div>
-                    <label className="block text-xs font-bold text-slate-500 mb-1.5">Cược tối thiểu</label>
+                    <label className="block text-xs font-bold text-[var(--theme-muted-ink)] mb-1.5">Cược tối thiểu</label>
                     <div className="grid grid-cols-3 gap-1.5">
                       {[20, 50, 100].map((minBet) => (
                         <button
@@ -1788,7 +1802,7 @@ export function RoomLobbyView({
                           className={`py-2 px-2 rounded-xl border-2 text-xs font-extrabold transition ${
                             blackjackMinBet === minBet
                               ? 'border-emerald-500 bg-emerald-50 text-emerald-700'
-                              : 'border-slate-200 text-slate-500'
+                              : 'border-[var(--theme-border)] bg-[var(--card-surface)] text-[var(--theme-ink)] hover:border-rose-400/70'
                           } ${isHost ? 'cursor-pointer' : 'opacity-75 cursor-default'}`}
                         >
                           {minBet} Xu
@@ -1803,13 +1817,13 @@ export function RoomLobbyView({
             {/* CRAZY 8 SETTINGS */}
             {snapshot.gameId === 'crazy8' && (
               <div className="space-y-2.5">
-                <div className="p-3 rounded-2xl bg-purple-50/80 border border-purple-200 text-xs font-semibold text-purple-950 leading-relaxed">
+                <div className="p-3 rounded-2xl bg-purple-50/95 border border-purple-200 text-xs font-semibold text-purple-950 leading-relaxed">
                   🎱 <strong>Bài Tám Điên (Crazy Eights):</strong> Đánh cùng số hoặc cùng chất. <strong>Lá 8</strong> đổi chất tự do, <strong>Lá 2</strong> phạt rút +2, <strong>Lá J</strong> bỏ lượt và <strong>Lá Q</strong> đảo chiều!
                 </div>
-                <label className="flex items-center justify-between p-2.5 rounded-2xl bg-[#FFF8F3] border border-rose-100 cursor-pointer">
+                <label className="flex items-center justify-between p-2.5 rounded-2xl bg-[var(--theme-bg)] border border-[var(--theme-border)] cursor-pointer">
                   <div>
-                    <div className="text-xs font-extrabold text-[#2D1B2E]">Chồng lá 2 liên hoàn (+2/+4...)</div>
-                    <div className="text-[11px] text-slate-400 font-semibold">Cho phép đánh tiếp lá 2 chồng lên để dồn phạt</div>
+                    <div className="text-xs font-extrabold text-[var(--theme-ink)]">Chồng lá 2 liên hoàn (+2/+4...)</div>
+                    <div className="text-[11px] text-[var(--theme-muted-ink)] font-semibold">Cho phép đánh tiếp lá 2 chồng lên để dồn phạt</div>
                   </div>
                   <input
                     type="checkbox"
@@ -1824,34 +1838,34 @@ export function RoomLobbyView({
 
             {/* CARD WAR RULES */}
             {snapshot.gameId === 'cardwar' && (
-              <div className="p-3 rounded-2xl bg-red-50/80 border border-red-200 text-xs font-semibold text-red-950 leading-relaxed">
+              <div className="p-3 rounded-2xl bg-red-50/95 border border-red-200 text-xs font-semibold text-red-950 leading-relaxed">
                 ⚔️ <strong>Chiến Trận Bài 3 Làn:</strong> Mỗi lượt bạn cầm 3 lá chiến thuật và chọn 1 lá xuất trận cùng lúc! Lá lớn nhất thu toàn bộ bài trên bàn — nếu hòa sẽ nổ <strong>🔥 CHIẾN TRANH (WAR)</strong> úp thêm bài cược cực gay cấn!
               </div>
             )}
 
             {/* CHESS / XIANGQI / OTHELLO / CHECKERS / O AN QUAN RULES */}
             {snapshot.gameId === 'chess' && (
-              <div className="p-3 rounded-2xl bg-amber-50/80 border border-amber-200 text-xs font-semibold text-amber-950 leading-relaxed">
+              <div className="p-3 rounded-2xl bg-amber-50/95 border border-amber-200 text-xs font-semibold text-amber-950 leading-relaxed">
                 ♟️ <strong>Cờ Vua 3D Hoàng Gia (Luật FIDE):</strong> Hỗ trợ bàn cờ Three.js 3D tương tác (chuyển đổi mượt <strong>3D / 2D</strong>), đủ Nhập thành, Bắt tốt qua đường, Phong Hậu/Xe/Tượng/Mã và Bot AI Alpha-Beta!
               </div>
             )}
             {snapshot.gameId === 'xiangqi' && (
-              <div className="p-3 rounded-2xl bg-red-50/80 border border-red-200 text-xs font-semibold text-red-950 leading-relaxed">
+              <div className="p-3 rounded-2xl bg-red-50/95 border border-red-200 text-xs font-semibold text-red-950 leading-relaxed">
                 🏮 <strong>Cờ Tướng Việt Nam 9×10:</strong> Quân Đỏ đi trước, đầy đủ luật Pháo qua ngòi, Mã cản chân, Tượng không qua sông, chống Lộ Mặt Tướng và Bot AI đấu trí!
               </div>
             )}
             {snapshot.gameId === 'othello' && (
-              <div className="p-3 rounded-2xl bg-emerald-50/80 border border-emerald-200 text-xs font-semibold text-emerald-950 leading-relaxed">
+              <div className="p-3 rounded-2xl bg-emerald-50/95 border border-emerald-200 text-xs font-semibold text-emerald-950 leading-relaxed">
                 ⚫ <strong>Cờ Lật Othello / Reversi 8×8:</strong> Đặt quân kẹp 2 đầu để lật quân đối thủ theo 8 hướng! Chiếm 4 góc vàng để làm chủ thế trận, hỗ trợ xem 3D &amp; 2D!
               </div>
             )}
             {snapshot.gameId === 'checkers' && (
-              <div className="p-3 rounded-2xl bg-amber-50/80 border border-amber-200 text-xs font-semibold text-amber-950 leading-relaxed">
+              <div className="p-3 rounded-2xl bg-amber-50/95 border border-amber-200 text-xs font-semibold text-amber-950 leading-relaxed">
                 👑 <strong>Cờ Đam Quốc Tế 8×8:</strong> Bắt buộc ăn quân và nhảy ăn liên hoàn nhiều nước! Chạm hàng cuối để Phong Hậu đi lùi tung hoành, có chế độ 3D / 2D!
               </div>
             )}
             {snapshot.gameId === 'oanquan' && (
-              <div className="p-3 rounded-2xl bg-amber-50/80 border border-amber-200 text-xs font-semibold text-amber-950 leading-relaxed">
+              <div className="p-3 rounded-2xl bg-amber-50/95 border border-amber-200 text-xs font-semibold text-amber-950 leading-relaxed">
                 💎 <strong>Ô Ăn Quan Dân Gian:</strong> Chọn 1 ô dân bên mình rồi rải trái hoặc phải — gặp ô trống kế tiếp sẽ ăn trọn ô sau (và ăn chuyền liên hoàn!). Hai Ô Quan trị giá 10 điểm mỗi ô!
               </div>
             )}
@@ -1859,11 +1873,11 @@ export function RoomLobbyView({
             {/* BAU CUA SETTINGS */}
             {snapshot.gameId === 'baucua' && (
               <div className="space-y-2.5">
-                <div className="p-3 rounded-2xl bg-red-50/80 border border-red-200 text-xs font-semibold text-red-950 leading-relaxed">
+                <div className="p-3 rounded-2xl bg-red-50/95 border border-red-200 text-xs font-semibold text-red-950 leading-relaxed">
                   🦀 <strong>Bầu Cua Tôm Cá 3D:</strong> Cược đồng thời vào 6 cửa (Bầu, Cua, Tôm, Cá, Gà, Nai) và lắc 3 viên xúc xắc 3D Three.js ăn thưởng <strong>×1 / ×2 / ×3</strong>!
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-slate-500 mb-1.5">Xu khởi điểm</label>
+                  <label className="block text-xs font-bold text-[var(--theme-muted-ink)] mb-1.5">Xu khởi điểm</label>
                   <div className="grid grid-cols-2 gap-1.5">
                     {[1000, 2000].map((chips) => (
                       <button
@@ -1874,7 +1888,7 @@ export function RoomLobbyView({
                         className={`py-2 px-2.5 rounded-xl border-2 text-xs font-extrabold transition ${
                           bauCuaStartingChips === chips
                             ? 'border-red-400 bg-red-50 text-red-700'
-                            : 'border-slate-200 text-slate-500'
+                            : 'border-[var(--theme-border)] bg-[var(--card-surface)] text-[var(--theme-ink)] hover:border-rose-400/70'
                         } ${isHost ? 'cursor-pointer' : 'opacity-75 cursor-default'}`}
                       >
                         {chips.toLocaleString('vi-VN')} Xu
@@ -1888,11 +1902,11 @@ export function RoomLobbyView({
             {/* TAI XIU SETTINGS */}
             {snapshot.gameId === 'taixiu' && (
               <div className="space-y-2.5">
-                <div className="p-3 rounded-2xl bg-purple-50/80 border border-purple-200 text-xs font-semibold text-purple-950 leading-relaxed">
+                <div className="p-3 rounded-2xl bg-purple-50/95 border border-purple-200 text-xs font-semibold text-purple-950 leading-relaxed">
                   🎲 <strong>Tài Xỉu 3D Hoàng Gia:</strong> Lắc 3 viên xúc xắc 3D — cược <strong>Tài (11–17)</strong>, <strong>Xỉu (4–10)</strong>, <strong>Chẵn/Lẻ</strong> (×1) hoặc săn <strong>⭐ Bộ Ba Đồng Nhất (×10)</strong>!
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-slate-500 mb-1.5">Xu khởi điểm</label>
+                  <label className="block text-xs font-bold text-[var(--theme-muted-ink)] mb-1.5">Xu khởi điểm</label>
                   <div className="grid grid-cols-2 gap-1.5">
                     {[1000, 2000].map((chips) => (
                       <button
@@ -1903,7 +1917,7 @@ export function RoomLobbyView({
                         className={`py-2 px-2.5 rounded-xl border-2 text-xs font-extrabold transition ${
                           taiXiuStartingChips === chips
                             ? 'border-purple-400 bg-purple-50 text-purple-700'
-                            : 'border-slate-200 text-slate-500'
+                            : 'border-[var(--theme-border)] bg-[var(--card-surface)] text-[var(--theme-ink)] hover:border-rose-400/70'
                         } ${isHost ? 'cursor-pointer' : 'opacity-75 cursor-default'}`}
                       >
                         {chips.toLocaleString('vi-VN')} Xu
@@ -1917,13 +1931,13 @@ export function RoomLobbyView({
             {/* SNAKES & LADDERS SETTINGS */}
             {snapshot.gameId === 'snakesladders' && (
               <div className="space-y-2.5">
-                <div className="p-3 rounded-2xl bg-pink-50/80 border border-pink-200 text-xs font-semibold text-pink-950 leading-relaxed">
+                <div className="p-3 rounded-2xl bg-pink-50/95 border border-pink-200 text-xs font-semibold text-pink-950 leading-relaxed">
                   🐍 <strong>Rắn Leo Thang Tình Yêu:</strong> Đổ xúc xắc 3D đua về ô 100! Tung ra 6 được thêm lượt (tối đa 2 lần), gặp 8 thang tình yêu leo vọt &amp; né 8 rắn tinh nghịch!
                 </div>
-                <label className="flex items-center justify-between p-2.5 rounded-2xl bg-[#FFF8F3] border border-rose-100 cursor-pointer">
+                <label className="flex items-center justify-between p-2.5 rounded-2xl bg-[var(--theme-bg)] border border-[var(--theme-border)] cursor-pointer">
                   <div>
-                    <div className="text-xs font-extrabold text-[#2D1B2E]">Dội ngược khi vượt quá ô 100</div>
-                    <div className="text-[11px] text-slate-400 font-semibold">Tắt để giữ nguyên vị trí nếu tung vượt 100</div>
+                    <div className="text-xs font-extrabold text-[var(--theme-ink)]">Dội ngược khi vượt quá ô 100</div>
+                    <div className="text-[11px] text-[var(--theme-muted-ink)] font-semibold">Tắt để giữ nguyên vị trí nếu tung vượt 100</div>
                   </div>
                   <input
                     type="checkbox"
@@ -1938,17 +1952,17 @@ export function RoomLobbyView({
 
             {/* YAHTZEE / BILLIARDS / MINESWEEPER RULES */}
             {snapshot.gameId === 'yahtzee' && (
-              <div className="p-3 rounded-2xl bg-blue-50/80 border border-blue-200 text-xs font-semibold text-blue-950 leading-relaxed">
+              <div className="p-3 rounded-2xl bg-blue-50/95 border border-blue-200 text-xs font-semibold text-blue-950 leading-relaxed">
                 🎯 <strong>Xúc Xắc 5 Viên (Yahtzee 3D):</strong> Mỗi lượt tung tối đa 3 lần, chạm giữ các viên xúc xắc 3D đẹp để điền đủ 13 hạng mục! Đạt ≥63 điểm phần trên thưởng nóng <strong>+35đ</strong>; săn <strong>Yahtzee 50đ</strong>!
               </div>
             )}
             {snapshot.gameId === 'billiards' && (
-              <div className="p-3 rounded-2xl bg-emerald-50/80 border border-emerald-200 text-xs font-semibold text-emerald-950 leading-relaxed">
+              <div className="p-3 rounded-2xl bg-emerald-50/95 border border-emerald-200 text-xs font-semibold text-emerald-950 leading-relaxed">
                 🎱 <strong>Bi-a 8 Bi Mini:</strong> Kéo ngắm tia dẫn đường trên bàn, điều chỉnh lực đánh để ăn hết bộ bi Trơn (1–7) hoặc Sọc (9–15) rồi chốt hạ <strong>Bi số 8</strong>!
               </div>
             )}
             {snapshot.gameId === 'minesweeper' && (
-              <div className="p-3 rounded-2xl bg-sky-50/80 border border-sky-200 text-xs font-semibold text-sky-950 leading-relaxed">
+              <div className="p-3 rounded-2xl bg-sky-50/95 border border-sky-200 text-xs font-semibold text-sky-950 leading-relaxed">
                 💣 <strong>Dò Mìn Đối Kháng 12×8 (16 mìn):</strong> Lượt đầu luôn an toàn! Mở ô an toàn <strong>+1đ</strong>, cắm cờ đúng cuối ván <strong>+3đ</strong> (sai -2đ), dẫm mìn <strong>-5đ</strong>!
               </div>
             )}
@@ -1956,12 +1970,12 @@ export function RoomLobbyView({
             {/* PONG SETTINGS */}
             {snapshot.gameId === 'pong' && (
               <div className="space-y-2.5">
-                <div className="p-3 rounded-2xl bg-cyan-50/80 border border-cyan-200 text-xs font-semibold text-cyan-950 leading-relaxed">
+                <div className="p-3 rounded-2xl bg-cyan-50/95 border border-cyan-200 text-xs font-semibold text-cyan-950 leading-relaxed">
                   🏓 <strong>Bóng Bàn Neon 60fps:</strong> Hỗ trợ <strong>2 ngón đa chạm</strong> trực tiếp trên 1 máy hoặc đấu Bot AI — bóng xoáy và tăng tốc cực đã theo chuỗi rally!
                 </div>
                 <div className="grid sm:grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-xs font-bold text-slate-500 mb-1.5">Số điểm vô địch</label>
+                    <label className="block text-xs font-bold text-[var(--theme-muted-ink)] mb-1.5">Số điểm vô địch</label>
                     <div className="grid grid-cols-3 gap-1.5">
                       {([5, 7, 10] as const).map((score) => (
                         <button
@@ -1972,7 +1986,7 @@ export function RoomLobbyView({
                           className={`py-2 px-2 rounded-xl border-2 text-xs font-extrabold transition ${
                             pongTargetScore === score
                               ? 'border-cyan-400 bg-cyan-50 text-cyan-700'
-                              : 'border-slate-200 text-slate-500'
+                              : 'border-[var(--theme-border)] bg-[var(--card-surface)] text-[var(--theme-ink)] hover:border-rose-400/70'
                           } ${isHost ? 'cursor-pointer' : 'opacity-75 cursor-default'}`}
                         >
                           Chạm {score}
@@ -1981,7 +1995,7 @@ export function RoomLobbyView({
                     </div>
                   </div>
                   <div>
-                    <label className="block text-xs font-bold text-slate-500 mb-1.5">Độ khó Bot AI</label>
+                    <label className="block text-xs font-bold text-[var(--theme-muted-ink)] mb-1.5">Độ khó Bot AI</label>
                     <div className="grid grid-cols-3 gap-1.5">
                       {(
                         [
@@ -1998,7 +2012,7 @@ export function RoomLobbyView({
                           className={`py-2 px-1.5 rounded-xl border-2 text-xs font-extrabold transition ${
                             pongBotLevel === opt.id
                               ? 'border-purple-400 bg-purple-50 text-purple-700'
-                              : 'border-slate-200 text-slate-500'
+                              : 'border-[var(--theme-border)] bg-[var(--card-surface)] text-[var(--theme-ink)] hover:border-rose-400/70'
                           } ${isHost ? 'cursor-pointer' : 'opacity-75 cursor-default'}`}
                         >
                           {opt.label}
@@ -2013,11 +2027,11 @@ export function RoomLobbyView({
             {/* DOTS & BOXES SETTINGS */}
             {snapshot.gameId === 'dotsboxes' && (
               <div className="space-y-2.5">
-                <div className="p-3 rounded-2xl bg-indigo-50/80 border border-indigo-200 text-xs font-semibold text-indigo-950 leading-relaxed">
+                <div className="p-3 rounded-2xl bg-indigo-50/95 border border-indigo-200 text-xs font-semibold text-indigo-950 leading-relaxed">
                   🟦 <strong>Nối Ô Chiếm Đất:</strong> Nối từng cạnh để đóng kín ô vuông — chiếm được ô sẽ được thưởng lượt đi tiếp liên hoàn!
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-slate-500 mb-1.5">Kích thước lưới ô</label>
+                  <label className="block text-xs font-bold text-[var(--theme-muted-ink)] mb-1.5">Kích thước lưới ô</label>
                   <div className="grid grid-cols-2 gap-2">
                     {(
                       [
@@ -2033,7 +2047,7 @@ export function RoomLobbyView({
                         className={`py-2 px-3 rounded-xl border-2 text-xs font-extrabold transition ${
                           dotsBoxesCols === opt.cols
                             ? 'border-indigo-400 bg-indigo-50 text-indigo-700'
-                            : 'border-slate-200 text-slate-500'
+                            : 'border-[var(--theme-border)] bg-[var(--card-surface)] text-[var(--theme-ink)] hover:border-rose-400/70'
                         } ${isHost ? 'cursor-pointer' : 'opacity-75 cursor-default'}`}
                       >
                         {opt.label}
@@ -2047,12 +2061,12 @@ export function RoomLobbyView({
             {/* HANGMAN SETTINGS */}
             {snapshot.gameId === 'hangman' && (
               <div className="space-y-2.5">
-                <div className="p-3 rounded-2xl bg-rose-50/80 border border-rose-200 text-xs font-semibold text-rose-950 leading-relaxed">
+                <div className="p-3 rounded-2xl bg-rose-50/95 border border-rose-200 text-xs font-semibold text-rose-950 leading-relaxed">
                   🎋 <strong>Đuổi Chữ Tiếng Việt (240+ từ):</strong> Đoán chữ không cần dấu (gõ <strong>A</strong> tự mở <em>Á/À/Ă/Â</em>!) với 6 mạng tim và gợi ý chủ đề!
                 </div>
                 <div className="grid sm:grid-cols-2 gap-3 items-center">
                   <div>
-                    <label className="block text-xs font-bold text-slate-500 mb-1.5">Số vòng đấu</label>
+                    <label className="block text-xs font-bold text-[var(--theme-muted-ink)] mb-1.5">Số vòng đấu</label>
                     <div className="grid grid-cols-3 gap-1.5">
                       {[3, 5, 7].map((rounds) => (
                         <button
@@ -2063,7 +2077,7 @@ export function RoomLobbyView({
                           className={`py-2 px-2 rounded-xl border-2 text-xs font-extrabold transition ${
                             hangmanTotalRounds === rounds
                               ? 'border-rose-400 bg-rose-50 text-rose-600'
-                              : 'border-slate-200 text-slate-500'
+                              : 'border-[var(--theme-border)] bg-[var(--card-surface)] text-[var(--theme-ink)] hover:border-rose-400/70'
                           } ${isHost ? 'cursor-pointer' : 'opacity-75 cursor-default'}`}
                         >
                           {rounds} vòng
@@ -2071,10 +2085,10 @@ export function RoomLobbyView({
                       ))}
                     </div>
                   </div>
-                  <label className="flex items-center justify-between p-2.5 rounded-2xl bg-[#FFF8F3] border border-rose-100 cursor-pointer">
+                  <label className="flex items-center justify-between p-2.5 rounded-2xl bg-[var(--theme-bg)] border border-[var(--theme-border)] cursor-pointer">
                     <div>
-                      <div className="text-xs font-extrabold text-[#2D1B2E]">Tự đặt từ đố nhau</div>
-                      <div className="text-[11px] text-slate-400 font-semibold">Luân phiên nhập từ bí mật</div>
+                      <div className="text-xs font-extrabold text-[var(--theme-ink)]">Tự đặt từ đố nhau</div>
+                      <div className="text-[11px] text-[var(--theme-muted-ink)] font-semibold">Luân phiên nhập từ bí mật</div>
                     </div>
                     <input
                       type="checkbox"
@@ -2091,11 +2105,11 @@ export function RoomLobbyView({
             {/* GAME 2048 SETTINGS */}
             {snapshot.gameId === 'game2048' && (
               <div className="space-y-2.5">
-                <div className="p-3 rounded-2xl bg-violet-50/80 border border-violet-200 text-xs font-semibold text-violet-950 leading-relaxed">
+                <div className="p-3 rounded-2xl bg-violet-50/95 border border-violet-200 text-xs font-semibold text-violet-950 leading-relaxed">
                   🔢 <strong>Đấu Trường 2048 Song Song:</strong> Hai bàn 4×4 đấu đồng thời! Ai đạt điểm cao hơn sau giới hạn nước đi (hoặc chạm ô <strong>2048</strong> trước) sẽ thắng!
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-slate-500 mb-1.5">Giới hạn nước đi</label>
+                  <label className="block text-xs font-bold text-[var(--theme-muted-ink)] mb-1.5">Giới hạn nước đi</label>
                   <div className="grid grid-cols-3 gap-1.5">
                     {[40, 60, 100].map((moves) => (
                       <button
@@ -2106,7 +2120,7 @@ export function RoomLobbyView({
                         className={`py-2 px-2 rounded-xl border-2 text-xs font-extrabold transition ${
                           game2048TargetMoves === moves
                             ? 'border-violet-400 bg-violet-50 text-violet-700'
-                            : 'border-slate-200 text-slate-500'
+                            : 'border-[var(--theme-border)] bg-[var(--card-surface)] text-[var(--theme-ink)] hover:border-rose-400/70'
                         } ${isHost ? 'cursor-pointer' : 'opacity-75 cursor-default'}`}
                       >
                         {moves} nước
@@ -2120,12 +2134,12 @@ export function RoomLobbyView({
             {/* TRUTH OR DARE 3D SETTINGS */}
             {snapshot.gameId === 'truthordare' && (
               <div className="space-y-2.5">
-                <div className="p-3 rounded-2xl bg-pink-50/80 border border-pink-200 text-xs font-semibold text-pink-950 leading-relaxed">
+                <div className="p-3 rounded-2xl bg-pink-50/95 border border-pink-200 text-xs font-semibold text-pink-950 leading-relaxed">
                   🍾 <strong>Thật Lòng Hay Thử Thách 3D (132+ thẻ):</strong> Quay chai thủy tinh 3D Three.js, chọn Thật Lòng hoặc Thử Thách và tự thêm thẻ bí mật của riêng hai đứa!
                 </div>
                 <div className="grid sm:grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-xs font-bold text-slate-500 mb-1.5">Số lượt quay</label>
+                    <label className="block text-xs font-bold text-[var(--theme-muted-ink)] mb-1.5">Số lượt quay</label>
                     <div className="grid grid-cols-3 gap-1.5">
                       {[6, 8, 12].map((rounds) => (
                         <button
@@ -2136,7 +2150,7 @@ export function RoomLobbyView({
                           className={`py-2 px-2 rounded-xl border-2 text-xs font-extrabold transition ${
                             todTotalRounds === rounds
                               ? 'border-pink-400 bg-pink-50 text-pink-700'
-                              : 'border-slate-200 text-slate-500'
+                              : 'border-[var(--theme-border)] bg-[var(--card-surface)] text-[var(--theme-ink)] hover:border-rose-400/70'
                           } ${isHost ? 'cursor-pointer' : 'opacity-75 cursor-default'}`}
                         >
                           {rounds} lượt
@@ -2145,7 +2159,7 @@ export function RoomLobbyView({
                     </div>
                   </div>
                   <div>
-                    <label className="block text-xs font-bold text-slate-500 mb-1.5">Không khí chủ đề</label>
+                    <label className="block text-xs font-bold text-[var(--theme-muted-ink)] mb-1.5">Không khí chủ đề</label>
                     <div className="flex flex-wrap gap-1">
                       {(['all', 'Ngọt Ngào 🌸', 'Hài Hước 😂', 'Lãng Mạn 💘'] as const).map((mood) => (
                         <button
@@ -2156,7 +2170,7 @@ export function RoomLobbyView({
                           className={`py-1.5 px-2 rounded-xl border-2 text-[11px] font-extrabold transition ${
                             todMood === mood
                               ? 'border-pink-400 bg-pink-50 text-pink-700'
-                              : 'border-slate-200 text-slate-500'
+                              : 'border-[var(--theme-border)] bg-[var(--card-surface)] text-[var(--theme-ink)] hover:border-rose-400/70'
                           } ${isHost ? 'cursor-pointer' : 'opacity-75 cursor-default'}`}
                         >
                           {mood === 'all' ? '✨ Tất cả' : mood}
@@ -2192,7 +2206,7 @@ export function RoomLobbyView({
                   : `Bắt Đầu ${activeMeta.emoji} ${activeMeta.name}!`}
               </button>
             ) : (
-              <div className="p-3.5 rounded-2xl bg-rose-50 border border-rose-200 text-center text-xs sm:text-sm font-extrabold text-rose-600">
+              <div className="p-3.5 rounded-2xl bg-[var(--theme-bg)] border border-[var(--theme-border)] text-center text-xs sm:text-sm font-extrabold text-[var(--theme-ink)]">
                 ⏳ Đang chờ chủ phòng nhấn Bắt Đầu {activeMeta.emoji} {activeMeta.name}...
               </div>
             )}
@@ -2200,8 +2214,8 @@ export function RoomLobbyView({
         </div>
 
         {/* Right: Lobby Chat & Reactions */}
-        <div className="sm:col-span-5 glass-panel-v3 rounded-3xl p-4 sm:p-5 border border-rose-200/80 shadow-md flex flex-col h-[360px] sm:h-[480px]">
-          <h3 className="font-black text-sm sm:text-base text-[#2D1B2E] pb-2.5 border-b border-rose-100">
+        <div className="sm:col-span-5 glass-panel-v3 rounded-3xl p-4 sm:p-5 border border-[var(--glass-border)] text-[var(--theme-ink)] shadow-md flex flex-col h-[360px] sm:h-[480px]">
+          <h3 className="font-black text-sm sm:text-base text-[var(--theme-ink)] pb-2.5 border-b border-[var(--theme-border)]">
             💬 Trò chuyện trong phòng
           </h3>
 
@@ -2211,7 +2225,7 @@ export function RoomLobbyView({
                 key={msg.id}
                 className={
                   msg.system
-                    ? 'text-center text-[11px] font-bold text-rose-400 bg-rose-50/70 py-1.5 px-3 rounded-xl'
+                    ? 'text-center text-[11px] font-bold text-[var(--theme-muted-ink)] bg-[var(--theme-bg)] border border-[var(--theme-border)] py-1.5 px-3 rounded-xl'
                     : `flex flex-col ${msg.senderId === myPlayerId ? 'items-end' : 'items-start'}`
                 }
               >
@@ -2222,7 +2236,7 @@ export function RoomLobbyView({
                     className={`max-w-[85%] rounded-2xl px-3 py-1.5 text-xs font-semibold ${
                       msg.senderId === myPlayerId
                         ? 'bg-gradient-to-r from-[#FF6B8B] to-[#FF8E72] text-white rounded-br-sm'
-                        : 'bg-[#FFF5EE] text-[#2D1B2E] border border-rose-100 rounded-bl-sm'
+                        : 'bg-[var(--theme-bg)] text-[var(--theme-ink)] border border-[var(--theme-border)] rounded-bl-sm'
                     }`}
                   >
                     <div className="text-[10px] font-extrabold opacity-80 mb-0.5">
@@ -2235,7 +2249,7 @@ export function RoomLobbyView({
             ))}
           </div>
 
-          <div className="pt-2 border-t border-rose-100 space-y-2">
+          <div className="pt-2 border-t border-[var(--theme-border)] space-y-2">
             <div className="flex items-center justify-between gap-1">
               {REACTION_EMOJIS.map((em) => (
                 <button
@@ -2255,7 +2269,7 @@ export function RoomLobbyView({
                 onChange={(e) => setChatText(e.target.value)}
                 placeholder="Nhắn gì đó cho người thương..."
                 maxLength={240}
-                className="flex-1 min-w-0 px-3 py-2 rounded-xl bg-[#FFF8F3] border border-rose-200 text-xs font-bold text-[#2D1B2E] focus:outline-none focus:border-rose-400"
+                className="flex-1 min-w-0 px-3 py-2 rounded-xl bg-[var(--theme-bg)] border border-[var(--theme-border)] text-xs font-bold text-[var(--theme-ink)] placeholder:text-[var(--theme-muted-ink)] focus:outline-none focus:border-rose-400"
               />
               <button
                 type="submit"

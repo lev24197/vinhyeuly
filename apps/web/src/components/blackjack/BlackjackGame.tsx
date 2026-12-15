@@ -302,6 +302,7 @@ export function BlackjackGame({
             type="button"
             onClick={() => (isHost ? void onBackToLobby() : onLeave())}
             className="h-7 px-2 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 inline-flex items-center gap-1 text-[11px] font-bold transition cursor-pointer"
+            title={isHost ? 'Về sảnh phòng' : 'Rời phòng'}
           >
             {isHost ? <ArrowLeft className="w-3.5 h-3.5" /> : <Home className="w-3.5 h-3.5" />}
             <span className="hidden sm:inline">{isHost ? 'Sảnh' : 'Thoát'}</span>
@@ -518,7 +519,7 @@ export function BlackjackGame({
           </div>
 
           {state.phase === 'betting' ? (
-            <div className="glass-panel-v3 rounded-2xl px-4 py-2.5 [@media(min-height:520px)]:p-5 border border-amber-300/45 max-w-lg w-full flex flex-col items-center gap-2 [@media(min-height:520px)]:gap-3">
+            <div className="glass-panel-dark bg-slate-950/82 rounded-2xl px-4 py-2.5 [@media(min-height:520px)]:p-5 border border-amber-300/45 max-w-lg w-full flex flex-col items-center gap-2 [@media(min-height:520px)]:gap-3">
               <div className="flex items-center gap-2 text-xs [@media(min-height:520px)]:text-sm font-black text-amber-200">
                 <Coins className="w-4 h-4 text-amber-300" />
                 <span>
@@ -594,7 +595,7 @@ export function BlackjackGame({
             <div className="w-full flex-1 min-h-0 flex flex-col items-center justify-center gap-1.5">
               {/* Insurance Modal Strip when Dealer shows Ace */}
               {needsMyInsurance && (
-                <div className="glass-panel-v3 rounded-xl px-3.5 py-2 border border-amber-300/75 flex flex-wrap items-center justify-center gap-2 shadow-xl animate-pop-in">
+                <div className="glass-panel-dark bg-slate-950/85 rounded-xl px-3.5 py-2 border border-amber-300/75 flex flex-wrap items-center justify-center gap-2 shadow-xl animate-pop-in">
                   <span className="text-xs font-black text-amber-200 inline-flex items-center gap-1">
                     <ShieldCheck className="w-4 h-4 text-amber-300" />
                     Nhà Cái có Át! Mua Bảo Hiểm ({insuranceCost} Xu, trả 2:1)?
@@ -919,7 +920,7 @@ export function BlackjackGame({
           onClick={() => setShowRules(false)}
         >
           <div
-            className="glass-panel-v3 rounded-2xl max-w-md w-full p-4 border border-amber-300/40 space-y-2.5 text-xs text-white/90"
+            className="glass-panel-dark bg-slate-950/90 rounded-2xl max-w-md w-full p-4 border border-amber-300/40 space-y-2.5 text-xs text-white/90"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between">

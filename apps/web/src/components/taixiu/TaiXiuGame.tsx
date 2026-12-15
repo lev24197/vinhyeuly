@@ -109,27 +109,49 @@ export function TaiXiuGame({
     Array<ReactionEvent & { leftPct: number }>
   >([]);
 
-  const prevHistoryLenRef = useRef<number>(state.history.length);
+  const latestHistoryRound = state.history[0]?.roundNumber ?? 0;
+  const prevHistoryRoundRef = useRef<number>(latestHistoryRound);
+  const rollTimerRef = useRef<number | null>(null);
   const prevChatCountRef = useRef<number>(snapshot.chat.length);
   const seenReactionIdsRef = useRef<Set<string>>(
     new Set(snapshot.recentReactions.map((r) => r.id))
   );
   const chatEndRef = useRef<HTMLDivElement>(null);
 
-  // Trigger 3D pip dice tumble on new outcome
+  const clearRollTimer = () => {
+    if (rollTimerRef.current !== null) {
+      window.clearTimeout(rollTimerRef.current);
+      rollTimerRef.current = null;
+    }
+  };
+
+  useEffect(() => () => clearRollTimer(), []);
+
+  // Ensure spinning stops cleanly whenever a fresh betting round begins
   useEffect(() => {
-    if (state.history.length > prevHistoryLenRef.current) {
-      prevHistoryLenRef.current = state.history.length;
+    if (state.phase === 'betting') {
+      clearRollTimer();
+      setIsRolling(false);
+    }
+  }, [state.phase, state.roundNumber]);
+
+  // Trigger 3D pip dice tumble on new outcome (works beyond 20+ rounds!)
+  useEffect(() => {
+    if (latestHistoryRound > 0 && latestHistoryRound !== prevHistoryRoundRef.current) {
+      prevHistoryRoundRef.current = latestHistoryRound;
       setIsRolling(true);
       soundManager.playDice();
+      clearRollTimer();
 
-      const timer = window.setTimeout(() => {
+      const mySettlement = state.settlements.find((s) => s.playerId === activePlayer?.id);
+      const resultKind = state.lastResult;
+      rollTimerRef.current = window.setTimeout(() => {
+        rollTimerRef.current = null;
         setIsRolling(false);
-        const mySettlement = state.settlements.find((s) => s.playerId === activePlayer?.id);
         if (mySettlement && mySettlement.netDelta > 0) {
           soundManager.playWin();
           confetti({
-            particleCount: state.lastResult === 'triple' ? 95 : 52,
+            particleCount: resultKind === 'triple' ? 95 : 52,
             spread: 72,
             origin: { y: 0.6 },
             colors: ['#F59E0B', '#A855F7', '#F43F5E', '#38BDF8'],
@@ -138,10 +160,10 @@ export function TaiXiuGame({
           soundManager.playAlert();
         }
       }, 650);
-      return () => window.clearTimeout(timer);
+    } else if (latestHistoryRound === 0) {
+      prevHistoryRoundRef.current = 0;
     }
-    prevHistoryLenRef.current = state.history.length;
-  }, [state.history.length, state.settlements, state.lastResult, activePlayer?.id]);
+  }, [latestHistoryRound, state.settlements, state.lastResult, activePlayer?.id]);
 
   useEffect(() => {
     if (!actionError) return;
@@ -231,15 +253,17 @@ export function TaiXiuGame({
     if (!activePlayer || state.phase !== 'betting') return;
     setIsRolling(true);
     soundManager.playDice();
+    clearRollTimer();
+    rollTimerRef.current = window.setTimeout(() => {
+      rollTimerRef.current = null;
+      setIsRolling(false);
+    }, 520);
     const res = await onAction({ type: 'ready_roll', playerId: activePlayer.id });
     if (!res.ok) {
+      clearRollTimer();
       setIsRolling(false);
       if (res.error) setActionError(res.error);
       soundManager.playAlert();
-    } else {
-      window.setTimeout(() => {
-        setIsRolling((prev) => (state.phase === 'betting' ? false : prev));
-      }, 450);
     }
   };
 
@@ -374,6 +398,8 @@ export function TaiXiuGame({
               type="button"
               onClick={() => void onBackToLobby()}
               className="flex items-center gap-1 rounded-lg bg-white/10 hover:bg-white/20 px-2 py-1 text-[11px] font-bold transition cursor-pointer"
+              title="Quay lại sảnh phòng"
+              aria-label="Quay lại sảnh phòng"
             >
               <Home className="w-3.5 h-3.5" />
               <span className="hidden md:inline">Sảnh</span>

@@ -115,23 +115,44 @@ export function BauCuaGame({
     Array<ReactionEvent & { leftPct: number }>
   >([]);
 
-  const prevHistoryLenRef = useRef<number>(state.history.length);
+  const latestHistoryRound = state.history[0]?.roundNumber ?? 0;
+  const prevHistoryRoundRef = useRef<number>(latestHistoryRound);
+  const rollTimerRef = useRef<number | null>(null);
   const prevChatCountRef = useRef<number>(snapshot.chat.length);
   const seenReactionIdsRef = useRef<Set<string>>(
     new Set(snapshot.recentReactions.map((r) => r.id))
   );
   const chatEndRef = useRef<HTMLDivElement>(null);
 
-  // Trigger 3D dice spin + celebration confetti when a new shake completes
+  const clearRollTimer = () => {
+    if (rollTimerRef.current !== null) {
+      window.clearTimeout(rollTimerRef.current);
+      rollTimerRef.current = null;
+    }
+  };
+
+  useEffect(() => () => clearRollTimer(), []);
+
+  // Ensure spinning stops cleanly whenever a fresh betting round begins
   useEffect(() => {
-    if (state.history.length > prevHistoryLenRef.current) {
-      prevHistoryLenRef.current = state.history.length;
+    if (state.phase === 'betting') {
+      clearRollTimer();
+      setIsRolling(false);
+    }
+  }, [state.phase, state.roundNumber]);
+
+  // Trigger 3D dice spin + celebration confetti when a new shake completes (works beyond 12+ rounds!)
+  useEffect(() => {
+    if (latestHistoryRound > 0 && latestHistoryRound !== prevHistoryRoundRef.current) {
+      prevHistoryRoundRef.current = latestHistoryRound;
       setIsRolling(true);
       soundManager.playDice();
+      clearRollTimer();
 
-      const timer = window.setTimeout(() => {
+      const mySettlement = state.settlements.find((s) => s.playerId === activePlayer?.id);
+      rollTimerRef.current = window.setTimeout(() => {
+        rollTimerRef.current = null;
         setIsRolling(false);
-        const mySettlement = state.settlements.find((s) => s.playerId === activePlayer?.id);
         if (mySettlement && mySettlement.netDelta > 0) {
           soundManager.playWin();
           confetti({
@@ -144,10 +165,10 @@ export function BauCuaGame({
           soundManager.playAlert();
         }
       }, 650);
-      return () => window.clearTimeout(timer);
+    } else if (latestHistoryRound === 0) {
+      prevHistoryRoundRef.current = 0;
     }
-    prevHistoryLenRef.current = state.history.length;
-  }, [state.history.length, state.settlements, activePlayer?.id]);
+  }, [latestHistoryRound, state.settlements, activePlayer?.id]);
 
   // Clear transient error toast
   useEffect(() => {
@@ -251,16 +272,17 @@ export function BauCuaGame({
     if (!activePlayer || state.phase !== 'betting') return;
     setIsRolling(true);
     soundManager.playDice();
+    clearRollTimer();
+    rollTimerRef.current = window.setTimeout(() => {
+      rollTimerRef.current = null;
+      setIsRolling(false);
+    }, 520);
     const res = await onAction({ type: 'ready_roll', playerId: activePlayer.id });
     if (!res.ok) {
+      clearRollTimer();
       setIsRolling(false);
       if (res.error) setActionError(res.error);
       soundManager.playAlert();
-    } else {
-      // Stop brief local spin if waiting for other online/local player
-      window.setTimeout(() => {
-        setIsRolling((prev) => (state.phase === 'betting' ? false : prev));
-      }, 450);
     }
   };
 
@@ -407,6 +429,7 @@ export function BauCuaGame({
               onClick={() => void onBackToLobby()}
               className="flex items-center gap-1 rounded-lg bg-white/10 hover:bg-white/20 px-2 py-1 text-[11px] font-bold transition cursor-pointer"
               title="Quay lại sảnh phòng"
+              aria-label="Quay lại sảnh phòng"
             >
               <Home className="w-3.5 h-3.5" />
               <span className="hidden md:inline">Sảnh</span>
@@ -589,7 +612,7 @@ export function BauCuaGame({
                     <Dices className="w-4 h-4" />
                     {activePlayer?.ready
                       ? `Đang chờ (${readyCount}/${state.players.length})`
-                      : '🎲 Lắc Bát!'}
+                      : 'Lắc Bát!'}
                   </button>
                 </>
               ) : (

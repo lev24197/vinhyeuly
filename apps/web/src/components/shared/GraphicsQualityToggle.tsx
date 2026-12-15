@@ -15,31 +15,27 @@ const QUALITY_META: Record<
   {
     label: string;
     shortLabel: string;
-    emoji: string;
     title: string;
     pillClass: string;
   }
 > = {
   high: {
-    label: '⚡ 3D Cao',
-    shortLabel: '⚡ 3D',
-    emoji: '⚡',
+    label: '3D Cao',
+    shortLabel: '3D',
     title: 'Đồ họa 3D WebGL Cao (nhấn để đổi sang 3D Nhẹ)',
     pillClass:
       'bg-gradient-to-r from-amber-500/90 to-rose-500/90 text-white border-amber-300/60 shadow-sm shadow-rose-500/20',
   },
   lite: {
-    label: '✨ 3D Nhẹ',
-    shortLabel: '✨ Nhẹ',
-    emoji: '✨',
+    label: '3D Nhẹ',
+    shortLabel: 'Nhẹ',
     title: 'Đồ họa 3D WebGL Nhẹ tiết kiệm pin (nhấn để đổi sang 2D)',
     pillClass:
       'bg-gradient-to-r from-indigo-500/90 to-sky-500/90 text-white border-sky-300/60 shadow-sm shadow-indigo-500/20',
   },
   off: {
-    label: '🎨 2D',
-    shortLabel: '🎨 2D',
-    emoji: '🎨',
+    label: '2D',
+    shortLabel: '2D',
     title: 'Chế độ 2D siêu nhẹ không WebGL (nhấn để bật lại 3D Cao)',
     pillClass:
       'bg-slate-800/85 text-slate-100 border-white/25 hover:bg-slate-700/90',

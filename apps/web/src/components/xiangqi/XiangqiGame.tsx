@@ -322,6 +322,7 @@ export function XiangqiGame({
             type="button"
             onClick={() => (isHost ? void onBackToLobby() : onLeave())}
             className="h-7 px-2 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 inline-flex items-center gap-1 text-[11px] font-bold transition cursor-pointer"
+            title={isHost ? 'Về sảnh phòng' : 'Rời phòng'}
           >
             {isHost ? <ArrowLeft className="w-3.5 h-3.5" /> : <Home className="w-3.5 h-3.5" />}
             <span className="hidden sm:inline">{isHost ? 'Sảnh' : 'Thoát'}</span>

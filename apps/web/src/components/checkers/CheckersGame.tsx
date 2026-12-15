@@ -406,6 +406,8 @@ export function CheckersGame({
                 cols={state.size}
                 lightColor="#F3E5AB"
                 darkColor="#6B3A1E"
+                sideAColor="#DC2626"
+                sideBColor="#FFF5D6"
                 pieces={pieces3D}
                 selectedCell={selected ? { row: selected.r, col: selected.c } : null}
                 validTargets={activeTargets.map((m) => ({ row: m.toR, col: m.toC }))}
@@ -520,7 +522,7 @@ export function CheckersGame({
         </div>
 
         {/* Right HUD Sidebar */}
-        <aside className="w-48 sm:w-60 [@media(min-height:520px)]:w-72 h-full min-h-0 shrink-0 flex flex-col justify-between gap-1.5 [@media(min-height:520px)]:gap-2.5 rounded-2xl glass-panel-v3 bg-slate-950/55 border border-white/15 p-2 [@media(min-height:520px)]:p-3 overflow-hidden">
+        <aside className="w-48 sm:w-60 [@media(min-height:520px)]:w-72 h-full min-h-0 shrink-0 flex flex-col justify-between gap-1.5 [@media(min-height:520px)]:gap-2.5 rounded-2xl glass-panel-dark bg-slate-950/80 border border-white/15 p-2 [@media(min-height:520px)]:p-3 overflow-hidden">
           {/* Mandatory Capture / Multi-Jump Alert */}
           {state.phase === 'playing' && (state.mustContinueFrom || state.mustCapture) && (
             <div className="px-2.5 py-1.5 rounded-xl bg-rose-500/25 border border-rose-300/60 text-rose-100 text-[11px] font-black flex items-center gap-1.5">
@@ -610,7 +612,7 @@ export function CheckersGame({
       {/* Centered Game Over Modal */}
       {isGameOver && (
         <div className="fixed inset-0 z-30 flex items-center justify-center bg-slate-950/60 backdrop-blur-sm p-3 pb-16">
-          <div className="w-full max-w-sm rounded-2xl glass-panel-v3 bg-slate-900/92 border border-amber-300/45 p-4 text-center shadow-2xl">
+          <div className="w-full max-w-sm rounded-2xl glass-panel-dark bg-slate-950/92 border border-amber-300/45 p-4 text-center shadow-2xl">
             <Trophy className="w-8 h-8 text-amber-300 mx-auto mb-1.5" />
             <h2 className="text-base font-black text-amber-200 mb-1">
               {state.isDraw
@@ -618,7 +620,17 @@ export function CheckersGame({
                 : `👑 ${state.players.find((p) => p.id === state.winnerId)?.name ?? 'Người thắng'} chiến thắng!`}
             </h2>
             <p className="text-xs text-slate-200 mb-3">{state.lastEvent}</p>
-            <div className="flex items-center justify-center gap-2">
+            <div className="flex items-center justify-center gap-2 flex-wrap">
+              {isHost && (
+                <button
+                  type="button"
+                  onClick={() => void onBackToLobby()}
+                  className="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-bold inline-flex items-center gap-1 cursor-pointer"
+                >
+                  <ArrowLeft className="w-3.5 h-3.5" />
+                  <span>Sảnh</span>
+                </button>
+              )}
               <button
                 type="button"
                 onClick={() => void handleResetGame()}

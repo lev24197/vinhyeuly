@@ -1000,6 +1000,8 @@ export function PongGame({
               type="button"
               onClick={() => void onBackToLobby()}
               className="flex items-center gap-1 rounded-lg bg-white/10 hover:bg-white/20 px-2 py-1 text-[11px] font-bold transition cursor-pointer"
+              title="Quay lại sảnh phòng"
+              aria-label="Quay lại sảnh phòng"
             >
               <Home className="w-3.5 h-3.5" />
               <span className="hidden md:inline">Sảnh</span>

@@ -335,8 +335,8 @@ export function OAnQuanGame({
       <div
         className={`flex items-center justify-between gap-2 px-2.5 py-1 [@media(min-height:520px)]:px-3.5 [@media(min-height:520px)]:py-1.5 rounded-xl border transition-all ${
           isActive
-            ? 'glass-panel-v3 border-amber-300/75 shadow-[0_0_16px_rgba(251,191,36,0.3)]'
-            : 'bg-slate-950/45 border-white/12'
+            ? 'glass-panel-dark bg-amber-950/85 border-amber-300/75 shadow-[0_0_16px_rgba(251,191,36,0.3)]'
+            : 'bg-amber-950/70 border-amber-300/20'
         }`}
       >
         <div className="flex items-center gap-2 min-w-0">
@@ -388,21 +388,34 @@ export function OAnQuanGame({
       celebrate={state.phase === 'game_over'}
       leftSlot={
         <>
+          {isHost && onBackToLobby && (
+            <button
+              type="button"
+              onClick={() => void onBackToLobby()}
+              className="h-7 px-2 rounded-lg bg-white/15 hover:bg-white/25 border border-white/20 inline-flex items-center gap-1 text-[11px] font-bold text-white transition cursor-pointer shrink-0"
+              title="Quay lại sảnh phòng (đổi game)"
+              aria-label="Về sảnh phòng"
+            >
+              <ArrowLeft className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">Sảnh</span>
+            </button>
+          )}
           {onLeave && (
             <button
               type="button"
               onClick={onLeave}
-              className="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white cursor-pointer"
+              className="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white cursor-pointer shrink-0"
               title="Rời phòng"
+              aria-label="Rời phòng"
             >
               <Home className="w-3.5 h-3.5" />
             </button>
           )}
-          <span className="font-black text-xs sm:text-sm tracking-tight text-amber-100 flex items-center gap-1">
+          <span className="font-black text-xs sm:text-sm tracking-tight text-amber-100 flex items-center gap-1 shrink-0">
             <span>💎</span>
-            <span className="hidden min-[460px]:inline">Ô Ăn Quan</span>
+            <span className="hidden md:inline">Ô Ăn Quan</span>
           </span>
-          <span className="px-1.5 py-0.5 rounded-md bg-white/10 text-[10px] font-bold text-amber-200">
+          <span className="px-1.5 py-0.5 rounded-md bg-white/10 text-[10px] font-bold text-amber-200 shrink-0">
             Ván {state.roundNumber}
           </span>
         </>
@@ -479,7 +492,7 @@ export function OAnQuanGame({
 
           {/* Floating Direction Action Pills when a pit is selected */}
           {selectedCell !== null && isMyTurn && (
-            <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-30 flex items-center gap-2.5 px-3 py-2 rounded-2xl glass-panel-v3 border border-amber-300/80 shadow-2xl">
+            <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-30 flex items-center gap-2.5 px-3 py-2 rounded-2xl glass-panel-dark bg-amber-950/90 border border-amber-300/80 shadow-2xl">
               <button
                 type="button"
                 onClick={() => handleSow('left')}
@@ -529,7 +542,7 @@ export function OAnQuanGame({
       {/* Game Over Modal (centered, clear of bottom-right Dare Wheel pill) */}
       {state.phase === 'game_over' && (
         <div className="fixed inset-0 z-40 flex items-center justify-center bg-slate-950/65 backdrop-blur-sm p-3">
-          <div className="w-full max-w-md rounded-3xl glass-panel-v3 border border-amber-300/50 p-4 [@media(min-height:520px)]:p-6 text-center shadow-2xl space-y-3">
+          <div className="w-full max-w-md rounded-3xl glass-panel-dark bg-slate-950/90 border border-amber-300/50 p-4 [@media(min-height:520px)]:p-6 text-center shadow-2xl space-y-3">
             <div className="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-amber-400/25 border border-amber-300/60 text-amber-200 mx-auto">
               <Trophy className="w-6 h-6" />
             </div>
@@ -580,7 +593,7 @@ export function OAnQuanGame({
       {/* Rules Modal */}
       {showRules && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 backdrop-blur-sm p-3">
-          <div className="w-full max-w-md rounded-3xl glass-panel-v3 border border-white/20 p-4 space-y-2.5 text-left">
+          <div className="w-full max-w-md rounded-3xl glass-panel-dark bg-slate-950/90 border border-white/20 p-4 space-y-2.5 text-left">
             <div className="flex items-center justify-between">
               <h3 className="font-black text-base text-amber-200">💎 Luật Chơi Ô Ăn Quan</h3>
               <button
@@ -604,7 +617,7 @@ export function OAnQuanGame({
 
       {/* Slide-over Chat Drawer */}
       {showChat && onSendChat && (
-        <div className="fixed right-2 top-11 bottom-2 w-64 sm:w-72 z-40 rounded-2xl glass-panel-v3 border border-white/20 flex flex-col overflow-hidden shadow-2xl">
+        <div className="fixed right-2 top-11 bottom-2 w-64 sm:w-72 z-40 rounded-2xl glass-panel-dark bg-slate-950/90 border border-white/20 flex flex-col overflow-hidden shadow-2xl">
           <div className="flex items-center justify-between px-3 py-2 border-b border-white/15">
             <span className="text-xs font-black text-amber-100">💬 Trò chuyện</span>
             <button

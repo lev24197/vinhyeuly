@@ -407,19 +407,23 @@ export function HubHero3D({ themeId = 'peach', className = '' }: HubHero3DProps)
   }, [quality]);
 
   const activePalette = THEME_HERO_PALETTES[themeId] ?? THEME_HERO_PALETTES.peach;
+  const showFallback = fallbackMode || quality === 'off';
 
   return (
     <div
       aria-hidden="true"
       className={`pointer-events-none absolute inset-0 overflow-hidden ${className}`}
     >
-      {fallbackMode || quality === 'off' ? (
+      {/* Keep WebGL mount node always attached so 2D -> 3D toggling cleanly recreates the canvas */}
+      <div
+        ref={containerRef}
+        className={`h-full w-full opacity-90 ${showFallback ? 'invisible absolute inset-0' : ''}`}
+      />
+      {showFallback && (
         <div
           className="h-full w-full transition-all duration-500"
           style={{ background: activePalette.cssFallback }}
         />
-      ) : (
-        <div ref={containerRef} className="h-full w-full opacity-90" />
       )}
     </div>
   );

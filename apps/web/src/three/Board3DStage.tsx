@@ -51,6 +51,8 @@ export interface Board3DStageProps {
   cols: number;
   lightColor?: string;
   darkColor?: string;
+  sideAColor?: string;
+  sideBColor?: string;
   pieces: Board3DPiece[];
   selectedCell?: Board3DCell | null;
   validTargets?: Board3DCell[];
@@ -290,6 +292,8 @@ export function Board3DStage({
   cols,
   lightColor = '#F3DFC1',
   darkColor = '#8B5A3C',
+  sideAColor = '#FFF8EB',
+  sideBColor = '#1E2433',
   pieces,
   selectedCell = null,
   validTargets = [],
@@ -464,19 +468,21 @@ export function Board3DStage({
     });
 
     // Piece materials
+    const parsedSideA = new Color(sideAColor);
+    const parsedSideB = new Color(sideBColor);
     const sideAMat = new MeshStandardMaterial({
-      color: 0xfff8eb,
-      emissive: 0x451a03,
-      emissiveIntensity: 0.06,
+      color: parsedSideA,
+      emissive: parsedSideA.clone().multiplyScalar(0.14),
+      emissiveIntensity: 1,
       roughness: 0.24,
       metalness: 0.14,
     });
     const sideBMat = new MeshStandardMaterial({
-      color: 0x25283d,
-      emissive: 0x1e1b4b,
-      emissiveIntensity: 0.16,
+      color: parsedSideB,
+      emissive: parsedSideB.clone().multiplyScalar(0.14),
+      emissiveIntensity: 1,
       roughness: 0.28,
-      metalness: 0.32,
+      metalness: 0.28,
     });
     const sideAAccent = goldMat;
     const sideBAccent = new MeshStandardMaterial({
@@ -704,7 +710,7 @@ export function Board3DStage({
       container.removeEventListener('pointerup', handlePointerUp);
       stage.dispose();
     };
-  }, [rows, cols, lightColor, darkColor, quality]);
+  }, [rows, cols, lightColor, darkColor, sideAColor, sideBColor, quality]);
 
   const pieceMap2D = useMemo(() => {
     const map = new Map<string, Board3DPiece>();
@@ -726,7 +732,17 @@ export function Board3DStage({
     <div
       className={`relative w-full h-full min-h-0 flex items-center justify-center select-none ${className}`}
     >
-      {show2D ? (
+      {/* Keep WebGL mount node always attached so 2D -> 3D toggling cleanly recreates the canvas */}
+      <div
+        ref={containerRef}
+        className={`h-full w-full cursor-pointer touch-manipulation ${
+          show2D ? 'invisible pointer-events-none absolute inset-0' : ''
+        }`}
+        role={show2D ? undefined : 'application'}
+        aria-label={show2D ? undefined : `Bàn cờ 3D ${rows}x${cols}`}
+      />
+
+      {show2D && (
         <div
           className="relative rounded-xl p-1.5 shadow-2xl border-2 border-amber-500/60 bg-[#4A2511]"
           style={{
@@ -779,10 +795,13 @@ export function Board3DStage({
                     if (norm === 'disc' || norm === 'king_disc') {
                       return (
                         <span
+                          style={{
+                            backgroundColor: piece.side === 'a' ? sideAColor : sideBColor,
+                          }}
                           className={`relative z-10 w-[76%] h-[76%] rounded-full flex items-center justify-center text-[10px] font-black shadow-md border-2 ${
                             piece.side === 'a'
-                              ? 'bg-[#FFF8EB] text-rose-700 border-amber-500'
-                              : 'bg-[#1E2433] text-slate-100 border-sky-400/70'
+                              ? 'text-amber-200 border-amber-400'
+                              : 'text-amber-700 border-amber-500/80'
                           }`}
                         >
                           {piece.label ?? (norm === 'king_disc' ? '★' : '')}
@@ -805,13 +824,6 @@ export function Board3DStage({
             })}
           </div>
         </div>
-      ) : (
-        <div
-          ref={containerRef}
-          className="h-full w-full cursor-pointer touch-manipulation"
-          role="application"
-          aria-label={`Bàn cờ 3D ${rows}x${cols}`}
-        />
       )}
     </div>
   );
