@@ -93,6 +93,11 @@ const COVER_PALETTES: Record<string, CoverPalette> = {
   hexconnect: { from: '#0F172A', via: '#312E81', to: '#BE185D', glow: '#38BDF8' },
   spaceinvaders: { from: '#09091F', via: '#3B0764', to: '#0E7490', glow: '#F472B6' },
   thisorthat: { from: '#BE123C', via: '#7C3AED', to: '#0284C7', glow: '#FEF08A' },
+  // Sprint 11 (v4.3 — 72/72!)
+  minigo: { from: '#78350F', via: '#B45309', to: '#1E293B', glow: '#FEF08A' },
+  stacktower: { from: '#1E1B4B', via: '#7C3AED', to: '#EC4899', glow: '#FDE047' },
+  minigolf: { from: '#065F46', via: '#10B981', to: '#0284C7', glow: '#FEF08A' },
+  wordscramble: { from: '#9F1239', via: '#F43F5E', to: '#F59E0B', glow: '#FEF9C3' },
 };
 
 function MiniCardSvg({
@@ -2269,6 +2274,175 @@ function renderGameArtwork(gameId: string): ReactNode {
           </g>
           <circle cx="160" cy="24" r="3" fill="#FEF08A" />
           <circle cx="160" cy="116" r="3" fill="#F9A8D4" />
+        </g>
+      );
+
+    case 'minigo':
+      return (
+        <g>
+          {/* Warm Kaya-Wood 9x9 Goban Board */}
+          <rect x="78" y="10" width="164" height="120" rx="12" fill="#D99B43" stroke="#FEF08A" strokeWidth="2.6" />
+          <rect x="86" y="16" width="148" height="108" rx="6" fill="#E5AE58" />
+
+          {/* Clean 7x5 Stylized Grid Lines + Hoshi Star Points */}
+          {[98, 122, 146, 170, 194, 218].map((gx) => (
+            <line key={gx} x1={gx} y1="24" x2={gx} y2="116" stroke="#451A03" strokeOpacity="0.65" strokeWidth="1.2" />
+          ))}
+          {[28, 50, 72, 94, 116].map((gy) => (
+            <line key={gy} x1="98" y1={gy} x2="218" y2={gy} stroke="#451A03" strokeOpacity="0.65" strokeWidth="1.2" />
+          ))}
+          {[
+            [122, 50], [194, 50], [170, 72], [122, 94], [194, 94],
+          ].map(([hx, hy], idx) => (
+            <circle key={idx} cx={hx} cy={hy} r="2.6" fill="#451A03" />
+          ))}
+
+          {/* Subtle golden territory highlight aura */}
+          <rect x="172" y="30" width="44" height="40" rx="6" fill="#FEF08A" fillOpacity="0.28" stroke="#FEF08A" strokeWidth="1.2" strokeDasharray="3 3" />
+
+          {/* Glossy Black Go Stones */}
+          {[
+            [122, 50], [146, 50], [146, 72], [122, 94], [146, 94],
+          ].map(([sx, sy], idx) => (
+            <g key={`b-${idx}`} transform={`translate(${sx} ${sy})`}>
+              <circle cx="0" cy="0" r="9.5" fill="#0F172A" stroke="#334155" strokeWidth="1.4" />
+              <ellipse cx="-3" cy="-3.2" rx="3.2" ry="1.8" transform="rotate(-30 -3 -3.2)" fill="#FFFFFF" fillOpacity="0.35" />
+            </g>
+          ))}
+
+          {/* Glossy White Go Stones (with golden last-move ring on center stone) */}
+          {[
+            [170, 50], [194, 50], [170, 72], [194, 94], [170, 94],
+          ].map(([sx, sy], idx) => (
+            <g key={`w-${idx}`} transform={`translate(${sx} ${sy})`}>
+              <circle cx="0" cy="0" r="9.5" fill="#F8FAFC" stroke="#94A3B8" strokeWidth="1.4" />
+              <ellipse cx="-3" cy="-3.2" rx="3.4" ry="1.8" transform="rotate(-30 -3 -3.2)" fill="#FFFFFF" />
+              {idx === 2 && <circle cx="0" cy="0" r="5" fill="none" stroke="#F59E0B" strokeWidth="2" />}
+            </g>
+          ))}
+        </g>
+      );
+
+    case 'stacktower':
+      return (
+        <g>
+          {/* Starry twilight sky dots */}
+          {[
+            [46, 24], [82, 42], [234, 28], [274, 48], [62, 90], [262, 94],
+          ].map(([sx, sy], idx) => (
+            <circle key={idx} cx={sx} cy={sy} r="2" fill="#FFFFFF" fillOpacity="0.65" />
+          ))}
+
+          {/* Rising Rainbow Isometric Tower Slabs */}
+          {[
+            { y: 112, w: 120, fill: '#6366F1', top: '#A5B4FC' },
+            { y: 96, w: 112, fill: '#0EA5E9', top: '#7DD3FC' },
+            { y: 80, w: 104, fill: '#10B981', top: '#6EE7B7' },
+            { y: 64, w: 96, fill: '#FACC15', top: '#FEF08A' },
+            { y: 48, w: 88, fill: '#FB7185', top: '#FECDD3' },
+          ].map((slab, idx) => (
+            <g key={idx}>
+              <rect x={160 - slab.w / 2} y={slab.y} width={slab.w} height="15" rx="4" fill={slab.fill} stroke="#FFFFFF" strokeOpacity="0.45" strokeWidth="1.2" />
+              <rect x={160 - slab.w / 2 + 2} y={slab.y + 1} width={slab.w - 4} height="4.5" rx="2" fill={slab.top} fillOpacity="0.7" />
+            </g>
+          ))}
+
+          {/* Golden PERFECT Shockwave Halo around top landed slab */}
+          <rect x="108" y="44" width="104" height="23" rx="7" fill="none" stroke="#FEF08A" strokeWidth="2" strokeDasharray="6 4" />
+
+          {/* Gliding Active Neon Slab hovering cleanly above */}
+          <g transform="translate(184 20)">
+            <rect x="-44" y="0" width="88" height="15" rx="4" fill="#E879F9" stroke="#FDF4FF" strokeWidth="1.8" />
+            <rect x="-41" y="1.5" width="82" height="4.5" rx="2" fill="#F5D0FE" />
+          </g>
+          <path d="M132 27 L116 27 M122 23 L116 27 L122 31" fill="none" stroke="#FEF08A" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+
+          {/* Falling Sliced Overhang Shard */}
+          <rect x="220" y="66" width="16" height="13" rx="3" transform="rotate(24 220 66)" fill="#F97316" stroke="#FFEDD5" strokeWidth="1.2" />
+
+          {/* PERFECT Spark Star */}
+          <polygon points="94,48 97,55 104,55 98.5,59.5 100.5,66 94,62 87.5,66 89.5,59.5 84,55 91,55" fill="#FEF08A" />
+        </g>
+      );
+
+    case 'minigolf':
+      return (
+        <g>
+          {/* Lush Emerald Mini-Golf Course Perimeter */}
+          <rect x="28" y="20" width="264" height="100" rx="24" fill="#047857" stroke="#FDE68A" strokeWidth="4" />
+          <rect x="34" y="26" width="252" height="88" rx="19" fill="#10B981" />
+          {/* Fairway grass stripes */}
+          {[56, 108, 160, 212, 264].map((sx) => (
+            <rect key={sx} x={sx} y="27" width="24" height="86" fill="#34D399" fillOpacity="0.24" />
+          ))}
+
+          {/* Sandy Golden Bunker */}
+          <ellipse cx="164" cy="92" rx="36" ry="15" fill="#FDE68A" stroke="#F59E0B" strokeWidth="1.8" />
+          {/* Wooden Bank Bumper Obstacle */}
+          <rect x="136" y="42" width="48" height="12" rx="6" fill="#92400E" stroke="#FEF3C7" strokeWidth="1.8" />
+
+          {/* Cup + Waving Red Flag on Right */}
+          <g transform="translate(242 66)">
+            <ellipse cx="0" cy="6" rx="11" ry="6.5" fill="#0F172A" stroke="#FFFFFF" strokeWidth="1.6" />
+            <line x1="0" y1="6" x2="0" y2="-40" stroke="#FFFFFF" strokeWidth="2.6" strokeLinecap="round" />
+            <path d="M0 -40 L26 -30 L0 -20 Z" fill="#F43F5E" stroke="#FFE4E6" strokeWidth="1.4" />
+          </g>
+
+          {/* Dotted Putt Trajectory Arc curving around obstacle */}
+          <path
+            d="M78 76 Q142 66 232 71"
+            fill="none"
+            stroke="#FEF08A"
+            strokeWidth="2.6"
+            strokeLinecap="round"
+            strokeDasharray="5 6"
+          />
+
+          {/* Crisp White Golf Ball on Left Tee */}
+          <g transform="translate(74 76)">
+            <circle cx="0" cy="0" r="10.5" fill="#FFFFFF" stroke="#94A3B8" strokeWidth="1.6" />
+            <circle cx="-3" cy="-2" r="1.2" fill="#CBD5E1" />
+            <circle cx="2" cy="-3" r="1.2" fill="#CBD5E1" />
+            <circle cx="3" cy="2" r="1.2" fill="#CBD5E1" />
+            <circle cx="-2" cy="3" r="1.2" fill="#CBD5E1" />
+          </g>
+        </g>
+      );
+
+    case 'wordscramble':
+      return (
+        <g>
+          {/* Floating Sparkle Rearrange Arcs */}
+          <path d="M74 52 Q120 18 166 44" fill="none" stroke="#FEF08A" strokeWidth="2.2" strokeDasharray="5 4" />
+          <path d="M244 88 Q200 124 156 96" fill="none" stroke="#FBCFE8" strokeWidth="2.2" strokeDasharray="5 4" />
+
+          {/* Scattered Top Floating Letter Tiles */}
+          {[
+            { x: 64, y: 44, rot: -12, ch: 'Đ', bg: '#FFFBEB', ink: '#9F1239' },
+            { x: 118, y: 34, rot: 8, ch: 'Ờ', bg: '#FDF2F8', ink: '#BE185D' },
+            { x: 174, y: 40, rot: -7, ch: 'I', bg: '#FEF3C7', ink: '#B45309' },
+            { x: 232, y: 36, rot: 11, ch: '💕', bg: '#FFE4E6', ink: '#E11D48' },
+          ].map((t, idx) => (
+            <g key={`ws-top-${idx}`} transform={`translate(${t.x} ${t.y}) rotate(${t.rot})`}>
+              <rect x="-18" y="-18" width="36" height="36" rx="9" fill={t.bg} stroke="#FDE68A" strokeWidth="2.2" />
+              <text x="0" y="6" textAnchor="middle" fontSize="16" fontWeight="900" fill={t.ink}>{t.ch}</text>
+            </g>
+          ))}
+
+          {/* Solved Bottom Glowing Answer Word Slots: Y Ê U */}
+          {[
+            { x: 102, ch: 'Y' },
+            { x: 160, ch: 'Ê' },
+            { x: 218, ch: 'U' },
+          ].map((t, idx) => (
+            <g key={`ws-bot-${idx}`} transform={`translate(${t.x} 96)`}>
+              <rect x="-22" y="-20" width="44" height="40" rx="10" fill="#10B981" stroke="#FEF08A" strokeWidth="2.4" />
+              <text x="0" y="7" textAnchor="middle" fontSize="19" fontWeight="900" fill="#FFFFFF">{t.ch}</text>
+            </g>
+          ))}
+
+          <polygon points="274,78 277,85 284,85 278.5,89.5 280.5,96 274,92 267.5,96 269.5,89.5 264,85 271,85" fill="#FEF08A" />
+          <circle cx="48" cy="96" r="3" fill="#FEF08A" />
         </g>
       );
 

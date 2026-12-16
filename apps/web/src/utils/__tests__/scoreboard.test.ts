@@ -117,13 +117,13 @@ describe('Couple Scoreboard & Themes', () => {
     expect(summary.headToHead!.winsA + summary.headToHead!.winsB).toBe(6); // 4 Vinh + 2 Ly (1 bot win excluded)
   });
 
-  it('auto-unlocks all 85 couple achievements celebrating all 68 games, milestones & 4.2 trophies', () => {
+  it('auto-unlocks all 90 couple achievements celebrating all 72 games, milestones & 4.3 trophies', () => {
     const initialData = loadScoreboard();
     const initial = getScoreboardSummary(initialData);
-    expect(initial.achievements).toHaveLength(85);
+    expect(initial.achievements).toHaveLength(90);
     expect(initial.unlockedAchievementCount).toBe(0);
 
-    // Ensure zero Unicode 12+/13+ tofu emojis across all 85 badges
+    // Ensure zero Unicode 12+/13+ tofu emojis across all 90 badges
     for (const badge of initial.achievements) {
       const high = [...badge.emoji].filter((ch) => {
         const cp = ch.codePointAt(0) ?? 0;
@@ -201,10 +201,14 @@ describe('Couple Scoreboard & Themes', () => {
       { key: 'a66', gameId: 'hex-connect', gameName: 'Cờ Nối Đảo Hex 7×7', winner: 'Ly', ts: 6600 },
       { key: 'a67', gameId: 'space-invaders', gameName: 'Bắn Phi Thuyền Đôi 60fps', winner: 'Vinh', ts: 6700 },
       { key: 'a68', gameId: 'this-or-that', gameName: 'Chọn Một Trong Hai', winner: 'Ly', ts: 6800 },
+      { key: 'a69', gameId: 'mini-go', gameName: 'Cờ Vây Mini 9×9', winner: 'Vinh', ts: 6900 },
+      { key: 'a70', gameId: 'stack-tower', gameName: 'Xếp Tháp Chọc Trời 60fps', winner: 'Ly', ts: 7000 },
+      { key: 'a71', gameId: 'mini-golf', gameName: 'Đánh Gôn Mini 60fps', winner: 'Vinh', ts: 7100 },
+      { key: 'a72', gameId: 'word-scramble', gameName: 'Đảo Chữ Tiếng Việt', winner: 'Ly', ts: 7200 },
     ];
 
-    // Add 32 rematch rounds to reach the 100-match century milestone
-    for (let i = 69; i <= 100; i++) {
+    // Add 28 rematch rounds to reach the 100-match century milestone
+    for (let i = 73; i <= 100; i++) {
       sequence.push({
         key: `a${i}`,
         gameId: 'caro',
@@ -232,10 +236,10 @@ describe('Couple Scoreboard & Themes', () => {
     }
 
     const summary = getScoreboardSummary(loadScoreboard());
-    expect(summary.uniqueGamesPlayed).toHaveLength(68);
+    expect(summary.uniqueGamesPlayed).toHaveLength(72);
     expect(summary.totalMatches).toBe(100);
-    expect(summary.unlockedAchievementCount).toBe(85);
-    expect(totalNewlyUnlocked).toBe(85);
+    expect(summary.unlockedAchievementCount).toBe(90);
+    expect(totalNewlyUnlocked).toBe(90);
     for (const badge of summary.achievements) {
       expect(badge.unlocked, `Badge ${badge.id} should unlock`).toBe(true);
     }

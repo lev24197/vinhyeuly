@@ -74,6 +74,10 @@ import {
   type MauBinhState,
   type MemoryAction,
   type MemoryState,
+  type MiniGoAction,
+  type MiniGoState,
+  type MiniGolfAction,
+  type MiniGolfState,
   type MiniSoccerAction,
   type MiniSoccerState,
   type MinesweeperAction,
@@ -113,6 +117,8 @@ import {
   type SnakesLaddersState,
   type SpaceInvadersAction,
   type SpaceInvadersState,
+  type StackTowerAction,
+  type StackTowerState,
   type SudokuDuelAction,
   type SudokuDuelState,
   type SuikaDuelAction,
@@ -136,6 +142,8 @@ import {
   type WhackAMoleState,
   type WordleAction,
   type WordleState,
+  type WordScrambleAction,
+  type WordScrambleState,
   type XiDachAction,
   type XiDachState,
   type XiToAction,
@@ -479,6 +487,20 @@ const SpaceInvadersGame = lazy(() =>
 );
 const ThisOrThatGame = lazy(() =>
   import('./components/thisorthat/ThisOrThatGame').then((m) => ({ default: m.ThisOrThatGame }))
+);
+const MiniGoGame = lazy(() =>
+  import('./components/minigo/MiniGoGame').then((m) => ({ default: m.MiniGoGame }))
+);
+const StackTowerGame = lazy(() =>
+  import('./components/stacktower/StackTowerGame').then((m) => ({ default: m.StackTowerGame }))
+);
+const MiniGolfGame = lazy(() =>
+  import('./components/minigolf/MiniGolfGame').then((m) => ({ default: m.MiniGolfGame }))
+);
+const WordScrambleGame = lazy(() =>
+  import('./components/wordscramble/WordScrambleGame').then((m) => ({
+    default: m.WordScrambleGame,
+  }))
 );
 
 const TERMINAL_PHASES = new Set(['game_over', 'round_over', 'hand_over', 'showdown']);
@@ -1514,6 +1536,40 @@ export function App() {
             {...commonProps}
             state={snap.gameState as ThisOrThatState}
             onAction={(action: ThisOrThatAction) => t.sendAction(action as AnyGameAction)}
+          />
+        );
+      case 'minigo':
+        return (
+          <MiniGoGame
+            {...commonProps}
+            state={snap.gameState as MiniGoState}
+            onAction={(action: MiniGoAction) =>
+              t.sendAction({ ...action, playerId: action.playerId ?? playerId } as AnyGameAction)
+            }
+          />
+        );
+      case 'stacktower':
+        return (
+          <StackTowerGame
+            {...commonProps}
+            state={snap.gameState as StackTowerState}
+            onAction={(action: StackTowerAction) => t.sendAction(action as AnyGameAction)}
+          />
+        );
+      case 'minigolf':
+        return (
+          <MiniGolfGame
+            {...commonProps}
+            state={snap.gameState as MiniGolfState}
+            onAction={(action: MiniGolfAction) => t.sendAction(action as AnyGameAction)}
+          />
+        );
+      case 'wordscramble':
+        return (
+          <WordScrambleGame
+            {...commonProps}
+            state={snap.gameState as WordScrambleState}
+            onAction={(action: WordScrambleAction) => t.sendAction(action as AnyGameAction)}
           />
         );
       default: {

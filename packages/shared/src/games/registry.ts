@@ -66,7 +66,11 @@ export type GameId =
   | 'mancala'
   | 'hexconnect'
   | 'spaceinvaders'
-  | 'thisorthat';
+  | 'thisorthat'
+  | 'minigo'
+  | 'stacktower'
+  | 'minigolf'
+  | 'wordscramble';
 
 export const ALL_GAME_IDS: readonly GameId[] = [
   'monopoly',
@@ -137,6 +141,10 @@ export const ALL_GAME_IDS: readonly GameId[] = [
   'hexconnect',
   'spaceinvaders',
   'thisorthat',
+  'minigo',
+  'stacktower',
+  'minigolf',
+  'wordscramble',
 ] as const;
 
 export type GameCategory = 'card' | 'board' | 'folk' | 'arcade' | 'couple';
@@ -1345,6 +1353,74 @@ export const COUPLE_GAMES: CoupleGameMeta[] = [
     accentFrom: '#EC4899',
     accentTo: '#0EA5E9',
     tags: ['104 tình huống Việt', '4 chủ đề cuốn', 'Đo độ cùng gu %'],
+  },
+  {
+    id: 'minigo',
+    name: 'Cờ Vây Mini 9×9',
+    subtitle: 'Bàn Gỗ Kaya 9×9 • Komi +5.5 & Luật Ko',
+    description:
+      'Cờ Vây 9×9 tinh gọn nhưng sâu sắc với đầy đủ luật vây ăn quân, cấm tự sát, luật Ko, bỏ lượt tính đất kiểu Trung Hoa (+5.5 Komi không hòa) và nút Gợi Ý chiến thuật!',
+    emoji: '⚫',
+    status: 'available',
+    playersLabel: '2 người (đấu Bot hoặc Online)',
+    durationLabel: '4 – 8 phút',
+    minPlayers: 2,
+    maxPlayers: 2,
+    category: 'board',
+    accentFrom: '#D97706',
+    accentTo: '#334155',
+    tags: ['Goban 9×9 chuẩn', 'Komi +5.5 không hòa', 'Gợi ý chiến thuật'],
+  },
+  {
+    id: 'stacktower',
+    name: 'Xếp Tháp 60fps',
+    subtitle: 'Tháp Cầu Vồng Chọc Trời • Combo Hoàn Hảo',
+    description:
+      'Canh nhịp thả từng tầng tháp cầu vồng mượt 60fps vươn lên bầu trời sao! Thả chuẩn tâm kích hoạt Hoàn Hảo giữ nguyên bề rộng, chuỗi 3+ mở rộng tháp và đua tầng cùng người thương!',
+    emoji: '🏗️',
+    status: 'available',
+    playersLabel: '2 người (đấu Bot hoặc Online)',
+    durationLabel: '1 – 2 phút',
+    minPlayers: 2,
+    maxPlayers: 2,
+    category: 'arcade',
+    accentFrom: '#8B5CF6',
+    accentTo: '#EC4899',
+    tags: ['Canvas 60fps', 'Combo Hoàn Hảo', 'Đua độ cao'],
+  },
+  {
+    id: 'minigolf',
+    name: 'Đánh Gôn Mini 60fps',
+    subtitle: '6 Hố Par 18 • Kéo Thả Đường Ngắm & Cối Xay Gió',
+    description:
+      'Chinh phục 6 hố gôn thủ công siêu thú vị: Hố Cát Hoàng Hôn, Cối Xay Gió Đôi, Cầu Vồng Tăng Tốc & Đảo Kim Cương! Kéo thả ngắm bắn mượt 60fps, ít gậy nhất giành cúp!',
+    emoji: '⛳',
+    status: 'available',
+    playersLabel: '2 người (đấu Bot hoặc Online)',
+    durationLabel: '2 – 5 phút',
+    minPlayers: 2,
+    maxPlayers: 2,
+    category: 'arcade',
+    accentFrom: '#10B981',
+    accentTo: '#0EA5E9',
+    tags: ['6 hố Par 18', 'Vật lý 60fps', 'Hole-in-One'],
+  },
+  {
+    id: 'wordscramble',
+    name: 'Đảo Chữ Tiếng Việt',
+    subtitle: '104 Từ Khóa Việt • 4 Chủ Đề & Gợi Ý Chữ',
+    description:
+      'Ghép lại 104 từ khóa tiếng Việt thú vị đã bị đảo chữ qua 4 chủ đề Tình Yêu, Ẩm Thực, Du Lịch và Đời Thường! Chạm từng ô chữ pastel, giữ chuỗi thắng cộng điểm thưởng!',
+    emoji: '🔀',
+    status: 'available',
+    playersLabel: '2 người (đấu Bot hoặc Online)',
+    durationLabel: '2 – 4 phút',
+    minPlayers: 2,
+    maxPlayers: 2,
+    category: 'couple',
+    accentFrom: '#F43F5E',
+    accentTo: '#F59E0B',
+    tags: ['104 từ tiếng Việt', '4 chủ đề', 'Mở gợi ý chữ'],
   },
 ];
 

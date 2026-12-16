@@ -22,6 +22,7 @@ import {
   X,
 } from 'lucide-react';
 import { getCoupleThemeById, type CoupleThemeId } from '../utils/themes';
+import { loadScoreboard } from '../utils/scoreboard';
 import {
   AVATAR_FRAMES,
   getAvatarFrameById,
@@ -93,6 +94,15 @@ type CategoryFilter =
   | 'arcade'
   | 'couple';
 
+type HubSortMode = 'default' | 'most_played' | 'az' | 'newest';
+
+const HUB_SORT_OPTIONS: readonly { id: HubSortMode; label: string }[] = [
+  { id: 'default', label: '✨ Mặc định' },
+  { id: 'most_played', label: '🔥 Chơi nhiều' },
+  { id: 'az', label: '🔤 A→Z' },
+  { id: 'newest', label: '🆕 Mới nhất' },
+] as const;
+
 const NEW_RELEASE_GAME_IDS = new Set<string>([
   'minisoccer',
   'tetrisduel',
@@ -120,6 +130,10 @@ const NEW_RELEASE_GAME_IDS = new Set<string>([
   'hexconnect',
   'spaceinvaders',
   'thisorthat',
+  'minigo',
+  'stacktower',
+  'minigolf',
+  'wordscramble',
 ]);
 
 const FAVORITES_STORAGE_KEY = 'gg2d_favorite_games_v1';
@@ -236,6 +250,7 @@ export function HubPage({
 }: HubPageProps) {
   const [nameInput, setNameInput] = useState(profile.name);
   const [categoryFilter, setCategoryFilter] = useState<CategoryFilter>('all');
+  const [sortMode, setSortMode] = useState<HubSortMode>('default');
   const [searchQuery, setSearchQuery] = useState('');
   const [favoriteIds, setFavoriteIds] = useState<string[]>(() => loadFavoriteGameIds());
   const [showRandomPicker, setShowRandomPicker] = useState(false);
@@ -334,8 +349,22 @@ export function HubPage({
 
   const normalizedQuery = useMemo(() => normalizeVietnameseSearch(searchQuery), [searchQuery]);
 
+  const catalogOrderById = useMemo(
+    () => new Map<string, number>(availableGames.map((g, idx) => [g.id, idx])),
+    [availableGames],
+  );
+
+  const playCountsByGame = useMemo(() => {
+    const counts = new Map<string, number>();
+    const sb = loadScoreboard();
+    for (const match of sb.matches) {
+      counts.set(match.gameId, (counts.get(match.gameId) ?? 0) + 1);
+    }
+    return counts;
+  }, [totalMatchesRecorded]);
+
   const filteredGames = useMemo(() => {
-    return availableGames.filter((g) => {
+    const matched = availableGames.filter((g) => {
       if (categoryFilter === 'new' && !NEW_RELEASE_GAME_IDS.has(g.id)) {
         return false;
       }
@@ -357,7 +386,33 @@ export function HubPage({
       );
       return haystack.includes(normalizedQuery);
     });
-  }, [availableGames, categoryFilter, favoriteSet, normalizedQuery]);
+
+    if (sortMode === 'default') return matched;
+
+    const sorted = [...matched];
+    if (sortMode === 'most_played') {
+      sorted.sort((a, b) => {
+        const diff = (playCountsByGame.get(b.id) ?? 0) - (playCountsByGame.get(a.id) ?? 0);
+        if (diff !== 0) return diff;
+        return (catalogOrderById.get(a.id) ?? 0) - (catalogOrderById.get(b.id) ?? 0);
+      });
+    } else if (sortMode === 'az') {
+      sorted.sort((a, b) => a.name.localeCompare(b.name, 'vi'));
+    } else if (sortMode === 'newest') {
+      sorted.sort(
+        (a, b) => (catalogOrderById.get(b.id) ?? 0) - (catalogOrderById.get(a.id) ?? 0),
+      );
+    }
+    return sorted;
+  }, [
+    availableGames,
+    catalogOrderById,
+    categoryFilter,
+    favoriteSet,
+    normalizedQuery,
+    playCountsByGame,
+    sortMode,
+  ]);
 
   const filterTabs = useMemo(() => {
     const allTabs: Array<{ id: CategoryFilter; label: string; count: number; alwaysShow?: boolean }> = [
@@ -532,7 +587,7 @@ export function HubPage({
                   <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-950/45 backdrop-blur-md border border-white/25 text-[11px] sm:text-xs font-extrabold tracking-wide text-amber-200">
                     <Sparkles className="w-3.5 h-3.5 text-amber-300 shrink-0" />
                     <span>
-                      GÓC GAME HAI ĐỨA 4.2 • {availableGames.length} TRÒ CHƠI 3D &amp; ONLINE
+                      GÓC GAME HAI ĐỨA 4.3 • {availableGames.length} TRÒ CHƠI 3D &amp; ONLINE
                     </span>
                   </div>
                   <div
@@ -1133,6 +1188,43 @@ export function HubPage({
                   >
                     {tab.count}
                   </span>
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Zero-blur Hub Smart Sort Pill Bar */}
+          <div
+            data-hub-sort-bar="true"
+            className="flex flex-wrap items-center gap-1.5"
+          >
+            <span
+              className={`text-[11px] font-extrabold mr-0.5 ${
+                isDark ? 'text-violet-200/90' : 'text-slate-600'
+              }`}
+            >
+              Sắp xếp:
+            </span>
+            {HUB_SORT_OPTIONS.map((opt) => {
+              const active = sortMode === opt.id;
+              return (
+                <button
+                  key={opt.id}
+                  type="button"
+                  onClick={() => setSortMode(opt.id)}
+                  aria-pressed={active}
+                  data-hub-sort={opt.id}
+                  className={`shrink-0 inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-extrabold border transition cursor-pointer ${
+                    active
+                      ? isDark
+                        ? 'bg-amber-400 text-slate-950 border-amber-300 shadow-xs'
+                        : 'bg-[#2D1B2E] text-white border-[#2D1B2E] shadow-xs'
+                      : isDark
+                        ? 'bg-[#251D3D]/90 text-violet-100 border-violet-400/35 hover:border-violet-300'
+                        : 'bg-white/95 text-slate-700 border-rose-200/85 hover:border-rose-400 hover:bg-rose-50'
+                  }`}
+                >
+                  {opt.label}
                 </button>
               );
             })}

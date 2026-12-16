@@ -636,6 +636,46 @@ import {
   type ThisOrThatSettings,
   type ThisOrThatState,
 } from './thisorthat/index.js';
+import {
+  DEFAULT_MINIGO_SETTINGS,
+  applyMiniGoAction,
+  createInitialMiniGoState,
+  getNextMiniGoBotAction,
+  getPendingMiniGoBotPlayerId,
+  type MiniGoAction,
+  type MiniGoSettings,
+  type MiniGoState,
+} from './minigo/index.js';
+import {
+  DEFAULT_STACK_TOWER_SETTINGS,
+  applyStackTowerAction,
+  createInitialStackTowerState,
+  getNextStackTowerBotAction,
+  getPendingStackTowerBotPlayerId,
+  type StackTowerAction,
+  type StackTowerSettings,
+  type StackTowerState,
+} from './stacktower/index.js';
+import {
+  DEFAULT_MINI_GOLF_SETTINGS,
+  applyMiniGolfAction,
+  createInitialMiniGolfState,
+  getNextMiniGolfBotAction,
+  getPendingMiniGolfBotPlayerId,
+  type MiniGolfAction,
+  type MiniGolfSettings,
+  type MiniGolfState,
+} from './minigolf/index.js';
+import {
+  DEFAULT_WORD_SCRAMBLE_SETTINGS,
+  applyWordScrambleAction,
+  createInitialWordScrambleState,
+  getNextWordScrambleBotAction,
+  getPendingWordScrambleBotPlayerId,
+  type WordScrambleAction,
+  type WordScrambleSettings,
+  type WordScrambleState,
+} from './wordscramble/index.js';
 
 export interface GameActionResult<TState = unknown> {
   state: TState;
@@ -2247,5 +2287,65 @@ registerGameEngine<ThisOrThatState, ThisOrThatAction, ThisOrThatSettings>({
     applyThisOrThatAction(state, action, rng),
   getNextBotAction: (state) => getNextThisOrThatBotAction(state),
   getPendingBotPlayerId: (state) => getPendingThisOrThatBotPlayerId(state),
+  isGameOver: (state) => state.phase === 'game_over',
+});
+
+// 69. Cờ Vây Mini 9×9 (9x9 Mini Go with Komi 5.5, Ko & Chinese Area Scoring)
+registerGameEngine<MiniGoState, AnyGameAction, MiniGoSettings>({
+  id: 'minigo',
+  minPlayers: 2,
+  maxPlayers: 2,
+  getDefaultSettings: () => ({ ...DEFAULT_MINIGO_SETTINGS }),
+  createInitialState: (players, settings) => createInitialMiniGoState(players, settings),
+  applyAction: (state, action) =>
+    applyMiniGoAction(state, action as unknown as MiniGoAction),
+  getNextBotAction: (state) =>
+    getNextMiniGoBotAction(state) as unknown as AnyGameAction | null,
+  getPendingBotPlayerId: (state) => getPendingMiniGoBotPlayerId(state),
+  isGameOver: (state) => state.phase === 'game_over',
+});
+
+// 70. Xếp Tháp Chọc Trời 60fps (Rainbow Isometric Tower Stacker Duel)
+registerGameEngine<StackTowerState, StackTowerAction, StackTowerSettings>({
+  id: 'stacktower',
+  minPlayers: 2,
+  maxPlayers: 2,
+  getDefaultSettings: () => ({ ...DEFAULT_STACK_TOWER_SETTINGS }),
+  createInitialState: (players, settings, rng = defaultRng) =>
+    createInitialStackTowerState(players, settings, rng),
+  applyAction: (state, action, rng = defaultRng) =>
+    applyStackTowerAction(state, action, rng),
+  getNextBotAction: (state) => getNextStackTowerBotAction(state),
+  getPendingBotPlayerId: (state) => getPendingStackTowerBotPlayerId(state),
+  isGameOver: (state) => state.phase === 'game_over',
+});
+
+// 71. Đánh Gôn Mini 60fps (6-Hole Par 18 Physics Mini-Golf)
+registerGameEngine<MiniGolfState, MiniGolfAction, MiniGolfSettings>({
+  id: 'minigolf',
+  minPlayers: 2,
+  maxPlayers: 2,
+  getDefaultSettings: () => ({ ...DEFAULT_MINI_GOLF_SETTINGS }),
+  createInitialState: (players, settings, rng = defaultRng) =>
+    createInitialMiniGolfState(players, settings, rng),
+  applyAction: (state, action, rng = defaultRng) =>
+    applyMiniGolfAction(state, action, rng),
+  getNextBotAction: (state) => getNextMiniGolfBotAction(state),
+  getPendingBotPlayerId: (state) => getPendingMiniGolfBotPlayerId(state),
+  isGameOver: (state) => state.phase === 'game_over',
+});
+
+// 72. Đảo Chữ Tiếng Việt (104 Curated Vietnamese Word Unscramble Duel)
+registerGameEngine<WordScrambleState, WordScrambleAction, WordScrambleSettings>({
+  id: 'wordscramble',
+  minPlayers: 2,
+  maxPlayers: 2,
+  getDefaultSettings: () => ({ ...DEFAULT_WORD_SCRAMBLE_SETTINGS }),
+  createInitialState: (players, settings, rng = defaultRng) =>
+    createInitialWordScrambleState(players, settings, rng),
+  applyAction: (state, action, rng = defaultRng) =>
+    applyWordScrambleAction(state, action, rng),
+  getNextBotAction: (state) => getNextWordScrambleBotAction(state),
+  getPendingBotPlayerId: (state) => getPendingWordScrambleBotPlayerId(state),
   isGameOver: (state) => state.phase === 'game_over',
 });

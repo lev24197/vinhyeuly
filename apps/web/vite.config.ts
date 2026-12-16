@@ -31,21 +31,21 @@ export default defineConfig({
               return 'shared-cards';
             }
             if (
-              /\/packages\/shared\/src\/games\/(monopoly|caro|ludo|battleship|connect4|chess|xiangqi|othello|checkers|oanquan|sudokuduel|slidingpuzzle|jungleshowdown|mancala|hexconnect)\//.test(
+              /\/packages\/shared\/src\/games\/(monopoly|caro|ludo|battleship|connect4|chess|xiangqi|othello|checkers|oanquan|sudokuduel|slidingpuzzle|jungleshowdown|mancala|hexconnect|minigo)\//.test(
                 normalized
               )
             ) {
               return 'shared-boards';
             }
             if (
-              /\/packages\/shared\/src\/games\/(baucua|taixiu|snakesladders|yahtzee|airhockey|billiards|pong|minesweeper|dotsboxes|minisoccer|tetrisduel|bubbleshooter|snakebattle|suikaduel|darts|whackamole|flappyduel|simonsays|reactionduel|brickbreaker|rpsls|archeryduel|heartcatcher|spaceinvaders)\//.test(
+              /\/packages\/shared\/src\/games\/(baucua|taixiu|snakesladders|yahtzee|airhockey|billiards|pong|minesweeper|dotsboxes|minisoccer|tetrisduel|bubbleshooter|snakebattle|suikaduel|darts|whackamole|flappyduel|simonsays|reactionduel|brickbreaker|rpsls|archeryduel|heartcatcher|spaceinvaders|stacktower|minigolf)\//.test(
                 normalized
               )
             ) {
               return 'shared-folk-arcade';
             }
             if (
-              /\/packages\/shared\/src\/games\/(drawguess|couplequiz|memory|hangman|noitu|game2048|truthordare|lovematch|rhythmtap|wordle|mathduel|lovestory|thisorthat)\//.test(
+              /\/packages\/shared\/src\/games\/(drawguess|couplequiz|memory|hangman|noitu|game2048|truthordare|lovematch|rhythmtap|wordle|mathduel|lovestory|thisorthat|wordscramble)\//.test(
                 normalized
               )
             ) {
@@ -57,6 +57,9 @@ export default defineConfig({
           }
           if (normalized.includes('/apps/web/src/components/shared/GameCoverArt')) {
             return 'hub-covers';
+          }
+          if (normalized.includes('/apps/web/src/utils/scoreboard')) {
+            return 'couple-scoreboard';
           }
           if (normalized.includes('/apps/web/src/components/editor/')) {
             return 'hud-editor';

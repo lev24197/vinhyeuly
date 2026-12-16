@@ -169,6 +169,10 @@ function normalizeGameId(gameId: string): string {
   if (cleaned === 'hex-connect') return 'hexconnect';
   if (cleaned === 'space-invaders') return 'spaceinvaders';
   if (cleaned === 'this-or-that') return 'thisorthat';
+  if (cleaned === 'mini-go') return 'minigo';
+  if (cleaned === 'stack-tower') return 'stacktower';
+  if (cleaned === 'mini-golf') return 'minigolf';
+  if (cleaned === 'word-scramble') return 'wordscramble';
   return cleaned;
 }
 
@@ -1050,6 +1054,41 @@ export function getScoreboardSummary(data: ScoreboardData): ScoreboardSummary {
       title: 'Bộ Sưu Tập 68 Trò Chơi',
       description: 'Trải nghiệm trọn vẹn cả 68 tựa game trong Góc Game Hai Đứa 4.2',
       unlocked: uniqueGamesPlayed.length >= 68,
+    },
+    {
+      id: 'minigo_master',
+      emoji: '⚫',
+      title: 'Kỳ Thủ Cờ Vây',
+      description: 'Giành chiến thắng một ván Cờ Vây Mini 9×9',
+      unlocked: gamesWonSet.has('minigo'),
+    },
+    {
+      id: 'stacktower_architect',
+      emoji: '🏗️',
+      title: 'Kiến Trúc Sư Chọc Trời',
+      description: 'Giành chiến thắng một trận Xếp Tháp Chọc Trời 60fps',
+      unlocked: gamesWonSet.has('stacktower'),
+    },
+    {
+      id: 'minigolf_ace',
+      emoji: '⛳',
+      title: 'Tay Gôn Điêu Luyện',
+      description: 'Giành chiến thắng một giải Đánh Gôn Mini 60fps',
+      unlocked: gamesWonSet.has('minigolf'),
+    },
+    {
+      id: 'wordscramble_champ',
+      emoji: '🔀',
+      title: 'Vua Đảo Chữ Tiếng Việt',
+      description: 'Giành chiến thắng một trận Đảo Chữ Tiếng Việt',
+      unlocked: gamesWonSet.has('wordscramble'),
+    },
+    {
+      id: 'collector_72',
+      emoji: '👑',
+      title: 'Đế Chế 72 Trò Chơi',
+      description: 'Trải nghiệm từ 25 tựa game khác nhau trở lên trong Đế Chế 72 Trò Chơi 4.3',
+      unlocked: uniqueGamesPlayed.length >= 25,
     },
   ];
 

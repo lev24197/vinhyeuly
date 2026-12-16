@@ -103,4 +103,8 @@ export {
 } from './games/hexconnect/engine.js';
 export * from './games/spaceinvaders/index.js';
 export * from './games/thisorthat/index.js';
+export * from './games/minigo/index.js';
+export * from './games/stacktower/index.js';
+export * from './games/minigolf/index.js';
+export * from './games/wordscramble/index.js';
 export * from './protocol/room.js';
