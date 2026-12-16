@@ -65,6 +65,11 @@ const COVER_PALETTES: Record<string, CoverPalette> = {
   tetrisduel: { from: '#1E1B4B', via: '#312E81', to: '#86198F', glow: '#38BDF8' },
   bubbleshooter: { from: '#1E1B4B', via: '#5B21B6', to: '#0E7490', glow: '#F472B6' },
   lovematch: { from: '#9F1239', via: '#DB2777', to: '#7C3AED', glow: '#FDE68A' },
+  // Sprint 3 (v3.6) Games #47-#50 (50/50 Milestone!)
+  snakebattle: { from: '#0F172A', via: '#1E1B4B', to: '#0E7490', glow: '#FB7185' },
+  suikaduel: { from: '#78350F', via: '#D97706', to: '#15803D', glow: '#FEF08A' },
+  darts: { from: '#1C1917', via: '#7F1D1D', to: '#065F46', glow: '#FDE047' },
+  rhythmtap: { from: '#3B0764', via: '#9D174D', to: '#0369A1', glow: '#F9A8D4' },
 };
 
 function MiniCardSvg({
@@ -1069,6 +1074,300 @@ function renderGameArtwork(gameId: string): ReactNode {
           <polygon points="160,18 162.5,24 169,24 163.8,27.8 165.8,34 160,30.2 154.2,34 156.2,27.8 151,24 157.5,24" fill="#FEF08A" />
           <circle cx="132" cy="30" r="2.6" fill="#FBCFE8" />
           <circle cx="188" cy="30" r="2.6" fill="#FDE68A" />
+        </g>
+      );
+
+    case 'snakebattle':
+      return (
+        <g>
+          {/* Dark cyber-neon arena grid */}
+          <rect x="24" y="14" width="272" height="112" rx="14" fill="#090D1F" fillOpacity="0.86" stroke="#38BDF8" strokeOpacity="0.6" strokeWidth="2" />
+          {[58, 92, 126, 160, 194, 228, 262].map((gx) => (
+            <line key={gx} x1={gx} y1="16" x2={gx} y2="124" stroke="#6366F1" strokeOpacity="0.18" strokeWidth="1" />
+          ))}
+          {[42, 70, 98].map((gy) => (
+            <line key={gy} x1="26" y1={gy} x2="294" y2={gy} stroke="#6366F1" strokeOpacity="0.18" strokeWidth="1" />
+          ))}
+
+          {/* Rose-Coral Neon Snake (P1) curving toward golden star */}
+          <path
+            d="M44 102 C62 102 68 72 90 72 C108 72 108 50 128 50"
+            fill="none"
+            stroke="#FB7185"
+            strokeOpacity="0.3"
+            strokeWidth="19"
+            strokeLinecap="round"
+          />
+          <path
+            d="M44 102 C62 102 68 72 90 72 C108 72 108 50 128 50"
+            fill="none"
+            stroke="#F43F5E"
+            strokeWidth="11.5"
+            strokeLinecap="round"
+          />
+          <path
+            d="M44 102 C62 102 68 72 90 72 C108 72 108 50 128 50"
+            fill="none"
+            stroke="#FFE4E6"
+            strokeOpacity="0.55"
+            strokeWidth="3.5"
+            strokeLinecap="round"
+            strokeDasharray="2 11"
+          />
+          {/* P1 Snake Head */}
+          <g transform="translate(131 50)">
+            <line x1="8" y1="0" x2="15" y2="-2.5" stroke="#FDA4AF" strokeWidth="1.6" strokeLinecap="round" />
+            <line x1="8" y1="0" x2="15" y2="2.5" stroke="#FDA4AF" strokeWidth="1.6" strokeLinecap="round" />
+            <circle cx="0" cy="0" r="8.5" fill="#FB7185" stroke="#FFF1F2" strokeWidth="1.8" />
+            <circle cx="2.8" cy="-3" r="2.2" fill="#FFFFFF" />
+            <circle cx="3.4" cy="-3" r="1.1" fill="#0F172A" />
+            <circle cx="2.8" cy="3" r="2.2" fill="#FFFFFF" />
+            <circle cx="3.4" cy="3" r="1.1" fill="#0F172A" />
+          </g>
+
+          {/* Sky-Cyan Neon Snake (P2) curving from right */}
+          <path
+            d="M276 38 C258 38 254 70 232 70 C214 70 214 92 194 92"
+            fill="none"
+            stroke="#38BDF8"
+            strokeOpacity="0.3"
+            strokeWidth="19"
+            strokeLinecap="round"
+          />
+          <path
+            d="M276 38 C258 38 254 70 232 70 C214 70 214 92 194 92"
+            fill="none"
+            stroke="#06B6D4"
+            strokeWidth="11.5"
+            strokeLinecap="round"
+          />
+          <path
+            d="M276 38 C258 38 254 70 232 70 C214 70 214 92 194 92"
+            fill="none"
+            stroke="#CFFAFE"
+            strokeOpacity="0.55"
+            strokeWidth="3.5"
+            strokeLinecap="round"
+            strokeDasharray="2 11"
+          />
+          {/* P2 Snake Head */}
+          <g transform="translate(191 92)">
+            <line x1="-8" y1="0" x2="-15" y2="-2.5" stroke="#7DD3FC" strokeWidth="1.6" strokeLinecap="round" />
+            <line x1="-8" y1="0" x2="-15" y2="2.5" stroke="#7DD3FC" strokeWidth="1.6" strokeLinecap="round" />
+            <circle cx="0" cy="0" r="8.5" fill="#22D3EE" stroke="#ECFEFF" strokeWidth="1.8" />
+            <circle cx="-2.8" cy="-3" r="2.2" fill="#FFFFFF" />
+            <circle cx="-3.4" cy="-3" r="1.1" fill="#0F172A" />
+            <circle cx="-2.8" cy="3" r="2.2" fill="#FFFFFF" />
+            <circle cx="-3.4" cy="3" r="1.1" fill="#0F172A" />
+          </g>
+
+          {/* Glowing Golden Star pickup */}
+          <g transform="translate(172 46)">
+            <circle cx="0" cy="0" r="16" fill="#FDE047" fillOpacity="0.22" />
+            <polygon
+              points="0,-11 3.3,-3.6 11,-3.6 4.8,1.2 7.2,9 0,4.5 -7.2,9 -4.8,1.2 -11,-3.6 -3.3,-3.6"
+              fill="#FACC15"
+              stroke="#FEF9C3"
+              strokeWidth="1.4"
+            />
+          </g>
+
+          {/* Crimson Strawberry pickup */}
+          <g transform="translate(148 94)">
+            <circle cx="0" cy="0" r="14" fill="#FB7185" fillOpacity="0.2" />
+            <path d="M0 -8 C7 -8 10 -2 7 5 C4.5 10 -4.5 10 -7 5 C-10 -2 -7 -8 0 -8 Z" fill="#E11D48" stroke="#FFE4E6" strokeWidth="1.4" />
+            <path d="M-5 -7 Q0 -11 5 -7 Q0 -4 -5 -7 Z" fill="#22C55E" />
+            <circle cx="-2.5" cy="-1" r="1" fill="#FEF08A" />
+            <circle cx="2.5" cy="0" r="1" fill="#FEF08A" />
+            <circle cx="0" cy="4" r="1" fill="#FEF08A" />
+          </g>
+        </g>
+      );
+
+    case 'suikaduel':
+      return (
+        <g>
+          {/* Cozy wooden fruit crate */}
+          <rect x="64" y="18" width="192" height="110" rx="14" fill="#FEF3C7" fillOpacity="0.2" stroke="#FDE68A" strokeWidth="3.5" />
+          <rect x="70" y="24" width="180" height="98" rx="10" fill="#451A03" fillOpacity="0.58" />
+          {/* Top danger dashed line */}
+          <line x1="74" y1="36" x2="246" y2="36" stroke="#FDA4AF" strokeOpacity="0.6" strokeWidth="1.6" strokeDasharray="5 4" />
+
+          {/* Big smiling Kawaii Watermelon (bottom-left) */}
+          <g transform="translate(128 92)">
+            <circle cx="0" cy="0" r="28" fill="#15803D" stroke="#BBF7D0" strokeWidth="2.2" />
+            <path d="M-14 -24 Q-6 0 -14 24" fill="none" stroke="#4ADE80" strokeOpacity="0.65" strokeWidth="3.2" strokeLinecap="round" />
+            <path d="M14 -24 Q6 0 14 24" fill="none" stroke="#4ADE80" strokeOpacity="0.65" strokeWidth="3.2" strokeLinecap="round" />
+            <ellipse cx="-10" cy="-12" rx="6" ry="3.5" transform="rotate(-30 -10 -12)" fill="#FFFFFF" fillOpacity="0.45" />
+            <circle cx="-7" cy="1" r="2.4" fill="#0F172A" />
+            <circle cx="7" cy="1" r="2.4" fill="#0F172A" />
+            <circle cx="-12" cy="5" r="3" fill="#FDA4AF" fillOpacity="0.8" />
+            <circle cx="12" cy="5" r="3" fill="#FDA4AF" fillOpacity="0.8" />
+            <path d="M-4 5 Q0 9 4 5" fill="none" stroke="#0F172A" strokeWidth="1.8" strokeLinecap="round" />
+          </g>
+
+          {/* Plump Kawaii Peach (bottom-right) */}
+          <g transform="translate(186 96)">
+            <circle cx="0" cy="0" r="22" fill="#FB7185" stroke="#FFE4E6" strokeWidth="2" />
+            <ellipse cx="-7" cy="-8" rx="5.5" ry="3" transform="rotate(-28 -7 -8)" fill="#FFF1F2" fillOpacity="0.65" />
+            <path d="M2 -22 Q9 -28 12 -20 Q6 -17 2 -22 Z" fill="#4ADE80" />
+            <circle cx="-5.5" cy="1" r="2" fill="#0F172A" />
+            <circle cx="5.5" cy="1" r="2" fill="#0F172A" />
+            <path d="M-3 5 Q0 8 3 5" fill="none" stroke="#0F172A" strokeWidth="1.6" strokeLinecap="round" />
+          </g>
+
+          {/* Zesty Kawaii Orange (mid-right) */}
+          <g transform="translate(216 64)">
+            <circle cx="0" cy="0" r="17" fill="#F97316" stroke="#FFEDD5" strokeWidth="1.8" />
+            <ellipse cx="-5" cy="-6" rx="4.2" ry="2.2" transform="rotate(-30 -5 -6)" fill="#FFFFFF" fillOpacity="0.6" />
+            <circle cx="-4.2" cy="1" r="1.7" fill="#0F172A" />
+            <circle cx="4.2" cy="1" r="1.7" fill="#0F172A" />
+            <path d="M-2.5 4.2 Q0 6.8 2.5 4.2" fill="none" stroke="#0F172A" strokeWidth="1.4" strokeLinecap="round" />
+          </g>
+
+          {/* Sweet Kawaii Strawberry (center) */}
+          <g transform="translate(166 60)">
+            <circle cx="0" cy="0" r="13.5" fill="#E11D48" stroke="#FFE4E6" strokeWidth="1.6" />
+            <path d="M-6 -12 Q0 -17 6 -12 Q0 -9 -6 -12 Z" fill="#22C55E" />
+            <circle cx="-3.5" cy="1" r="1.5" fill="#FFFFFF" />
+            <circle cx="3.5" cy="1" r="1.5" fill="#FFFFFF" />
+            <path d="M-2 4 Q0 6 2 4" fill="none" stroke="#FFFFFF" strokeWidth="1.3" strokeLinecap="round" />
+          </g>
+
+          {/* Dropping Cherry with aim drop guide */}
+          <line x1="106" y1="14" x2="106" y2="42" stroke="#FEF08A" strokeOpacity="0.7" strokeWidth="1.6" strokeDasharray="3 3" />
+          <g transform="translate(106 50)">
+            <circle cx="0" cy="0" r="10.5" fill="#BE123C" stroke="#FECDD3" strokeWidth="1.6" />
+            <ellipse cx="-3.5" cy="-3.5" rx="3" ry="1.8" transform="rotate(-30 -3.5 -3.5)" fill="#FFFFFF" fillOpacity="0.7" />
+            <path d="M0 -10 Q4 -16 9 -14" fill="none" stroke="#86EFAC" strokeWidth="1.8" strokeLinecap="round" />
+          </g>
+
+          {/* Merge Sparkles */}
+          <polygon points="154,32 156,37 161,37 157,40 158.5,45 154,42 149.5,45 151,40 147,37 152,37" fill="#FEF08A" />
+          <circle cx="242" cy="46" r="3" fill="#FEF08A" />
+          <circle cx="84" cy="76" r="2.6" fill="#FDE68A" />
+        </g>
+      );
+
+    case 'darts':
+      return (
+        <g>
+          {/* Dramatic spotlight cone */}
+          <polygon points="160,0 76,140 244,140" fill="#FEF08A" fillOpacity="0.09" />
+
+          {/* Tournament Bristle Dartboard */}
+          <g transform="translate(152 72)">
+            <circle cx="0" cy="0" r="56" fill="#0F172A" stroke="#FDE68A" strokeWidth="3" />
+            {/* Alternating Double Ring */}
+            <circle cx="0" cy="0" r="46" fill="#FFFBEB" stroke="#DC2626" strokeWidth="6" />
+            <circle cx="0" cy="0" r="46" fill="none" stroke="#16A34A" strokeWidth="6" strokeDasharray="14.45 14.45" />
+            {/* Alternating sector dark wedges */}
+            {[0, 36, 72, 108, 144, 180, 216, 252, 288, 324].map((deg) => (
+              <path
+                key={deg}
+                d="M0 0 L-7 -43 A43 43 0 0 1 7 -43 Z"
+                transform={`rotate(${deg})`}
+                fill="#1E293B"
+              />
+            ))}
+            {/* Triple Ring */}
+            <circle cx="0" cy="0" r="28" fill="none" stroke="#DC2626" strokeWidth="5.5" />
+            <circle cx="0" cy="0" r="28" fill="none" stroke="#16A34A" strokeWidth="5.5" strokeDasharray="8.8 8.8" />
+            {/* Wire spider rings & center bulls */}
+            <circle cx="0" cy="0" r="43" fill="none" stroke="#CBD5E1" strokeOpacity="0.6" strokeWidth="1" />
+            <circle cx="0" cy="0" r="13" fill="#16A34A" stroke="#FDE68A" strokeWidth="1.6" />
+            <circle cx="0" cy="0" r="6.5" fill="#EF4444" stroke="#FEF08A" strokeWidth="1.6" />
+            {/* Top sector number 20 */}
+            <text x="0" y="-47" textAnchor="middle" fontSize="8.5" fontWeight="900" fill="#FEF08A">20</text>
+          </g>
+
+          {/* Bullseye impact glow lines */}
+          <g transform="translate(152 72)">
+            <line x1="-18" y1="-10" x2="-11" y2="-6" stroke="#FEF08A" strokeWidth="2" strokeLinecap="round" />
+            <line x1="-16" y1="12" x2="-10" y2="8" stroke="#FEF08A" strokeWidth="2" strokeLinecap="round" />
+            <line x1="6" y1="18" x2="4" y2="11" stroke="#FEF08A" strokeWidth="2" strokeLinecap="round" />
+          </g>
+
+          {/* Glowing dart stuck dead-center in Bullseye */}
+          <g transform="translate(152 72) rotate(-32)">
+            <line x1="0" y1="0" x2="18" y2="0" stroke="#E2E8F0" strokeWidth="2.4" strokeLinecap="round" />
+            <rect x="16" y="-4" width="24" height="8" rx="4" fill="#FACC15" stroke="#FEF9C3" strokeWidth="1.4" />
+            <line x1="22" y1="-4" x2="22" y2="4" stroke="#92400E" strokeWidth="1.2" />
+            <line x1="28" y1="-4" x2="28" y2="4" stroke="#92400E" strokeWidth="1.2" />
+            <line x1="34" y1="-4" x2="34" y2="4" stroke="#92400E" strokeWidth="1.2" />
+            <rect x="40" y="-2.2" width="18" height="4.4" rx="2" fill="#F8FAFC" />
+            {/* Rose feathered flight */}
+            <polygon points="52,-2 74,-14 68,0 74,14 52,2" fill="#F43F5E" stroke="#FFE4E6" strokeWidth="1.5" />
+          </g>
+
+          {/* Crisp BULL 50 Callout Badge */}
+          <rect x="218" y="88" width="68" height="24" rx="12" fill="#FEF08A" stroke="#F59E0B" strokeWidth="2" />
+          <text x="252" y="104" textAnchor="middle" fontSize="11.5" fontWeight="900" fill="#7F1D1D">BULL 50</text>
+        </g>
+      );
+
+    case 'rhythmtap':
+      return (
+        <g>
+          {/* Perspective 4-lane neon rhythm highway */}
+          <polygon points="108,10 212,10 276,130 44,130" fill="#0F172A" fillOpacity="0.82" stroke="#F472B6" strokeOpacity="0.7" strokeWidth="2" />
+          {/* Lane dividers */}
+          <line x1="134" y1="10" x2="102" y2="130" stroke="#F472B6" strokeOpacity="0.35" strokeWidth="1.4" />
+          <line x1="160" y1="10" x2="160" y2="130" stroke="#FDE047" strokeOpacity="0.35" strokeWidth="1.4" />
+          <line x1="186" y1="10" x2="218" y2="130" stroke="#38BDF8" strokeOpacity="0.35" strokeWidth="1.4" />
+
+          {/* Glowing horizontal judgment bar */}
+          <line x1="56" y1="106" x2="264" y2="106" stroke="#FEF08A" strokeWidth="3" strokeOpacity="0.88" />
+
+          {/* 4 Thumb tap pads */}
+          {[
+            { cx: 80, fill: '#FB7185', rim: '#FFE4E6' },
+            { cx: 133, fill: '#FACC15', rim: '#FEF9C3' },
+            { cx: 187, fill: '#38BDF8', rim: '#E0F2FE' },
+            { cx: 240, fill: '#C084FC', rim: '#F3E8FF' },
+          ].map((pad, idx) => (
+            <g key={idx} transform={`translate(${pad.cx} 106)`}>
+              <ellipse cx="0" cy="0" rx="19" ry="7.5" fill={pad.fill} fillOpacity="0.32" stroke={pad.rim} strokeWidth="2" />
+              <ellipse cx="0" cy="0" rx="10" ry="3.8" fill={pad.fill} />
+            </g>
+          ))}
+
+          {/* Falling pastel-neon heart-note tiles */}
+          {/* Lane 1 rose note */}
+          <g transform="translate(106 54)">
+            <rect x="-15" y="-8" width="30" height="16" rx="7" fill="#F43F5E" stroke="#FFE4E6" strokeWidth="1.6" />
+            <path d="M0 4.5 C-4.8 1 -4.8 -3 -2 -3.4 C-0.8 -3.6 -0.3 -2.6 0 -2 C0.3 -2.6 0.8 -3.6 2 -3.4 C4.8 -3 4.8 1 0 4.5 Z" fill="#FFFFFF" />
+          </g>
+          {/* Lane 2 gold note */}
+          <g transform="translate(144 32)">
+            <rect x="-13" y="-7" width="26" height="14" rx="6" fill="#FACC15" stroke="#FEF9C3" strokeWidth="1.5" />
+            <circle cx="0" cy="0" r="3" fill="#92400E" />
+          </g>
+          {/* Lane 3 cyan note hitting PERFECT burst! */}
+          <g transform="translate(187 96)">
+            <circle cx="0" cy="0" r="20" fill="#38BDF8" fillOpacity="0.24" stroke="#FEF08A" strokeWidth="1.6" strokeDasharray="4 4" />
+            <rect x="-17" y="-8" width="34" height="16" rx="7.5" fill="#22D3EE" stroke="#FFFFFF" strokeWidth="1.8" />
+            <path d="M0 4.5 C-4.8 1 -4.8 -3 -2 -3.4 C-0.8 -3.6 -0.3 -2.6 0 -2 C0.3 -2.6 0.8 -3.6 2 -3.4 C4.8 -3 4.8 1 0 4.5 Z" fill="#FEF08A" />
+          </g>
+          {/* Lane 4 violet note */}
+          <g transform="translate(216 62)">
+            <rect x="-15" y="-8" width="30" height="16" rx="7" fill="#A855F7" stroke="#F3E8FF" strokeWidth="1.6" />
+            <path d="M0 4.5 C-4.8 1 -4.8 -3 -2 -3.4 C-0.8 -3.6 -0.3 -2.6 0 -2 C0.3 -2.6 0.8 -3.6 2 -3.4 C4.8 -3 4.8 1 0 4.5 Z" fill="#FFFFFF" />
+          </g>
+
+          {/* Floating musical eighth-notes flanking the highway */}
+          <g transform="translate(52 52)" fill="#F9A8D4">
+            <ellipse cx="0" cy="8" rx="5.5" ry="4" transform="rotate(-20 0 8)" />
+            <rect x="4" y="-12" width="2.6" height="20" rx="1" />
+            <path d="M6 -12 Q16 -10 15 -2 Q11 -6 6 -6 Z" />
+          </g>
+          <g transform="translate(264 44)" fill="#FEF08A">
+            <ellipse cx="0" cy="8" rx="5.5" ry="4" transform="rotate(-20 0 8)" />
+            <rect x="4" y="-12" width="2.6" height="20" rx="1" />
+            <path d="M6 -12 Q16 -10 15 -2 Q11 -6 6 -6 Z" />
+          </g>
+          <circle cx="44" cy="86" r="2.8" fill="#67E8F9" />
+          <circle cx="278" cy="82" r="3" fill="#F9A8D4" />
         </g>
       );
 

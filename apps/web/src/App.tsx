@@ -35,6 +35,8 @@ import {
   type CoupleQuizState,
   type Crazy8Action,
   type Crazy8State,
+  type DartsAction,
+  type DartsState,
   type DotsBoxesAction,
   type DotsBoxesState,
   type DrawGuessAction,
@@ -74,11 +76,17 @@ import {
   type PongAction,
   type PongState,
   type ReactionEmoji,
+  type RhythmTapAction,
+  type RhythmTapState,
   type RoomSnapshot,
   type SamLocAction,
   type SamLocState,
+  type SnakeBattleAction,
+  type SnakeBattleState,
   type SnakesLaddersAction,
   type SnakesLaddersState,
+  type SuikaDuelAction,
+  type SuikaDuelState,
   type TaiXiuAction,
   type TaiXiuState,
   type TetrisDuelAction,
@@ -178,6 +186,9 @@ const TournamentModal = lazy(() =>
 );
 const CouplePetModal = lazy(() =>
   import('./components/CouplePetModal').then((m) => ({ default: m.CouplePetModal }))
+);
+const MatchScrapbookModal = lazy(() =>
+  import('./components/MatchScrapbookModal').then((m) => ({ default: m.MatchScrapbookModal }))
 );
 
 const MonopolyGame = lazy(() =>
@@ -322,6 +333,18 @@ const BubbleShooterGame = lazy(() =>
 const LoveMatchGame = lazy(() =>
   import('./components/lovematch/LoveMatchGame').then((m) => ({ default: m.LoveMatchGame }))
 );
+const SnakeBattleGame = lazy(() =>
+  import('./components/snakebattle/SnakeBattleGame').then((m) => ({ default: m.SnakeBattleGame }))
+);
+const SuikaDuelGame = lazy(() =>
+  import('./components/suikaduel/SuikaDuelGame').then((m) => ({ default: m.SuikaDuelGame }))
+);
+const DartsGame = lazy(() =>
+  import('./components/darts/DartsGame').then((m) => ({ default: m.DartsGame }))
+);
+const RhythmTapGame = lazy(() =>
+  import('./components/rhythmtap/RhythmTapGame').then((m) => ({ default: m.RhythmTapGame }))
+);
 
 const TERMINAL_PHASES = new Set(['game_over', 'round_over', 'hand_over', 'showdown']);
 
@@ -358,6 +381,7 @@ export function App() {
   const [showTournament, setShowTournament] = useState(false);
   const [showQuests, setShowQuests] = useState(false);
   const [showPetModal, setShowPetModal] = useState(false);
+  const [showScrapbook, setShowScrapbook] = useState(false);
   const [showVictoryConfetti, setShowVictoryConfetti] = useState(false);
   const [dareWheelState, setDareWheelState] = useState<{
     open: boolean;
@@ -1094,6 +1118,40 @@ export function App() {
             onAction={(action: LoveMatchAction) => t.sendAction(action as AnyGameAction)}
           />
         );
+      case 'snakebattle':
+        return (
+          <SnakeBattleGame
+            {...commonProps}
+            state={snap.gameState as SnakeBattleState}
+            onAction={(action: SnakeBattleAction) => t.sendAction(action as AnyGameAction)}
+          />
+        );
+      case 'suikaduel':
+        return (
+          <SuikaDuelGame
+            {...commonProps}
+            state={snap.gameState as SuikaDuelState}
+            onAction={(action: SuikaDuelAction) =>
+              t.sendAction({ ...action, playerId: action.playerId ?? playerId } as AnyGameAction)
+            }
+          />
+        );
+      case 'darts':
+        return (
+          <DartsGame
+            {...commonProps}
+            state={snap.gameState as DartsState}
+            onAction={(action: DartsAction) => t.sendAction(action as AnyGameAction)}
+          />
+        );
+      case 'rhythmtap':
+        return (
+          <RhythmTapGame
+            {...commonProps}
+            state={snap.gameState as RhythmTapState}
+            onAction={(action: RhythmTapAction) => t.sendAction(action as AnyGameAction)}
+          />
+        );
       default: {
         const meta = getGameMeta(snap.gameId);
         return (
@@ -1190,6 +1248,14 @@ export function App() {
         <CouplePetModal
           isOpen={showPetModal}
           onClose={() => setShowPetModal(false)}
+          isDark={isDarkTheme}
+        />
+      )}
+      {showScrapbook && (
+        <MatchScrapbookModal
+          isOpen={showScrapbook}
+          onClose={() => setShowScrapbook(false)}
+          playerName={profile.name}
           isDark={isDarkTheme}
         />
       )}
@@ -1312,6 +1378,8 @@ export function App() {
         onOpenPet={() => setShowPetModal(true)}
         petSummary={petSummary}
         petHasTreats={petHasTreats}
+        onOpenScrapbook={() => setShowScrapbook(true)}
+        scrapbookMatchesCount={scoreboardData.matches.length}
       />
 
       {modalState.open && (

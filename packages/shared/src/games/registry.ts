@@ -44,7 +44,11 @@ export type GameId =
   | 'minisoccer'
   | 'tetrisduel'
   | 'bubbleshooter'
-  | 'lovematch';
+  | 'lovematch'
+  | 'snakebattle'
+  | 'suikaduel'
+  | 'darts'
+  | 'rhythmtap';
 
 export const ALL_GAME_IDS: readonly GameId[] = [
   'monopoly',
@@ -93,6 +97,10 @@ export const ALL_GAME_IDS: readonly GameId[] = [
   'tetrisduel',
   'bubbleshooter',
   'lovematch',
+  'snakebattle',
+  'suikaduel',
+  'darts',
+  'rhythmtap',
 ] as const;
 
 export type GameCategory = 'card' | 'board' | 'folk' | 'arcade' | 'couple';
@@ -927,6 +935,74 @@ export const COUPLE_GAMES: CoupleGameMeta[] = [
     accentFrom: '#FF6B8B',
     accentTo: '#F43F5E',
     tags: ['84+ câu hỏi Việt', 'Chọn bí mật', 'Thước đo 100%'],
+  },
+  {
+    id: 'snakebattle',
+    name: 'Rắn Neon Đối Kháng 60fps',
+    subtitle: 'Đấu Trường Neon • Ăn Sao Bật Khiên',
+    description:
+      'Đấu trường 2 rắn neon Hồng – Xanh siêu mượt 60fps! Ăn dâu tây tăng chiều dài, săn ngôi sao vàng bật khiên 3 giây xuyên tường, cắt đầu đối thủ thắng BO3 kịch tính!',
+    emoji: '🐍',
+    status: 'available',
+    playersLabel: '2 người (đấu Bot hoặc Online)',
+    durationLabel: '2 – 5 phút',
+    minPlayers: 2,
+    maxPlayers: 2,
+    category: 'arcade',
+    accentFrom: '#F43F5E',
+    accentTo: '#06B6D4',
+    tags: ['60fps siêu mượt', 'Khiên Sao 3s', 'Đấu trường 2 rắn'],
+  },
+  {
+    id: 'suikaduel',
+    name: 'Ghép Hoa Quả Suika 60fps',
+    subtitle: 'Vật Lý 2D • Tiến Hóa Lên Dưa Hấu',
+    description:
+      'Thả các trái cây kawaii má hồng rơi nảy vật lý 60fps từ Cherry 🍒 đến Dưa Hấu 🍉 khổng lồ! Tạo combo ghép liên hoàn đua điểm 1.500 với người thương siêu cuốn!',
+    emoji: '🍉',
+    status: 'available',
+    playersLabel: '2 người (đấu Bot hoặc Online)',
+    durationLabel: '3 – 6 phút',
+    minPlayers: 2,
+    maxPlayers: 2,
+    category: 'arcade',
+    accentFrom: '#FB7185',
+    accentTo: '#10B981',
+    tags: ['Vật lý 60fps', '9 cấp hoa quả', 'Combo Dưa Hấu'],
+  },
+  {
+    id: 'darts',
+    name: 'Phi Tiêu 301/501',
+    subtitle: 'Canh Tâm 2 Nhịp • Gợi Ý Về Đích',
+    description:
+      'Bảng phi tiêu giải đấu siêu nét! Chạm 2 nhịp khóa trục Ngang & Dọc phi thẳng vào Hồng Tâm 50 điểm hoặc Triple 20 (+60), tính lộ trình về đích 0 điểm chuẩn quốc tế!',
+    emoji: '🎯',
+    status: 'available',
+    playersLabel: '2 người (đấu Bot hoặc Online)',
+    durationLabel: '3 – 6 phút',
+    minPlayers: 2,
+    maxPlayers: 2,
+    category: 'arcade',
+    accentFrom: '#E11D48',
+    accentTo: '#059669',
+    tags: ['Canh tâm 2 nhịp', 'Bullseye 50', 'Luật 301 & 501'],
+  },
+  {
+    id: 'rhythmtap',
+    name: 'Giai Điệu Đôi Ta',
+    subtitle: '4 Làn Nhạc Neon • Chạm Nhịp Tim',
+    description:
+      'Đua nhịp điệu 4 làn cực chill 60fps với 3 bản nhạc ngũ cung tươi vui! Chạm đúng vạch tim phát nốt nhạc thật, giữ chuỗi PERFECT combo và mở khóa xếp hạng S cùng người thương!',
+    emoji: '🎵',
+    status: 'available',
+    playersLabel: '2 người (đấu Bot hoặc Online)',
+    durationLabel: '2 – 4 phút',
+    minPlayers: 2,
+    maxPlayers: 2,
+    category: 'couple',
+    accentFrom: '#EC4899',
+    accentTo: '#8B5CF6',
+    tags: ['3 bản nhạc hay', 'Âm thanh nốt thật', 'Đua combo 60fps'],
   },
 ];
 

@@ -420,6 +420,44 @@ import {
   type LoveMatchSettings,
   type LoveMatchState,
 } from './lovematch/index.js';
+import {
+  DEFAULT_SNAKE_BATTLE_SETTINGS,
+  applySnakeBattleAction,
+  createInitialSnakeBattleState,
+  getNextSnakeBattleBotAction,
+  getPendingSnakeBattleBotPlayerId,
+  type SnakeBattleAction,
+  type SnakeBattleSettings,
+  type SnakeBattleState,
+} from './snakebattle/index.js';
+import {
+  DEFAULT_SUIKA_DUEL_SETTINGS,
+  applySuikaDuelAction,
+  createInitialSuikaDuelState,
+  getNextSuikaDuelBotAction,
+  type SuikaDuelAction,
+  type SuikaDuelSettings,
+  type SuikaDuelState,
+} from './suikaduel/index.js';
+import {
+  DEFAULT_DARTS_SETTINGS,
+  applyDartsAction,
+  createInitialDartsState,
+  getNextDartsBotAction,
+  type DartsAction,
+  type DartsSettings,
+  type DartsState,
+} from './darts/index.js';
+import {
+  DEFAULT_RHYTHM_TAP_SETTINGS,
+  applyRhythmTapAction,
+  createInitialRhythmTapState,
+  getNextRhythmTapBotAction,
+  getPendingRhythmTapBotPlayerId,
+  type RhythmTapAction,
+  type RhythmTapSettings,
+  type RhythmTapState,
+} from './rhythmtap/index.js';
 
 export interface GameActionResult<TState = unknown> {
   state: TState;
@@ -1645,5 +1683,86 @@ registerGameEngine<LoveMatchState, LoveMatchAction, LoveMatchSettings>({
     applyLoveMatchAction(state, action, rng),
   getNextBotAction: (state) => getNextLoveMatchBotAction(state),
   getPendingBotPlayerId: (state) => getPendingLoveMatchBotPlayerId(state),
+  isGameOver: (state) => state.phase === 'game_over',
+});
+
+// 47. Rắn Neon Đối Kháng 60fps (Neon Arena Snake Battle)
+registerGameEngine<SnakeBattleState, SnakeBattleAction, SnakeBattleSettings>({
+  id: 'snakebattle',
+  minPlayers: 2,
+  maxPlayers: 2,
+  getDefaultSettings: () => ({ ...DEFAULT_SNAKE_BATTLE_SETTINGS }),
+  createInitialState: (players, settings, rng = defaultRng) =>
+    createInitialSnakeBattleState(players, settings, rng),
+  applyAction: (state, action, rng = defaultRng) =>
+    applySnakeBattleAction(state, action, rng),
+  getNextBotAction: (state) => getNextSnakeBattleBotAction(state),
+  getPendingBotPlayerId: (state) => getPendingSnakeBattleBotPlayerId(state),
+  isGameOver: (state) => state.phase === 'game_over',
+});
+
+// 48. Ghép Hoa Quả Suika 60fps (2D Physics Watermelon Merge Duel)
+registerGameEngine<SuikaDuelState, AnyGameAction, SuikaDuelSettings>({
+  id: 'suikaduel',
+  minPlayers: 2,
+  maxPlayers: 2,
+  getDefaultSettings: () => ({ ...DEFAULT_SUIKA_DUEL_SETTINGS }),
+  createInitialState: (players, settings, rng = defaultRng) =>
+    createInitialSuikaDuelState(players, settings, rng),
+  applyAction: (state, action, rng = defaultRng) =>
+    applySuikaDuelAction(state, action as unknown as SuikaDuelAction, rng),
+  getNextBotAction: (state) =>
+    getNextSuikaDuelBotAction(state) as unknown as AnyGameAction | null,
+  getPendingBotPlayerId: (state) => {
+    if (state.phase === 'round_over') {
+      return state.players.find((p) => p.isBot)?.id ?? null;
+    }
+    if (
+      state.phase === 'playing' &&
+      state.players.length > 0 &&
+      state.players.every((p) => p.isBot)
+    ) {
+      const totalMerges = state.players.reduce((acc, p) => acc + p.merges, 0);
+      const actor = state.players[totalMerges % state.players.length];
+      return actor && actor.alive ? actor.id : null;
+    }
+    return null;
+  },
+  isGameOver: (state) => state.phase === 'game_over',
+});
+
+// 49. Phi Tiêu 301/501 (Tournament Bristle Dartboard)
+registerGameEngine<DartsState, DartsAction, DartsSettings>({
+  id: 'darts',
+  minPlayers: 2,
+  maxPlayers: 2,
+  getDefaultSettings: () => ({ ...DEFAULT_DARTS_SETTINGS }),
+  createInitialState: (players, settings, rng = defaultRng) =>
+    createInitialDartsState(players, settings, rng),
+  applyAction: (state, action, rng = defaultRng) =>
+    applyDartsAction(state, action, rng),
+  getNextBotAction: (state) => getNextDartsBotAction(state),
+  getPendingBotPlayerId: (state) => {
+    if (state.phase !== 'playing') return null;
+    const current = state.players[state.currentPlayerIndex];
+    return current?.isBot ? current.id : null;
+  },
+  isGameOver: (state) => state.phase === 'game_over',
+});
+
+// 50. Giai Điệu Đôi Ta (4-Lane 60fps Rhythm Tap Duel)
+registerGameEngine<RhythmTapState, RhythmTapAction, RhythmTapSettings>({
+  id: 'rhythmtap',
+  minPlayers: 2,
+  maxPlayers: 2,
+  getDefaultSettings: () => ({ ...DEFAULT_RHYTHM_TAP_SETTINGS }),
+  createInitialState: (players, settings, rng = defaultRng) =>
+    createInitialRhythmTapState(players, settings, rng),
+  applyAction: (state, action, rng = defaultRng) => {
+    const res = applyRhythmTapAction(state, action, rng);
+    return res.ok ? { ok: true, state: res.state } : { ok: false, state, error: res.error };
+  },
+  getNextBotAction: (state) => getNextRhythmTapBotAction(state),
+  getPendingBotPlayerId: (state) => getPendingRhythmTapBotPlayerId(state),
   isGameOver: (state) => state.phase === 'game_over',
 });

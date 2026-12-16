@@ -50,4 +50,8 @@ export * from './games/minisoccer/index.js';
 export * from './games/tetrisduel/index.js';
 export * from './games/bubbleshooter/index.js';
 export * from './games/lovematch/index.js';
+export * from './games/snakebattle/index.js';
+export * from './games/suikaduel/index.js';
+export * from './games/darts/index.js';
+export * from './games/rhythmtap/index.js';
 export * from './protocol/room.js';

@@ -61,6 +61,8 @@ export interface HubPageProps {
   onOpenPet?: () => void;
   petSummary?: string | null;
   petHasTreats?: boolean;
+  onOpenScrapbook?: () => void;
+  scrapbookMatchesCount?: number;
 }
 
 type CategoryFilter =
@@ -147,6 +149,8 @@ export function HubPage({
   onOpenPet,
   petSummary = null,
   petHasTreats = false,
+  onOpenScrapbook,
+  scrapbookMatchesCount = 0,
 }: HubPageProps) {
   const [nameInput, setNameInput] = useState(profile.name);
   const [categoryFilter, setCategoryFilter] = useState<CategoryFilter>('all');
@@ -426,7 +430,7 @@ export function HubPage({
                 <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-950/45 backdrop-blur-md border border-white/25 text-[11px] sm:text-xs font-extrabold tracking-wide text-amber-200">
                   <Sparkles className="w-3.5 h-3.5 text-amber-300 shrink-0" />
                   <span>
-                    GÓC GAME HAI ĐỨA 3.0 • {availableGames.length} TRÒ CHƠI 3D &amp; ONLINE
+                    GÓC GAME HAI ĐỨA 3.6 • {availableGames.length} TRÒ CHƠI 3D &amp; ONLINE
                   </span>
                 </div>
 
@@ -535,6 +539,22 @@ export function HubPage({
                         aria-label="Có bánh quy cho thú cưng"
                         className="w-2 h-2 rounded-full bg-amber-300 shadow-xs border border-white/80 shrink-0"
                       />
+                    )}
+                  </button>
+                )}
+                {onOpenScrapbook && (
+                  <button
+                    type="button"
+                    onClick={onOpenScrapbook}
+                    data-hub-cta="scrapbook"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-2xl bg-violet-600/45 hover:bg-violet-600/60 text-violet-50 border border-violet-200/55 font-extrabold text-xs sm:text-sm transition cursor-pointer"
+                  >
+                    <span aria-hidden="true">📖</span>
+                    <span>Nhật Ký</span>
+                    {scrapbookMatchesCount > 0 && (
+                      <span className="ml-0.5 px-1.5 py-0.5 rounded-full bg-slate-950/35 text-violet-100 text-[10px] font-black leading-none">
+                        {scrapbookMatchesCount}
+                      </span>
                     )}
                   </button>
                 )}
