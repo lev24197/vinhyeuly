@@ -107,4 +107,8 @@ export * from './games/minigo/index.js';
 export * from './games/stacktower/index.js';
 export * from './games/minigolf/index.js';
 export * from './games/wordscramble/index.js';
+export * from './games/mastermind/index.js';
+export * from './games/bowling2d/index.js';
+export * from './games/tanks2d/index.js';
+export * from './games/colormatch/index.js';
 export * from './protocol/room.js';

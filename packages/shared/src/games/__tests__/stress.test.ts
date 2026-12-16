@@ -357,6 +357,26 @@ const STRESS_PROFILES: Partial<Record<string, StressProfile>> = {
       pack: m % 2 === 0 ? 'mix' : 'love',
     }),
   },
+  mastermind: {
+    matches: 4,
+    maxSteps: 40,
+    getSettings: () => ({ codeLength: 4, colorCount: 6, maxAttempts: 8 }),
+  },
+  bowling2d: {
+    matches: 4,
+    maxSteps: 40,
+    getSettings: () => ({ totalFrames: 5 }),
+  },
+  tanks2d: {
+    matches: 4,
+    maxSteps: 50,
+    getSettings: () => ({ maxHp: 100 }),
+  },
+  colormatch: {
+    matches: 4,
+    maxSteps: 40,
+    getSettings: () => ({ totalRounds: 12 }),
+  },
 };
 
 // Games/phases where multiple players are explicitly permitted to submit actions simultaneously
@@ -396,15 +416,16 @@ function isSimultaneousPhase(gameId: string, state: Record<string, unknown>): bo
   if (gameId === 'thisorthat' && (phase === 'choosing' || phase === 'reveal')) return true;
   if (gameId === 'stacktower') return true;
   if (gameId === 'minigolf') return true;
+  if (gameId === 'bowling2d') return true;
   return false;
 }
 
 describe('Multi-Game Dispatch Fuzz & Invariant Stress Suite', () => {
   const registeredIds = getRegisteredGameIds();
 
-  it('registers EVERY SINGLE ONE of the 72 games from ALL_GAME_IDS in dispatch.ts', () => {
-    expect(ALL_GAME_IDS.length).toBe(72);
-    expect(registeredIds.length).toBe(72);
+  it('registers EVERY SINGLE ONE of the 76 games from ALL_GAME_IDS in dispatch.ts', () => {
+    expect(ALL_GAME_IDS.length).toBe(76);
+    expect(registeredIds.length).toBe(76);
     for (const id of ALL_GAME_IDS) {
       expect(registeredIds, `Missing dispatch registration for ${id}`).toContain(id);
     }
@@ -474,7 +495,7 @@ describe('Multi-Game Dispatch Fuzz & Invariant Stress Suite', () => {
   });
 
   it(
-    'completes 288+ randomized Bot-vs-Bot stress matches across EVERY ONE of the 72 registered games with 0 stalls and valid numeric invariants',
+    'completes 304+ randomized Bot-vs-Bot stress matches across EVERY ONE of the 76 registered games with 0 stalls and valid numeric invariants',
     () => {
     let totalMatchesCompleted = 0;
 

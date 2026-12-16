@@ -173,6 +173,9 @@ function normalizeGameId(gameId: string): string {
   if (cleaned === 'stack-tower') return 'stacktower';
   if (cleaned === 'mini-golf') return 'minigolf';
   if (cleaned === 'word-scramble') return 'wordscramble';
+  if (cleaned === 'bowling-2d') return 'bowling2d';
+  if (cleaned === 'tanks-2d') return 'tanks2d';
+  if (cleaned === 'color-match') return 'colormatch';
   return cleaned;
 }
 
@@ -236,6 +239,37 @@ function hasSocialBucketListDream(): boolean {
     (item) =>
       Boolean(item && typeof item === 'object' && (item as { completed?: unknown }).completed === true)
   );
+}
+
+function hasSocialWeeklyChallenge(): boolean {
+  const raw = readLocalJsonSafe('gg2d_weekly_challenge_v1');
+  if (!raw || typeof raw !== 'object') return false;
+  const obj = raw as {
+    grandTrophyClaimed?: boolean;
+    claimedMissionIds?: unknown;
+    missions?: unknown;
+    totalClaimed?: number;
+    totalMissionsClaimedEver?: number;
+    totalTrophiesClaimedEver?: number;
+  };
+  if (obj.grandTrophyClaimed === true) return true;
+  if (
+    Number(obj.totalClaimed ?? 0) > 0 ||
+    Number(obj.totalMissionsClaimedEver ?? 0) > 0 ||
+    Number(obj.totalTrophiesClaimedEver ?? 0) > 0
+  ) {
+    return true;
+  }
+  if (Array.isArray(obj.claimedMissionIds) && obj.claimedMissionIds.length > 0) return true;
+  if (
+    Array.isArray(obj.missions) &&
+    obj.missions.some(
+      (m) => Boolean(m && typeof m === 'object' && (m as { claimed?: unknown }).claimed === true)
+    )
+  ) {
+    return true;
+  }
+  return false;
 }
 
 export function loadScoreboard(): ScoreboardData {
@@ -1089,6 +1123,41 @@ export function getScoreboardSummary(data: ScoreboardData): ScoreboardSummary {
       title: 'Đế Chế 72 Trò Chơi',
       description: 'Trải nghiệm từ 25 tựa game khác nhau trở lên trong Đế Chế 72 Trò Chơi 4.3',
       unlocked: uniqueGamesPlayed.length >= 25,
+    },
+    {
+      id: 'mastermind_cracker',
+      emoji: '🔐',
+      title: 'Bậc Thầy Giải Mã',
+      description: 'Phá khóa thành công một ván Giải Mã Két Sắt Màu',
+      unlocked: gamesWonSet.has('mastermind'),
+    },
+    {
+      id: 'bowling2d_striker',
+      emoji: '🎳',
+      title: 'Tay Ném Strike Bowling',
+      description: 'Giành chiến thắng một trận Bowling Đôi 60fps',
+      unlocked: gamesWonSet.has('bowling2d'),
+    },
+    {
+      id: 'tanks2d_commander',
+      emoji: '💣',
+      title: 'Pháo Thủ Bách Phát Bách Trúng',
+      description: 'Giành chiến thắng một trận Pháo Binh Gió Lượn 60fps',
+      unlocked: gamesWonSet.has('tanks2d'),
+    },
+    {
+      id: 'colormatch_eagle',
+      emoji: '🎨',
+      title: 'Mắt Thần Sắc Màu',
+      description: 'Giành chiến thắng một trận Phản Xạ Sắc Màu Stroop',
+      unlocked: gamesWonSet.has('colormatch'),
+    },
+    {
+      id: 'weekly_trophy_champ',
+      emoji: '🏆',
+      title: 'Chinh Phục Cúp Tuần Đôi Ta',
+      description: 'Nhận thưởng Nhiệm Vụ Tuần hoặc cán mốc 60 trận đấu cùng nhau',
+      unlocked: hasSocialWeeklyChallenge() || totalMatches >= 60,
     },
   ];
 

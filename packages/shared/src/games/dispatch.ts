@@ -676,6 +676,46 @@ import {
   type WordScrambleSettings,
   type WordScrambleState,
 } from './wordscramble/index.js';
+import {
+  DEFAULT_MASTERMIND_SETTINGS,
+  applyMastermindAction,
+  createInitialMastermindState,
+  getNextMastermindBotAction,
+  getPendingMastermindBotPlayerId,
+  type MastermindAction,
+  type MastermindSettings,
+  type MastermindState,
+} from './mastermind/index.js';
+import {
+  DEFAULT_BOWLING2D_SETTINGS,
+  applyBowling2DAction,
+  createInitialBowling2DState,
+  getNextBowling2DBotAction,
+  getPendingBowling2DBotPlayerId,
+  type Bowling2DAction,
+  type Bowling2DSettings,
+  type Bowling2DState,
+} from './bowling2d/index.js';
+import {
+  DEFAULT_TANKS_2D_SETTINGS,
+  applyTanks2DAction,
+  createInitialTanks2DState,
+  getNextTanks2DBotAction,
+  getPendingTanks2DBotPlayerId,
+  type Tanks2DAction,
+  type Tanks2DSettings,
+  type Tanks2DState,
+} from './tanks2d/index.js';
+import {
+  DEFAULT_COLOR_MATCH_SETTINGS,
+  applyColorMatchAction,
+  createInitialColorMatchState,
+  getNextColorMatchBotAction,
+  getPendingColorMatchBotPlayerId,
+  type ColorMatchAction,
+  type ColorMatchSettings,
+  type ColorMatchState,
+} from './colormatch/index.js';
 
 export interface GameActionResult<TState = unknown> {
   state: TState;
@@ -2347,5 +2387,66 @@ registerGameEngine<WordScrambleState, WordScrambleAction, WordScrambleSettings>(
     applyWordScrambleAction(state, action, rng),
   getNextBotAction: (state) => getNextWordScrambleBotAction(state),
   getPendingBotPlayerId: (state) => getPendingWordScrambleBotPlayerId(state),
+  isGameOver: (state) => state.phase === 'game_over',
+});
+
+// 73. Giải Mã Két Sắt Màu (4-Peg × 6-Color Mastermind Vault Race)
+registerGameEngine<MastermindState, AnyGameAction, MastermindSettings>({
+  id: 'mastermind',
+  minPlayers: 2,
+  maxPlayers: 2,
+  getDefaultSettings: () => ({ ...DEFAULT_MASTERMIND_SETTINGS }),
+  createInitialState: (players, settings, rng = defaultRng) =>
+    createInitialMastermindState(players, settings, rng),
+  applyAction: (state, action, rng = defaultRng) =>
+    applyMastermindAction(state, action as unknown as MastermindAction, rng),
+  getNextBotAction: (state) =>
+    getNextMastermindBotAction(state) as unknown as AnyGameAction | null,
+  getPendingBotPlayerId: (state) => getPendingMastermindBotPlayerId(state),
+  isGameOver: (state) => state.phase === 'game_over',
+});
+
+// 74. Bowling Đôi 60fps (5-Frame Ten-Pin Chain-Reaction Bowling)
+registerGameEngine<Bowling2DState, Bowling2DAction, Bowling2DSettings>({
+  id: 'bowling2d',
+  minPlayers: 2,
+  maxPlayers: 2,
+  getDefaultSettings: () => ({ ...DEFAULT_BOWLING2D_SETTINGS }),
+  createInitialState: (players, settings, rng = defaultRng) =>
+    createInitialBowling2DState(players, settings, rng),
+  applyAction: (state, action, rng = defaultRng) =>
+    applyBowling2DAction(state, action, rng),
+  getNextBotAction: (state) => getNextBowling2DBotAction(state),
+  getPendingBotPlayerId: (state) => getPendingBowling2DBotPlayerId(state),
+  isGameOver: (state) => state.phase === 'game_over',
+});
+
+// 75. Pháo Binh Gió Lượn 60fps (Wind-Adjusted Parabolic Artillery Duel)
+registerGameEngine<Tanks2DState, Tanks2DAction, Tanks2DSettings>({
+  id: 'tanks2d',
+  minPlayers: 2,
+  maxPlayers: 2,
+  getDefaultSettings: () => ({ ...DEFAULT_TANKS_2D_SETTINGS }),
+  createInitialState: (players, settings, rng = defaultRng) =>
+    createInitialTanks2DState(players, settings, rng),
+  applyAction: (state, action, rng = defaultRng) =>
+    applyTanks2DAction(state, action, rng),
+  getNextBotAction: (state) => getNextTanks2DBotAction(state),
+  getPendingBotPlayerId: (state) => getPendingTanks2DBotPlayerId(state),
+  isGameOver: (state) => state.phase === 'game_over',
+});
+
+// 76. Phản Xạ Sắc Màu Stroop (12-Round Vietnamese Color-vs-Word Reflex Duel)
+registerGameEngine<ColorMatchState, ColorMatchAction, ColorMatchSettings>({
+  id: 'colormatch',
+  minPlayers: 2,
+  maxPlayers: 2,
+  getDefaultSettings: () => ({ ...DEFAULT_COLOR_MATCH_SETTINGS }),
+  createInitialState: (players, settings, rng = defaultRng) =>
+    createInitialColorMatchState(players, settings, rng),
+  applyAction: (state, action, rng = defaultRng) =>
+    applyColorMatchAction(state, action, rng),
+  getNextBotAction: (state) => getNextColorMatchBotAction(state),
+  getPendingBotPlayerId: (state) => getPendingColorMatchBotPlayerId(state),
   isGameOver: (state) => state.phase === 'game_over',
 });

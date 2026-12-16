@@ -70,7 +70,11 @@ export type GameId =
   | 'minigo'
   | 'stacktower'
   | 'minigolf'
-  | 'wordscramble';
+  | 'wordscramble'
+  | 'mastermind'
+  | 'bowling2d'
+  | 'tanks2d'
+  | 'colormatch';
 
 export const ALL_GAME_IDS: readonly GameId[] = [
   'monopoly',
@@ -145,6 +149,10 @@ export const ALL_GAME_IDS: readonly GameId[] = [
   'stacktower',
   'minigolf',
   'wordscramble',
+  'mastermind',
+  'bowling2d',
+  'tanks2d',
+  'colormatch',
 ] as const;
 
 export type GameCategory = 'card' | 'board' | 'folk' | 'arcade' | 'couple';
@@ -1421,6 +1429,74 @@ export const COUPLE_GAMES: CoupleGameMeta[] = [
     accentFrom: '#F43F5E',
     accentTo: '#F59E0B',
     tags: ['104 từ tiếng Việt', '4 chủ đề', 'Mở gợi ý chữ'],
+  },
+  {
+    id: 'mastermind',
+    name: 'Giải Mã Két Sắt',
+    subtitle: 'Mastermind 6 Màu • Đua Phá Mã 8 Lượt',
+    description:
+      'Đấu trí suy luận kinh điển Mastermind! Chọn 4 viên ngọc từ 6 màu sắc & hình khối rõ nét, đọc chốt Đen/Trắng chuẩn xác và phá két bí mật trong ít lượt hơn đối thủ!',
+    emoji: '🔐',
+    status: 'available',
+    playersLabel: '2 người (đấu Bot hoặc Online)',
+    durationLabel: '2 – 5 phút',
+    minPlayers: 2,
+    maxPlayers: 2,
+    category: 'board',
+    accentFrom: '#8B5CF6',
+    accentTo: '#0EA5E9',
+    tags: ['Suy luận 4 chốt', '6 viên ngọc', 'Gợi ý lọc mã'],
+  },
+  {
+    id: 'bowling2d',
+    name: 'Bowling Đôi 60fps',
+    subtitle: 'Sàn Gỗ Phong 5 Lượt • Xoáy Bóng & Strike 10 Ki',
+    description:
+      'Chỉnh góc ném, độ xoáy bóng mượt 60fps trên sàn bowling gỗ phong neon! Cảm nhận hiệu ứng dây chuyền 10 ki đổ rào rào, ăn Strike/Spare cộng điểm chuẩn và đua 5 lượt cùng người thương!',
+    emoji: '🎳',
+    status: 'available',
+    playersLabel: '2 người (đấu Bot hoặc Online)',
+    durationLabel: '2 – 4 phút',
+    minPlayers: 2,
+    maxPlayers: 2,
+    category: 'arcade',
+    accentFrom: '#F43F5E',
+    accentTo: '#6366F1',
+    tags: ['Vật lý 10 ki', 'Bóng xoáy 60fps', 'Strike & Spare'],
+  },
+  {
+    id: 'tanks2d',
+    name: 'Pháo Binh Gió Lượn',
+    subtitle: 'Gunny 60fps • Canh Gió, Khoét Hố & Siêu Pháo Tim',
+    description:
+      'Đại chiến pháo binh kinh điển trên đồi hoàng hôn! Canh góc bắn, lực pháo theo gió đổi từng lượt, dùng Đạn Đôi & Siêu Pháo Tim khoét hố địa hình hạ gục xe tăng đối phương!',
+    emoji: '💣',
+    status: 'available',
+    playersLabel: '2 người (đấu Bot hoặc Online)',
+    durationLabel: '2 – 5 phút',
+    minPlayers: 2,
+    maxPlayers: 2,
+    category: 'arcade',
+    accentFrom: '#EC4899',
+    accentTo: '#F59E0B',
+    tags: ['Canh gió 60fps', '3 loại đạn', 'Gợi ý quỹ đạo'],
+  },
+  {
+    id: 'colormatch',
+    name: 'Phản Xạ Sắc Màu',
+    subtitle: 'Hiệu Ứng Stroop 12 Vòng • Chọn Mực Hay Nghĩa Chữ',
+    description:
+      'Trò chơi xoắn não hiệu ứng Stroop siêu cuốn! Đọc kỹ luật mỗi vòng — Chọn Màu Mực hay Chọn Nghĩa Chữ — né bẫy đánh lừa thị giác, giữ chuỗi thắng và đạt độ chính xác 100%!',
+    emoji: '🎨',
+    status: 'available',
+    playersLabel: '2 người (đấu Bot hoặc Online)',
+    durationLabel: '1 – 3 phút',
+    minPlayers: 2,
+    maxPlayers: 2,
+    category: 'couple',
+    accentFrom: '#EC4899',
+    accentTo: '#10B981',
+    tags: ['Xoắn não Stroop', '12 vòng nhanh', '6 sắc màu rõ nét'],
   },
 ];
 

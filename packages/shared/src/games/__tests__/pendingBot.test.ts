@@ -51,14 +51,14 @@ const ALL_HUMANS: CreatePlayerInput[] = [
   { id: 'h_2', name: 'Ly', avatarId: 'bunny', color: '#EA580C', isBot: false },
 ];
 
-describe('O(1) Pending Bot Turn Detection across all 72 registered games', () => {
+describe('O(1) Pending Bot Turn Detection across all 76 registered games', () => {
   const allGameIds = getRegisteredGameIds();
 
-  it('covers all 72 registered games', () => {
-    expect(allGameIds.length).toBe(72);
+  it('covers all 76 registered games', () => {
+    expect(allGameIds.length).toBe(76);
   });
 
-  it('returns null/false for null/invalid states and all-human initial states across all 72 games', () => {
+  it('returns null/false for null/invalid states and all-human initial states across all 76 games', () => {
     for (const gameId of allGameIds) {
       expect(getPendingBotPlayerId(gameId, null)).toBeNull();
       expect(hasPendingBotTurn(gameId, undefined)).toBe(false);
@@ -69,7 +69,7 @@ describe('O(1) Pending Bot Turn Detection across all 72 registered games', () =>
     }
   });
 
-  it('matches getGameBotAction() exactly on Human-vs-Bot and Bot-vs-Human initial states across all 72 games', () => {
+  it('matches getGameBotAction() exactly on Human-vs-Bot and Bot-vs-Human initial states across all 76 games', () => {
     const mismatches: string[] = [];
 
     for (let gIdx = 0; gIdx < allGameIds.length; gIdx++) {
@@ -95,7 +95,7 @@ describe('O(1) Pending Bot Turn Detection across all 72 registered games', () =>
     expect(mismatches).toEqual([]);
   });
 
-  it('matches getGameBotAction() across live multi-phase Bot-vs-Bot progressions for all 72 games (zero false positives or false negatives)', () => {
+  it('matches getGameBotAction() across live multi-phase Bot-vs-Bot progressions for all 76 games (zero false positives or false negatives)', () => {
     const mismatches: string[] = [];
 
     for (let gIdx = 0; gIdx < allGameIds.length; gIdx++) {
@@ -158,7 +158,7 @@ describe('O(1) Pending Bot Turn Detection across all 72 registered games', () =>
     const avgPerCallMs = elapsedMs / (iterations * states.length);
 
     expect(avgPerCallMs).toBeLessThan(0.5);
-    // Entire 72-game sweep x1 should easily be under 1ms
+    // Entire 76-game sweep x1 should easily be under 1ms
     expect(elapsedMs / iterations).toBeLessThan(1.0);
   });
 });

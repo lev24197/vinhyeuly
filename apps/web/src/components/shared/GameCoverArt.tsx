@@ -98,6 +98,11 @@ const COVER_PALETTES: Record<string, CoverPalette> = {
   stacktower: { from: '#1E1B4B', via: '#7C3AED', to: '#EC4899', glow: '#FDE047' },
   minigolf: { from: '#065F46', via: '#10B981', to: '#0284C7', glow: '#FEF08A' },
   wordscramble: { from: '#9F1239', via: '#F43F5E', to: '#F59E0B', glow: '#FEF9C3' },
+  // Sprint 12 (v4.4 — 76/76!)
+  mastermind: { from: '#0F172A', via: '#312E81', to: '#0F766E', glow: '#FDE047' },
+  bowling2d: { from: '#1E1B4B', via: '#9F1239', to: '#D97706', glow: '#FEF08A' },
+  tanks2d: { from: '#7C2D12', via: '#9F1239', to: '#1E1B4B', glow: '#FDE047' },
+  colormatch: { from: '#4C1D95', via: '#EC4899', to: '#06B6D4', glow: '#FEF9C3' },
 };
 
 function MiniCardSvg({
@@ -2443,6 +2448,173 @@ function renderGameArtwork(gameId: string): ReactNode {
 
           <polygon points="274,78 277,85 284,85 278.5,89.5 280.5,96 274,92 267.5,96 269.5,89.5 264,85 271,85" fill="#FEF08A" />
           <circle cx="48" cy="96" r="3" fill="#FEF08A" />
+        </g>
+      );
+
+    case 'mastermind':
+      return (
+        <g>
+          {/* Sleek Neon Vault Door Panel */}
+          <rect x="38" y="14" width="244" height="112" rx="16" fill="#0F172A" fillOpacity="0.88" stroke="#38BDF8" strokeOpacity="0.7" strokeWidth="2.2" />
+
+          {/* Glowing Combination Vault Dial on Left */}
+          <g transform="translate(88 70)">
+            <circle cx="0" cy="0" r="34" fill="#1E293B" stroke="#FACC15" strokeWidth="3" />
+            <circle cx="0" cy="0" r="24" fill="none" stroke="#38BDF8" strokeWidth="2" strokeDasharray="6 4" />
+            <circle cx="0" cy="0" r="10" fill="#FACC15" stroke="#FEF9C3" strokeWidth="1.6" />
+            <line x1="0" y1="-24" x2="0" y2="-32" stroke="#FEF08A" strokeWidth="2.4" strokeLinecap="round" />
+            <line x1="24" y1="0" x2="32" y2="0" stroke="#FEF08A" strokeWidth="2.4" strokeLinecap="round" />
+            <line x1="0" y1="24" x2="0" y2="32" stroke="#FEF08A" strokeWidth="2.4" strokeLinecap="round" />
+            <line x1="-24" y1="0" x2="-32" y2="0" stroke="#FEF08A" strokeWidth="2.4" strokeLinecap="round" />
+          </g>
+
+          {/* 4 Glowing Secret Color Gems Row */}
+          <rect x="136" y="34" width="132" height="36" rx="11" fill="#1E1B4B" stroke="#818CF8" strokeWidth="1.6" />
+          {[
+            { cx: 155, fill: '#F43F5E', rim: '#FFE4E6' },
+            { cx: 185, fill: '#FACC15', rim: '#FEF9C3' },
+            { cx: 215, fill: '#10B981', rim: '#D1FAE5' },
+            { cx: 245, fill: '#38BDF8', rim: '#E0F2FE' },
+          ].map((g, idx) => (
+            <g key={`mm-${idx}`} transform={`translate(${g.cx} 52)`}>
+              <circle cx="0" cy="0" r="10.5" fill={g.fill} stroke={g.rim} strokeWidth="1.8" />
+              <ellipse cx="-3" cy="-3.5" rx="3.2" ry="1.8" transform="rotate(-30 -3 -3.5)" fill="#FFFFFF" fillOpacity="0.7" />
+            </g>
+          ))}
+
+          {/* Clue Feedback Pegs (3 Black Exact + 1 White Right-Color) */}
+          <rect x="136" y="78" width="132" height="30" rx="10" fill="#1E293B" stroke="#475569" strokeWidth="1.5" />
+          {[
+            { cx: 158, fill: '#020617', stroke: '#FACC15' },
+            { cx: 184, fill: '#020617', stroke: '#FACC15' },
+            { cx: 210, fill: '#020617', stroke: '#FACC15' },
+            { cx: 236, fill: '#F8FAFC', stroke: '#38BDF8' },
+          ].map((peg, idx) => (
+            <circle key={`peg-${idx}`} cx={peg.cx} cy="93" r="6.5" fill={peg.fill} stroke={peg.stroke} strokeWidth="2" />
+          ))}
+        </g>
+      );
+
+    case 'bowling2d':
+      return (
+        <g>
+          {/* Perspective Polished Maple Bowling Lane + Neon Gutters */}
+          <polygon points="104,10 216,10 278,132 42,132" fill="#0F172A" stroke="#FB7185" strokeWidth="2.4" />
+          <polygon points="114,12 206,12 256,130 64,130" fill="#D97706" stroke="#FEF3C7" strokeWidth="2" />
+          {/* Subtle wood planks & guide arrows */}
+          <line x1="160" y1="12" x2="160" y2="130" stroke="#92400E" strokeOpacity="0.35" strokeWidth="1.4" />
+          <line x1="136" y1="12" x2="112" y2="130" stroke="#92400E" strokeOpacity="0.3" strokeWidth="1.2" />
+          <line x1="184" y1="12" x2="208" y2="130" stroke="#92400E" strokeOpacity="0.3" strokeWidth="1.2" />
+          <polyline points="148,96 160,86 172,96" fill="none" stroke="#FEF08A" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+
+          {/* 10-Pin Rack at Top (scattered by strike impact!) */}
+          {[
+            { x: 130, y: 26, rot: -22 },
+            { x: 148, y: 24, rot: -10 },
+            { x: 168, y: 24, rot: 12 },
+            { x: 188, y: 26, rot: 26 },
+            { x: 140, y: 38, rot: -16 },
+            { x: 160, y: 36, rot: 0 },
+            { x: 180, y: 38, rot: 18 },
+          ].map((pin, idx) => (
+            <g key={`pin-${idx}`} transform={`translate(${pin.x} ${pin.y}) rotate(${pin.rot})`}>
+              <ellipse cx="0" cy="4" rx="5.5" ry="9" fill="#FFFFFF" stroke="#94A3B8" strokeWidth="1.2" />
+              <circle cx="0" cy="-6" r="3.8" fill="#FFFFFF" stroke="#94A3B8" strokeWidth="1.1" />
+              <line x1="-3.5" y1="-2.5" x2="3.5" y2="-2.5" stroke="#E11D48" strokeWidth="2" />
+            </g>
+          ))}
+
+          {/* Impact Strike Burst Star */}
+          <polygon points="160,44 164,53 174,53 166,59 169,69 160,63 151,69 154,59 146,53 156,53" fill="#FEF08A" stroke="#F59E0B" strokeWidth="1.2" />
+
+          {/* Glowing Rose Bowling Ball curving down the lane */}
+          <path d="M126 124 Q146 98 160 66" fill="none" stroke="#FFE4E6" strokeWidth="3" strokeDasharray="5 5" strokeOpacity="0.8" />
+          <g transform="translate(152 94)">
+            <circle cx="0" cy="0" r="19" fill="#E11D48" stroke="#FFE4E6" strokeWidth="2.4" />
+            <ellipse cx="-6" cy="-7" rx="5.5" ry="3" transform="rotate(-28 -6 -7)" fill="#FFFFFF" fillOpacity="0.55" />
+            <circle cx="4" cy="-5" r="2.2" fill="#4C0519" />
+            <circle cx="9" cy="-1" r="2.2" fill="#4C0519" />
+            <circle cx="3" cy="2" r="2.2" fill="#4C0519" />
+          </g>
+        </g>
+      );
+
+    case 'tanks2d':
+      return (
+        <g>
+          {/* Sunset Horizon Sun & Rolling Cratered Artillery Hills */}
+          <circle cx="160" cy="64" r="28" fill="#FDE047" fillOpacity="0.35" />
+          <path
+            d="M0 98 Q48 76 104 96 Q152 114 204 88 Q256 64 320 96 L320 140 L0 140 Z"
+            fill="#1E293B"
+            stroke="#F59E0B"
+            strokeWidth="2.4"
+          />
+
+          {/* Left Rose Mini-Tank */}
+          <g transform="translate(76 86)">
+            <line x1="4" y1="-8" x2="26" y2="-22" stroke="#FFE4E6" strokeWidth="4.5" strokeLinecap="round" />
+            <rect x="-18" y="-2" width="36" height="12" rx="6" fill="#E11D48" stroke="#FFE4E6" strokeWidth="1.8" />
+            <path d="M-10 -2 C-10 -12 10 -12 10 -2 Z" fill="#FB7185" stroke="#FFE4E6" strokeWidth="1.6" />
+            <circle cx="-11" cy="9" r="4" fill="#0F172A" stroke="#CBD5E1" strokeWidth="1.4" />
+            <circle cx="0" cy="9" r="4" fill="#0F172A" stroke="#CBD5E1" strokeWidth="1.4" />
+            <circle cx="11" cy="9" r="4" fill="#0F172A" stroke="#CBD5E1" strokeWidth="1.4" />
+          </g>
+
+          {/* Right Cyan Mini-Tank */}
+          <g transform="translate(246 80)">
+            <line x1="-4" y1="-8" x2="-26" y2="-22" stroke="#E0F2FE" strokeWidth="4.5" strokeLinecap="round" />
+            <rect x="-18" y="-2" width="36" height="12" rx="6" fill="#0284C7" stroke="#E0F2FE" strokeWidth="1.8" />
+            <path d="M-10 -2 C-10 -12 10 -12 10 -2 Z" fill="#38BDF8" stroke="#E0F2FE" strokeWidth="1.6" />
+            <circle cx="-11" cy="9" r="4" fill="#0F172A" stroke="#CBD5E1" strokeWidth="1.4" />
+            <circle cx="0" cy="9" r="4" fill="#0F172A" stroke="#CBD5E1" strokeWidth="1.4" />
+            <circle cx="11" cy="9" r="4" fill="#0F172A" stroke="#CBD5E1" strokeWidth="1.4" />
+          </g>
+
+          {/* Parabolic Dotted Wind-Curved Shell Trajectory + Glowing Cannonball */}
+          <path
+            d="M104 62 Q168 6 234 62"
+            fill="none"
+            stroke="#FEF08A"
+            strokeWidth="2.6"
+            strokeLinecap="round"
+            strokeDasharray="5 5"
+          />
+          <circle cx="174" cy="30" r="6.5" fill="#FACC15" stroke="#FFFFFF" strokeWidth="2" />
+          {/* Wind Speed Pill */}
+          <rect x="128" y="106" width="64" height="20" rx="10" fill="#0F172A" stroke="#38BDF8" strokeWidth="1.6" />
+          <text x="160" y="119.5" textAnchor="middle" fontSize="10" fontWeight="900" fill="#7DD3FC">WIND +4</text>
+        </g>
+      );
+
+    case 'colormatch':
+      return (
+        <g>
+          {/* Radiant Stroop Rainbow Tiles Backdrop */}
+          <rect x="46" y="18" width="228" height="62" rx="16" fill="#FFFFFF" stroke="#FEF08A" strokeWidth="2.6" />
+          {/* Tricky Stroop Word: "XANH" printed in bright Crimson-Rose ink! */}
+          <text x="160" y="58" textAnchor="middle" fontSize="30" fontWeight="900" fill="#E11D48" letterSpacing="2">
+            XANH
+          </text>
+
+          {/* 6 Crisp Rainbow Ink Swatch Buttons below */}
+          {[
+            { cx: 66, fill: '#EF4444' },
+            { cx: 104, fill: '#3B82F6' },
+            { cx: 142, fill: '#10B981' },
+            { cx: 180, fill: '#FACC15' },
+            { cx: 218, fill: '#A855F7' },
+            { cx: 256, fill: '#F97316' },
+          ].map((sw, idx) => (
+            <g key={`cm-${idx}`} transform={`translate(${sw.cx} 106)`}>
+              <circle cx="0" cy="0" r="14" fill={sw.fill} stroke="#FFFFFF" strokeWidth={idx === 0 ? 3 : 1.8} />
+              {idx === 0 && <circle cx="0" cy="0" r="19" fill="none" stroke="#FEF08A" strokeWidth="2" strokeDasharray="4 3" />}
+            </g>
+          ))}
+
+          {/* Brain Sparkle Stars */}
+          <polygon points="282,36 284.5,42 291,42 285.8,45.8 287.8,52 282,48.2 276.2,52 278.2,45.8 273,42 279.5,42" fill="#FEF08A" />
+          <circle cx="34" cy="48" r="3" fill="#67E8F9" />
         </g>
       );
 

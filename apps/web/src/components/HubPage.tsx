@@ -82,6 +82,8 @@ export interface HubPageProps {
   onOpenBucketList?: () => void;
   bucketCompletedCount?: number;
   bucketTotalCount?: number;
+  onOpenWeekly?: () => void;
+  weeklyClaimableCount?: number;
 }
 
 type CategoryFilter =
@@ -134,6 +136,10 @@ const NEW_RELEASE_GAME_IDS = new Set<string>([
   'stacktower',
   'minigolf',
   'wordscramble',
+  'mastermind',
+  'bowling2d',
+  'tanks2d',
+  'colormatch',
 ]);
 
 const FAVORITES_STORAGE_KEY = 'gg2d_favorite_games_v1';
@@ -247,6 +253,8 @@ export function HubPage({
   onOpenBucketList,
   bucketCompletedCount = 0,
   bucketTotalCount = 0,
+  onOpenWeekly,
+  weeklyClaimableCount = 0,
 }: HubPageProps) {
   const [nameInput, setNameInput] = useState(profile.name);
   const [categoryFilter, setCategoryFilter] = useState<CategoryFilter>('all');
@@ -587,7 +595,7 @@ export function HubPage({
                   <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-950/45 backdrop-blur-md border border-white/25 text-[11px] sm:text-xs font-extrabold tracking-wide text-amber-200">
                     <Sparkles className="w-3.5 h-3.5 text-amber-300 shrink-0" />
                     <span>
-                      GÓC GAME HAI ĐỨA 4.3 • {availableGames.length} TRÒ CHƠI 3D &amp; ONLINE
+                      GÓC GAME HAI ĐỨA 4.4 • {availableGames.length} TRÒ CHƠI 3D &amp; ONLINE
                     </span>
                   </div>
                   <div
@@ -784,6 +792,25 @@ export function HubPage({
                     {bucketTotalCount > 0 && (
                       <span className="ml-0.5 px-1.5 py-0.5 rounded-full bg-slate-950/35 text-teal-100 text-[10px] font-black leading-none">
                         {bucketCompletedCount}/{bucketTotalCount}
+                      </span>
+                    )}
+                  </button>
+                )}
+                {onOpenWeekly && (
+                  <button
+                    type="button"
+                    onClick={onOpenWeekly}
+                    data-hub-cta="weekly"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-2xl bg-amber-500/45 hover:bg-amber-500/60 text-amber-50 border border-amber-200/65 font-extrabold text-xs sm:text-sm transition cursor-pointer"
+                  >
+                    <span aria-hidden="true">🏆</span>
+                    <span>Tuần Này</span>
+                    {weeklyClaimableCount > 0 && (
+                      <span
+                        aria-label={`${weeklyClaimableCount} phần thưởng tuần sẵn sàng nhận`}
+                        className="ml-0.5 px-1.5 py-0.5 rounded-full bg-amber-300 text-slate-950 text-[10px] font-black leading-none"
+                      >
+                        {weeklyClaimableCount}
                       </span>
                     )}
                   </button>

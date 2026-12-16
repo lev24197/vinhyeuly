@@ -19,6 +19,8 @@ import {
   type BilliardsState,
   type BlackjackAction,
   type BlackjackState,
+  type Bowling2DAction,
+  type Bowling2DState,
   type BrickBreakerAction,
   type BrickBreakerState,
   type BubbleShooterAction,
@@ -33,6 +35,8 @@ import {
   type CheckersState,
   type ChessAction,
   type ChessState,
+  type ColorMatchAction,
+  type ColorMatchState,
   type Connect4Action,
   type Connect4State,
   type CoupleQuizAction,
@@ -68,6 +72,8 @@ import {
   type LudoState,
   type MancalaAction,
   type MancalaState,
+  type MastermindAction,
+  type MastermindState,
   type MathDuelAction,
   type MathDuelState,
   type MauBinhAction,
@@ -125,6 +131,8 @@ import {
   type SuikaDuelState,
   type TaiXiuAction,
   type TaiXiuState,
+  type Tanks2DAction,
+  type Tanks2DState,
   type TetrisDuelAction,
   type TetrisDuelState,
   type ThisOrThatAction,
@@ -190,6 +198,7 @@ import {
 } from './utils/couplePetStore';
 import { useLoveNotes } from './utils/loveNotesStore';
 import { useBucketList } from './utils/bucketListStore';
+import { getWeeklyClaimableCount, useWeeklyChallenge } from './utils/weeklyChallengeStore';
 import { canClaimTodayCheckin, useDailyCheckin } from './utils/dailyCheckinStore';
 import { COUPLE_BACKUP_RESTORED_EVENT } from './utils/coupleBackup';
 import { recordRecentGame } from './utils/recentGames';
@@ -265,6 +274,11 @@ const ShortcutsGuideModal = lazy(() =>
 const CoupleBucketListModal = lazy(() =>
   import('./components/CoupleBucketListModal').then((m) => ({
     default: m.CoupleBucketListModal,
+  }))
+);
+const CoupleWeeklyModal = lazy(() =>
+  import('./components/CoupleWeeklyModal').then((m) => ({
+    default: m.CoupleWeeklyModal,
   }))
 );
 
@@ -502,6 +516,18 @@ const WordScrambleGame = lazy(() =>
     default: m.WordScrambleGame,
   }))
 );
+const MastermindGame = lazy(() =>
+  import('./components/mastermind/MastermindGame').then((m) => ({ default: m.MastermindGame }))
+);
+const Bowling2DGame = lazy(() =>
+  import('./components/bowling2d/Bowling2DGame').then((m) => ({ default: m.Bowling2DGame }))
+);
+const Tanks2DGame = lazy(() =>
+  import('./components/tanks2d/Tanks2DGame').then((m) => ({ default: m.Tanks2DGame }))
+);
+const ColorMatchGame = lazy(() =>
+  import('./components/colormatch/ColorMatchGame').then((m) => ({ default: m.ColorMatchGame }))
+);
 
 const TERMINAL_PHASES = new Set(['game_over', 'round_over', 'hand_over', 'showdown']);
 
@@ -545,6 +571,7 @@ export function App() {
   const [showDatePlanner, setShowDatePlanner] = useState(false);
   const [showGuide, setShowGuide] = useState(false);
   const [showBucketList, setShowBucketList] = useState(false);
+  const [showWeekly, setShowWeekly] = useState(false);
   const [showVictoryConfetti, setShowVictoryConfetti] = useState(false);
   const [dareWheelState, setDareWheelState] = useState<{
     open: boolean;
@@ -572,6 +599,11 @@ export function App() {
   const bucketCompletedCount = useMemo(
     () => bucketItems.filter((item) => item.completed).length,
     [bucketItems]
+  );
+  const weeklyChallenge = useWeeklyChallenge();
+  const weeklyClaimableCount = useMemo(
+    () => getWeeklyClaimableCount(weeklyChallenge),
+    [weeklyChallenge]
   );
   const dailyCheckin = useDailyCheckin();
   const canClaimCheckin = useMemo(() => canClaimTodayCheckin(dailyCheckin), [dailyCheckin]);
@@ -1572,6 +1604,40 @@ export function App() {
             onAction={(action: WordScrambleAction) => t.sendAction(action as AnyGameAction)}
           />
         );
+      case 'mastermind':
+        return (
+          <MastermindGame
+            {...commonProps}
+            state={snap.gameState as MastermindState}
+            onAction={(action: MastermindAction) =>
+              t.sendAction({ ...action, playerId: action.playerId ?? playerId } as AnyGameAction)
+            }
+          />
+        );
+      case 'bowling2d':
+        return (
+          <Bowling2DGame
+            {...commonProps}
+            state={snap.gameState as Bowling2DState}
+            onAction={(action: Bowling2DAction) => t.sendAction(action as AnyGameAction)}
+          />
+        );
+      case 'tanks2d':
+        return (
+          <Tanks2DGame
+            {...commonProps}
+            state={snap.gameState as Tanks2DState}
+            onAction={(action: Tanks2DAction) => t.sendAction(action as AnyGameAction)}
+          />
+        );
+      case 'colormatch':
+        return (
+          <ColorMatchGame
+            {...commonProps}
+            state={snap.gameState as ColorMatchState}
+            onAction={(action: ColorMatchAction) => t.sendAction(action as AnyGameAction)}
+          />
+        );
       default: {
         const meta = getGameMeta(snap.gameId);
         return (
@@ -1733,6 +1799,13 @@ export function App() {
           isDark={isDarkTheme}
         />
       )}
+      {showWeekly && (
+        <CoupleWeeklyModal
+          isOpen={showWeekly}
+          onClose={() => setShowWeekly(false)}
+          isDark={isDarkTheme}
+        />
+      )}
       <AchievementUnlockToast />
     </Suspense>
   );
@@ -1868,6 +1941,8 @@ export function App() {
         onOpenBucketList={() => setShowBucketList(true)}
         bucketCompletedCount={bucketCompletedCount}
         bucketTotalCount={bucketItems.length}
+        onOpenWeekly={() => setShowWeekly(true)}
+        weeklyClaimableCount={weeklyClaimableCount}
       />
 
       {modalState.open && (
