@@ -49,39 +49,57 @@ const DRAMATIC_PHASES = new Set<string>([
   'spinning',
 ]);
 
+function getStorageSafe(): Storage | null {
+  try {
+    if (typeof globalThis !== 'undefined' && 'localStorage' in globalThis && globalThis.localStorage) {
+      return globalThis.localStorage;
+    }
+  } catch {
+    // Ignore Safari Private Mode / sandboxed storage errors
+  }
+  return null;
+}
+
 export function isValidGamePace(value: unknown): value is GamePace {
   return value === 'relaxed' || value === 'normal' || value === 'fast';
 }
 
 export function getNextGamePace(current: GamePace): GamePace {
   const idx = PACE_ORDER.indexOf(current);
+  if (idx === -1) return 'normal';
   return PACE_ORDER[(idx + 1) % PACE_ORDER.length] ?? 'normal';
 }
 
 export function getGamePace(): GamePace {
+  const storage = getStorageSafe();
+  if (!storage) return 'normal';
   try {
-    if (typeof window === 'undefined' || typeof window.localStorage === 'undefined') {
-      return 'normal';
-    }
-    const stored = window.localStorage.getItem(GAME_PACE_STORAGE_KEY);
+    const stored = storage.getItem(GAME_PACE_STORAGE_KEY);
     return isValidGamePace(stored) ? stored : 'normal';
   } catch {
     return 'normal';
   }
 }
 
+export const loadGamePace = getGamePace;
+
 export function setGamePace(pace: GamePace): void {
   const safePace: GamePace = isValidGamePace(pace) ? pace : 'normal';
-  try {
-    if (typeof window !== 'undefined' && typeof window.localStorage !== 'undefined') {
-      window.localStorage.setItem(GAME_PACE_STORAGE_KEY, safePace);
+  const storage = getStorageSafe();
+  if (storage) {
+    try {
+      storage.setItem(GAME_PACE_STORAGE_KEY, safePace);
+    } catch {
+      // Ignore storage quota or private-mode errors
     }
-  } catch {
-    // Ignore storage quota or private-mode errors
   }
 
-  if (typeof window !== 'undefined') {
-    window.dispatchEvent(new CustomEvent<GamePace>(PACE_CHANGE_EVENT, { detail: safePace }));
+  if (typeof window !== 'undefined' && typeof window.dispatchEvent === 'function') {
+    try {
+      window.dispatchEvent(new CustomEvent<GamePace>(PACE_CHANGE_EVENT, { detail: safePace }));
+    } catch {
+      // Ignore event dispatch errors in restricted environments
+    }
   }
 }
 

@@ -171,7 +171,7 @@ export function ActionSpotlightHUD({
   const hideTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const toastUidRef = useRef(0);
 
-  // O(1) live pending Bot detection across all 42 games (never invokes heavy Bot AI during render!)
+  // O(1) live pending Bot detection across all 100 games (never invokes heavy Bot AI during render!)
   const botThinkingInfo = useMemo(() => {
     if (!state) return null;
     try {
@@ -205,7 +205,7 @@ export function ActionSpotlightHUD({
     };
   }, []);
 
-  // Reset tracking cleanly when switching between the 42 games
+  // Reset tracking cleanly when switching between the 100 games
   useEffect(() => {
     if (prevGameIdRef.current !== gameId) {
       prevGameIdRef.current = gameId;
@@ -316,7 +316,9 @@ export function ActionSpotlightHUD({
 
   return (
     <div
+      role="status"
       aria-live="polite"
+      aria-atomic="true"
       data-ui-slot="spotlight"
       data-ui-label="Thông Báo Bot"
       className="fixed top-[42px] left-1/2 -translate-x-1/2 z-30 pointer-events-none flex justify-center px-2 w-full max-w-[min(90vw,440px)]"

@@ -20,7 +20,11 @@ import {
   getDicePipFaceTextures,
 } from './ProceduralTextures';
 import { ThreeStageManager } from './ThreeStageManager';
-import { useEffectiveGraphicsProfile } from './quality';
+import {
+  prefersReducedMotion,
+  useEffectiveGraphicsProfile,
+  usePrefersReducedMotion,
+} from './quality';
 
 export interface DiceRoller3DProps {
   values: number[];
@@ -101,12 +105,14 @@ function Dice2DFallbackFace({
   rolling,
   held,
   size,
+  reducedMotion,
 }: {
   value: number;
   faceMode: 'pips' | 'baucua';
   rolling: boolean;
   held: boolean;
   size: 'sm' | 'md';
+  reducedMotion: boolean;
 }) {
   const faceIdx = valueToFaceIndex(value, faceMode);
   const dimClass =
@@ -119,7 +125,7 @@ function Dice2DFallbackFace({
     return (
       <div
         className={`${dimClass} flex flex-col items-center justify-center border-2 shadow-md transition-transform ${
-          rolling && !held ? 'animate-dice-roll' : ''
+          rolling && !held && !reducedMotion ? 'animate-dice-roll' : ''
         } ${held ? 'ring-2 ring-amber-400 border-amber-400 scale-95' : 'border-amber-500/80'}`}
         style={{ backgroundColor: meta.bgTint }}
       >
@@ -143,7 +149,7 @@ function Dice2DFallbackFace({
   return (
     <div
       className={`${dimClass} relative bg-gradient-to-br from-[#FFFDF9] to-[#EDE2CE] border-2 shadow-md transition-transform ${
-        rolling && !held ? 'animate-dice-roll' : ''
+        rolling && !held && !reducedMotion ? 'animate-dice-roll' : ''
       } ${held ? 'ring-2 ring-amber-400 border-amber-400 scale-95' : 'border-amber-200/90'}`}
     >
       <svg viewBox="0 0 100 100" className="w-full h-full">
@@ -171,8 +177,10 @@ export function DiceRoller3D({
   className = '',
 }: DiceRoller3DProps) {
   const profile = useEffectiveGraphicsProfile();
+  const reducedMotion = usePrefersReducedMotion();
   const containerRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<ThreeStageManager | null>(null);
+  const snapInstantRef = useRef<(() => void) | null>(null);
   const [fallbackMode, setFallbackMode] = useState(false);
 
   const clampedValues = useMemo(() => {
@@ -204,9 +212,14 @@ export function DiceRoller3D({
     };
     if (wakeSig === prevWakeSigRef.current) return;
     prevWakeSigRef.current = wakeSig;
+    // Under prefers-reduced-motion: snap crisply onto exact target face with 1 static render (0 tumble loop!)
+    if (reducedMotion || prefersReducedMotion()) {
+      snapInstantRef.current?.();
+      return;
+    }
     // Wake on-demand 3D renderer ONLY when dice values, rolling state, held set, or faceMode truly changed
     stageRef.current?.wake(rolling ? 920 : 480);
-  }, [wakeSig, valuesKey, rolling, heldKey, faceMode]);
+  }, [wakeSig, valuesKey, rolling, heldKey, faceMode, reducedMotion]);
 
   useEffect(() => {
     if (!profile.enableInteractive3D) {
@@ -323,9 +336,42 @@ export function DiceRoller3D({
     const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(handleResize) : null;
     ro?.observe(container);
 
+    const snapDiceToTarget = () => {
+      const { values: curValues, heldSet, faceMode: curMode } = stateRef.current;
+      for (let i = 0; i < diceNodes.length; i++) {
+        const node = diceNodes[i];
+        const isHeld = heldSet.has(i);
+        const faceIdx = valueToFaceIndex(curValues[i] ?? 0, curMode);
+        node.halo.visible = isHeld;
+        node.mesh.quaternion.copy(FACE_INDEX_TO_QUATERNION[faceIdx]);
+        node.mesh.position.set(node.baseX, isHeld ? 0.08 : 0, isHeld ? 0.16 : 0);
+        node.mesh.scale.setScalar(1);
+        node.settleT = 1;
+        node.rollTime = 0;
+      }
+      stage.renderOnce();
+    };
+    snapInstantRef.current = snapDiceToTarget;
+
     // On-demand 60fps loop: runs while dice tumble/settle, then sleeps at 0fps when idle!
     stage.startDemandLoop((dt, elapsed) => {
       const { values: curValues, rolling: isRolling, heldSet, faceMode: curMode } = stateRef.current;
+
+      if (prefersReducedMotion()) {
+        wasRolling = isRolling;
+        for (let i = 0; i < diceNodes.length; i++) {
+          const node = diceNodes[i];
+          const isHeld = heldSet.has(i);
+          const faceIdx = valueToFaceIndex(curValues[i] ?? 0, curMode);
+          node.halo.visible = isHeld;
+          node.mesh.quaternion.copy(FACE_INDEX_TO_QUATERNION[faceIdx]);
+          node.mesh.position.set(node.baseX, isHeld ? 0.08 : 0, isHeld ? 0.16 : 0);
+          node.mesh.scale.setScalar(1);
+          node.settleT = 1;
+          node.rollTime = 0;
+        }
+        return false;
+      }
 
       // Fresh roll started -> reset bounce arc & alternate spin direction for organic variety
       if (!wasRolling && isRolling) {
@@ -434,6 +480,7 @@ export function DiceRoller3D({
 
     return () => {
       stageRef.current = null;
+      snapInstantRef.current = null;
       ro?.disconnect();
       stage.dispose();
     };
@@ -479,6 +526,7 @@ export function DiceRoller3D({
                   rolling={rolling}
                   held={held}
                   size={size}
+                  reducedMotion={reducedMotion}
                 />
                 {held && (
                   <span className="mt-0.5 inline-flex items-center gap-0.5 rounded-full bg-amber-400 px-1.5 py-0.5 text-[9px] font-black text-amber-950 shadow-xs">

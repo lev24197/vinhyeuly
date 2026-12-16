@@ -60,7 +60,7 @@ export const DATE_NIGHT_MOODS: readonly DateNightMoodMeta[] = [
 ] as const;
 
 export const DATE_NIGHT_PLANS: readonly DateNightPlan[] = [
-  // ======================== 1. LÃNG MẠN 💕 (3 plans) ========================
+  // ======================== 1. LÃNG MẠN 💕 (5 plans) ========================
   {
     id: 'rom_sakura',
     mood: 'romantic',
@@ -122,7 +122,7 @@ export const DATE_NIGHT_PLANS: readonly DateNightPlan[] = [
     vibeTip: 'Đổi sang giao diện mới ☕ Cà Phê Sữa Đá cho đúng chất Sài Gòn ấm áp!',
   },
 
-  // ======================== 2. CƯỜI BỂ BỤNG 😂 (3 plans) ========================
+  // ======================== 2. CƯỜI BỂ BỤNG 😂 (4 plans) ========================
   {
     id: 'laugh_chaos',
     mood: 'laugh',
@@ -172,7 +172,7 @@ export const DATE_NIGHT_PLANS: readonly DateNightPlan[] = [
     vibeTip: 'Thử chiêu Lật Tẩy ở Xúc Xắc Nói Dối để bắt bài nửa kia cười té ghế!',
   },
 
-  // ======================== 3. KỊCH TÍNH 🔥 (3 plans) ========================
+  // ======================== 3. KỊCH TÍNH 🔥 (5 plans) ========================
   {
     id: 'comp_arena',
     mood: 'competitive',
@@ -234,7 +234,7 @@ export const DATE_NIGHT_PLANS: readonly DateNightPlan[] = [
     vibeTip: 'Canh quả Money Ball ×2 ở Ném Bóng Rổ để lội ngược dòng phút chót!',
   },
 
-  // ======================== 4. THƯ GIÃN 🍵 (3 plans) ========================
+  // ======================== 4. THƯ GIÃN 🍵 (4 plans) ========================
   {
     id: 'chill_rain',
     mood: 'chill',
@@ -301,6 +301,7 @@ export function pickRandomDateNightPlan(
   const basePool = mood ? getDateNightPlansByMood(mood) : [...DATE_NIGHT_PLANS];
   const filtered = excludeId ? basePool.filter((p) => p.id !== excludeId) : basePool;
   const pool = filtered.length > 0 ? filtered : basePool;
-  const r = Math.min(0.9999999, Math.max(0, Number.isFinite(randFloat()) ? randFloat() : 0));
+  const rawR = randFloat();
+  const r = Math.min(0.9999999, Math.max(0, Number.isFinite(rawR) ? rawR : 0));
   return pool[Math.floor(r * pool.length)] ?? DATE_NIGHT_PLANS[0];
 }

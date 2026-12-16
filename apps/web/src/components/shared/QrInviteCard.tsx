@@ -36,6 +36,8 @@ export function QrInviteCard({
 
   return (
     <div
+      role="region"
+      aria-label={`Thẻ mã QR mời vào phòng #${roomCode}`}
       data-qr-invite-card="true"
       data-qr-room-code={roomCode}
       className={`inline-flex flex-col items-center rounded-2xl border-2 border-rose-200 bg-gradient-to-b from-white to-rose-50/90 text-[#2D1B2E] shadow-md ${
@@ -51,6 +53,7 @@ export function QrInviteCard({
           data-qr-modules={qrData.moduleCount}
           className={`block ${compact ? 'w-28 h-28' : 'w-40 h-40 sm:w-44 sm:h-44'}`}
         >
+          <title>{`Mã QR mời vào phòng #${roomCode}`}</title>
           <rect
             width={qrData.viewBoxSize}
             height={qrData.viewBoxSize}
@@ -65,7 +68,7 @@ export function QrInviteCard({
           compact ? 'text-[10px]' : 'text-[11px]'
         }`}
       >
-        📱 Quét Camera iPhone để vào phòng{' '}
+        <span aria-hidden="true">📱</span> Quét Camera iPhone để vào phòng{' '}
         <span className="text-rose-600 font-black">#{roomCode}</span>
       </p>
     </div>

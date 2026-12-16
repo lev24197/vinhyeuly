@@ -89,7 +89,10 @@ export function FpsToggleButton({ compact = false, className = '' }: FpsToggleBu
           : 'bg-slate-800/85 text-slate-100 border-white/25 hover:bg-slate-700/90'
       } ${className}`}
     >
-      <Activity className={compact ? 'w-3 h-3 shrink-0' : 'w-3.5 h-3.5 shrink-0'} />
+      <Activity
+        aria-hidden="true"
+        className={compact ? 'w-3 h-3 shrink-0' : 'w-3.5 h-3.5 shrink-0'}
+      />
       <span>FPS</span>
     </button>
   );
@@ -110,6 +113,7 @@ function PerfMonitorPillActive() {
   }));
 
   useEffect(() => {
+    if (typeof window === 'undefined') return;
     let rafId = 0;
     let frameCount = 0;
     let windowStart = performance.now();
@@ -176,11 +180,13 @@ function PerfMonitorPillActive() {
 
   return (
     <div
+      role="status"
       data-perf-monitor-pill="true"
       aria-live="off"
+      aria-label={`Bộ đo hiệu năng trực tiếp: ${sample.fps} FPS, ${sample.avgFrameMs.toFixed(1)} mili giây, ${sample.three.activeWebGLContexts} WebGL, chế độ ${modeLabel}`}
       className={`pointer-events-none fixed bottom-2 left-2 z-[60] inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-[10px] font-black tracking-tight shadow-lg select-none ${colorClass}`}
     >
-      <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${dotClass}`} />
+      <span aria-hidden="true" className={`w-1.5 h-1.5 rounded-full shrink-0 ${dotClass}`} />
       <span>{sample.fps} FPS</span>
       <span className="opacity-70">{sample.avgFrameMs.toFixed(1)}ms</span>
       <span className="opacity-50">|</span>

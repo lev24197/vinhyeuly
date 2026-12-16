@@ -223,7 +223,8 @@ export class ThreeStageManager {
       options.far ?? 120,
     );
 
-    const dpr = typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1;
+    const rawDpr = typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1;
+    const dpr = Number.isFinite(rawDpr) && rawDpr > 0 ? Math.max(1, rawDpr) : 1;
     renderer.setPixelRatio(Math.min(dpr, profile.maxDpr));
     renderer.setSize(this.width, this.height, false);
     renderer.outputColorSpace = SRGBColorSpace;

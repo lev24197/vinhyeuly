@@ -1,4 +1,4 @@
-import { Suspense, lazy, useEffect, useMemo, useState } from 'react';
+import { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
 import {
   COUPLE_GAMES,
   PLAYER_AVATARS,
@@ -104,11 +104,11 @@ type CategoryFilter =
 
 type HubSortMode = 'default' | 'most_played' | 'az' | 'newest';
 
-const HUB_SORT_OPTIONS: readonly { id: HubSortMode; label: string }[] = [
-  { id: 'default', label: '✨ Mặc định' },
-  { id: 'most_played', label: '🔥 Chơi nhiều' },
-  { id: 'az', label: '🔤 A→Z' },
-  { id: 'newest', label: '🆕 Mới nhất' },
+const HUB_SORT_OPTIONS: readonly { id: HubSortMode; label: string; ariaLabel: string }[] = [
+  { id: 'default', label: '✨ Mặc định', ariaLabel: 'Sắp xếp mặc định' },
+  { id: 'most_played', label: '🔥 Chơi nhiều', ariaLabel: 'Sắp xếp theo trò chơi nhiều nhất' },
+  { id: 'az', label: '🔤 A→Z', ariaLabel: 'Sắp xếp theo tên từ A đến Z' },
+  { id: 'newest', label: '🆕 Mới nhất', ariaLabel: 'Sắp xếp theo trò chơi mới nhất' },
 ] as const;
 
 const NEW_RELEASE_GAME_IDS = new Set<string>([
@@ -304,7 +304,40 @@ export function HubPage({
   const [greeting] = useState(getTimeOfDayGreeting);
   const [selectedFrameId, setSelectedFrameId] = useSelectedAvatarFrame();
   const [previewLockedFrame, setPreviewLockedFrame] = useState<AvatarFrameId | null>(null);
+  const searchInputRef = useRef<HTMLInputElement | null>(null);
   const recentGameIds = useRecentGameIds();
+
+  // Keyboard shortcut: press "/" on Hub to focus the 100-game search box cleanly
+  useEffect(() => {
+    const handleGlobalSlashKey = (e: KeyboardEvent) => {
+      if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey || e.defaultPrevented) {
+        return;
+      }
+      const target = e.target as HTMLElement | null;
+      if (target) {
+        const tag = target.tagName;
+        if (
+          tag === 'INPUT' ||
+          tag === 'TEXTAREA' ||
+          tag === 'SELECT' ||
+          target.isContentEditable
+        ) {
+          return;
+        }
+      }
+      if (typeof document !== 'undefined' && document.querySelector('[role="dialog"][aria-modal="true"]')) {
+        return;
+      }
+      const input = searchInputRef.current;
+      if (!input) return;
+      e.preventDefault();
+      input.focus();
+      input.select?.();
+    };
+
+    window.addEventListener('keydown', handleGlobalSlashKey);
+    return () => window.removeEventListener('keydown', handleGlobalSlashKey);
+  }, []);
 
   useEffect(() => {
     if (!previewLockedFrame) return;
@@ -485,15 +518,21 @@ export function HubPage({
   ]);
 
   const filterTabs = useMemo(() => {
-    const allTabs: Array<{ id: CategoryFilter; label: string; count: number; alwaysShow?: boolean }> = [
-      { id: 'all', label: '✨ Tất cả', count: categoryCounts.all, alwaysShow: true },
-      { id: 'new', label: '🌟 Mới Ra Mắt', count: categoryCounts.new },
-      { id: 'favorites', label: '⭐ Yêu thích', count: categoryCounts.favorites, alwaysShow: true },
-      { id: 'card', label: '🃏 Game Bài', count: categoryCounts.card },
-      { id: 'board', label: '♟️ Cờ & Chiến Thuật', count: categoryCounts.board },
-      { id: 'folk', label: '🎲 Dân Gian 3D', count: categoryCounts.folk },
-      { id: 'arcade', label: '🕹️ Arcade 60fps', count: categoryCounts.arcade },
-      { id: 'couple', label: '💕 Cặp Đôi & Từ Vựng', count: categoryCounts.couple },
+    const allTabs: Array<{
+      id: CategoryFilter;
+      label: string;
+      ariaName: string;
+      count: number;
+      alwaysShow?: boolean;
+    }> = [
+      { id: 'all', label: '✨ Tất cả', ariaName: 'Tất cả trò chơi', count: categoryCounts.all, alwaysShow: true },
+      { id: 'new', label: '🌟 Mới Ra Mắt', ariaName: 'Trò chơi Mới Ra Mắt', count: categoryCounts.new },
+      { id: 'favorites', label: '⭐ Yêu thích', ariaName: 'Trò chơi Yêu thích', count: categoryCounts.favorites, alwaysShow: true },
+      { id: 'card', label: '🃏 Game Bài', ariaName: 'Game Bài', count: categoryCounts.card },
+      { id: 'board', label: '♟️ Cờ & Chiến Thuật', ariaName: 'Cờ và Chiến Thuật', count: categoryCounts.board },
+      { id: 'folk', label: '🎲 Dân Gian 3D', ariaName: 'Dân Gian 3D', count: categoryCounts.folk },
+      { id: 'arcade', label: '🕹️ Arcade 60fps', ariaName: 'Arcade 60fps', count: categoryCounts.arcade },
+      { id: 'couple', label: '💕 Cặp Đôi & Từ Vựng', ariaName: 'Cặp Đôi và Từ Vựng', count: categoryCounts.couple },
     ];
     return allTabs.filter((tab) => tab.alwaysShow || tab.count > 0);
   }, [categoryCounts]);
@@ -524,7 +563,7 @@ export function HubPage({
                     : 'bg-gradient-to-r from-amber-100 to-rose-100 text-rose-800 border border-amber-300/80'
                 }`}
               >
-                5.9 • 3D 👑
+                5.9.5 • 3D 👑
               </span>
             </div>
           </div>
@@ -657,7 +696,7 @@ export function HubPage({
                   <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gradient-to-r from-amber-950/85 via-rose-950/80 to-amber-900/85 border border-amber-300/80 text-[11px] sm:text-xs font-black tracking-wide text-amber-200 shadow-sm">
                     <Sparkles className="w-3.5 h-3.5 text-amber-300 shrink-0" />
                     <span>
-                      👑 GÓC GAME HAI ĐỨA 5.9 · {availableGames.length} GAMES
+                      👑 GÓC GAME HAI ĐỨA 5.9.5 · {availableGames.length} GAMES
                     </span>
                   </div>
                   <div
@@ -1204,33 +1243,62 @@ export function HubPage({
               </h2>
             </div>
 
-            {/* Instant Search Input (Vietnamese accent-insensitive) */}
+            {/* Instant Search Input (Vietnamese accent-insensitive, "/" shortcut + 1-tap clear) */}
             <div className="relative w-full md:w-80 shrink-0">
               <input
+                ref={searchInputRef}
                 type="search"
+                data-hub-search-input="true"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Escape') {
+                    if (searchQuery.length > 0) {
+                      e.preventDefault();
+                      setSearchQuery('');
+                    } else {
+                      searchInputRef.current?.blur();
+                    }
+                  }
+                }}
                 placeholder={`🔍 Tìm nhanh trong ${availableGames.length} trò chơi...`}
-                aria-label="Tìm kiếm trò chơi"
-                className={`w-full pl-3.5 pr-9 py-2 rounded-2xl border-2 text-xs sm:text-sm font-bold focus:outline-none transition shadow-xs ${
+                aria-label={`Tìm kiếm trong ${availableGames.length} trò chơi (nhấn / để tìm nhanh)`}
+                className={`w-full pl-3.5 pr-10 py-2 rounded-2xl border-2 text-xs sm:text-sm font-bold focus:outline-none transition shadow-xs [&::-webkit-search-cancel-button]:appearance-none ${
                   isDark
                     ? 'bg-[#251D3D]/95 border-violet-400/45 focus:border-fuchsia-400 text-[#F8F4FF] placeholder:text-violet-200/75'
                     : 'bg-white/95 border-rose-200/90 focus:border-rose-400 text-[#2D1B2E] placeholder:text-slate-500'
                 }`}
               />
-              {searchQuery && (
+              {searchQuery.length > 0 ? (
                 <button
                   type="button"
-                  onClick={() => setSearchQuery('')}
+                  data-hub-search-clear="true"
+                  onClick={() => {
+                    setSearchQuery('');
+                    searchInputRef.current?.focus();
+                  }}
                   aria-label="Xóa từ khóa tìm kiếm"
-                  className={`absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-full cursor-pointer transition ${
+                  title="Xóa từ khóa tìm kiếm"
+                  className={`absolute right-2 top-1/2 -translate-y-1/2 w-7 h-7 flex items-center justify-center rounded-full cursor-pointer transition active:scale-90 ${
                     isDark
-                      ? 'text-violet-200 hover:bg-white/10'
-                      : 'text-slate-500 hover:bg-rose-100'
+                      ? 'bg-violet-500/30 text-violet-100 hover:bg-violet-500/50'
+                      : 'bg-rose-100/90 text-rose-700 hover:bg-rose-200'
                   }`}
                 >
                   <X className="w-3.5 h-3.5" />
                 </button>
+              ) : (
+                <kbd
+                  aria-hidden="true"
+                  title="Nhấn phím / để tìm nhanh"
+                  className={`pointer-events-none hidden md:inline-flex items-center justify-center absolute right-2.5 top-1/2 -translate-y-1/2 px-1.5 py-0.5 rounded-md border text-[10px] font-black leading-none ${
+                    isDark
+                      ? 'bg-violet-500/20 border-violet-400/40 text-violet-200'
+                      : 'bg-rose-50 border-rose-200 text-rose-600'
+                  }`}
+                >
+                  /
+                </kbd>
               )}
             </div>
           </div>
@@ -1298,7 +1366,11 @@ export function HubPage({
           )}
 
           {/* 7 Category Filter Pills (clean wrap with 0 clipping on 844x390 & 667x375) */}
-          <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+          <div
+            role="group"
+            aria-label="Lọc trò chơi theo thể loại"
+            className="flex flex-wrap items-center gap-1.5 sm:gap-2"
+          >
             {filterTabs.map((tab) => {
               const active = categoryFilter === tab.id;
               return (
@@ -1307,6 +1379,7 @@ export function HubPage({
                   type="button"
                   onClick={() => setCategoryFilter(tab.id)}
                   aria-pressed={active}
+                  aria-label={`Lọc theo ${tab.ariaName} (${tab.count} trò chơi)`}
                   className={`shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-extrabold border transition cursor-pointer ${
                     active
                       ? ACTIVE_PILL_CLASS[themeId]
@@ -1334,6 +1407,8 @@ export function HubPage({
 
           {/* Zero-blur Hub Smart Sort Pill Bar */}
           <div
+            role="group"
+            aria-label="Sắp xếp danh sách trò chơi"
             data-hub-sort-bar="true"
             className="flex flex-wrap items-center gap-1.5"
           >
@@ -1352,6 +1427,7 @@ export function HubPage({
                   type="button"
                   onClick={() => setSortMode(opt.id)}
                   aria-pressed={active}
+                  aria-label={opt.ariaLabel}
                   data-hub-sort={opt.id}
                   className={`shrink-0 inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-extrabold border transition cursor-pointer ${
                     active
@@ -1371,6 +1447,7 @@ export function HubPage({
               type="button"
               onClick={handleSurprisePlay}
               data-hub-surprise-play="true"
+              aria-label={`Mở nhanh một trò chơi bất ngờ từ ${availableGames.length} trò chơi`}
               title="Mở nhanh 1 trò chơi mới lạ hoặc ngẫu nhiên từ 100 trò!"
               className="shrink-0 inline-flex items-center gap-1 px-3 py-1 rounded-full text-[11px] font-black bg-gradient-to-r from-rose-500 via-pink-500 to-amber-500 text-white border border-amber-200/80 shadow-xs hover:brightness-105 active:scale-[0.97] transition cursor-pointer ml-auto"
             >
@@ -1448,9 +1525,9 @@ export function HubPage({
                         aria-label={
                           isFav
                             ? `Bỏ yêu thích ${game.name}`
-                            : `Thêm ${game.name} vào yêu thích`
+                            : `Yêu thích ${game.name}`
                         }
-                        title={isFav ? 'Bỏ yêu thích' : 'Lưu yêu thích'}
+                        title={isFav ? `Bỏ yêu thích ${game.name}` : `Yêu thích ${game.name}`}
                         className={`absolute top-2.5 right-2.5 z-10 w-8 h-8 rounded-full flex items-center justify-center border transition active:scale-90 cursor-pointer ${
                           isFav
                             ? 'bg-amber-400 text-amber-950 border-amber-200 shadow-md'
@@ -1533,6 +1610,7 @@ export function HubPage({
                         <button
                           type="button"
                           onClick={() => onOpenCreate(game.id)}
+                          aria-label={`Tạo phòng online chơi ${game.name}`}
                           style={{
                             backgroundImage: `linear-gradient(135deg, ${game.accentFrom}, ${game.accentTo})`,
                           }}
@@ -1544,6 +1622,7 @@ export function HubPage({
                         <button
                           type="button"
                           onClick={() => onStartLocalQuick(game.id)}
+                          aria-label={`Chơi nhanh ${game.name} với Bot hoặc trên 1 máy`}
                           className={`arcade-btn-3d inline-flex items-center justify-center gap-1 py-2 px-2.5 rounded-xl border font-extrabold text-[11px] sm:text-xs cursor-pointer ${
                             isDark
                               ? 'bg-amber-400/20 hover:bg-amber-400/30 text-amber-100 border-amber-300/45'

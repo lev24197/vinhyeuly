@@ -325,9 +325,9 @@ export const COUPLE_GAMES: CoupleGameMeta[] = [
   {
     id: 'drawguess',
     name: 'Vẽ & Đoán Ý Nhau',
-    subtitle: 'Kiểm Tra Độ Ăn Ý',
+    subtitle: 'Kiểm Tra Độ Ăn Ý • 280 Chủ Đề Việt',
     description:
-      'Một người trổ tài vẽ tay, một người đoán từ khóa tiếng Việt không cần dấu — cười bể bụng với hơn 170 chủ đề hẹn hò & ẩm thực.',
+      'Một người trổ tài vẽ tay, một người đoán từ khóa tiếng Việt không cần dấu — cười bể bụng với 280 chủ đề hẹn hò, ẩm thực & đời thường.',
     emoji: '🎨',
     status: 'available',
     playersLabel: '2 – 4 người',
@@ -337,7 +337,7 @@ export const COUPLE_GAMES: CoupleGameMeta[] = [
     category: 'couple',
     accentFrom: '#F59E0B',
     accentTo: '#EF4444',
-    tags: ['170+ từ tiếng Việt', 'Đoán không dấu', 'Sáng tạo'],
+    tags: ['280 từ tiếng Việt', 'Đoán không dấu', 'Sáng tạo'],
   },
   {
     id: 'lieng',
@@ -427,9 +427,9 @@ export const COUPLE_GAMES: CoupleGameMeta[] = [
   {
     id: 'couplequiz',
     name: 'Hiểu Nhau Bao Nhiêu %',
-    subtitle: 'Đo Độ Tâm Đầu Ý Hợp',
+    subtitle: 'Đo Độ Tâm Đầu Ý Hợp • 160 Câu Hỏi',
     description:
-      'Cùng khóa đáp án bí mật cho 68 câu hỏi cặp đôi siêu vui & bất ngờ — xem hai đứa ăn ý bao nhiêu phần trăm và nhận chứng nhận tình yêu!',
+      'Cùng khóa đáp án bí mật cho 160 câu hỏi cặp đôi siêu vui & bất ngờ — xem hai đứa ăn ý bao nhiêu phần trăm và nhận chứng nhận tình yêu!',
     emoji: '💘',
     status: 'available',
     playersLabel: '2 – 4 người',
@@ -439,7 +439,7 @@ export const COUPLE_GAMES: CoupleGameMeta[] = [
     category: 'couple',
     accentFrom: '#EC4899',
     accentTo: '#F43F5E',
-    tags: ['68 câu hỏi', 'Khóa đáp án bí mật', 'Chứng nhận %'],
+    tags: ['160 câu hỏi', 'Khóa đáp án bí mật', 'Chứng nhận %'],
   },
   {
     id: 'memory',
@@ -512,9 +512,9 @@ export const COUPLE_GAMES: CoupleGameMeta[] = [
   {
     id: 'noitu',
     name: 'Nối Từ Tiếng Việt',
-    subtitle: 'Đấu Trí Từ Vựng 2.200+ Từ',
+    subtitle: 'Đấu Trí Từ Vựng 7.000 Từ Việt',
     description:
-      'Nối đuôi từ ghép 2 tiếng chuẩn tiếng Việt (Hạnh phúc → Phúc hậu → Hậu đậu...) với hơn 2.200 từ thông dụng, gõ không dấu siêu nhanh, Từ Độc +50 điểm & đấu 3 tim!',
+      'Nối đuôi từ ghép 2 tiếng chuẩn tiếng Việt (Hạnh phúc → Phúc hậu → Hậu đậu...) với 7.000 từ thông dụng, gõ không dấu siêu nhanh, Từ Độc +50 điểm & đấu 3 tim!',
     emoji: '🔤',
     status: 'available',
     playersLabel: '2 – 4 người (có Bot AI)',
@@ -524,7 +524,7 @@ export const COUPLE_GAMES: CoupleGameMeta[] = [
     category: 'couple',
     accentFrom: '#0EA5E9',
     accentTo: '#6366F1',
-    tags: ['2.200+ từ Việt', 'Hỗ trợ không dấu', 'Từ độc +50đ'],
+    tags: ['7.000 từ Việt', 'Hỗ trợ không dấu', 'Từ độc +50đ'],
   },
   {
     id: 'maubinh',
@@ -920,9 +920,9 @@ export const COUPLE_GAMES: CoupleGameMeta[] = [
   {
     id: 'hangman',
     name: 'Đuổi Chữ Tiếng Việt',
-    subtitle: '240+ Từ Việt • Không Cần Dấu',
+    subtitle: '360 Từ Việt • Không Cần Dấu',
     description:
-      'Hơn 240 từ khóa tiếng Việt theo 5 chủ đề siêu gần gũi: đoán chữ A tự mở Á/À/Ă/Â, đoán nguyên từ ăn thưởng lớn và tự đặt từ bí mật đố người thương!',
+      '360 từ khóa tiếng Việt theo 5 chủ đề siêu gần gũi: đoán chữ A tự mở Á/À/Ă/Â, đoán nguyên từ ăn thưởng lớn và tự đặt từ bí mật đố người thương!',
     emoji: '🎋',
     status: 'available',
     playersLabel: '2 – 4 người (có Bot AI)',
@@ -932,7 +932,7 @@ export const COUPLE_GAMES: CoupleGameMeta[] = [
     category: 'couple',
     accentFrom: '#F43F5E',
     accentTo: '#F59E0B',
-    tags: ['240+ từ Việt', 'Đoán không dấu', 'Tự đặt từ bí mật'],
+    tags: ['360 từ Việt', 'Đoán không dấu', 'Tự đặt từ bí mật'],
   },
   {
     id: 'game2048',
@@ -954,9 +954,9 @@ export const COUPLE_GAMES: CoupleGameMeta[] = [
   {
     id: 'truthordare',
     name: 'Thật Lòng Hay Thử Thách 3D',
-    subtitle: 'Quay Chai 3D • 132+ Thẻ Cặp Đôi',
+    subtitle: 'Quay Chai 3D • 210 Thẻ Cặp Đôi',
     description:
-      'Quay chai thủy tinh 3D Three.js lãng mạn với hơn 132 thẻ Thật Lòng & Thử Thách 3 cấp độ (Ngọt Ngào, Hài Hước, Lãng Mạn) — tự thêm thẻ bí mật của riêng hai đứa!',
+      'Quay chai thủy tinh 3D Three.js lãng mạn với 210 thẻ Thật Lòng & Thử Thách 3 cấp độ (Ngọt Ngào, Hài Hước, Lãng Mạn) — tự thêm thẻ bí mật của riêng hai đứa!',
     emoji: '🍾',
     status: 'available',
     playersLabel: '2 – 4 người (có Bot AI)',
@@ -966,7 +966,7 @@ export const COUPLE_GAMES: CoupleGameMeta[] = [
     category: 'couple',
     accentFrom: '#FF6B8B',
     accentTo: '#A855F7',
-    tags: ['Quay chai 3D', '132+ thẻ cặp đôi', 'Tự thêm thẻ riêng'],
+    tags: ['Quay chai 3D', '210 thẻ cặp đôi', 'Tự thêm thẻ riêng'],
   },
   {
     id: 'minisoccer',
@@ -1022,9 +1022,9 @@ export const COUPLE_GAMES: CoupleGameMeta[] = [
   {
     id: 'lovematch',
     name: 'Đoán Ý Người Thương',
-    subtitle: '84+ Câu Hỏi • Thước Đo Tâm Đầu Ý Hợp',
+    subtitle: '144 Câu Hỏi • Thước Đo Tâm Đầu Ý Hợp',
     description:
-      '84 câu hỏi tiếng Việt cực ngọt, hài hước và sâu sắc với 2 chế độ "Ai hay... hơn?" & "Đoán gu người thương"! Chọn bí mật rồi cùng mở khóa độ ăn ý 0–100%!',
+      '144 câu hỏi tiếng Việt cực ngọt, hài hước và sâu sắc với 2 chế độ "Ai hay... hơn?" & "Đoán gu người thương"! Chọn bí mật rồi cùng mở khóa độ ăn ý 0–100%!',
     emoji: '💌',
     status: 'available',
     playersLabel: '2 người (đấu Bot hoặc Online)',
@@ -1034,7 +1034,7 @@ export const COUPLE_GAMES: CoupleGameMeta[] = [
     category: 'couple',
     accentFrom: '#FF6B8B',
     accentTo: '#F43F5E',
-    tags: ['84+ câu hỏi Việt', 'Chọn bí mật', 'Thước đo 100%'],
+    tags: ['144 câu hỏi Việt', 'Chọn bí mật', 'Thước đo 100%'],
   },
   {
     id: 'snakebattle',
@@ -1141,9 +1141,9 @@ export const COUPLE_GAMES: CoupleGameMeta[] = [
   {
     id: 'wordle',
     name: 'Đoán Từ 5 Chữ',
-    subtitle: 'Wordle Đôi • 164+ Từ Tiếng Việt',
+    subtitle: 'Wordle Đôi • 230 Từ Tiếng Việt',
     description:
-      'Thử thách Wordle tiếng Việt 5 chữ cái cực cuốn với 164+ từ quen thuộc! Lật ô Xanh/Vàng suy luận nhanh hơn người thương, có gợi ý nghĩa dễ thương và theo dõi tiến độ đối thủ trực tiếp!',
+      'Thử thách Wordle tiếng Việt 5 chữ cái cực cuốn với 230 từ quen thuộc! Lật ô Xanh/Vàng suy luận nhanh hơn người thương, có gợi ý nghĩa dễ thương và theo dõi tiến độ đối thủ trực tiếp!',
     emoji: '🔤',
     status: 'available',
     playersLabel: '2 người (đấu Bot hoặc Online)',
@@ -1153,7 +1153,7 @@ export const COUPLE_GAMES: CoupleGameMeta[] = [
     category: 'couple',
     accentFrom: '#10B981',
     accentTo: '#F59E0B',
-    tags: ['164+ từ 5 chữ', 'Đua song song', 'Gợi ý thông minh'],
+    tags: ['230 từ 5 chữ', 'Đua song song', 'Gợi ý thông minh'],
   },
   {
     id: 'simonsays',
@@ -1328,9 +1328,9 @@ export const COUPLE_GAMES: CoupleGameMeta[] = [
   {
     id: 'lovestory',
     name: 'Chuyện Tình Hài Hước',
-    subtitle: '3 Kịch Bản 5 Chương • Cùng Viết Truyện Đôi',
+    subtitle: '6 Kịch Bản 5 Chương • Cùng Viết Truyện Đôi',
     description:
-      'Cùng người thương bí mật chọn tình tiết bất ngờ qua 5 chương chuyện dở khóc dở cười (Đà Lạt, Nấu Ăn, Hẹn Hò Đầu) rồi đọc trọn bộ Cuốn Truyện Của Hai Đứa siêu lầy lội!',
+      'Cùng người thương bí mật chọn tình tiết bất ngờ qua 6 kịch bản 5 chương (120 tình tiết dở khóc dở cười) rồi đọc trọn bộ Cuốn Truyện Của Hai Đứa siêu lầy lội!',
     emoji: '📖',
     status: 'available',
     playersLabel: '2 người (đấu Bot hoặc Online)',
@@ -1340,7 +1340,7 @@ export const COUPLE_GAMES: CoupleGameMeta[] = [
     category: 'couple',
     accentFrom: '#F43F5E',
     accentTo: '#A855F7',
-    tags: ['3 kịch bản Việt', '60 tình tiết lầy', 'Cuốn truyện đôi'],
+    tags: ['6 kịch bản Việt', '120 tình tiết lầy', 'Cuốn truyện đôi'],
   },
   {
     id: 'mancala',
@@ -1396,9 +1396,9 @@ export const COUPLE_GAMES: CoupleGameMeta[] = [
   {
     id: 'thisorthat',
     name: 'Chọn Một Trong Hai',
-    subtitle: '104 Tình Huống Cặp Đôi • Đo Độ Cùng Gu',
+    subtitle: '160 Tình Huống Cặp Đôi • Đo Độ Cùng Gu',
     description:
-      '104 câu hỏi "Bạn chọn A hay B?" siêu cuốn chia 4 gói Tình Yêu, Ăn Uống, Du Lịch và Siêu Hài! Khóa chọn bí mật rồi cùng lật bài xem hai đứa có cùng gu 100% không nhé!',
+      '160 câu hỏi "Bạn chọn A hay B?" siêu cuốn chia 4 gói Tình Yêu, Ăn Uống, Du Lịch và Siêu Hài! Khóa chọn bí mật rồi cùng lật bài xem hai đứa có cùng gu 100% không nhé!',
     emoji: '⚖️',
     status: 'available',
     playersLabel: '2 người (đấu Bot hoặc Online)',
@@ -1408,7 +1408,7 @@ export const COUPLE_GAMES: CoupleGameMeta[] = [
     category: 'couple',
     accentFrom: '#EC4899',
     accentTo: '#0EA5E9',
-    tags: ['104 tình huống Việt', '4 chủ đề cuốn', 'Đo độ cùng gu %'],
+    tags: ['160 tình huống Việt', '4 chủ đề cuốn', 'Đo độ cùng gu %'],
   },
   {
     id: 'minigo',
@@ -1600,9 +1600,9 @@ export const COUPLE_GAMES: CoupleGameMeta[] = [
   {
     id: 'typinglove',
     name: 'Đua Gõ Thơ Tình',
-    subtitle: 'Trò #80 • 80 Câu Thơ & Lời Yêu Việt Nam',
+    subtitle: '140 Câu Thơ & Lời Yêu Việt Nam • Đua WPM',
     description:
-      'Tác phẩm kỷ niệm #80 Góc Game Hai Đứa 4.5 Century! Chạm nhanh các thẻ từ tiếng Việt hoặc gõ bàn phím hoàn thành 80 câu thơ & lời tỏ tình siêu ngọt để ghi tốc độ WPM kỷ lục!',
+      'Chạm nhanh các thẻ từ tiếng Việt hoặc gõ bàn phím hoàn thành 140 câu thơ & lời tỏ tình siêu ngọt chia 4 chủ đề để ghi tốc độ WPM kỷ lục!',
     emoji: '⌨️',
     status: 'available',
     playersLabel: '2 người (đấu Bot hoặc Online)',
@@ -1612,7 +1612,7 @@ export const COUPLE_GAMES: CoupleGameMeta[] = [
     category: 'couple',
     accentFrom: '#F43F5E',
     accentTo: '#A855F7',
-    tags: ['80 thơ & lời yêu', '1 chạm hoặc gõ phím', 'Đo tốc độ WPM'],
+    tags: ['140 thơ & lời yêu', '1 chạm hoặc gõ phím', 'Đo tốc độ WPM'],
   },
   {
     id: 'domino',
@@ -1872,9 +1872,9 @@ export const COUPLE_GAMES: CoupleGameMeta[] = [
   {
     id: 'vietriddles',
     name: 'Đố Vui Dân Gian',
-    subtitle: '80 Câu Đố Việt Nam • 4 Chủ Đề & Trợ Giúp 50/50',
+    subtitle: '120 Câu Đố Việt Nam • 4 Chủ Đề & Trợ Giúp 50/50',
     description:
-      'Kho báu 80 câu đố dân gian, trái cây, con vật và đố mẹo cười xỉu đậm chất Việt Nam trên cuộn giấy tre ấm cúng! Trả lời nối chuỗi cộng điểm thưởng, dùng trợ giúp 50/50 và cười nghiêng ngả cùng nửa kia!',
+      'Kho báu 120 câu đố dân gian, trái cây, con vật và đố mẹo cười xỉu đậm chất Việt Nam trên cuộn giấy tre ấm cúng! Trả lời nối chuỗi cộng điểm thưởng, dùng trợ giúp 50/50 và cười nghiêng ngả cùng nửa kia!',
     emoji: '🎋',
     status: 'available',
     playersLabel: '2 người (đấu Bot hoặc Online)',
@@ -1884,7 +1884,7 @@ export const COUPLE_GAMES: CoupleGameMeta[] = [
     category: 'folk',
     accentFrom: '#B91C1C',
     accentTo: '#15803D',
-    tags: ['80 câu đố Việt', '4 gói chủ đề', 'Trợ giúp 50/50'],
+    tags: ['120 câu đố Việt', '4 gói chủ đề', 'Trợ giúp 50/50'],
   },
   {
     id: 'mahjongsol',
@@ -1940,9 +1940,9 @@ export const COUPLE_GAMES: CoupleGameMeta[] = [
   {
     id: 'lanternsky',
     name: 'Đèn Trời Ước Nguyện',
-    subtitle: 'Kỷ Niệm Trò Thứ #100 • 60 Lời Chúc & Đêm Đèn Hội An',
+    subtitle: 'Kỷ Niệm Trò Thứ #100 • 80 Lời Chúc & Đêm Đèn Hội An',
     description:
-      'Tác phẩm kỷ niệm trò chơi thứ #100 của Góc Game Hai Đứa 5.0! Chọn sắc đèn lồng lung linh, gửi gắm 60 lời ước nguyện ngọt ngào (hoặc tự viết lời chúc riêng) rồi cùng thả đèn sáng rực bầu trời sao Hội An!',
+      'Tác phẩm kỷ niệm trò chơi thứ #100 của Góc Game Hai Đứa! Chọn sắc đèn lồng lung linh, gửi gắm 80 lời ước nguyện ngọt ngào (hoặc tự viết lời chúc riêng) rồi cùng thả đèn sáng rực bầu trời sao Hội An!',
     emoji: '🏮',
     status: 'available',
     playersLabel: '2 người (đấu Bot hoặc Online)',
@@ -1952,7 +1952,7 @@ export const COUPLE_GAMES: CoupleGameMeta[] = [
     category: 'couple',
     accentFrom: '#E11D48',
     accentTo: '#F59E0B',
-    tags: ['Kỷ niệm Trò #100', '60 lời ước & tự viết', 'Đèn đôi đồng điệu'],
+    tags: ['Kỷ niệm Trò #100', '80 lời ước & tự viết', 'Đèn đôi đồng điệu'],
   },
 ];
 

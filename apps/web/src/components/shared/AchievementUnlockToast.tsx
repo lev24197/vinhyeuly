@@ -24,15 +24,19 @@ export function AchievementUnlockToast() {
   const [queue, setQueue] = useState<AchievementUnlockBadge[]>([]);
 
   useEffect(() => {
+    if (typeof window === 'undefined') return;
     const handleUnlock = (event: Event) => {
       const incoming = (event as CustomEvent<AchievementUnlockBadge[]>).detail;
       if (!Array.isArray(incoming) || incoming.length === 0) return;
 
       setQueue((prev) => {
-        const existingIds = new Set(prev.map((item) => item.id));
-        const additions = incoming.filter(
-          (item) => item && typeof item.id === 'string' && !existingIds.has(item.id),
-        );
+        const seenIds = new Set(prev.map((item) => item.id));
+        const additions: AchievementUnlockBadge[] = [];
+        for (const item of incoming) {
+          if (!item || typeof item.id !== 'string' || seenIds.has(item.id)) continue;
+          seenIds.add(item.id);
+          additions.push(item);
+        }
         return additions.length > 0 ? [...prev, ...additions] : prev;
       });
     };
@@ -71,6 +75,8 @@ export function AchievementUnlockToast() {
     <div
       role="status"
       aria-live="polite"
+      aria-atomic="true"
+      aria-label={`Mở khóa huy hiệu: ${current.title}`}
       data-achievement-toast="active"
       data-achievement-id={current.id}
       className="fixed bottom-3 left-1/2 -translate-x-1/2 z-[65] pointer-events-none max-w-[calc(100vw-24px)]"

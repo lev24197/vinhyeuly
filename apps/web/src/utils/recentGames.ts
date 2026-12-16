@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import type { GameId } from '@couple-games/shared';
+import { isGameId, type GameId } from '@couple-games/shared';
 
 export const RECENT_GAMES_STORAGE_KEY = 'gg2d_recent_games_v1';
 export const RECENT_GAMES_CHANGE_EVENT = 'gg2d:recent-games-change';
@@ -10,17 +10,28 @@ export interface RecentGameEntry {
   playedAt: number;
 }
 
+function getStorageSafe(): Storage | null {
+  try {
+    if (typeof globalThis !== 'undefined' && 'localStorage' in globalThis && globalThis.localStorage) {
+      return globalThis.localStorage;
+    }
+  } catch {
+    // Ignore Safari Private Mode / sandboxed storage errors
+  }
+  return null;
+}
+
 function normalizeEntries(raw: unknown): RecentGameEntry[] {
   if (!Array.isArray(raw)) return [];
-  const seen = new Set<string>();
+  const seen = new Set<GameId>();
   const result: RecentGameEntry[] = [];
 
   for (const item of raw) {
-    let gameId: string | null = null;
+    let candidateId: string | null = null;
     let playedAt = Date.now();
 
     if (typeof item === 'string' && item.trim().length > 0) {
-      gameId = item.trim();
+      candidateId = item.trim();
     } else if (
       item &&
       typeof item === 'object' &&
@@ -28,17 +39,17 @@ function normalizeEntries(raw: unknown): RecentGameEntry[] {
     ) {
       const candidate = (item as { gameId: string }).gameId.trim();
       if (candidate.length > 0) {
-        gameId = candidate;
+        candidateId = candidate;
         const ts = (item as { playedAt?: unknown }).playedAt;
-        if (typeof ts === 'number' && Number.isFinite(ts)) {
+        if (typeof ts === 'number' && Number.isFinite(ts) && ts > 0) {
           playedAt = ts;
         }
       }
     }
 
-    if (!gameId || seen.has(gameId)) continue;
-    seen.add(gameId);
-    result.push({ gameId: gameId as GameId, playedAt });
+    if (!candidateId || !isGameId(candidateId) || seen.has(candidateId)) continue;
+    seen.add(candidateId);
+    result.push({ gameId: candidateId, playedAt });
     if (result.length >= MAX_RECENT_GAMES) break;
   }
 
@@ -46,9 +57,10 @@ function normalizeEntries(raw: unknown): RecentGameEntry[] {
 }
 
 export function loadRecentGameEntries(): RecentGameEntry[] {
+  const storage = getStorageSafe();
+  if (!storage) return [];
   try {
-    if (typeof localStorage === 'undefined') return [];
-    const raw = localStorage.getItem(RECENT_GAMES_STORAGE_KEY);
+    const raw = storage.getItem(RECENT_GAMES_STORAGE_KEY);
     if (!raw) return [];
     return normalizeEntries(JSON.parse(raw));
   } catch {
@@ -61,37 +73,50 @@ export function loadRecentGameIds(): GameId[] {
 }
 
 function saveRecentGameEntries(entries: RecentGameEntry[]): void {
+  const storage = getStorageSafe();
+  if (!storage) return;
   try {
-    if (typeof localStorage === 'undefined') return;
-    localStorage.setItem(RECENT_GAMES_STORAGE_KEY, JSON.stringify(entries));
+    storage.setItem(RECENT_GAMES_STORAGE_KEY, JSON.stringify(entries));
   } catch {
     // Ignore storage quota or private-browsing errors
   }
 }
 
 export function recordRecentGame(gameId: GameId): RecentGameEntry[] {
-  const existing = loadRecentGameEntries().filter((entry) => entry.gameId !== gameId);
+  const existing = loadRecentGameEntries();
+  if (!isGameId(gameId)) {
+    return existing;
+  }
+
   const next: RecentGameEntry[] = [
     { gameId, playedAt: Date.now() },
-    ...existing,
+    ...existing.filter((entry) => entry.gameId !== gameId),
   ].slice(0, MAX_RECENT_GAMES);
 
   saveRecentGameEntries(next);
 
-  if (typeof window !== 'undefined') {
-    window.dispatchEvent(
-      new CustomEvent<RecentGameEntry[]>(RECENT_GAMES_CHANGE_EVENT, { detail: next })
-    );
+  if (typeof window !== 'undefined' && typeof window.dispatchEvent === 'function') {
+    try {
+      window.dispatchEvent(
+        new CustomEvent<RecentGameEntry[]>(RECENT_GAMES_CHANGE_EVENT, { detail: next })
+      );
+    } catch {
+      // Ignore event dispatch errors
+    }
   }
   return next;
 }
 
 export function clearRecentGames(): void {
   saveRecentGameEntries([]);
-  if (typeof window !== 'undefined') {
-    window.dispatchEvent(
-      new CustomEvent<RecentGameEntry[]>(RECENT_GAMES_CHANGE_EVENT, { detail: [] })
-    );
+  if (typeof window !== 'undefined' && typeof window.dispatchEvent === 'function') {
+    try {
+      window.dispatchEvent(
+        new CustomEvent<RecentGameEntry[]>(RECENT_GAMES_CHANGE_EVENT, { detail: [] })
+      );
+    } catch {
+      // Ignore event dispatch errors
+    }
   }
 }
 
@@ -99,12 +124,13 @@ export function useRecentGameIds(): GameId[] {
   const [recentIds, setRecentIds] = useState<GameId[]>(() => loadRecentGameIds());
 
   useEffect(() => {
+    if (typeof window === 'undefined') return;
     const sync = () => setRecentIds(loadRecentGameIds());
 
     const handleCustom = (event: Event) => {
       const detail = (event as CustomEvent<RecentGameEntry[]>).detail;
       if (Array.isArray(detail)) {
-        setRecentIds(detail.map((entry) => entry.gameId));
+        setRecentIds(normalizeEntries(detail).map((entry) => entry.gameId));
       } else {
         sync();
       }

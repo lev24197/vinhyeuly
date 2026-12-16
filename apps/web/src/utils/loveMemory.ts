@@ -51,7 +51,7 @@ export const DAILY_SWEET_PROMPTS: readonly string[] = [
   'Nếu được tặng nhau 15 phút không điện thoại tối nay, hai đứa muốn làm gì? 🌙',
   'Một bài hát nghe lên là nghĩ ngay tới người yêu của bạn? 🎵',
   'Hôm nay nửa kia có mệt không — nhớ gửi một cái ôm thật chặt nha 🤗',
-  'Trong 12 trò ở Góc Game Hai Đứa, trò nào hai đứa chơi cười nhiều nhất? 😄',
+  'Trong 100 trò ở Góc Game Hai Đứa, trò nào hai đứa chơi cười nhiều nhất? 😄',
   'Lần gần nhất hai đứa chụp ảnh chung là ở đâu — sắp tới làm thêm bộ mới nhé 📸',
   'Điều gì ở nửa kia làm bạn thấy yên tâm nhất mỗi khi ở cạnh? 🌷',
   'Nếu hôm nay trời đổ mưa bất chợt, hai đứa đi ăn lẩu hay ở nhà xem phim? 🍲',
@@ -71,6 +71,21 @@ export const DAILY_SWEET_PROMPTS: readonly string[] = [
   'Mùa nào trong năm hai đứa thấy lãng mạn nhất khi nắm tay đi dạo? 🍂',
   'Gửi ngay một icon trái tim cho nửa kia để nạp đầy năng lượng yêu thương ❤️',
   'Cảm ơn vì đã luôn ở bên nhau — chơi thêm một ván thật vui tối nay nhé! 🎉',
+  'Nếu thả một chiếc Đèn Trời Ước Nguyện đêm nay, bạn sẽ viết điều ước gì cho hai đứa? 🏮',
+  'Thức uống nào khiến bạn muốn gọi ngay hai ly — một cho mình, một cho nửa kia? ☕',
+  'Khoảnh khắc bình dị nào trong tuần này làm bạn thấy thật may mắn vì có người ấy? 🌟',
+  'Nếu hai đứa được chọn một bản nhạc nền Lo-Fi cho tối nay, chọn Anh Đào, Đà Lạt hay Đêm Tokyo? 🌃',
+  'Hôm nay nhớ ghé cho bé Thú Cưng của hai đứa ăn bánh quy tim và vuốt ve bé nha 🐾',
+  'Một địa điểm ở Việt Nam mà hai đứa muốn cùng nắm tay đi ngắm hoàng hôn nhất? 🌅',
+  'Nếu thắng Cúp BO3 tối nay, bạn muốn người thua đãi món ăn vặt nào nhất? 🏆',
+  'Một lời nhắn ngắn gọn gửi tới nửa kia của 1 năm nữa: bạn muốn nói điều gì? 💌',
+  'Lần gần nhất hai đứa cười đến chảy nước mắt cùng nhau là vì chuyện gì nhỉ? 😂',
+  'Gieo thử một Quẻ Tình Duyên hôm nay xem vận may tình yêu gợi ý trò chơi nào nha! 🍀',
+  'Một điều nhỏ xíu nửa kia hay làm cho bạn mà lúc nào cũng khiến bạn thấy ấm lòng? 💖',
+  'Nếu tối nay hai đứa nấu chung một bữa tối tại nhà, ai là bếp trưởng, ai là phụ bếp? 🍳',
+  'Trong Danh Sách Ước Mơ của hai đứa, gạch đầu dòng nào bạn muốn thực hiện sớm nhất? ✨',
+  'Giữa một buổi dạo biển đêm lộng gió và một chiều cà phê ngắm mưa, bạn chọn bên nào? 🌊',
+  'Nhắc nhẹ: dù ngày hôm nay bận rộn tới đâu, hãy dành cho nhau một cái ôm thật ấm nhé 💕',
 ];
 
 const MS_PER_DAY = 86_400_000;
@@ -270,7 +285,8 @@ export function getShuffledPrompt(
   if (count <= 1) {
     return { index: 0, prompt: DAILY_SWEET_PROMPTS[0] };
   }
-  const safeRand = Math.min(0.9999999, Math.max(0, Number.isFinite(randFloat()) ? randFloat() : 0));
+  const rawR = randFloat();
+  const safeRand = Math.min(0.9999999, Math.max(0, Number.isFinite(rawR) ? rawR : 0));
   const step = 1 + Math.floor(safeRand * (count - 1));
   const nextIndex = ((currentIndex % count) + count + step) % count;
   return {

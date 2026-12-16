@@ -18,7 +18,11 @@ import {
 } from 'three';
 import { getGoldTrimTexture, getWoodBoardTexture } from './ProceduralTextures';
 import { ThreeStageManager } from './ThreeStageManager';
-import { useEffectiveGraphicsProfile } from './quality';
+import {
+  prefersReducedMotion,
+  useEffectiveGraphicsProfile,
+  usePrefersReducedMotion,
+} from './quality';
 
 export interface SpinBottle3DProps {
   spinning: boolean;
@@ -104,8 +108,10 @@ export function SpinBottle3D({
   className = '',
 }: SpinBottle3DProps) {
   const profile = useEffectiveGraphicsProfile();
+  const reducedMotion = usePrefersReducedMotion();
   const containerRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<ThreeStageManager | null>(null);
+  const snapBottleRef = useRef<((angleRad: number) => void) | null>(null);
   const [fallbackMode, setFallbackMode] = useState(false);
 
   const onCompleteRef = useRef(onSpinComplete);
@@ -134,6 +140,26 @@ export function SpinBottle3D({
     prevSpinningRef.current = spinning;
 
     if (startedNewSpin) {
+      if (reducedMotion || prefersReducedMotion()) {
+        // Instant crisp settle onto exact targetAngleRad with 1 static 3D frame (0 long spin loop!)
+        animStateRef.current = {
+          active: false,
+          elapsed: SPIN_DURATION_SECONDS,
+          startAngle: targetAngleRad,
+          endAngle: targetAngleRad,
+          currentAngle: targetAngleRad,
+          completedForSpin: true,
+        };
+        const targetDeg = (targetAngleRad * 180) / Math.PI;
+        fallbackBaseRef.current = targetDeg;
+        setFallbackAngleDeg(targetDeg);
+        snapBottleRef.current?.(targetAngleRad);
+        const timer = window.setTimeout(() => {
+          onCompleteRef.current?.();
+        }, 60);
+        return () => window.clearTimeout(timer);
+      }
+
       const start = animStateRef.current.currentAngle;
       const fullTurns = Math.PI * 2 * 5;
       const normalizedTarget = ((targetAngleRad % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
@@ -166,9 +192,16 @@ export function SpinBottle3D({
     } else if (!spinning && !animStateRef.current.active) {
       animStateRef.current.currentAngle = targetAngleRad;
       animStateRef.current.endAngle = targetAngleRad;
-      stageRef.current?.wake(80);
+      if (reducedMotion || prefersReducedMotion()) {
+        const targetDeg = (targetAngleRad * 180) / Math.PI;
+        fallbackBaseRef.current = targetDeg;
+        setFallbackAngleDeg(targetDeg);
+        snapBottleRef.current?.(targetAngleRad);
+      } else {
+        stageRef.current?.wake(80);
+      }
     }
-  }, [spinning, targetAngleRad, profile.enableInteractive3D, fallbackMode]);
+  }, [spinning, targetAngleRad, profile.enableInteractive3D, fallbackMode, reducedMotion]);
 
   useEffect(() => {
     if (!profile.enableInteractive3D) {
@@ -328,11 +361,30 @@ export function SpinBottle3D({
 
     pivot.rotation.y = -animStateRef.current.currentAngle;
 
+    snapBottleRef.current = (angleRad: number) => {
+      bottleGroup.rotation.x = 0;
+      pivot.position.y = 0.48;
+      pivot.rotation.y = -angleRad;
+      stage.renderOnce();
+    };
+
     // On-demand 60fps spin loop: renders at 60fps while spinning, then sleeps at 0fps when settled!
     stage.startDemandLoop((dt, elapsed) => {
       const anim = animStateRef.current;
 
       if (anim.active) {
+        if (prefersReducedMotion()) {
+          anim.active = false;
+          anim.currentAngle = anim.endAngle;
+          bottleGroup.rotation.x = 0;
+          pivot.position.y = 0.48;
+          pivot.rotation.y = -anim.currentAngle;
+          if (!anim.completedForSpin) {
+            anim.completedForSpin = true;
+            onCompleteRef.current?.();
+          }
+          return false;
+        }
         anim.elapsed += dt;
         const progress = Math.min(1, anim.elapsed / SPIN_DURATION_SECONDS);
         const eased = easeOutQuint(progress);
@@ -368,6 +420,7 @@ export function SpinBottle3D({
 
     return () => {
       stageRef.current = null;
+      snapBottleRef.current = null;
       stage.dispose();
     };
   }, [profile.enableInteractive3D, profile.quality, profile.useLiteMaterials]);
@@ -394,9 +447,11 @@ export function SpinBottle3D({
               className="w-[78%] h-[30%] flex items-center justify-center"
               style={{
                 transform: `rotate(${fallbackAngleDeg}deg)`,
-                transition: spinning
-                  ? `transform ${SPIN_DURATION_SECONDS}s cubic-bezier(0.16, 1, 0.3, 1)`
-                  : 'transform 0.35s ease-out',
+                transition: reducedMotion
+                  ? 'none'
+                  : spinning
+                    ? `transform ${SPIN_DURATION_SECONDS}s cubic-bezier(0.16, 1, 0.3, 1)`
+                    : 'transform 0.35s ease-out',
               }}
             >
               <svg viewBox="0 0 220 72" className="w-full h-full drop-shadow-lg">

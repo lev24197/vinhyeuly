@@ -291,12 +291,58 @@ describe('Three.js Quality & iPhone 60fps Performance CI Guard', () => {
     expect(() => isWebGLSupported()).not.toThrow();
   });
 
-  it('enforces prefers-reduced-motion static 1-frame renderOnce() guard on HubHero3D and GameTable3DBackdrop', () => {
-    for (const file of ['HubHero3D.tsx', 'GameTable3DBackdrop.tsx']) {
+  it('enforces prefers-reduced-motion static 1-frame renderOnce() guard on HubHero3D, GameTable3DBackdrop, DiceRoller3D, and SpinBottle3D', () => {
+    for (const file of ['HubHero3D.tsx', 'GameTable3DBackdrop.tsx', 'DiceRoller3D.tsx', 'SpinBottle3D.tsx']) {
       const src = readFileSync(join(THREE_DIR, file), 'utf8');
       expect(src).toContain('usePrefersReducedMotion');
       expect(src).toContain('stage.renderOnce()');
       expect(src).toContain('stage.dispose()');
     }
+  });
+
+  it('enforces ZERO .roundRect( and ZERO non-zero shadowBlur across ProceduralTextures.ts and all Three.js modules (iOS 15 Safari safe)', () => {
+    const threeFiles = [
+      'ProceduralTextures.ts',
+      'ThreeStageManager.ts',
+      'DiceRoller3D.tsx',
+      'SpinBottle3D.tsx',
+      'Board3DStage.tsx',
+      'HubHero3D.tsx',
+      'GameTable3DBackdrop.tsx',
+    ];
+    const roundRectRe = new RegExp('\\.round' + 'Rect\\s*\\(');
+    const shadowBlurRe = new RegExp('\\.shadow' + 'Blur\\s*=\\s*(?!0\\b)');
+
+    for (const file of threeFiles) {
+      const src = readFileSync(join(THREE_DIR, file), 'utf8');
+      expect(roundRectRe.test(src), `${file} must not call ctx.roundRect()`).toBe(false);
+      expect(shadowBlurRe.test(src), `${file} must not set non-zero ctx.shadowBlur`).toBe(false);
+    }
+
+    const ptSrc = readFileSync(join(THREE_DIR, 'ProceduralTextures.ts'), 'utf8');
+    expect(ptSrc).toContain('ctx.arcTo(');
+    expect(ptSrc).toContain('disposeProceduralTextureCache');
+  });
+
+  it('enforces clean WebGL listener, observer, and GPU VRAM disposal in ThreeStageManager.ts and Board3DStage.tsx', () => {
+    const stageSrc = readFileSync(join(THREE_DIR, 'ThreeStageManager.ts'), 'utf8');
+    expect(stageSrc).toContain("removeEventListener('webglcontextlost'");
+    expect(stageSrc).toContain("removeEventListener('webglcontextrestored'");
+    expect(stageSrc).toContain("removeEventListener('visibilitychange'");
+    expect(stageSrc).toContain('this.resizeObserver.disconnect()');
+    expect(stageSrc).toContain('this.intersectionObserver.disconnect()');
+    expect(stageSrc).toContain('this.renderer.renderLists?.dispose()');
+    expect(stageSrc).toContain('this.renderer.dispose()');
+    expect(stageSrc).toContain('canvas.width = 0');
+    expect(stageSrc).toContain('canvas.height = 0');
+    expect(stageSrc).toContain('Math.min(dpr, profile.maxDpr)');
+
+    const boardSrc = readFileSync(join(THREE_DIR, 'Board3DStage.tsx'), 'utf8');
+    expect(boardSrc).toContain('stage.dispose()');
+    expect(boardSrc).toContain('disposeRemovedPieceGroup');
+    expect(boardSrc).toContain('for (const g of reusableGeoms) g.dispose()');
+    expect(boardSrc).toContain('for (const m of reusableMaterials) m.dispose()');
+    expect(boardSrc).toContain("removeEventListener('pointerdown'");
+    expect(boardSrc).toContain("removeEventListener('pointerup'");
   });
 });

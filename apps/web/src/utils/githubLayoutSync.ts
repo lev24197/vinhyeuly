@@ -27,7 +27,7 @@ export function saveGithubToken(token: string): void {
   const storage = getStorage();
   if (!storage) return;
   try {
-    const trimmed = token.trim();
+    const trimmed = typeof token === 'string' ? token.trim() : '';
     if (trimmed) {
       storage.setItem(GITHUB_PAT_STORAGE_KEY, trimmed);
     } else {
@@ -51,8 +51,10 @@ export function clearGithubToken(): void {
 export async function fetchServerDefaultLayouts(
   baseUrl = '',
 ): Promise<UiLayoutsFile | null> {
+  if (typeof fetch !== 'function') return null;
   try {
-    const endpoint = `${baseUrl.replace(/\/$/, '')}/api/ui-layouts`;
+    const cleanBase = typeof baseUrl === 'string' ? baseUrl.trim().replace(/\/$/, '') : '';
+    const endpoint = `${cleanBase}/api/ui-layouts`;
     const res = await fetch(endpoint, {
       method: 'GET',
       headers: { Accept: 'application/json' },
@@ -70,15 +72,29 @@ export async function saveServerDefaultLayouts(
   file: UiLayoutsFile,
   baseUrl = '',
 ): Promise<{ ok: boolean; data?: UiLayoutsFile; message: string }> {
+  const safeFile = sanitizeLayoutsFile(file);
+  if (!safeFile) {
+    return {
+      ok: false,
+      message: 'Dữ liệu bố cục giao diện không hợp lệ.',
+    };
+  }
+  if (typeof fetch !== 'function') {
+    return {
+      ok: false,
+      message: 'Trình duyệt không hỗ trợ kết nối API máy chủ.',
+    };
+  }
   try {
-    const endpoint = `${baseUrl.replace(/\/$/, '')}/api/ui-layouts`;
+    const cleanBase = typeof baseUrl === 'string' ? baseUrl.trim().replace(/\/$/, '') : '';
+    const endpoint = `${cleanBase}/api/ui-layouts`;
     const res = await fetch(endpoint, {
       method: 'PUT',
       headers: {
         'Content-Type': 'application/json',
         Accept: 'application/json',
       },
-      body: JSON.stringify(file),
+      body: JSON.stringify(safeFile),
     });
 
     const json = (await res.json().catch(() => null)) as {
@@ -94,7 +110,7 @@ export async function saveServerDefaultLayouts(
       };
     }
 
-    const sanitized = sanitizeLayoutsFile(json.data) ?? file;
+    const sanitized = sanitizeLayoutsFile(json.data) ?? safeFile;
     return {
       ok: true,
       data: sanitized,
@@ -140,7 +156,7 @@ export async function pushDefaultLayoutsToGithub({
   path = 'apps/web/src/config/defaultLayouts.json',
   file,
 }: PushGithubLayoutsOptions): Promise<PushGithubLayoutsResult> {
-  const cleanToken = token.trim();
+  const cleanToken = typeof token === 'string' ? token.trim() : '';
   if (!cleanToken) {
     return {
       ok: false,
@@ -148,11 +164,43 @@ export async function pushDefaultLayoutsToGithub({
     };
   }
 
-  const encodedPath = path
+  const safeFile = sanitizeLayoutsFile(file);
+  if (!safeFile) {
+    return {
+      ok: false,
+      message: 'Dữ liệu bố cục giao diện không hợp lệ để đẩy lên GitHub.',
+    };
+  }
+
+  const cleanOwner = typeof owner === 'string' ? owner.trim() : '';
+  const cleanRepo = typeof repo === 'string' ? repo.trim() : '';
+  const cleanBranch = typeof branch === 'string' ? branch.trim() : '';
+  const cleanPath = typeof path === 'string' ? path.trim().replace(/^\/+/, '') : '';
+  if (
+    !cleanOwner ||
+    !cleanRepo ||
+    !cleanBranch ||
+    !cleanPath ||
+    cleanPath.split('/').some((seg) => !seg || seg === '.' || seg === '..')
+  ) {
+    return {
+      ok: false,
+      message: 'Đường dẫn repository hoặc tệp GitHub không hợp lệ.',
+    };
+  }
+
+  if (typeof fetch !== 'function') {
+    return {
+      ok: false,
+      message: 'Môi trường hiện tại không hỗ trợ gửi yêu cầu tới GitHub API.',
+    };
+  }
+
+  const encodedPath = cleanPath
     .split('/')
     .map((segment) => encodeURIComponent(segment))
     .join('/');
-  const apiUrl = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/${encodedPath}`;
+  const apiUrl = `https://api.github.com/repos/${encodeURIComponent(cleanOwner)}/${encodeURIComponent(cleanRepo)}/contents/${encodedPath}`;
 
   const authHeaders: Record<string, string> = {
     Authorization: `Bearer ${cleanToken}`,
@@ -163,14 +211,14 @@ export async function pushDefaultLayoutsToGithub({
   try {
     // 1. Read existing file SHA on target branch (if present)
     let existingSha: string | undefined;
-    const getRes = await fetch(`${apiUrl}?ref=${encodeURIComponent(branch)}`, {
+    const getRes = await fetch(`${apiUrl}?ref=${encodeURIComponent(cleanBranch)}`, {
       method: 'GET',
       headers: authHeaders,
     });
 
     if (getRes.ok) {
       const meta = (await getRes.json()) as { sha?: string };
-      if (typeof meta.sha === 'string') {
+      if (typeof meta?.sha === 'string') {
         existingSha = meta.sha;
       }
     } else if (getRes.status === 401 || getRes.status === 403) {
@@ -186,11 +234,11 @@ export async function pushDefaultLayoutsToGithub({
     }
 
     // 2. Commit updated JSON directly via GitHub Contents API
-    const prettyJson = `${JSON.stringify({ ...file, updatedAt: Date.now() }, null, 2)}\n`;
+    const prettyJson = `${JSON.stringify({ ...safeFile, updatedAt: Date.now() }, null, 2)}\n`;
     const bodyPayload: Record<string, unknown> = {
       message: 'chore(ui): update global default mobile layouts from HUD Studio',
       content: utf8ToBase64(prettyJson),
-      branch,
+      branch: cleanBranch,
     };
     if (existingSha) {
       bodyPayload.sha = existingSha;

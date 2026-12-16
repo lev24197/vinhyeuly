@@ -51,6 +51,30 @@ function normalizeSuit(suit: PlayingCardSuitInput): CanonicalSuit {
   }
 }
 
+const SUIT_VI_LABELS: Record<CanonicalSuit, string> = {
+  spades: 'Bích',
+  clubs: 'Chuồn',
+  diamonds: 'Rô',
+  hearts: 'Cơ',
+};
+
+function formatVietnameseCardAriaLabel(
+  rank: string,
+  suit: CanonicalSuit,
+  faceDown: boolean,
+  badge?: string,
+): string {
+  if (faceDown) return 'Lá bài úp';
+  const trimmed = rank.trim();
+  const upper = trimmed.toUpperCase();
+  if (upper === 'JOKER' || upper === 'JK') {
+    return badge ? `Bài Joker (${badge})` : 'Bài Joker';
+  }
+  const rankVi = upper === 'A' ? 'Át' : trimmed;
+  const base = `${rankVi} ${SUIT_VI_LABELS[suit]}`;
+  return badge ? `${base} (${badge})` : base;
+}
+
 function SuitSvg({ suit, className = '' }: { suit: CanonicalSuit; className?: string }) {
   if (suit === 'spades') {
     return (
@@ -326,6 +350,7 @@ export function PlayingCardV3({
         : '';
 
   const sharedClass = `relative inline-flex shrink-0 select-none transition-all duration-150 ${sz.card} ${stateClasses} ${interactiveClasses} ${disabledClasses} ${animClass} ${className}`;
+  const cardAriaLabel = formatVietnameseCardAriaLabel(rank, canonicalSuit, faceDown, badge);
 
   if (onClick) {
     return (
@@ -334,7 +359,7 @@ export function PlayingCardV3({
         onClick={disabled ? undefined : onClick}
         disabled={disabled}
         aria-pressed={selected}
-        aria-label={faceDown ? 'Lá bài úp' : `Lá bài ${rank} ${canonicalSuit}`}
+        aria-label={cardAriaLabel}
         className={sharedClass}
       >
         {cardInner}
@@ -343,10 +368,7 @@ export function PlayingCardV3({
   }
 
   return (
-    <div
-      className={sharedClass}
-      aria-label={faceDown ? 'Lá bài úp' : `Lá bài ${rank} ${canonicalSuit}`}
-    >
+    <div role="img" className={sharedClass} aria-label={cardAriaLabel}>
       {cardInner}
     </div>
   );

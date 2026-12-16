@@ -853,3 +853,13 @@ export function getDiscLabelTexture(
   }
   return finalizeTexture(key, canvas, { srgb: true });
 }
+
+/**
+ * Explicitly disposes every cached procedural CanvasTexture and resets the cache.
+ */
+export function disposeProceduralTextureCache(): void {
+  for (const tex of textureCache.values()) {
+    tex.dispose();
+  }
+  textureCache.clear();
+}
