@@ -3,8 +3,67 @@ import { loadSoundEnabled, saveSoundEnabled } from './storage';
 export type BgmTrackId = 'sakura' | 'piano' | 'cafe';
 
 const MUSIC_KEY = 'gg2d_music_enabled_v1';
+const BGM_VOLUME_KEY = 'gg2d_bgm_vol_v1';
+const SFX_VOLUME_KEY = 'gg2d_sfx_vol_v1';
+const HAPTICS_KEY = 'gg2d_haptics_v1';
+const DEFAULT_BGM_VOLUME = 0.7;
+const DEFAULT_SFX_VOLUME = 0.85;
+
 export const BGM_TRACK_STORAGE_KEY = 'gg2d_bgm_track_v1';
 export const BGM_TRACK_CHANGE_EVENT = 'gg2d:bgm-track-change';
+export const AUDIO_SETTINGS_CHANGE_EVENT = 'gg2d-audio-settings-change';
+
+function clamp01(value: number): number {
+  if (!Number.isFinite(value)) return 0;
+  return Math.max(0, Math.min(1, value));
+}
+
+function dispatchAudioSettingsChange(): void {
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent(AUDIO_SETTINGS_CHANGE_EVENT));
+  }
+}
+
+function loadVolume(key: string, fallback: number): number {
+  try {
+    if (typeof localStorage === 'undefined') return fallback;
+    const raw = localStorage.getItem(key);
+    if (raw === null) return fallback;
+    const parsed = Number(raw);
+    return Number.isFinite(parsed) ? clamp01(parsed) : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+function saveVolume(key: string, value: number): void {
+  try {
+    if (typeof localStorage === 'undefined') return;
+    localStorage.setItem(key, String(clamp01(value)));
+  } catch {
+    // ignore
+  }
+}
+
+function loadHapticsSetting(): boolean {
+  try {
+    if (typeof localStorage === 'undefined') return true;
+    const raw = localStorage.getItem(HAPTICS_KEY);
+    if (raw === null) return true;
+    return raw !== 'false';
+  } catch {
+    return true;
+  }
+}
+
+function saveHapticsSetting(enabled: boolean): void {
+  try {
+    if (typeof localStorage === 'undefined') return;
+    localStorage.setItem(HAPTICS_KEY, String(enabled));
+  } catch {
+    // ignore
+  }
+}
 
 function isValidBgmTrack(value: unknown): value is BgmTrackId {
   return value === 'sakura' || value === 'piano' || value === 'cafe';
@@ -105,6 +164,7 @@ const BGM_TRACKS: Record<BgmTrackId, BgmTrackDefinition> = {
 };
 
 export function triggerHaptic(kind: 'light' | 'medium' | 'success'): void {
+  if (!soundManager.getHapticsEnabled()) return;
   try {
     if (typeof navigator === 'undefined' || typeof navigator.vibrate !== 'function') return;
     if (kind === 'light') {
@@ -124,6 +184,9 @@ class SoundManager {
   private enabled = loadSoundEnabled();
   private musicEnabled = loadMusicEnabled();
   private bgmTrack: BgmTrackId = loadBgmTrack();
+  private bgmVolume = loadVolume(BGM_VOLUME_KEY, DEFAULT_BGM_VOLUME);
+  private sfxVolume = loadVolume(SFX_VOLUME_KEY, DEFAULT_SFX_VOLUME);
+  private hapticsEnabled = loadHapticsSetting();
   private musicTimer: ReturnType<typeof setInterval> | null = null;
   private musicMasterGain: GainNode | null = null;
   private musicChordIndex = 0;
@@ -140,6 +203,7 @@ class SoundManager {
     } else if (this.musicEnabled) {
       this.startMusicLoop();
     }
+    dispatchAudioSettingsChange();
   }
 
   isMusicEnabled(): boolean {
@@ -154,6 +218,45 @@ class SoundManager {
     } else {
       this.stopMusicLoop();
     }
+    dispatchAudioSettingsChange();
+  }
+
+  getBgmVolume(): number {
+    return this.bgmVolume;
+  }
+
+  setBgmVolume(v: number): void {
+    const next = clamp01(v);
+    this.bgmVolume = next;
+    saveVolume(BGM_VOLUME_KEY, next);
+    if (this.ctx && this.musicMasterGain && this.musicEnabled && this.enabled) {
+      const now = this.ctx.currentTime;
+      const targetGain = next <= 0.001 ? 0.0001 : next * 1.25;
+      this.musicMasterGain.gain.cancelScheduledValues(now);
+      this.musicMasterGain.gain.setTargetAtTime(targetGain, now, 0.06);
+    }
+    dispatchAudioSettingsChange();
+  }
+
+  getSfxVolume(): number {
+    return this.sfxVolume;
+  }
+
+  setSfxVolume(v: number): void {
+    const next = clamp01(v);
+    this.sfxVolume = next;
+    saveVolume(SFX_VOLUME_KEY, next);
+    dispatchAudioSettingsChange();
+  }
+
+  getHapticsEnabled(): boolean {
+    return this.hapticsEnabled;
+  }
+
+  setHapticsEnabled(on: boolean): void {
+    this.hapticsEnabled = Boolean(on);
+    saveHapticsSetting(this.hapticsEnabled);
+    dispatchAudioSettingsChange();
   }
 
   getBgmTrack(): BgmTrackId {
@@ -200,15 +303,17 @@ class SoundManager {
     volume = 0.08,
     delay = 0
   ): void {
+    if (this.sfxVolume <= 0.001) return;
     const ctx = this.getCtx();
     if (!ctx) return;
+    const scaledVolume = Math.max(0.0002, volume * this.sfxVolume);
     const now = ctx.currentTime + delay;
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
     osc.type = type;
     osc.frequency.setValueAtTime(freq, now);
-    gain.gain.setValueAtTime(0.001, now);
-    gain.gain.exponentialRampToValueAtTime(volume, now + 0.015);
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.exponentialRampToValueAtTime(scaledVolume, now + 0.015);
     gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
     osc.connect(gain);
     gain.connect(ctx.destination);
@@ -275,13 +380,14 @@ class SoundManager {
     const ctx = this.getCtx();
     if (!ctx) return;
 
+    const targetGain = this.bgmVolume <= 0.001 ? 0.0001 : this.bgmVolume * 1.25;
     if (!this.musicMasterGain) {
       this.musicMasterGain = ctx.createGain();
-      this.musicMasterGain.gain.setValueAtTime(0.9, ctx.currentTime);
+      this.musicMasterGain.gain.setValueAtTime(targetGain, ctx.currentTime);
       this.musicMasterGain.connect(ctx.destination);
     } else {
       this.musicMasterGain.gain.cancelScheduledValues(ctx.currentTime);
-      this.musicMasterGain.gain.setTargetAtTime(0.9, ctx.currentTime, 0.15);
+      this.musicMasterGain.gain.setTargetAtTime(targetGain, ctx.currentTime, 0.15);
     }
 
     const trackDef = BGM_TRACKS[this.bgmTrack] ?? BGM_TRACKS.sakura;
@@ -343,6 +449,7 @@ class SoundManager {
 
   /** Tactile ceramic/wood stone click for Caro & board moves */
   playStone(): void {
+    if (this.sfxVolume <= 0.001) return;
     const ctx = this.getCtx();
     if (!ctx) return;
     const now = ctx.currentTime;
@@ -351,8 +458,8 @@ class SoundManager {
     osc.type = 'triangle';
     osc.frequency.setValueAtTime(520, now);
     osc.frequency.exponentialRampToValueAtTime(190, now + 0.055);
-    gain.gain.setValueAtTime(0.001, now);
-    gain.gain.exponentialRampToValueAtTime(0.11, now + 0.005);
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.exponentialRampToValueAtTime(Math.max(0.0002, 0.11 * this.sfxVolume), now + 0.005);
     gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.065);
     osc.connect(gain);
     gain.connect(ctx.destination);
@@ -364,6 +471,7 @@ class SoundManager {
 
   /** Crisp playing-card flick / deal sound */
   playCardDeal(): void {
+    if (this.sfxVolume <= 0.001) return;
     const ctx = this.getCtx();
     if (!ctx) return;
     const now = ctx.currentTime;
@@ -387,8 +495,8 @@ class SoundManager {
     bandpass.Q.setValueAtTime(1.4, now);
 
     const gain = ctx.createGain();
-    gain.gain.setValueAtTime(0.14, now);
-    gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+    gain.gain.setValueAtTime(Math.max(0.0002, 0.14 * this.sfxVolume), now);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
 
     noise.connect(bandpass);
     bandpass.connect(gain);
@@ -401,6 +509,7 @@ class SoundManager {
 
   /** Dramatic celebratory impact for Chặt Heo, Đá Ngựa, Tứ Quý, Ù! */
   playBigHit(): void {
+    if (this.sfxVolume <= 0.001) return;
     const ctx = this.getCtx();
     if (!ctx) return;
     const now = ctx.currentTime;
@@ -410,8 +519,8 @@ class SoundManager {
     bass.type = 'sine';
     bass.frequency.setValueAtTime(160, now);
     bass.frequency.exponentialRampToValueAtTime(48, now + 0.22);
-    bassGain.gain.setValueAtTime(0.001, now);
-    bassGain.gain.exponentialRampToValueAtTime(0.18, now + 0.01);
+    bassGain.gain.setValueAtTime(0.0001, now);
+    bassGain.gain.exponentialRampToValueAtTime(Math.max(0.0002, 0.18 * this.sfxVolume), now + 0.01);
     bassGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.25);
     bass.connect(bassGain);
     bassGain.connect(ctx.destination);
@@ -440,4 +549,28 @@ export function getBgmTrack(): BgmTrackId {
 
 export function setBgmTrack(track: BgmTrackId): void {
   soundManager.setBgmTrack(track);
+}
+
+export function getBgmVolume(): number {
+  return soundManager.getBgmVolume();
+}
+
+export function setBgmVolume(v: number): void {
+  soundManager.setBgmVolume(v);
+}
+
+export function getSfxVolume(): number {
+  return soundManager.getSfxVolume();
+}
+
+export function setSfxVolume(v: number): void {
+  soundManager.setSfxVolume(v);
+}
+
+export function getHapticsEnabled(): boolean {
+  return soundManager.getHapticsEnabled();
+}
+
+export function setHapticsEnabled(on: boolean): void {
+  soundManager.setHapticsEnabled(on);
 }

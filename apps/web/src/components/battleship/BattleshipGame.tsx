@@ -8,6 +8,7 @@ import {
   getBattleshipCurrentPlayer,
   getBattleshipOpponent,
   getBattleshipPlayer,
+  getNextBattleshipBotAction,
   type BattleshipAction,
   type BattleshipOrientation,
   type BattleshipPlacedShip,
@@ -122,6 +123,16 @@ export function BattleshipGame({
   const [showRulesModal, setShowRulesModal] = useState(false);
   const [dismissedWinRound, setDismissedWinRound] = useState<number | null>(null);
   const [toastError, setToastError] = useState<string | null>(null);
+  const [hintTarget, setHintTarget] = useState<{
+    row: number;
+    col: number;
+    label: string;
+  } | null>(null);
+  const [calloutRibbon, setCalloutRibbon] = useState<{
+    key: number;
+    text: string;
+    tone: 'hit' | 'sunk';
+  } | null>(null);
   const [copiedInvite, setCopiedInvite] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [revealLocalFleet, setRevealLocalFleet] = useState(false);
@@ -205,13 +216,40 @@ export function BattleshipGame({
     return () => document.removeEventListener('fullscreenchange', onFs);
   }, []);
 
-  // Shot sound feedback
+  // Clear radar hint on turn/phase change
+  useEffect(() => {
+    setHintTarget(null);
+  }, [state.turnCount, state.phase, isMyTurn]);
+
+  useEffect(() => {
+    if (!hintTarget) return;
+    const t = window.setTimeout(() => setHintTarget(null), 3500);
+    return () => window.clearTimeout(t);
+  }, [hintTarget]);
+
+  useEffect(() => {
+    if (!calloutRibbon) return;
+    const t = window.setTimeout(() => setCalloutRibbon(null), 1400);
+    return () => window.clearTimeout(t);
+  }, [calloutRibbon]);
+
+  // Shot sound & 1.4s callout ribbon feedback
   useEffect(() => {
     if (state.turnCount > prevTurnCountRef.current && state.lastShot) {
       if (state.lastShot.sunkShipId) {
         soundManager.playBuild();
+        setCalloutRibbon({
+          key: state.turnCount,
+          text: '🔥 ĐÁNH CHÌM CHIẾN HẠM!',
+          tone: 'sunk',
+        });
       } else if (state.lastShot.result === 'hit') {
         soundManager.playCoin();
+        setCalloutRibbon({
+          key: state.turnCount,
+          text: '💥 TRÚNG TÀU ĐỊCH!',
+          tone: 'hit',
+        });
       } else {
         soundManager.playDice();
       }
@@ -277,7 +315,35 @@ export function BattleshipGame({
     return () => clearTimeout(timer);
   }, [snapshot.recentReactions]);
 
+  const handleRequestHint = () => {
+    if (state.phase !== 'battle' || !isMyTurn) return;
+    const botState: BattleshipState = {
+      ...state,
+      players: state.players.map((p, idx) => ({
+        ...p,
+        isBot: idx === state.currentPlayerIndex,
+      })),
+    };
+    const rec = getNextBattleshipBotAction(botState);
+    if (!rec || rec.type !== 'FIRE_SHOT') {
+      soundManager.playAlert();
+      setToastError('Không tìm thấy tọa độ gợi ý.');
+      window.setTimeout(() => setToastError(null), 2200);
+      return;
+    }
+    const coordLabel = `${String.fromCharCode(65 + rec.col)}${rec.row + 1}`;
+    setHintTarget({
+      row: rec.row,
+      col: rec.col,
+      label: `💡 Radar gợi ý: Bắn ô (${coordLabel})!`,
+    });
+    soundManager.playCard();
+  };
+
   const dispatchAction = async (action: BattleshipAction) => {
+    if (action.type === 'FIRE_SHOT') {
+      setHintTarget(null);
+    }
     const res = await onAction(action);
     if (!res.ok && res.error) {
       soundManager.playAlert();
@@ -712,6 +778,15 @@ export function BattleshipGame({
                 {state.settings.bonusTurnOnHit && isMyTurn && (
                   <div className="text-[9px] font-bold text-rose-300">Trúng = Bắn tiếp!</div>
                 )}
+                {isMyTurn && (
+                  <button
+                    type="button"
+                    onClick={handleRequestHint}
+                    className="mt-1 w-full py-1 px-1.5 rounded-xl bg-emerald-500/30 hover:bg-emerald-500/45 border border-emerald-300/65 text-emerald-100 font-black text-[10px] sm:text-[11px] inline-flex items-center justify-center gap-0.5 active:scale-95 transition cursor-pointer"
+                  >
+                    <span>💡 Gợi ý bắn</span>
+                  </button>
+                )}
               </div>
             ) : (
               <div className="space-y-1">
@@ -900,6 +975,8 @@ export function BattleshipGame({
                         state.lastShot?.shooterId === myPlayer.id &&
                         state.lastShot.row === row &&
                         state.lastShot.col === col;
+                      const isHintCell =
+                        hintTarget?.row === row && hintTarget?.col === col && shot === 0;
                       const canFire = isMyTurn && shot === 0;
 
                       return (
@@ -922,17 +999,27 @@ export function BattleshipGame({
                               ? 'cursor-crosshair hover:bg-amber-400/35 active:bg-rose-500/45 group'
                               : 'cursor-default'
                           } ${
-                            showSunkShip
-                              ? 'bg-rose-600/55 border-amber-400/75'
-                              : shot === 2
-                                ? 'bg-rose-500/40'
-                                : shot === 1
-                                  ? 'bg-sky-300/15'
-                                  : revealOnGameOver
-                                    ? 'bg-teal-400/25'
-                                    : ''
-                          } ${isLastOutgoing ? 'ring-2 ring-inset ring-amber-300 z-10' : ''}`}
+                            isHintCell
+                              ? 'bg-emerald-500/45 ring-2 ring-inset ring-emerald-300 z-10 animate-pulse'
+                              : showSunkShip
+                                ? 'bg-rose-600/55 border-amber-400/75'
+                                : shot === 2
+                                  ? 'bg-rose-500/40'
+                                  : shot === 1
+                                    ? 'bg-sky-300/15'
+                                    : revealOnGameOver
+                                      ? 'bg-teal-400/25'
+                                      : ''
+                          } ${isLastOutgoing && !isHintCell ? 'ring-2 ring-inset ring-amber-300 z-10' : ''}`}
                         >
+                          {isHintCell && (
+                            <span
+                              style={{ fontSize: `${Math.max(10, cellIconPx)}px` }}
+                              className="pointer-events-none absolute inset-0.5 rounded-xs border-2 border-emerald-200 flex items-center justify-center text-emerald-100 font-black"
+                            >
+                              🎯
+                            </span>
+                          )}
                           {isLastOutgoing && (
                             <>
                               <span
@@ -1013,10 +1100,31 @@ export function BattleshipGame({
           )}
         </section>
 
-        {/* Dramatic Sink / Hit Banner */}
-        {state.lastBanner && state.phase === 'battle' && (
-          <div className="pointer-events-none absolute top-1.5 left-1/2 -translate-x-1/2 z-20 px-3 py-1 rounded-full bg-gradient-to-r from-amber-500 via-orange-500 to-rose-600 text-white text-[11px] sm:text-xs font-black shadow-lg border border-amber-200/70 animate-pop-in whitespace-nowrap">
-            {state.lastBanner}
+        {/* Dramatic 1.4s Callout Ribbon or Sink/Hit Banner (zero backdrop-blur) */}
+        {calloutRibbon && state.phase === 'battle' ? (
+          <div
+            key={`bs-callout-${calloutRibbon.key}`}
+            className={`pointer-events-none absolute top-1.5 left-1/2 -translate-x-1/2 z-30 px-3.5 py-1 rounded-full text-white text-xs sm:text-sm font-black shadow-xl border anim-tile-pop whitespace-nowrap ${
+              calloutRibbon.tone === 'sunk'
+                ? 'bg-gradient-to-r from-rose-600 via-orange-500 to-amber-500 border-amber-200'
+                : 'bg-gradient-to-r from-amber-500 via-orange-500 to-rose-500 border-amber-200/80'
+            }`}
+          >
+            {calloutRibbon.text}
+          </div>
+        ) : (
+          state.lastBanner &&
+          state.phase === 'battle' && (
+            <div className="pointer-events-none absolute top-1.5 left-1/2 -translate-x-1/2 z-20 px-3 py-1 rounded-full bg-gradient-to-r from-amber-500 via-orange-500 to-rose-600 text-white text-[11px] sm:text-xs font-black shadow-lg border border-amber-200/70 animate-pop-in whitespace-nowrap">
+              {state.lastBanner}
+            </div>
+          )
+        )}
+
+        {/* Radar Hint Toast (zero backdrop-blur) */}
+        {hintTarget && !toastError && (
+          <div className="pointer-events-none absolute bottom-3 left-1/2 -translate-x-1/2 z-30 bg-emerald-950/95 text-emerald-100 text-xs font-extrabold px-3.5 py-1.5 rounded-full shadow-xl border border-emerald-400/75 whitespace-nowrap">
+            {hintTarget.label}
           </div>
         )}
 

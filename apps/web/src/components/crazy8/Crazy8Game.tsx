@@ -1,10 +1,11 @@
-import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import confetti from 'canvas-confetti';
 import {
   REACTION_EMOJIS,
   canPlayCrazy8Card,
   getAvatarById,
   getCrazy8TopDiscard,
+  getNextCrazy8BotAction,
   type Crazy8Action,
   type Crazy8Card,
   type Crazy8State,
@@ -19,6 +20,7 @@ import {
   HelpCircle,
   Home,
   Layers,
+  Lightbulb,
   Maximize2,
   MessageCircle,
   Minimize2,
@@ -98,6 +100,15 @@ export function Crazy8Game({
 }: Crazy8GameProps) {
   const [pendingWildCard, setPendingWildCard] = useState<Crazy8Card | null>(null);
   const [errorToast, setErrorToast] = useState<string | null>(null);
+  const [hintToast, setHintToast] = useState<string | null>(null);
+  const [hintCardId, setHintCardId] = useState<string | null>(null);
+  const [hintWildSuit, setHintWildSuit] = useState<Crazy8Suit | null>(null);
+  const [hintDraw, setHintDraw] = useState(false);
+  const [calloutRibbon, setCalloutRibbon] = useState<{
+    id: number;
+    text: string;
+    tone: 'gold' | 'rose' | 'purple';
+  } | null>(null);
   const [showRules, setShowRules] = useState(false);
   const [showChat, setShowChat] = useState(false);
   const [chatInput, setChatInput] = useState('');
@@ -110,6 +121,9 @@ export function Crazy8Game({
     state.players[state.currentPlayerIndex]?.id ?? null
   );
   const [lastDiscarderId, setLastDiscarderId] = useState<string | null>(null);
+  const hintTimerRef = useRef<number | null>(null);
+  const ribbonTimerRef = useRef<number | null>(null);
+  const lastRibbonKeyRef = useRef<string>('');
 
   const activePlayer = state.players[state.currentPlayerIndex] ?? state.players[0];
   const isLocalHotseat = mode === 'local' && state.players.every((p) => !p.isBot);
@@ -139,7 +153,97 @@ export function Crazy8Game({
 
   useEffect(() => {
     setPendingWildCard(null);
+    setHintToast(null);
+    setHintCardId(null);
+    setHintWildSuit(null);
+    setHintDraw(false);
   }, [state.turnCount, state.phase, viewerId]);
+
+  // 1.4s zero-blur Celebratory Callout Ribbon for Crazy 8 / +2 / Reverse / Skip!
+  useEffect(() => {
+    if (state.discardPile.length <= 1 || !topCard) return;
+    const key = `${state.roundNumber}_${state.turnCount}_${state.discardPile.length}_${topCard.id}_${state.activeSuit}`;
+    if (key === lastRibbonKeyRef.current) return;
+    lastRibbonKeyRef.current = key;
+
+    let next: { text: string; tone: 'gold' | 'rose' | 'purple' } | null = null;
+    if (topCard.rank === '8') {
+      const sm = SUIT_META[state.activeSuit];
+      next = { text: `🌟 CRAZY 8 ĐỔI CHẤT ${sm.symbol}!`, tone: 'gold' };
+    } else if (topCard.rank === '2') {
+      next = { text: `⚡ +${Math.max(2, state.pendingDraw)} RÚT BÀI!`, tone: 'rose' };
+    } else if (topCard.rank === 'Q') {
+      next = { text: '🔄 ĐỔI CHIỀU!', tone: 'purple' };
+    } else if (topCard.rank === 'J') {
+      next = { text: '⏭️ MẤT LƯỢT!', tone: 'purple' };
+    }
+
+    if (!next) return;
+    if (ribbonTimerRef.current !== null) window.clearTimeout(ribbonTimerRef.current);
+    setCalloutRibbon({ id: Date.now(), ...next });
+    ribbonTimerRef.current = window.setTimeout(() => {
+      setCalloutRibbon(null);
+      ribbonTimerRef.current = null;
+    }, 1400);
+  }, [state.activeSuit, state.discardPile.length, state.pendingDraw, state.roundNumber, state.turnCount, topCard]);
+
+  useEffect(() => {
+    return () => {
+      if (hintTimerRef.current !== null) window.clearTimeout(hintTimerRef.current);
+      if (ribbonTimerRef.current !== null) window.clearTimeout(ribbonTimerRef.current);
+    };
+  }, []);
+
+  // On-Demand Smart Advice — runs getNextCrazy8BotAction STRICTLY on tap (0 render-time AI!)
+  const handleSmartHint = useCallback(() => {
+    if (!isMyTurn || !myPlayer || state.phase !== 'playing') return;
+    const simulatedState: Crazy8State = {
+      ...state,
+      players: state.players.map((p) => (p.id === myPlayer.id ? { ...p, isBot: true } : p)),
+    };
+    const suggested = getNextCrazy8BotAction(simulatedState);
+    if (!suggested) return;
+
+    let msg = '💡 Gợi ý: Chưa có nước đi phù hợp.';
+    let cardId: string | null = null;
+    let wildSuit: Crazy8Suit | null = null;
+    let drawFlag = false;
+
+    if (suggested.type === 'play_card') {
+      const card = myPlayer.hand.find((c) => c.id === suggested.cardId);
+      cardId = suggested.cardId;
+      if (card) {
+        const sm = SUIT_META[card.suit];
+        if (card.rank === '8' && suggested.chosenSuit) {
+          wildSuit = suggested.chosenSuit;
+          const targetSuit = SUIT_META[suggested.chosenSuit];
+          msg = `💡 Gợi ý: Đánh lá 8${sm.symbol} và đổi sang ${targetSuit.symbol} ${targetSuit.name}!`;
+        } else {
+          msg = `💡 Gợi ý: Đánh lá ${card.rank}${sm.symbol}!`;
+        }
+      }
+      soundManager.playCard();
+    } else if (suggested.type === 'draw_card') {
+      drawFlag = true;
+      msg =
+        state.pendingDraw > 0
+          ? `💡 Gợi ý: Không có lá 2 chồng phạt — bấm Nọc rút +${state.pendingDraw} lá!`
+          : '💡 Gợi ý: Chưa có lá khớp — bấm Nọc rút 1 lá!';
+    }
+
+    setHintCardId(cardId);
+    setHintWildSuit(wildSuit);
+    setHintDraw(drawFlag);
+    setHintToast(msg);
+    if (hintTimerRef.current !== null) window.clearTimeout(hintTimerRef.current);
+    hintTimerRef.current = window.setTimeout(() => {
+      setHintToast(null);
+      setHintCardId(null);
+      setHintWildSuit(null);
+      setHintDraw(false);
+      hintTimerRef.current = null;
+    }, 3600);
+  }, [isMyTurn, myPlayer, state]);
 
   useEffect(() => {
     if (state.discardPile.length > prevDiscardLenRef.current) {
@@ -384,8 +488,23 @@ export function Crazy8Game({
         <div
           data-ui-slot="table"
           data-ui-label="Sân Bài Giữa"
-          className="flex-1 min-h-0 flex items-center justify-center"
+          className="relative flex-1 min-h-0 flex items-center justify-center"
         >
+          {/* 1.4s zero-blur Callout Ribbon */}
+          {calloutRibbon && (
+            <div
+              key={calloutRibbon.id}
+              className={`pointer-events-none absolute bottom-2 left-1/2 -translate-x-1/2 z-30 anim-tile-pop px-4 py-1 rounded-full font-black text-xs sm:text-sm tracking-wide border shadow-xl whitespace-nowrap ${
+                calloutRibbon.tone === 'rose'
+                  ? 'bg-gradient-to-r from-rose-600 to-orange-600 text-white border-rose-200'
+                  : calloutRibbon.tone === 'purple'
+                    ? 'bg-gradient-to-r from-fuchsia-500 via-purple-500 to-indigo-500 text-white border-fuchsia-200'
+                    : 'bg-gradient-to-r from-amber-400 via-orange-500 to-rose-500 text-white border-amber-200'
+              }`}
+            >
+              {calloutRibbon.text}
+            </div>
+          )}
           <div className="flex items-center justify-center gap-3 sm:gap-6 [@media(min-height:520px)]:gap-10 px-4 py-2 [@media(min-height:520px)]:px-8 [@media(min-height:520px)]:py-5 rounded-3xl glass-panel-dark bg-slate-950/80 border border-fuchsia-300/25 shadow-2xl">
             {/* Draw Deck */}
             <div className="flex flex-col items-center gap-1">
@@ -407,8 +526,8 @@ export function Crazy8Game({
                   suit="spades"
                   faceDown
                   size="md"
-                  highlighted={isMyTurn && (playableIds.size === 0 || state.pendingDraw > 0)}
-                  badge={`${state.drawPile.length}`}
+                  highlighted={hintDraw || (isMyTurn && (playableIds.size === 0 || state.pendingDraw > 0))}
+                  badge={hintDraw ? '💡 RÚT' : `${state.drawPile.length}`}
                 />
               </button>
               <span className="text-[10px] [@media(min-height:520px)]:text-xs font-extrabold text-fuchsia-100/90">
@@ -502,8 +621,15 @@ export function Crazy8Game({
         <div
           data-ui-slot="hand"
           data-ui-label="Bài Trên Tay"
-          className="shrink-0 flex flex-col gap-1"
+          className="relative shrink-0 flex flex-col gap-1"
         >
+          {/* On-Demand Smart Hint Toast — docked cleanly just above hand strip */}
+          {hintToast && (
+            <div className="pointer-events-none absolute -top-8 left-1/2 -translate-x-1/2 z-30 px-3.5 py-1 rounded-2xl bg-slate-950/95 border border-amber-300/85 text-amber-100 font-black text-[11px] sm:text-xs shadow-xl anim-tile-pop max-w-[92vw] truncate">
+              {hintToast}
+            </div>
+          )}
+
           <div className="flex items-center justify-between px-2">
             <div className="flex items-center gap-2">
               {myPlayer && (
@@ -518,9 +644,20 @@ export function Crazy8Game({
                 {myPlayer?.name ?? 'Bạn'} ({handCount} lá · {myPlayer?.score ?? 0}đ)
               </span>
               {isMyTurn ? (
-                <span className="px-2 py-0.5 rounded-full bg-amber-400/25 border border-amber-300/70 text-[10px] font-black text-amber-200">
-                  ✨ Lượt của bạn
-                </span>
+                <>
+                  <button
+                    type="button"
+                    onClick={handleSmartHint}
+                    title="Gợi ý lá bài tối ưu"
+                    className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-300 hover:bg-amber-200 text-slate-950 text-[10px] sm:text-xs font-black shadow-xs active:scale-95 transition cursor-pointer shrink-0"
+                  >
+                    <Lightbulb className="w-3 h-3 text-amber-800 shrink-0" />
+                    <span>Gợi ý</span>
+                  </button>
+                  <span className="px-2 py-0.5 rounded-full bg-amber-400/25 border border-amber-300/70 text-[10px] font-black text-amber-200">
+                    ✨ Lượt của bạn
+                  </span>
+                </>
               ) : (
                 <span className="text-[10px] font-bold text-white/65">
                   Đang chờ {activePlayer?.name}...
@@ -542,20 +679,26 @@ export function Crazy8Game({
             <div className="flex items-end justify-center min-w-max px-4">
               {myPlayer?.hand.map((card, idx) => {
                 const canPlay = isMyTurn && playableIds.has(card.id);
+                const isHinted = hintCardId === card.id;
                 return (
                   <div
                     key={card.id}
                     className={`${idx === 0 ? '' : overlapClass} transition-transform duration-150 ${
-                      canPlay ? 'hover:-translate-y-2.5 hover:z-20' : ''
+                      isHinted
+                        ? '-translate-y-3 z-30 rounded-xl ring-4 ring-amber-300 animate-pulse'
+                        : canPlay
+                          ? 'hover:-translate-y-2.5 hover:z-20'
+                          : ''
                     }`}
                   >
                     <PlayingCardV3
                       rank={card.rank}
                       suit={card.suit}
                       size="sm"
-                      highlighted={canPlay}
+                      selected={isHinted}
+                      highlighted={canPlay || isHinted}
                       disabled={isMyTurn && !canPlay}
-                      badge={card.rank === '8' ? 'WILD' : card.rank === '2' ? '+2' : undefined}
+                      badge={isHinted ? '💡' : card.rank === '8' ? 'WILD' : card.rank === '2' ? '+2' : undefined}
                       onClick={canPlay ? () => handleCardClick(card) : undefined}
                     />
                   </div>
@@ -590,10 +733,15 @@ export function Crazy8Game({
                     key={suit}
                     type="button"
                     onClick={() => handlePickWildSuit(suit)}
-                    className={`arcade-btn-3d py-3 rounded-2xl bg-gradient-to-b border-2 font-black text-base flex items-center justify-center gap-2 cursor-pointer ${meta.btnClass}`}
+                    className={`arcade-btn-3d py-3 rounded-2xl bg-gradient-to-b border-2 font-black text-base flex items-center justify-center gap-2 cursor-pointer ${meta.btnClass} ${
+                      hintWildSuit === suit ? 'ring-4 ring-amber-300 animate-pulse' : ''
+                    }`}
                   >
                     <span className="text-2xl leading-none">{meta.symbol}</span>
-                    <span>{meta.name}</span>
+                    <span>
+                      {meta.name}
+                      {hintWildSuit === suit ? ' 💡' : ''}
+                    </span>
                   </button>
                 );
               })}

@@ -195,6 +195,9 @@ const MatchScrapbookModal = lazy(() =>
 const CoupleLoveNotesModal = lazy(() =>
   import('./components/CoupleLoveNotesModal').then((m) => ({ default: m.CoupleLoveNotesModal }))
 );
+const StudioSettingsModal = lazy(() =>
+  import('./components/StudioSettingsModal').then((m) => ({ default: m.StudioSettingsModal }))
+);
 
 const MonopolyGame = lazy(() =>
   import('./components/monopoly/MonopolyGame').then((m) => ({ default: m.MonopolyGame }))
@@ -388,6 +391,7 @@ export function App() {
   const [showPetModal, setShowPetModal] = useState(false);
   const [showScrapbook, setShowScrapbook] = useState(false);
   const [showLoveNotes, setShowLoveNotes] = useState(false);
+  const [showSettings, setShowSettings] = useState(false);
   const [showVictoryConfetti, setShowVictoryConfetti] = useState(false);
   const [dareWheelState, setDareWheelState] = useState<{
     open: boolean;
@@ -534,6 +538,12 @@ export function App() {
     if (!snapshot || !snapshot.gameState || snapshot.status !== 'playing') return;
     recordRecentGame(snapshot.gameId);
   }, [snapshot?.roomCode, snapshot?.gameId, snapshot?.status]);
+
+  // Reset scroll to top cleanly when transitioning into Lobby or Active Game (#450)
+  useEffect(() => {
+    if (!snapshot) return;
+    window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+  }, [snapshot?.roomCode, snapshot?.status, snapshot?.gameId]);
 
   // Automatically record finished games/hands into Scoreboard, Couple Progress, Tournament Cup & Victory Confetti
   useEffect(() => {
@@ -1274,6 +1284,17 @@ export function App() {
           isDark={isDarkTheme}
         />
       )}
+      {showSettings && (
+        <StudioSettingsModal
+          isOpen={showSettings}
+          onClose={() => setShowSettings(false)}
+          isDark={isDarkTheme}
+          soundEnabled={soundEnabled}
+          onToggleSound={handleToggleSound}
+          musicEnabled={musicEnabled}
+          onToggleMusic={handleToggleMusic}
+        />
+      )}
     </Suspense>
   );
 
@@ -1397,6 +1418,7 @@ export function App() {
         scrapbookMatchesCount={scoreboardData.matches.length}
         onOpenLoveNotes={() => setShowLoveNotes(true)}
         loveNotesCount={loveNotes.length}
+        onOpenSettings={() => setShowSettings(true)}
       />
 
       {modalState.open && (

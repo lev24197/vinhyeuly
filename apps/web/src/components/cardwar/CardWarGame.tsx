@@ -68,6 +68,12 @@ export function CardWarGame({
   const [pickedCardId, setPickedCardId] = useState<number | null>(null);
   const [busy, setBusy] = useState(false);
   const [toastError, setToastError] = useState<string | null>(null);
+  const [calloutRibbon, setCalloutRibbon] = useState<{
+    id: number;
+    text: string;
+    tone: 'war' | 'gold';
+  } | null>(null);
+  const [winStreak, setWinStreak] = useState(0);
   const [showRules, setShowRules] = useState(false);
   const [showChat, setShowChat] = useState(false);
   const [chatText, setChatText] = useState('');
@@ -80,6 +86,9 @@ export function CardWarGame({
   const lastPhaseRef = useRef(state.phase);
   const seenReactionIdsRef = useRef<Set<string>>(new Set());
   const seenChatCountRef = useRef(snapshot.chat.length);
+  const ribbonTimerRef = useRef<number | null>(null);
+  const lastRibbonKeyRef = useRef<string>('');
+  const lastStreakBattleRef = useRef<string>('');
 
   const me = useMemo(
     () => state.players.find((p) => p.id === myPlayerId) ?? state.players[0],
@@ -106,7 +115,7 @@ export function CardWarGame({
     }
   }, [me, pickedCardId, state.phase, state.battleNumber, state.warDepth]);
 
-  // SFX & confetti on phase transitions
+  // SFX, confetti, 1.4s War Callout Ribbon & Live Win Streak tracker
   useEffect(() => {
     if (state.phase !== lastPhaseRef.current) {
       if (state.phase === 'war') {
@@ -124,7 +133,53 @@ export function CardWarGame({
       }
       lastPhaseRef.current = state.phase;
     }
-  }, [state.phase, state.lastBattleWinnerId, state.lastWarTriggered, state.winnerId, myPlayerId]);
+
+    // Track consecutive battle wins for visual streak pill
+    if (state.battleNumber <= 1 && state.phase === 'picking') {
+      setWinStreak(0);
+      lastStreakBattleRef.current = '';
+    } else if (state.phase === 'round_reveal' || state.phase === 'game_over') {
+      const battleKey = `${state.roundNumber}_${state.battleNumber}_${state.lastBattleWinnerId ?? 'draw'}`;
+      if (battleKey !== lastStreakBattleRef.current) {
+        lastStreakBattleRef.current = battleKey;
+        if (state.lastBattleWinnerId === myPlayerId) {
+          setWinStreak((s) => s + 1);
+        } else if (state.lastBattleWinnerId) {
+          setWinStreak(0);
+        }
+      }
+    }
+
+    // Dramatic 1.4s zero-blur Callout Ribbon for ĐẠI CHIẾN WAR & HỐT TRỌN KÈO WAR
+    const ribbonKey = `${state.roundNumber}_${state.battleNumber}_${state.warDepth}_${state.phase}_${state.lastWarTriggered ? 'w' : 'n'}`;
+    if (ribbonKey !== lastRibbonKeyRef.current) {
+      lastRibbonKeyRef.current = ribbonKey;
+      let next: { text: string; tone: 'war' | 'gold' } | null = null;
+      if (state.phase === 'war') {
+        next = {
+          text: state.warDepth > 1 ? `⚔️ ĐẠI CHIẾN WAR ×${state.warDepth}!` : '⚔️ ĐẠI CHIẾN WAR!',
+          tone: 'war',
+        };
+      } else if ((state.phase === 'round_reveal' || state.phase === 'game_over') && state.lastWarTriggered && state.lastBattleWinnerId) {
+        next = { text: '🏆 HỐT TRỌN KÈO WAR!', tone: 'gold' };
+      }
+
+      if (next) {
+        if (ribbonTimerRef.current !== null) window.clearTimeout(ribbonTimerRef.current);
+        setCalloutRibbon({ id: Date.now(), ...next });
+        ribbonTimerRef.current = window.setTimeout(() => {
+          setCalloutRibbon(null);
+          ribbonTimerRef.current = null;
+        }, 1400);
+      }
+    }
+  }, [state.phase, state.roundNumber, state.battleNumber, state.warDepth, state.lastBattleWinnerId, state.lastWarTriggered, state.winnerId, myPlayerId]);
+
+  useEffect(() => {
+    return () => {
+      if (ribbonTimerRef.current !== null) window.clearTimeout(ribbonTimerRef.current);
+    };
+  }, []);
 
   useEffect(() => {
     const incoming: ReactionEvent[] = snapshot.recentReactions.filter(
@@ -402,6 +457,20 @@ export function CardWarGame({
           data-ui-label="Sân Bài Giữa"
           className="relative flex-1 min-h-0 flex flex-col items-center justify-center gap-1.5 [@media(min-height:520px)]:gap-2.5 rounded-2xl border border-amber-300/25 bg-slate-950/35 backdrop-blur-sm px-2 py-1.5 overflow-hidden"
         >
+          {/* Dramatic 1.4s zero-blur Callout Ribbon */}
+          {calloutRibbon && (
+            <div
+              key={calloutRibbon.id}
+              className={`pointer-events-none absolute bottom-2 left-1/2 -translate-x-1/2 z-30 anim-tile-pop px-4 py-1 rounded-full font-black text-xs sm:text-sm tracking-wide border shadow-xl whitespace-nowrap ${
+                calloutRibbon.tone === 'war'
+                  ? 'bg-gradient-to-r from-rose-600 via-orange-500 to-amber-500 text-white border-amber-200'
+                  : 'bg-gradient-to-r from-amber-400 via-yellow-400 to-orange-500 text-slate-950 border-amber-100'
+              }`}
+            >
+              {calloutRibbon.text}
+            </div>
+          )}
+
           {/* War Banner & Pot Stack */}
           {isWar ? (
             <div className="flex items-center gap-2 px-3 py-1 rounded-full bg-gradient-to-r from-rose-600 via-amber-500 to-rose-600 text-white text-xs [@media(min-height:520px)]:text-sm font-black shadow-lg border border-amber-200/70 animate-pulse">
@@ -572,9 +641,14 @@ export function CardWarGame({
           >
             {/* Left My Stats */}
             <div className="flex flex-col gap-0.5 min-w-[96px] sm:min-w-[130px] leading-tight">
-              <div className="text-[11px] font-black text-amber-200 flex items-center gap-1">
+              <div className="text-[11px] font-black text-amber-200 flex items-center gap-1 flex-wrap">
                 <span>{getAvatarById(me.avatarId).emoji}</span>
                 <span className="truncate max-w-[90px]">{me.name}</span>
+                {winStreak >= 2 && (
+                  <span className="px-1.5 py-0.2 rounded-full bg-gradient-to-r from-amber-400 to-rose-500 text-white text-[9px] font-black whitespace-nowrap anim-tile-pop">
+                    🔥 Chuỗi ×{winStreak}
+                  </span>
+                )}
               </div>
               <div className="text-[10px] font-bold text-white/85">
                 🏆 Thắng: <span className="text-amber-300">{me.roundWins}/{state.settings.targetWins}</span>

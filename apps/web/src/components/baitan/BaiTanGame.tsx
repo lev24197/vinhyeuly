@@ -17,6 +17,7 @@ import {
   HelpCircle,
   History,
   Home,
+  Lightbulb,
   Link2,
   Maximize2,
   MessageCircleHeart,
@@ -39,6 +40,7 @@ import {
   getBaiTanActiveActor,
   getBaiTanCardInfo,
   getBaiTanPlayer,
+  getNextBaiTanBotAction,
   type BaiTanAction,
   type BaiTanState,
 } from '@couple-games/shared';
@@ -88,6 +90,7 @@ interface BaiTanCardProps {
   cardId: number;
   trumpSuit: number;
   selected?: boolean;
+  hinted?: boolean;
   legal?: boolean;
   size: 'table' | 'hand' | 'trump';
   disabled?: boolean;
@@ -101,6 +104,7 @@ function BaiTanCard({
   cardId,
   trumpSuit,
   selected = false,
+  hinted = false,
   legal = false,
   size,
   disabled = false,
@@ -160,7 +164,12 @@ function BaiTanCard({
             {info.suitSymbol}
           </span>
         </div>
-        {isTrump && (
+        {hinted && (
+        <span className="absolute -top-2.5 left-1/2 -translate-x-1/2 px-1.5 py-0.2 rounded-full bg-amber-300 text-slate-950 font-black text-[9px] shadow-sm whitespace-nowrap">
+          💡 Gợi ý
+        </span>
+      )}
+      {isTrump && (
           <span className="absolute top-0.5 right-0.5 text-[8px] [@media(min-height:520px)]:text-[10px] text-amber-500 font-black leading-none">
             ★
           </span>
@@ -179,7 +188,9 @@ function BaiTanCard({
       aria-pressed={selected}
       aria-label={`Lá ${info.label}${isTrump ? ' (Chưởng)' : ''}`}
       className={`relative bg-white rounded-lg [@media(min-height:520px)]:rounded-xl border text-left select-none touch-manipulation transition-all duration-150 flex flex-col justify-between p-1 [@media(min-height:520px)]:p-1.5 focus:outline-none shrink-0 ${
-        selected
+        hinted
+          ? '-translate-y-3 [@media(min-height:520px)]:-translate-y-4 ring-4 ring-amber-300 border-amber-300 shadow-[0_8px_22px_rgba(251,191,36,0.65)] z-30 animate-pulse'
+          : selected
           ? '-translate-y-2.5 [@media(min-height:520px)]:-translate-y-4 ring-2 ring-amber-400 border-amber-400 shadow-[0_8px_18px_rgba(251,191,36,0.5)] z-20'
           : legal
           ? 'ring-2 ring-emerald-400/85 border-emerald-300 shadow-[0_4px_12px_rgba(52,211,153,0.35)] hover:-translate-y-1.5 active:scale-95'
@@ -209,6 +220,11 @@ function BaiTanCard({
         </span>
       </div>
 
+      {hinted && (
+        <span className="absolute -top-2.5 left-1/2 -translate-x-1/2 px-1.5 py-0.2 rounded-full bg-amber-300 text-slate-950 font-black text-[9px] shadow-sm whitespace-nowrap">
+          💡 Gợi ý
+        </span>
+      )}
       {isTrump && (
         <span
           className="absolute top-0.5 right-0.5 px-1 rounded bg-amber-400/90 text-[#2D1B2E] font-black text-[8px] [@media(min-height:520px)]:text-[9px] leading-tight"
@@ -268,6 +284,9 @@ export function BaiTanGame({
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [copiedInvite, setCopiedInvite] = useState(false);
   const [toastError, setToastError] = useState<string | null>(null);
+  const [hintToast, setHintToast] = useState<string | null>(null);
+  const [hintCardId, setHintCardId] = useState<number | null>(null);
+  const [hintAction, setHintAction] = useState<BaiTanAction['type'] | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [hotSeatConcealedFor, setHotSeatConcealedFor] = useState<string | null>(null);
   const [floatingReactions, setFloatingReactions] = useState<
@@ -282,6 +301,7 @@ export function BaiTanGame({
   const lastPhaseRef = useRef<string>(state.phase);
   const prevLocalHumanRef = useRef<string>(actingPlayerId);
   const chatEndRef = useRef<HTMLDivElement>(null);
+  const hintTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
     const onFsChange = () => setIsFullscreen(Boolean(document.fullscreenElement));
@@ -308,7 +328,16 @@ export function BaiTanGame({
 
   useEffect(() => {
     setSelectedCardId(null);
-  }, [state.phase, state.round, state.tablePairs.length]);
+    setHintToast(null);
+    setHintCardId(null);
+    setHintAction(null);
+  }, [state.phase, state.round, state.tablePairs.length, state.turnCount]);
+
+  useEffect(() => {
+    return () => {
+      if (hintTimerRef.current !== null) window.clearTimeout(hintTimerRef.current);
+    };
+  }, []);
 
   // Sound effects on plays / takes
   useEffect(() => {
@@ -515,6 +544,52 @@ export function BaiTanGame({
     isMultiHumanLocal &&
     hotSeatConcealedFor === actingPlayerId &&
     state.phase !== 'round_over';
+
+  const isMyTurnNow = (isMyAttackTurn || isMyDefendTurn) && state.phase !== 'round_over' && !isConcealed;
+
+  // On-Demand Smart Advice — runs getNextBaiTanBotAction STRICTLY on tap (0 render-time AI!)
+  const handleSmartHint = useCallback(() => {
+    if (!isMyTurnNow) return;
+    const simulatedState: BaiTanState = {
+      ...state,
+      players: state.players.map((p) => (p.id === actingPlayer.id ? { ...p, isBot: true } : p)),
+    };
+    const suggested = getNextBaiTanBotAction(simulatedState);
+    if (!suggested) return;
+
+    let msg = '💡 Gợi ý: Quan sát chất Chưởng và số lá trên bàn!';
+    let cardPick: number | null = null;
+    if (suggested.type === 'ATTACK_CARD') {
+      cardPick = suggested.cardId;
+      const info = getBaiTanCardInfo(suggested.cardId);
+      setSelectedCardId(suggested.cardId);
+      msg = `💡 Gợi ý: Tấn bằng ${info.label}${info.suit === state.trumpSuit ? ' (Chưởng ★)' : ''}!`;
+      playBaiTanSfx('card');
+    } else if (suggested.type === 'DEFEND_CARD') {
+      cardPick = suggested.cardId;
+      const info = getBaiTanCardInfo(suggested.cardId);
+      setSelectedCardId(suggested.cardId);
+      msg = `💡 Gợi ý: Đỡ bằng ${info.label}${info.suit === state.trumpSuit ? ' (Chưởng ★)' : ''}!`;
+      playBaiTanSfx('card');
+    } else if (suggested.type === 'END_BOUT') {
+      setSelectedCardId(null);
+      msg = '💡 Gợi ý: Nên Thôi Tấn (bỏ tấn) để giữ bài mạnh!';
+    } else if (suggested.type === 'TAKE_CARDS') {
+      setSelectedCardId(null);
+      msg = '💡 Gợi ý: Nên Ôm Bài (bốc bài lên) thay vì đốt lá Chưởng lớn!';
+    }
+
+    setHintCardId(cardPick);
+    setHintAction(suggested.type);
+    setHintToast(msg);
+    if (hintTimerRef.current !== null) window.clearTimeout(hintTimerRef.current);
+    hintTimerRef.current = window.setTimeout(() => {
+      setHintToast(null);
+      setHintCardId(null);
+      setHintAction(null);
+      hintTimerRef.current = null;
+    }, 3600);
+  }, [actingPlayer.id, isMyTurnNow, state]);
 
   // Adaptive negative margin so even large hands (after Ôm Bài!) never create a horizontal scrollbar!
   const handOverlapClass =
@@ -772,7 +847,13 @@ export function BaiTanGame({
             </div>
 
             {/* CENTER: Paired Attack -> Defend Card Stacks */}
-            <div className="flex-1 min-w-0 h-full flex flex-col items-center justify-center gap-1 [@media(min-height:520px)]:gap-2 overflow-hidden">
+            <div className="relative flex-1 min-w-0 h-full flex flex-col items-center justify-center gap-1 [@media(min-height:520px)]:gap-2 overflow-hidden">
+              {/* On-Demand Smart Hint Toast (pointer-events-none, zero backdrop-filter!) */}
+              {hintToast && (
+                <div className="pointer-events-none absolute bottom-1 right-1 lg:left-1/2 lg:right-auto lg:-translate-x-1/2 z-30 px-3 py-1 rounded-2xl bg-slate-950/95 border border-amber-300/85 text-amber-100 font-black text-[11px] sm:text-xs shadow-xl anim-tile-pop max-w-[92%] truncate">
+                  {hintToast}
+                </div>
+              )}
               {state.lastBanner && (
                 <div
                   key={`${state.turnCount}_${state.lastBanner}`}
@@ -945,6 +1026,7 @@ export function BaiTanGame({
                         size="hand"
                         legal={legal}
                         selected={selectedCardId === cid}
+                        hinted={hintCardId === cid}
                         disabled={!legal || isSubmitting}
                         onClick={() =>
                           setSelectedCardId((prev) => (prev === cid ? null : cid))
@@ -964,6 +1046,18 @@ export function BaiTanGame({
               data-ui-label="Thanh Thao Tác"
               className="flex items-center justify-center gap-1.5 sm:gap-2.5 w-full max-w-2xl"
             >
+              {isMyTurnNow && (
+                <button
+                  type="button"
+                  onClick={handleSmartHint}
+                  title="Gợi ý lá tấn/đỡ thông minh"
+                  className="inline-flex items-center gap-1 px-2.5 sm:px-3 py-1 [@media(min-height:520px)]:py-2 rounded-xl bg-amber-300 hover:bg-amber-200 border border-amber-100 text-slate-950 font-black text-xs [@media(min-height:520px)]:text-sm shadow-md active:scale-95 transition cursor-pointer"
+                >
+                  <Lightbulb className="w-3.5 h-3.5 text-amber-800 shrink-0" />
+                  <span>Gợi ý</span>
+                </button>
+              )}
+
               <button
                 type="button"
                 disabled={
@@ -974,7 +1068,11 @@ export function BaiTanGame({
                 onClick={() => {
                   if (selectedCardId !== null) handlePlayCard(selectedCardId);
                 }}
-                className="inline-flex items-center gap-1.5 px-4 sm:px-6 py-1 [@media(min-height:520px)]:py-2 rounded-xl bg-gradient-to-r from-[#FF6B8B] via-[#FF856D] to-[#F59E0B] hover:brightness-105 disabled:opacity-40 disabled:grayscale disabled:cursor-not-allowed text-white font-black text-xs [@media(min-height:520px)]:text-sm shadow-lg active:scale-95 transition cursor-pointer arcade-btn-3d"
+                className={`inline-flex items-center gap-1.5 px-4 sm:px-6 py-1 [@media(min-height:520px)]:py-2 rounded-xl bg-gradient-to-r from-[#FF6B8B] via-[#FF856D] to-[#F59E0B] hover:brightness-105 disabled:opacity-40 disabled:grayscale disabled:cursor-not-allowed text-white font-black text-xs [@media(min-height:520px)]:text-sm shadow-lg active:scale-95 transition cursor-pointer arcade-btn-3d ${
+                  hintAction === 'ATTACK_CARD' || hintAction === 'DEFEND_CARD'
+                    ? 'ring-2 ring-amber-200 animate-pulse'
+                    : ''
+                }`}
               >
                 {isMyDefendTurn ? (
                   <>
@@ -998,7 +1096,9 @@ export function BaiTanGame({
                     playerId: actingPlayer.id,
                   })
                 }
-                className="inline-flex items-center gap-1 px-3.5 sm:px-5 py-1 [@media(min-height:520px)]:py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 disabled:opacity-40 disabled:cursor-not-allowed text-white font-black text-xs [@media(min-height:520px)]:text-sm shadow-md active:scale-95 transition cursor-pointer arcade-btn-3d"
+                className={`inline-flex items-center gap-1 px-3.5 sm:px-5 py-1 [@media(min-height:520px)]:py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 disabled:opacity-40 disabled:cursor-not-allowed text-white font-black text-xs [@media(min-height:520px)]:text-sm shadow-md active:scale-95 transition cursor-pointer arcade-btn-3d ${
+                  hintAction === 'END_BOUT' ? 'ring-2 ring-amber-200 animate-pulse' : ''
+                }`}
               >
                 <CheckCircle2 className="w-3.5 h-3.5" />
                 <span>Thôi Tấn</span>
@@ -1013,7 +1113,9 @@ export function BaiTanGame({
                     playerId: actingPlayer.id,
                   })
                 }
-                className="inline-flex items-center gap-1 px-3.5 sm:px-5 py-1 [@media(min-height:520px)]:py-2 rounded-xl bg-rose-100 hover:bg-rose-200 disabled:opacity-40 disabled:cursor-not-allowed text-rose-700 font-black text-xs [@media(min-height:520px)]:text-sm shadow-sm active:scale-95 transition cursor-pointer"
+                className={`inline-flex items-center gap-1 px-3.5 sm:px-5 py-1 [@media(min-height:520px)]:py-2 rounded-xl bg-rose-100 hover:bg-rose-200 disabled:opacity-40 disabled:cursor-not-allowed text-rose-700 font-black text-xs [@media(min-height:520px)]:text-sm shadow-sm active:scale-95 transition cursor-pointer ${
+                  hintAction === 'TAKE_CARDS' ? 'ring-2 ring-amber-300 animate-pulse' : ''
+                }`}
               >
                 <Hand className="w-3.5 h-3.5" />
                 <span>😅 Ôm Bài</span>

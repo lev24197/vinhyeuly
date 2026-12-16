@@ -97,6 +97,14 @@ export function TaiXiuGame({
 
   const [selectedChip, setSelectedChip] = useState<number>(50);
   const [isRolling, setIsRolling] = useState(false);
+  const [isRebetting, setIsRebetting] = useState(false);
+  const [savedBetsTick, setSavedBetsTick] = useState(0);
+  const [calloutRibbon, setCalloutRibbon] = useState<{
+    text: string;
+    subtext: string;
+    tone: 'triple' | 'tai' | 'xiu';
+    key: number;
+  } | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   const [showRulesModal, setShowRulesModal] = useState(false);
   const [showChatDrawer, setShowChatDrawer] = useState(false);
@@ -112,6 +120,8 @@ export function TaiXiuGame({
   const latestHistoryRound = state.history[0]?.roundNumber ?? 0;
   const prevHistoryRoundRef = useRef<number>(latestHistoryRound);
   const rollTimerRef = useRef<number | null>(null);
+  const ribbonTimerRef = useRef<number | null>(null);
+  const lastBetsByPlayerRef = useRef<Map<string, Partial<Record<TaiXiuBetOption, number>>>>(new Map());
   const prevChatCountRef = useRef<number>(snapshot.chat.length);
   const seenReactionIdsRef = useRef<Set<string>>(
     new Set(snapshot.recentReactions.map((r) => r.id))
@@ -125,29 +135,74 @@ export function TaiXiuGame({
     }
   };
 
-  useEffect(() => () => clearRollTimer(), []);
+  const clearRibbonTimer = () => {
+    if (ribbonTimerRef.current !== null) {
+      window.clearTimeout(ribbonTimerRef.current);
+      ribbonTimerRef.current = null;
+    }
+  };
 
-  // Ensure spinning stops cleanly whenever a fresh betting round begins
+  useEffect(() => () => {
+    clearRollTimer();
+    clearRibbonTimer();
+  }, []);
+
+  // Ensure spinning & callout ribbons stop cleanly whenever a fresh betting round begins
   useEffect(() => {
     if (state.phase === 'betting') {
       clearRollTimer();
+      clearRibbonTimer();
       setIsRolling(false);
+      setCalloutRibbon(null);
     }
   }, [state.phase, state.roundNumber]);
 
-  // Trigger 3D pip dice tumble on new outcome (works beyond 20+ rounds!)
+  // Trigger 3D pip dice tumble + dramatic 1.4s reveal ribbon on new outcome
   useEffect(() => {
     if (latestHistoryRound > 0 && latestHistoryRound !== prevHistoryRoundRef.current) {
       prevHistoryRoundRef.current = latestHistoryRound;
+      // Save non-empty bets per player for 1-tap Rebet next round!
+      let savedAny = false;
+      for (const p of state.players) {
+        if (getTaiXiuTotalBet(p.bets) > 0) {
+          lastBetsByPlayerRef.current.set(p.id, { ...p.bets });
+          savedAny = true;
+        }
+      }
+      if (savedAny) setSavedBetsTick((t) => t + 1);
+
       setIsRolling(true);
       soundManager.playDice();
       clearRollTimer();
 
       const mySettlement = state.settlements.find((s) => s.playerId === activePlayer?.id);
       const resultKind = state.lastResult;
+      const latestSum = state.history[0]?.sum ?? state.lastSum ?? 0;
+
       rollTimerRef.current = window.setTimeout(() => {
         rollTimerRef.current = null;
         setIsRolling(false);
+
+        if (resultKind === 'triple' || resultKind === 'tai' || resultKind === 'xiu') {
+          if (resultKind === 'triple') soundManager.playBigHit();
+          clearRibbonTimer();
+          setCalloutRibbon({
+            text:
+              resultKind === 'triple'
+                ? '👑 BÃO TAM HOA!'
+                : resultKind === 'tai'
+                  ? '🔥 TÀI NỔ RỰC RỠ!'
+                  : '❄️ XỈU NỔ CHUẨN XÁC!',
+            subtext: `Tổng ${latestSum} điểm`,
+            tone: resultKind,
+            key: Date.now(),
+          });
+          ribbonTimerRef.current = window.setTimeout(() => {
+            ribbonTimerRef.current = null;
+            setCalloutRibbon(null);
+          }, 1400);
+        }
+
         if (mySettlement && mySettlement.netDelta > 0) {
           soundManager.playWin();
           confetti({
@@ -163,7 +218,7 @@ export function TaiXiuGame({
     } else if (latestHistoryRound === 0) {
       prevHistoryRoundRef.current = 0;
     }
-  }, [latestHistoryRound, state.settlements, state.lastResult, activePlayer?.id]);
+  }, [latestHistoryRound, state.settlements, state.lastResult, state.lastSum, state.history, state.players, activePlayer?.id]);
 
   useEffect(() => {
     if (!actionError) return;
@@ -249,8 +304,56 @@ export function TaiXiuGame({
     await dispatchAction({ type: 'clear_bets', playerId: activePlayer.id });
   };
 
+  const savedLastBets = useMemo(() => {
+    void savedBetsTick;
+    if (!activePlayer) return null;
+    const saved = lastBetsByPlayerRef.current.get(activePlayer.id);
+    if (!saved) return null;
+    const entries = (['tai', 'xiu', 'chan', 'le', 'triple'] as TaiXiuBetOption[])
+      .map((opt) => [opt, saved[opt] ?? 0] as const)
+      .filter(([, amt]) => amt > 0);
+    return entries.length > 0 ? entries : null;
+  }, [activePlayer?.id, savedBetsTick]);
+
+  const handleRebet = async () => {
+    if (!activePlayer || state.phase !== 'betting' || activePlayer.ready || !savedLastBets || isRebetting) {
+      return;
+    }
+    let remainingChips = activePlayer.chips;
+    if (remainingChips <= 0) {
+      setActionError('Không đủ Xu để cược lại!');
+      soundManager.playAlert();
+      return;
+    }
+    setIsRebetting(true);
+    try {
+      let placedAny = false;
+      for (const [option, rawAmt] of savedLastBets) {
+        if (remainingChips <= 0) break;
+        const amt = Math.min(rawAmt, remainingChips);
+        if (amt <= 0) continue;
+        const res = await onAction({
+          type: 'place_bet',
+          playerId: activePlayer.id,
+          option,
+          amount: amt,
+        });
+        if (!res.ok) break;
+        remainingChips -= amt;
+        placedAny = true;
+      }
+      if (placedAny) soundManager.playCoin();
+    } finally {
+      setIsRebetting(false);
+    }
+  };
+
   const handleReadyRoll = async () => {
     if (!activePlayer || state.phase !== 'betting') return;
+    if (getTaiXiuTotalBet(activePlayer.bets) > 0) {
+      lastBetsByPlayerRef.current.set(activePlayer.id, { ...activePlayer.bets });
+      setSavedBetsTick((t) => t + 1);
+    }
     setIsRolling(true);
     soundManager.playDice();
     clearRollTimer();
@@ -470,8 +573,30 @@ export function TaiXiuGame({
           <div
             data-ui-slot="board"
             data-ui-label="Bàn Chơi"
-            className="flex-1 min-h-0 grid grid-cols-2 gap-2 [@media(min-height:520px)]:gap-3"
+            className="relative flex-1 min-h-0 grid grid-cols-2 gap-2 [@media(min-height:520px)]:gap-3"
           >
+            {/* Dramatic 1.4s Reveal Callout Ribbon (zero backdrop-blur) */}
+            {calloutRibbon && (
+              <div
+                key={calloutRibbon.key}
+                className={`pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-30 rounded-2xl border-2 border-white/90 px-4 sm:px-6 py-2 text-center shadow-2xl whitespace-nowrap anim-tile-pop ${
+                  calloutRibbon.tone === 'triple'
+                    ? 'bg-gradient-to-r from-amber-400 via-yellow-300 to-orange-400 text-slate-950'
+                    : calloutRibbon.tone === 'tai'
+                      ? 'bg-gradient-to-r from-rose-600 via-red-500 to-amber-400 text-white'
+                      : 'bg-gradient-to-r from-sky-500 via-cyan-500 to-indigo-600 text-white'
+                }`}
+              >
+                <div className="text-sm sm:text-lg font-black leading-tight">{calloutRibbon.text}</div>
+                <div
+                  className={`text-[10px] sm:text-xs font-extrabold mt-0.5 ${
+                    calloutRibbon.tone === 'triple' ? 'text-amber-950/90' : 'text-white/90'
+                  }`}
+                >
+                  {calloutRibbon.subtext}
+                </div>
+              </div>
+            )}
             {/* XỈU Pad */}
             {(() => {
               const myBet = activePlayer?.bets.xiu ?? 0;
@@ -672,6 +797,18 @@ export function TaiXiuGame({
             <div className="flex items-center gap-1.5">
               {state.phase === 'betting' ? (
                 <>
+                  {savedLastBets && myTotalBet === 0 && !activePlayer?.ready && (
+                    <button
+                      type="button"
+                      disabled={isRebetting || (activePlayer?.chips ?? 0) <= 0}
+                      onClick={() => void handleRebet()}
+                      title="Đặt lại đúng các cửa ván trước"
+                      className="inline-flex items-center gap-1 rounded-xl bg-violet-500/35 hover:bg-violet-500/50 border border-violet-300/60 disabled:opacity-40 px-2.5 py-1.5 text-[11px] font-black text-violet-100 transition cursor-pointer active:scale-95 whitespace-nowrap"
+                    >
+                      <span>⚡</span>
+                      <span>Cược Lại</span>
+                    </button>
+                  )}
                   <button
                     type="button"
                     disabled={myTotalBet <= 0 || Boolean(activePlayer?.ready)}
@@ -690,7 +827,7 @@ export function TaiXiuGame({
                     <Dices className="w-4 h-4" />
                     {activePlayer?.ready
                       ? `Chờ (${readyCount}/${state.players.length})`
-                      : '🎲 Tung Xúc Xắc!'}
+                      : 'Tung Xúc Xắc!'}
                   </button>
                 </>
               ) : (

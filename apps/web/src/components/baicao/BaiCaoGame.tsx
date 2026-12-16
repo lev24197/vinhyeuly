@@ -38,6 +38,7 @@ import {
   Volume2,
   VolumeX,
   X,
+  Zap,
 } from 'lucide-react';
 import type { ConnectionStatus } from '../../transport/types';
 import { soundManager } from '../../utils/sound';
@@ -174,6 +175,11 @@ export function BaiCaoGame({
   const [copiedInvite, setCopiedInvite] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [toastError, setToastError] = useState<string | null>(null);
+  const [calloutRibbon, setCalloutRibbon] = useState<{
+    id: number;
+    text: string;
+    tone: 'gold' | 'emerald' | 'rose';
+  } | null>(null);
   const [revealedLocalPlayerId, setRevealedLocalPlayerId] = useState<string | null>(null);
   const [floatingReactions, setFloatingReactions] = useState<
     Array<ReactionEvent & { leftPct: number }>
@@ -185,6 +191,8 @@ export function BaiCaoGame({
     new Set(snapshot.recentReactions.map((r) => r.id))
   );
   const prevShowdownHand = useRef<number>(0);
+  const ribbonTimerRef = useRef<number | null>(null);
+  const lastRibbonKeyRef = useRef<string>('');
 
   const dealer = getBaiCaoDealer(state);
   const humanPlayers = useMemo(() => state.players.filter((p) => !p.isBot), [state.players]);
@@ -218,12 +226,47 @@ export function BaiCaoGame({
     actingPlayer.revealedCount < 3 &&
     revealedLocalPlayerId !== `${state.handNumber}_${actingPlayer.id}`;
 
-  // Fullscreen status sync
+  // Fullscreen status sync + timer cleanup
   useEffect(() => {
     const onFs = () => setIsFullscreen(Boolean(document.fullscreenElement));
     document.addEventListener('fullscreenchange', onFs);
-    return () => document.removeEventListener('fullscreenchange', onFs);
+    return () => {
+      document.removeEventListener('fullscreenchange', onFs);
+      if (ribbonTimerRef.current !== null) window.clearTimeout(ribbonTimerRef.current);
+    };
   }, []);
+
+  // Celebratory 1.4s zero-blur Callout Ribbon when 3 cards revealed or showdown hits
+  useEffect(() => {
+    const fullyShown = state.phase === 'showdown' || actingPlayer.revealedCount >= 3;
+    if (!fullyShown || actingPlayer.hand.length < 3) return;
+
+    const key = `${state.handNumber}_${actingPlayer.id}_${state.phase === 'showdown' ? 'sd' : 'rev'}`;
+    if (key === lastRibbonKeyRef.current) return;
+    lastRibbonKeyRef.current = key;
+
+    const ev = actingPlayer.handEval;
+    let next: { text: string; tone: 'gold' | 'emerald' | 'rose' } | null = null;
+    if (ev.tier === 'sap') {
+      next = { text: '👑 SÁP CỰC PHẨM!', tone: 'gold' };
+    } else if (ev.tier === 'ba_tay') {
+      next = { text: '👑 BA TÂY (3 TIÊN)!', tone: 'gold' };
+    } else if (ev.points === 9) {
+      next = { text: '🔥 9 NÚT ĐỈNH CAO!', tone: 'gold' };
+    } else if (ev.points === 8) {
+      next = { text: '✨ 8 NÚT XỊN!', tone: 'emerald' };
+    } else if (ev.points === 0) {
+      next = { text: '😅 BÙ 0 NÚT!', tone: 'rose' };
+    }
+
+    if (!next) return;
+    if (ribbonTimerRef.current !== null) window.clearTimeout(ribbonTimerRef.current);
+    setCalloutRibbon({ id: Date.now(), ...next });
+    ribbonTimerRef.current = window.setTimeout(() => {
+      setCalloutRibbon(null);
+      ribbonTimerRef.current = null;
+    }, 1400);
+  }, [actingPlayer.hand.length, actingPlayer.handEval, actingPlayer.id, actingPlayer.revealedCount, state.handNumber, state.phase]);
 
   // Showdown confetti + win sound
   useEffect(() => {
@@ -569,8 +612,23 @@ export function BaiCaoGame({
         <div
           data-ui-slot="table"
           data-ui-label="Sân Bài Giữa"
-          className="flex-1 min-h-0 z-10 flex flex-col items-center justify-center gap-1 [@media(min-height:520px)]:gap-2 overflow-hidden px-2"
+          className="relative flex-1 min-h-0 z-10 flex flex-col items-center justify-center gap-1 [@media(min-height:520px)]:gap-2 overflow-hidden px-2"
         >
+          {/* Celebratory 1.4s zero-blur Callout Ribbon */}
+          {calloutRibbon && (
+            <div
+              key={calloutRibbon.id}
+              className={`pointer-events-none absolute bottom-2 left-1/2 -translate-x-1/2 z-30 anim-tile-pop px-4 py-1 rounded-full font-black text-xs sm:text-sm tracking-wide border shadow-xl whitespace-nowrap ${
+                calloutRibbon.tone === 'rose'
+                  ? 'bg-gradient-to-r from-rose-600 to-orange-600 text-white border-rose-200'
+                  : calloutRibbon.tone === 'emerald'
+                    ? 'bg-gradient-to-r from-emerald-500 to-teal-500 text-white border-emerald-200'
+                    : 'bg-gradient-to-r from-amber-400 via-orange-500 to-rose-500 text-white border-amber-200'
+              }`}
+            >
+              {calloutRibbon.text}
+            </div>
+          )}
           {/* Pot / Mode Pill */}
           <div className="glass-panel-v3 !bg-black/40 !border-amber-300/55 shrink-0 inline-flex items-center gap-2 px-3 [@media(min-height:520px)]:px-4 py-1 [@media(min-height:520px)]:py-1.5 rounded-full shadow-lg text-amber-100">
             <Coins className="w-4 h-4 text-amber-300 shrink-0" />
@@ -808,8 +866,8 @@ export function BaiCaoGame({
                   }
                   className="arcade-btn-3d px-4 py-1 [@media(min-height:520px)]:py-2 rounded-xl bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-400 text-[#450A0A] font-black text-xs sm:text-sm inline-flex items-center gap-1.5 cursor-pointer"
                 >
-                  <Sparkles className="w-3.5 h-3.5" />
-                  Lật Hết 3 Lá!
+                  <Zap className="w-3.5 h-3.5 fill-current shrink-0" />
+                  <span>Lật Hết 3 Lá!</span>
                 </button>
               </>
             )}

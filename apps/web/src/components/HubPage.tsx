@@ -65,16 +65,29 @@ export interface HubPageProps {
   scrapbookMatchesCount?: number;
   onOpenLoveNotes?: () => void;
   loveNotesCount?: number;
+  onOpenSettings?: () => void;
 }
 
 type CategoryFilter =
   | 'all'
+  | 'new'
   | 'favorites'
   | 'card'
   | 'board'
   | 'folk'
   | 'arcade'
   | 'couple';
+
+const NEW_RELEASE_GAME_IDS = new Set<string>([
+  'minisoccer',
+  'tetrisduel',
+  'bubbleshooter',
+  'lovematch',
+  'snakebattle',
+  'suikaduel',
+  'darts',
+  'rhythmtap',
+]);
 
 const FAVORITES_STORAGE_KEY = 'gg2d_favorite_games_v1';
 
@@ -178,6 +191,7 @@ export function HubPage({
   scrapbookMatchesCount = 0,
   onOpenLoveNotes,
   loveNotesCount = 0,
+  onOpenSettings,
 }: HubPageProps) {
   const [nameInput, setNameInput] = useState(profile.name);
   const [categoryFilter, setCategoryFilter] = useState<CategoryFilter>('all');
@@ -244,6 +258,7 @@ export function HubPage({
   const categoryCounts = useMemo(() => {
     const counts: Record<CategoryFilter, number> = {
       all: availableGames.length,
+      new: 0,
       favorites: 0,
       card: 0,
       board: 0,
@@ -253,6 +268,7 @@ export function HubPage({
     };
 
     for (const g of availableGames) {
+      if (NEW_RELEASE_GAME_IDS.has(g.id)) counts.new++;
       if (favoriteSet.has(g.id)) counts.favorites++;
       const cat = g.category as string;
       if (cat === 'card') counts.card++;
@@ -268,11 +284,15 @@ export function HubPage({
 
   const filteredGames = useMemo(() => {
     return availableGames.filter((g) => {
+      if (categoryFilter === 'new' && !NEW_RELEASE_GAME_IDS.has(g.id)) {
+        return false;
+      }
       if (categoryFilter === 'favorites' && !favoriteSet.has(g.id)) {
         return false;
       }
       if (
         categoryFilter !== 'all' &&
+        categoryFilter !== 'new' &&
         categoryFilter !== 'favorites' &&
         (g.category as string) !== categoryFilter
       ) {
@@ -290,6 +310,7 @@ export function HubPage({
   const filterTabs = useMemo(() => {
     const allTabs: Array<{ id: CategoryFilter; label: string; count: number; alwaysShow?: boolean }> = [
       { id: 'all', label: '✨ Tất cả', count: categoryCounts.all, alwaysShow: true },
+      { id: 'new', label: '🌟 Mới Ra Mắt', count: categoryCounts.new },
       { id: 'favorites', label: '⭐ Yêu thích', count: categoryCounts.favorites, alwaysShow: true },
       { id: 'card', label: '🃏 Game Bài', count: categoryCounts.card },
       { id: 'board', label: '♟️ Cờ & Chiến Thuật', count: categoryCounts.board },
@@ -459,7 +480,7 @@ export function HubPage({
                   <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-950/45 backdrop-blur-md border border-white/25 text-[11px] sm:text-xs font-extrabold tracking-wide text-amber-200">
                     <Sparkles className="w-3.5 h-3.5 text-amber-300 shrink-0" />
                     <span>
-                      GÓC GAME HAI ĐỨA 3.7 • {availableGames.length} TRÒ CHƠI 3D &amp; ONLINE
+                      GÓC GAME HAI ĐỨA 3.8 • {availableGames.length} TRÒ CHƠI 3D &amp; ONLINE
                     </span>
                   </div>
                   <div
@@ -738,6 +759,22 @@ export function HubPage({
                     <BotDifficultyToggle compact />
                     <BgmTrackPicker compact />
                     <FpsToggleButton compact />
+                    {onOpenSettings && (
+                      <button
+                        type="button"
+                        onClick={onOpenSettings}
+                        data-hub-cta="settings"
+                        title="Mở Studio Cài Đặt & Âm Thanh"
+                        className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full border font-extrabold text-[10px] leading-tight transition-all active:scale-95 cursor-pointer select-none whitespace-nowrap ${
+                          isDark
+                            ? 'bg-slate-800/95 border-violet-300/45 text-violet-100 hover:bg-slate-700'
+                            : 'bg-white border-rose-300 text-rose-700 hover:bg-rose-50'
+                        }`}
+                      >
+                        <span aria-hidden="true" className="leading-none">⚙️</span>
+                        <span>Cài Đặt</span>
+                      </button>
+                    )}
                   </div>
                 </div>
                 <div

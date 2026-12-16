@@ -3,6 +3,7 @@ import confetti from 'canvas-confetti';
 import {
   REACTION_EMOJIS,
   getAvatarById,
+  getNextDotsBoxesBotAction,
   type DotsBoxesAction,
   type DotsBoxesOrientation,
   type DotsBoxesState,
@@ -87,6 +88,17 @@ export function DotsBoxesGame({
   onLeave,
 }: DotsBoxesGameProps) {
   const [hoveredEdge, setHoveredEdge] = useState<string | null>(null);
+  const [hintEdge, setHintEdge] = useState<{
+    orientation: DotsBoxesOrientation;
+    row: number;
+    col: number;
+    label: string;
+  } | null>(null);
+  const [calloutRibbon, setCalloutRibbon] = useState<{
+    key: number;
+    text: string;
+    isCombo: boolean;
+  } | null>(null);
   const [busy, setBusy] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
   const [showRules, setShowRules] = useState(false);
@@ -170,9 +182,31 @@ export function DotsBoxesGame({
     Boolean(state.lastMove && state.lastMove.claimedBoxes.length > 0);
 
   useEffect(() => {
+    setHintEdge(null);
+  }, [state.turnCount, state.phase, isMyTurn]);
+
+  useEffect(() => {
+    if (!hintEdge) return;
+    const t = window.setTimeout(() => setHintEdge(null), 3500);
+    return () => window.clearTimeout(t);
+  }, [hintEdge]);
+
+  useEffect(() => {
+    if (!calloutRibbon) return;
+    const t = window.setTimeout(() => setCalloutRibbon(null), 1400);
+    return () => window.clearTimeout(t);
+  }, [calloutRibbon]);
+
+  useEffect(() => {
     if (state.turnCount > prevTurnCountRef.current) {
       if (state.lastMove && state.lastMove.claimedBoxes.length > 0) {
         soundManager.playCorrect();
+        const n = state.lastMove.claimedBoxes.length;
+        setCalloutRibbon({
+          key: state.turnCount,
+          text: n >= 2 ? `🔥 COMBO +${n} Ô!` : '✨ CHIẾM Ô! +1 LƯỢT!',
+          isCombo: n >= 2,
+        });
       } else {
         soundManager.playStone();
       }
@@ -250,6 +284,57 @@ export function DotsBoxesGame({
     }
   };
 
+  const handleRequestHint = () => {
+    if (!isMyTurn || isGameOver || busy) return;
+    const botState: DotsBoxesState = {
+      ...state,
+      players: state.players.map((p, idx) => ({
+        ...p,
+        isBot: idx === state.currentPlayerIndex,
+      })),
+    };
+    const rec = getNextDotsBoxesBotAction(botState);
+    if (!rec || rec.type !== 'draw_edge') {
+      setActionError('Không tìm thấy cạnh gợi ý.');
+      soundManager.playAlert();
+      return;
+    }
+
+    // Count how many boxes this suggested edge immediately completes
+    const adjBoxes: Array<[number, number]> = [];
+    if (rec.orientation === 'h') {
+      if (rec.row > 0) adjBoxes.push([rec.row - 1, rec.col]);
+      if (rec.row < rows) adjBoxes.push([rec.row, rec.col]);
+    } else {
+      if (rec.col > 0) adjBoxes.push([rec.row, rec.col - 1]);
+      if (rec.col < cols) adjBoxes.push([rec.row, rec.col]);
+    }
+    let completes = 0;
+    for (const [br, bc] of adjBoxes) {
+      let sides = 0;
+      if (state.hEdges[br * cols + bc] !== null) sides++;
+      if (state.hEdges[(br + 1) * cols + bc] !== null) sides++;
+      if (state.vEdges[br * (cols + 1) + bc] !== null) sides++;
+      if (state.vEdges[br * (cols + 1) + bc + 1] !== null) sides++;
+      if (sides === 3) completes++;
+    }
+
+    const label =
+      completes >= 2
+        ? `💡 Gợi ý nối: Khép đôi +${completes} ô ngay!`
+        : completes === 1
+          ? '💡 Gợi ý nối: Chốt +1 ô & giữ lượt!'
+          : `💡 Gợi ý nối: Cạnh ${rec.orientation === 'h' ? 'ngang' : 'dọc'} an toàn!`;
+
+    setHintEdge({
+      orientation: rec.orientation,
+      row: rec.row,
+      col: rec.col,
+      label,
+    });
+    soundManager.playStone();
+  };
+
   const handleEdgeClick = (orientation: DotsBoxesOrientation, r: number, c: number) => {
     if (!isMyTurn || busy) return;
     const owner =
@@ -258,6 +343,7 @@ export function DotsBoxesGame({
         : state.vEdges[r * (cols + 1) + c];
     if (owner) return;
 
+    setHintEdge(null);
     void dispatchAction({
       type: 'draw_edge',
       playerId: actingPlayerId,
@@ -478,6 +564,11 @@ export function DotsBoxesGame({
                     state.lastMove?.orientation === 'h' &&
                     state.lastMove.row === r &&
                     state.lastMove.col === c;
+                  const isHint =
+                    !ownerId &&
+                    hintEdge?.orientation === 'h' &&
+                    hintEdge.row === r &&
+                    hintEdge.col === c;
                   const isHovered = !ownerId && isMyTurn && hoveredEdge === edgeKey;
                   const color = ownerId
                     ? playerColorMap.get(ownerId) ?? '#FB7185'
@@ -539,6 +630,30 @@ export function DotsBoxesGame({
                             />
                           )}
                         </>
+                      ) : isHint ? (
+                        <>
+                          <line
+                            x1={x1 + 9}
+                            y1={y1}
+                            x2={x2 - 9}
+                            y2={y1}
+                            stroke="#34D399"
+                            strokeWidth={13}
+                            strokeOpacity={0.45}
+                            strokeLinecap="round"
+                            className="animate-pulse"
+                          />
+                          <line
+                            x1={x1 + 10}
+                            y1={y1}
+                            x2={x2 - 10}
+                            y2={y1}
+                            stroke="#6EE7B7"
+                            strokeWidth={7.5}
+                            strokeLinecap="round"
+                            filter="url(#dbEdgeGlow)"
+                          />
+                        </>
                       ) : (
                         <line
                           x1={x1 + 12}
@@ -569,6 +684,11 @@ export function DotsBoxesGame({
                     state.lastMove?.orientation === 'v' &&
                     state.lastMove.row === r &&
                     state.lastMove.col === c;
+                  const isHint =
+                    !ownerId &&
+                    hintEdge?.orientation === 'v' &&
+                    hintEdge.row === r &&
+                    hintEdge.col === c;
                   const isHovered = !ownerId && isMyTurn && hoveredEdge === edgeKey;
                   const color = ownerId
                     ? playerColorMap.get(ownerId) ?? '#FB7185'
@@ -629,6 +749,30 @@ export function DotsBoxesGame({
                             />
                           )}
                         </>
+                      ) : isHint ? (
+                        <>
+                          <line
+                            x1={x1}
+                            y1={y1 + 9}
+                            x2={x1}
+                            y2={y2 - 9}
+                            stroke="#34D399"
+                            strokeWidth={13}
+                            strokeOpacity={0.45}
+                            strokeLinecap="round"
+                            className="animate-pulse"
+                          />
+                          <line
+                            x1={x1}
+                            y1={y1 + 10}
+                            x2={x1}
+                            y2={y2 - 10}
+                            stroke="#6EE7B7"
+                            strokeWidth={7.5}
+                            strokeLinecap="round"
+                            filter="url(#dbEdgeGlow)"
+                          />
+                        </>
                       ) : (
                         <line
                           x1={x1}
@@ -670,6 +814,27 @@ export function DotsBoxesGame({
               )}
             </svg>
           </div>
+
+          {/* 1.4s Box Capture Callout Ribbon (zero backdrop-blur) */}
+          {calloutRibbon && !isGameOver && (
+            <div
+              key={`db-callout-${calloutRibbon.key}`}
+              className={`pointer-events-none absolute top-2 left-1/2 -translate-x-1/2 z-30 px-3.5 py-1 rounded-full text-xs font-black shadow-xl border anim-tile-pop whitespace-nowrap ${
+                calloutRibbon.isCombo
+                  ? 'bg-gradient-to-r from-amber-500 via-orange-500 to-rose-500 border-amber-200 text-white'
+                  : 'bg-gradient-to-r from-emerald-500 to-teal-500 border-emerald-200 text-white'
+              }`}
+            >
+              {calloutRibbon.text}
+            </div>
+          )}
+
+          {/* Edge Hint Toast (zero backdrop-blur) */}
+          {hintEdge && !isGameOver && (
+            <div className="pointer-events-none absolute bottom-2 left-1/2 -translate-x-1/2 z-30 px-3 py-1 rounded-full bg-emerald-950/95 border border-emerald-400/75 text-emerald-100 text-[11px] font-extrabold shadow-lg whitespace-nowrap">
+              {hintEdge.label}
+            </div>
+          )}
 
           {/* Floating Reactions */}
           <div className="pointer-events-none absolute inset-0 overflow-hidden z-30">
@@ -788,6 +953,18 @@ export function DotsBoxesGame({
               {actionError ?? state.lastEvent}
             </div>
           </div>
+
+          {/* On-Demand Edge Hint */}
+          {isMyTurn && !isGameOver && (
+            <button
+              type="button"
+              disabled={busy}
+              onClick={handleRequestHint}
+              className="shrink-0 w-full h-7 px-2.5 rounded-xl bg-emerald-500/25 hover:bg-emerald-500/40 border border-emerald-300/65 text-emerald-100 font-black text-[11px] inline-flex items-center justify-center gap-1 active:scale-95 transition disabled:opacity-45 cursor-pointer"
+            >
+              <span>💡 Gợi ý nối</span>
+            </button>
+          )}
 
           {/* Quick Reactions */}
           <div className="flex items-center justify-between gap-1 px-1.5 py-1 rounded-xl bg-slate-950/45 border border-white/10">

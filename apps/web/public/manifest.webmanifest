@@ -1,7 +1,7 @@
 {
-  "name": "Góc Game Hai Đứa — Phòng Game Cặp Đôi",
+  "name": "Góc Game Hai Đứa — 50 Trò Chơi 3D & Online Cặp Đôi",
   "short_name": "Góc Game Hai Đứa",
-  "description": "Phòng game online dành riêng cho cặp đôi — Cờ Tỷ Phú, Cờ Caro, Tiến Lên, Cờ Cá Ngựa, Vẽ & Đoán!",
+  "description": "50 trò chơi 3D & Online 60fps dành riêng cho cặp đôi — Cờ Tỷ Phú, Tiến Lên, Cờ Vua 3D, Rắn Neon, Suika, Phi Tiêu, Giai Điệu Đôi Ta & Nhật Ký Hẹn Hò!",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
@@ -10,6 +10,22 @@
   "background_color": "#FFF8F3",
   "lang": "vi",
   "categories": ["games", "entertainment"],
+  "shortcuts": [
+    {
+      "name": "Chơi Nhanh Với Bot",
+      "short_name": "Chơi Nhanh",
+      "description": "Vào thẳng sảnh chơi nhanh với Bot AI không cần mạng",
+      "url": "./?shortcut=local",
+      "icons": [{ "src": "./icon.svg", "sizes": "any", "type": "image/svg+xml" }]
+    },
+    {
+      "name": "Tạo Phòng Online",
+      "short_name": "Phòng Online",
+      "description": "Mở phòng Online 3 số gửi link mời người thương",
+      "url": "./?shortcut=online",
+      "icons": [{ "src": "./icon.svg", "sizes": "any", "type": "image/svg+xml" }]
+    }
+  ],
   "icons": [
     {
       "src": "./icon.svg",

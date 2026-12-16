@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'gg2d-cache-v1';
+const CACHE_NAME = 'goc-game-hai-dua-v3-8';
 const PRECACHE_URLS = ['./', './index.html', './manifest.webmanifest', './icon.svg'];
 
 function isExcludedPath(pathname) {
@@ -20,7 +20,7 @@ function isStaticAsset(pathname) {
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches
-      .open(CACHE_VERSION)
+      .open(CACHE_NAME)
       .then((cache) =>
         Promise.allSettled(
           PRECACHE_URLS.map((url) =>
@@ -46,7 +46,11 @@ self.addEventListener('activate', (event) => {
       .then((keys) =>
         Promise.all(
           keys
-            .filter((key) => key.startsWith('gg2d-cache-') && key !== CACHE_VERSION)
+            .filter(
+              (key) =>
+                (key.startsWith('gg2d-cache-') || key.startsWith('goc-game-hai-dua-')) &&
+                key !== CACHE_NAME
+            )
             .map((oldKey) => caches.delete(oldKey))
         )
       )
@@ -79,7 +83,7 @@ self.addEventListener('fetch', (event) => {
         .then((networkRes) => {
           if (networkRes && networkRes.ok && networkRes.type === 'basic') {
             const copy = networkRes.clone();
-            caches.open(CACHE_VERSION).then((cache) => cache.put(request, copy)).catch(() => {});
+            caches.open(CACHE_NAME).then((cache) => cache.put(request, copy)).catch(() => {});
           }
           return networkRes;
         })
@@ -95,7 +99,7 @@ self.addEventListener('fetch', (event) => {
   // Stale-while-revalidate for hashed static assets, icons, and manifest
   if (isStaticAsset(url.pathname)) {
     event.respondWith(
-      caches.open(CACHE_VERSION).then((cache) =>
+      caches.open(CACHE_NAME).then((cache) =>
         cache.match(request).then((cached) => {
           const networkPromise = fetch(request)
             .then((networkRes) => {

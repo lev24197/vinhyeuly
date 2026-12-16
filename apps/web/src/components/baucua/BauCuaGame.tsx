@@ -103,6 +103,13 @@ export function BauCuaGame({
 
   const [selectedChip, setSelectedChip] = useState<number>(50);
   const [isRolling, setIsRolling] = useState(false);
+  const [isRebetting, setIsRebetting] = useState(false);
+  const [savedBetsTick, setSavedBetsTick] = useState(0);
+  const [calloutRibbon, setCalloutRibbon] = useState<{
+    text: string;
+    tone: 'double' | 'triple';
+    key: number;
+  } | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   const [showRulesModal, setShowRulesModal] = useState(false);
   const [showChatDrawer, setShowChatDrawer] = useState(false);
@@ -118,6 +125,8 @@ export function BauCuaGame({
   const latestHistoryRound = state.history[0]?.roundNumber ?? 0;
   const prevHistoryRoundRef = useRef<number>(latestHistoryRound);
   const rollTimerRef = useRef<number | null>(null);
+  const ribbonTimerRef = useRef<number | null>(null);
+  const lastBetsByPlayerRef = useRef<Map<string, Partial<Record<BauCuaSymbol, number>>>>(new Map());
   const prevChatCountRef = useRef<number>(snapshot.chat.length);
   const seenReactionIdsRef = useRef<Set<string>>(
     new Set(snapshot.recentReactions.map((r) => r.id))
@@ -131,32 +140,98 @@ export function BauCuaGame({
     }
   };
 
-  useEffect(() => () => clearRollTimer(), []);
+  const clearRibbonTimer = () => {
+    if (ribbonTimerRef.current !== null) {
+      window.clearTimeout(ribbonTimerRef.current);
+      ribbonTimerRef.current = null;
+    }
+  };
 
-  // Ensure spinning stops cleanly whenever a fresh betting round begins
+  useEffect(() => () => {
+    clearRollTimer();
+    clearRibbonTimer();
+  }, []);
+
+  // Ensure spinning & callout ribbons stop cleanly whenever a fresh betting round begins
   useEffect(() => {
     if (state.phase === 'betting') {
       clearRollTimer();
+      clearRibbonTimer();
       setIsRolling(false);
+      setCalloutRibbon(null);
     }
   }, [state.phase, state.roundNumber]);
 
-  // Trigger 3D dice spin + celebration confetti when a new shake completes (works beyond 12+ rounds!)
+  // Trigger 3D dice spin + celebration confetti + big-win callout ribbon when a new shake completes
   useEffect(() => {
     if (latestHistoryRound > 0 && latestHistoryRound !== prevHistoryRoundRef.current) {
       prevHistoryRoundRef.current = latestHistoryRound;
+      // Remember each player's staked bets from this completed round for 1-tap Rebet next round!
+      let savedAny = false;
+      for (const p of state.players) {
+        if (getBauCuaTotalBet(p.bets) > 0) {
+          lastBetsByPlayerRef.current.set(p.id, { ...p.bets });
+          savedAny = true;
+        }
+      }
+      if (savedAny) setSavedBetsTick((t) => t + 1);
+
       setIsRolling(true);
       soundManager.playDice();
       clearRollTimer();
 
       const mySettlement = state.settlements.find((s) => s.playerId === activePlayer?.id);
+      const rolledDice = state.lastDice;
+      const myRoundBets = activePlayer?.bets;
+
       rollTimerRef.current = window.setTimeout(() => {
         rollTimerRef.current = null;
         setIsRolling(false);
+
+        // Check for ×2 / ×3 big-hit celebratory ribbon
+        let maxMyHit = 0;
+        let isAnyTriple = false;
+        if (rolledDice) {
+          const counts: Record<BauCuaSymbol, number> = { 0: 0, 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
+          for (const sym of rolledDice) counts[sym] += 1;
+          for (const sym of [0, 1, 2, 3, 4, 5] as BauCuaSymbol[]) {
+            if (counts[sym] === 3) isAnyTriple = true;
+            if ((myRoundBets?.[sym] ?? 0) > 0 && counts[sym] > maxMyHit) {
+              maxMyHit = counts[sym];
+            }
+          }
+        }
+
+        if (maxMyHit >= 3 || (isAnyTriple && mySettlement && mySettlement.netDelta > 0)) {
+          soundManager.playBigHit();
+          clearRibbonTimer();
+          setCalloutRibbon({
+            text: '👑 TRÚNG BỘ BA ×3 BÙM!',
+            tone: 'triple',
+            key: Date.now(),
+          });
+          ribbonTimerRef.current = window.setTimeout(() => {
+            ribbonTimerRef.current = null;
+            setCalloutRibbon(null);
+          }, 1400);
+        } else if (maxMyHit === 2) {
+          soundManager.playBigHit();
+          clearRibbonTimer();
+          setCalloutRibbon({
+            text: '🎉 TRÚNG ×2!',
+            tone: 'double',
+            key: Date.now(),
+          });
+          ribbonTimerRef.current = window.setTimeout(() => {
+            ribbonTimerRef.current = null;
+            setCalloutRibbon(null);
+          }, 1400);
+        }
+
         if (mySettlement && mySettlement.netDelta > 0) {
           soundManager.playWin();
           confetti({
-            particleCount: mySettlement.netDelta >= 200 ? 75 : 42,
+            particleCount: mySettlement.netDelta >= 200 || maxMyHit >= 2 ? 78 : 42,
             spread: 68,
             origin: { y: 0.6 },
             colors: ['#F59E0B', '#F43F5E', '#10B981', '#FDE047'],
@@ -168,7 +243,7 @@ export function BauCuaGame({
     } else if (latestHistoryRound === 0) {
       prevHistoryRoundRef.current = 0;
     }
-  }, [latestHistoryRound, state.settlements, activePlayer?.id]);
+  }, [latestHistoryRound, state.settlements, state.players, state.lastDice, activePlayer?.id, activePlayer?.bets]);
 
   // Clear transient error toast
   useEffect(() => {
@@ -268,8 +343,56 @@ export function BauCuaGame({
     await dispatchAction({ type: 'clear_bets', playerId: activePlayer.id });
   };
 
+  const savedLastBets = useMemo(() => {
+    void savedBetsTick;
+    if (!activePlayer) return null;
+    const saved = lastBetsByPlayerRef.current.get(activePlayer.id);
+    if (!saved) return null;
+    const entries = ([0, 1, 2, 3, 4, 5] as BauCuaSymbol[])
+      .map((sym) => [sym, saved[sym] ?? 0] as const)
+      .filter(([, amt]) => amt > 0);
+    return entries.length > 0 ? entries : null;
+  }, [activePlayer?.id, savedBetsTick]);
+
+  const handleRebet = async () => {
+    if (!activePlayer || state.phase !== 'betting' || activePlayer.ready || !savedLastBets || isRebetting) {
+      return;
+    }
+    let remainingChips = activePlayer.chips;
+    if (remainingChips <= 0) {
+      setActionError('Không đủ Xu để cược lại!');
+      soundManager.playAlert();
+      return;
+    }
+    setIsRebetting(true);
+    try {
+      let placedAny = false;
+      for (const [symbol, rawAmt] of savedLastBets) {
+        if (remainingChips <= 0) break;
+        const amt = Math.min(rawAmt, remainingChips);
+        if (amt <= 0) continue;
+        const res = await onAction({
+          type: 'place_bet',
+          playerId: activePlayer.id,
+          symbol,
+          amount: amt,
+        });
+        if (!res.ok) break;
+        remainingChips -= amt;
+        placedAny = true;
+      }
+      if (placedAny) soundManager.playCoin();
+    } finally {
+      setIsRebetting(false);
+    }
+  };
+
   const handleReadyRoll = async () => {
     if (!activePlayer || state.phase !== 'betting') return;
+    if (getBauCuaTotalBet(activePlayer.bets) > 0) {
+      lastBetsByPlayerRef.current.set(activePlayer.id, { ...activePlayer.bets });
+      setSavedBetsTick((t) => t + 1);
+    }
     setIsRolling(true);
     soundManager.playDice();
     clearRollTimer();
@@ -499,8 +622,21 @@ export function BauCuaGame({
           <div
             data-ui-slot="board"
             data-ui-label="Bàn Chơi"
-            className="flex-1 min-h-0 grid grid-cols-3 grid-rows-2 gap-1.5 [@media(min-height:520px)]:gap-2.5"
+            className="relative flex-1 min-h-0 grid grid-cols-3 grid-rows-2 gap-1.5 [@media(min-height:520px)]:gap-2.5"
           >
+            {/* Dramatic 1.4s Big-Win Callout Ribbon (zero backdrop-blur) */}
+            {calloutRibbon && (
+              <div
+                key={calloutRibbon.key}
+                className={`pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-30 rounded-2xl border-2 border-white/90 px-4 sm:px-6 py-2 text-center font-black text-sm sm:text-lg shadow-2xl whitespace-nowrap anim-tile-pop ${
+                  calloutRibbon.tone === 'triple'
+                    ? 'bg-gradient-to-r from-amber-400 via-yellow-300 to-rose-500 text-slate-950'
+                    : 'bg-gradient-to-r from-emerald-400 via-teal-400 to-amber-300 text-slate-950'
+                }`}
+              >
+                {calloutRibbon.text}
+              </div>
+            )}
             {BAUCUA_SYMBOLS.map((sym) => {
               const myDoorBet = activePlayer?.bets[sym.id] ?? 0;
               const totalDoorBet = doorTotals[sym.id] ?? 0;
@@ -608,6 +744,18 @@ export function BauCuaGame({
             <div className="flex items-center gap-1.5">
               {state.phase === 'betting' ? (
                 <>
+                  {savedLastBets && myTotalBet === 0 && !activePlayer?.ready && (
+                    <button
+                      type="button"
+                      disabled={isRebetting || (activePlayer?.chips ?? 0) <= 0}
+                      onClick={() => void handleRebet()}
+                      title="Đặt lại đúng các cửa ván trước"
+                      className="inline-flex items-center gap-1 rounded-xl bg-violet-500/35 hover:bg-violet-500/50 border border-violet-300/60 disabled:opacity-40 px-2.5 py-1.5 text-[11px] font-black text-violet-100 transition cursor-pointer active:scale-95 whitespace-nowrap"
+                    >
+                      <span>⚡</span>
+                      <span>Cược Lại</span>
+                    </button>
+                  )}
                   <button
                     type="button"
                     disabled={myTotalBet <= 0 || Boolean(activePlayer?.ready)}

@@ -10,7 +10,7 @@ export const DRAW_CATEGORIES: readonly DrawCategory[] = [
 
 export const DRAW_WORD_BANK: readonly DrawWordEntry[] = [
   // ==========================================
-  // 1. Hẹn hò & Tình yêu (35 từ)
+  // 1. Hẹn hò & Tình yêu (43 từ)
   // ==========================================
   { word: 'Trái tim', category: 'Hẹn hò & Tình yêu', difficulty: 1 },
   { word: 'Hoa hồng', category: 'Hẹn hò & Tình yêu', difficulty: 1 },
@@ -47,9 +47,17 @@ export const DRAW_WORD_BANK: readonly DrawWordEntry[] = [
   { word: 'Hẹn hò quán cà phê', category: 'Hẹn hò & Tình yêu', difficulty: 3 },
   { word: 'Giận dỗi', category: 'Hẹn hò & Tình yêu', difficulty: 3 },
   { word: 'Làm hòa', category: 'Hẹn hò & Tình yêu', difficulty: 3 },
+  { word: 'Hoa hướng dương', category: 'Hẹn hò & Tình yêu', difficulty: 1 },
+  { word: 'Nhẫn đôi', category: 'Hẹn hò & Tình yêu', difficulty: 1 },
+  { word: 'Đạp xe đôi', category: 'Hẹn hò & Tình yêu', difficulty: 2 },
+  { word: 'Nghe chung tai nghe', category: 'Hẹn hò & Tình yêu', difficulty: 2 },
+  { word: 'Thả đèn hoa đăng', category: 'Hẹn hò & Tình yêu', difficulty: 2 },
+  { word: 'Chụp ảnh lấy liền', category: 'Hẹn hò & Tình yêu', difficulty: 2 },
+  { word: 'Gọi video', category: 'Hẹn hò & Tình yêu', difficulty: 2 },
+  { word: 'Ôm gấu ngủ', category: 'Hẹn hò & Tình yêu', difficulty: 2 },
 
   // ==========================================
-  // 2. Đồ ăn Việt Nam (38 từ)
+  // 2. Đồ ăn Việt Nam (46 từ)
   // ==========================================
   { word: 'Phở bò', category: 'Đồ ăn Việt Nam', difficulty: 1 },
   { word: 'Bánh mì', category: 'Đồ ăn Việt Nam', difficulty: 1 },
@@ -89,9 +97,17 @@ export const DRAW_WORD_BANK: readonly DrawWordEntry[] = [
   { word: 'Dưa hấu', category: 'Đồ ăn Việt Nam', difficulty: 1 },
   { word: 'Xoài lắc', category: 'Đồ ăn Việt Nam', difficulty: 2 },
   { word: 'Kem que', category: 'Đồ ăn Việt Nam', difficulty: 1 },
+  { word: 'Bánh tráng nướng', category: 'Đồ ăn Việt Nam', difficulty: 2 },
+  { word: 'Bánh khọt', category: 'Đồ ăn Việt Nam', difficulty: 2 },
+  { word: 'Cá viên chiên', category: 'Đồ ăn Việt Nam', difficulty: 1 },
+  { word: 'Trứng vịt lộn', category: 'Đồ ăn Việt Nam', difficulty: 2 },
+  { word: 'Cà phê trứng', category: 'Đồ ăn Việt Nam', difficulty: 2 },
+  { word: 'Bánh giò', category: 'Đồ ăn Việt Nam', difficulty: 2 },
+  { word: 'Bánh tiêu', category: 'Đồ ăn Việt Nam', difficulty: 1 },
+  { word: 'Trà đào cam sả', category: 'Đồ ăn Việt Nam', difficulty: 2 },
 
   // ==========================================
-  // 3. Động vật dễ thương (35 từ)
+  // 3. Động vật dễ thương (43 từ)
   // ==========================================
   { word: 'Mèo mướp', category: 'Động vật dễ thương', difficulty: 1 },
   { word: 'Chó Corgi', category: 'Động vật dễ thương', difficulty: 2 },
@@ -128,9 +144,17 @@ export const DRAW_WORD_BANK: readonly DrawWordEntry[] = [
   { word: 'Kỳ lân', category: 'Động vật dễ thương', difficulty: 2 },
   { word: 'Khủng long', category: 'Động vật dễ thương', difficulty: 1 },
   { word: 'Cá voi', category: 'Động vật dễ thương', difficulty: 1 },
+  { word: 'Chó Shiba', category: 'Động vật dễ thương', difficulty: 2 },
+  { word: 'Mèo tam thể', category: 'Động vật dễ thương', difficulty: 2 },
+  { word: 'Hải cẩu', category: 'Động vật dễ thương', difficulty: 2 },
+  { word: 'Lạc đà không bướu', category: 'Động vật dễ thương', difficulty: 3 },
+  { word: 'Chim hồng tước', category: 'Động vật dễ thương', difficulty: 2 },
+  { word: 'Sứa biển', category: 'Động vật dễ thương', difficulty: 1 },
+  { word: 'Cá nóc', category: 'Động vật dễ thương', difficulty: 2 },
+  { word: 'Chuồn chuồn', category: 'Động vật dễ thương', difficulty: 1 },
 
   // ==========================================
-  // 4. Du lịch & Địa danh (34 từ)
+  // 4. Du lịch & Địa danh (42 từ)
   // ==========================================
   { word: 'Đà Lạt', category: 'Du lịch & Địa danh', difficulty: 2 },
   { word: 'Vịnh Hạ Long', category: 'Du lịch & Địa danh', difficulty: 2 },
@@ -166,9 +190,17 @@ export const DRAW_WORD_BANK: readonly DrawWordEntry[] = [
   { word: 'Vạn Lý Trường Thành', category: 'Du lịch & Địa danh', difficulty: 3 },
   { word: 'Núi Phú Sĩ', category: 'Du lịch & Địa danh', difficulty: 2 },
   { word: 'Rừng thông', category: 'Du lịch & Địa danh', difficulty: 2 },
+  { word: 'Thác Bản Giốc', category: 'Du lịch & Địa danh', difficulty: 3 },
+  { word: 'Đỉnh Fansipan', category: 'Du lịch & Địa danh', difficulty: 2 },
+  { word: 'Cố đô Huế', category: 'Du lịch & Địa danh', difficulty: 3 },
+  { word: 'Bờ biển hoàng hôn', category: 'Du lịch & Địa danh', difficulty: 2 },
+  { word: 'Chèo thuyền kayak', category: 'Du lịch & Địa danh', difficulty: 2 },
+  { word: 'Sân bay', category: 'Du lịch & Địa danh', difficulty: 1 },
+  { word: 'Kính lặn biển', category: 'Du lịch & Địa danh', difficulty: 2 },
+  { word: 'Bưu thiếp', category: 'Du lịch & Địa danh', difficulty: 2 },
 
   // ==========================================
-  // 5. Đời sống vui nhộn (35 từ)
+  // 5. Đời sống vui nhộn (43 từ)
   // ==========================================
   { word: 'Xe máy', category: 'Đời sống vui nhộn', difficulty: 1 },
   { word: 'Mũ bảo hiểm', category: 'Đời sống vui nhộn', difficulty: 1 },
@@ -205,6 +237,14 @@ export const DRAW_WORD_BANK: readonly DrawWordEntry[] = [
   { word: 'Tổ ong mật', category: 'Đời sống vui nhộn', difficulty: 2 },
   { word: 'Cầu vồng', category: 'Đời sống vui nhộn', difficulty: 1 },
   { word: 'Người tuyết', category: 'Đời sống vui nhộn', difficulty: 1 },
+  { word: 'Ấm đun nước', category: 'Đời sống vui nhộn', difficulty: 1 },
+  { word: 'Chậu xương rồng', category: 'Đời sống vui nhộn', difficulty: 1 },
+  { word: 'Đèn ngủ', category: 'Đời sống vui nhộn', difficulty: 1 },
+  { word: 'Cốc giữ nhiệt', category: 'Đời sống vui nhộn', difficulty: 1 },
+  { word: 'Máy gắp thú', category: 'Đời sống vui nhộn', difficulty: 2 },
+  { word: 'Bánh quy', category: 'Đời sống vui nhộn', difficulty: 1 },
+  { word: 'Cuốn nhật ký', category: 'Đời sống vui nhộn', difficulty: 1 },
+  { word: 'Cây thông Noel', category: 'Đời sống vui nhộn', difficulty: 1 },
 ];
 
 /**

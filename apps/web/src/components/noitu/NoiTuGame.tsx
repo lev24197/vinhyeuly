@@ -99,6 +99,11 @@ export function NoiTuGame({
   const [wordInput, setWordInput] = useState('');
   const [chatText, setChatText] = useState('');
   const [toastError, setToastError] = useState<string | null>(null);
+  const [streakRibbon, setStreakRibbon] = useState<{
+    text: string;
+    tone: 'warm' | 'super' | 'master';
+    key: number;
+  } | null>(null);
   const [showRulesModal, setShowRulesModal] = useState(false);
   const [copiedInvite, setCopiedInvite] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
@@ -117,6 +122,7 @@ export function NoiTuGame({
   );
   const prevChainLenRef = useRef<number>(state.chain.length);
   const prevPhaseRef = useRef<string>(state.phase);
+  const ribbonTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const autoTimeoutKeyRef = useRef<string>('');
   const turnKey = `${state.turnCount}_${state.turnStartedAt}`;
 
@@ -179,11 +185,65 @@ export function NoiTuGame({
     }
   }, [isMyTurn, state.phase, turnKey]);
 
-  // Auto-scroll horizontal chain strip & sound feedback on new words
+  // Clear streak ribbon timer on unmount or game_over
+  useEffect(() => {
+    return () => {
+      if (ribbonTimerRef.current) clearTimeout(ribbonTimerRef.current);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (state.phase !== 'playing') {
+      if (ribbonTimerRef.current) {
+        clearTimeout(ribbonTimerRef.current);
+        ribbonTimerRef.current = null;
+      }
+      setStreakRibbon(null);
+    }
+  }, [state.phase]);
+
+  // Auto-scroll horizontal chain strip, sound feedback & 1.4s Streak Callout Ribbon on milestone chains
   useEffect(() => {
     chainEndRef.current?.scrollIntoView({ behavior: 'smooth', inline: 'end', block: 'nearest' });
     if (state.chain.length > prevChainLenRef.current) {
-      if (state.lastBanner?.includes('TỪ ĐỘC')) {
+      const len = state.chain.length;
+      if (len >= 15 && len % 5 === 0) {
+        soundManager.playBigHit();
+        if (ribbonTimerRef.current) clearTimeout(ribbonTimerRef.current);
+        setStreakRibbon({
+          text: `👑 CHUỖI ${len} TỪ BẬC THẦY!`,
+          tone: 'master',
+          key: Date.now(),
+        });
+        ribbonTimerRef.current = setTimeout(() => {
+          ribbonTimerRef.current = null;
+          setStreakRibbon(null);
+        }, 1400);
+      } else if (len === 10) {
+        soundManager.playBigHit();
+        if (ribbonTimerRef.current) clearTimeout(ribbonTimerRef.current);
+        setStreakRibbon({
+          text: '⚡ CHUỖI 10 TỪ SIÊU ĐỈNH!',
+          tone: 'super',
+          key: Date.now(),
+        });
+        ribbonTimerRef.current = setTimeout(() => {
+          ribbonTimerRef.current = null;
+          setStreakRibbon(null);
+        }, 1400);
+      } else if (len === 5) {
+        soundManager.playCorrect();
+        if (ribbonTimerRef.current) clearTimeout(ribbonTimerRef.current);
+        setStreakRibbon({
+          text: '🔥 CHUỖI 5 TỪ!',
+          tone: 'warm',
+          key: Date.now(),
+        });
+        ribbonTimerRef.current = setTimeout(() => {
+          ribbonTimerRef.current = null;
+          setStreakRibbon(null);
+        }, 1400);
+      } else if (state.lastBanner?.includes('TỪ ĐỘC')) {
         soundManager.playBuild();
       } else {
         soundManager.playCoin();
@@ -445,6 +505,21 @@ export function NoiTuGame({
             data-ui-label="Khung Nối Từ"
             className="flex-1 min-h-0 glass-panel-v3 rounded-2xl sm:rounded-3xl bg-white/94 border-2 border-rose-200/85 p-2.5 sm:p-5 [@media(max-height:500px)]:p-2.5 flex flex-col justify-between gap-1.5 overflow-hidden relative"
           >
+            {/* Dramatic 1.4s Streak Callout Ribbon (zero backdrop-blur) */}
+            {streakRibbon && (
+              <div
+                key={streakRibbon.key}
+                className={`pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-30 rounded-2xl border-2 border-white px-4 sm:px-6 py-2 text-center font-black text-sm sm:text-lg shadow-2xl whitespace-nowrap anim-tile-pop ${
+                  streakRibbon.tone === 'master'
+                    ? 'bg-gradient-to-r from-amber-400 via-yellow-300 to-rose-500 text-slate-950'
+                    : streakRibbon.tone === 'super'
+                      ? 'bg-gradient-to-r from-violet-600 via-fuchsia-500 to-amber-400 text-white'
+                      : 'bg-gradient-to-r from-orange-500 via-rose-500 to-amber-400 text-white'
+                }`}
+              >
+                {streakRibbon.text}
+              </div>
+            )}
             {/* Turn & Event Top Row */}
             <div className="flex items-center justify-between gap-2 shrink-0">
               <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-rose-50 border border-rose-200 text-[11px] sm:text-xs font-black text-rose-600 truncate">
@@ -484,9 +559,21 @@ export function NoiTuGame({
 
                   <ArrowRight className="w-4 h-4 sm:w-6 sm:h-6 text-rose-400 shrink-0" />
 
-                  {/* Next Required Prompt */}
-                  <div className="anim-tile-pop anim-cell-ripple inline-flex items-center gap-1.5 px-3 py-1.5 sm:px-4 sm:py-2 [@media(max-height:500px)]:px-2.5 [@media(max-height:500px)]:py-1 rounded-2xl bg-gradient-to-r from-rose-50 to-amber-50 border-2 border-rose-300 shadow-xs">
-                    <span className="font-black text-sm sm:text-xl lg:text-2xl [@media(max-height:500px)]:text-base text-rose-600 uppercase tracking-wide">
+                  {/* Next Required Prompt (pulsing highlight on required starting syllable!) */}
+                  <div
+                    className={`anim-tile-pop anim-cell-ripple inline-flex items-center gap-1.5 px-3 py-1.5 sm:px-4 sm:py-2 [@media(max-height:500px)]:px-2.5 [@media(max-height:500px)]:py-1 rounded-2xl bg-gradient-to-r from-rose-50 via-amber-50 to-orange-50 border-2 shadow-sm ${
+                      isMyTurn && state.phase === 'playing'
+                        ? 'border-rose-500 ring-2 ring-rose-400/80 shadow-rose-300/60'
+                        : 'border-rose-300'
+                    }`}
+                  >
+                    <span
+                      className={`font-black text-sm sm:text-xl lg:text-2xl [@media(max-height:500px)]:text-base px-2 py-0.5 rounded-xl uppercase tracking-wide ${
+                        isMyTurn && state.phase === 'playing'
+                          ? 'bg-gradient-to-r from-rose-500 to-amber-500 text-white animate-pulse shadow-xs'
+                          : 'text-rose-600'
+                      }`}
+                    >
                       {requiredDisplay}
                     </span>
                     <span className="font-mono font-black text-sm sm:text-xl lg:text-2xl [@media(max-height:500px)]:text-base text-amber-500">

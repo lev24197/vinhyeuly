@@ -40,8 +40,8 @@ const BOT_PLAYERS: HangmanPlayerInput[] = [
 ];
 
 describe('Vietnamese Hangman (hangman) engine', () => {
-  it('provides 220+ curated unique Vietnamese words across all 5 categories with hints', () => {
-    expect(HANGMAN_DICTIONARY.length).toBeGreaterThanOrEqual(220);
+  it('provides 290+ curated unique Vietnamese words across all 5 categories with hints and zero tofu emojis', () => {
+    expect(HANGMAN_DICTIONARY.length).toBeGreaterThanOrEqual(290);
     expect(HANGMAN_CATEGORIES).toHaveLength(5);
 
     const seen = new Set<string>();
@@ -49,6 +49,11 @@ describe('Vietnamese Hangman (hangman) engine', () => {
     for (const entry of HANGMAN_DICTIONARY) {
       expect(entry.word.trim().length).toBeGreaterThanOrEqual(3);
       expect(entry.hint.trim().length).toBeGreaterThanOrEqual(8);
+      for (const ch of `${entry.word} ${entry.category} ${entry.hint}`) {
+        const cp = ch.codePointAt(0) ?? 0;
+        expect(cp >= 0x1f9c0 && cp <= 0x1f9ff).toBe(false);
+        expect(cp >= 0x1fa70).toBe(false);
+      }
       const norm = normalizeHangmanPhrase(entry.word);
       expect(seen.has(norm)).toBe(false);
       seen.add(norm);
@@ -56,7 +61,7 @@ describe('Vietnamese Hangman (hangman) engine', () => {
     }
 
     for (const cat of HANGMAN_CATEGORIES) {
-      expect(perCategory[cat]).toBeGreaterThanOrEqual(40);
+      expect(perCategory[cat]).toBeGreaterThanOrEqual(58);
     }
   });
 

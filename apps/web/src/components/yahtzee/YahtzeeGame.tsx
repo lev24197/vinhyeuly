@@ -621,7 +621,7 @@ export function YahtzeeGame({
       {hintAdvice && (
         <div
           key={hintAdvice.key}
-          className="pointer-events-none fixed top-11 left-1/2 -translate-x-1/2 z-50 max-w-[92vw] rounded-full bg-emerald-600 border border-emerald-200/80 px-3.5 py-1 text-xs font-black text-white shadow-xl anim-tile-pop truncate"
+          className="pointer-events-none fixed bottom-2.5 right-2.5 z-50 max-w-[calc(100vw-24px)] sm:max-w-[440px] rounded-full bg-emerald-600 border border-emerald-200/80 px-3.5 py-1.5 text-xs font-black text-white shadow-xl anim-tile-pop truncate"
         >
           {hintAdvice.text}
         </div>

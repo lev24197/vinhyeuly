@@ -3,6 +3,7 @@ import confetti from 'canvas-confetti';
 import {
   REACTION_EMOJIS,
   getAvatarById,
+  getNextGame2048BotAction,
   type Game2048Action,
   type Game2048Board,
   type Game2048Direction,
@@ -229,6 +230,15 @@ export function Game2048Game({
   onLeave,
 }: Game2048GameProps) {
   const [selectedRivalId, setSelectedRivalId] = useState<string | null>(null);
+  const [hintDir, setHintDir] = useState<{
+    direction: Game2048Direction;
+    label: string;
+  } | null>(null);
+  const [milestoneRibbon, setMilestoneRibbon] = useState<{
+    key: number;
+    text: string;
+    tier: 256 | 512 | 1024 | 2048;
+  } | null>(null);
   const [errorToast, setErrorToast] = useState<string | null>(null);
   const [showRules, setShowRules] = useState(false);
   const [showChat, setShowChat] = useState(false);
@@ -237,6 +247,8 @@ export function Game2048Game({
   const [rivalFlash, setRivalFlash] = useState(false);
   const prevPhaseRef = useRef(state.phase);
   const prevRivalMovesRef = useRef<number>(0);
+  const prevMyMaxTileRef = useRef<number>(0);
+  const prevMyMovesRef = useRef<number>(0);
 
   const myPlayer = useMemo(
     () => state.players.find((p) => p.id === myPlayerId) ?? state.players[0],
@@ -283,6 +295,51 @@ export function Game2048Game({
   }, [state.phase]);
 
   useEffect(() => {
+    setHintDir(null);
+  }, [myPlayer?.movesUsed, state.phase]);
+
+  useEffect(() => {
+    if (!hintDir) return;
+    const t = window.setTimeout(() => setHintDir(null), 3500);
+    return () => window.clearTimeout(t);
+  }, [hintDir]);
+
+  useEffect(() => {
+    if (!milestoneRibbon) return;
+    const t = window.setTimeout(() => setMilestoneRibbon(null), 1400);
+    return () => window.clearTimeout(t);
+  }, [milestoneRibbon]);
+
+  // 1.4s Milestone Callout Ribbon when player crosses 256 / 512 / 1024 / 2048
+  useEffect(() => {
+    const curMax = myPlayer?.maxTile ?? 0;
+    const curMoves = myPlayer?.movesUsed ?? 0;
+    if (curMoves === 0 || curMoves < prevMyMovesRef.current) {
+      prevMyMaxTileRef.current = curMax;
+      prevMyMovesRef.current = curMoves;
+      return;
+    }
+    const prevMax = prevMyMaxTileRef.current;
+    if (curMax > prevMax) {
+      if (curMax >= 2048 && prevMax < 2048) {
+        soundManager.playWin();
+        setMilestoneRibbon({ key: curMoves, text: '🏆 2048 HUYỀN THOẠI!', tier: 2048 });
+      } else if (curMax >= 1024 && prevMax < 1024) {
+        soundManager.playBigHit();
+        setMilestoneRibbon({ key: curMoves, text: '👑 ĐẠT Ô 1024!', tier: 1024 });
+      } else if (curMax >= 512 && prevMax < 512) {
+        soundManager.playBigHit();
+        setMilestoneRibbon({ key: curMoves, text: '⚡ ĐẠT Ô 512!', tier: 512 });
+      } else if (curMax >= 256 && prevMax < 256) {
+        soundManager.playCorrect();
+        setMilestoneRibbon({ key: curMoves, text: '🔥 ĐẠT Ô 256!', tier: 256 });
+      }
+    }
+    prevMyMaxTileRef.current = curMax;
+    prevMyMovesRef.current = curMoves;
+  }, [myPlayer?.maxTile, myPlayer?.movesUsed]);
+
+  useEffect(() => {
     if (!errorToast) return;
     const t = window.setTimeout(() => setErrorToast(null), 1800);
     return () => window.clearTimeout(t);
@@ -294,9 +351,40 @@ export function Game2048Game({
     return () => document.removeEventListener('fullscreenchange', onFsChange);
   }, []);
 
+  const handleRequestHint = () => {
+    if (state.phase !== 'playing' || !myPlayer || myPlayer.finished) return;
+    const botState: Game2048State = {
+      ...state,
+      players: state.players.map((p) => ({
+        ...p,
+        isBot: p.id === myPlayer.id,
+      })),
+    };
+    const rec = getNextGame2048BotAction(botState);
+    if (!rec || rec.type !== 'slide') {
+      soundManager.playAlert();
+      setErrorToast('Không còn nước trượt hợp lệ!');
+      return;
+    }
+    const dirLabelMap: Record<Game2048Direction, string> = {
+      up: '⬆️ Lên',
+      down: '⬇️ Xuống',
+      left: '⬅️ Trái',
+      right: '➡️ Phải',
+    };
+    setHintDir({
+      direction: rec.direction,
+      label: `💡 Gợi ý hướng: Trượt ${dirLabelMap[rec.direction]}!`,
+    });
+    soundManager.playStone();
+  };
+
   const dispatchSlide = useCallback(
     async (playerId: string, direction: Game2048Direction) => {
       if (state.phase !== 'playing' || state.finishedPlayers[playerId]) return;
+      if (playerId === myPlayer?.id) {
+        setHintDir(null);
+      }
       const res = await onAction({ type: 'slide', playerId, direction });
       if (res && res.ok) {
         soundManager.playStone();
@@ -305,7 +393,7 @@ export function Game2048Game({
         soundManager.playAlert();
       }
     },
-    [state.phase, state.finishedPlayers, onAction]
+    [state.phase, state.finishedPlayers, myPlayer?.id, onAction]
   );
 
   const dispatchAction = async (action: Game2048Action) => {
@@ -528,7 +616,7 @@ export function Game2048Game({
               />
             </div>
 
-            {/* Compact Tactile D-Pad */}
+            {/* Compact Tactile D-Pad + On-Demand Hint */}
             <div
               data-ui-slot="controls"
               data-ui-label="Phím Điều Hướng"
@@ -540,7 +628,11 @@ export function Game2048Game({
                   type="button"
                   disabled={myPlayer.finished || state.phase !== 'playing'}
                   onClick={() => void dispatchSlide(myPlayer.id, 'up')}
-                  className="arcade-btn-3d w-9 h-9 [@media(min-height:520px)]:w-11 [@media(min-height:520px)]:h-11 rounded-xl bg-cyan-500/30 hover:bg-cyan-400/50 border border-cyan-200/50 flex items-center justify-center text-white disabled:opacity-35 cursor-pointer"
+                  className={`arcade-btn-3d w-9 h-9 [@media(min-height:520px)]:w-11 [@media(min-height:520px)]:h-11 rounded-xl border flex items-center justify-center text-white disabled:opacity-35 cursor-pointer ${
+                    hintDir?.direction === 'up'
+                      ? 'bg-emerald-500 border-emerald-200 ring-2 ring-emerald-200 shadow-[0_0_16px_rgba(52,211,153,0.95)] animate-pulse'
+                      : 'bg-cyan-500/30 hover:bg-cyan-400/50 border-cyan-200/50'
+                  }`}
                   aria-label="Trượt lên"
                 >
                   <ArrowUp className="w-4 h-4" />
@@ -550,7 +642,11 @@ export function Game2048Game({
                   type="button"
                   disabled={myPlayer.finished || state.phase !== 'playing'}
                   onClick={() => void dispatchSlide(myPlayer.id, 'left')}
-                  className="arcade-btn-3d w-9 h-9 [@media(min-height:520px)]:w-11 [@media(min-height:520px)]:h-11 rounded-xl bg-cyan-500/30 hover:bg-cyan-400/50 border border-cyan-200/50 flex items-center justify-center text-white disabled:opacity-35 cursor-pointer"
+                  className={`arcade-btn-3d w-9 h-9 [@media(min-height:520px)]:w-11 [@media(min-height:520px)]:h-11 rounded-xl border flex items-center justify-center text-white disabled:opacity-35 cursor-pointer ${
+                    hintDir?.direction === 'left'
+                      ? 'bg-emerald-500 border-emerald-200 ring-2 ring-emerald-200 shadow-[0_0_16px_rgba(52,211,153,0.95)] animate-pulse'
+                      : 'bg-cyan-500/30 hover:bg-cyan-400/50 border-cyan-200/50'
+                  }`}
                   aria-label="Trượt trái"
                 >
                   <ArrowLeft className="w-4 h-4" />
@@ -562,7 +658,11 @@ export function Game2048Game({
                   type="button"
                   disabled={myPlayer.finished || state.phase !== 'playing'}
                   onClick={() => void dispatchSlide(myPlayer.id, 'right')}
-                  className="arcade-btn-3d w-9 h-9 [@media(min-height:520px)]:w-11 [@media(min-height:520px)]:h-11 rounded-xl bg-cyan-500/30 hover:bg-cyan-400/50 border border-cyan-200/50 flex items-center justify-center text-white disabled:opacity-35 cursor-pointer"
+                  className={`arcade-btn-3d w-9 h-9 [@media(min-height:520px)]:w-11 [@media(min-height:520px)]:h-11 rounded-xl border flex items-center justify-center text-white disabled:opacity-35 cursor-pointer ${
+                    hintDir?.direction === 'right'
+                      ? 'bg-emerald-500 border-emerald-200 ring-2 ring-emerald-200 shadow-[0_0_16px_rgba(52,211,153,0.95)] animate-pulse'
+                      : 'bg-cyan-500/30 hover:bg-cyan-400/50 border-cyan-200/50'
+                  }`}
                   aria-label="Trượt phải"
                 >
                   <ArrowRight className="w-4 h-4" />
@@ -572,13 +672,26 @@ export function Game2048Game({
                   type="button"
                   disabled={myPlayer.finished || state.phase !== 'playing'}
                   onClick={() => void dispatchSlide(myPlayer.id, 'down')}
-                  className="arcade-btn-3d w-9 h-9 [@media(min-height:520px)]:w-11 [@media(min-height:520px)]:h-11 rounded-xl bg-cyan-500/30 hover:bg-cyan-400/50 border border-cyan-200/50 flex items-center justify-center text-white disabled:opacity-35 cursor-pointer"
+                  className={`arcade-btn-3d w-9 h-9 [@media(min-height:520px)]:w-11 [@media(min-height:520px)]:h-11 rounded-xl border flex items-center justify-center text-white disabled:opacity-35 cursor-pointer ${
+                    hintDir?.direction === 'down'
+                      ? 'bg-emerald-500 border-emerald-200 ring-2 ring-emerald-200 shadow-[0_0_16px_rgba(52,211,153,0.95)] animate-pulse'
+                      : 'bg-cyan-500/30 hover:bg-cyan-400/50 border-cyan-200/50'
+                  }`}
                   aria-label="Trượt xuống"
                 >
                   <ArrowDown className="w-4 h-4" />
                 </button>
                 <div />
               </div>
+              {state.phase === 'playing' && !myPlayer.finished && (
+                <button
+                  type="button"
+                  onClick={handleRequestHint}
+                  className="h-7 px-2.5 rounded-xl bg-emerald-500/30 hover:bg-emerald-500/45 border border-emerald-300/70 text-emerald-100 text-[10px] font-black inline-flex items-center justify-center gap-1 active:scale-95 transition cursor-pointer"
+                >
+                  <span>💡 Gợi ý hướng</span>
+                </button>
+              )}
               <span className="text-[10px] font-bold text-cyan-200/80 text-center max-w-[115px] leading-tight">
                 {isLocalTwoHuman ? 'P1: WASD · P2: Phím mũi tên' : 'Vuốt, WASD hoặc Phím mũi tên'}
               </span>
@@ -717,6 +830,29 @@ export function Game2048Game({
               )}
             </div>
           </div>
+        </div>
+      )}
+
+      {/* 1.4s Milestone Callout Ribbon (zero backdrop-blur) */}
+      {milestoneRibbon && (
+        <div
+          key={`g2048-ms-${milestoneRibbon.key}-${milestoneRibbon.tier}`}
+          className={`pointer-events-none fixed top-12 left-1/2 -translate-x-1/2 z-50 px-4 py-1.5 rounded-full text-xs sm:text-sm font-black shadow-xl border anim-tile-pop whitespace-nowrap ${
+            milestoneRibbon.tier === 2048
+              ? 'bg-gradient-to-r from-fuchsia-500 via-amber-400 to-cyan-400 text-slate-950 border-white'
+              : milestoneRibbon.tier >= 1024
+                ? 'bg-gradient-to-r from-cyan-400 to-emerald-400 text-slate-950 border-white'
+                : 'bg-gradient-to-r from-amber-500 via-orange-500 to-rose-500 text-white border-amber-200'
+          }`}
+        >
+          {milestoneRibbon.text}
+        </div>
+      )}
+
+      {/* Direction Hint Toast (zero backdrop-blur) */}
+      {hintDir && !errorToast && (
+        <div className="pointer-events-none fixed bottom-2.5 left-1/2 -translate-x-1/2 z-50 px-3.5 py-1.5 rounded-full bg-emerald-950/95 border border-emerald-400/75 text-emerald-100 text-xs font-extrabold shadow-xl whitespace-nowrap">
+          {hintDir.label}
         </div>
       )}
 

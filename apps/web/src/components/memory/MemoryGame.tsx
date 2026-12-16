@@ -118,6 +118,11 @@ export function MemoryGame({
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [copiedInvite, setCopiedInvite] = useState(false);
   const [toastError, setToastError] = useState<string | null>(null);
+  const [calloutRibbon, setCalloutRibbon] = useState<{
+    key: number;
+    text: string;
+    isCombo: boolean;
+  } | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [floatingReactions, setFloatingReactions] = useState<
     Array<ReactionEvent & { leftPct: number }>
@@ -167,7 +172,13 @@ export function MemoryGame({
     onAction,
   ]);
 
-  // Sound effects on flip / match / combo / mismatch
+  useEffect(() => {
+    if (!calloutRibbon) return;
+    const t = window.setTimeout(() => setCalloutRibbon(null), 1400);
+    return () => window.clearTimeout(t);
+  }, [calloutRibbon]);
+
+  // Sound effects & 1.4s match/streak callout ribbon on flip / match / combo / mismatch
   useEffect(() => {
     const key = `${state.round}_${state.turnCount}_${state.phase}`;
     if (key === lastTurnRef.current) return;
@@ -176,15 +187,33 @@ export function MemoryGame({
     if (state.phase === 'resolving_mismatch') {
       playMemorySfx('mismatch');
     } else if (state.lastMatchedIndices.length > 0) {
-      if (state.lastBanner?.includes('COMBO')) {
+      const streak = Math.max(1, currentPlayer.combo);
+      if (streak >= 2 || state.lastBanner?.includes('COMBO')) {
         playMemorySfx('combo');
+        setCalloutRibbon({
+          key: state.turnCount,
+          text: `🔥 COMBO ×${Math.max(2, streak)} ĐỈNH CAO!`,
+          isCombo: true,
+        });
       } else {
         playMemorySfx('match');
+        setCalloutRibbon({
+          key: state.turnCount,
+          text: '💖 KHỚP ĐÔI!',
+          isCombo: false,
+        });
       }
     } else if (state.phase === 'picking_second') {
       playMemorySfx('flip');
     }
-  }, [state.round, state.turnCount, state.phase, state.lastMatchedIndices.length, state.lastBanner]);
+  }, [
+    state.round,
+    state.turnCount,
+    state.phase,
+    state.lastMatchedIndices.length,
+    state.lastBanner,
+    currentPlayer.combo,
+  ]);
 
   // Victory confetti on game_over
   useEffect(() => {
@@ -307,6 +336,8 @@ export function MemoryGame({
   );
 
   const isHard = state.rows === 5;
+  const matchedPairs = Math.max(0, totalPairs - pairsRemaining);
+  const matchedPct = Math.round((matchedPairs / Math.max(1, totalPairs)) * 100);
 
   return (
     <div className="relative h-[100dvh] w-full overflow-hidden flex flex-col select-none">
@@ -436,14 +467,27 @@ export function MemoryGame({
             ))}
           </div>
 
-          {/* Dramatic Combo / Match Callout Banner */}
-          {state.lastBanner && (
+          {/* Dramatic 1.4s Streak Callout Ribbon or Banner (zero backdrop-blur) */}
+          {calloutRibbon ? (
             <div
-              key={`${state.turnCount}_${state.lastBanner}`}
-              className="pointer-events-none absolute top-2 left-1/2 -translate-x-1/2 z-30 animate-pop-in px-3.5 sm:px-5 py-1 rounded-full bg-gradient-to-r from-[#FF6B8B] via-[#FF856D] to-[#F59E0B] text-white font-black text-xs sm:text-sm shadow-lg border border-amber-200 whitespace-nowrap"
+              key={`mem-callout-${calloutRibbon.key}`}
+              className={`pointer-events-none absolute top-2 left-1/2 -translate-x-1/2 z-30 anim-tile-pop px-4 sm:px-5 py-1 rounded-full text-white font-black text-xs sm:text-sm shadow-xl border whitespace-nowrap ${
+                calloutRibbon.isCombo
+                  ? 'bg-gradient-to-r from-amber-500 via-orange-500 to-rose-600 border-amber-200'
+                  : 'bg-gradient-to-r from-[#FF6B8B] via-[#FB7185] to-[#F59E0B] border-amber-200'
+              }`}
             >
-              {state.lastBanner}
+              {calloutRibbon.text}
             </div>
+          ) : (
+            state.lastBanner && (
+              <div
+                key={`${state.turnCount}_${state.lastBanner}`}
+                className="pointer-events-none absolute top-2 left-1/2 -translate-x-1/2 z-30 animate-pop-in px-3.5 sm:px-5 py-1 rounded-full bg-gradient-to-r from-[#FF6B8B] via-[#FF856D] to-[#F59E0B] text-white font-black text-xs sm:text-sm shadow-lg border border-amber-200 whitespace-nowrap"
+              >
+                {state.lastBanner}
+              </div>
+            )
           )}
 
           {/* 6x4 or 6x5 Tactile 3D Flip-Card Grid */}
@@ -556,44 +600,59 @@ export function MemoryGame({
           data-ui-label="Bảng Điểm & Chat"
           className="w-[225px] sm:w-[275px] shrink-0 h-full flex flex-col gap-1.5 sm:gap-2 min-h-0"
         >
-          {/* Turn & Pairs Status Banner */}
-          <div className="shrink-0 glass-panel-v3 bg-white/94 rounded-2xl px-2.5 py-1.5 flex items-center justify-between gap-1.5">
-            <div className="min-w-0">
-              <div className="text-[10px] font-black uppercase tracking-wide text-rose-500 flex items-center gap-1">
-                <Sparkles className="w-3 h-3" />
-                {state.phase === 'game_over'
-                  ? 'Kết thúc!'
-                  : isMyTurn
-                  ? 'Lượt của bạn!'
-                  : `Lượt ${currentPlayer.name}`}
+          {/* Turn & Matched-Pairs Progress Banner */}
+          <div className="shrink-0 glass-panel-v3 bg-white/94 rounded-2xl px-2.5 py-1.5 flex flex-col gap-1">
+            <div className="flex items-center justify-between gap-1.5">
+              <div className="min-w-0">
+                <div className="text-[10px] font-black uppercase tracking-wide text-rose-500 flex items-center gap-1">
+                  <Sparkles className="w-3 h-3" />
+                  {state.phase === 'game_over'
+                    ? 'Kết thúc!'
+                    : isMyTurn
+                    ? 'Lượt của bạn!'
+                    : `Lượt ${currentPlayer.name}`}
+                </div>
+                <div className="text-[11px] sm:text-xs font-extrabold text-[#2D1B2E] truncate">
+                  🃏 Đã ghép {matchedPairs}/{totalPairs} đôi
+                </div>
               </div>
-              <div className="text-[11px] sm:text-xs font-extrabold text-[#2D1B2E] truncate">
-                🃏 Còn {pairsRemaining}/{totalPairs} đôi
-              </div>
+
+              {currentPlayer.combo >= 2 ? (
+                <span className="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full bg-gradient-to-r from-amber-400 to-rose-500 text-white font-black text-[10px] sm:text-xs shadow-xs shrink-0 animate-pulse">
+                  <Flame className="w-3 h-3" />
+                  x{currentPlayer.combo}
+                </span>
+              ) : (
+                <button
+                  type="button"
+                  disabled={isSubmitting}
+                  onClick={() =>
+                    void dispatchAction({
+                      type: 'REMATCH',
+                      playerId: actingPlayerId,
+                    })
+                  }
+                  title="Xáo lại ván mới"
+                  className="arcade-btn-3d inline-flex items-center gap-1 px-2 py-1 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 font-black text-[10px] sm:text-[11px] transition cursor-pointer shrink-0"
+                >
+                  <RotateCcw className="w-3 h-3" />
+                  Ván mới
+                </button>
+              )}
             </div>
 
-            {currentPlayer.combo >= 2 ? (
-              <span className="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full bg-gradient-to-r from-amber-400 to-rose-500 text-white font-black text-[10px] sm:text-xs shadow-xs shrink-0 animate-pulse">
-                <Flame className="w-3 h-3" />
-                x{currentPlayer.combo}
+            {/* Compact Matched-Pairs Progress Bar */}
+            <div className="flex items-center gap-1.5">
+              <div className="flex-1 h-1.5 rounded-full bg-rose-100 overflow-hidden">
+                <div
+                  style={{ width: `${matchedPct}%` }}
+                  className="h-full rounded-full bg-gradient-to-r from-[#FF6B8B] via-[#FF8E72] to-amber-400 transition-all duration-300"
+                />
+              </div>
+              <span className="text-[9px] font-black text-rose-600 tabular-nums shrink-0">
+                {matchedPct}%
               </span>
-            ) : (
-              <button
-                type="button"
-                disabled={isSubmitting}
-                onClick={() =>
-                  void dispatchAction({
-                    type: 'REMATCH',
-                    playerId: actingPlayerId,
-                  })
-                }
-                title="Xáo lại ván mới"
-                className="arcade-btn-3d inline-flex items-center gap-1 px-2 py-1 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 font-black text-[10px] sm:text-[11px] transition cursor-pointer shrink-0"
-              >
-                <RotateCcw className="w-3 h-3" />
-                Ván mới
-              </button>
-            )}
+            </div>
           </div>
 
           {/* Compact Player Score Cards */}
