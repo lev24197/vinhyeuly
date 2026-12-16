@@ -342,11 +342,22 @@ export function UiLayoutEditorOverlay({
         return (
           <div
             key={box.slotId}
+            role="button"
+            tabIndex={0}
+            aria-label={`Chọn và kéo thả khối ${box.label}`}
+            aria-pressed={isSelected}
             data-ui-editor-box={box.slotId}
             onPointerDown={(e) => startDrag(e, box, 'move')}
             onPointerMove={handlePointerMove}
             onPointerUp={finishDrag}
             onPointerCancel={finishDrag}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                e.stopPropagation();
+                onSelectSlot(box.slotId);
+              }
+            }}
             onClick={(e) => {
               e.stopPropagation();
               onSelectSlot(box.slotId);
@@ -449,7 +460,11 @@ export function UiLayoutEditorOverlay({
                 <button
                   type="button"
                   data-ui-corner-handle="true"
-                  aria-label={`Kéo góc để chỉnh cỡ ${box.label}`}
+                  aria-label={
+                    resizeMode === 'stretch'
+                      ? `Kéo góc để kéo giãn ngang dọc tự do ${box.label}`
+                      : `Kéo góc để thu phóng theo tỷ lệ ${box.label}`
+                  }
                   title={
                     resizeMode === 'stretch'
                       ? 'Kéo góc để giãn ngang & dọc tự do (50%–180%)'
@@ -563,6 +578,7 @@ export function SelectedBlockInspector({
             <button
               key={item.slotId}
               type="button"
+              aria-label={`Hiện lại khối ${item.label}`}
               onClick={() => {
                 onBeforeMutate();
                 const updated = setBlockTransform(gameId, item.slotId, { hidden: false });
@@ -644,6 +660,7 @@ export function SelectedBlockInspector({
             <button
               type="button"
               data-ui-resize-mode="uniform"
+              aria-label="Chế độ thu phóng giữ nguyên tỷ lệ"
               aria-pressed={resizeMode === 'uniform'}
               onClick={() => onChangeResizeMode('uniform')}
               className={`px-1.5 py-0.5 rounded-md text-[10px] font-extrabold transition cursor-pointer whitespace-nowrap ${
@@ -657,6 +674,7 @@ export function SelectedBlockInspector({
             <button
               type="button"
               data-ui-resize-mode="stretch"
+              aria-label="Chế độ kéo giãn ngang dọc độc lập"
               aria-pressed={resizeMode === 'stretch'}
               onClick={() => onChangeResizeMode('stretch')}
               className={`px-1.5 py-0.5 rounded-md text-[10px] font-extrabold transition cursor-pointer whitespace-nowrap ${
@@ -727,6 +745,7 @@ export function SelectedBlockInspector({
               <button
                 type="button"
                 data-ui-reset-aspect="true"
+                aria-label={`Đặt lại tỷ lệ ngang dọc 1:1 cho ${selectedSlot.label}`}
                 onClick={() => updateSelected({ scaleX: 1, scaleY: 1 }, true)}
                 title="Đặt lại kéo giãn ngang/dọc về tỷ lệ 1:1"
                 className="px-1.5 py-0.5 rounded-md bg-cyan-500/20 hover:bg-cyan-500/35 border border-cyan-400/45 text-cyan-100 font-black text-[10px] cursor-pointer"
@@ -758,6 +777,12 @@ export function SelectedBlockInspector({
           <div className="flex items-center gap-1 ml-auto">
             <button
               type="button"
+              aria-label={
+                currentTransform.hidden
+                  ? `Hiện khối ${selectedSlot.label}`
+                  : `Ẩn khối ${selectedSlot.label}`
+              }
+              aria-pressed={currentTransform.hidden}
               onClick={() => updateSelected({ hidden: !currentTransform.hidden }, true)}
               className={`inline-flex items-center gap-1 px-2 py-1 rounded-lg border cursor-pointer ${
                 currentTransform.hidden
@@ -771,6 +796,7 @@ export function SelectedBlockInspector({
 
             <button
               type="button"
+              aria-label={`Đưa khối ${selectedSlot.label} lên tầng trên`}
               onClick={() => updateSelected({ zIndex: currentTransform.zIndex + 1 }, true)}
               title="Đưa lên tầng trên"
               className="inline-flex items-center gap-0.5 px-1.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 text-slate-100 cursor-pointer"
@@ -781,6 +807,7 @@ export function SelectedBlockInspector({
 
             <button
               type="button"
+              aria-label={`Đẩy khối ${selectedSlot.label} xuống tầng dưới`}
               onClick={() => updateSelected({ zIndex: currentTransform.zIndex - 1 }, true)}
               title="Đẩy xuống tầng dưới"
               className="inline-flex items-center gap-0.5 px-1.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 text-slate-100 cursor-pointer"
@@ -791,6 +818,7 @@ export function SelectedBlockInspector({
 
             <button
               type="button"
+              aria-label={`Đặt lại vị trí và kích thước khối ${selectedSlot.label}`}
               onClick={handleResetSelected}
               title="Đặt lại vị trí & kích thước khối này"
               className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-rose-500/25 hover:bg-rose-500/40 border border-rose-400/40 text-rose-100 cursor-pointer"
@@ -839,6 +867,19 @@ export function SaveDefaultsModal({
     text: string;
     link?: string;
   } | null>(null);
+
+  useEffect(() => {
+    if (!open || typeof window === 'undefined') return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        e.stopPropagation();
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown, true);
+    return () => window.removeEventListener('keydown', onKeyDown, true);
+  }, [open, onClose]);
 
   if (!open) return null;
 
@@ -932,6 +973,9 @@ export function SaveDefaultsModal({
   return (
     <div
       data-ui-editor-chrome="true"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Lưu và xuất bố cục HUD mặc định"
       onClick={onClose}
       className="fixed inset-0 z-[70] bg-slate-950/82 flex items-center justify-center p-2.5 sm:p-4"
     >
@@ -991,6 +1035,7 @@ export function SaveDefaultsModal({
             </div>
             <button
               type="button"
+              aria-label="Lưu bố cục cục bộ ngay"
               onClick={handleSaveLocal}
               className="shrink-0 inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 text-white font-black text-[11px] cursor-pointer"
             >
@@ -1028,6 +1073,7 @@ export function SaveDefaultsModal({
             </div>
             <button
               type="button"
+              aria-label="Ghi bố cục mặc định lên máy chủ"
               disabled={busyAction !== null}
               onClick={() => void handleSaveToServer()}
               className="shrink-0 inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-indigo-500 hover:bg-indigo-400 disabled:opacity-50 text-white font-black text-[11px] cursor-pointer"
@@ -1042,6 +1088,8 @@ export function SaveDefaultsModal({
         <div className="rounded-xl bg-amber-500/10 border border-amber-400/35 p-2.5 space-y-2">
           <button
             type="button"
+            aria-expanded={showGithubPanel}
+            aria-label="Mở hoặc đóng mục đẩy bố cục mặc định lên GitHub Pages"
             onClick={() => setShowGithubPanel((v) => !v)}
             className="w-full flex items-center justify-between gap-2 text-left cursor-pointer"
           >
@@ -1067,6 +1115,7 @@ export function SaveDefaultsModal({
             <div className="space-y-2 pt-1.5 border-t border-amber-300/20">
               <input
                 type="password"
+                aria-label="Nhập GitHub Personal Access Token"
                 value={githubToken}
                 onChange={(e) => setGithubToken(e.target.value)}
                 placeholder="GitHub PAT (ghp_... quyền Contents: Read & Write)"
@@ -1075,6 +1124,7 @@ export function SaveDefaultsModal({
               <div className="flex items-center justify-between gap-2">
                 <button
                   type="button"
+                  aria-label="Xóa GitHub token đã lưu"
                   onClick={() => {
                     clearGithubToken();
                     setGithubToken('');
@@ -1085,6 +1135,7 @@ export function SaveDefaultsModal({
                 </button>
                 <button
                   type="button"
+                  aria-label="Đẩy tệp bố cục mặc định lên GitHub Pages"
                   disabled={busyAction !== null || !githubToken.trim()}
                   onClick={() => void handlePushGithub()}
                   className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 disabled:opacity-50 text-slate-950 font-black text-[11px] cursor-pointer"
@@ -1102,6 +1153,7 @@ export function SaveDefaultsModal({
           <div className="flex flex-wrap gap-1.5">
             <button
               type="button"
+              aria-label="Sao chép JSON bố cục HUD vào bộ nhớ tạm"
               onClick={() => void handleCopyJson()}
               className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-[11px] font-bold text-slate-100 cursor-pointer"
             >
@@ -1110,6 +1162,8 @@ export function SaveDefaultsModal({
             </button>
             <button
               type="button"
+              aria-expanded={showImportPanel}
+              aria-label="Mở hoặc đóng khung nhập JSON bố cục HUD"
               onClick={() => setShowImportPanel((v) => !v)}
               className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-[11px] font-bold text-slate-100 cursor-pointer"
             >
@@ -1118,6 +1172,7 @@ export function SaveDefaultsModal({
             </button>
             <button
               type="button"
+              aria-label="Tải xuống tệp defaultLayouts.json"
               onClick={handleDownloadJson}
               className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-[11px] font-bold text-slate-100 cursor-pointer"
             >
@@ -1130,6 +1185,7 @@ export function SaveDefaultsModal({
             <div className="space-y-1.5">
               <textarea
                 rows={4}
+                aria-label="Dán chuỗi JSON bố cục HUD để nhập"
                 value={importText}
                 onChange={(e) => setImportText(e.target.value)}
                 placeholder='Dán chuỗi JSON {"version": 1, "layouts": { ... }}'
@@ -1137,6 +1193,7 @@ export function SaveDefaultsModal({
               />
               <button
                 type="button"
+                aria-label="Áp dụng chuỗi JSON bố cục HUD"
                 onClick={handleImportJson}
                 className="px-3 py-1 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 font-black text-[11px] cursor-pointer"
               >
@@ -1148,6 +1205,7 @@ export function SaveDefaultsModal({
           <div className="flex items-center justify-between gap-2 pt-1 text-[10px]">
             <button
               type="button"
+              aria-label={`Đặt lại bố cục mặc định cho trò chơi ${gameId}`}
               onClick={() => {
                 resetGameLayout(gameId);
                 onLayoutChanged();
@@ -1161,6 +1219,7 @@ export function SaveDefaultsModal({
             </button>
             <button
               type="button"
+              aria-label="Đặt lại toàn bộ bố cục HUD của mọi trò chơi về mặc định"
               onClick={() => {
                 resetAllLayouts();
                 onLayoutChanged();

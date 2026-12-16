@@ -153,11 +153,11 @@ export function CoupleLoveNotesModal({
       }}
     >
       <div
-        className={`w-full max-w-3xl max-h-[90dvh] rounded-3xl border-2 shadow-2xl flex flex-col overflow-hidden ${modalShellClass}`}
+        className={`w-full max-w-3xl max-h-[92dvh] rounded-3xl border-2 shadow-2xl flex flex-col overflow-hidden ${modalShellClass}`}
       >
         {/* Header */}
         <div
-          className={`shrink-0 px-4 py-2.5 sm:py-3 border-b flex items-center justify-between gap-2 ${
+          className={`shrink-0 px-4 py-2.5 sm:py-3 [@media(max-height:500px)]:py-2 border-b flex items-center justify-between gap-2 ${
             isDark
               ? 'border-white/12 bg-gradient-to-r from-rose-500/20 via-pink-500/15 to-amber-500/20'
               : 'border-rose-200/80 bg-gradient-to-r from-rose-50 via-pink-50 to-amber-50'
@@ -185,14 +185,14 @@ export function CoupleLoveNotesModal({
                 ? 'bg-white/10 hover:bg-white/20 border-white/15 text-white'
                 : 'bg-white hover:bg-rose-50 border-rose-200 text-slate-600'
             }`}
-            aria-label="Đóng"
+            aria-label="Đóng hộp thư tình"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
         {/* Scrollable 2-Column Body */}
-        <div className="flex-1 min-h-0 overflow-y-auto p-3 sm:p-4 space-y-2.5">
+        <div className="flex-1 min-h-0 overflow-y-auto p-3 sm:p-4 [@media(max-height:500px)]:p-2.5 space-y-2.5">
           {toast && (
             <div className="anim-tile-pop px-3 py-1.5 rounded-xl bg-gradient-to-r from-rose-500 to-pink-500 text-white text-xs font-black text-center shadow-sm">
               {toast}
@@ -219,6 +219,7 @@ export function CoupleLoveNotesModal({
                 rows={3}
                 maxLength={180}
                 value={draft}
+                aria-label="Nội dung lời nhắn yêu thương"
                 onChange={(e) => {
                   setDraft(e.target.value);
                   if (errorMsg) setErrorMsg(null);
@@ -227,15 +228,17 @@ export function CoupleLoveNotesModal({
                 className={`w-full rounded-xl border px-3 py-2 text-xs sm:text-sm font-bold resize-none outline-none ${
                   isDark
                     ? 'bg-slate-900 border-white/20 text-white placeholder:text-slate-400 focus:border-rose-400'
-                    : 'bg-white border-rose-200 text-slate-900 placeholder:text-slate-400 focus:border-rose-400'
+                    : 'bg-white border-rose-200 text-slate-900 placeholder:text-slate-500 focus:border-rose-400'
                 }`}
               />
 
               {errorMsg && (
-                <p className="text-[11px] font-extrabold text-rose-500">{errorMsg}</p>
+                <p className={`text-[11px] font-extrabold ${isDark ? 'text-rose-300' : 'text-rose-600'}`}>
+                  {errorMsg}
+                </p>
               )}
 
-              {/* 8 Curated Quick-Send Sweet Templates */}
+              {/* Curated Quick-Send Sweet Templates */}
               <div data-lovenote-templates="true" className="space-y-1.5">
                 <div className="flex items-center justify-between gap-2">
                   <span className={`text-[10px] font-black uppercase tracking-wider ${mutedTextClass}`}>
@@ -245,6 +248,11 @@ export function CoupleLoveNotesModal({
                     type="button"
                     onClick={() => setInstantSendMode((prev) => !prev)}
                     aria-pressed={instantSendMode}
+                    aria-label={
+                      instantSendMode
+                        ? 'Đang bật chế độ 1 chạm gửi luôn'
+                        : 'Bật chế độ 1 chạm gửi luôn'
+                    }
                     className={`px-2 py-0.5 rounded-full text-[9.5px] font-black border cursor-pointer transition ${
                       instantSendMode
                         ? 'bg-rose-500 text-white border-rose-400'
@@ -290,12 +298,16 @@ export function CoupleLoveNotesModal({
                         key={c.id}
                         type="button"
                         onClick={() => setSelectedColor(c.id)}
+                        aria-pressed={active}
+                        aria-label={`Chọn màu giấy ${c.label}`}
                         className={`rounded-xl border-2 px-1.5 py-1 flex flex-col items-center gap-0.5 text-[10px] font-extrabold cursor-pointer transition-transform ${
                           active
-                            ? 'border-rose-500 scale-[1.03] shadow-xs'
+                            ? isDark
+                              ? 'border-rose-400 bg-rose-500/20 text-white scale-[1.03] shadow-xs'
+                              : 'border-rose-500 bg-rose-50 text-[#2D1B2E] scale-[1.03] shadow-xs'
                             : isDark
-                            ? 'border-white/15 bg-slate-900/60 text-slate-300'
-                            : 'border-rose-100 bg-white text-slate-600'
+                            ? 'border-white/15 bg-slate-900/60 text-slate-200'
+                            : 'border-rose-100 bg-white text-slate-700'
                         }`}
                       >
                         <span
@@ -311,6 +323,7 @@ export function CoupleLoveNotesModal({
 
               <button
                 type="submit"
+                aria-label="Dán lời nhắn lên bảng thư tình"
                 className="arcade-btn-3d w-full py-2.5 px-4 rounded-2xl bg-gradient-to-r from-rose-500 via-pink-500 to-amber-500 text-white font-black text-xs sm:text-sm flex items-center justify-center gap-1.5 shadow-md cursor-pointer"
               >
                 <Send className="w-3.5 h-3.5" />
@@ -394,6 +407,7 @@ export function CoupleLoveNotesModal({
                             <button
                               type="button"
                               onClick={() => handlePin(note.id)}
+                              aria-pressed={note.pinned}
                               className={`inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full text-[10px] font-black cursor-pointer ${
                                 note.pinned
                                   ? 'bg-amber-500 text-white'

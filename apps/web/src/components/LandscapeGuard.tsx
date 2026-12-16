@@ -87,6 +87,15 @@ export function LandscapeGuard({ className = '' }: LandscapeGuardProps) {
     };
   }, [ownerToken]);
 
+  useEffect(() => {
+    if (!isOwner || dismissed || !showPortraitHint) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') dismissAllGuards();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isOwner, dismissed, showPortraitHint]);
+
   if (!isOwner || dismissed || !showPortraitHint) {
     return null;
   }
@@ -115,6 +124,7 @@ export function LandscapeGuard({ className = '' }: LandscapeGuardProps) {
         <button
           type="button"
           onClick={dismissAllGuards}
+          aria-label="Bỏ qua gợi ý và tiếp tục chơi ở chế độ dọc"
           className="w-full py-2.5 px-4 rounded-2xl bg-white hover:bg-rose-50 border-2 border-rose-200 text-rose-600 font-extrabold text-sm transition cursor-pointer"
         >
           Vẫn chơi dọc
@@ -194,6 +204,7 @@ export function FullscreenButton({
       }}
       title={isFullscreen ? 'Thoát toàn màn hình' : 'Toàn màn hình'}
       aria-label={isFullscreen ? 'Thoát toàn màn hình' : 'Toàn màn hình'}
+      aria-pressed={isFullscreen}
       className={`inline-flex items-center justify-center gap-1 p-1.5 sm:p-2 rounded-xl bg-white border border-rose-200 text-rose-600 hover:bg-rose-50 transition cursor-pointer ${className}`}
     >
       {isFullscreen ? (

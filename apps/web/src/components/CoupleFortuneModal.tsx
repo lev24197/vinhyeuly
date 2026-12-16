@@ -143,11 +143,12 @@ export function CoupleFortuneModal({
 
   const handleDrawFortune = () => {
     if (isShaking || fortune.hasDrawnToday) return;
-    setIsShaking(true);
-    soundManager.playDice();
-    triggerHaptic('light');
+    const reducedMotion =
+      typeof window !== 'undefined' &&
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    shakeTimerRef.current = window.setTimeout(() => {
+    const completeDraw = () => {
       const result = drawTodayFortune();
       setIsShaking(false);
       shakeTimerRef.current = null;
@@ -164,7 +165,18 @@ export function CoupleFortuneModal({
           toastTimerRef.current = null;
         }, 4200);
       }
-    }, 340);
+    };
+
+    soundManager.playDice();
+    triggerHaptic('light');
+
+    if (reducedMotion) {
+      completeDraw();
+      return;
+    }
+
+    setIsShaking(true);
+    shakeTimerRef.current = window.setTimeout(completeDraw, 340);
   };
 
   const handlePlayLuckyGame = () => {
@@ -195,11 +207,11 @@ export function CoupleFortuneModal({
       }}
     >
       <div
-        className={`w-full max-w-2xl max-h-[90dvh] rounded-3xl border-2 shadow-2xl flex flex-col overflow-hidden ${shellClass}`}
+        className={`w-full max-w-2xl max-h-[92dvh] rounded-3xl border-2 shadow-2xl flex flex-col overflow-hidden ${shellClass}`}
       >
         {/* Festive Crimson-Gold Header */}
         <div
-          className={`shrink-0 px-4 py-2.5 sm:py-3 border-b flex items-center justify-between gap-2 ${
+          className={`shrink-0 px-4 py-2.5 sm:py-3 [@media(max-height:500px)]:py-2 border-b flex items-center justify-between gap-2 ${
             isDark
               ? 'border-amber-400/25 bg-gradient-to-r from-red-950/90 via-rose-950/85 to-amber-950/80'
               : 'border-amber-200 bg-gradient-to-r from-rose-50 via-amber-50 to-red-50'
@@ -235,7 +247,7 @@ export function CoupleFortuneModal({
         </div>
 
         {/* Body */}
-        <div className="flex-1 min-h-0 overflow-y-auto p-3 sm:p-4 space-y-3">
+        <div className="flex-1 min-h-0 overflow-y-auto p-3 sm:p-4 [@media(max-height:500px)]:p-2.5 space-y-2.5 sm:space-y-3">
           {rewardToast && (
             <div
               role="status"
@@ -255,7 +267,7 @@ export function CoupleFortuneModal({
 
               <div className="flex-1 text-center sm:text-left space-y-2.5 max-w-sm">
                 <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-500/15 border border-amber-400/45 text-[11px] font-extrabold">
-                  <Sparkles className="w-3.5 h-3.5 text-amber-500 shrink-0" />
+                  <Sparkles className={`w-3.5 h-3.5 shrink-0 ${isDark ? 'text-amber-300' : 'text-amber-600'}`} />
                   <span className={isDark ? 'text-amber-200' : 'text-amber-800'}>
                     {COUPLE_FORTUNE_SLIPS.length} Quẻ Thơ Tình Duyên · Lần gieo #{fortune.totalDraws + 1}
                   </span>
@@ -279,6 +291,7 @@ export function CoupleFortuneModal({
                     type="button"
                     onClick={handleDrawFortune}
                     disabled={isShaking}
+                    aria-label="Lắc ống gieo quẻ tình duyên hôm nay"
                     data-fortune-draw="true"
                     className="arcade-btn-3d w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-2xl bg-gradient-to-r from-red-600 via-rose-600 to-amber-500 text-white font-black text-xs sm:text-sm border border-amber-200/70 shadow-lg cursor-pointer disabled:opacity-75"
                   >
@@ -391,7 +404,7 @@ export function CoupleFortuneModal({
                       🎯 Trò Hợp Vận Hôm Nay
                     </span>
                     {luckyGame && (
-                      <span className="text-xs font-black truncate">
+                      <span className={`text-xs font-black truncate ${isDark ? 'text-amber-100' : 'text-[#2D1B2E]'}`}>
                         {luckyGame.emoji} {luckyGame.name}
                       </span>
                     )}
@@ -401,6 +414,11 @@ export function CoupleFortuneModal({
                     <button
                       type="button"
                       onClick={handlePlayLuckyGame}
+                      aria-label={
+                        luckyGame
+                          ? `Chơi trò may mắn hôm nay: ${luckyGame.name}`
+                          : 'Chơi trò may mắn hôm nay'
+                      }
                       data-fortune-play-lucky="true"
                       className="arcade-btn-3d w-full inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-rose-600 via-pink-600 to-amber-500 text-white font-black text-xs sm:text-sm shadow-md cursor-pointer"
                     >

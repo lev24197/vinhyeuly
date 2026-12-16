@@ -165,7 +165,7 @@ export function sanitizeLayoutsFile(raw: unknown): UiLayoutsFile | null {
   if (!obj.layouts || typeof obj.layouts !== 'object' || Array.isArray(obj.layouts)) return null;
 
   const layouts: Record<string, GameUiLayout> = {};
-  const entries = Object.entries(obj.layouts as Record<string, unknown>).slice(0, 80);
+  const entries = Object.entries(obj.layouts as Record<string, unknown>).slice(0, 128);
   for (const [gameId, gameLayoutRaw] of entries) {
     const cleanGameId = gameId.trim().slice(0, 48);
     if (!cleanGameId) continue;
@@ -241,8 +241,11 @@ export function getLocalLayouts(): Record<string, GameUiLayout> {
     const asFile = sanitizeLayoutsFile(parsed);
     if (asFile) return asFile.layouts;
     if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+      const obj = parsed as Record<string, unknown>;
+      // Never misparse a corrupted or future-version UiLayoutsFile envelope as a raw gameId map
+      if ('version' in obj || 'layouts' in obj) return {};
       const map: Record<string, GameUiLayout> = {};
-      for (const [gameId, gameRaw] of Object.entries(parsed as Record<string, unknown>)) {
+      for (const [gameId, gameRaw] of Object.entries(obj).slice(0, 128)) {
         const sanitized = sanitizeGameLayout(gameRaw);
         if (Object.keys(sanitized).length > 0) map[gameId] = sanitized;
       }

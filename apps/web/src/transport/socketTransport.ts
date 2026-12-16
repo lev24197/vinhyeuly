@@ -1,5 +1,6 @@
 import { io, type Socket } from 'socket.io-client';
 import {
+  REACTION_EMOJIS,
   normalizeRoomCode,
   type AnyGameAction,
   type GameId,
@@ -11,11 +12,26 @@ import {
 } from '@couple-games/shared';
 import type { ConnectionStatus, GameTransport, RoomSession } from './types';
 
+const MAX_CHAT_LENGTH = 300;
+const VALID_REACTIONS = new Set<string>(REACTION_EMOJIS);
+const CONTROL_CHARS_RE = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g;
+
+function isPlainObject(val: unknown): val is Record<string, unknown> {
+  return typeof val === 'object' && val !== null && !Array.isArray(val);
+}
+
+function sanitizeChatText(raw: unknown): string {
+  if (typeof raw !== 'string') return '';
+  return raw.replace(CONTROL_CHARS_RE, '').trim().slice(0, MAX_CHAT_LENGTH);
+}
+
 function resolveServerUrl(customUrl?: string): string {
   if (customUrl?.trim()) return customUrl.trim();
-  const envUrl = import.meta.env.VITE_SERVER_URL as string | undefined;
+  const envUrl = import.meta.env?.VITE_SERVER_URL as string | undefined;
   if (envUrl?.trim()) return envUrl.trim();
-  return window.location.origin;
+  return typeof window !== 'undefined' && window.location?.origin
+    ? window.location.origin
+    : 'http://localhost:3001';
 }
 
 export class SocketIOTransport implements GameTransport {
@@ -26,6 +42,7 @@ export class SocketIOTransport implements GameTransport {
   private lastRoomCode: string | null = null;
   private lastProfile: PlayerProfile | null = null;
   private visibilityHandler: (() => void) | null = null;
+  private reconnectHandler: (() => void) | null = null;
   private snapshotListeners = new Set<(snapshot: RoomSnapshot) => void>();
   private statusListeners = new Set<(status: ConnectionStatus, message?: string) => void>();
 
@@ -35,7 +52,23 @@ export class SocketIOTransport implements GameTransport {
   }
 
   private emitStatus(status: ConnectionStatus, message?: string): void {
-    for (const cb of this.statusListeners) cb(status, message);
+    for (const cb of this.statusListeners) {
+      try {
+        cb(status, message);
+      } catch {
+        // Isolate subscriber errors
+      }
+    }
+  }
+
+  private emitSnapshot(snapshot: RoomSnapshot): void {
+    for (const cb of this.snapshotListeners) {
+      try {
+        cb(snapshot);
+      } catch {
+        // Isolate subscriber errors
+      }
+    }
   }
 
   private detachVisibilityRecovery(): void {
@@ -53,21 +86,67 @@ export class SocketIOTransport implements GameTransport {
       if (!this.lastRoomCode || !this.socket) return;
       if (!this.socket.connected) {
         this.emitStatus('reconnecting', 'Đang khôi phục kết nối server sau khi quay lại...');
-        this.socket.connect();
+        try {
+          this.socket.connect();
+        } catch {
+          // ignore transient reconnect error
+        }
       } else if (this.lastProfile) {
-        this.socket.emit('room:join', {
-          roomCode: this.lastRoomCode,
-          playerToken: this.playerToken,
-          profile: this.lastProfile,
-        });
+        try {
+          this.socket.emit('room:join', {
+            roomCode: this.lastRoomCode,
+            playerToken: this.playerToken,
+            profile: this.lastProfile,
+          });
+        } catch {
+          // ignore emit error
+        }
       }
     };
     this.visibilityHandler = handleVisibility;
     document.addEventListener('visibilitychange', handleVisibility);
   }
 
+  private teardownSocket(sendLeave: boolean): void {
+    const active = this.socket;
+    this.socket = null;
+    if (!active) return;
+
+    try {
+      if (sendLeave && active.connected) {
+        active.emit('room:leave');
+      }
+    } catch {
+      // ignore leave emit error
+    }
+
+    if (this.reconnectHandler) {
+      try {
+        active.io?.off?.('reconnect', this.reconnectHandler);
+      } catch {
+        // ignore
+      }
+      this.reconnectHandler = null;
+    }
+
+    try {
+      active.removeAllListeners?.();
+    } catch {
+      // ignore
+    }
+
+    try {
+      active.disconnect();
+    } catch {
+      // ignore
+    }
+  }
+
   private ensureSocket(): Promise<Socket> {
     if (this.socket?.connected) return Promise.resolve(this.socket);
+    if (this.socket) {
+      this.teardownSocket(false);
+    }
 
     return new Promise((resolve, reject) => {
       this.emitStatus('connecting', 'Đang kết nối tới server...');
@@ -87,7 +166,7 @@ export class SocketIOTransport implements GameTransport {
 
       const onError = () => {
         socket.off('connect', onConnect);
-        socket.disconnect();
+        this.teardownSocket(false);
         this.emitStatus('error', 'Không kết nối được server Socket.IO.');
         reject(
           new Error(
@@ -100,7 +179,8 @@ export class SocketIOTransport implements GameTransport {
       socket.once('connect_error', onError);
 
       socket.on('room:snapshot', (snapshot: RoomSnapshot) => {
-        for (const cb of this.snapshotListeners) cb(snapshot);
+        if (!isPlainObject(snapshot)) return;
+        this.emitSnapshot(snapshot);
       });
 
       socket.on('disconnect', () => {
@@ -109,16 +189,22 @@ export class SocketIOTransport implements GameTransport {
         }
       });
 
-      socket.io.on('reconnect', () => {
+      const onReconnect = () => {
         this.emitStatus('connected');
         if (this.lastRoomCode && this.lastProfile) {
-          socket.emit('room:join', {
-            roomCode: this.lastRoomCode,
-            playerToken: this.playerToken,
-            profile: this.lastProfile,
-          });
+          try {
+            socket.emit('room:join', {
+              roomCode: this.lastRoomCode,
+              playerToken: this.playerToken,
+              profile: this.lastProfile,
+            });
+          } catch {
+            // ignore
+          }
         }
-      });
+      };
+      this.reconnectHandler = onReconnect;
+      socket.io?.on?.('reconnect', onReconnect);
     });
   }
 
@@ -134,11 +220,26 @@ export class SocketIOTransport implements GameTransport {
       snapshot?: RoomSnapshot;
       error?: string;
     }>((resolve) => {
-      socket.emit(
-        'room:create',
-        { playerToken: this.playerToken, profile, settings, gameId },
-        resolve
-      );
+      try {
+        socket.emit(
+          'room:create',
+          { playerToken: this.playerToken, profile, settings, gameId },
+          (ack: unknown) => {
+            resolve(
+              isPlainObject(ack)
+                ? (ack as {
+                    ok: boolean;
+                    playerId?: string;
+                    snapshot?: RoomSnapshot;
+                    error?: string;
+                  })
+                : { ok: false, error: 'Phản hồi tạo phòng không hợp lệ.' }
+            );
+          }
+        );
+      } catch {
+        resolve({ ok: false, error: 'Không thể gửi yêu cầu tạo phòng.' });
+      }
     });
 
     if (!res.ok || !res.playerId || !res.snapshot) {
@@ -157,15 +258,37 @@ export class SocketIOTransport implements GameTransport {
   }
 
   async joinRoom(roomCode: string, profile: PlayerProfile): Promise<RoomSession> {
+    const code = typeof roomCode === 'string' ? normalizeRoomCode(roomCode) : '';
+    if (code.length !== 3) {
+      throw new Error('Hãy nhập đúng mã phòng 3 chữ số (VD: 428)!');
+    }
     const socket = await this.ensureSocket();
-    const code = normalizeRoomCode(roomCode);
     const res = await new Promise<{
       ok: boolean;
       playerId?: string;
       snapshot?: RoomSnapshot;
       error?: string;
     }>((resolve) => {
-      socket.emit('room:join', { roomCode: code, playerToken: this.playerToken, profile }, resolve);
+      try {
+        socket.emit(
+          'room:join',
+          { roomCode: code, playerToken: this.playerToken, profile },
+          (ack: unknown) => {
+            resolve(
+              isPlainObject(ack)
+                ? (ack as {
+                    ok: boolean;
+                    playerId?: string;
+                    snapshot?: RoomSnapshot;
+                    error?: string;
+                  })
+                : { ok: false, error: 'Phản hồi vào phòng không hợp lệ.' }
+            );
+          }
+        );
+      } catch {
+        resolve({ ok: false, error: 'Không thể gửi yêu cầu vào phòng.' });
+      }
     });
 
     if (!res.ok || !res.playerId || !res.snapshot) {
@@ -189,11 +312,24 @@ export class SocketIOTransport implements GameTransport {
         resolve({ ok: false, error: 'Chưa kết nối server.' } as T);
         return;
       }
-      this.socket.emit(event, ...args, (res: T) => resolve(res));
+      try {
+        this.socket.emit(event, ...args, (res: unknown) => {
+          if (isPlainObject(res)) {
+            resolve(res as T);
+          } else {
+            resolve({ ok: false, error: 'Phản hồi server không hợp lệ.' } as T);
+          }
+        });
+      } catch {
+        resolve({ ok: false, error: 'Lỗi gửi yêu cầu tới server.' } as T);
+      }
     });
   }
 
   updateSettings(settings: PartialGameSettings) {
+    if (!isPlainObject(settings)) {
+      return Promise.resolve({ ok: false, error: 'Cài đặt không hợp lệ.' });
+    }
     return this.emitWithAck<{ ok: boolean; error?: string }>('room:updateSettings', settings);
   }
 
@@ -218,14 +354,24 @@ export class SocketIOTransport implements GameTransport {
   }
 
   sendAction(action: AnyGameAction | MonopolyAction) {
+    if (!isPlainObject(action) || typeof action.type !== 'string' || !action.type.trim()) {
+      return Promise.resolve({ ok: false, error: 'Hành động không hợp lệ.' });
+    }
     return this.emitWithAck<{ ok: boolean; error?: string }>('game:action', action);
   }
 
   sendChat(text: string) {
-    return this.emitWithAck<{ ok: boolean; error?: string }>('room:chat', text);
+    const clean = sanitizeChatText(text);
+    if (!clean) {
+      return Promise.resolve({ ok: false, error: 'Tin nhắn trống.' });
+    }
+    return this.emitWithAck<{ ok: boolean; error?: string }>('room:chat', clean);
   }
 
   sendReaction(emoji: ReactionEmoji) {
+    if (typeof emoji !== 'string' || !VALID_REACTIONS.has(emoji)) {
+      return Promise.resolve({ ok: false, error: 'Biểu cảm không hợp lệ.' });
+    }
     return this.emitWithAck<{ ok: boolean; error?: string }>('room:reaction', emoji);
   }
 
@@ -233,10 +379,14 @@ export class SocketIOTransport implements GameTransport {
     this.detachVisibilityRecovery();
     this.lastRoomCode = null;
     this.lastProfile = null;
-    this.socket?.emit('room:leave');
-    this.socket?.disconnect();
-    this.socket = null;
+    this.teardownSocket(true);
     this.emitStatus('idle');
+  }
+
+  destroy(): void {
+    this.leaveRoom();
+    this.snapshotListeners.clear();
+    this.statusListeners.clear();
   }
 
   onSnapshot(cb: (snapshot: RoomSnapshot) => void): () => void {

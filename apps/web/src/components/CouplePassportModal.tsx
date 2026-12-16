@@ -82,7 +82,7 @@ export function CouplePassportModal({
 
   return (
     <div
-      className="fixed inset-0 z-[75] flex items-center justify-center bg-slate-950/70 p-2 sm:p-4"
+      className="fixed inset-0 z-[75] flex items-center justify-center bg-slate-950/75 p-2 sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-label="Hộ Chiếu Tình Yêu Của Hai Đứa"
@@ -92,7 +92,7 @@ export function CouplePassportModal({
       }}
     >
       <div
-        className={`w-full max-w-2xl max-h-[90dvh] rounded-3xl border-2 shadow-2xl flex flex-col overflow-hidden ${modalShellClass}`}
+        className={`w-full max-w-2xl max-h-[92dvh] rounded-3xl border-2 shadow-2xl flex flex-col overflow-hidden ${modalShellClass}`}
       >
         {/* Header */}
         <div
@@ -131,7 +131,7 @@ export function CouplePassportModal({
         </div>
 
         {/* Body */}
-        <div className="flex-1 overflow-y-auto p-3 sm:p-4 space-y-3">
+        <div className="flex-1 min-h-0 overflow-y-auto p-3 sm:p-4 [@media(max-height:500px)]:p-2.5 space-y-3 [@media(max-height:500px)]:space-y-2">
           {/* Theme Style Selector + Download CTA */}
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-1.5 flex-wrap">
@@ -144,6 +144,7 @@ export function CouplePassportModal({
                     type="button"
                     onClick={() => setStyle(opt.id)}
                     aria-pressed={active}
+                    aria-label={`Chọn mẫu bìa Hộ Chiếu ${opt.label}`}
                     data-passport-style={opt.id}
                     className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-extrabold border transition cursor-pointer ${
                       active
@@ -163,6 +164,7 @@ export function CouplePassportModal({
             <button
               type="button"
               onClick={handleDownload}
+              aria-label="Tải ảnh Hộ Chiếu Tình Yêu PNG độ phân giải 1080x600"
               data-passport-download="true"
               className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-gradient-to-r from-rose-600 via-pink-600 to-amber-500 text-white text-xs font-black shadow-sm hover:brightness-105 active:scale-95 transition cursor-pointer"
             >

@@ -157,6 +157,59 @@ export function getCanvas2DMaxDpr(quality?: GraphicsQuality): number {
   return profile.isMobile || profile.quality === 'off' ? 1.5 : 2;
 }
 
+export function resolveThreeDpr(
+  quality: GraphicsQuality | 'lite' = getGraphicsQuality(),
+  devicePixelRatio?: number,
+  isMobileOverride?: boolean,
+): number {
+  const profile = resolveEffectiveGraphicsProfile(quality, isMobileOverride);
+  const rawDpr =
+    typeof devicePixelRatio === 'number'
+      ? devicePixelRatio
+      : typeof window !== 'undefined'
+        ? window.devicePixelRatio || 1
+        : 1;
+  if (!Number.isFinite(rawDpr) || rawDpr <= 0) {
+    return 1;
+  }
+  return Math.max(1, Math.min(rawDpr, profile.maxDpr));
+}
+
+export function prefersReducedMotion(): boolean {
+  try {
+    return (
+      typeof window !== 'undefined' &&
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    );
+  } catch {
+    return false;
+  }
+}
+
+export function usePrefersReducedMotion(): boolean {
+  const [reduced, setReduced] = useState<boolean>(() => prefersReducedMotion());
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return;
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const sync = () => setReduced(mq.matches);
+    sync();
+
+    if (typeof mq.addEventListener === 'function') {
+      mq.addEventListener('change', sync);
+      return () => mq.removeEventListener('change', sync);
+    }
+    if (typeof mq.addListener === 'function') {
+      mq.addListener(sync);
+      return () => mq.removeListener(sync);
+    }
+    return undefined;
+  }, []);
+
+  return reduced;
+}
+
 export function setGraphicsQuality(quality: GraphicsQuality): void {
   const safe: GraphicsQuality = normalizeGraphicsQuality(quality);
   try {

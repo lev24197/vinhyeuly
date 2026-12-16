@@ -150,7 +150,10 @@ export function PwaInstallButton({ compact = false }: PwaInstallButtonProps) {
       <button
         type="button"
         onClick={() => void handleClick()}
-        title="Cài Góc Game Hai Đứa ra màn hình chính để chơi toàn màn hình ngang"
+        aria-label="Cài ứng dụng Góc Game Hai Đứa vào Màn hình chính"
+        aria-expanded={isIosSafari ? showIosGuide : undefined}
+        aria-haspopup={isIosSafari ? 'dialog' : undefined}
+        title="Cài Góc Game Hai Đứa vào Màn hình chính để chơi toàn màn hình ngang"
         className={`inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#FF6B8B] to-[#FF9A76] text-white font-black shadow-sm shadow-rose-300/40 hover:brightness-105 active:scale-95 transition cursor-pointer ${
           compact ? 'px-2 py-1.5 text-[11px]' : 'px-2.5 sm:px-3 py-2 text-xs'
         }`}
@@ -160,7 +163,11 @@ export function PwaInstallButton({ compact = false }: PwaInstallButtonProps) {
       </button>
 
       {showIosGuide && isIosSafari && (
-        <div className="absolute right-0 mt-2 w-64 sm:w-72 rounded-2xl bg-white border-2 border-rose-200 shadow-xl shadow-rose-200/40 p-3 z-50 animate-pop-in text-left text-[#2D1B2E] space-y-2">
+        <div
+          role="dialog"
+          aria-label="Hướng dẫn Thêm vào Màn hình chính trên iOS Safari"
+          className="absolute right-0 mt-2 w-64 sm:w-72 rounded-2xl bg-white border-2 border-rose-200 shadow-xl shadow-rose-200/40 p-3 z-50 animate-pop-in text-left text-[#2D1B2E] space-y-2"
+        >
           <div className="flex items-center justify-between gap-2">
             <div className="font-black text-xs text-rose-600 flex items-center gap-1.5">
               <Smartphone className="w-3.5 h-3.5" />
@@ -169,8 +176,8 @@ export function PwaInstallButton({ compact = false }: PwaInstallButtonProps) {
             <button
               type="button"
               onClick={() => setShowIosGuide(false)}
-              className="p-1 rounded-lg hover:bg-rose-50 text-slate-400 cursor-pointer"
-              aria-label="Đóng hướng dẫn"
+              className="p-1 rounded-lg hover:bg-rose-50 text-slate-500 cursor-pointer"
+              aria-label="Đóng hướng dẫn cài ứng dụng"
             >
               <X className="w-3.5 h-3.5" />
             </button>
@@ -191,7 +198,7 @@ export function PwaInstallButton({ compact = false }: PwaInstallButtonProps) {
                 2
               </span>
               <span>
-                Chọn <strong>&ldquo;Thêm vào MH chính&rdquo;</strong> để chơi toàn màn hình ngang mượt như app thật! 💕
+                Chọn <strong>&ldquo;Thêm vào Màn hình chính&rdquo;</strong> để chơi toàn màn hình ngang mượt như app thật! 💕
               </span>
             </li>
           </ol>

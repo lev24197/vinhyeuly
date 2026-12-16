@@ -21,7 +21,7 @@ import {
 } from 'three';
 import { getCasinoFeltTexture, getGoldTrimTexture, getSoftParticleTexture } from './ProceduralTextures';
 import { ThreeStageManager } from './ThreeStageManager';
-import { useEffectiveGraphicsProfile } from './quality';
+import { useEffectiveGraphicsProfile, usePrefersReducedMotion } from './quality';
 
 export type TableBackdropPreset =
   | 'casino_emerald'
@@ -166,6 +166,7 @@ export function GameTable3DBackdrop({
   className = '',
 }: GameTable3DBackdropProps) {
   const profile = useEffectiveGraphicsProfile();
+  const reducedMotion = usePrefersReducedMotion();
   const containerRef = useRef<HTMLDivElement>(null);
   const [fallbackMode, setFallbackMode] = useState(false);
 
@@ -368,6 +369,16 @@ export function GameTable3DBackdrop({
       }
     };
 
+    if (reducedMotion) {
+      // Static crisp 3D tabletop frame on mount/resize (ResizeObserver re-renders cleanly) — 0 RAF loop!
+      celebrateTriggerRef.current = null;
+      stage.renderOnce();
+      return () => {
+        celebrateTriggerRef.current = null;
+        stage.dispose();
+      };
+    }
+
     celebrateTriggerRef.current = triggerBurst;
     if (celebrate) {
       triggerBurst();
@@ -423,7 +434,7 @@ export function GameTable3DBackdrop({
       celebrateTriggerRef.current = null;
       stage.dispose();
     };
-  }, [preset, profile.enableAmbient3D, profile.quality, profile.ambientMaxFps, profile.useLiteMaterials]);
+  }, [preset, profile.enableAmbient3D, profile.quality, profile.ambientMaxFps, profile.useLiteMaterials, reducedMotion]);
 
   const cfg = PRESET_CONFIGS[preset] ?? PRESET_CONFIGS.casino_emerald;
   const showCssBackdrop = fallbackMode || !profile.enableAmbient3D;
@@ -488,7 +499,9 @@ export function GameTable3DBackdrop({
         </>
       )}
       {celebrate && showCssBackdrop && (
-        <div className="absolute inset-0 animate-pulse bg-[radial-gradient(circle_at_50%_40%,rgba(253,224,71,0.3),transparent_60%)]" />
+        <div
+          className={`absolute inset-0 ${reducedMotion ? '' : 'animate-pulse'} bg-[radial-gradient(circle_at_50%_40%,rgba(253,224,71,0.3),transparent_60%)]`}
+        />
       )}
     </div>
   );

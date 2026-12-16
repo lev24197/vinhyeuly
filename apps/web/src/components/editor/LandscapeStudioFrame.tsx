@@ -380,6 +380,8 @@ export function LandscapeStudioFrame({
       {/* Desktop Top Studio Bar */}
       {isDesktopEmulated && (
         <div
+          role="toolbar"
+          aria-label="Thanh công cụ chỉnh sửa giao diện HUD"
           data-ui-editor-chrome="true"
           className="shrink-0 h-11 px-3 bg-slate-950/95 border-b border-white/15 flex items-center justify-between gap-2 text-slate-100 z-[65]"
         >
@@ -398,6 +400,8 @@ export function LandscapeStudioFrame({
                   <button
                     key={pid}
                     type="button"
+                    aria-pressed={active}
+                    aria-label={`Chọn khung giả lập ${meta.label}`}
                     onClick={() => setPhonePreset(pid)}
                     className={`inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[10px] font-extrabold transition cursor-pointer whitespace-nowrap ${
                       active
@@ -422,6 +426,7 @@ export function LandscapeStudioFrame({
               type="button"
               onClick={() => setShowSafeArea((v) => !v)}
               aria-pressed={showSafeArea}
+              aria-label="Bật hoặc tắt khung vùng an toàn Safe Area"
               className={`inline-flex items-center gap-1 px-2 py-1 rounded-lg border text-[10px] font-extrabold cursor-pointer ${
                 showSafeArea
                   ? 'bg-sky-500/25 border-sky-400/50 text-sky-100'
@@ -436,6 +441,7 @@ export function LandscapeStudioFrame({
               type="button"
               onClick={() => setSnapGrid((v) => !v)}
               aria-pressed={snapGrid}
+              aria-label="Bật hoặc tắt lưới nam châm 8px"
               className={`inline-flex items-center gap-1 px-2 py-1 rounded-lg border text-[10px] font-extrabold cursor-pointer ${
                 snapGrid
                   ? 'bg-fuchsia-500/25 border-fuchsia-400/50 text-fuchsia-100'
@@ -451,6 +457,7 @@ export function LandscapeStudioFrame({
               disabled={undoStack.length === 0}
               onClick={handleUndo}
               title="Hoàn tác (Ctrl+Z)"
+              aria-label="Hoàn tác thay đổi bố cục (Ctrl+Z)"
               className="p-1.5 rounded-lg bg-white/8 hover:bg-white/18 disabled:opacity-35 border border-white/15 text-slate-100 cursor-pointer"
             >
               <Undo2 className="w-3.5 h-3.5" />
@@ -461,6 +468,7 @@ export function LandscapeStudioFrame({
               disabled={redoStack.length === 0}
               onClick={handleRedo}
               title="Làm lại (Ctrl+Shift+Z)"
+              aria-label="Làm lại thay đổi bố cục (Ctrl+Shift+Z)"
               className="p-1.5 rounded-lg bg-white/8 hover:bg-white/18 disabled:opacity-35 border border-white/15 text-slate-100 cursor-pointer"
             >
               <Redo2 className="w-3.5 h-3.5" />
@@ -468,6 +476,7 @@ export function LandscapeStudioFrame({
 
             <button
               type="button"
+              aria-label="Mở hộp thoại lưu và xuất bố cục HUD mặc định"
               onClick={() => setShowSaveModal(true)}
               className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-[11px] cursor-pointer"
             >
@@ -477,6 +486,7 @@ export function LandscapeStudioFrame({
 
             <button
               type="button"
+              aria-label="Hoàn tất và thoát chế độ chỉnh sửa HUD"
               onClick={() => setIsEditing(false)}
               className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 text-white font-black text-[11px] cursor-pointer"
             >
@@ -490,6 +500,8 @@ export function LandscapeStudioFrame({
       {/* Mobile / Fullscreen Compact Floating Studio Toolbar */}
       {isEditing && !isDesktopEmulated && (
         <div
+          role="toolbar"
+          aria-label="Thanh công cụ chỉnh sửa HUD di động"
           data-ui-editor-chrome="true"
           className="fixed top-1.5 right-1.5 z-[64] inline-flex items-center gap-1 rounded-full bg-slate-950/96 border border-white/25 shadow-xl px-1.5 py-1 text-slate-100"
         >
@@ -498,6 +510,7 @@ export function LandscapeStudioFrame({
               type="button"
               onClick={() => setPhonePreset('iphone14')}
               title="Bật khung giả lập điện thoại ngang 844×390"
+              aria-label="Bật khung giả lập điện thoại ngang 844×390"
               className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-indigo-500/35 border border-indigo-300/50 text-indigo-100 text-[10px] font-black cursor-pointer"
             >
               <Smartphone className="w-3 h-3" />
@@ -509,6 +522,7 @@ export function LandscapeStudioFrame({
             onClick={() => setSnapGrid((v) => !v)}
             aria-pressed={snapGrid}
             title="Bật/tắt lưới nam châm 8px"
+            aria-label="Bật hoặc tắt lưới nam châm 8px"
             className={`p-1 rounded-full border cursor-pointer ${
               snapGrid
                 ? 'bg-fuchsia-500/30 border-fuchsia-300/50 text-fuchsia-100'
@@ -522,6 +536,7 @@ export function LandscapeStudioFrame({
             disabled={undoStack.length === 0}
             onClick={handleUndo}
             title="Hoàn tác"
+            aria-label="Hoàn tác thay đổi bố cục"
             className="p-1 rounded-full bg-white/10 disabled:opacity-35 text-slate-100 cursor-pointer"
           >
             <Undo2 className="w-3 h-3" />
@@ -531,12 +546,14 @@ export function LandscapeStudioFrame({
             disabled={redoStack.length === 0}
             onClick={handleRedo}
             title="Làm lại"
+            aria-label="Làm lại thay đổi bố cục"
             className="p-1 rounded-full bg-white/10 disabled:opacity-35 text-slate-100 cursor-pointer"
           >
             <Redo2 className="w-3 h-3" />
           </button>
           <button
             type="button"
+            aria-label="Mở hộp thoại lưu và xuất bố cục HUD"
             onClick={() => setShowSaveModal(true)}
             className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 font-black text-[10px] cursor-pointer"
           >
@@ -545,6 +562,7 @@ export function LandscapeStudioFrame({
           </button>
           <button
             type="button"
+            aria-label="Hoàn tất và thoát chế độ chỉnh sửa HUD"
             onClick={() => setIsEditing(false)}
             className="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full bg-emerald-500 text-white font-black text-[10px] cursor-pointer"
           >

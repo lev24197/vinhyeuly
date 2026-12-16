@@ -459,15 +459,22 @@ export function CouplePetModal({ isOpen, onClose, isDark = false }: CouplePetMod
   const [hearts, setHearts] = useState<FloatingHeart[]>([]);
   const heartIdRef = useRef(0);
   const bounceTimerRef = useRef<number | null>(null);
+  const heartTimersRef = useRef<number[]>([]);
 
   useEffect(() => {
     if (!isOpen) return;
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
+      if (e.key === 'Escape') {
+        if (isRenaming) {
+          setIsRenaming(false);
+          return;
+        }
+        onClose();
+      }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [isOpen, onClose]);
+  }, [isOpen, isRenaming, onClose]);
 
   useEffect(() => {
     if (!toast) return;
@@ -478,6 +485,10 @@ export function CouplePetModal({ isOpen, onClose, isDark = false }: CouplePetMod
   useEffect(() => {
     return () => {
       if (bounceTimerRef.current) window.clearTimeout(bounceTimerRef.current);
+      for (const tid of heartTimersRef.current) {
+        window.clearTimeout(tid);
+      }
+      heartTimersRef.current = [];
     };
   }, []);
 
@@ -501,10 +512,12 @@ export function CouplePetModal({ isOpen, onClose, isDark = false }: CouplePetMod
       };
     });
     setHearts((prev) => [...prev.slice(-6), ...spawned]);
-    window.setTimeout(() => {
+    const tid = window.setTimeout(() => {
       const ids = new Set(spawned.map((h) => h.id));
       setHearts((prev) => prev.filter((h) => !ids.has(h.id)));
+      heartTimersRef.current = heartTimersRef.current.filter((item) => item !== tid);
     }, 900);
+    heartTimersRef.current.push(tid);
   };
 
   const handleSelectSpecies = (sp: PetSpecies) => {
@@ -623,12 +636,13 @@ export function CouplePetModal({ isOpen, onClose, isDark = false }: CouplePetMod
       role="dialog"
       aria-modal="true"
       aria-label="Thú Cưng Của Hai Đứa"
+      data-couple-pet-modal="true"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
     >
       <div
-        className={`w-full max-w-2xl max-h-[90dvh] rounded-3xl border-2 shadow-2xl flex flex-col overflow-hidden ${modalShellClass}`}
+        className={`w-full max-w-2xl max-h-[92dvh] rounded-3xl border-2 shadow-2xl flex flex-col overflow-hidden ${modalShellClass}`}
       >
         {/* Header */}
         <div
@@ -662,16 +676,17 @@ export function CouplePetModal({ isOpen, onClose, isDark = false }: CouplePetMod
                 ? 'bg-white/10 hover:bg-white/20 border-white/15 text-white'
                 : 'bg-white hover:bg-rose-50 border-rose-200 text-slate-600'
             }`}
-            aria-label="Đóng"
+            aria-label="Đóng thú cưng của hai đứa"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
         {/* Body (landscape-safe scroll) */}
-        <div className="flex-1 min-h-0 overflow-y-auto p-3 sm:p-4 space-y-3">
+        <div className="flex-1 min-h-0 overflow-y-auto p-3 sm:p-4 [@media(max-height:500px)]:p-2.5 space-y-3 [@media(max-height:500px)]:space-y-2">
           {toast && (
             <div
+              role="status"
               className={`anim-tile-pop px-3 py-1.5 rounded-xl text-white text-xs font-black text-center shadow-sm ${
                 toast.tone === 'success'
                   ? 'bg-gradient-to-r from-emerald-500 to-teal-500'
@@ -693,8 +708,10 @@ export function CouplePetModal({ isOpen, onClose, isDark = false }: CouplePetMod
                       key={sp.id}
                       type="button"
                       data-pet-species={sp.id}
+                      aria-pressed={selected}
+                      aria-label={`Chọn linh vật ${sp.name}: ${sp.tagline}`}
                       onClick={() => handleSelectSpecies(sp.id)}
-                      className={`rounded-2xl border-2 p-2.5 flex flex-col items-center text-center transition-transform cursor-pointer ${
+                      className={`min-w-0 rounded-2xl border-2 p-2.5 flex flex-col items-center text-center transition-transform cursor-pointer ${
                         selected
                           ? isDark
                             ? 'bg-rose-500/20 border-rose-400 scale-[1.02] shadow-md'
@@ -705,7 +722,7 @@ export function CouplePetModal({ isOpen, onClose, isDark = false }: CouplePetMod
                       }`}
                     >
                       <PetAvatarSvg species={sp.id} stage={1} size={74} />
-                      <div className="mt-1 font-black text-xs sm:text-sm">
+                      <div className="mt-1 font-black text-xs sm:text-sm max-w-full truncate">
                         {sp.emoji} {sp.name}
                       </div>
                       <p className={`mt-0.5 text-[10px] leading-snug line-clamp-2 ${mutedTextClass}`}>
@@ -742,6 +759,7 @@ export function CouplePetModal({ isOpen, onClose, isDark = false }: CouplePetMod
                 <button
                   type="button"
                   onClick={handleAdopt}
+                  aria-label={`Nhận nuôi bé ${adoptName.trim() || getPetSpeciesMeta(selectedSpecies).defaultName} và nhận 3 bánh quy tim`}
                   className="arcade-btn-3d px-4 py-2.5 rounded-2xl bg-gradient-to-r from-rose-500 via-pink-500 to-amber-500 text-white font-black text-xs sm:text-sm shadow-md cursor-pointer shrink-0"
                 >
                   🐾 Nhận Nuôi Bé Ngay! (+3 🍪)
@@ -989,15 +1007,16 @@ export function CouplePetModal({ isOpen, onClose, isDark = false }: CouplePetMod
                     type="button"
                     onClick={handleFeed}
                     disabled={pet.treats <= 0}
-                    className={`arcade-btn-3d rounded-2xl px-2 py-2.5 flex flex-col items-center justify-center gap-0.5 text-center font-black transition-opacity ${
+                    aria-label={`Cho bé ${pet.name} ăn bánh quy tim (hiện có ${pet.treats} bánh quy)`}
+                    className={`arcade-btn-3d min-w-0 rounded-2xl px-2 py-2.5 flex flex-col items-center justify-center gap-0.5 text-center font-black transition-opacity ${
                       pet.treats > 0
                         ? 'bg-gradient-to-b from-amber-400 to-orange-500 text-white shadow-md cursor-pointer'
                         : isDark
-                        ? 'bg-slate-800 text-slate-500 border border-white/10 cursor-not-allowed opacity-70'
-                        : 'bg-slate-200 text-slate-500 cursor-not-allowed opacity-75'
+                        ? 'bg-slate-800 text-slate-400 border border-white/10 cursor-not-allowed opacity-70'
+                        : 'bg-slate-200 text-slate-600 cursor-not-allowed opacity-75'
                     }`}
                   >
-                    <span className="text-lg leading-none">🍪</span>
+                    <span aria-hidden="true" className="text-lg leading-none">🍪</span>
                     <span className="text-xs leading-tight">Cho Ăn</span>
                     <span className="text-[10px] font-bold opacity-90">-1 🍪 · +25 XP</span>
                   </button>
@@ -1005,9 +1024,10 @@ export function CouplePetModal({ isOpen, onClose, isDark = false }: CouplePetMod
                   <button
                     type="button"
                     onClick={handlePet}
-                    className="arcade-btn-3d rounded-2xl px-2 py-2.5 flex flex-col items-center justify-center gap-0.5 text-center font-black bg-gradient-to-b from-pink-400 to-rose-500 text-white shadow-md cursor-pointer"
+                    aria-label={`Vuốt ve bé ${pet.name} tăng độ vui và kinh nghiệm`}
+                    className="arcade-btn-3d min-w-0 rounded-2xl px-2 py-2.5 flex flex-col items-center justify-center gap-0.5 text-center font-black bg-gradient-to-b from-pink-400 to-rose-500 text-white shadow-md cursor-pointer"
                   >
-                    <span className="text-lg leading-none">💕</span>
+                    <span aria-hidden="true" className="text-lg leading-none">💕</span>
                     <span className="text-xs leading-tight">Vuốt Ve</span>
                     <span className="text-[10px] font-bold opacity-90">+8 Vui · +5 XP</span>
                   </button>
@@ -1015,9 +1035,10 @@ export function CouplePetModal({ isOpen, onClose, isDark = false }: CouplePetMod
                   <button
                     type="button"
                     onClick={handlePlay}
-                    className="arcade-btn-3d rounded-2xl px-2 py-2.5 flex flex-col items-center justify-center gap-0.5 text-center font-black bg-gradient-to-b from-sky-400 to-indigo-500 text-white shadow-md cursor-pointer"
+                    aria-label={`Chơi đùa cùng bé ${pet.name}`}
+                    className="arcade-btn-3d min-w-0 rounded-2xl px-2 py-2.5 flex flex-col items-center justify-center gap-0.5 text-center font-black bg-gradient-to-b from-sky-400 to-indigo-500 text-white shadow-md cursor-pointer"
                   >
-                    <span className="text-lg leading-none">🎾</span>
+                    <span aria-hidden="true" className="text-lg leading-none">🎾</span>
                     <span className="text-xs leading-tight">Chơi Đùa</span>
                     <span className="text-[10px] font-bold opacity-90">+18 Vui · +15 XP</span>
                   </button>
@@ -1025,14 +1046,14 @@ export function CouplePetModal({ isOpen, onClose, isDark = false }: CouplePetMod
 
                 {/* Cozy Footer Summary */}
                 <div
-                  className={`rounded-xl border px-3 py-1.5 flex items-center justify-between text-[11px] font-bold ${
+                  className={`rounded-xl border px-3 py-1.5 flex flex-wrap items-center justify-between gap-1 text-[11px] font-bold ${
                     isDark
                       ? 'bg-slate-800/70 border-white/10 text-slate-300'
                       : 'bg-rose-50/70 border-rose-200/70 text-rose-900'
                   }`}
                 >
                   <span>💕 Đã vuốt ve: {pet.totalPets} lần</span>
-                  <span>Giống loài: {speciesMeta.name}</span>
+                  <span className="truncate">Giống loài: {speciesMeta.name}</span>
                 </div>
               </div>
             </div>

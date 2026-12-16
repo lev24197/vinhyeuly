@@ -3,6 +3,7 @@ import {
   buildCoupleInviteText,
   buildRoomShareUrl,
   extractRoomCodeFromUrl,
+  parsePwaShortcutFromUrl,
   parseRoomInviteFromUrl,
   sanitizeRoomCode,
 } from '../roomInviteLink';
@@ -117,5 +118,25 @@ describe('roomInviteLink — 3-digit room deep-link & share URL hygiene', () => 
     expect(text).toContain('#428');
     expect(text).toContain(shareUrl);
     expect(hasStrictTofuCodepoint(text)).toBe(false);
+  });
+
+  it('parses PWA ?shortcut=local and ?shortcut=online safely while giving ?room= priority', () => {
+    expect(parsePwaShortcutFromUrl('?shortcut=local')).toBe('local');
+    expect(parsePwaShortcutFromUrl('?shortcut=online')).toBe('online');
+    expect(parsePwaShortcutFromUrl('?SHORTCUT=%20LOCAL%20&ref=pwa')).toBe('local');
+    expect(parsePwaShortcutFromUrl('?shortcut=ONLINE')).toBe('online');
+    expect(parsePwaShortcutFromUrl('shortcut=online')).toBe('online');
+
+    // Rejects unknown, empty, or malformed values cleanly without throwing
+    expect(parsePwaShortcutFromUrl('')).toBeNull();
+    expect(parsePwaShortcutFromUrl('?shortcut=')).toBeNull();
+    expect(parsePwaShortcutFromUrl('?shortcut=settings')).toBeNull();
+    expect(parsePwaShortcutFromUrl('?room=428')).toBeNull();
+    expect(parsePwaShortcutFromUrl('?shortcut=%E0%A4%A')).toBeNull();
+
+    // When both ?room= and ?shortcut= are present, invite parsing still extracts room code first
+    const combinedSearch = '?room=428&shortcut=local';
+    expect(parseRoomInviteFromUrl(combinedSearch).roomCode).toBe('428');
+    expect(parsePwaShortcutFromUrl(combinedSearch)).toBe('local');
   });
 });

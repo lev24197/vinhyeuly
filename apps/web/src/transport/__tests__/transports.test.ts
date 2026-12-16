@@ -6,8 +6,9 @@ import {
   type RoomSnapshot,
 } from '@couple-games/shared';
 
-const { MockPeer, mockPeerRegistry, resetMockPeers } = vi.hoisted(() => {
-  type EventHandler = (...args: unknown[]) => void;
+const { MockPeer, mockPeerRegistry, resetMockPeers, mockIoFactory, getLastMockSocket, resetMockSockets } =
+  vi.hoisted(() => {
+    type EventHandler = (...args: unknown[]) => void;
 
   class MockEventEmitter {
     private listeners = new Map<string, Set<EventHandler>>();
@@ -141,12 +142,79 @@ const { MockPeer, mockPeerRegistry, resetMockPeers } = vi.hoisted(() => {
     }
   }
 
+  interface EmittedRecord {
+    event: string;
+    args: unknown[];
+  }
+
+  class MockSocket extends MockEventEmitter {
+    connected = false;
+    disconnected = true;
+    emitted: EmittedRecord[] = [];
+    io = new MockEventEmitter();
+    private ackResponders = new Map<string, (...args: unknown[]) => unknown>();
+
+    setAckResponder(event: string, fn: (...args: unknown[]) => unknown): void {
+      this.ackResponders.set(event, fn);
+    }
+
+    override emit(event: string, ...args: unknown[]): void {
+      this.emitted.push({ event, args });
+      const maybeAck = args[args.length - 1];
+      if (typeof maybeAck === 'function') {
+        const responder = this.ackResponders.get(event);
+        const res = responder ? responder(...args.slice(0, -1)) : { ok: true };
+        (maybeAck as (val: unknown) => void)(res);
+        return;
+      }
+      super.emit(event, ...args);
+    }
+
+    triggerServerEvent(event: string, ...args: unknown[]): void {
+      super.emit(event, ...args);
+    }
+
+    connect(): void {
+      this.connected = true;
+      this.disconnected = false;
+      queueMicrotask(() => super.emit('connect'));
+    }
+
+    disconnect(): void {
+      this.connected = false;
+      this.disconnected = true;
+    }
+
+    removeAllListeners(): void {
+      // Clear internal listener map via off on known events is handled below;
+      // keep method present matching socket.io-client Socket API
+    }
+  }
+
+  let lastSocket: MockSocket | null = null;
+  const mockIoFactory = vi.fn(() => {
+    const sock = new MockSocket();
+    lastSocket = sock;
+    queueMicrotask(() => {
+      sock.connected = true;
+      sock.disconnected = false;
+      sock.triggerServerEvent('connect');
+    });
+    return sock;
+  });
+
   return {
     MockPeer,
     mockPeerRegistry: registry,
     resetMockPeers: () => {
       registry.clear();
       counter = 0;
+    },
+    mockIoFactory,
+    getLastMockSocket: () => lastSocket,
+    resetMockSockets: () => {
+      lastSocket = null;
+      mockIoFactory.mockClear();
     },
   };
 });
@@ -155,8 +223,13 @@ vi.mock('peerjs', () => ({
   default: MockPeer,
 }));
 
+vi.mock('socket.io-client', () => ({
+  io: mockIoFactory,
+}));
+
 import { LocalTransport } from '../localTransport';
 import { PeerJSTransport } from '../peerTransport';
+import { SocketIOTransport } from '../socketTransport';
 
 async function flushMicrotasks(ticks = 6): Promise<void> {
   for (let i = 0; i < ticks; i++) {
@@ -388,5 +461,118 @@ describe('PeerJSTransport — Host/Guest Flow, Token Reconnect, Adversarial Resi
     expect(guestReconnected.getActiveTimerCount()).toBe(0);
     expect(host.getActiveTimerCount()).toBe(0);
     expect(mockPeerRegistry.size).toBe(0);
+  });
+});
+
+describe('SocketIOTransport — Create/Join, Sanitization, Reconnect & Clean Disposal', () => {
+  const transports: SocketIOTransport[] = [];
+
+  beforeEach(() => {
+    resetMockSockets();
+  });
+
+  afterEach(() => {
+    while (transports.length > 0) {
+      transports.pop()?.destroy();
+    }
+    resetMockSockets();
+  });
+
+  it('creates/joins rooms, clamps chat <= 300, guards valid REACTION_EMOJIS, handles reconnect, and cleans up on destroy', async () => {
+    const sockTransport = new SocketIOTransport('tok_sock_1', 'http://127.0.0.1:3001');
+    transports.push(sockTransport);
+
+    const statuses: string[] = [];
+    const snapshots: RoomSnapshot[] = [];
+    sockTransport.onStatus((s) => statuses.push(s));
+    sockTransport.onSnapshot((snap) => snapshots.push(snap));
+
+    const mockSnapshot: RoomSnapshot = {
+      roomCode: '428',
+      gameId: 'caro',
+      hostId: 'p_host',
+      status: 'lobby',
+      players: [
+        {
+          id: 'p_host',
+          name: 'Vinh',
+          avatarId: 'bear',
+          color: '#E11D48',
+          isBot: false,
+          isHost: true,
+          connected: true,
+        },
+      ],
+      settings: {},
+      gameState: null,
+      chat: [],
+      recentReactions: [],
+      updatedAt: Date.now(),
+    };
+
+    const createPromise = sockTransport.createRoom(
+      { name: 'Vinh', avatarId: 'bear', color: '#E11D48' },
+      undefined,
+      'caro'
+    );
+    const sock = getLastMockSocket()!;
+    expect(sock).not.toBeNull();
+    sock.setAckResponder('room:create', () => ({
+      ok: true,
+      playerId: 'p_host',
+      snapshot: mockSnapshot,
+    }));
+
+    const session = await createPromise;
+    expect(session.roomCode).toBe('428');
+    expect(session.playerId).toBe('p_host');
+    expect(statuses).toContain('connected');
+
+    // Server snapshot broadcast reaches listener (and malformed non-object snapshot is ignored cleanly)
+    sock.triggerServerEvent('room:snapshot', null);
+    sock.triggerServerEvent('room:snapshot', mockSnapshot);
+    expect(snapshots).toHaveLength(1);
+    expect(snapshots[0].roomCode).toBe('428');
+
+    // Outgoing chat sanitization: rejects empty/non-string, strips control chars & clamps <= 300
+    expect((await sockTransport.sendChat('   \u0000  ')).ok).toBe(false);
+    expect((await sockTransport.sendChat(null as unknown as string)).ok).toBe(false);
+    const longChatRes = await sockTransport.sendChat(`  ${'X'.repeat(450)}\u0007  `);
+    expect(longChatRes.ok).toBe(true);
+    const lastChatEmit = [...sock.emitted].reverse().find((e) => e.event === 'room:chat');
+    expect(lastChatEmit?.args[0]).toHaveLength(300);
+
+    // Outgoing reaction validation
+    expect((await sockTransport.sendReaction('NOT_ALLOWED' as unknown as ReactionEmoji)).ok).toBe(false);
+    expect((await sockTransport.sendReaction('❤️')).ok).toBe(true);
+
+    // Outgoing action & settings validation
+    expect((await sockTransport.sendAction(null as unknown as never)).ok).toBe(false);
+    expect((await sockTransport.sendAction({ type: '', playerId: 'p_host' })).ok).toBe(false);
+    expect((await sockTransport.sendAction({ type: 'PLACE', playerId: 'p_host' })).ok).toBe(true);
+    expect((await sockTransport.updateSettings(null as unknown as never)).ok).toBe(false);
+
+    // Invalid 2-digit joinRoom rejected before hitting network
+    await expect(
+      sockTransport.joinRoom('12', { name: 'Ly', avatarId: 'bunny', color: '#EA580C' })
+    ).rejects.toThrow(/3 chữ số/);
+
+    // Automatic reconnect emits room:join with saved roomCode & token
+    sock.io.emit('reconnect');
+    const rejoinEmit = [...sock.emitted].reverse().find((e) => e.event === 'room:join');
+    expect(rejoinEmit?.args[0]).toMatchObject({
+      roomCode: '428',
+      playerToken: 'tok_sock_1',
+    });
+
+    // Clean leaveRoom / destroy disconnects socket, emits room:leave, and clears listeners
+    const statusCountBefore = statuses.length;
+    sockTransport.destroy();
+    expect(sock.connected).toBe(false);
+    expect(sock.emitted.some((e) => e.event === 'room:leave')).toBe(true);
+    expect(statuses.length).toBeGreaterThan(statusCountBefore);
+    const statusCountAfter = statuses.length;
+    sockTransport.leaveRoom(); // listeners cleared by destroy(), so no extra status emission
+    expect(statuses.length).toBe(statusCountAfter);
   });
 });

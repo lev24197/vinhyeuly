@@ -29,7 +29,7 @@ import {
   getSoftParticleTexture,
 } from './ProceduralTextures';
 import { ThreeStageManager } from './ThreeStageManager';
-import { useEffectiveGraphicsProfile } from './quality';
+import { useEffectiveGraphicsProfile, usePrefersReducedMotion } from './quality';
 
 export interface HubHero3DProps {
   themeId?: CoupleThemeId;
@@ -201,16 +201,19 @@ function createChessCrownGroup(goldMat: MeshStandardMaterial): Group {
 
 export function HubHero3D({ themeId = 'peach', className = '' }: HubHero3DProps) {
   const profile = useEffectiveGraphicsProfile();
+  const reducedMotion = usePrefersReducedMotion();
   const containerRef = useRef<HTMLDivElement>(null);
   const [fallbackMode, setFallbackMode] = useState(false);
 
   const themePaletteRef = useRef<HeroPalette>(THEME_HERO_PALETTES[themeId] ?? THEME_HERO_PALETTES.peach);
   const dynamicRefs = useRef<{
+    stage: ThreeStageManager | null;
     heartMat: MeshStandardMaterial | null;
     keyLight: DirectionalLight | null;
     rimLight: PointLight | null;
     particleMat: PointsMaterial | null;
   }>({
+    stage: null,
     heartMat: null,
     keyLight: null,
     rimLight: null,
@@ -220,7 +223,7 @@ export function HubHero3D({ themeId = 'peach', className = '' }: HubHero3DProps)
   useEffect(() => {
     const next = THEME_HERO_PALETTES[themeId] ?? THEME_HERO_PALETTES.peach;
     themePaletteRef.current = next;
-    const { heartMat, keyLight, rimLight, particleMat } = dynamicRefs.current;
+    const { stage, heartMat, keyLight, rimLight, particleMat } = dynamicRefs.current;
     if (heartMat) {
       heartMat.color.setHex(next.heart);
       heartMat.emissive.setHex(next.emissive);
@@ -228,7 +231,10 @@ export function HubHero3D({ themeId = 'peach', className = '' }: HubHero3DProps)
     if (keyLight) keyLight.color.setHex(next.keyLight);
     if (rimLight) rimLight.color.setHex(next.rimLight);
     if (particleMat) particleMat.color.setHex(next.particle);
-  }, [themeId]);
+    if (reducedMotion && stage) {
+      stage.renderOnce();
+    }
+  }, [themeId, reducedMotion]);
 
   useEffect(() => {
     if (!profile.enableAmbient3D) {
@@ -418,7 +424,65 @@ export function HubHero3D({ themeId = 'peach', className = '' }: HubHero3DProps)
     constellationRing.rotation.z = 0.22;
     rootGroup.add(constellationRing);
 
-    dynamicRefs.current = { heartMat, keyLight, rimLight, particleMat };
+    dynamicRefs.current = { stage, heartMat, keyLight, rimLight, particleMat };
+
+    const poseHeroScene = (elapsed: number) => {
+      // Heart float & gentle pulse
+      heartMesh.position.y = Math.sin(elapsed * 1.45) * 0.18;
+      heartMesh.rotation.y = Math.sin(elapsed * 0.65) * 0.42;
+      heartMesh.rotation.z = Math.cos(elapsed * 0.5) * 0.08;
+
+      // Orbiting cards
+      for (const { mesh, spec } of cardMeshes) {
+        const angle = elapsed * 0.34 + spec.phase;
+        mesh.position.set(
+          Math.cos(angle) * spec.radius,
+          spec.y + Math.sin(elapsed * 1.1 + spec.phase) * 0.24,
+          Math.sin(angle) * 1.55 - 0.5,
+        );
+        mesh.rotation.y = -angle + Math.PI * 0.5 + Math.sin(elapsed * 0.9 + spec.phase) * 0.35;
+        mesh.rotation.z = Math.sin(elapsed * 0.7 + spec.phase) * 0.16;
+      }
+
+      // Tumbling dice
+      dieLeft.rotation.x = elapsed * 0.65;
+      dieLeft.rotation.y = elapsed * 0.82;
+      dieLeft.position.y = 1.32 + Math.sin(elapsed * 1.3) * 0.16;
+
+      dieRight.rotation.x = -elapsed * 0.58;
+      dieRight.rotation.y = elapsed * 0.74;
+      dieRight.position.y = -1.15 + Math.cos(elapsed * 1.25) * 0.16;
+
+      // Poker chips bob
+      chipMeshes.forEach((chip, i) => {
+        chip.rotation.y = elapsed * (0.7 + i * 0.15);
+        chip.position.y = -1.25 + i * 0.22 + Math.sin(elapsed * 1.5 + i) * 0.1;
+      });
+
+      // Chess crown royal float
+      crownGroup.rotation.y = elapsed * 0.6;
+      crownGroup.rotation.z = Math.sin(elapsed * 0.9) * 0.14;
+      crownGroup.position.y = 1.3 + Math.sin(elapsed * 1.35 + 1.2) * 0.14;
+
+      // Particles gentle drift
+      particles.rotation.y = elapsed * 0.04;
+      particles.position.y = Math.sin(elapsed * 0.4) * 0.18;
+
+      // Golden constellation sparkle ring slow counter-orbit
+      constellationRing.rotation.y = -elapsed * 0.14;
+      constellationRing.rotation.z = 0.22 + Math.sin(elapsed * 0.48) * 0.05;
+      ringMat.opacity = 0.64 + Math.sin(elapsed * 1.8) * 0.14;
+    };
+
+    if (reducedMotion) {
+      // Static 1-frame render on mount/resize (ResizeObserver in ThreeStageManager re-renders automatically) — 0 RAF loop!
+      poseHeroScene(0.8);
+      stage.renderOnce();
+      return () => {
+        dynamicRefs.current = { stage: null, heartMat: null, keyLight: null, rimLight: null, particleMat: null };
+        stage.dispose();
+      };
+    }
 
     // Subtle pointer parallax
     const pointer = { targetX: 0, targetY: 0, x: 0, y: 0 };
@@ -437,61 +501,17 @@ export function HubHero3D({ themeId = 'peach', className = '' }: HubHero3DProps)
         rootGroup.rotation.y = pointer.x * 0.22;
         rootGroup.rotation.x = pointer.y * 0.12;
 
-        // Heart float & gentle pulse
-        heartMesh.position.y = Math.sin(elapsed * 1.45) * 0.18;
-        heartMesh.rotation.y = Math.sin(elapsed * 0.65) * 0.42;
-        heartMesh.rotation.z = Math.cos(elapsed * 0.5) * 0.08;
-
-        // Orbiting cards
-        for (const { mesh, spec } of cardMeshes) {
-          const angle = elapsed * 0.34 + spec.phase;
-          mesh.position.set(
-            Math.cos(angle) * spec.radius,
-            spec.y + Math.sin(elapsed * 1.1 + spec.phase) * 0.24,
-            Math.sin(angle) * 1.55 - 0.5,
-          );
-          mesh.rotation.y = -angle + Math.PI * 0.5 + Math.sin(elapsed * 0.9 + spec.phase) * 0.35;
-          mesh.rotation.z = Math.sin(elapsed * 0.7 + spec.phase) * 0.16;
-        }
-
-        // Tumbling dice
-        dieLeft.rotation.x = elapsed * 0.65;
-        dieLeft.rotation.y = elapsed * 0.82;
-        dieLeft.position.y = 1.32 + Math.sin(elapsed * 1.3) * 0.16;
-
-        dieRight.rotation.x = -elapsed * 0.58;
-        dieRight.rotation.y = elapsed * 0.74;
-        dieRight.position.y = -1.15 + Math.cos(elapsed * 1.25) * 0.16;
-
-        // Poker chips bob
-        chipMeshes.forEach((chip, i) => {
-          chip.rotation.y = elapsed * (0.7 + i * 0.15);
-          chip.position.y = -1.25 + i * 0.22 + Math.sin(elapsed * 1.5 + i) * 0.1;
-        });
-
-        // Chess crown royal float
-        crownGroup.rotation.y = elapsed * 0.6;
-        crownGroup.rotation.z = Math.sin(elapsed * 0.9) * 0.14;
-        crownGroup.position.y = 1.3 + Math.sin(elapsed * 1.35 + 1.2) * 0.14;
-
-        // Particles gentle drift
-        particles.rotation.y = elapsed * 0.04;
-        particles.position.y = Math.sin(elapsed * 0.4) * 0.18;
-
-        // Golden constellation sparkle ring slow counter-orbit
-        constellationRing.rotation.y = -elapsed * 0.14;
-        constellationRing.rotation.z = 0.22 + Math.sin(elapsed * 0.48) * 0.05;
-        ringMat.opacity = 0.64 + Math.sin(elapsed * 1.8) * 0.14;
+        poseHeroScene(elapsed);
       },
       { maxFps: 30 },
     );
 
     return () => {
       window.removeEventListener('pointermove', handlePointerMove);
-      dynamicRefs.current = { heartMat: null, keyLight: null, rimLight: null, particleMat: null };
+      dynamicRefs.current = { stage: null, heartMat: null, keyLight: null, rimLight: null, particleMat: null };
       stage.dispose();
     };
-  }, [profile.enableAmbient3D, profile.quality, profile.useLiteMaterials]);
+  }, [profile.enableAmbient3D, profile.quality, profile.useLiteMaterials, reducedMotion]);
 
   const activePalette = THEME_HERO_PALETTES[themeId] ?? THEME_HERO_PALETTES.peach;
   const showCssShowcase = fallbackMode || !profile.enableAmbient3D;

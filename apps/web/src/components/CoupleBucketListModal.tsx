@@ -122,11 +122,11 @@ export function CoupleBucketListModal({
       }}
     >
       <div
-        className={`w-full max-w-2xl max-h-[90dvh] rounded-3xl border-2 shadow-2xl flex flex-col overflow-hidden ${modalShellClass}`}
+        className={`w-full max-w-2xl max-h-[92dvh] rounded-3xl border-2 shadow-2xl flex flex-col overflow-hidden ${modalShellClass}`}
       >
         {/* Header */}
         <div
-          className={`shrink-0 px-4 py-2.5 sm:py-3 border-b flex items-center justify-between gap-2 ${
+          className={`shrink-0 px-4 py-2.5 sm:py-3 [@media(max-height:500px)]:py-2 border-b flex items-center justify-between gap-2 ${
             isDark
               ? 'border-white/12 bg-gradient-to-r from-emerald-500/20 via-teal-500/15 to-rose-500/20'
               : 'border-rose-200/80 bg-gradient-to-r from-rose-50 via-amber-50 to-emerald-50'
@@ -162,18 +162,24 @@ export function CoupleBucketListModal({
         </div>
 
         {/* Body */}
-        <div className="flex-1 overflow-y-auto p-3 sm:p-4 space-y-3">
+        <div className="flex-1 min-h-0 overflow-y-auto p-3 sm:p-4 [@media(max-height:500px)]:p-2.5 space-y-2.5 sm:space-y-3">
           {/* Progress Bar + Live Reward Toast */}
           <div className={`rounded-2xl border p-2.5 sm:p-3 space-y-2 ${cardClass}`}>
             <div className="flex items-center justify-between gap-2 text-xs font-extrabold">
               <span data-bucket-progress-label="true">
                 ✨ Đã hoàn thành{' '}
-                <strong className="text-emerald-500">
+                <strong className={isDark ? 'text-emerald-300' : 'text-emerald-700'}>
                   {completedCount}/{totalCount}
                 </strong>{' '}
                 ước mơ
               </span>
-              <span className="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-600 dark:text-emerald-300 text-[11px] font-black tabular-nums">
+              <span
+                className={`px-2 py-0.5 rounded-full text-[11px] font-black tabular-nums border ${
+                  isDark
+                    ? 'bg-emerald-500/25 text-emerald-200 border-emerald-400/35'
+                    : 'bg-emerald-100 text-emerald-800 border-emerald-200'
+                }`}
+              >
                 {progressPct}%
               </span>
             </div>
@@ -258,17 +264,19 @@ export function CoupleBucketListModal({
                 value={draftTitle}
                 onChange={(e) => setDraftTitle(e.target.value)}
                 maxLength={120}
+                aria-label="Nhập ước mơ mới của hai đứa"
                 placeholder="Ví dụ: Cùng đi Đà Nẵng ngắm pháo hoa..."
                 data-bucket-input="true"
                 className={`flex-1 min-w-0 px-3 py-1.5 rounded-xl border text-xs font-bold focus:outline-none ${
                   isDark
                     ? 'bg-slate-900 border-white/15 focus:border-emerald-400 text-white placeholder:text-slate-400'
-                    : 'bg-white border-rose-200 focus:border-rose-400 text-[#2D1B2E] placeholder:text-slate-400'
+                    : 'bg-white border-rose-200 focus:border-rose-400 text-[#2D1B2E] placeholder:text-slate-500'
                 }`}
               />
               <button
                 type="submit"
                 disabled={!draftTitle.trim()}
+                aria-label="Thêm ước mơ mới"
                 data-bucket-submit="true"
                 className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-gradient-to-r from-rose-500 to-emerald-500 text-white text-xs font-extrabold shadow-xs hover:brightness-105 active:scale-95 transition cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed shrink-0"
               >
@@ -368,8 +376,8 @@ export function CoupleBucketListModal({
                   </div>
                   <div className={`text-[10px] font-bold mt-0.5 ${mutedTextClass}`}>
                     {item.rewardClaimed
-                      ? '✅ Đã nhận +25 XP · +2 🍪'
-                      : '🎁 Hoàn thành: +25 XP · +2 🍪'}
+                      ? `✅ Đã nhận +${BUCKET_REWARD_XP} XP · +${BUCKET_REWARD_TREATS} 🍪`
+                      : `🎁 Hoàn thành: +${BUCKET_REWARD_XP} XP · +${BUCKET_REWARD_TREATS} 🍪`}
                   </div>
                 </button>
 
@@ -381,8 +389,8 @@ export function CoupleBucketListModal({
                     title="Xóa ước mơ tự thêm"
                     className={`p-1 rounded-lg transition cursor-pointer shrink-0 ${
                       isDark
-                        ? 'text-slate-400 hover:text-rose-300 hover:bg-rose-500/20'
-                        : 'text-slate-400 hover:text-rose-600 hover:bg-rose-50'
+                        ? 'text-slate-300 hover:text-rose-300 hover:bg-rose-500/20'
+                        : 'text-slate-500 hover:text-rose-600 hover:bg-rose-50'
                     }`}
                   >
                     <Trash2 className="w-3.5 h-3.5" />

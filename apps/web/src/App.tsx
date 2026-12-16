@@ -263,7 +263,9 @@ import {
   useTournament,
 } from './utils/tournamentStore';
 import {
+  clearPwaShortcutFromUrl,
   clearRoomInviteFromUrl,
+  parsePwaShortcutFromUrl,
   parseRoomInviteFromUrl,
   sanitizeRoomCode,
 } from './utils/roomInviteLink';
@@ -796,6 +798,8 @@ export function App() {
   const recordedMatchKeysRef = useRef<Set<string>>(new Set());
   const confettiTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const snapshotRef = useRef<RoomSnapshot | null>(null);
+  const shortcutHandledRef = useRef(false);
+  const quickLocalBootRef = useRef<(() => void) | null>(null);
   const [activeMode, setActiveMode] = useState<TransportMode>('p2p');
   const [activeServerUrl, setActiveServerUrl] = useState<string | undefined>(undefined);
   const [myPlayerId, setMyPlayerId] = useState<string | null>(null);
@@ -884,6 +888,7 @@ export function App() {
       if (snapshotRef.current) return;
       const invite = parseRoomInviteFromUrl(window.location.search, window.location.hash);
       if (invite.roomCode) {
+        clearPwaShortcutFromUrl();
         setModalState({
           open: true,
           tab: 'join',
@@ -899,11 +904,28 @@ export function App() {
         });
       } else if (invite.hasInvalidRoomParam) {
         clearRoomInviteFromUrl();
+        clearPwaShortcutFromUrl();
         setInviteNotice({
           kind: 'invalid',
           message:
             'Mã phòng trong link mời không hợp lệ (cần đúng 3 chữ số, VD: 428). Hãy nhập lại mã phòng nhé!',
         });
+      } else if (!shortcutHandledRef.current) {
+        const shortcut = parsePwaShortcutFromUrl(window.location.search);
+        if (shortcut) {
+          shortcutHandledRef.current = true;
+          clearPwaShortcutFromUrl();
+          if (shortcut === 'local') {
+            quickLocalBootRef.current?.();
+          } else if (shortcut === 'online') {
+            setModalState({
+              open: true,
+              tab: 'create',
+              mode: 'p2p',
+              gameId: 'monopoly',
+            });
+          }
+        }
       }
     };
 
@@ -1114,6 +1136,9 @@ export function App() {
       cleanupTransport();
       throw err;
     }
+  };
+  quickLocalBootRef.current = () => {
+    void handleCreateRoom('local', undefined, undefined, 'monopoly');
   };
 
   const handleJoinRoom = async (

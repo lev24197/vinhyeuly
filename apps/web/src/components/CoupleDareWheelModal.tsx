@@ -192,15 +192,21 @@ export function CoupleDareWheelModal({
       setResultSlice(winningSlice);
       soundManager.playWin();
       triggerHaptic('success');
-      try {
-        confetti({
-          particleCount: 85,
-          spread: 75,
-          origin: { y: 0.56 },
-          colors: ['#FF6B8B', '#FF9A76', '#FBBF24', '#C084FC', '#34D399'],
-        });
-      } catch {
-        // ignore in canvas-less environments
+      const reducedMotion =
+        typeof window !== 'undefined' &&
+        typeof window.matchMedia === 'function' &&
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (!reducedMotion) {
+        try {
+          confetti({
+            particleCount: 85,
+            spread: 75,
+            origin: { y: 0.56 },
+            colors: ['#FF6B8B', '#FF9A76', '#FBBF24', '#C084FC', '#34D399'],
+          });
+        } catch {
+          // ignore in canvas-less environments
+        }
       }
     }, SPIN_DURATION_MS + 40);
     timersRef.current.push(doneTimer);
@@ -268,7 +274,7 @@ export function CoupleDareWheelModal({
           color: 'var(--theme-ink, #2D1B2E)',
           borderColor: 'var(--theme-border, #FECDD3)',
         }}
-        className="rounded-3xl max-w-3xl w-full max-h-[90dvh] flex flex-col overflow-hidden shadow-2xl border-2 animate-pop-in"
+        className="rounded-3xl max-w-3xl w-full max-h-[92dvh] flex flex-col overflow-hidden shadow-2xl border-2 animate-pop-in"
       >
         {/* Compact Modal Header */}
         <div
@@ -295,7 +301,7 @@ export function CoupleDareWheelModal({
                 </p>
               ) : (
                 <p
-                  style={{ color: 'var(--theme-muted-ink, #64748B)' }}
+                  style={{ color: 'var(--theme-muted-ink, #5A465C)' }}
                   className="hidden sm:block text-[11px] font-bold truncate"
                 >
                   {activePackMeta.description}
@@ -339,7 +345,7 @@ export function CoupleDareWheelModal({
             </div>
 
             {/* Luxury Glowing Wheel Bezel & Rotating SVG */}
-            <div className="w-[216px] h-[216px] sm:w-[266px] sm:h-[266px] [@media(max-height:500px)]:w-[224px] [@media(max-height:500px)]:h-[224px] relative rounded-full p-2 bg-gradient-to-br from-[#FF6B8B] via-[#FBBF24] to-[#C084FC] ring-2 ring-amber-300/75 shadow-[0_0_28px_rgba(255,107,139,0.38),0_10px_24px_rgba(245,158,11,0.28)]">
+            <div className="w-[210px] h-[210px] sm:w-[262px] sm:h-[262px] [@media(max-height:500px)]:w-[216px] [@media(max-height:500px)]:h-[216px] [@media(max-height:400px)]:w-[194px] [@media(max-height:400px)]:h-[194px] relative rounded-full p-2 bg-gradient-to-br from-[#FF6B8B] via-[#FBBF24] to-[#C084FC] ring-2 ring-amber-300/75 shadow-[0_0_28px_rgba(255,107,139,0.38),0_10px_24px_rgba(245,158,11,0.28)]">
               <div className="w-full h-full rounded-full overflow-hidden bg-white relative">
                 <svg
                   viewBox="0 0 300 300"
@@ -417,6 +423,7 @@ export function CoupleDareWheelModal({
                   type="button"
                   onClick={handleSpin}
                   disabled={isSpinning || slices.length < 2}
+                  aria-label="Quay vòng quay ngay"
                   title="Quay ngay!"
                   className="arcade-btn-3d absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-11 h-11 sm:w-12 sm:h-12 [@media(max-height:500px)]:w-10 [@media(max-height:500px)]:h-10 rounded-full bg-gradient-to-br from-[#FF6B8B] to-[#FF9A76] border-[3px] border-white flex items-center justify-center text-white font-black text-[11px] sm:text-xs disabled:opacity-80 cursor-pointer"
                 >
@@ -444,6 +451,8 @@ export function CoupleDareWheelModal({
                       key={pack.id}
                       type="button"
                       disabled={isSpinning}
+                      aria-pressed={isActive}
+                      aria-label={`Chọn bộ kèo ${pack.shortLabel}`}
                       onClick={() => handleSelectPack(pack.id)}
                       style={
                         isActive
@@ -474,7 +483,7 @@ export function CoupleDareWheelModal({
               {customDares.length > 0 && (
                 <div className="flex items-center justify-between gap-1.5 px-1">
                   <span
-                    style={{ color: 'var(--theme-muted-ink, #64748B)' }}
+                    style={{ color: 'var(--theme-muted-ink, #5A465C)' }}
                     className="text-[10px] font-extrabold truncate"
                   >
                     {onlyCustomMode || (activePack === 'custom' && canUseOnlyCustom)
@@ -485,14 +494,25 @@ export function CoupleDareWheelModal({
                     <button
                       type="button"
                       disabled={isSpinning}
+                      aria-pressed={onlyCustomMode}
+                      aria-label="Bật hoặc tắt chế độ chỉ quay kèo tự tạo"
                       onClick={() => {
                         setOnlyCustomMode((v) => !v);
                         setResultSlice(null);
                       }}
+                      style={
+                        onlyCustomMode
+                          ? undefined
+                          : {
+                              backgroundColor: 'var(--theme-bg, #FFF1F2)',
+                              borderColor: 'var(--theme-border, #FECDD3)',
+                              color: 'var(--theme-ink, #9F1239)',
+                            }
+                      }
                       className={`px-2 py-0.5 rounded-full text-[10px] font-black border cursor-pointer shrink-0 transition-colors ${
                         onlyCustomMode
-                          ? 'bg-rose-500 border-rose-500 text-white'
-                          : 'bg-rose-50 border-rose-200 text-rose-700 hover:bg-rose-100'
+                          ? 'bg-rose-600 border-rose-500 text-white'
+                          : 'hover:opacity-90'
                       }`}
                     >
                       {onlyCustomMode ? '✓ Chỉ quay kèo tự tạo' : 'Chỉ quay kèo tự tạo'}
@@ -513,7 +533,10 @@ export function CoupleDareWheelModal({
                   }}
                   className="shimmer-foil rounded-2xl border-2 p-2.5 sm:p-3 shadow-sm animate-pop-in"
                 >
-                  <div className="flex items-center gap-1.5 text-[10px] sm:text-xs font-black uppercase tracking-wider text-amber-500">
+                  <div
+                    style={{ color: 'var(--theme-accent-from, #D97706)' }}
+                    className="flex items-center gap-1.5 text-[10px] sm:text-xs font-black uppercase tracking-wider"
+                  >
                     <Sparkles className="w-3.5 h-3.5 shrink-0" />
                     <span>🎉 Kết quả vòng quay:</span>
                   </div>
@@ -548,11 +571,21 @@ export function CoupleDareWheelModal({
                         <button
                           key={cat.id}
                           type="button"
+                          aria-pressed={active}
                           onClick={() => handleCategoryChange(cat.id)}
+                          style={
+                            active
+                              ? undefined
+                              : {
+                                  backgroundColor: 'var(--theme-bg, #FFF8F3)',
+                                  color: 'var(--theme-ink, #2D1B2E)',
+                                  borderColor: 'var(--theme-border, #FECDD3)',
+                                }
+                          }
                           className={`px-2 py-0.5 rounded-full text-[10px] font-black border cursor-pointer transition-colors ${
                             active
-                              ? 'bg-rose-500 border-rose-500 text-white'
-                              : 'border-rose-200/80 opacity-85 hover:opacity-100'
+                              ? 'bg-rose-600 border-rose-500 text-white'
+                              : 'hover:opacity-90'
                           }`}
                         >
                           {cat.emoji} {cat.label}
@@ -584,6 +617,7 @@ export function CoupleDareWheelModal({
                     <input
                       type="text"
                       value={newDareText}
+                      aria-label="Nhập kèo hoặc hình phạt riêng"
                       onChange={(e) => {
                         setNewDareText(e.target.value);
                         if (customError) setCustomError(null);
@@ -600,8 +634,9 @@ export function CoupleDareWheelModal({
                     />
                     <button
                       type="submit"
+                      aria-label="Thêm kèo tự tạo"
                       disabled={isSpinning || customDares.length >= MAX_CUSTOM_DARE_ITEMS}
-                      className="px-2.5 py-1.5 rounded-xl bg-rose-500 hover:bg-rose-600 disabled:opacity-40 text-white text-xs font-black inline-flex items-center gap-0.5 cursor-pointer shrink-0"
+                      className="px-2.5 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 disabled:opacity-40 text-white text-xs font-black inline-flex items-center gap-0.5 cursor-pointer shrink-0"
                     >
                       <Plus className="w-3.5 h-3.5" />
                       <span className="hidden sm:inline">Thêm</span>
@@ -614,7 +649,10 @@ export function CoupleDareWheelModal({
                     </div>
                   )}
 
-                  <div className="flex items-center justify-between text-[10px] font-extrabold opacity-75 px-0.5">
+                  <div
+                    style={{ color: 'var(--theme-muted-ink, #5A465C)' }}
+                    className="flex items-center justify-between text-[10px] font-extrabold px-0.5"
+                  >
                     <span>
                       Kèo tự tạo: {customDares.length}/{MAX_CUSTOM_DARE_ITEMS}
                       {customDares.length < 2
@@ -624,6 +662,7 @@ export function CoupleDareWheelModal({
                     {customDares.length > 0 && (
                       <button
                         type="button"
+                        aria-label="Xóa toàn bộ kèo tự tạo"
                         disabled={isSpinning}
                         onClick={handleResetCustom}
                         className="inline-flex items-center gap-0.5 text-rose-500 hover:text-rose-600 cursor-pointer disabled:opacity-40"
@@ -695,11 +734,11 @@ export function CoupleDareWheelModal({
                                 borderColor: isCustom
                                   ? '#FB7185'
                                   : 'var(--theme-border, #FCE7F3)',
-                                color: 'var(--theme-ink, #475569)',
+                                color: 'var(--theme-ink, #2D1B2E)',
                               }
                         }
                         className={`px-2 py-1 rounded-xl border text-[11px] flex items-center gap-1.5 min-w-0 transition ${
-                          isHit ? 'font-black shadow-xs' : 'font-bold opacity-90'
+                          isHit ? 'font-black shadow-xs' : 'font-bold'
                         }`}
                       >
                         <span className="shrink-0 text-xs">{slice.emoji}</span>
@@ -719,6 +758,7 @@ export function CoupleDareWheelModal({
             {/* Big Glowing Spin CTA */}
             <button
               type="button"
+              aria-label="Quay vòng quay hẹn hò và hình phạt vui"
               disabled={isSpinning || slices.length < 2}
               onClick={handleSpin}
               className="arcade-btn-3d shrink-0 w-full py-2 sm:py-2.5 rounded-2xl bg-gradient-to-r from-[#FF6B8B] via-[#FF7B7B] to-[#FFA06B] disabled:opacity-60 text-white font-black text-xs sm:text-sm flex items-center justify-center gap-1.5 cursor-pointer"

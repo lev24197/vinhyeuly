@@ -74,7 +74,8 @@ export function UiEditorFloatingTrigger({ className = '' }: UiEditorFloatingTrig
       data-ui-floating-trigger="true"
       onClick={() => setIsEditing(true)}
       title="Tùy chỉnh bố cục HUD điện thoại ngang (Ctrl+E)"
-      aria-label="Mở trình sửa giao diện HUD"
+      aria-label="Mở trình sửa giao diện HUD điện thoại ngang (Ctrl+E)"
+      aria-pressed={isEditing}
       className={`fixed left-0 top-1/2 -translate-y-1/2 z-[45] w-5 h-9 hover:w-7 rounded-r-full border border-l-0 border-white/25 bg-slate-900/80 hover:bg-slate-900/95 text-white/90 shadow-md flex items-center justify-center transition-all active:scale-95 cursor-pointer ${className}`}
     >
       <SlidersHorizontal className="w-3 h-3 shrink-0" />

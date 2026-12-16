@@ -89,12 +89,13 @@ export function DateNightPlannerModal({
       role="dialog"
       aria-modal="true"
       aria-label="Gợi Ý Đêm Hẹn Hò Hai Đứa"
+      data-datenight-modal="true"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
     >
       <div
-        className={`w-full max-w-3xl max-h-[90dvh] rounded-3xl border-2 shadow-2xl flex flex-col overflow-hidden ${modalShellClass}`}
+        className={`w-full max-w-3xl max-h-[92dvh] rounded-3xl border-2 shadow-2xl flex flex-col overflow-hidden ${modalShellClass}`}
       >
         {/* Header */}
         <div
@@ -126,14 +127,14 @@ export function DateNightPlannerModal({
                 ? 'bg-white/10 hover:bg-white/20 border-white/15 text-white'
                 : 'bg-white hover:bg-rose-50 border-rose-200 text-slate-600'
             }`}
-            aria-label="Đóng"
+            aria-label="Đóng gợi ý đêm hẹn hò"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
         {/* Scrollable Content */}
-        <div className="flex-1 min-h-0 overflow-y-auto p-3 sm:p-4 space-y-3">
+        <div className="flex-1 min-h-0 overflow-y-auto p-3 sm:p-4 [@media(max-height:500px)]:p-2.5 space-y-3 [@media(max-height:500px)]:space-y-2">
           {/* Mood Selector Pills + Shuffle Button */}
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex flex-wrap items-center gap-1.5">
@@ -145,6 +146,8 @@ export function DateNightPlannerModal({
                     key={m.id}
                     type="button"
                     onClick={() => handleSelectMood(m.id)}
+                    aria-pressed={active}
+                    aria-label={`Chọn tâm trạng ${m.label} (${count} kịch bản)`}
                     className={`px-3 py-1.5 rounded-full text-xs font-black border-2 inline-flex items-center gap-1 cursor-pointer transition-transform ${
                       active
                         ? 'bg-gradient-to-r from-rose-500 to-pink-500 border-rose-400 text-white shadow-sm scale-[1.02]'
@@ -153,9 +156,9 @@ export function DateNightPlannerModal({
                         : 'bg-white border-rose-200 text-slate-700 hover:bg-rose-50'
                     }`}
                   >
-                    <span>{m.emoji}</span>
+                    <span aria-hidden="true">{m.emoji}</span>
                     <span>{m.label}</span>
-                    <span className={active ? 'opacity-90 text-[10px]' : 'opacity-60 text-[10px]'}>
+                    <span className={active ? 'opacity-90 text-[10px]' : 'opacity-70 text-[10px]'}>
                       ({count})
                     </span>
                   </button>
@@ -166,6 +169,7 @@ export function DateNightPlannerModal({
             <button
               type="button"
               onClick={handleShufflePlan}
+              aria-label="Đổi gợi ý đêm hẹn hò ngẫu nhiên khác"
               className={`px-3 py-1.5 rounded-xl border text-xs font-black inline-flex items-center gap-1.5 cursor-pointer shrink-0 ${
                 isDark
                   ? 'bg-amber-500/20 hover:bg-amber-500/30 border-amber-400/40 text-amber-200'
@@ -205,8 +209,8 @@ export function DateNightPlannerModal({
                   </div>
                 </div>
 
-                {/* 1-2-3 Plan Switch Dots */}
-                <div className="flex items-center gap-1 shrink-0 pt-1">
+                {/* 1..N Plan Switch Dots */}
+                <div className="flex items-center gap-1 flex-wrap justify-end shrink-0 pt-1">
                   {plansInMood.map((p, idx) => (
                     <button
                       key={p.id}
@@ -215,7 +219,8 @@ export function DateNightPlannerModal({
                         setCurrentPlan(p);
                         soundManager.playReaction();
                       }}
-                      aria-label={`Chọn kịch bản ${idx + 1}`}
+                      aria-pressed={p.id === currentPlan.id}
+                      aria-label={`Chọn kịch bản ${idx + 1}: ${p.title}`}
                       className={`w-5 h-5 rounded-full text-[10px] font-black cursor-pointer ${
                         p.id === currentPlan.id
                           ? 'bg-rose-500 text-white'
@@ -263,6 +268,7 @@ export function DateNightPlannerModal({
                       <button
                         type="button"
                         onClick={() => handlePlaySingle(gid)}
+                        aria-label={`Chơi lẻ trò ${meta.name}`}
                         className={`px-2.5 py-1 rounded-lg text-[10px] font-black inline-flex items-center gap-1 cursor-pointer shrink-0 ${
                           isDark
                             ? 'bg-white/10 hover:bg-white/20 text-rose-200'
@@ -317,7 +323,11 @@ export function DateNightPlannerModal({
                       : 'bg-amber-50 border-amber-200 text-amber-950'
                   }`}
                 >
-                  <div className="text-[10px] font-extrabold uppercase flex items-center gap-1 text-amber-500">
+                  <div
+                    className={`text-[10px] font-extrabold uppercase flex items-center gap-1 ${
+                      isDark ? 'text-amber-300' : 'text-amber-800'
+                    }`}
+                  >
                     <Heart className="w-3 h-3 fill-amber-500/30" />
                     Kèo Thưởng Phạt Vui
                   </div>
@@ -335,6 +345,7 @@ export function DateNightPlannerModal({
           <button
             type="button"
             onClick={handleLaunchCup}
+            aria-label={`Tạo Cúp 3 Game ${currentPlan.title} và chơi ngay`}
             className="arcade-btn-3d w-full py-2.5 sm:py-3 px-4 rounded-2xl bg-gradient-to-r from-rose-500 via-pink-500 to-amber-500 text-white font-black text-xs sm:text-sm flex items-center justify-center gap-2 shadow-md cursor-pointer"
           >
             <Trophy className="w-4 h-4" />

@@ -3,6 +3,8 @@ import type { TransportMode } from '@couple-games/shared';
 const ROOM_PARAM_KEYS = ['room', 'code', 'roomCode'] as const;
 const VALID_MODES = new Set<TransportMode>(['p2p', 'socket', 'local']);
 
+export type PwaShortcutTarget = 'local' | 'online';
+
 export interface ParsedRoomInvite {
   roomCode: string | null;
   rawRoomParam: string | null;
@@ -223,6 +225,44 @@ export function buildCoupleInviteText(gameName: string, code: string, url: strin
     `💕 Góc Game Hai Đứa — Mời bạn vào chơi ${safeGame}!`,
     `🔗 Vào nhanh 1 chạm: ${safeUrl}`,
   ].join('\n');
+}
+
+/**
+ * Parses PWA manifest shortcut query (`?shortcut=local` or `?shortcut=online`),
+ * case-insensitively and safely without throwing on malformed input.
+ */
+export function parsePwaShortcutFromUrl(urlSearch: string): PwaShortcutTarget | null {
+  const params = safeSearchParams(urlSearch);
+  if (!params) return null;
+  const raw = getParamCaseInsensitive(params, ['shortcut']);
+  if (!raw) return null;
+  const normalized = raw.trim().toLowerCase();
+  if (normalized === 'local' || normalized === 'online') {
+    return normalized;
+  }
+  return null;
+}
+
+/**
+ * Strips `?shortcut=` from the active browser URL cleanly via `history.replaceState`.
+ */
+export function clearPwaShortcutFromUrl(): void {
+  if (typeof window === 'undefined') return;
+  try {
+    const url = new URL(window.location.href);
+    let changed = false;
+    for (const key of Array.from(url.searchParams.keys())) {
+      if (key.toLowerCase() === 'shortcut') {
+        url.searchParams.delete(key);
+        changed = true;
+      }
+    }
+    if (changed) {
+      window.history.replaceState({}, '', url.toString());
+    }
+  } catch {
+    // ignore history errors in sandboxed iframes
+  }
 }
 
 /**
