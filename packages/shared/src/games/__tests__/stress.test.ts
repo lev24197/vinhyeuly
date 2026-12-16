@@ -420,6 +420,26 @@ const STRESS_PROFILES: Partial<Record<string, StressProfile>> = {
     maxSteps: 120,
     getSettings: () => ({ totalPuzzles: 3, gridSize: 5 }),
   },
+  ginrummy: {
+    matches: 4,
+    maxSteps: 140,
+    getSettings: () => ({}),
+  },
+  hearts: {
+    matches: 4,
+    maxSteps: 220,
+    getSettings: () => ({}),
+  },
+  pinball: {
+    matches: 4,
+    maxSteps: 40,
+    getSettings: () => ({ totalBalls: 3 }),
+  },
+  xocdia: {
+    matches: 4,
+    maxSteps: 60,
+    getSettings: () => ({ totalRounds: 8, startingBalance: 1000 }),
+  },
 };
 
 // Games/phases where multiple players are explicitly permitted to submit actions simultaneously
@@ -463,15 +483,17 @@ function isSimultaneousPhase(gameId: string, state: Record<string, unknown>): bo
   if (gameId === 'plinko') return true;
   if (gameId === 'miniracer') return true;
   if (gameId === 'fruitninja') return true;
+  if (gameId === 'pinball') return true;
+  if (gameId === 'xocdia' && (phase === 'betting' || phase === 'result')) return true;
   return false;
 }
 
 describe('Multi-Game Dispatch Fuzz & Invariant Stress Suite', () => {
   const registeredIds = getRegisteredGameIds();
 
-  it('registers EVERY SINGLE ONE of the 84 games from ALL_GAME_IDS in dispatch.ts', () => {
-    expect(ALL_GAME_IDS.length).toBe(84);
-    expect(registeredIds.length).toBe(84);
+  it('registers EVERY SINGLE ONE of the 88 games from ALL_GAME_IDS in dispatch.ts', () => {
+    expect(ALL_GAME_IDS.length).toBe(88);
+    expect(registeredIds.length).toBe(88);
     for (const id of ALL_GAME_IDS) {
       expect(registeredIds, `Missing dispatch registration for ${id}`).toContain(id);
     }
@@ -541,7 +563,7 @@ describe('Multi-Game Dispatch Fuzz & Invariant Stress Suite', () => {
   });
 
   it(
-    'completes 336+ randomized Bot-vs-Bot stress matches across EVERY ONE of the 84 registered games with 0 stalls and valid numeric invariants',
+    'completes 352+ randomized Bot-vs-Bot stress matches across EVERY ONE of the 88 registered games with 0 stalls and valid numeric invariants',
     () => {
     let totalMatchesCompleted = 0;
 

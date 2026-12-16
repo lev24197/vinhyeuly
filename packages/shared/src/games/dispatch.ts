@@ -796,6 +796,46 @@ import {
   type NonogramSettings,
   type NonogramState,
 } from './nonogram/index.js';
+import {
+  DEFAULT_GIN_RUMMY_SETTINGS,
+  applyGinRummyAction,
+  createInitialGinRummyState,
+  getNextGinRummyBotAction,
+  getPendingGinRummyBotPlayerId,
+  type GinRummyAction,
+  type GinRummySettings,
+  type GinRummyState,
+} from './ginrummy/index.js';
+import {
+  DEFAULT_HEARTS_SETTINGS,
+  applyHeartsAction,
+  createInitialHeartsState,
+  getNextHeartsBotAction,
+  getPendingHeartsBotPlayerId,
+  type HeartsAction,
+  type HeartsSettings,
+  type HeartsState,
+} from './hearts/index.js';
+import {
+  DEFAULT_PINBALL_SETTINGS,
+  applyPinballAction,
+  createInitialPinballState,
+  getNextPinballBotAction,
+  getPendingPinballBotPlayerId,
+  type PinballAction,
+  type PinballSettings,
+  type PinballState,
+} from './pinball/index.js';
+import {
+  DEFAULT_XOCDIA_SETTINGS,
+  applyXocDiaAction,
+  createInitialXocDiaState,
+  getNextXocDiaBotAction,
+  getPendingXocDiaBotPlayerId,
+  type XocDiaAction,
+  type XocDiaSettings,
+  type XocDiaState,
+} from './xocdia/index.js';
 
 export interface GameActionResult<TState = unknown> {
   state: TState;
@@ -2650,5 +2690,66 @@ registerGameEngine<NonogramState, NonogramAction, NonogramSettings>({
     applyNonogramAction(state, action, rng),
   getNextBotAction: (state) => getNextNonogramBotAction(state),
   getPendingBotPlayerId: (state) => getPendingNonogramBotPlayerId(state),
+  isGameOver: (state) => state.phase === 'game_over',
+});
+
+// 85. Gin Rummy 10 Lá (Exact Optimal Meld Partition, Gin & Undercut)
+registerGameEngine<GinRummyState, AnyGameAction, GinRummySettings>({
+  id: 'ginrummy',
+  minPlayers: 2,
+  maxPlayers: 2,
+  getDefaultSettings: () => ({ ...DEFAULT_GIN_RUMMY_SETTINGS }),
+  createInitialState: (players, settings, rng = defaultRng) =>
+    createInitialGinRummyState(players, settings, rng),
+  applyAction: (state, action, rng = defaultRng) =>
+    applyGinRummyAction(state, action as unknown as GinRummyAction, rng),
+  getNextBotAction: (state) =>
+    getNextGinRummyBotAction(state) as unknown as AnyGameAction | null,
+  getPendingBotPlayerId: (state) => getPendingGinRummyBotPlayerId(state),
+  isGameOver: (state) => state.phase === 'game_over',
+});
+
+// 86. Bắt Tim Tránh Q♠ (2–4 Player Trick-Taking Hearts with Shoot the Moon)
+registerGameEngine<HeartsState, HeartsAction, HeartsSettings>({
+  id: 'hearts',
+  minPlayers: 2,
+  maxPlayers: 4,
+  getDefaultSettings: () => ({ ...DEFAULT_HEARTS_SETTINGS }),
+  createInitialState: (players, settings, rng = defaultRng) =>
+    createInitialHeartsState(players, settings, rng),
+  applyAction: (state, action, rng = defaultRng) =>
+    applyHeartsAction(state, action, rng),
+  getNextBotAction: (state) => getNextHeartsBotAction(state),
+  getPendingBotPlayerId: (state) => getPendingHeartsBotPlayerId(state),
+  isGameOver: (state) => state.phase === 'game_over',
+});
+
+// 87. Pinball Vũ Trụ 60fps (Cosmic Neon Flipper Arcade Cabinet)
+registerGameEngine<PinballState, PinballAction, PinballSettings>({
+  id: 'pinball',
+  minPlayers: 2,
+  maxPlayers: 2,
+  getDefaultSettings: () => ({ ...DEFAULT_PINBALL_SETTINGS }),
+  createInitialState: (players, settings, rng = defaultRng) =>
+    createInitialPinballState(players, settings, rng),
+  applyAction: (state, action, rng = defaultRng) =>
+    applyPinballAction(state, action, rng),
+  getNextBotAction: (state) => getNextPinballBotAction(state),
+  getPendingBotPlayerId: (state) => getPendingPinballBotPlayerId(state),
+  isGameOver: (state) => state.phase === 'game_over',
+});
+
+// 88. Xóc Đĩa 4 Vị Tết (Vietnamese Tết 4-Token Folk Betting)
+registerGameEngine<XocDiaState, XocDiaAction, XocDiaSettings>({
+  id: 'xocdia',
+  minPlayers: 2,
+  maxPlayers: 2,
+  getDefaultSettings: () => ({ ...DEFAULT_XOCDIA_SETTINGS }),
+  createInitialState: (players, settings, rng = defaultRng) =>
+    createInitialXocDiaState(players, settings, rng),
+  applyAction: (state, action, rng = defaultRng) =>
+    applyXocDiaAction(state, action, rng),
+  getNextBotAction: (state) => getNextXocDiaBotAction(state),
+  getPendingBotPlayerId: (state) => getPendingXocDiaBotPlayerId(state),
   isGameOver: (state) => state.phase === 'game_over',
 });

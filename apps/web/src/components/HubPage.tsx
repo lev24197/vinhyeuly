@@ -149,6 +149,10 @@ const NEW_RELEASE_GAME_IDS = new Set<string>([
   'farkle',
   'fruitninja',
   'nonogram',
+  'ginrummy',
+  'hearts',
+  'pinball',
+  'xocdia',
 ]);
 
 const FAVORITES_STORAGE_KEY = 'gg2d_favorite_games_v1';
@@ -214,6 +218,8 @@ const HERO_STAGE_BG: Record<CoupleThemeId, string> = {
     'linear-gradient(135deg, #7C2D12 0%, #EA580C 48%, #BE123C 100%)',
   aurora:
     'linear-gradient(135deg, #081B26 0%, #0E7490 48%, #047857 100%)',
+  lavender:
+    'linear-gradient(135deg, #2E1065 0%, #6D28D9 48%, #BE185D 100%)',
 };
 
 const ACTIVE_PILL_CLASS: Record<CoupleThemeId, string> = {
@@ -223,6 +229,7 @@ const ACTIVE_PILL_CLASS: Record<CoupleThemeId, string> = {
   matcha: 'bg-gradient-to-r from-[#047857] to-[#15803D] text-white border-transparent shadow-md shadow-emerald-500/25',
   sunset: 'bg-gradient-to-r from-[#EA580C] to-[#E11D48] text-white border-transparent shadow-md shadow-orange-500/25',
   aurora: 'bg-gradient-to-r from-[#0891B2] to-[#059669] text-white border-transparent shadow-md shadow-cyan-500/30',
+  lavender: 'bg-gradient-to-r from-[#6D28D9] to-[#DB2777] text-white border-transparent shadow-md shadow-violet-500/25',
 };
 
 export function HubPage({
@@ -472,7 +479,7 @@ export function HubPage({
                     : 'bg-rose-100 text-rose-700'
                 }`}
               >
-                4.6 • 3D 💕
+                4.7 • 3D 💕
               </span>
             </div>
           </div>
@@ -605,7 +612,7 @@ export function HubPage({
                   <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gradient-to-r from-slate-950/70 via-rose-950/65 to-amber-950/65 border border-amber-300/60 text-[11px] sm:text-xs font-extrabold tracking-wide text-amber-200 shadow-xs">
                     <Sparkles className="w-3.5 h-3.5 text-amber-300 shrink-0" />
                     <span>
-                      GÓC GAME HAI ĐỨA 4.6 · {availableGames.length} GAMES
+                      GÓC GAME HAI ĐỨA 4.7 · {availableGames.length} GAMES
                     </span>
                   </div>
                   <div

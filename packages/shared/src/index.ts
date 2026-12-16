@@ -119,4 +119,8 @@ export * from './games/domino/index.js';
 export * from './games/farkle/index.js';
 export * from './games/fruitninja/index.js';
 export * from './games/nonogram/index.js';
+export * from './games/ginrummy/index.js';
+export * from './games/hearts/index.js';
+export * from './games/pinball/index.js';
+export * from './games/xocdia/index.js';
 export * from './protocol/room.js';

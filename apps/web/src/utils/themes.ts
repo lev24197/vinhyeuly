@@ -1,4 +1,11 @@
-export type CoupleThemeId = 'peach' | 'midnight' | 'ocean' | 'matcha' | 'sunset' | 'aurora';
+export type CoupleThemeId =
+  | 'peach'
+  | 'midnight'
+  | 'ocean'
+  | 'matcha'
+  | 'sunset'
+  | 'aurora'
+  | 'lavender';
 
 export interface CoupleThemeDefinition {
   id: CoupleThemeId;
@@ -96,15 +103,15 @@ export const COUPLE_THEMES: readonly CoupleThemeDefinition[] = [
     isDark: false,
     bg: '#F4FAF5',
     surface: '#FFFFFF',
-    ink: '#1A2E22',
-    mutedInk: '#4B6355',
+    ink: '#133022',
+    mutedInk: '#355442',
     accentFrom: '#10B981',
     accentTo: '#84CC16',
     border: '#BBF7D0',
-    glassBg: 'rgba(244, 250, 245, 0.76)',
-    glassBorder: 'rgba(167, 243, 208, 0.78)',
+    glassBg: 'rgba(244, 250, 245, 0.78)',
+    glassBorder: 'rgba(167, 243, 208, 0.8)',
     accentGlow: 'rgba(16, 185, 129, 0.34)',
-    cardSurface: 'rgba(255, 255, 255, 0.93)',
+    cardSurface: 'rgba(255, 255, 255, 0.94)',
     bodyGradient:
       'radial-gradient(circle at 12% 10%, rgba(52, 211, 153, 0.2), transparent 38%), radial-gradient(circle at 88% 12%, rgba(163, 230, 53, 0.2), transparent 40%), radial-gradient(circle at 50% 100%, rgba(187, 247, 208, 0.35), transparent 52%), #F4FAF5',
   },
@@ -150,6 +157,27 @@ export const COUPLE_THEMES: readonly CoupleThemeDefinition[] = [
     bodyGradient:
       'radial-gradient(circle at 14% 12%, rgba(6, 182, 212, 0.24), transparent 40%), radial-gradient(circle at 86% 16%, rgba(16, 185, 129, 0.22), transparent 42%), radial-gradient(circle at 50% 100%, rgba(139, 92, 246, 0.2), transparent 55%), #081B26',
   },
+  {
+    id: 'lavender',
+    name: 'Oải Hương Mộng Mơ',
+    shortName: 'Oải Hương',
+    emoji: '💜',
+    description: 'Tím phấn dịu êm & hương hoa lãng mạn',
+    isDark: false,
+    bg: '#F7F3FF',
+    surface: '#FFFFFF',
+    ink: '#211138',
+    mutedInk: '#4C3370',
+    accentFrom: '#7C3AED',
+    accentTo: '#DB2777',
+    border: '#DDD6FE',
+    glassBg: 'rgba(247, 243, 255, 0.8)',
+    glassBorder: 'rgba(196, 181, 253, 0.82)',
+    accentGlow: 'rgba(124, 58, 237, 0.34)',
+    cardSurface: 'rgba(255, 255, 255, 0.94)',
+    bodyGradient:
+      'radial-gradient(circle at 12% 10%, rgba(167, 139, 250, 0.24), transparent 38%), radial-gradient(circle at 88% 12%, rgba(244, 114, 182, 0.2), transparent 40%), radial-gradient(circle at 50% 100%, rgba(221, 214, 254, 0.42), transparent 52%), #F7F3FF',
+  },
 ] as const;
 
 export function isValidCoupleThemeId(value: unknown): value is CoupleThemeId {
@@ -159,7 +187,8 @@ export function isValidCoupleThemeId(value: unknown): value is CoupleThemeId {
     value === 'ocean' ||
     value === 'matcha' ||
     value === 'sunset' ||
-    value === 'aurora'
+    value === 'aurora' ||
+    value === 'lavender'
   );
 }
 
@@ -198,38 +227,38 @@ function ensureThemeOverrideStyles(): void {
     html[data-theme="midnight"] body {
       color: #F8F4FF;
     }
-    html[data-theme="midnight"] header {
+    html[data-theme="midnight"] header:not([data-ui-slot="header"]) {
       background-color: rgba(24, 18, 43, 0.88) !important;
       border-color: rgba(192, 132, 252, 0.28) !important;
       color: #F8F4FF;
     }
-    html[data-theme="midnight"] header .text-\\[\\#2D1B2E\\]:not(.bg-white):not([role="listbox"] *) {
+    html[data-theme="midnight"] header:not([data-ui-slot="header"]) .text-\\[\\#2D1B2E\\]:not(.bg-white):not([role="listbox"] *) {
       color: #F8F4FF !important;
     }
-    html[data-theme="midnight"] header button.bg-white:not([role="option"]),
-    html[data-theme="midnight"] header button.bg-white:not([role="option"]) .text-\\[\\#2D1B2E\\] {
+    html[data-theme="midnight"] header:not([data-ui-slot="header"]) button.bg-white:not([role="option"]),
+    html[data-theme="midnight"] header:not([data-ui-slot="header"]) button.bg-white:not([role="option"]) .text-\\[\\#2D1B2E\\] {
       color: #2D1B2E !important;
     }
-    html[data-theme="midnight"] header [role="listbox"] {
+    html[data-theme="midnight"] header:not([data-ui-slot="header"]) [role="listbox"] {
       background-color: #251C3D !important;
       border-color: rgba(192, 132, 252, 0.45) !important;
       color: #F8F4FF !important;
     }
-    html[data-theme="midnight"] header [role="listbox"] button[role="option"] {
+    html[data-theme="midnight"] header:not([data-ui-slot="header"]) [role="listbox"] button[role="option"] {
       background-color: transparent !important;
       color: #F8F4FF !important;
     }
-    html[data-theme="midnight"] header [role="listbox"] button[role="option"][aria-selected="true"] {
+    html[data-theme="midnight"] header:not([data-ui-slot="header"]) [role="listbox"] button[role="option"][aria-selected="true"] {
       background-color: rgba(192, 132, 252, 0.22) !important;
       border-color: rgba(244, 114, 182, 0.65) !important;
     }
-    html[data-theme="midnight"] header [role="listbox"] button[role="option"]:hover {
+    html[data-theme="midnight"] header:not([data-ui-slot="header"]) [role="listbox"] button[role="option"]:hover {
       background-color: rgba(255, 255, 255, 0.08) !important;
     }
-    html[data-theme="midnight"] header [role="listbox"] button[role="option"] .text-\\[\\#2D1B2E\\] {
+    html[data-theme="midnight"] header:not([data-ui-slot="header"]) [role="listbox"] button[role="option"] .text-\\[\\#2D1B2E\\] {
       color: #F8F4FF !important;
     }
-    html[data-theme="midnight"] header [role="listbox"] button[role="option"] .text-slate-500 {
+    html[data-theme="midnight"] header:not([data-ui-slot="header"]) [role="listbox"] button[role="option"] .text-slate-500 {
       color: #C4B5FD !important;
     }
 
@@ -237,38 +266,38 @@ function ensureThemeOverrideStyles(): void {
     html[data-theme="aurora"] body {
       color: #F0FDFA;
     }
-    html[data-theme="aurora"] header {
+    html[data-theme="aurora"] header:not([data-ui-slot="header"]) {
       background-color: rgba(8, 27, 38, 0.9) !important;
       border-color: rgba(56, 189, 248, 0.3) !important;
       color: #F0FDFA;
     }
-    html[data-theme="aurora"] header .text-\\[\\#2D1B2E\\]:not(.bg-white):not([role="listbox"] *) {
+    html[data-theme="aurora"] header:not([data-ui-slot="header"]) .text-\\[\\#2D1B2E\\]:not(.bg-white):not([role="listbox"] *) {
       color: #F0FDFA !important;
     }
-    html[data-theme="aurora"] header button.bg-white:not([role="option"]),
-    html[data-theme="aurora"] header button.bg-white:not([role="option"]) .text-\\[\\#2D1B2E\\] {
+    html[data-theme="aurora"] header:not([data-ui-slot="header"]) button.bg-white:not([role="option"]),
+    html[data-theme="aurora"] header:not([data-ui-slot="header"]) button.bg-white:not([role="option"]) .text-\\[\\#2D1B2E\\] {
       color: #081B26 !important;
     }
-    html[data-theme="aurora"] header [role="listbox"] {
+    html[data-theme="aurora"] header:not([data-ui-slot="header"]) [role="listbox"] {
       background-color: #0F2A3A !important;
       border-color: rgba(56, 189, 248, 0.45) !important;
       color: #F0FDFA !important;
     }
-    html[data-theme="aurora"] header [role="listbox"] button[role="option"] {
+    html[data-theme="aurora"] header:not([data-ui-slot="header"]) [role="listbox"] button[role="option"] {
       background-color: transparent !important;
       color: #F0FDFA !important;
     }
-    html[data-theme="aurora"] header [role="listbox"] button[role="option"][aria-selected="true"] {
+    html[data-theme="aurora"] header:not([data-ui-slot="header"]) [role="listbox"] button[role="option"][aria-selected="true"] {
       background-color: rgba(6, 182, 212, 0.24) !important;
       border-color: rgba(16, 185, 129, 0.72) !important;
     }
-    html[data-theme="aurora"] header [role="listbox"] button[role="option"]:hover {
+    html[data-theme="aurora"] header:not([data-ui-slot="header"]) [role="listbox"] button[role="option"]:hover {
       background-color: rgba(255, 255, 255, 0.08) !important;
     }
-    html[data-theme="aurora"] header [role="listbox"] button[role="option"] .text-\\[\\#2D1B2E\\] {
+    html[data-theme="aurora"] header:not([data-ui-slot="header"]) [role="listbox"] button[role="option"] .text-\\[\\#2D1B2E\\] {
       color: #F0FDFA !important;
     }
-    html[data-theme="aurora"] header [role="listbox"] button[role="option"] .text-slate-500 {
+    html[data-theme="aurora"] header:not([data-ui-slot="header"]) [role="listbox"] button[role="option"] .text-slate-500 {
       color: #99F6E4 !important;
     }
     html[data-perf-mode="smooth"][data-theme="aurora"] .glass-panel-v3 {
@@ -278,17 +307,21 @@ function ensureThemeOverrideStyles(): void {
         0 10px 24px rgba(0, 0, 0, 0.36);
     }
 
-    html[data-theme="ocean"] header {
+    html[data-theme="ocean"] header:not([data-ui-slot="header"]) {
       background-color: rgba(240, 249, 255, 0.88) !important;
       border-color: rgba(14, 165, 233, 0.25) !important;
     }
-    html[data-theme="matcha"] header {
+    html[data-theme="matcha"] header:not([data-ui-slot="header"]) {
       background-color: rgba(244, 250, 245, 0.88) !important;
       border-color: rgba(16, 185, 129, 0.25) !important;
     }
-    html[data-theme="sunset"] header {
+    html[data-theme="sunset"] header:not([data-ui-slot="header"]) {
       background-color: rgba(255, 247, 237, 0.9) !important;
       border-color: rgba(234, 88, 12, 0.26) !important;
+    }
+    html[data-theme="lavender"] header:not([data-ui-slot="header"]) {
+      background-color: rgba(247, 243, 255, 0.9) !important;
+      border-color: rgba(124, 58, 237, 0.26) !important;
     }
   `;
   document.head.appendChild(style);

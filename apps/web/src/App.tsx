@@ -60,10 +60,14 @@ import {
   type Game2048Action,
   type Game2048State,
   type GameId,
+  type GinRummyAction,
+  type GinRummyState,
   type HangmanAction,
   type HangmanState,
   type HeartCatcherAction,
   type HeartCatcherState,
+  type HeartsAction,
+  type HeartsState,
   type HexConnectAction,
   type HexConnectState,
   type JungleAction,
@@ -110,6 +114,8 @@ import {
   type PhomState,
   type PikachuConnectAction,
   type PikachuConnectState,
+  type PinballAction,
+  type PinballState,
   type PlayerProfile,
   type PlinkoAction,
   type PlinkoState,
@@ -174,6 +180,8 @@ import {
   type XiToState,
   type XiangqiAction,
   type XiangqiState,
+  type XocDiaAction,
+  type XocDiaState,
   type YahtzeeAction,
   type YahtzeeState,
 } from '@couple-games/shared';
@@ -574,6 +582,18 @@ const FruitNinjaGame = lazy(() =>
 );
 const NonogramGame = lazy(() =>
   import('./components/nonogram/NonogramGame').then((m) => ({ default: m.NonogramGame }))
+);
+const GinRummyGame = lazy(() =>
+  import('./components/ginrummy/GinRummyGame').then((m) => ({ default: m.GinRummyGame }))
+);
+const HeartsGame = lazy(() =>
+  import('./components/hearts/HeartsGame').then((m) => ({ default: m.HeartsGame }))
+);
+const PinballGame = lazy(() =>
+  import('./components/pinball/PinballGame').then((m) => ({ default: m.PinballGame }))
+);
+const XocDiaGame = lazy(() =>
+  import('./components/xocdia/XocDiaGame').then((m) => ({ default: m.XocDiaGame }))
 );
 
 const TERMINAL_PHASES = new Set(['game_over', 'round_over', 'hand_over', 'showdown']);
@@ -1752,6 +1772,40 @@ export function App() {
             {...commonProps}
             state={snap.gameState as NonogramState}
             onAction={(action: NonogramAction) => t.sendAction(action as AnyGameAction)}
+          />
+        );
+      case 'ginrummy':
+        return (
+          <GinRummyGame
+            {...commonProps}
+            state={snap.gameState as GinRummyState}
+            onAction={(action: GinRummyAction) =>
+              t.sendAction({ ...action, playerId: action.playerId ?? playerId } as AnyGameAction)
+            }
+          />
+        );
+      case 'hearts':
+        return (
+          <HeartsGame
+            {...commonProps}
+            state={snap.gameState as HeartsState}
+            onAction={(action: HeartsAction) => t.sendAction(action as AnyGameAction)}
+          />
+        );
+      case 'pinball':
+        return (
+          <PinballGame
+            {...commonProps}
+            state={snap.gameState as PinballState}
+            onAction={(action: PinballAction) => t.sendAction(action as AnyGameAction)}
+          />
+        );
+      case 'xocdia':
+        return (
+          <XocDiaGame
+            {...commonProps}
+            state={snap.gameState as XocDiaState}
+            onAction={(action: XocDiaAction) => t.sendAction(action as AnyGameAction)}
           />
         );
       default: {

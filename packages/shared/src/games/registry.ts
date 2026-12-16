@@ -82,7 +82,11 @@ export type GameId =
   | 'domino'
   | 'farkle'
   | 'fruitninja'
-  | 'nonogram';
+  | 'nonogram'
+  | 'ginrummy'
+  | 'hearts'
+  | 'pinball'
+  | 'xocdia';
 
 export const ALL_GAME_IDS: readonly GameId[] = [
   'monopoly',
@@ -169,6 +173,10 @@ export const ALL_GAME_IDS: readonly GameId[] = [
   'farkle',
   'fruitninja',
   'nonogram',
+  'ginrummy',
+  'hearts',
+  'pinball',
+  'xocdia',
 ] as const;
 
 export type GameCategory = 'card' | 'board' | 'folk' | 'arcade' | 'couple';
@@ -1649,6 +1657,74 @@ export const COUPLE_GAMES: CoupleGameMeta[] = [
     accentFrom: '#EC4899',
     accentTo: '#6366F1',
     tags: ['20 tranh pixel 5×5', 'Logic Picross', 'Gợi ý mở ô'],
+  },
+  {
+    id: 'ginrummy',
+    name: 'Gin Rummy 10 Lá',
+    subtitle: 'Xếp Phỏm Sảnh Sáp • Gõ Bài, Ù Gin & Phản Công',
+    description:
+      'Đấu trí bài Tây 10 lá kinh điển trên bàn nỉ xanh sang trọng! Tự động nhóm Sáp & Sảnh tối ưu rác thấp nhất, bốc bài thông minh để Gõ Bài, Ù Gin (+25đ) hay Phản Công Undercut ngoạn mục!',
+    emoji: '🃏',
+    status: 'available',
+    playersLabel: '2 người (đấu Bot hoặc Online)',
+    durationLabel: '3 – 6 phút',
+    minPlayers: 2,
+    maxPlayers: 2,
+    category: 'card',
+    accentFrom: '#059669',
+    accentTo: '#D97706',
+    tags: ['Tự tối ưu Sáp/Sảnh', 'Ù Gin +25đ', 'Gợi ý thông minh'],
+  },
+  {
+    id: 'hearts',
+    name: 'Bắt Tim Tránh Q♠',
+    subtitle: 'Bài Hearts 2–4 Người • Né Đầm Bích & Bắn Trăng',
+    description:
+      'Trò đánh bài Hearts huyền thoại siêu gay cấn cho 2–4 người! Theo đúng chất, tránh ôm quân Cơ và né Đầm Bích Q♠ đầy nguy hiểm — hoặc táo bạo gom sạch toàn bộ điểm phạt để Bắn Trăng lật kèo!',
+    emoji: '♥️',
+    status: 'available',
+    playersLabel: '2 – 4 người (đấu Bot hoặc Online)',
+    durationLabel: '3 – 6 phút',
+    minPlayers: 2,
+    maxPlayers: 4,
+    category: 'card',
+    accentFrom: '#E11D48',
+    accentTo: '#1E293B',
+    tags: ['Hỗ trợ 2–4 người', 'Né Đầm Bích Q♠', 'Bắn Trăng lật kèo'],
+  },
+  {
+    id: 'pinball',
+    name: 'Pinball Vũ Trụ 60fps',
+    subtitle: 'Máy Bắn Bi Neon • Gạt Trái Phải & Nhân Điểm ×4',
+    description:
+      'Máy bắn bi Pinball vũ trụ mượt 60fps với 3 cản nảy neon phát sáng, 3 mục tiêu nâng hệ số ×4 và cần gạt hai bên nhạy bén! Giữ bi thật lâu qua 3 lượt bi để lập kỷ lục điểm số vượt người thương!',
+    emoji: '🕹️',
+    status: 'available',
+    playersLabel: '2 người (đấu Bot hoặc Online)',
+    durationLabel: '2 – 4 phút',
+    minPlayers: 2,
+    maxPlayers: 2,
+    category: 'arcade',
+    accentFrom: '#8B5CF6',
+    accentTo: '#EC4899',
+    tags: ['Vật lý 60fps', 'Hệ số nhân ×4', 'Gạt 2 bên cực nhạy'],
+  },
+  {
+    id: 'xocdia',
+    name: 'Xóc Đĩa 4 Vị Tết',
+    subtitle: 'Dân Gian Ngày Xuân • Chẵn Lẻ 1:1 & Tứ Tử ×12',
+    description:
+      'Không khí Tết rộn ràng với đĩa sứ cổ điển và 4 quân vị Đỏ – Trắng sắc nét! Đặt cược nhanh Chẵn/Lẻ, 3 Đỏ/Trắng (×3) hay săn Tứ Tử (×12), có nút Cược Lại 1 chạm và bảng lịch sử cầu trực tiếp!',
+    emoji: '🥣',
+    status: 'available',
+    playersLabel: '2 người (đấu Bot hoặc Online)',
+    durationLabel: '2 – 4 phút',
+    minPlayers: 2,
+    maxPlayers: 2,
+    category: 'folk',
+    accentFrom: '#DC2626',
+    accentTo: '#F59E0B',
+    tags: ['Dân gian Tết Việt', 'Tứ Tử nhân ×12', 'Cược lại 1 chạm'],
   },
 ];
 

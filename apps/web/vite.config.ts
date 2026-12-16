@@ -24,7 +24,7 @@ export default defineConfig({
           }
           if (normalized.includes('/packages/shared/src/games/')) {
             if (
-              /\/packages\/shared\/src\/games\/(tienlen|tienlenmb|lieng|phom|xidach|uno|samloc|maubinh|poker|baicao|catte|xito|baitan|blackjack|crazy8|cardwar)\//.test(
+              /\/packages\/shared\/src\/games\/(tienlen|tienlenmb|lieng|phom|xidach|uno|samloc|maubinh|poker|baicao|catte|xito|baitan|blackjack|crazy8|cardwar|ginrummy|hearts)\//.test(
                 normalized
               )
             ) {
@@ -38,7 +38,7 @@ export default defineConfig({
               return 'shared-boards';
             }
             if (
-              /\/packages\/shared\/src\/games\/(baucua|taixiu|snakesladders|yahtzee|airhockey|billiards|pong|minesweeper|dotsboxes|minisoccer|tetrisduel|bubbleshooter|snakebattle|suikaduel|darts|whackamole|flappyduel|simonsays|reactionduel|brickbreaker|rpsls|archeryduel|heartcatcher|spaceinvaders|stacktower|minigolf|bowling2d|tanks2d|plinko|miniracer|domino|farkle|fruitninja)\//.test(
+              /\/packages\/shared\/src\/games\/(baucua|taixiu|snakesladders|yahtzee|airhockey|billiards|pong|minesweeper|dotsboxes|minisoccer|tetrisduel|bubbleshooter|snakebattle|suikaduel|darts|whackamole|flappyduel|simonsays|reactionduel|brickbreaker|rpsls|archeryduel|heartcatcher|spaceinvaders|stacktower|minigolf|bowling2d|tanks2d|plinko|miniracer|domino|farkle|fruitninja|pinball|xocdia)\//.test(
                 normalized
               )
             ) {
@@ -60,6 +60,9 @@ export default defineConfig({
           }
           if (normalized.includes('/apps/web/src/utils/scoreboard')) {
             return 'couple-scoreboard';
+          }
+          if (normalized.includes('/apps/web/src/utils/sound')) {
+            return 'couple-audio';
           }
           if (normalized.includes('/apps/web/src/components/editor/')) {
             return 'hud-editor';

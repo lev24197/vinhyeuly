@@ -113,6 +113,11 @@ const COVER_PALETTES: Record<string, CoverPalette> = {
   farkle: { from: '#4C0519', via: '#9F1239', to: '#B45309', glow: '#FDE047' },
   fruitninja: { from: '#451A03', via: '#9A3412', to: '#15803D', glow: '#FEF08A' },
   nonogram: { from: '#312E81', via: '#9D174D', to: '#F43F5E', glow: '#FEF9C3' },
+  // Sprint 15 (v4.7 — 88/88!)
+  ginrummy: { from: '#022C22', via: '#047857', to: '#B45309', glow: '#FDE68A' },
+  hearts: { from: '#1E1B4B', via: '#881337', to: '#BE123C', glow: '#FDA4AF' },
+  pinball: { from: '#09091F', via: '#312E81', to: '#BE185D', glow: '#38BDF8' },
+  xocdia: { from: '#7F1D1D', via: '#B91C1C', to: '#CA8A04', glow: '#FEF08A' },
 };
 
 function MiniCardSvg({
@@ -3060,6 +3065,241 @@ function renderGameArtwork(gameId: string): ReactNode {
 
           <polygon points="266,34 268.5,40 275,40 269.8,43.8 271.8,50 266,46.2 260.2,50 262.2,43.8 257,40 263.5,40" fill="#FEF08A" />
           <circle cx="54" cy="96" r="3" fill="#FDA4AF" />
+        </g>
+      );
+
+    case 'ginrummy':
+      return (
+        <g>
+          {/* Luxury Emerald Casino Felt Rail & Subtle Oval */}
+          <ellipse cx="160" cy="76" rx="134" ry="52" fill="#064E3B" fillOpacity="0.62" stroke="#FDE68A" strokeOpacity="0.55" strokeWidth="2.2" />
+          <ellipse cx="160" cy="76" rx="124" ry="44" fill="none" stroke="#34D399" strokeOpacity="0.35" strokeWidth="1.2" strokeDasharray="5 4" />
+
+          {/* Glowing Gold Meld Halo behind Fanned Heart Run */}
+          <rect
+            x="84"
+            y="22"
+            width="152"
+            height="78"
+            rx="14"
+            fill="#FACC15"
+            fillOpacity="0.14"
+            stroke="#FDE047"
+            strokeWidth="2.4"
+          />
+
+          {/* Face-down Stock Deck (left) */}
+          <g transform="translate(52 72) rotate(-10)">
+            <rect x="-15" y="-21" width="30" height="42" rx="5" fill="#881337" stroke="#FDE68A" strokeWidth="1.4" />
+            <rect x="-11" y="-17" width="22" height="34" rx="3.5" fill="none" stroke="#FDE68A" strokeOpacity="0.55" strokeWidth="1" />
+            <polygon points="0,-7 5,0 0,7 -5,0" fill="#FDE68A" />
+          </g>
+
+          {/* Fanned J♥ Q♥ K♥ Royal Run Meld */}
+          <MiniCardSvg x={118} y={64} rot={-12} rank="J" suit="♥" red />
+          <MiniCardSvg x={160} y={56} rot={0} rank="Q" suit="♥" red />
+          <MiniCardSvg x={202} y={64} rot={12} rank="K" suit="♥" red />
+
+          {/* Golden Poker Chip Accent (right) */}
+          <g transform="translate(268 78)">
+            <circle cx="0" cy="0" r="16" fill="#B45309" stroke="#FEF08A" strokeWidth="2.2" />
+            <circle cx="0" cy="0" r="11" fill="#F59E0B" stroke="#FEF08A" strokeWidth="1.2" strokeDasharray="4 3" />
+            <text x="0" y="4" textAnchor="middle" fontSize="9.5" fontWeight="900" fill="#FFFBEB">10</text>
+          </g>
+
+          {/* Festive Golden GIN! Celebration Ribbon */}
+          <g transform="translate(160 112)">
+            <polygon points="-58,-12 -46,0 -58,12 -36,12 -36,-12" fill="#B45309" />
+            <polygon points="58,-12 46,0 58,12 36,12 36,-12" fill="#B45309" />
+            <rect x="-42" y="-13" width="84" height="26" rx="13" fill="#F59E0B" stroke="#FEF08A" strokeWidth="2.2" />
+            <text x="0" y="4.5" textAnchor="middle" fontSize="13.5" fontWeight="900" fill="#FFFDF5" letterSpacing="1.2">
+              GIN!
+            </text>
+          </g>
+
+          {/* Golden Sparkle Stars */}
+          <polygon points="74,26 76.5,31.5 82,31.5 77.5,35 79.2,40.5 74,37.2 68.8,40.5 70.5,35 66,31.5 71.5,31.5" fill="#FEF08A" />
+          <polygon points="248,26 250,30.5 255,30.5 251,33.5 252.5,38 248,35.2 243.5,38 245,33.5 241,30.5 246,30.5" fill="#FEF08A" />
+        </g>
+      );
+
+    case 'hearts':
+      return (
+        <g>
+          {/* Golden Shoot-the-Moon Crescent Arc & Starlight */}
+          <path
+            d="M66 30 A42 42 0 1 0 110 92 A33 33 0 1 1 66 30 Z"
+            fill="#FDE047"
+            fillOpacity="0.92"
+            stroke="#FEF9C3"
+            strokeWidth="1.4"
+          />
+
+          {/* Dramatic Crimson Halo around Queen of Spades */}
+          <circle cx="160" cy="68" r="48" fill="#4C0519" fillOpacity="0.58" stroke="#FB7185" strokeWidth="2" strokeDasharray="6 4" />
+          <circle cx="160" cy="68" r="39" fill="#9F1239" fillOpacity="0.35" stroke="#FDA4AF" strokeWidth="1.4" />
+
+          {/* Flanking Crimson Heart Cards */}
+          <MiniCardSvg x={108} y={76} rot={-18} rank="A" suit="♥" red />
+          <MiniCardSvg x={212} y={76} rot={18} rank="K" suit="♥" red />
+
+          {/* Center Hero Queen of Spades Card */}
+          <g transform="translate(160 66)">
+            <rect x="-24" y="-34" width="48" height="68" rx="7" fill="#FFFDF9" stroke="#FDE047" strokeWidth="2.4" />
+            <rect x="-19" y="-29" width="38" height="58" rx="4.5" fill="none" stroke="#E11D48" strokeOpacity="0.32" strokeWidth="1.2" />
+            <text x="-16" y="-15" fontSize="13.5" fontWeight="900" fill="#18181B">Q</text>
+            <text x="-15" y="-2" fontSize="12" fill="#18181B">♠</text>
+            <text x="16" y="25" textAnchor="end" fontSize="12" fontWeight="900" fill="#18181B">Q</text>
+            <text x="0" y="13" textAnchor="middle" fontSize="28" fill="#18181B">♠</text>
+          </g>
+
+          {/* Floating Glossy Crimson Hearts */}
+          {[
+            { x: 52, y: 102, s: 0.72 },
+            { x: 256, y: 42, s: 0.85 },
+            { x: 268, y: 98, s: 0.68 },
+          ].map((h, i) => (
+            <path
+              key={`ht-${i}`}
+              transform={`translate(${h.x} ${h.y}) scale(${h.s})`}
+              d="M0 10 C-14 -2 -14 -14 -5 -16 C-1 -17 0 -13 0 -11 C0 -13 1 -17 5 -16 C14 -14 14 -2 0 10 Z"
+              fill="#F43F5E"
+              stroke="#FFE4E6"
+              strokeWidth="1.6"
+            />
+          ))}
+
+          {/* Caution +13 Badge */}
+          <rect x="234" y="106" width="54" height="20" rx="10" fill="#18181B" stroke="#FDE047" strokeWidth="1.8" />
+          <text x="261" y="119.5" textAnchor="middle" fontSize="10" fontWeight="900" fill="#FDE047">
+            Q♠ -13
+          </text>
+        </g>
+      );
+
+    case 'pinball':
+      return (
+        <g>
+          {/* Neon Cosmic Pinball Cabinet Playfield Frame */}
+          <path
+            d="M84 10 L236 10 Q254 10 256 28 L266 132 L54 132 L64 28 Q66 10 84 10 Z"
+            fill="#0F172A"
+            fillOpacity="0.82"
+            stroke="#38BDF8"
+            strokeWidth="2.6"
+          />
+          {/* Inner Neon Guide Lanes */}
+          <path d="M74 114 L92 104 L92 66" fill="none" stroke="#F472B6" strokeWidth="2.4" strokeLinecap="round" />
+          <path d="M246 114 L228 104 L228 66" fill="none" stroke="#F472B6" strokeWidth="2.4" strokeLinecap="round" />
+
+          {/* Glowing Comet Marble Trail */}
+          <path
+            d="M116 98 Q138 64 160 44 Q188 30 218 52"
+            fill="none"
+            stroke="#38BDF8"
+            strokeOpacity="0.55"
+            strokeWidth="6"
+            strokeLinecap="round"
+          />
+          <path
+            d="M126 90 Q144 62 162 46 Q188 34 218 52"
+            fill="none"
+            stroke="#E0F2FE"
+            strokeWidth="2.4"
+            strokeLinecap="round"
+          />
+
+          {/* 3 Neon Pop Bumpers */}
+          {[
+            { cx: 122, cy: 48, fill: '#06B6D4', ring: '#A5F3FC', pts: '100' },
+            { cx: 162, cy: 32, fill: '#F59E0B', ring: '#FEF08A', pts: '500' },
+            { cx: 198, cy: 52, fill: '#EC4899', ring: '#FBCFE8', pts: '250' },
+          ].map((b, i) => (
+            <g key={`pb-${i}`} transform={`translate(${b.cx} ${b.cy})`}>
+              <circle cx="0" cy="0" r="16" fill={b.fill} fillOpacity="0.28" stroke={b.ring} strokeWidth="2" />
+              <circle cx="0" cy="0" r="11.5" fill={b.fill} stroke="#FFFFFF" strokeWidth="1.6" />
+              <text x="0" y="3.5" textAnchor="middle" fontSize="8" fontWeight="900" fill="#FFFFFF">
+                {b.pts}
+              </text>
+            </g>
+          ))}
+
+          {/* Chrome Silver Pinball Marble */}
+          <g transform="translate(218 52)">
+            <circle cx="0" cy="0" r="8.5" fill="#E2E8F0" stroke="#38BDF8" strokeWidth="2" />
+            <circle cx="-2.8" cy="-2.8" r="2.8" fill="#FFFFFF" />
+          </g>
+
+          {/* Dual Glowing Angled Flippers */}
+          <g transform="translate(106 106) rotate(22)">
+            <rect x="0" y="-6" width="46" height="12" rx="6" fill="#22D3EE" stroke="#FFFFFF" strokeWidth="1.8" />
+            <circle cx="6" cy="0" r="3.5" fill="#0F172A" />
+          </g>
+          <g transform="translate(214 106) rotate(-22)">
+            <rect x="-46" y="-6" width="46" height="12" rx="6" fill="#F472B6" stroke="#FFFFFF" strokeWidth="1.8" />
+            <circle cx="-6" cy="0" r="3.5" fill="#0F172A" />
+          </g>
+
+          {/* Starfield Sparkles */}
+          <circle cx="38" cy="48" r="2.5" fill="#38BDF8" />
+          <circle cx="284" cy="64" r="3" fill="#F472B6" />
+          <polygon points="36,92 38,96.5 43,96.5 39,99.5 40.5,104 36,101.2 31.5,104 33,99.5 29,96.5 34,96.5" fill="#FEF08A" />
+        </g>
+      );
+
+    case 'xocdia':
+      return (
+        <g>
+          {/* Festive Tết Gold Brocade Mat Ring */}
+          <ellipse cx="152" cy="96" rx="108" ry="30" fill="#450A0A" fillOpacity="0.55" stroke="#FDE047" strokeWidth="2.2" />
+
+          {/* Ornate White & Gold Porcelain Plate */}
+          <ellipse cx="148" cy="94" rx="82" ry="24" fill="#FFFBEB" stroke="#F59E0B" strokeWidth="3.2" />
+          <ellipse cx="148" cy="94" rx="64" ry="17" fill="#FEF3C7" stroke="#D97706" strokeWidth="1.4" strokeDasharray="5 3" />
+
+          {/* 4 Glossy Tết Porcelain Tokens (2 Crimson Red, 2 Ivory White = Chẵn!) */}
+          {[
+            { cx: 112, cy: 92, red: true },
+            { cx: 138, cy: 100, red: false },
+            { cx: 164, cy: 88, red: true },
+            { cx: 186, cy: 96, red: false },
+          ].map((tok, i) => (
+            <g key={`xd-${i}`} transform={`translate(${tok.cx} ${tok.cy})`}>
+              <ellipse cx="0" cy="3.5" rx="13" ry="7.5" fill="#78350F" fillOpacity="0.38" />
+              <ellipse
+                cx="0"
+                cy="0"
+                rx="13"
+                ry="8"
+                fill={tok.red ? '#DC2626' : '#FFFFFF'}
+                stroke={tok.red ? '#FDE047' : '#CBD5E1'}
+                strokeWidth="2"
+              />
+              <ellipse cx="-4" cy="-2.2" rx="4.5" ry="2" fill="#FFFFFF" fillOpacity={tok.red ? '0.45' : '0.85'} />
+            </g>
+          ))}
+
+          {/* Gilded Crimson Porcelain Bowl Tilted & Lifting Off to Reveal */}
+          <g transform="translate(206 46) rotate(24)">
+            {/* Bowl dome */}
+            <path
+              d="M-54 12 C-54 -28 54 -28 54 12 Z"
+              fill="#B91C1C"
+              stroke="#FDE047"
+              strokeWidth="2.6"
+            />
+            {/* Gold decorative Tết bands */}
+            <path d="M-44 -4 Q0 -14 44 -4" fill="none" stroke="#FDE047" strokeWidth="2" strokeDasharray="6 4" />
+            <ellipse cx="0" cy="12" rx="54" ry="12" fill="#7F1D1D" stroke="#FEF08A" strokeWidth="2.2" />
+            {/* Bowl foot knob */}
+            <rect x="-15" y="-26" width="30" height="8" rx="4" fill="#F59E0B" stroke="#FEF9C3" strokeWidth="1.6" />
+          </g>
+
+          {/* Festive Tết Gold Sparkles & Apricot Blossom Dots */}
+          <polygon points="62,36 65,43 72,43 66.5,47.2 68.5,54 62,49.8 55.5,54 57.5,47.2 52,43 59,43" fill="#FEF08A" />
+          <polygon points="274,76 276.2,81.5 282,81.5 277.4,84.8 279,90 274,86.8 269,90 270.6,84.8 266,81.5 271.8,81.5" fill="#FEF08A" />
+          <circle cx="88" cy="54" r="3.5" fill="#FDE047" />
+          <circle cx="268" cy="36" r="3" fill="#FDE68A" />
         </g>
       );
 
