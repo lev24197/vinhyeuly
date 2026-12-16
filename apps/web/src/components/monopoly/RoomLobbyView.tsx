@@ -126,6 +126,7 @@ export function RoomLobbyView({
 }: RoomLobbyViewProps) {
   const [copiedLink, setCopiedLink] = useState(false);
   const [copiedCode, setCopiedCode] = useState(false);
+  const [copiedInviteMsg, setCopiedInviteMsg] = useState(false);
   const [showQrModal, setShowQrModal] = useState(false);
   const [chatText, setChatText] = useState('');
   const [partnerName, setPartnerName] = useState('');
@@ -228,7 +229,7 @@ export function RoomLobbyView({
   const minPlayers = activeMeta.minPlayers;
   const tooManyPlayers = snapshot.players.length > maxPlayers;
 
-  const copyText = async (text: string, which: 'link' | 'code') => {
+  const copyText = async (text: string, which: 'link' | 'code' | 'invite') => {
     try {
       await navigator.clipboard.writeText(text);
     } catch {
@@ -242,9 +243,13 @@ export function RoomLobbyView({
     if (which === 'link') {
       setCopiedLink(true);
       setTimeout(() => setCopiedLink(false), 2000);
-    } else {
+    } else if (which === 'code') {
       setCopiedCode(true);
       setTimeout(() => setCopiedCode(false), 2000);
+    } else {
+      soundManager.playCorrect();
+      setCopiedInviteMsg(true);
+      setTimeout(() => setCopiedInviteMsg(false), 2600);
     }
   };
 
@@ -537,9 +542,29 @@ export function RoomLobbyView({
           )}
           <button
             type="button"
+            data-lobby-copy-invite="true"
+            onClick={() =>
+              void copyText(
+                `💕 Vào chơi ${activeMeta.name} cùng anh/em trên Góc Game Hai Đứa nhé! Mã phòng: ${snapshot.roomCode} · ${inviteUrl}`,
+                'invite'
+              )
+            }
+            className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-2xl bg-white/25 hover:bg-white/35 text-white border border-white/40 font-extrabold text-xs sm:text-sm transition cursor-pointer shadow-sm whitespace-nowrap"
+          >
+            {copiedInviteMsg ? (
+              <Check className="w-4 h-4 text-emerald-200 shrink-0" />
+            ) : (
+              <span aria-hidden="true" className="leading-none">
+                💌
+              </span>
+            )}
+            <span>{copiedInviteMsg ? 'Đã copy lời mời!' : 'Copy Lời Mời'}</span>
+          </button>
+          <button
+            type="button"
             data-lobby-qr-btn="true"
             onClick={() => setShowQrModal(true)}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-2xl bg-white/25 hover:bg-white/35 text-white border border-white/40 font-extrabold text-xs sm:text-sm transition cursor-pointer shadow-sm"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-2xl bg-white/25 hover:bg-white/35 text-white border border-white/40 font-extrabold text-xs sm:text-sm transition cursor-pointer shadow-sm whitespace-nowrap"
           >
             <span className="leading-none">📱</span>
             <span>Mã QR</span>
@@ -547,6 +572,16 @@ export function RoomLobbyView({
           <CoupleSoundboard compact align="right" direction="down" />
         </div>
       </div>
+
+      {copiedInviteMsg && (
+        <div
+          role="status"
+          data-lobby-invite-toast="true"
+          className="rounded-2xl px-3.5 py-2 bg-emerald-600 text-white text-xs font-extrabold shadow-md flex items-center justify-center gap-1.5 text-center"
+        >
+          <span>✨ Đã copy lời mời gửi người thương!</span>
+        </div>
+      )}
 
       {/* Offline Pure-SVG QR Code Invite Modal */}
       {showQrModal && (

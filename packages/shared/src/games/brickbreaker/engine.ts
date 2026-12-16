@@ -544,12 +544,12 @@ export function createInitialBrickBreakerState(
     roundWinnerId: null,
     winnerId: null,
     statusText,
-    lastBanner: '🧱 BẮN BÓNG PHÁ GẠCH!',
+    lastBanner: '💥 BẮN BÓNG PHÁ GẠCH!',
     logs: [],
     updatedAt: rng.now(),
   };
 
-  addBrickLog(state, '🧱', statusText, rng);
+  addBrickLog(state, '💥', statusText, rng);
   return state;
 }
 
@@ -575,7 +575,7 @@ function awardRoundWin(
     next.phase = 'round_over';
     next.lastBanner = `✨ ${winner.name} THẮNG VÁN #${next.roundNumber}! (${winner.wins} – ${loser.wins})`;
     next.statusText = `${reason} ${winner.name} dẫn ${winner.wins} – ${loser.wins}.`;
-    addBrickLog(next, '🧱', next.statusText, rng, winner.id);
+    addBrickLog(next, '💥', next.statusText, rng, winner.id);
   }
 }
 
@@ -662,7 +662,7 @@ export function applyBrickBreakerAction(
         p.lives = BRICK_INITIAL_LIVES;
         p.alive = true;
       }
-      next.lastBanner = `🧱 VÁN #${next.roundNumber} KHỞI TRANH!`;
+      next.lastBanner = `💥 VÁN #${next.roundNumber} KHỞI TRANH!`;
       next.statusText = `Ván #${next.roundNumber} — ai chạm ${next.settings.targetScore} điểm trước?`;
       next.updatedAt = rng.now();
       addBrickLog(next, '🔄', next.statusText, rng, actor.id);

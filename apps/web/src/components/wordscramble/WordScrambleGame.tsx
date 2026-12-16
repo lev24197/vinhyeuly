@@ -11,6 +11,7 @@ import {
   WORD_SCRAMBLE_HINT_COST,
   WORD_SCRAMBLE_PACK_META,
   WORD_SCRAMBLE_PACK_ORDER,
+  WORD_SCRAMBLE_WORDS,
   normalizeVietnameseWord,
   type WordScrambleAction,
   type WordScramblePack,
@@ -916,7 +917,7 @@ export function WordScrambleGame({
           <div className="shrink-0 rounded-xl bg-white/95 border border-rose-200/90 px-1.5 py-1 shadow-xs">
             <div className="text-[9px] sm:text-[10px] font-extrabold text-slate-500 px-0.5 mb-0.5 flex items-center justify-between">
               <span>Đổi chủ đề</span>
-              <span className="text-rose-500">104 từ</span>
+              <span className="text-rose-500">{WORD_SCRAMBLE_WORDS.length} từ</span>
             </div>
             <div className="grid grid-cols-2 gap-1">
               {WORD_SCRAMBLE_PACK_ORDER.map((packId) => {
@@ -1054,7 +1055,7 @@ export function WordScrambleGame({
                 Bí quá có thể bấm <strong>💡 Gợi ý (-15đ)</strong> để mở khóa chữ tiếp theo, hoặc{' '}
                 <strong>⏭️ Bỏ qua</strong>.
               </li>
-              <li>Tự do đổi giữa 4 chủ đề (Tình Yêu, Ẩm Thực, Du Lịch, Đời Thường) với 104 từ!</li>
+              <li>Tự do đổi giữa 4 chủ đề (Tình Yêu, Ẩm Thực, Du Lịch, Đời Thường) với {WORD_SCRAMBLE_WORDS.length} từ!</li>
             </ul>
             <button
               type="button"

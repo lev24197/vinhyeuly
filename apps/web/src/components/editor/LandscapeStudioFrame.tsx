@@ -491,7 +491,7 @@ export function LandscapeStudioFrame({
       {isEditing && !isDesktopEmulated && (
         <div
           data-ui-editor-chrome="true"
-          className="fixed top-1.5 right-1.5 z-[64] inline-flex items-center gap-1 rounded-full bg-slate-950/92 border border-white/25 backdrop-blur-md shadow-xl px-1.5 py-1 text-slate-100"
+          className="fixed top-1.5 right-1.5 z-[64] inline-flex items-center gap-1 rounded-full bg-slate-950/96 border border-white/25 shadow-xl px-1.5 py-1 text-slate-100"
         >
           {viewport.isDesktop && (
             <button

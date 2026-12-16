@@ -32,7 +32,7 @@ export const PIKACHU_TILE_DEFS: readonly PikachuTileDef[] = [
   { id: 9, emoji: '🍩', label: 'Donut' },
   { id: 10, emoji: '🍪', label: 'Bánh Quy' },
   { id: 11, emoji: '🍦', label: 'Kem Ốc Quế' },
-  { id: 12, emoji: '🧁', label: 'Cupcake' },
+  { id: 12, emoji: '🍮', label: 'Pudding' },
   { id: 13, emoji: '🍫', label: 'Sô Cô La' },
   { id: 14, emoji: '🎀', label: 'Nơ Hồng' },
 ];

@@ -468,12 +468,12 @@ export function createInitialSlidingPuzzleState(
     roundNumber: 1,
     winnerId: null,
     winReason: null,
-    statusText: `🧩 Ghép Hình Trượt ${size}×${size}! Xếp thứ tự 1–${size * size - 1} nhanh hơn đối thủ!`,
+    statusText: `🎯 Ghép Hình Trượt ${size}×${size}! Xếp thứ tự 1–${size * size - 1} nhanh hơn đối thủ!`,
     lastEvent: null,
     logs: [
       makeLog(
-        `🧩 Ván 1 (${size}×${size}) bắt đầu — Chạm ô cạnh ô trống để trượt!`,
-        '🧩',
+        `🎯 Ván 1 (${size}×${size}) bắt đầu — Chạm ô cạnh ô trống để trượt!`,
+        '🎯',
         ts
       ),
     ],
@@ -532,7 +532,7 @@ export function applySlidingPuzzleAction(
       let nextPhase: SlidingPuzzlePhase = state.phase;
       let winnerId = state.winnerId;
       let winReason = state.winReason;
-      let statusText = `🧩 ${updatedActor.name} trượt ô ${tileValue} (${nextCorrect}/${state.size * state.size - 1} đúng)`;
+      let statusText = `🎯 ${updatedActor.name} trượt ô ${tileValue} (${nextCorrect}/${state.size * state.size - 1} đúng)`;
       let nextLogs = state.logs;
 
       if (solved) {

@@ -97,6 +97,30 @@ export const DATE_NIGHT_PLANS: readonly DateNightPlan[] = [
     stakeDare: 'Người thua khao 1 buổi chụp ảnh photobooth cuối tuần 📸',
     vibeTip: 'Thử giao diện 🌌 Cực Quang Bắc Cực cùng nhạc 🌙 Piano Đêm!',
   },
+  {
+    id: 'rom_lanterns',
+    mood: 'romantic',
+    title: 'Đêm Hội Đèn Trời #100',
+    subtitle: 'Thả đèn ước nguyện Hội An, viết tiếp chuyện tình và đua gõ thơ ngọt ngào',
+    emoji: '🏮',
+    gameIds: ['lanternsky', 'lovestory', 'typinglove'],
+    snackIdea: 'Chè sen long nhãn & bánh đậu xanh mềm tan',
+    drinkIdea: 'Trà hoa cúc mật ong ấm dịu',
+    stakeDare: 'Cả hai cùng viết 1 ước nguyện mới vào Danh Sách Ước Mơ chung ✨',
+    vibeTip: 'Bật nhạc nền 🌊 Biển Đêm Phú Quốc & giao diện 💜 Oải Hương để đắm chìm nhé!',
+  },
+  {
+    id: 'rom_saigon_coffee',
+    mood: 'romantic',
+    title: 'Cà Phê Sữa Đá Sài Gòn',
+    subtitle: 'Chọn một trong hai hiểu ý, hứng tim 60fps và nối hình Pikachu siêu cưng',
+    emoji: '☕',
+    gameIds: ['thisorthat', 'heartcatcher', 'pikachuconnect'],
+    snackIdea: 'Bánh mì bơ tỏi nướng giòn & bánh flan cà phê',
+    drinkIdea: 'Cà phê sữa đá Sài Gòn thơm béo',
+    stakeDare: 'Người thua mời người thắng ly cà phê sáng cuối tuần này ☕',
+    vibeTip: 'Đổi sang giao diện mới ☕ Cà Phê Sữa Đá cho đúng chất Sài Gòn ấm áp!',
+  },
 
   // ======================== 2. CƯỜI BỂ BỤNG 😂 (3 plans) ========================
   {
@@ -134,6 +158,18 @@ export const DATE_NIGHT_PLANS: readonly DateNightPlan[] = [
     drinkIdea: 'Trà trái cây nhiệt đới full topping 🍹',
     stakeDare: 'Người thua làm 3 biểu cảm mặt xấu siêu dễ thương chụp ảnh kỷ niệm 📸',
     vibeTip: 'Dùng nút 💬 Nhắn Nhanh thả câu "Nhường đi mà" khi bị dính +4 nhé!',
+  },
+  {
+    id: 'laugh_folk_memories',
+    mood: 'laugh',
+    title: 'Đêm Ký Ức Dân Gian',
+    subtitle: 'Đố vui dân gian cười xỉu, lắc bát Xóc Đĩa Tết và Xúc Xắc Nói Dối cực lầy',
+    emoji: '🎋',
+    gameIds: ['vietriddles', 'xocdia', 'liarsdice'],
+    snackIdea: 'Mứt gừng, hạt hướng dương & bánh tráng nướng',
+    drinkIdea: 'Trà đá chanh đường mát lạnh',
+    stakeDare: 'Người thua đọc 1 câu ca dao hoặc thơ tình tự chế tặng nửa kia 🎋',
+    vibeTip: 'Thử chiêu Lật Tẩy ở Xúc Xắc Nói Dối để bắt bài nửa kia cười té ghế!',
   },
 
   // ======================== 3. KỊCH TÍNH 🔥 (3 plans) ========================
@@ -173,6 +209,30 @@ export const DATE_NIGHT_PLANS: readonly DateNightPlan[] = [
     stakeDare: 'Người thua rửa bát hoặc dọn góc bàn sau bữa ăn tối nay ✨',
     vibeTip: 'Ghé 🐾 Thú Cưng sau trận để dùng 🍪 Bánh Quy Tim thưởng cho bé nhé!',
   },
+  {
+    id: 'comp_speedway',
+    mood: 'competitive',
+    title: 'Đường Đua Tốc Độ 60fps',
+    subtitle: 'Đua xe Drift mini, Pinball vũ trụ nảy lửa và Vượt Đường 60fps kịch tính',
+    emoji: '🏎️',
+    gameIds: ['miniracer', 'pinball', 'crossyroad'],
+    snackIdea: 'Khoai tây chiên giòn & xúc xích nướng phô mai',
+    drinkIdea: 'Nước tăng lực chanh tươi mát lạnh',
+    stakeDare: 'Người thua phải gọi người thắng là "Tay Đua Số 1" suốt cả buổi tối 🏆',
+    vibeTip: 'Bật chế độ ⚡ Tự động (Mượt) để giữ 60fps sắc nét trên điện thoại!',
+  },
+  {
+    id: 'comp_sports_weekend',
+    mood: 'competitive',
+    title: 'Chiều Cuối Tuần Thể Thao',
+    subtitle: 'Đánh gôn mini khéo léo, ném bóng rổ Swish 60fps và tung bóng Bowling đôi',
+    emoji: '⛳',
+    gameIds: ['minigolf', 'basketball', 'bowling2d'],
+    snackIdea: 'Cánh gà nướng mật ong & salad trái cây tươi',
+    drinkIdea: 'Nước ép cam tươi nguyên chất',
+    stakeDare: 'Người thua chọn và bao 1 bữa ăn trưa thể thao cuối tuần 🍔',
+    vibeTip: 'Canh quả Money Ball ×2 ở Ném Bóng Rổ để lội ngược dòng phút chót!',
+  },
 
   // ======================== 4. THƯ GIÃN 🍵 (3 plans) ========================
   {
@@ -210,6 +270,18 @@ export const DATE_NIGHT_PLANS: readonly DateNightPlan[] = [
     drinkIdea: 'Cacao sữa nóng thơm lừng',
     stakeDare: 'Người thua tải Thẻ Kỷ Niệm PNG trong Nhật Ký gửi khoe nửa kia 📸',
     vibeTip: 'Chơi xong cả 3 trò nhớ ghé 📖 Nhật Ký để xem tỉ lệ thắng của hai đứa!',
+  },
+  {
+    id: 'chill_royal_casino',
+    mood: 'chill',
+    title: 'Đêm Casino Hoàng Gia',
+    subtitle: 'Xếp bộ Gin Rummy 10 lá, đếm điểm Cribbage 61 và Mạt Chược xếp tầng thư thái',
+    emoji: '🃏',
+    gameIds: ['ginrummy', 'cribbage', 'mahjongsol'],
+    snackIdea: 'Hạnh nhân rang bơ, phô mai & nho tươi',
+    drinkIdea: 'Trà đào bá tước hoặc mocktail dâu tằm',
+    stakeDare: 'Người thua rút 1 Quẻ Tình Duyên hôm nay và đọc to lời chúc cho cả hai 🏮',
+    vibeTip: 'Dùng nút 💡 Gợi Ý trên bàn bài để khám phá chiến thuật Ù Gin cực đã!',
   },
 ] as const;
 

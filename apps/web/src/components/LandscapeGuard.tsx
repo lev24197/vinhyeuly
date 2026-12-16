@@ -93,7 +93,7 @@ export function LandscapeGuard({ className = '' }: LandscapeGuardProps) {
 
   return (
     <div
-      className={`fixed inset-0 z-50 bg-[#2D1B2E]/65 backdrop-blur-md flex items-center justify-center p-5 ${className}`}
+      className={`fixed inset-0 z-50 bg-[#2D1B2E]/82 flex items-center justify-center p-5 ${className}`}
       role="dialog"
       aria-modal="true"
       aria-label="Gợi ý xoay ngang màn hình"

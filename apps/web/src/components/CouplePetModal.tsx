@@ -72,6 +72,22 @@ const SPECIES_PALETTE: Record<
     scarf: '#EC4899',
     eggSpot: '#FB923C',
   },
+  matcha_panda: {
+    body: '#F8FAFC',
+    bodyDark: '#334155',
+    innerEar: '#1E293B',
+    cheek: '#FB7185',
+    scarf: '#10B981',
+    eggSpot: '#34D399',
+  },
+  cream_penguin: {
+    body: '#E0F2FE',
+    bodyDark: '#0284C7',
+    innerEar: '#0F172A',
+    cheek: '#FDA4AF',
+    scarf: '#F43F5E',
+    eggSpot: '#38BDF8',
+  },
 };
 
 function PetAvatarSvg({
@@ -256,16 +272,60 @@ function PetAvatarSvg({
             </g>
           )}
 
+          {species === 'matcha_panda' && (
+            <g>
+              <circle cx="40" cy="44" r="14" fill="#1E293B" stroke="#0F172A" strokeWidth="2.5" />
+              <circle cx="100" cy="44" r="14" fill="#1E293B" stroke="#0F172A" strokeWidth="2.5" />
+              <circle cx="40" cy="44" r="6" fill="#475569" />
+              <circle cx="100" cy="44" r="6" fill="#475569" />
+            </g>
+          )}
+
+          {species === 'cream_penguin' && (
+            <g>
+              {/* Cute Flapping Side Flippers */}
+              <ellipse
+                cx="31"
+                cy="102"
+                rx="11"
+                ry="19"
+                transform="rotate(26 31 102)"
+                fill="#334155"
+                stroke="#1E293B"
+                strokeWidth="2.5"
+              />
+              <ellipse
+                cx="109"
+                cy="102"
+                rx="11"
+                ry="19"
+                transform="rotate(-26 109 102)"
+                fill="#334155"
+                stroke="#1E293B"
+                strokeWidth="2.5"
+              />
+            </g>
+          )}
+
           {/* Chibi Body (grows fuller on Stage 2+) */}
           <ellipse
             cx="70"
             cy={stage >= 2 ? 105 : 108}
             rx={stage >= 2 ? 32 : 25}
             ry={stage >= 2 ? 22 : 16}
-            fill={pal.body}
-            stroke={pal.bodyDark}
+            fill={species === 'cream_penguin' ? '#334155' : pal.body}
+            stroke={species === 'cream_penguin' ? '#1E293B' : pal.bodyDark}
             strokeWidth="3"
           />
+          {species === 'cream_penguin' && (
+            <ellipse
+              cx="70"
+              cy={stage >= 2 ? 106 : 109}
+              rx={stage >= 2 ? 21 : 16}
+              ry={stage >= 2 ? 16 : 12}
+              fill="#FFFFFF"
+            />
+          )}
 
           {/* Main Head */}
           <ellipse
@@ -273,8 +333,20 @@ function PetAvatarSvg({
             cy="74"
             rx="40"
             ry="34"
-            fill={species === 'peach_fox' ? '#FDBA74' : pal.body}
-            stroke={species === 'peach_fox' ? '#EA580C' : pal.bodyDark}
+            fill={
+              species === 'peach_fox'
+                ? '#FDBA74'
+                : species === 'cream_penguin'
+                  ? '#334155'
+                  : pal.body
+            }
+            stroke={
+              species === 'peach_fox'
+                ? '#EA580C'
+                : species === 'cream_penguin'
+                  ? '#1E293B'
+                  : pal.bodyDark
+            }
             strokeWidth="3"
           />
 
@@ -283,6 +355,22 @@ function PetAvatarSvg({
             <path
               d="M32 78 Q50 72 70 86 Q90 72 108 78 Q104 106 70 107 Q36 106 32 78 Z"
               fill="#FFF7ED"
+            />
+          )}
+
+          {/* Panda iconic dark eye patches */}
+          {species === 'matcha_panda' && (
+            <g>
+              <ellipse cx="53" cy="74" rx="11" ry="9" transform="rotate(-14 53 74)" fill="#1E293B" />
+              <ellipse cx="87" cy="74" rx="11" ry="9" transform="rotate(14 87 74)" fill="#1E293B" />
+            </g>
+          )}
+
+          {/* Penguin snowy heart face mask */}
+          {species === 'cream_penguin' && (
+            <path
+              d="M38 78 C38 56 58 52 70 64 C82 52 102 56 102 78 C102 99 87 106 70 106 C53 106 38 99 38 78 Z"
+              fill="#FFFFFF"
             />
           )}
 
@@ -323,15 +411,21 @@ function PetAvatarSvg({
           <ellipse cx="42" cy="82" rx="6.5" ry="3.8" fill={pal.cheek} opacity="0.55" />
           <ellipse cx="98" cy="82" rx="6.5" ry="3.8" fill={pal.cheek} opacity="0.55" />
 
-          {/* Cute Nose & Smile */}
-          <ellipse cx="70" cy="80" rx="3.4" ry="2.4" fill="#334155" />
-          <path
-            d="M62 85 Q66 90 70 85 Q74 90 78 85"
-            stroke="#334155"
-            strokeWidth="2.6"
-            strokeLinecap="round"
-            fill="none"
-          />
+          {/* Cute Nose / Penguin Beak & Smile */}
+          {species === 'cream_penguin' ? (
+            <polygon points="63,79 77,79 70,88" fill="#F59E0B" stroke="#D97706" strokeWidth="1.5" strokeLinejoin="round" />
+          ) : (
+            <>
+              <ellipse cx="70" cy="80" rx="3.4" ry="2.4" fill="#334155" />
+              <path
+                d="M62 85 Q66 90 70 85 Q74 90 78 85"
+                stroke="#334155"
+                strokeWidth="2.6"
+                strokeLinecap="round"
+                fill="none"
+              />
+            </>
+          )}
 
           {/* Stage 3 Golden Crown */}
           {stage === 3 && (
@@ -591,13 +685,14 @@ export function CouplePetModal({ isOpen, onClose, isDark = false }: CouplePetMod
           {!pet.adopted ? (
             /* ================= ADOPTION FLOW ================= */
             <div className="space-y-3">
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                 {PET_SPECIES_LIST.map((sp) => {
                   const selected = selectedSpecies === sp.id;
                   return (
                     <button
                       key={sp.id}
                       type="button"
+                      data-pet-species={sp.id}
                       onClick={() => handleSelectSpecies(sp.id)}
                       className={`rounded-2xl border-2 p-2.5 flex flex-col items-center text-center transition-transform cursor-pointer ${
                         selected

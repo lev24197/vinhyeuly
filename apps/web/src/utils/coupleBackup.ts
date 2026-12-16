@@ -245,3 +245,41 @@ export function downloadCoupleBackupFile(): { filename: string; keyCount: number
 
   return { filename, keyCount };
 }
+
+export async function copyCoupleBackupToClipboard(): Promise<{
+  ok: boolean;
+  keyCount: number;
+  json: string;
+}> {
+  const json = exportCoupleBackupJson();
+  const parsed = parseCoupleBackupJson(json);
+  const keyCount = parsed.entries ? Object.keys(parsed.entries).length : 0;
+
+  try {
+    if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(json);
+      return { ok: true, keyCount, json };
+    }
+  } catch {
+    // Fall back to execCommand below
+  }
+
+  try {
+    if (typeof document !== 'undefined') {
+      const ta = document.createElement('textarea');
+      ta.value = json;
+      ta.setAttribute('readonly', 'true');
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      const copied = document.execCommand('copy');
+      document.body.removeChild(ta);
+      if (copied) return { ok: true, keyCount, json };
+    }
+  } catch {
+    // Ignore clipboard fallback error
+  }
+
+  return { ok: false, keyCount, json };
+}

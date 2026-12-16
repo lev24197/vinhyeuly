@@ -28,31 +28,106 @@ export interface ScoreboardModalProps {
   onReset?: () => void;
 }
 
-const GAME_EMOJI_MAP: Record<string, string> = {
-  ...Object.fromEntries(COUPLE_GAMES.map((g) => [g.id, g.emoji])),
-  'draw-guess': '🎨',
-  'tien-len': '🎴',
-  'xi-dach': '♠️',
-  'couple-quiz': '💘',
-  'connect-4': '🔴',
-  'air-hockey': '🏒',
-  'sam-loc': '⚡',
-  'noi-tu': '🔤',
-  'mau-binh': '🎴',
-  'bai-cao': '🎴',
-  'cat-te': '🃏',
-  'xi-to': '♥️',
-  'bai-tan': '⚔️',
-  'tien-len-mb': '🎴',
-  'crazy-8': '🎱',
-  'card-war': '⚔️',
-  'o-an-quan': '💎',
-  'bau-cua': '🦀',
-  'tai-xiu': '🎲',
-  'snakes-ladders': '🐍',
-  'dots-boxes': '🟦',
-  'truth-or-dare': '🍾',
+const LEGACY_GAME_ID_ALIAS: Record<string, string> = {
+  'draw-guess': 'drawguess',
+  'tien-len': 'tienlen',
+  'xi-dach': 'xidach',
+  'couple-quiz': 'couplequiz',
+  'connect-4': 'connect4',
+  'air-hockey': 'airhockey',
+  'sam-loc': 'samloc',
+  'noi-tu': 'noitu',
+  'mau-binh': 'maubinh',
+  'bai-cao': 'baicao',
+  'cat-te': 'catte',
+  'xi-to': 'xito',
+  'bai-tan': 'baitan',
+  'tien-len-mb': 'tienlenmb',
+  'crazy-8': 'crazy8',
+  'card-war': 'cardwar',
+  'o-an-quan': 'oanquan',
+  'bau-cua': 'baucua',
+  'tai-xiu': 'taixiu',
+  'snakes-ladders': 'snakesladders',
+  'dots-boxes': 'dotsboxes',
+  'truth-or-dare': 'truthordare',
+  'mini-soccer': 'minisoccer',
+  'tetris-duel': 'tetrisduel',
+  'bubble-shooter': 'bubbleshooter',
+  'love-match': 'lovematch',
+  'snake-battle': 'snakebattle',
+  'suika-duel': 'suikaduel',
+  'rhythm-tap': 'rhythmtap',
+  'whack-a-mole': 'whackamole',
+  'flappy-duel': 'flappyduel',
+  'simon-says': 'simonsays',
+  'reaction-duel': 'reactionduel',
+  'brick-breaker': 'brickbreaker',
+  'math-duel': 'mathduel',
+  'sudoku-duel': 'sudokuduel',
+  'archery-duel': 'archeryduel',
+  'heart-catcher': 'heartcatcher',
+  'sliding-puzzle': 'slidingpuzzle',
+  'jungle-showdown': 'jungleshowdown',
+  'love-story': 'lovestory',
+  'hex-connect': 'hexconnect',
+  'space-invaders': 'spaceinvaders',
+  'this-or-that': 'thisorthat',
+  'mini-go': 'minigo',
+  'stack-tower': 'stacktower',
+  'mini-golf': 'minigolf',
+  'word-scramble': 'wordscramble',
+  'bowling-2d': 'bowling2d',
+  'tanks-2d': 'tanks2d',
+  'color-match': 'colormatch',
+  'pikachu-connect': 'pikachuconnect',
+  'mini-racer': 'miniracer',
+  'typing-love': 'typinglove',
+  'fruit-ninja': 'fruitninja',
+  'gin-rummy': 'ginrummy',
+  'xoc-dia': 'xocdia',
+  'liars-dice': 'liarsdice',
+  'solitaire-duel': 'solitaireduel',
+  'nine-men-morris': 'ninemenmorris',
+  'doodle-jump': 'doodlejump',
+  'viet-riddles': 'vietriddles',
+  'mahjong-sol': 'mahjongsol',
+  'crossy-road': 'crossyroad',
+  'lantern-sky': 'lanternsky',
 };
+
+const GAME_META_BY_ID = new Map(COUPLE_GAMES.map((g) => [g.id as string, g]));
+
+function normalizeGameId(rawId: string): string {
+  const lower = rawId.trim().toLowerCase();
+  if (GAME_META_BY_ID.has(lower)) return lower;
+  const aliased = LEGACY_GAME_ID_ALIAS[lower];
+  if (aliased && GAME_META_BY_ID.has(aliased)) return aliased;
+  const compact = lower.replace(/[-_\s]+/g, '');
+  if (GAME_META_BY_ID.has(compact)) return compact;
+  return lower;
+}
+
+function resolveGameDisplay(
+  gameId: string,
+  fallbackName?: string,
+): { canonicalId: string; emoji: string; name: string } {
+  const canonicalId = normalizeGameId(gameId);
+  const meta = GAME_META_BY_ID.get(canonicalId);
+  if (meta) {
+    return { canonicalId, emoji: meta.emoji, name: meta.name };
+  }
+  const cleanFallback = fallbackName && fallbackName.trim() ? fallbackName.trim() : gameId;
+  return { canonicalId, emoji: '🎮', name: cleanFallback };
+}
+
+const MASTERY_CATEGORIES = [
+  { id: 'card', emoji: '🃏', label: 'Bài' },
+  { id: 'board', emoji: '♟️', label: 'Cờ' },
+  { id: 'folk', emoji: '🎲', label: 'Dân Gian' },
+  { id: 'arcade', emoji: '🕹️', label: 'Arcade' },
+  { id: 'couple', emoji: '💕', label: 'Cặp Đôi' },
+] as const;
 
 function normalizeVietnameseSearch(raw: string): string {
   return raw
@@ -111,15 +186,17 @@ export function ScoreboardModal({
     [],
   );
   const top5Games = useMemo(() => {
-    const counts = new Map<string, { gameId: string; gameName: string; count: number }>();
+    const counts = new Map<string, { gameId: string; emoji: string; gameName: string; count: number }>();
     for (const m of localData.matches) {
-      const existing = counts.get(m.gameId);
+      const resolved = resolveGameDisplay(m.gameId, m.gameName);
+      const existing = counts.get(resolved.canonicalId);
       if (existing) {
         existing.count += 1;
       } else {
-        counts.set(m.gameId, {
-          gameId: m.gameId,
-          gameName: m.gameName || m.gameId,
+        counts.set(resolved.canonicalId, {
+          gameId: resolved.canonicalId,
+          emoji: resolved.emoji,
+          gameName: resolved.name,
           count: 1,
         });
       }
@@ -127,6 +204,23 @@ export function ScoreboardModal({
     return Array.from(counts.values())
       .sort((a, b) => b.count - a.count)
       .slice(0, 5);
+  }, [localData.matches]);
+
+  const categoryMastery = useMemo(() => {
+    const playedCanonicalIds = new Set<string>();
+    for (const m of localData.matches) {
+      playedCanonicalIds.add(normalizeGameId(m.gameId));
+    }
+    const available = COUPLE_GAMES.filter((g) => g.status === 'available');
+    return MASTERY_CATEGORIES.map((cat) => {
+      const catGames = available.filter((g) => g.category === cat.id);
+      const played = catGames.filter((g) => playedCanonicalIds.has(g.id)).length;
+      return {
+        ...cat,
+        played,
+        total: catGames.length,
+      };
+    });
   }, [localData.matches]);
 
   if (!open) return null;
@@ -357,7 +451,13 @@ export function ScoreboardModal({
               </div>
               <div className="font-black text-xs sm:text-sm mt-1 truncate">
                 {summary.mostPlayedGame
-                  ? `${GAME_EMOJI_MAP[summary.mostPlayedGame.gameId] ?? '🎮'} ${summary.mostPlayedGame.gameName}`
+                  ? (() => {
+                      const disp = resolveGameDisplay(
+                        summary.mostPlayedGame.gameId,
+                        summary.mostPlayedGame.gameName,
+                      );
+                      return `${disp.emoji} ${disp.name}`;
+                    })()
                   : 'Chưa có'}
               </div>
             </div>
@@ -581,7 +681,9 @@ export function ScoreboardModal({
                   Lịch sử trận đấu đang trống. Chơi một ván để lưu kỷ niệm nhé!
                 </div>
               ) : (
-                summary.recentMatches.map((match) => (
+                summary.recentMatches.map((match) => {
+                  const matchDisp = resolveGameDisplay(match.gameId, match.gameName);
+                  return (
                   <div
                     key={match.matchKey}
                     style={{
@@ -598,11 +700,11 @@ export function ScoreboardModal({
                         }}
                         className="w-8 h-8 rounded-xl border flex items-center justify-center text-base shrink-0"
                       >
-                        {GAME_EMOJI_MAP[match.gameId] ?? '🎮'}
+                        {matchDisp.emoji}
                       </span>
                       <div className="min-w-0">
                         <div className="text-xs font-black flex items-center gap-1.5 truncate">
-                          <span>{match.gameName}</span>
+                          <span>{matchDisp.name}</span>
                           <span
                             style={{ color: 'var(--theme-muted-ink, #94A3B8)' }}
                             className="text-[10px] font-bold"
@@ -624,7 +726,8 @@ export function ScoreboardModal({
                       <span className="max-w-[78px] truncate">{match.winnerName}</span>
                     </div>
                   </div>
-                ))
+                  );
+                })
               )}
             </div>
           )}
@@ -717,6 +820,40 @@ export function ScoreboardModal({
                   </div>
                 </div>
 
+                {/* 5-Pill Category Mastery Strip */}
+                <div
+                  data-scoreboard-category-mastery="true"
+                  className="flex flex-wrap items-center gap-1.5 pt-0.5"
+                >
+                  {categoryMastery.map((cat) => (
+                    <span
+                      key={cat.id}
+                      style={{
+                        backgroundColor: 'var(--theme-surface, #FFFFFF)',
+                        borderColor:
+                          cat.played > 0
+                            ? 'var(--theme-accent-from, #FF6B8B)'
+                            : 'var(--theme-border, #FECDD3)',
+                        color: 'var(--theme-ink, #2D1B2E)',
+                      }}
+                      className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg border text-[10px] font-black whitespace-nowrap"
+                    >
+                      <span aria-hidden="true">{cat.emoji}</span>
+                      <span>{cat.label}</span>
+                      <span
+                        style={{
+                          color:
+                            cat.played > 0
+                              ? 'var(--theme-accent-from, #E11D48)'
+                              : 'var(--theme-muted-ink, #64748B)',
+                        }}
+                      >
+                        {cat.played}/{cat.total}
+                      </span>
+                    </span>
+                  ))}
+                </div>
+
                 {/* Top 5 Most-Played Games with Visual Progress Bars */}
                 <div className="space-y-1.5 pt-0.5">
                   <div
@@ -740,7 +877,7 @@ export function ScoreboardModal({
                           <div key={g.gameId} className="space-y-0.5">
                             <div className="flex items-center justify-between gap-2 text-[11px] font-extrabold">
                               <span className="truncate">
-                                #{i + 1} {GAME_EMOJI_MAP[g.gameId] ?? '🎮'} {g.gameName}
+                                #{i + 1} {g.emoji} {g.gameName}
                               </span>
                               <span
                                 style={{ color: 'var(--theme-accent-from, #E11D48)' }}

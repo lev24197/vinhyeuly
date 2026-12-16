@@ -18,35 +18,35 @@ export const WORD_SCRAMBLE_PACK_META: Record<WordScramblePack, WordScramblePackM
     label: 'Trộn Đủ Chủ Đề',
     shortLabel: 'Tất Cả',
     emoji: '✨',
-    description: 'Trộn ngẫu nhiên toàn bộ 104 từ khóa tiếng Việt siêu thú vị!',
+    description: 'Trộn ngẫu nhiên toàn bộ 140 từ khóa tiếng Việt siêu thú vị!',
   },
   love: {
     id: 'love',
     label: 'Tình Yêu',
     shortLabel: 'Tình Yêu',
     emoji: '💕',
-    description: '26 từ khóa hẹn hò, tỏ tình và kỷ niệm ngọt ngào của cặp đôi.',
+    description: '35 từ khóa hẹn hò, tỏ tình và kỷ niệm ngọt ngào của cặp đôi.',
   },
   food: {
     id: 'food',
     label: 'Ẩm Thực',
     shortLabel: 'Ẩm Thực',
     emoji: '🍜',
-    description: '26 món ngon Việt Nam & đồ uống quốc dân nghe là đói bụng.',
+    description: '35 món ngon Việt Nam & đồ uống quốc dân nghe là đói bụng.',
   },
   travel: {
     id: 'travel',
     label: 'Du Lịch',
     shortLabel: 'Du Lịch',
     emoji: '✈️',
-    description: '26 danh thắng Việt Nam & trải nghiệm vi vu đáng nhớ.',
+    description: '35 danh thắng Việt Nam & trải nghiệm vi vu đáng nhớ.',
   },
   daily: {
     id: 'daily',
     label: 'Đời Thường',
     shortLabel: 'Đời Thường',
     emoji: '🌟',
-    description: '26 từ khóa quen thuộc, vui nhộn trong cuộc sống hàng ngày.',
+    description: '35 từ khóa quen thuộc, vui nhộn trong cuộc sống hàng ngày.',
   },
 };
 
@@ -103,7 +103,7 @@ interface RawWordSeed {
 }
 
 const RAW_WORD_SEEDS: readonly RawWordSeed[] = [
-  // ======================== LOVE (26) ========================
+  // ======================== LOVE (35) ========================
   { id: 'ws_love_01', pack: 'love', display: 'HẸN HÒ', hint: 'Buổi gặp gỡ riêng tư đầy lãng mạn của hai đứa', emoji: '💕' },
   { id: 'ws_love_02', pack: 'love', display: 'TỎ TÌNH', hint: 'Nói ra ba chữ thương nhau lần đầu tiên', emoji: '💌' },
   { id: 'ws_love_03', pack: 'love', display: 'NẮM TAY', hint: 'Cử chỉ ấm áp khi đi dạo phố buổi tối', emoji: '🤝' },
@@ -130,8 +130,17 @@ const RAW_WORD_SEEDS: readonly RawWordSeed[] = [
   { id: 'ws_love_24', pack: 'love', display: 'TRĂNG MẬT', hint: 'Chuyến du lịch siêu ngọt sau ngày cưới', emoji: '🏝️' },
   { id: 'ws_love_25', pack: 'love', display: 'MÁI ẤM', hint: 'Ngôi nhà nhỏ đầy ắp tiếng cười của hai đứa', emoji: '🏡' },
   { id: 'ws_love_26', pack: 'love', display: 'NHỊP ĐẬP', hint: 'Âm thanh rộn ràng trong lồng ngực khi đứng gần', emoji: '💓' },
+  { id: 'ws_love_27', pack: 'love', display: 'ĐÈN TRỜI', hint: 'Ngọn đèn giấy mang điều ước bay cao giữa trời sao', emoji: '🏮' },
+  { id: 'ws_love_28', pack: 'love', display: 'BÌNH YÊN', hint: 'Cảm giác nhẹ nhõm dịu dàng nhất khi ở bên người thương', emoji: '🕊️' },
+  { id: 'ws_love_29', pack: 'love', display: 'CẦU HÔN', hint: 'Khoảnh khắc quỳ xuống trao nhẫn hứa bên nhau trọn đời', emoji: '💍' },
+  { id: 'ws_love_30', pack: 'love', display: 'TỰA VAI', hint: 'Cử chỉ nép đầu thật êm lên vai nhau nghe nhạc chiều', emoji: '💕' },
+  { id: 'ws_love_31', pack: 'love', display: 'HÔN TRÁN', hint: 'Cử chỉ nâng niu che chở đầy yêu thương và trân trọng', emoji: '😘' },
+  { id: 'ws_love_32', pack: 'love', display: 'VÒNG TAY', hint: 'Chỗ trú ấm áp nhất thế gian vào những ngày đông lạnh', emoji: '🤝' },
+  { id: 'ws_love_33', pack: 'love', display: 'TÌNH ĐẦU', hint: 'Rung động trong trẻo ngọt ngào khiến ta nhớ mãi không quên', emoji: '🌸' },
+  { id: 'ws_love_34', pack: 'love', display: 'CHUNG ĐÔI', hint: 'Sánh bước bên nhau trên mọi chặng đường dài phía trước', emoji: '💑' },
+  { id: 'ws_love_35', pack: 'love', display: 'CẢM ƠN', hint: 'Hai tiếng chân thành bày tỏ sự trân quý dành cho nửa kia', emoji: '💐' },
 
-  // ======================== FOOD (26) ========================
+  // ======================== FOOD (35) ========================
   { id: 'ws_food_01', pack: 'food', display: 'PHỞ BÒ', hint: 'Món nước quốc dân thơm lừng mùi quế hồi', emoji: '🍜' },
   { id: 'ws_food_02', pack: 'food', display: 'BÁNH MÌ', hint: 'Ổ vỏ giòn rụm kẹp pate thịt nướng rau thơm', emoji: '🥖' },
   { id: 'ws_food_03', pack: 'food', display: 'TRÀ SỮA', hint: 'Thức uống gây nghiện thêm trân châu đường đen', emoji: '🥤' },
@@ -158,8 +167,17 @@ const RAW_WORD_SEEDS: readonly RawWordSeed[] = [
   { id: 'ws_food_24', pack: 'food', display: 'BẮP RANG', hint: 'Món ăn vặt giòn thơm vị bơ caramel trong rạp phim', emoji: '🍿' },
   { id: 'ws_food_25', pack: 'food', display: 'MÌ TÔM', hint: 'Cứu tinh bụng đói lúc 11 giờ đêm thêm trứng chần', emoji: '🍳' },
   { id: 'ws_food_26', pack: 'food', display: 'BÁNH CHƯNG', hint: 'Món bánh vuông xanh lá dong truyền thống ngày Tết', emoji: '🍙' },
+  { id: 'ws_food_27', pack: 'food', display: 'BÚN RIÊU', hint: 'Tô bún đỏ au cà chua với gạch cua đồng thơm béo', emoji: '🍲' },
+  { id: 'ws_food_28', pack: 'food', display: 'BÁNH CĂN', hint: 'Bánh nướng khuôn đất nóng hổi chấm xíu mại xứ Đà Lạt', emoji: '🥞' },
+  { id: 'ws_food_29', pack: 'food', display: 'BÁNH BÈO', hint: 'Chén bột gạo nhỏ xinh rắc tôm cháy và hành phi thơm', emoji: '🍽️' },
+  { id: 'ws_food_30', pack: 'food', display: 'CAO LẦU', hint: 'Món sợi vàng trứ danh phố cổ Hội An kèm thịt xá xíu', emoji: '🍜' },
+  { id: 'ws_food_31', pack: 'food', display: 'CƠM LAM', hint: 'Gạo nếp nướng trong ống tre thơm mùi núi rừng Tây Bắc', emoji: '🍚' },
+  { id: 'ws_food_32', pack: 'food', display: 'BÁNH TÉT', hint: 'Đòn bánh trụ xanh lá chuối đặc trưng ngày Tết miền Nam', emoji: '🎋' },
+  { id: 'ws_food_33', pack: 'food', display: 'KEM BƠ', hint: 'Món tráng miệng béo mịn kết hợp bơ sáp và kem dừa mát', emoji: '🍨' },
+  { id: 'ws_food_34', pack: 'food', display: 'CÁ KHO', hint: 'Nồi đất kho tiêu đậm đà thơm phức siêu hao cơm nhà', emoji: '🐟' },
+  { id: 'ws_food_35', pack: 'food', display: 'XÔI GẤC', hint: 'Đĩa nếp đỏ cam rực rỡ mang sắc màu may mắn ngày lễ', emoji: '🍒' },
 
-  // ======================== TRAVEL (26) ========================
+  // ======================== TRAVEL (35) ========================
   { id: 'ws_travel_01', pack: 'travel', display: 'ĐÀ LẠT', hint: 'Thành phố ngàn hoa se lạnh săn mây cực đỉnh', emoji: '☁️' },
   { id: 'ws_travel_02', pack: 'travel', display: 'PHÚ QUỐC', hint: 'Đảo ngọc miền Tây nổi tiếng biển xanh hoàng hôn đẹp', emoji: '🏖️' },
   { id: 'ws_travel_03', pack: 'travel', display: 'HỘI AN', hint: 'Phố cổ lung linh đèn lồng bên dòng sông Hoài', emoji: '🏮' },
@@ -186,8 +204,17 @@ const RAW_WORD_SEEDS: readonly RawWordSeed[] = [
   { id: 'ws_travel_24', pack: 'travel', display: 'CHỢ ĐÊM', hint: 'Khu phố náo nhiệt bán đồ ăn vặt và quà lưu niệm buổi tối', emoji: '🎪' },
   { id: 'ws_travel_25', pack: 'travel', display: 'BÃI BIỂN', hint: 'Nơi có cát trắng nắng vàng và tiếng sóng vỗ rì rào', emoji: '🐚' },
   { id: 'ws_travel_26', pack: 'travel', display: 'ĐỈNH NÚI', hint: 'Nơi săn biển mây bồng bềnh sau chặng leo dốc mệt nghỉ', emoji: '🏔️' },
+  { id: 'ws_travel_27', pack: 'travel', display: 'LÝ SƠN', hint: 'Hòn đảo núi lửa nước trong xanh nổi tiếng tỏi thơm Quảng Ngãi', emoji: '🏝️' },
+  { id: 'ws_travel_28', pack: 'travel', display: 'CÁT BÀ', hint: 'Hòn đảo ngọc xanh mướt thuộc thành phố cảng Hải Phòng', emoji: '⛵' },
+  { id: 'ws_travel_29', pack: 'travel', display: 'VĨNH HY', hint: 'Vịnh biển xanh ngọc bích nằm gọn giữa núi rừng Ninh Thuận', emoji: '🌊' },
+  { id: 'ws_travel_30', pack: 'travel', display: 'TAM ĐẢO', hint: 'Thị trấn mờ sương gần Hà Nội có bốn mùa trong một ngày', emoji: '☁️' },
+  { id: 'ws_travel_31', pack: 'travel', display: 'TÀ XÙA', hint: 'Thiên đường săn mây nổi tiếng với sống lưng khủng long', emoji: '⛰️' },
+  { id: 'ws_travel_32', pack: 'travel', display: 'TRÀNG AN', hint: 'Quần thể di sản đi thuyền len qua hang động núi đá vôi', emoji: '🚣' },
+  { id: 'ws_travel_33', pack: 'travel', display: 'HẢI ĐĂNG', hint: 'Ngọn tháp đèn soi sáng dẫn lối tàu thuyền ngoài biển đêm', emoji: '🗼' },
+  { id: 'ws_travel_34', pack: 'travel', display: 'CÁP TREO', hint: 'Cabin lơ lửng trên cao ngắm trọn núi rừng và biển xanh', emoji: '🚠' },
+  { id: 'ws_travel_35', pack: 'travel', display: 'THÁC NƯỚC', hint: 'Dòng nước trắng xóa đổ ầm ầm từ vách đá cao giữa rừng', emoji: '💧' },
 
-  // ======================== DAILY (26) ========================
+  // ======================== DAILY (35) ========================
   { id: 'ws_daily_01', pack: 'daily', display: 'MÈO CON', hint: 'Hoàng thượng bốn chân hay ngủ nướng và kêu meo meo', emoji: '🐱' },
   { id: 'ws_daily_02', pack: 'daily', display: 'CÚN CON', hint: 'Người bạn trung thành vẫy đuôi mừng rơn khi chủ về', emoji: '🐶' },
   { id: 'ws_daily_03', pack: 'daily', display: 'CẦU VỒNG', hint: 'Dải bảy sắc lung linh xuất hiện trên trời sau cơn mưa', emoji: '🌈' },
@@ -214,6 +241,15 @@ const RAW_WORD_SEEDS: readonly RawWordSeed[] = [
   { id: 'ws_daily_24', pack: 'daily', display: 'MUA SẮM', hint: 'Dạo trung tâm thương mại hoặc chốt đơn online cực vui', emoji: '🛍️' },
   { id: 'ws_daily_25', pack: 'daily', display: 'TIẾNG CƯỜI', hint: 'Âm thanh vui tươi lan tỏa năng lượng tích cực mỗi ngày', emoji: '😄' },
   { id: 'ws_daily_26', pack: 'daily', display: 'ƯỚC MƠ', hint: 'Điều tốt đẹp hai đứa cùng ấp ủ thực hiện trong tương lai', emoji: '✨' },
+  { id: 'ws_daily_27', pack: 'daily', display: 'HEO ĐẤT', hint: 'Chú lợn sứ dễ thương giúp tiết kiệm quỹ đi chơi cuối năm', emoji: '🐷' },
+  { id: 'ws_daily_28', pack: 'daily', display: 'GỐI ÔM', hint: 'Vật mềm mại êm ái không thể thiếu trên giường mỗi tối', emoji: '🛏️' },
+  { id: 'ws_daily_29', pack: 'daily', display: 'KHĂN LEN', hint: 'Phụ kiện ấm áp quấn cổ mỗi khi gió mùa đông ùa về', emoji: '❄️' },
+  { id: 'ws_daily_30', pack: 'daily', display: 'NẾN THƠM', hint: 'Hũ sáp tỏa ánh sáng ấm và hương dịu nhẹ giúp thư giãn', emoji: '🕯️' },
+  { id: 'ws_daily_31', pack: 'daily', display: 'CHUÔNG GIÓ', hint: 'Vật treo cửa sổ ngân vang leng keng mỗi khi có gió mát', emoji: '🔔' },
+  { id: 'ws_daily_32', pack: 'daily', display: 'CỜ VUA', hint: 'Trò chơi trí tuệ kinh điển trên bàn sáu mươi tư ô đen trắng', emoji: '♟️' },
+  { id: 'ws_daily_33', pack: 'daily', display: 'BẮN BI', hint: 'Trò chơi dân gian tuổi thơ với những viên thủy tinh màu', emoji: '🔮' },
+  { id: 'ws_daily_34', pack: 'daily', display: 'THẢ DIỀU', hint: 'Niềm vui chiều hè chạy trên đồng cỏ gió lộng ngắm trời xanh', emoji: '🎈' },
+  { id: 'ws_daily_35', pack: 'daily', display: 'ĐÈN NGỦ', hint: 'Ánh sáng vàng dịu nhẹ đầu giường mang lại giấc mơ êm', emoji: '🌙' },
 ];
 
 export const WORD_SCRAMBLE_WORDS: readonly WordScrambleWordEntry[] = RAW_WORD_SEEDS.map(

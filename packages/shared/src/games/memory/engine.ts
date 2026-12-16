@@ -181,7 +181,7 @@ function buildRoundState(
 
   addLog(
     state,
-    '🧠',
+    '💡',
     `Ván ${round} (${cols}×${rows} — ${pairCount} cặp) bắt đầu! ${players[startIdx].name} lật thẻ trước.`,
     rng,
     players[startIdx].id

@@ -1,5 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import {
+  PET_SPECIES_LIST,
+  PET_STAGE_META,
   adoptCouplePet,
   awardPetTreats,
   feedCouplePet,
@@ -96,5 +98,42 @@ describe('couplePetStore — Thú Cưng Của Hai Đứa', () => {
     const tiredPlay = playWithCouplePet();
     expect(tiredPlay.played).toBe(false);
     expect(tiredPlay.error).toBeDefined();
+  });
+
+  it('exposes all 6 adorable pet species including matcha_panda & cream_penguin with zero strict tofu', () => {
+    expect(PET_SPECIES_LIST).toHaveLength(6);
+    expect(PET_SPECIES_LIST.map((s) => s.id)).toEqual([
+      'mochi_cat',
+      'butter_dog',
+      'cloud_bunny',
+      'peach_fox',
+      'matcha_panda',
+      'cream_penguin',
+    ]);
+
+    for (const sp of PET_SPECIES_LIST) {
+      for (const ch of `${sp.emoji} ${sp.name} ${sp.defaultName} ${sp.tagline}`) {
+        const cp = ch.codePointAt(0) ?? 0;
+        expect(cp >= 0x1f000 && cp <= 0x1f09f).toBe(false);
+        expect(cp >= 0x1f9c0 && cp <= 0x1f9ff).toBe(false);
+        expect(cp >= 0x1fa00).toBe(false);
+      }
+    }
+    for (const st of Object.values(PET_STAGE_META)) {
+      for (const ch of `${st.emoji} ${st.title}`) {
+        const cp = ch.codePointAt(0) ?? 0;
+        expect(cp >= 0x1f000 && cp <= 0x1f09f).toBe(false);
+        expect(cp >= 0x1f9c0 && cp <= 0x1f9ff).toBe(false);
+        expect(cp >= 0x1fa00).toBe(false);
+      }
+    }
+
+    const panda = adoptCouplePet('matcha_panda', 'Pao Nhỏ');
+    expect(panda.species).toBe('matcha_panda');
+    expect(getCouplePetSummary(panda)).toBe('🐼 Lv.1 · 🍪 3');
+
+    const penguin = adoptCouplePet('cream_penguin', 'Bông Tuyết');
+    expect(penguin.species).toBe('cream_penguin');
+    expect(getCouplePetSummary(penguin)).toBe('🐧 Lv.1 · 🍪 3');
   });
 });

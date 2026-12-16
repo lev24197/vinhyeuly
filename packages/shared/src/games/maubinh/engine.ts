@@ -132,7 +132,7 @@ function dealFreshRound(
 
   addLog(
     state,
-    '🀄',
+    '🎴',
     `Vòng ${round} Mậu Binh bắt đầu! Mỗi người xếp 13 lá thành 3 chi (Đầu 3 • Giữa 5 • Cuối 5).`,
     rng
   );

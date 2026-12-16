@@ -428,8 +428,8 @@ export function HangmanGame({
                     key={p.id}
                     className={`flex items-center gap-1.5 px-2 py-0.5 [@media(min-height:520px)]:px-3 [@media(min-height:520px)]:py-1 rounded-xl border text-xs transition-all ${
                       isActive
-                        ? 'glass-panel-dark bg-slate-950/82 border-amber-300/80 shadow-[0_0_12px_rgba(251,191,36,0.35)]'
-                        : 'bg-slate-950/40 border-white/15'
+                        ? 'bg-slate-950/90 border-amber-300/80 shadow-[0_0_12px_rgba(251,191,36,0.35)]'
+                        : 'bg-slate-950/55 border-white/15'
                     }`}
                   >
                     <span
@@ -463,7 +463,7 @@ export function HangmanGame({
           <div
             data-ui-slot="board"
             data-ui-label="Ô Chữ Bí Mật"
-            className="flex-1 min-h-0 rounded-3xl glass-panel-dark bg-slate-950/82 border border-rose-200/30 p-2.5 [@media(min-height:520px)]:p-5 flex flex-col items-center justify-center gap-2 [@media(min-height:520px)]:gap-4 overflow-hidden"
+            className="flex-1 min-h-0 rounded-3xl bg-slate-950/90 border border-rose-200/30 p-2.5 [@media(min-height:520px)]:p-5 flex flex-col items-center justify-center gap-2 [@media(min-height:520px)]:gap-4 overflow-hidden shadow-xl"
           >
             {/* Mascot + Category & Hint */}
             <div className="w-full flex items-center justify-center gap-3 [@media(min-height:520px)]:gap-5">
@@ -549,7 +549,7 @@ export function HangmanGame({
         <div
           data-ui-slot="hand"
           data-ui-label="Bàn Phím Chữ Cái"
-          className="w-[238px] sm:w-[290px] [@media(min-height:520px)]:w-[340px] shrink-0 h-full rounded-3xl glass-panel-dark bg-slate-950/82 border border-white/20 p-2 [@media(min-height:520px)]:p-3.5 flex flex-col justify-between gap-1.5 min-h-0"
+          className="w-[238px] sm:w-[290px] [@media(min-height:520px)]:w-[340px] shrink-0 h-full rounded-3xl bg-slate-950/90 border border-white/20 p-2 [@media(min-height:520px)]:p-3.5 flex flex-col justify-between gap-1.5 min-h-0 shadow-xl"
         >
           <div className="flex items-center justify-between px-1">
             <span className="text-[11px] [@media(min-height:520px)]:text-xs font-black text-rose-100">
@@ -600,8 +600,8 @@ export function HangmanGame({
 
       {/* Custom Word Setter Modal */}
       {state.phase === 'setting_word' && (
-        <div className="fixed inset-0 z-40 flex items-center justify-center bg-slate-950/70 backdrop-blur-sm p-3">
-          <div className="w-full max-w-md rounded-3xl glass-panel-dark bg-slate-950/90 border border-rose-300/50 p-4 [@media(min-height:520px)]:p-6 shadow-2xl space-y-3">
+        <div className="fixed inset-0 z-40 flex items-center justify-center bg-slate-950/80 p-3">
+          <div className="w-full max-w-md rounded-3xl bg-slate-950/95 border border-rose-300/50 p-4 [@media(min-height:520px)]:p-6 shadow-2xl space-y-3">
             {isMySettingTurn ? (
               <form onSubmit={handleCustomWordSubmit} className="space-y-3">
                 <h2 className="text-base [@media(min-height:520px)]:text-xl font-black text-rose-100">
@@ -643,8 +643,8 @@ export function HangmanGame({
 
       {/* Round Over / Game Over Centered Modal */}
       {(state.phase === 'round_over' || state.phase === 'game_over') && (
-        <div className="fixed inset-0 z-40 flex items-center justify-center bg-slate-950/65 backdrop-blur-sm p-3">
-          <div className="w-full max-w-md rounded-3xl glass-panel-dark bg-slate-950/90 border border-rose-300/50 p-4 [@media(min-height:520px)]:p-6 text-center shadow-2xl space-y-2.5">
+        <div className="fixed inset-0 z-40 flex items-center justify-center bg-slate-950/80 p-3">
+          <div className="w-full max-w-md rounded-3xl bg-slate-950/95 border border-rose-300/50 p-4 [@media(min-height:520px)]:p-6 text-center shadow-2xl space-y-2.5">
             <div className="inline-flex items-center justify-center w-11 h-11 rounded-2xl bg-rose-400/25 border border-rose-300/60 text-amber-200 mx-auto">
               <Trophy className="w-6 h-6" />
             </div>
@@ -705,8 +705,8 @@ export function HangmanGame({
 
       {/* Rules Modal */}
       {showRules && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 backdrop-blur-sm p-3">
-          <div className="w-full max-w-md rounded-3xl glass-panel-dark bg-slate-950/90 border border-white/20 p-4 space-y-2.5 text-left">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-3">
+          <div className="w-full max-w-md rounded-3xl bg-slate-950/95 border border-white/20 p-4 space-y-2.5 text-left shadow-2xl">
             <div className="flex items-center justify-between">
               <h3 className="font-black text-base text-rose-200">🎋 Luật Đuổi Chữ Tiếng Việt</h3>
               <button
@@ -729,7 +729,7 @@ export function HangmanGame({
 
       {/* Chat Drawer */}
       {showChat && onSendChat && (
-        <div className="fixed right-2 top-11 bottom-2 w-64 sm:w-72 z-40 rounded-2xl glass-panel-dark bg-slate-950/90 border border-white/20 flex flex-col overflow-hidden shadow-2xl">
+        <div className="fixed right-2 top-11 bottom-2 w-64 sm:w-72 z-40 rounded-2xl bg-slate-950/95 border border-white/20 flex flex-col overflow-hidden shadow-2xl">
           <div className="flex items-center justify-between px-3 py-2 border-b border-white/15">
             <span className="text-xs font-black text-rose-100">💬 Trò chuyện</span>
             <button

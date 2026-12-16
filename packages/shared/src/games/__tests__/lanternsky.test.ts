@@ -41,7 +41,7 @@ function findHighUnicodeChars(text: string): string[] {
   const hits: string[] = [];
   for (const ch of Array.from(text)) {
     const cp = ch.codePointAt(0) ?? 0;
-    if ((cp >= 0x1f9c0 && cp <= 0x1f9ff) || cp >= 0x1fa70) {
+    if ((cp >= 0x1f000 && cp <= 0x1f09f) || (cp >= 0x1f9c0 && cp <= 0x1f9ff) || cp >= 0x1fa00) {
       hits.push(`${ch}(U+${cp.toString(16).toUpperCase()})`);
     }
   }
@@ -49,8 +49,8 @@ function findHighUnicodeChars(text: string): string[] {
 }
 
 describe('lanternsky (Game #100 — Đèn Trời Ước Nguyện)', () => {
-  it('provides 60 unique poetic Vietnamese wishes (15 per theme x 4) with zero high-Unicode tofu', () => {
-    expect(LANTERN_WISHES).toHaveLength(60);
+  it('provides 80 unique poetic Vietnamese wishes (20 per theme x 4) with strict zero tofu', () => {
+    expect(LANTERN_WISHES).toHaveLength(80);
 
     const ids = new Set<string>();
     const texts = new Set<string>();
@@ -67,11 +67,11 @@ describe('lanternsky (Game #100 — Đèn Trời Ước Nguyện)', () => {
       tofuHits.push(...findHighUnicodeChars(wish.text), ...findHighUnicodeChars(wish.emoji));
     }
 
-    expect(ids.size).toBe(60);
-    expect(texts.size).toBe(60);
+    expect(ids.size).toBe(80);
+    expect(texts.size).toBe(80);
 
     for (const theme of LANTERN_WISH_THEMES) {
-      expect(perThemeCount[theme]).toBe(15);
+      expect(perThemeCount[theme]).toBe(20);
     }
 
     for (const theme of LANTERN_THEME_ORDER) {

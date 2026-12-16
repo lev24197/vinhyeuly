@@ -551,7 +551,7 @@ export function SelectedBlockInspector({
       data-ui-editor-chrome="true"
       className={
         isMobile
-          ? 'fixed bottom-1.5 left-1/2 -translate-x-1/2 z-[62] w-[min(calc(100%-12px),560px)] rounded-2xl bg-slate-950/92 border border-white/20 backdrop-blur-md shadow-2xl px-2.5 py-1.5 text-slate-100'
+          ? 'fixed bottom-1.5 left-1/2 -translate-x-1/2 z-[62] w-[min(calc(100%-12px),560px)] rounded-2xl bg-slate-950/96 border border-white/20 shadow-2xl px-2.5 py-1.5 text-slate-100'
           : 'shrink-0 bg-slate-950/95 border-t border-white/15 px-3 py-2 text-slate-100'
       }
     >
@@ -933,7 +933,7 @@ export function SaveDefaultsModal({
     <div
       data-ui-editor-chrome="true"
       onClick={onClose}
-      className="fixed inset-0 z-[70] bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-2.5 sm:p-4"
+      className="fixed inset-0 z-[70] bg-slate-950/82 flex items-center justify-center p-2.5 sm:p-4"
     >
       <div
         onClick={(e) => e.stopPropagation()}

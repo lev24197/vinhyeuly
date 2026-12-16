@@ -59,7 +59,7 @@ function forceDrawingWord(state: DrawGuessState, wordEntry: DrawWordEntry, start
 }
 
 describe('DrawGuess Word Bank & Vietnamese Normalization', () => {
-  it('contains at least 217 unique Vietnamese words across all 5 categories with zero tofu emojis', () => {
+  it('contains 280 unique Vietnamese words across all 5 categories (56 each) with strict zero tofu emojis', () => {
     expect(DRAW_CATEGORIES).toEqual([
       'Hẹn hò & Tình yêu',
       'Đồ ăn Việt Nam',
@@ -67,7 +67,7 @@ describe('DrawGuess Word Bank & Vietnamese Normalization', () => {
       'Du lịch & Địa danh',
       'Đời sống vui nhộn',
     ]);
-    expect(DRAW_WORD_BANK.length).toBeGreaterThanOrEqual(217);
+    expect(DRAW_WORD_BANK.length).toBe(280);
 
     const rawSet = new Set<string>();
     const normalizedSet = new Set<string>();
@@ -79,8 +79,9 @@ describe('DrawGuess Word Bank & Vietnamese Normalization', () => {
       expect(DRAW_CATEGORIES).toContain(entry.category);
       for (const ch of `${entry.word} ${entry.category}`) {
         const cp = ch.codePointAt(0) ?? 0;
+        expect(cp >= 0x1f000 && cp <= 0x1f09f).toBe(false);
         expect(cp >= 0x1f9c0 && cp <= 0x1f9ff).toBe(false);
-        expect(cp >= 0x1fa70).toBe(false);
+        expect(cp >= 0x1fa00).toBe(false);
       }
 
       rawSet.add(entry.word);
@@ -92,7 +93,7 @@ describe('DrawGuess Word Bank & Vietnamese Normalization', () => {
     expect(normalizedSet.size).toBe(DRAW_WORD_BANK.length);
 
     for (const cat of DRAW_CATEGORIES) {
-      expect(perCategory.get(cat) ?? 0).toBeGreaterThanOrEqual(42);
+      expect(perCategory.get(cat) ?? 0).toBe(56);
     }
   });
 

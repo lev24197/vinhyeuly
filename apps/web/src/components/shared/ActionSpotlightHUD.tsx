@@ -325,10 +325,10 @@ export function ActionSpotlightHUD({
         <div
           key={toast.uid}
           data-spotlight-mode="move"
-          className={`anim-move-spotlight glass-panel-dark inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 shadow-xl border ${
+          className={`anim-move-spotlight inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 shadow-xl border ${
             toast.isBotActor
-              ? 'border-amber-300/55 bg-slate-950/90'
-              : 'border-rose-300/45 bg-slate-950/88'
+              ? 'border-amber-300/60 bg-slate-950/95'
+              : 'border-rose-300/50 bg-slate-950/94'
           } text-slate-50 max-w-full`}
         >
           <span
@@ -354,7 +354,7 @@ export function ActionSpotlightHUD({
       ) : botThinkingInfo ? (
         <div
           data-spotlight-mode="thinking"
-          className="anim-move-spotlight glass-panel-dark inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 shadow-xl border border-amber-300/45 bg-slate-950/88 text-slate-50 max-w-full"
+          className="anim-move-spotlight inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 shadow-xl border border-amber-300/50 bg-slate-950/94 text-slate-50 max-w-full"
         >
           <span
             aria-hidden="true"

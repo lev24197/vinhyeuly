@@ -254,10 +254,7 @@ export function DrawGuessGame({
     const { width, height } = canvasDimsRef.current;
     if (width <= 0 || height <= 0) return;
 
-    const dpr =
-      typeof window !== 'undefined'
-        ? Math.min(window.devicePixelRatio || 1, getCanvas2DMaxDpr())
-        : 1;
+    const dpr = typeof window !== 'undefined' ? getCanvas2DMaxDpr() : 1;
     const targetW = Math.max(1, Math.floor(width * dpr));
     const targetH = Math.max(1, Math.floor(height * dpr));
 
@@ -600,7 +597,7 @@ export function DrawGuessGame({
       <header
         data-ui-slot="header"
         data-ui-label="Thanh Tiêu Đề"
-        className="relative h-10 sm:h-12 [@media(max-height:500px)]:h-9 shrink-0 px-2 sm:px-4 bg-white/88 backdrop-blur-md border-b border-rose-200/75 flex items-center justify-between gap-2 z-20"
+        className="relative h-10 sm:h-12 [@media(max-height:500px)]:h-9 shrink-0 px-2 sm:px-4 bg-white/95 border-b border-rose-200/75 flex items-center justify-between gap-2 z-20"
       >
         {/* Left: Back + Title + Round */}
         <div className="flex items-center gap-1.5 sm:gap-2 min-w-0 shrink-0">
@@ -797,7 +794,7 @@ export function DrawGuessGame({
 
             {/* In-Canvas Overlay: CHOOSING_WORD */}
             {state.phase === 'choosing_word' && (
-              <div className="absolute inset-0 z-10 bg-[#FFF8F3]/92 backdrop-blur-xs flex items-center justify-center p-2 sm:p-4">
+              <div className="absolute inset-0 z-10 bg-[#FFF8F3]/96 flex items-center justify-center p-2 sm:p-4">
                 {isDrawer && drawer ? (
                   <div className="w-full max-w-lg text-center space-y-2 sm:space-y-4 animate-pop-in">
                     <div>
@@ -859,7 +856,7 @@ export function DrawGuessGame({
 
             {/* In-Canvas Overlay: ROUND_SUMMARY */}
             {state.phase === 'round_summary' && (
-              <div className="absolute inset-0 z-10 bg-[#2D1B2E]/35 backdrop-blur-[2px] flex items-center justify-center p-2 sm:p-4">
+              <div className="absolute inset-0 z-10 bg-[#2D1B2E]/65 flex items-center justify-center p-2 sm:p-4">
                 <div
                   key={`draw_sum_${state.round}_${state.turnInRound}`}
                   className="anim-tile-pop w-full max-w-sm bg-white/95 rounded-2xl sm:rounded-3xl border-2 border-amber-200 shadow-xl p-3 sm:p-5 text-center space-y-2 sm:space-y-3"
@@ -922,7 +919,7 @@ export function DrawGuessGame({
 
             {/* In-Canvas Overlay: GAME_OVER */}
             {state.phase === 'game_over' && (
-              <div className="absolute inset-0 z-20 bg-[#2D1B2E]/50 backdrop-blur-xs flex items-center justify-center p-2 sm:p-4">
+              <div className="absolute inset-0 z-20 bg-[#2D1B2E]/72 flex items-center justify-center p-2 sm:p-4">
                 <div className="w-full max-w-md max-h-full overflow-y-auto bg-white rounded-2xl sm:rounded-3xl border-4 border-amber-200 shadow-2xl p-3 sm:p-5 text-center space-y-2.5 sm:space-y-4 animate-pop-in">
                   <div className="flex items-center justify-center gap-2">
                     <div className="w-9 h-9 sm:w-12 sm:h-12 rounded-2xl bg-gradient-to-br from-amber-300 to-rose-400 flex items-center justify-center text-white shadow-md shrink-0">
@@ -1151,7 +1148,7 @@ export function DrawGuessGame({
           className="w-[210px] md:w-[235px] lg:w-[320px] shrink-0 h-full flex flex-col gap-1.5 min-h-0"
         >
           {/* Compact Player Scores */}
-          <div className="shrink-0 glass-panel-v3 rounded-xl bg-white/92 p-1.5">
+          <div className="shrink-0 rounded-xl bg-white/95 border border-rose-200/70 shadow-sm p-1.5">
             <div className="grid grid-cols-2 gap-1">
               {state.players.map((p, idx) => {
                 const isCurrDrawer = idx === state.drawerIndex;
@@ -1188,7 +1185,7 @@ export function DrawGuessGame({
           </div>
 
           {/* Live Guess Stream */}
-          <div className="flex-1 min-h-0 glass-panel-v3 rounded-xl bg-white/92 p-2 flex flex-col overflow-hidden">
+          <div className="flex-1 min-h-0 rounded-xl bg-white/95 border border-rose-200/70 shadow-sm p-2 flex flex-col overflow-hidden">
             <div className="flex-1 min-h-0 overflow-y-auto space-y-1 pr-0.5">
               {state.guesses.length === 0 ? (
                 <div className="h-full flex flex-col items-center justify-center text-center px-2 text-slate-400">
@@ -1234,7 +1231,7 @@ export function DrawGuessGame({
           </div>
 
           {/* Quick Emoji Reactions */}
-          <div className="shrink-0 glass-panel-v3 flex items-center justify-between gap-1 px-1.5 py-1 rounded-xl bg-white/92">
+          <div className="shrink-0 flex items-center justify-between gap-1 px-1.5 py-1 rounded-xl bg-white/95 border border-rose-200/70 shadow-sm">
             {QUICK_REACTIONS.map((emoji) => (
               <button
                 key={emoji}

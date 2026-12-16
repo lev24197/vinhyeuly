@@ -39,7 +39,7 @@ export function normalizeHangmanPhrase(text: string): string {
 }
 
 const RAW_DICTIONARY: readonly HangmanWordEntry[] = [
-  // ======================== 1. ẨM THỰC 🍜 (58 entries) ========================
+  // ======================== 1. ẨM THỰC 🍜 (72 entries) ========================
   { word: 'Phở bò tái', category: 'Ẩm thực 🍜', hint: 'Món nước quốc hồn quốc túy với nước dùng xương ngọt thanh' },
   { word: 'Bánh mì thịt', category: 'Ẩm thực 🍜', hint: 'Ổ giòn rụm kẹp pate, chả lụa và đồ chua' },
   { word: 'Bún chả Hà Nội', category: 'Ẩm thực 🍜', hint: 'Thịt nướng than hoa chấm nước mắm đu đủ xanh' },
@@ -98,8 +98,22 @@ const RAW_DICTIONARY: readonly HangmanWordEntry[] = [
   { word: 'Bánh đúc nóng', category: 'Ẩm thực 🍜', hint: 'Bát bột dẻo sánh mịn chan nước mắm ngọt và thịt xào mộc nhĩ' },
   { word: 'Bánh mì nướng muối ớt', category: 'Ẩm thực 🍜', hint: 'Ổ ép dẹt quết bơ cay giòn rụm phủ chà bông và hành lá' },
   { word: 'Gà rán sốt mật ong', category: 'Ẩm thực 🍜', hint: 'Lớp vỏ giòn tan áo sốt ngọt thơm cực cuốn khi xem phim' },
+  { word: 'Bún thịt nướng', category: 'Ẩm thực 🍜', hint: 'Thịt ướp sả nướng thơm lừng ăn kèm chả giò, đậu phộng rang' },
+  { word: 'Cháo sườn quẩy giòn', category: 'Ẩm thực 🍜', hint: 'Bát cháo xay mịn nóng hổi rắc ruốc bông cho chiều gió se lạnh' },
+  { word: 'Bánh canh cua', category: 'Ẩm thực 🍜', hint: 'Nước dùng sánh sệt đầy thịt cua biển, chả và trứng cút' },
+  { word: 'Sườn xào chua ngọt', category: 'Ẩm thực 🍜', hint: 'Món cơm nhà quốc dân bóng đẹp vị hài hòa ai cũng mê' },
+  { word: 'Tàu hũ trân châu', category: 'Ẩm thực 🍜', hint: 'Chén đậu hũ mềm mịn chan nước đường gừng thơm ngọt' },
+  { word: 'Bánh nậm xứ Huế', category: 'Ẩm thực 🍜', hint: 'Bánh bột gạo hình chữ nhật gói lá dong nhân tôm thịt bằm' },
+  { word: 'Gà hấp lá chanh', category: 'Ẩm thực 🍜', hint: 'Thịt ngọt mềm thơm nồng hương lá chấm muối tiêu ớt xanh' },
+  { word: 'Mực nướng sa tế', category: 'Ẩm thực 🍜', hint: 'Hải sản nướng than hồng giòn sần sật cay nồng bắt miệng' },
+  { word: 'Bánh bò thốt nốt', category: 'Ẩm thực 🍜', hint: 'Món bánh vàng ươm rễ tre thơm lừng đặc sản miền Tây' },
+  { word: 'Bún thang Hà Nội', category: 'Ẩm thực 🍜', hint: 'Tô bún tinh tế bày biện trứng tráng thái chỉ, giò lụa, thịt gà' },
+  { word: 'Sữa đậu nành nóng', category: 'Ẩm thực 🍜', hint: 'Ly thức uống thơm bùi làm ấm lòng du khách đêm Đà Lạt' },
+  { word: 'Chè bưởi cốt dừa', category: 'Ẩm thực 🍜', hint: 'Vỏ bưởi giòn sần sật nấu đậu xanh chan nước dừa béo ngậy' },
+  { word: 'Phở cuốn Ngũ Xã', category: 'Ẩm thực 🍜', hint: 'Bánh phở tươi cuộn bò xào rau thơm chấm nước mắm chua ngọt' },
+  { word: 'Nem chua rán giòn', category: 'Ẩm thực 🍜', hint: 'Món ăn vặt Hà thành chiên vàng ruộm chấm tương ớt cay' },
 
-  // ======================== 2. ĐỊA DANH 🏖️ (58 entries) ========================
+  // ======================== 2. ĐỊA DANH 🏖️ (72 entries) ========================
   { word: 'Vịnh Hạ Long', category: 'Địa danh 🏖️', hint: 'Kỳ quan thiên nhiên thế giới với hàng ngàn đảo đá vôi' },
   { word: 'Phố cổ Hội An', category: 'Địa danh 🏖️', hint: 'Đô thị cổ rực rỡ đèn lồng bên dòng sông Hoài thơ mộng' },
   { word: 'Thành phố Đà Lạt', category: 'Địa danh 🏖️', hint: 'Xứ sở ngàn hoa chìm trong sương mờ trên cao nguyên Lâm Viên' },
@@ -158,8 +172,22 @@ const RAW_DICTIONARY: readonly HangmanWordEntry[] = [
   { word: 'Sông Nho Quế', category: 'Địa danh 🏖️', hint: 'Dòng nước xanh ngọc bích uốn lượn như dải lụa dưới hẻm Tu Sản' },
   { word: 'Núi Langbiang', category: 'Địa danh 🏖️', hint: 'Đỉnh núi huyền thoại gắn liền chuyện tình lãng mạn ở Lâm Đồng' },
   { word: 'Vịnh Lan Hạ', category: 'Địa danh 🏖️', hint: 'Vịnh biển yên bình với hàng trăm đảo nhỏ ôm trọn quanh Cát Bà' },
+  { word: 'Chùa Một Cột', category: 'Địa danh 🏖️', hint: 'Ngôi chùa kiến trúc hoa sen độc đáo nghìn năm tuổi tại Hà Nội' },
+  { word: 'Làng cổ Đường Lâm', category: 'Địa danh 🏖️', hint: 'Ngôi làng đá ong cổ kính lưu giữ hồn quê Bắc Bộ xưa' },
+  { word: 'Bãi biển Kỳ Co', category: 'Địa danh 🏖️', hint: 'Vịnh biển hai màu nước trong xanh như ngọc tại Quy Nhơn' },
+  { word: 'Hồ Tuyền Lâm', category: 'Địa danh 🏖️', hint: 'Mặt hồ phẳng lặng bao quanh bởi rừng thông xanh mát ở Đà Lạt' },
+  { word: 'Bãi Sao Phú Quốc', category: 'Địa danh 🏖️', hint: 'Bãi cát trắng mịn như kem nổi tiếng có nhiều sao biển đỏ' },
+  { word: 'Đỉnh Bàn Cờ', category: 'Địa danh 🏖️', hint: 'Điểm ngắm toàn cảnh thành phố Đà Nẵng từ trên đỉnh Sơn Trà' },
+  { word: 'Suối Mơ thơ mộng', category: 'Địa danh 🏖️', hint: 'Dòng nước trong vắt chảy róc rách tạo hồ tắm thiên nhiên mát lạnh' },
+  { word: 'Thác Pongour hùng vĩ', category: 'Địa danh 🏖️', hint: 'Thác nước bảy tầng bậc đá kỳ vĩ được mệnh danh Nam Thiên đệ nhất thác' },
+  { word: 'Hang Múa Ninh Bình', category: 'Địa danh 🏖️', hint: 'Chinh phục gần 500 bậc đá ngắm trọn cánh đồng lúa Tam Cốc' },
+  { word: 'Đầm Lập An Huế', category: 'Địa danh 🏖️', hint: 'Đầm nước lợ soi bóng dãy núi Bạch Mã đẹp tựa chốn tiên cảnh' },
+  { word: 'Bãi biển Lăng Cô', category: 'Địa danh 🏖️', hint: 'Vịnh biển cong mềm mại nằm ngay chân đèo Hải Vân thơ mộng' },
+  { word: 'Cầu Tình Yêu Đà Nẵng', category: 'Địa danh 🏖️', hint: 'Cây cầu ven sông Hàn gắn hàng ngàn ổ khóa của các cặp đôi' },
+  { word: 'Đồi thông hai mộ', category: 'Địa danh 🏖️', hint: 'Địa danh gắn liền câu chuyện tình buồn lãng mạn xứ sương mù' },
+  { word: 'Vườn quốc gia Ba Vì', category: 'Địa danh 🏖️', hint: 'Khu rừng xanh rì rực rỡ sắc hoa dã quỳ vàng mỗi cuối thu' },
 
-  // ======================== 3. HẸN HÒ 💕 (58 entries) ========================
+  // ======================== 3. HẸN HÒ 💕 (72 entries) ========================
   { word: 'Nắm tay đi dạo', category: 'Hẹn hò 💕', hint: 'Khoảnh khắc ngọt ngào đơn giản nhất mỗi buổi tối mát trời' },
   { word: 'Xem phim cuối tuần', category: 'Hẹn hò 💕', hint: 'Buổi hẹn quen thuộc với hộp bắp rang bơ thơm phức' },
   { word: 'Hoàng hôn trên biển', category: 'Hẹn hò 💕', hint: 'Bầu trời cam tím rực rỡ khi mặt trời dần khuất sau sóng' },
@@ -218,8 +246,22 @@ const RAW_DICTIONARY: readonly HangmanWordEntry[] = [
   { word: 'Trà sữa chiều mưa', category: 'Hẹn hò 💕', hint: 'Combo ngọt ngào chữa lành mọi cơn dỗi hờn trong năm giây' },
   { word: 'Hát karaoke đôi', category: 'Hẹn hò 💕', hint: 'Song ca hết mình từ nhạc tình đến remix mà chẳng ngại lạc tông' },
   { word: 'Bình yên bên nhau', category: 'Hẹn hò 💕', hint: 'Cảm giác nhẹ nhõm nhất thế gian khi có người thương kề cạnh' },
+  { word: 'Thả đèn trời ước nguyện', category: 'Hẹn hò 💕', hint: 'Viết lời chúc đẹp rồi cùng nhìn ngọn đèn bay cao giữa trời sao' },
+  { word: 'Hẹn hò tiệm sách', category: 'Hẹn hò 💕', hint: 'Cùng chọn sách hay cho nhau trong không gian yên tĩnh thơm mùi giấy' },
+  { word: 'Đi dạo bờ sông', category: 'Hẹn hò 💕', hint: 'Bước chậm rãi đón gió mát lắng nghe tiếng nước chảy rì rào' },
+  { word: 'Săn mây sáng sớm', category: 'Hẹn hò 💕', hint: 'Quấn khăn ấm nắm tay nhau đón ánh mặt trời trên biển mây trắng' },
+  { word: 'Làm gốm cuối tuần', category: 'Hẹn hò 💕', hint: 'Tự nặn cặp cốc xinh xắn đánh dấu kỷ niệm dễ thương của hai đứa' },
+  { word: 'Tự tay nướng bánh', category: 'Hẹn hò 💕', hint: 'Vào bếp lấm lem bột mì nhưng tạo ra chiếc bánh ngọt lịm yêu thương' },
+  { word: 'Biệt danh siêu cưng', category: 'Hẹn hò 💕', hint: 'Cách gọi riêng thân mật chỉ dành duy nhất cho người thương' },
+  { word: 'Nghe nhạc dưới mưa', category: 'Hẹn hò 💕', hint: 'Pha ly trà nóng lắng nghe bản acoustic dịu dàng ngoài cửa sổ' },
+  { word: 'Viết sổ kỷ niệm', category: 'Hẹn hò 💕', hint: 'Ghi chép lại những chuyến đi và ngày vui đáng nhớ của cặp đôi' },
+  { word: 'Đạp vịt trên hồ', category: 'Hẹn hò 💕', hint: 'Trò chơi hẹn hò kinh điển vừa đạp mệt vừa cười khanh khách' },
+  { word: 'Cùng nuôi bé mèo', category: 'Hẹn hò 💕', hint: 'Đón thêm thành viên bốn chân lông xù khiến ngôi nhà thêm rộn ràng' },
+  { word: 'Chụp ảnh hoàng hôn', category: 'Hẹn hò 💕', hint: 'Lưu lại bóng hai người đứng cạnh nhau ngược ánh nắng chiều vàng' },
+  { word: 'Nhắn tin chúc buổi sáng', category: 'Hẹn hò 💕', hint: 'Dòng tin đầu ngày tiếp thêm năng lượng tích cực cho người yêu' },
+  { word: 'Hẹn ước năm sau', category: 'Hẹn hò 💕', hint: 'Cùng lên danh sách những vùng đất mới sẽ nắm tay nhau đặt chân tới' },
 
-  // ======================== 4. THÀNH NGỮ 📜 (58 entries) ========================
+  // ======================== 4. THÀNH NGỮ 📜 (72 entries) ========================
   { word: 'Ăn quả nhớ kẻ trồng cây', category: 'Thành ngữ 📜', hint: 'Nhắc nhở lòng biết ơn với người đã tạo ra thành quả' },
   { word: 'Uống nước nhớ nguồn', category: 'Thành ngữ 📜', hint: 'Đạo lý truyền thống luôn tưởng nhớ cội nguồn tổ tiên' },
   { word: 'Có công mài sắt', category: 'Thành ngữ 📜', hint: 'Kiên trì nỗ lực bền bỉ ắt sẽ gặt hái thành công' },
@@ -278,8 +320,22 @@ const RAW_DICTIONARY: readonly HangmanWordEntry[] = [
   { word: 'Một giọt máu đào', category: 'Thành ngữ 📜', hint: 'Tình cảm ruột thịt gia đình luôn sâu nặng và quý giá nhất' },
   { word: 'Đi hỏi già về nhà hỏi trẻ', category: 'Thành ngữ 📜', hint: 'Người lớn nhiều kinh nghiệm còn trẻ nhỏ lại rất thật thà' },
   { word: 'Giấy rách phải giữ lấy lề', category: 'Thành ngữ 📜', hint: 'Dù hoàn cảnh khó khăn vẫn luôn giữ gìn phẩm giá và nề nếp' },
+  { word: 'Bầu ơi thương lấy bí cùng', category: 'Thành ngữ 📜', hint: 'Câu ca dao khuyên người một nhà luôn yêu thương đùm bọc nhau' },
+  { word: 'Đói cho sạch rách cho thơm', category: 'Thành ngữ 📜', hint: 'Dù thiếu thốn vẫn giữ vững lòng tự trọng và sống ngay thẳng' },
+  { word: 'Một điều nhịn chín điều lành', category: 'Thành ngữ 📜', hint: 'Biết nhường nhịn bình tĩnh sẽ giữ được hòa khí yên vui' },
+  { word: 'Cười người hôm trước hôm sau người cười', category: 'Thành ngữ 📜', hint: 'Nhắc nhở không nên chê bai người khác khi họ gặp chuyện không may' },
+  { word: 'Học thầy không tày học bạn', category: 'Thành ngữ 📜', hint: 'Học hỏi lẫn nhau từ bạn bè đồng trang lứa cũng vô cùng quý giá' },
+  { word: 'Ăn kỹ no lâu cày sâu tốt lúa', category: 'Thành ngữ 📜', hint: 'Làm bất cứ việc gì kỹ lưỡng cẩn thận cũng mang lại kết quả bền vững' },
+  { word: 'Tích tiểu thành đại', category: 'Thành ngữ 📜', hint: 'Gom góp những điều nhỏ bé đều đặn sẽ tạo nên thành tựu to lớn' },
+  { word: 'Mười phân vẹn mười', category: 'Thành ngữ 📜', hint: 'Khen ngợi điều gì đó hoàn hảo toàn diện không có điểm chê' },
+  { word: 'Gừng càng già càng cay', category: 'Thành ngữ 📜', hint: 'Người từng trải nhiều kinh nghiệm lại càng bản lĩnh và sâu sắc' },
+  { word: 'Đường đi hay tối nói dối hay cùng', category: 'Thành ngữ 📜', hint: 'Khuyên sống chân thật vì lời nói gian dối sớm muộn cũng bị lộ' },
+  { word: 'Xa mặt cách lòng', category: 'Thành ngữ 📜', hint: 'Nhắc các cặp đôi xa nhau càng cần quan tâm giữ lửa yêu thương' },
+  { word: 'Yêu nhau mấy núi cũng trèo', category: 'Thành ngữ 📜', hint: 'Tình yêu chân thành giúp vượt qua mọi khoảng cách và trở ngại' },
+  { word: 'Một nụ cười bằng mười thang thuốc bổ', category: 'Thành ngữ 📜', hint: 'Tinh thần lạc quan vui vẻ là liều thuốc tuyệt vời nhất cho sức khỏe' },
+  { word: 'Cây ngay không sợ chết đứng', category: 'Thành ngữ 📜', hint: 'Người sống ngay thẳng trong sạch không ngại bất kỳ lời đàm tiếu nào' },
 
-  // ======================== 5. ĐỜI SỐNG ✨ (58 entries) ========================
+  // ======================== 5. ĐỜI SỐNG ✨ (72 entries) ========================
   { word: 'Cầu vồng sau mưa', category: 'Đời sống ✨', hint: 'Dải bảy sắc rực rỡ xuất hiện trên bầu trời khi nắng hửng lên' },
   { word: 'Đèn lồng trung thu', category: 'Đời sống ✨', hint: 'Món đồ chơi tỏa sáng lung linh rước đi khắp xóm đêm rằm' },
   { word: 'Áo dài truyền thống', category: 'Đời sống ✨', hint: 'Trang phục thướt tha tôn lên nét duyên dáng của người Việt' },
@@ -338,6 +394,20 @@ const RAW_DICTIONARY: readonly HangmanWordEntry[] = [
   { word: 'Bộ bài tiến lên', category: 'Đời sống ✨', hint: 'Năm mươi hai lá quen thuộc làm sôi động mọi buổi tụ họp bạn bè' },
   { word: 'Đôi dép bông ấm', category: 'Đời sống ✨', hint: 'Món đồ đi trong nhà siêu êm chân mỗi sáng mùa đông se lạnh' },
   { word: 'Vườn sen đá mini', category: 'Đời sống ✨', hint: 'Những chậu cây mọng nước nhỏ xinh dễ thương trang trí ban công' },
+  { word: 'Bình tưới cây xanh', category: 'Đời sống ✨', hint: 'Dụng cụ chăm sóc những chậu hoa rực rỡ ngoài ban công mỗi sáng' },
+  { word: 'Chiếc võng đu đưa', category: 'Đời sống ✨', hint: 'Chỗ nằm nghỉ trưa mát rượi dưới bóng cây râm mát quê nhà' },
+  { word: 'Tấm bưu thiếp nhỏ', category: 'Đời sống ✨', hint: 'Mảnh giấy in phong cảnh đẹp gửi kèm lời chúc từ phương xa' },
+  { word: 'Áo mưa cánh dơi', category: 'Đời sống ✨', hint: 'Vật cứu cánh quen thuộc cho người đi xe máy mỗi mùa mưa Sài Gòn' },
+  { word: 'Tiếng rao đêm khuya', category: 'Đời sống ✨', hint: 'Âm thanh thân quen của xe bánh bao hay xôi nóng vọng qua con hẻm' },
+  { word: 'Bàn học gọn gàng', category: 'Đời sống ✨', hint: 'Không gian sạch sẽ có đèn vàng giúp tăng cảm hứng làm việc' },
+  { word: 'Chong chóng nhiều màu', category: 'Đời sống ✨', hint: 'Món đồ chơi tuổi thơ xoay tít mù mỗi khi có làn gió thổi qua' },
+  { word: 'Chiếc khăn len ấm', category: 'Đời sống ✨', hint: 'Món đồ đan tay mềm mại quấn quanh cổ ngày đông gió lạnh' },
+  { word: 'Ly nước dừa mát', category: 'Đời sống ✨', hint: 'Thức uống giải khát tự nhiên ngọt thanh giữa trưa hè nắng gắt' },
+  { word: 'Bánh quy bơ thơm', category: 'Đời sống ✨', hint: 'Hộp bánh giòn rụm nhâm nhi cùng tách trà nóng mỗi buổi chiều' },
+  { word: 'Con heo đất tiết kiệm', category: 'Đời sống ✨', hint: 'Người bạn đáng yêu giúp hai đứa gom quỹ đi du lịch cuối năm' },
+  { word: 'Đôi dép tổ ong huyền thoại', category: 'Đời sống ✨', hint: 'Mẫu dép nhựa nhiều lỗ thông thoáng siêu bền gắn liền ký ức Việt' },
+  { word: 'Chiếc đồng hồ cát', category: 'Đời sống ✨', hint: 'Vật trang trí tinh tế đo thời gian bằng dòng cát mịn rơi dần' },
+  { word: 'Khu vườn đầy hoa nắng', category: 'Đời sống ✨', hint: 'Không gian xanh rực rỡ sắc hoa nơi cả hai nhâm nhi cà phê sáng' },
 ];
 
 // Deduplicate strictly by normalized phrase to guarantee 100% uniqueness

@@ -10,7 +10,7 @@ export const DRAW_CATEGORIES: readonly DrawCategory[] = [
 
 export const DRAW_WORD_BANK: readonly DrawWordEntry[] = [
   // ==========================================
-  // 1. Hẹn hò & Tình yêu (43 từ)
+  // 1. Hẹn hò & Tình yêu (56 từ)
   // ==========================================
   { word: 'Trái tim', category: 'Hẹn hò & Tình yêu', difficulty: 1 },
   { word: 'Hoa hồng', category: 'Hẹn hò & Tình yêu', difficulty: 1 },
@@ -55,9 +55,22 @@ export const DRAW_WORD_BANK: readonly DrawWordEntry[] = [
   { word: 'Chụp ảnh lấy liền', category: 'Hẹn hò & Tình yêu', difficulty: 2 },
   { word: 'Gọi video', category: 'Hẹn hò & Tình yêu', difficulty: 2 },
   { word: 'Ôm gấu ngủ', category: 'Hẹn hò & Tình yêu', difficulty: 2 },
+  { word: 'Tỏ tình', category: 'Hẹn hò & Tình yêu', difficulty: 2 },
+  { word: 'Đèn trời', category: 'Hẹn hò & Tình yêu', difficulty: 1 },
+  { word: 'Bức thư tay', category: 'Hẹn hò & Tình yêu', difficulty: 1 },
+  { word: 'Móc khóa đôi', category: 'Hẹn hò & Tình yêu', difficulty: 2 },
+  { word: 'Vòng tay đôi', category: 'Hẹn hò & Tình yêu', difficulty: 1 },
+  { word: 'Hôn trán', category: 'Hẹn hò & Tình yêu', difficulty: 2 },
+  { word: 'Tựa vai', category: 'Hẹn hò & Tình yêu', difficulty: 2 },
+  { word: 'Che chung ô', category: 'Hẹn hò & Tình yêu', difficulty: 2 },
+  { word: 'Nấu ăn chung', category: 'Hẹn hò & Tình yêu', difficulty: 2 },
+  { word: 'Quán cà phê mèo', category: 'Hẹn hò & Tình yêu', difficulty: 2 },
+  { word: 'Bánh kem dâu', category: 'Hẹn hò & Tình yêu', difficulty: 1 },
+  { word: 'Hoa tulip', category: 'Hẹn hò & Tình yêu', difficulty: 1 },
+  { word: 'Hộp nhạc', category: 'Hẹn hò & Tình yêu', difficulty: 2 },
 
   // ==========================================
-  // 2. Đồ ăn Việt Nam (46 từ)
+  // 2. Đồ ăn Việt Nam (56 từ)
   // ==========================================
   { word: 'Phở bò', category: 'Đồ ăn Việt Nam', difficulty: 1 },
   { word: 'Bánh mì', category: 'Đồ ăn Việt Nam', difficulty: 1 },
@@ -105,9 +118,19 @@ export const DRAW_WORD_BANK: readonly DrawWordEntry[] = [
   { word: 'Bánh giò', category: 'Đồ ăn Việt Nam', difficulty: 2 },
   { word: 'Bánh tiêu', category: 'Đồ ăn Việt Nam', difficulty: 1 },
   { word: 'Trà đào cam sả', category: 'Đồ ăn Việt Nam', difficulty: 2 },
+  { word: 'Bún riêu cua', category: 'Đồ ăn Việt Nam', difficulty: 2 },
+  { word: 'Canh chua cá', category: 'Đồ ăn Việt Nam', difficulty: 2 },
+  { word: 'Thịt kho trứng', category: 'Đồ ăn Việt Nam', difficulty: 2 },
+  { word: 'Bánh bèo', category: 'Đồ ăn Việt Nam', difficulty: 2 },
+  { word: 'Bánh căn', category: 'Đồ ăn Việt Nam', difficulty: 2 },
+  { word: 'Bánh bột lọc', category: 'Đồ ăn Việt Nam', difficulty: 2 },
+  { word: 'Tàu hũ đá', category: 'Đồ ăn Việt Nam', difficulty: 2 },
+  { word: 'Kem bơ', category: 'Đồ ăn Việt Nam', difficulty: 1 },
+  { word: 'Cháo sườn', category: 'Đồ ăn Việt Nam', difficulty: 2 },
+  { word: 'Sữa đậu nành', category: 'Đồ ăn Việt Nam', difficulty: 1 },
 
   // ==========================================
-  // 3. Động vật dễ thương (43 từ)
+  // 3. Động vật dễ thương (56 từ)
   // ==========================================
   { word: 'Mèo mướp', category: 'Động vật dễ thương', difficulty: 1 },
   { word: 'Chó Corgi', category: 'Động vật dễ thương', difficulty: 2 },
@@ -152,9 +175,22 @@ export const DRAW_WORD_BANK: readonly DrawWordEntry[] = [
   { word: 'Sứa biển', category: 'Động vật dễ thương', difficulty: 1 },
   { word: 'Cá nóc', category: 'Động vật dễ thương', difficulty: 2 },
   { word: 'Chuồn chuồn', category: 'Động vật dễ thương', difficulty: 1 },
+  { word: 'Mèo trắng', category: 'Động vật dễ thương', difficulty: 1 },
+  { word: 'Chó Poodle', category: 'Động vật dễ thương', difficulty: 2 },
+  { word: 'Thỏ tai dài', category: 'Động vật dễ thương', difficulty: 1 },
+  { word: 'Gấu nâu', category: 'Động vật dễ thương', difficulty: 1 },
+  { word: 'Hải âu', category: 'Động vật dễ thương', difficulty: 2 },
+  { word: 'Chim sẻ', category: 'Động vật dễ thương', difficulty: 1 },
+  { word: 'Ngựa vằn', category: 'Động vật dễ thương', difficulty: 1 },
+  { word: 'Sư tử con', category: 'Động vật dễ thương', difficulty: 1 },
+  { word: 'Tê giác', category: 'Động vật dễ thương', difficulty: 2 },
+  { word: 'Hà mã', category: 'Động vật dễ thương', difficulty: 2 },
+  { word: 'Cá ngựa', category: 'Động vật dễ thương', difficulty: 1 },
+  { word: 'Ốc sên', category: 'Động vật dễ thương', difficulty: 1 },
+  { word: 'Đom đóm', category: 'Động vật dễ thương', difficulty: 2 },
 
   // ==========================================
-  // 4. Du lịch & Địa danh (42 từ)
+  // 4. Du lịch & Địa danh (56 từ)
   // ==========================================
   { word: 'Đà Lạt', category: 'Du lịch & Địa danh', difficulty: 2 },
   { word: 'Vịnh Hạ Long', category: 'Du lịch & Địa danh', difficulty: 2 },
@@ -198,9 +234,23 @@ export const DRAW_WORD_BANK: readonly DrawWordEntry[] = [
   { word: 'Sân bay', category: 'Du lịch & Địa danh', difficulty: 1 },
   { word: 'Kính lặn biển', category: 'Du lịch & Địa danh', difficulty: 2 },
   { word: 'Bưu thiếp', category: 'Du lịch & Địa danh', difficulty: 2 },
+  { word: 'Đảo Lý Sơn', category: 'Du lịch & Địa danh', difficulty: 3 },
+  { word: 'Vịnh Vĩnh Hy', category: 'Du lịch & Địa danh', difficulty: 3 },
+  { word: 'Đèo Hải Vân', category: 'Du lịch & Địa danh', difficulty: 2 },
+  { word: 'Hồ Xuân Hương', category: 'Du lịch & Địa danh', difficulty: 2 },
+  { word: 'Cầu Tình Yêu', category: 'Du lịch & Địa danh', difficulty: 2 },
+  { word: 'Tràng An', category: 'Du lịch & Địa danh', difficulty: 3 },
+  { word: 'Đảo Cát Bà', category: 'Du lịch & Địa danh', difficulty: 2 },
+  { word: 'Tháp Rùa', category: 'Du lịch & Địa danh', difficulty: 1 },
+  { word: 'Tượng Nữ Thần Tự Do', category: 'Du lịch & Địa danh', difficulty: 2 },
+  { word: 'Bãi biển nhiệt đới', category: 'Du lịch & Địa danh', difficulty: 1 },
+  { word: 'Săn mây', category: 'Du lịch & Địa danh', difficulty: 2 },
+  { word: 'Xe buýt hai tầng', category: 'Du lịch & Địa danh', difficulty: 1 },
+  { word: 'Balo du lịch', category: 'Du lịch & Địa danh', difficulty: 1 },
+  { word: 'Vé máy bay', category: 'Du lịch & Địa danh', difficulty: 1 },
 
   // ==========================================
-  // 5. Đời sống vui nhộn (43 từ)
+  // 5. Đời sống vui nhộn (56 từ)
   // ==========================================
   { word: 'Xe máy', category: 'Đời sống vui nhộn', difficulty: 1 },
   { word: 'Mũ bảo hiểm', category: 'Đời sống vui nhộn', difficulty: 1 },
@@ -245,6 +295,19 @@ export const DRAW_WORD_BANK: readonly DrawWordEntry[] = [
   { word: 'Bánh quy', category: 'Đời sống vui nhộn', difficulty: 1 },
   { word: 'Cuốn nhật ký', category: 'Đời sống vui nhộn', difficulty: 1 },
   { word: 'Cây thông Noel', category: 'Đời sống vui nhộn', difficulty: 1 },
+  { word: 'Heo đất tiết kiệm', category: 'Đời sống vui nhộn', difficulty: 1 },
+  { word: 'Chong chóng gió', category: 'Đời sống vui nhộn', difficulty: 1 },
+  { word: 'Đồng hồ cát', category: 'Đời sống vui nhộn', difficulty: 1 },
+  { word: 'Gối ôm', category: 'Đời sống vui nhộn', difficulty: 1 },
+  { word: 'Tạp dề bếp', category: 'Đời sống vui nhộn', difficulty: 1 },
+  { word: 'Chảo chiên trứng', category: 'Đời sống vui nhộn', difficulty: 1 },
+  { word: 'Chuông gió', category: 'Đời sống vui nhộn', difficulty: 1 },
+  { word: 'Khăn len', category: 'Đời sống vui nhộn', difficulty: 1 },
+  { word: 'Bình tưới cây', category: 'Đời sống vui nhộn', difficulty: 1 },
+  { word: 'Vợt cầu lông', category: 'Đời sống vui nhộn', difficulty: 1 },
+  { word: 'Bàn cờ vua', category: 'Đời sống vui nhộn', difficulty: 2 },
+  { word: 'Sạc dự phòng', category: 'Đời sống vui nhộn', difficulty: 2 },
+  { word: 'Mặt trời cười', category: 'Đời sống vui nhộn', difficulty: 1 },
 ];
 
 /**

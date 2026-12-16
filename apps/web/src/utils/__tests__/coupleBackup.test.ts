@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import {
   COUPLE_BACKUP_KEYS,
   COUPLE_BACKUP_VERSION,
+  copyCoupleBackupToClipboard,
   exportCoupleBackupJson,
   importCoupleBackupJson,
   parseCoupleBackupJson,
@@ -159,5 +160,41 @@ describe('coupleBackup (.json Export & Restore)', () => {
     }
     expect(localStorage.getItem('gg2d_github_pat_v1')).toBeNull();
     expect(localStorage.getItem('gg2d_session_token_v1')).toBeNull();
+  });
+
+  it('copies valid portable JSON backup to clipboard via copyCoupleBackupToClipboard()', async () => {
+    localStorage.setItem('gg2d_couple_theme_v1', 'saigon');
+    localStorage.setItem('gg2d_bgm_track_v1', 'phuquoc');
+    localStorage.setItem('gg2d_github_pat_v1', 'ghp_secret_clipboard');
+
+    let writtenText = '';
+    const prevNavigator = globalThis.navigator;
+    Object.defineProperty(globalThis, 'navigator', {
+      value: {
+        clipboard: {
+          writeText: async (txt: string) => {
+            writtenText = txt;
+          },
+        },
+      },
+      configurable: true,
+      writable: true,
+    });
+
+    try {
+      const res = await copyCoupleBackupToClipboard();
+      expect(res.ok).toBe(true);
+      expect(res.keyCount).toBe(2);
+      expect(writtenText).toContain('"gg2d_bgm_track_v1": "phuquoc"');
+      expect(writtenText).toContain('"gg2d_couple_theme_v1": "saigon"');
+      expect(writtenText).not.toContain('ghp_secret_clipboard');
+      expect(parseCoupleBackupJson(writtenText).ok).toBe(true);
+    } finally {
+      Object.defineProperty(globalThis, 'navigator', {
+        value: prevNavigator,
+        configurable: true,
+        writable: true,
+      });
+    }
   });
 });

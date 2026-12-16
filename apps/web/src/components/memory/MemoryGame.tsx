@@ -349,7 +349,7 @@ export function MemoryGame({
       <header
         data-ui-slot="header"
         data-ui-label="Thanh Tiêu Đề"
-        className="relative h-10 sm:h-11 shrink-0 backdrop-blur-md bg-[#FFF8F3]/92 border-b border-rose-200/80 px-2 sm:px-4 flex items-center justify-between gap-1.5 z-30"
+        className="relative h-10 sm:h-11 shrink-0 bg-[#FFF8F3]/96 border-b border-rose-200/80 px-2 sm:px-4 flex items-center justify-between gap-1.5 z-30"
       >
         <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
           <button
@@ -363,7 +363,7 @@ export function MemoryGame({
 
           <div className="flex items-center gap-1.5 min-w-0">
             <span className="font-black text-xs sm:text-sm md:text-base text-[#2D1B2E] truncate">
-              🧠 Lật Thẻ Ký Ức
+              💡 Lật Thẻ Ký Ức
             </span>
             <span className="text-[10px] sm:text-[11px] font-black px-1.5 py-0.5 rounded-md bg-rose-100 text-rose-600 shrink-0">
               #{snapshot.roomCode}
@@ -449,7 +449,7 @@ export function MemoryGame({
         <section
           data-ui-slot="board"
           data-ui-label="Bàn Chơi"
-          className="flex-1 min-w-0 h-full relative flex flex-col items-center justify-center bg-white/15 backdrop-blur-sm rounded-2xl sm:rounded-3xl border border-white/30 shadow-xl p-1.5 sm:p-3 overflow-hidden"
+          className="flex-1 min-w-0 h-full relative flex flex-col items-center justify-center bg-white/25 rounded-2xl sm:rounded-3xl border border-white/30 shadow-xl p-1.5 sm:p-3 overflow-hidden"
         >
           {/* Floating Emoji Reactions Overlay */}
           <div className="pointer-events-none absolute inset-0 overflow-hidden z-20">
@@ -467,7 +467,7 @@ export function MemoryGame({
             ))}
           </div>
 
-          {/* Dramatic 1.4s Streak Callout Ribbon or Banner (zero backdrop-blur) */}
+          {/* Dramatic 1.4s Streak Callout Ribbon or Banner */}
           {calloutRibbon ? (
             <div
               key={`mem-callout-${calloutRibbon.key}`}
@@ -601,7 +601,7 @@ export function MemoryGame({
           className="w-[225px] sm:w-[275px] shrink-0 h-full flex flex-col gap-1.5 sm:gap-2 min-h-0"
         >
           {/* Turn & Matched-Pairs Progress Banner */}
-          <div className="shrink-0 glass-panel-v3 bg-white/94 rounded-2xl px-2.5 py-1.5 flex flex-col gap-1">
+          <div className="shrink-0 bg-white/95 border border-rose-200/70 shadow-md rounded-2xl px-2.5 py-1.5 flex flex-col gap-1">
             <div className="flex items-center justify-between gap-1.5">
               <div className="min-w-0">
                 <div className="text-[10px] font-black uppercase tracking-wide text-rose-500 flex items-center gap-1">
@@ -716,7 +716,7 @@ export function MemoryGame({
           </div>
 
           {/* Compact Chat + Emoji Reaction Strip */}
-          <div className="flex-1 min-h-0 glass-panel-v3 bg-white/94 rounded-2xl flex flex-col overflow-hidden">
+          <div className="flex-1 min-h-0 bg-white/95 border border-rose-200/70 shadow-md rounded-2xl flex flex-col overflow-hidden">
             {/* Quick Emoji Reaction Bar */}
             <div className="px-2 py-1 bg-gradient-to-r from-rose-50 to-amber-50 border-b border-rose-100 flex items-center justify-between shrink-0">
               {REACTION_EMOJIS.map((em) => (
@@ -834,7 +834,7 @@ export function MemoryGame({
 
       {/* GAME OVER CELEBRATION MODAL */}
       {state.phase === 'game_over' && (
-        <div className="fixed inset-0 z-50 bg-[#2D1B2E]/55 backdrop-blur-xs flex items-center justify-center p-2.5 sm:p-4">
+        <div className="fixed inset-0 z-50 bg-[#2D1B2E]/75 flex items-center justify-center p-2.5 sm:p-4">
           <div className="bg-white rounded-3xl max-w-md w-full max-h-[92dvh] overflow-y-auto p-4 sm:p-6 text-center shadow-2xl border-4 border-amber-200 animate-pop-in space-y-3 sm:space-y-4">
             <div className="flex items-center justify-center gap-3">
               <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-amber-300 to-rose-400 flex items-center justify-center text-white shadow-lg shrink-0">
@@ -914,7 +914,7 @@ export function MemoryGame({
       {/* QUICK RULES MODAL */}
       {showRulesModal && (
         <div
-          className="fixed inset-0 z-50 bg-[#2D1B2E]/45 backdrop-blur-xs flex items-center justify-center p-3"
+          className="fixed inset-0 z-50 bg-[#2D1B2E]/70 flex items-center justify-center p-3"
           onClick={() => setShowRulesModal(false)}
         >
           <div

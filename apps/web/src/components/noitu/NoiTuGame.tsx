@@ -399,7 +399,7 @@ export function NoiTuGame({
       <header
         data-ui-slot="header"
         data-ui-label="Thanh Tiêu Đề"
-        className="relative h-9 sm:h-11 [@media(max-height:500px)]:h-9 shrink-0 px-2 sm:px-4 bg-white/88 backdrop-blur-md border-b border-rose-200/75 flex items-center justify-between gap-2 z-20"
+        className="relative h-9 sm:h-11 [@media(max-height:500px)]:h-9 shrink-0 px-2 sm:px-4 bg-white/95 border-b border-rose-200/75 flex items-center justify-between gap-2 z-20"
       >
         <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
           <button
@@ -503,9 +503,9 @@ export function NoiTuGame({
           <div
             data-ui-slot="board"
             data-ui-label="Khung Nối Từ"
-            className="flex-1 min-h-0 glass-panel-v3 rounded-2xl sm:rounded-3xl bg-white/94 border-2 border-rose-200/85 p-2.5 sm:p-5 [@media(max-height:500px)]:p-2.5 flex flex-col justify-between gap-1.5 overflow-hidden relative"
+            className="flex-1 min-h-0 rounded-2xl sm:rounded-3xl bg-white/95 border-2 border-rose-200/85 shadow-md p-2.5 sm:p-5 [@media(max-height:500px)]:p-2.5 flex flex-col justify-between gap-1.5 overflow-hidden relative"
           >
-            {/* Dramatic 1.4s Streak Callout Ribbon (zero backdrop-blur) */}
+            {/* Dramatic 1.4s Streak Callout Ribbon */}
             {streakRibbon && (
               <div
                 key={streakRibbon.key}
@@ -624,7 +624,7 @@ export function NoiTuGame({
           <div
             data-ui-slot="table"
             data-ui-label="Chuỗi Từ Đã Nối"
-            className="shrink-0 h-8 sm:h-10 [@media(max-height:500px)]:h-8 glass-panel-v3 rounded-xl bg-white/90 px-2 flex items-center gap-1.5 overflow-x-auto"
+            className="shrink-0 h-8 sm:h-10 [@media(max-height:500px)]:h-8 rounded-xl bg-white/95 border border-rose-200/70 shadow-sm px-2 flex items-center gap-1.5 overflow-x-auto"
           >
             {state.chain.map((item, idx) => {
               const p = item.playerId
@@ -730,7 +730,7 @@ export function NoiTuGame({
           className="w-[215px] md:w-[250px] lg:w-[285px] shrink-0 h-full flex flex-col gap-1.5 min-h-0"
         >
           {/* Player Cards with Hearts & Scores */}
-          <div className="shrink-0 glass-panel-v3 rounded-xl bg-white/94 p-1.5 space-y-1">
+          <div className="shrink-0 rounded-xl bg-white/95 border border-rose-200/70 shadow-sm p-1.5 space-y-1">
             {state.players.map((p, idx) => {
               const isTurn = idx === state.currentPlayerIndex && state.phase === 'playing';
               const avatar = getAvatarById(p.avatarId);
@@ -773,7 +773,7 @@ export function NoiTuGame({
           </div>
 
           {/* Quick Emoji Reactions */}
-          <div className="shrink-0 glass-panel-v3 flex items-center justify-between gap-1 px-1.5 py-1 rounded-xl bg-white/94">
+          <div className="shrink-0 flex items-center justify-between gap-1 px-1.5 py-1 rounded-xl bg-white/95 border border-rose-200/70 shadow-sm">
             {QUICK_REACTIONS.map((emoji) => (
               <button
                 key={emoji}
@@ -788,7 +788,7 @@ export function NoiTuGame({
           </div>
 
           {/* Compact Chat Box */}
-          <div className="flex-1 min-h-0 glass-panel-v3 rounded-xl bg-white/94 p-2 flex flex-col gap-1.5 overflow-hidden">
+          <div className="flex-1 min-h-0 rounded-xl bg-white/95 border border-rose-200/70 shadow-sm p-2 flex flex-col gap-1.5 overflow-hidden">
             <div className="flex-1 min-h-0 overflow-y-auto space-y-1 pr-0.5">
               {snapshot.chat.length === 0 ? (
                 <div className="h-full flex flex-col items-center justify-center text-center px-2 text-slate-400">
@@ -840,7 +840,7 @@ export function NoiTuGame({
 
       {/* Rules Modal */}
       {showRulesModal && (
-        <div className="fixed inset-0 z-50 bg-[#2D1B2E]/50 backdrop-blur-xs flex items-center justify-center p-2 sm:p-4">
+        <div className="fixed inset-0 z-50 bg-[#2D1B2E]/72 flex items-center justify-center p-2 sm:p-4">
           <div className="w-full max-w-md max-h-[90dvh] overflow-y-auto bg-white rounded-2xl sm:rounded-3xl border-2 border-rose-200 shadow-2xl p-4 sm:p-5 space-y-2.5 animate-pop-in">
             <div className="flex items-center justify-between">
               <h3 className="font-black text-base text-rose-600">🔤 Luật Chơi Nối Từ Tiếng Việt</h3>
@@ -880,7 +880,7 @@ export function NoiTuGame({
 
       {/* GAME OVER Modal */}
       {state.phase === 'game_over' && (
-        <div className="fixed inset-0 z-40 bg-[#2D1B2E]/55 backdrop-blur-xs flex items-center justify-center p-2 sm:p-4">
+        <div className="fixed inset-0 z-40 bg-[#2D1B2E]/75 flex items-center justify-center p-2 sm:p-4">
           <div className="w-full max-w-md max-h-[94dvh] overflow-y-auto bg-white rounded-3xl border-4 border-amber-300 shadow-2xl p-4 sm:p-6 text-center space-y-3 animate-pop-in">
             <div className="flex items-center justify-center gap-2.5">
               <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-gradient-to-br from-amber-300 to-rose-400 flex items-center justify-center text-white shadow-md shrink-0">

@@ -13,6 +13,7 @@ import {
   LANTERN_MAX_CUSTOM_WISH_LEN,
   LANTERN_THEME_META,
   LANTERN_THEME_ORDER,
+  LANTERN_WISHES,
   type LanternColorId,
   type LanternSkyAction,
   type LanternSkyState,
@@ -980,7 +981,7 @@ export function LanternSkyGame({
           <div className="shrink-0 rounded-xl bg-slate-900/95 border border-indigo-400/50 px-1.5 py-1 shadow-xs">
             <div className="text-[9px] sm:text-[10px] font-extrabold text-indigo-300 px-0.5 mb-0.5 flex items-center justify-between">
               <span>Chủ đề lễ hội</span>
-              <span className="text-amber-300">60 ước</span>
+              <span className="text-amber-300">{LANTERN_WISHES.length} ước</span>
             </div>
             <div className="grid grid-cols-2 gap-1">
               {LANTERN_THEME_ORDER.map((tId) => {
@@ -1123,7 +1124,7 @@ export function LanternSkyGame({
             </div>
             <ul className="space-y-1.5 text-xs font-semibold text-indigo-100 leading-relaxed">
               <li>
-                • <strong className="text-amber-200">6 vòng lễ hội:</strong> Mỗi vòng, cả hai cùng bí mật chọn 1 trong 4 màu đèn & 1 lời ước (từ 60 ước nguyện tiếng Việt hoặc tự viết tối đa 48 ký tự).
+                • <strong className="text-amber-200">6 vòng lễ hội:</strong> Mỗi vòng, cả hai cùng bí mật chọn 1 trong 4 màu đèn & 1 lời ước (từ {LANTERN_WISHES.length} ước nguyện tiếng Việt hoặc tự viết tối đa 48 ký tự).
               </li>
               <li>
                 • <strong className="text-amber-200">Thả đèn lên bầu trời sao:</strong> Khi cả hai thả đèn, đôi đèn giấy phát sáng bay lên bầu trời Hội An và tỏa sáng suốt đêm hội (đủ 12 ngọn đèn!).

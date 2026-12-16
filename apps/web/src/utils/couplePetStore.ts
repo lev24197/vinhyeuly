@@ -4,7 +4,13 @@ export const COUPLE_PET_STORAGE_KEY = 'gg2d_couple_pet_v1';
 const PET_CHANGE_EVENT = 'gg2d-couple-pet-change';
 const MAX_PET_LEVEL = 20;
 
-export type PetSpecies = 'mochi_cat' | 'butter_dog' | 'cloud_bunny' | 'peach_fox';
+export type PetSpecies =
+  | 'mochi_cat'
+  | 'butter_dog'
+  | 'cloud_bunny'
+  | 'peach_fox'
+  | 'matcha_panda'
+  | 'cream_penguin';
 export type PetStage = 0 | 1 | 2 | 3;
 
 export interface CouplePetState {
@@ -79,6 +85,24 @@ export const PET_SPECIES_LIST: readonly PetSpeciesMeta[] = [
     accentFrom: '#F97316',
     accentTo: '#EC4899',
   },
+  {
+    id: 'matcha_panda',
+    name: 'Gấu Trúc Matcha',
+    defaultName: 'Pao Nhỏ',
+    emoji: '🐼',
+    tagline: 'Tròn ú ôm tre, hiền lành và thích cổ vũ hai bạn',
+    accentFrom: '#10B981',
+    accentTo: '#14B8A6',
+  },
+  {
+    id: 'cream_penguin',
+    name: 'Cánh Cụt Bông',
+    defaultName: 'Bông Tuyết',
+    emoji: '🐧',
+    tagline: 'Lạch bạch đáng yêu, vỗ cánh ăn mừng mỗi ván thắng',
+    accentFrom: '#0EA5E9',
+    accentTo: '#6366F1',
+  },
 ] as const;
 
 export const PET_STAGE_META: Record<PetStage, { title: string; emoji: string; minLevel: number }> = {
@@ -128,7 +152,14 @@ function clamp(v: number, min: number, max: number): number {
 }
 
 function isValidSpecies(s: unknown): s is PetSpecies {
-  return s === 'mochi_cat' || s === 'butter_dog' || s === 'cloud_bunny' || s === 'peach_fox';
+  return (
+    s === 'mochi_cat' ||
+    s === 'butter_dog' ||
+    s === 'cloud_bunny' ||
+    s === 'peach_fox' ||
+    s === 'matcha_panda' ||
+    s === 'cream_penguin'
+  );
 }
 
 export function getPetSpeciesMeta(species: PetSpecies): PetSpeciesMeta {

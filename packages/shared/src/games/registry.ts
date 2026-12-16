@@ -362,7 +362,7 @@ export const COUPLE_GAMES: CoupleGameMeta[] = [
     subtitle: 'Ăn Chốt Ù Tròn Đỉnh Cao',
     description:
       'Bộ môn bài trí tuệ kinh điển: câu bài, ăn bài tạo phỏm, hạ phỏm & gửi bài khéo léo, săn Ù tròn cực đã tay cùng người thương.',
-    emoji: '🂡',
+    emoji: '🎴',
     status: 'available',
     playersLabel: '2 – 4 người (có Bot AI)',
     durationLabel: '10 – 20 phút',

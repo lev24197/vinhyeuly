@@ -52,7 +52,7 @@ function findHighUnicodeTofu(text: string): string[] {
   const bad: string[] = [];
   for (const ch of text) {
     const cp = ch.codePointAt(0) ?? 0;
-    if ((cp >= 0x1f9c0 && cp <= 0x1f9ff) || cp >= 0x1fa70) {
+    if ((cp >= 0x1f000 && cp <= 0x1f09f) || (cp >= 0x1f9c0 && cp <= 0x1f9ff) || cp >= 0x1fa00) {
       bad.push(`${ch}(U+${cp.toString(16).toUpperCase()})`);
     }
   }
@@ -60,8 +60,8 @@ function findHighUnicodeTofu(text: string): string[] {
 }
 
 describe('wordscramble engine (Game #72 — Đảo Chữ Tiếng Việt)', () => {
-  it('ships 104 unique Vietnamese words (26 per pack × 4) with clean lengths and zero Unicode 12+/13+ tofu', () => {
-    expect(WORD_SCRAMBLE_WORDS.length).toBe(104);
+  it('ships 140 unique Vietnamese words (35 per pack × 4) with clean lengths and strict zero tofu', () => {
+    expect(WORD_SCRAMBLE_WORDS.length).toBe(140);
 
     const idSet = new Set<string>();
     const displaySet = new Set<string>();
@@ -96,7 +96,7 @@ describe('wordscramble engine (Game #72 — Đảo Chữ Tiếng Việt)', () =>
     }
 
     for (const pack of WORD_SCRAMBLE_PROMPT_PACKS) {
-      expect(packCounts[pack]).toBe(26);
+      expect(packCounts[pack]).toBe(35);
     }
 
     for (const meta of Object.values(WORD_SCRAMBLE_PACK_META)) {

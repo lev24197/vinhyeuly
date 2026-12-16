@@ -363,12 +363,12 @@ export function createInitialTetrisDuelState(
     winnerId: null,
     lastAttack: null,
     statusText,
-    lastBanner: '🧱 BẮT ĐẦU XẾP GẠCH!',
+    lastBanner: '💠 BẮT ĐẦU XẾP GẠCH!',
     logs: [],
     updatedAt: rng.now(),
   };
 
-  addTetrisLog(state, '🧱', statusText, rng);
+  addTetrisLog(state, '💠', statusText, rng);
   return state;
 }
 
@@ -477,7 +477,7 @@ export function applyTetrisDuelAction(
         next.phase = 'round_over';
         next.lastBanner = `✨ ${winner.name} THẮNG VÁN #${next.roundNumber}! (${winner.wins} – ${loser.wins})`;
         next.statusText = `${loser.name} chạm trần! ${winner.name} dẫn ${winner.wins} – ${loser.wins}.`;
-        addTetrisLog(next, '🧱', next.statusText, rng, winner.id);
+        addTetrisLog(next, '💠', next.statusText, rng, winner.id);
       }
 
       return { state: next, ok: true };
@@ -499,7 +499,7 @@ export function applyTetrisDuelAction(
         p.totalGarbageReceived = 0;
         p.combo = 0;
       }
-      next.lastBanner = `🧱 VÁN #${next.roundNumber} BẮT ĐẦU!`;
+      next.lastBanner = `💠 VÁN #${next.roundNumber} BẮT ĐẦU!`;
       next.statusText = `Ván #${next.roundNumber} — ai trụ vững và combo đỉnh hơn?`;
       next.updatedAt = rng.now();
       addTetrisLog(next, '🔄', next.statusText, rng, actor.id);

@@ -3,6 +3,7 @@ import { getGameMeta, type GameId } from '@couple-games/shared';
 import { Coffee, Dice5, Heart, Play, Sparkles, Trophy, Utensils, X } from 'lucide-react';
 import {
   DATE_NIGHT_MOODS,
+  DATE_NIGHT_PLANS,
   getDateNightMoodMeta,
   getDateNightPlansByMood,
   pickRandomDateNightPlan,
@@ -112,7 +113,7 @@ export function DateNightPlannerModal({
                 🌹 Gợi Ý Đêm Hẹn Hò — Chào {playerName || 'Hai Bạn'}!
               </h2>
               <p className={`text-[11px] font-semibold truncate ${mutedTextClass}`}>
-                Chọn tâm trạng tối nay để nhận ngay thực đơn 3 trò chơi + đồ ăn + kèo phạt cực đỉnh!
+                {DATE_NIGHT_PLANS.length} kịch bản 3 trò chơi + đồ ăn + kèo phạt cực đỉnh cho hai đứa!
               </p>
             </div>
           </div>
@@ -138,6 +139,7 @@ export function DateNightPlannerModal({
             <div className="flex flex-wrap items-center gap-1.5">
               {DATE_NIGHT_MOODS.map((m) => {
                 const active = selectedMood === m.id;
+                const count = getDateNightPlansByMood(m.id).length;
                 return (
                   <button
                     key={m.id}
@@ -153,6 +155,9 @@ export function DateNightPlannerModal({
                   >
                     <span>{m.emoji}</span>
                     <span>{m.label}</span>
+                    <span className={active ? 'opacity-90 text-[10px]' : 'opacity-60 text-[10px]'}>
+                      ({count})
+                    </span>
                   </button>
                 );
               })}

@@ -339,12 +339,12 @@ export function createInitialMathDuelState(
     winnerId: null,
     isDraw: false,
     winReason: null,
-    statusText: `🧮 Chế độ ${diffLabel} · ${durationSec} giây bứt tốc! Trả lời nhanh để nhân Combo!`,
+    statusText: `🔢 Chế độ ${diffLabel} · ${durationSec} giây bứt tốc! Trả lời nhanh để nhân Combo!`,
     lastEvent: null,
     logs: [
       makeLog(
-        `🧮 Ván 1 (${diffLabel}) bắt đầu — ${durationSec}s siêu tốc!`,
-        '🧮',
+        `🔢 Ván 1 (${diffLabel}) bắt đầu — ${durationSec}s siêu tốc!`,
+        '🔢',
         ts
       ),
     ],

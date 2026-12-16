@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ChangeEvent } from 'react';
 import { SlidersHorizontal, Volume2, VolumeX, X } from 'lucide-react';
 import {
+  copyCoupleBackupToClipboard,
   downloadCoupleBackupFile,
   importCoupleBackupJson,
 } from '../utils/coupleBackup';
@@ -146,6 +147,20 @@ export function StudioSettingsModal({
     showBackupToast(true, `Đã tải file sao lưu (${res.keyCount} mục dữ liệu)! ✨`);
   };
 
+  const handleCopyBackup = async () => {
+    const res = await copyCoupleBackupToClipboard();
+    triggerHaptic('light');
+    if (res.ok) {
+      soundManager.playCorrect();
+      showBackupToast(
+        true,
+        `Đã copy mã sao lưu (${res.keyCount} mục) — dán vào Notes/Zalo ngay! ✨`
+      );
+    } else {
+      showBackupToast(false, 'Trình duyệt chặn Clipboard — hãy dùng nút Tải File Sao Lưu nhé!');
+    }
+  };
+
   const handleRestoreFile = async (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     event.target.value = '';
@@ -278,7 +293,7 @@ export function StudioSettingsModal({
                   className="w-full h-2 rounded-lg accent-rose-500 cursor-pointer"
                 />
 
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5 pt-0.5">
+                <div className="flex flex-wrap gap-1.5 pt-0.5">
                   {BGM_TRACK_LIST.map((trackId) => {
                     const meta = BGM_TRACK_META[trackId];
                     const active = bgmTrack === trackId;
@@ -289,7 +304,7 @@ export function StudioSettingsModal({
                         onClick={() => setBgmTrack(trackId)}
                         aria-pressed={active}
                         data-studio-track-btn={trackId}
-                        className={`inline-flex items-center justify-center gap-1 px-2 py-1 rounded-xl text-[10.5px] font-extrabold border transition cursor-pointer ${
+                        className={`inline-flex items-center justify-center gap-1 px-2.5 py-1 rounded-xl text-[11px] font-extrabold border whitespace-nowrap transition cursor-pointer ${
                           active
                             ? 'bg-gradient-to-r from-rose-500 to-fuchsia-600 text-white border-transparent shadow-xs'
                             : isDark
@@ -300,7 +315,7 @@ export function StudioSettingsModal({
                         <span aria-hidden="true" className="leading-none">
                           {meta.emoji}
                         </span>
-                        <span className="truncate">{meta.shortLabel}</span>
+                        <span>{meta.shortLabel}</span>
                       </button>
                     );
                   })}
@@ -490,6 +505,21 @@ export function StudioSettingsModal({
                     <span className="truncate">Khôi Phục (.json)</span>
                   </button>
                 </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    void handleCopyBackup();
+                  }}
+                  data-studio-backup-copy="true"
+                  className={`w-full inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-xl text-[10.5px] font-extrabold border transition active:scale-95 cursor-pointer ${
+                    isDark
+                      ? 'bg-violet-500/20 border-violet-300/45 text-violet-100 hover:bg-violet-500/30'
+                      : 'bg-violet-50 border-violet-200 text-violet-900 hover:bg-violet-100'
+                  }`}
+                >
+                  <span aria-hidden="true">📋</span>
+                  <span>Copy Mã Sao Lưu (Dán Notes / Zalo)</span>
+                </button>
                 <input
                   ref={fileInputRef}
                   type="file"
