@@ -756,6 +756,46 @@ import {
   type TypingLoveSettings,
   type TypingLoveState,
 } from './typinglove/index.js';
+import {
+  DEFAULT_DOMINO_SETTINGS,
+  applyDominoAction,
+  createInitialDominoState,
+  getNextDominoBotAction,
+  getPendingDominoBotPlayerId,
+  type DominoAction,
+  type DominoSettings,
+  type DominoState,
+} from './domino/index.js';
+import {
+  DEFAULT_FARKLE_SETTINGS,
+  applyFarkleAction,
+  createInitialFarkleState,
+  getNextFarkleBotAction,
+  getPendingFarkleBotPlayerId,
+  type FarkleAction,
+  type FarkleSettings,
+  type FarkleState,
+} from './farkle/index.js';
+import {
+  DEFAULT_FRUIT_NINJA_SETTINGS,
+  applyFruitNinjaAction,
+  createInitialFruitNinjaState,
+  getNextFruitNinjaBotAction,
+  getPendingFruitNinjaBotPlayerId,
+  type FruitNinjaAction,
+  type FruitNinjaSettings,
+  type FruitNinjaState,
+} from './fruitninja/index.js';
+import {
+  DEFAULT_NONOGRAM_SETTINGS,
+  applyNonogramAction,
+  createInitialNonogramState,
+  getNextNonogramBotAction,
+  getPendingNonogramBotPlayerId,
+  type NonogramAction,
+  type NonogramSettings,
+  type NonogramState,
+} from './nonogram/index.js';
 
 export interface GameActionResult<TState = unknown> {
   state: TState;
@@ -2549,5 +2589,66 @@ registerGameEngine<TypingLoveState, TypingLoveAction, TypingLoveSettings>({
     applyTypingLoveAction(state, action, rng),
   getNextBotAction: (state) => getNextTypingLoveBotAction(state),
   getPendingBotPlayerId: (state) => getPendingTypingLoveBotPlayerId(state),
+  isGameOver: (state) => state.phase === 'game_over',
+});
+
+// 81. Domino Xếp Khớp Đôi (28-Tile Double-Six Folk Dominoes)
+registerGameEngine<DominoState, AnyGameAction, DominoSettings>({
+  id: 'domino',
+  minPlayers: 2,
+  maxPlayers: 2,
+  getDefaultSettings: () => ({ ...DEFAULT_DOMINO_SETTINGS }),
+  createInitialState: (players, settings, rng = defaultRng) =>
+    createInitialDominoState(players, settings, rng),
+  applyAction: (state, action, rng = defaultRng) =>
+    applyDominoAction(state, action as unknown as DominoAction, rng),
+  getNextBotAction: (state) =>
+    getNextDominoBotAction(state) as unknown as AnyGameAction | null,
+  getPendingBotPlayerId: (state) => getPendingDominoBotPlayerId(state),
+  isGameOver: (state) => state.phase === 'game_over',
+});
+
+// 82. Đổ Xí Ngầu Tham Lam 3000 (Push-Your-Luck 6-Dice Farkle Folk Duel)
+registerGameEngine<FarkleState, FarkleAction, FarkleSettings>({
+  id: 'farkle',
+  minPlayers: 2,
+  maxPlayers: 2,
+  getDefaultSettings: () => ({ ...DEFAULT_FARKLE_SETTINGS }),
+  createInitialState: (players, settings, rng = defaultRng) =>
+    createInitialFarkleState(players, settings, rng),
+  applyAction: (state, action, rng = defaultRng) =>
+    applyFarkleAction(state, action, rng),
+  getNextBotAction: (state) => getNextFarkleBotAction(state),
+  getPendingBotPlayerId: (state) => getPendingFarkleBotPlayerId(state),
+  isGameOver: (state) => state.phase === 'game_over',
+});
+
+// 83. Chém Hoa Quả Đôi 60fps (Parabolic Katana Fruit Slicer Arcade Duel)
+registerGameEngine<FruitNinjaState, FruitNinjaAction, FruitNinjaSettings>({
+  id: 'fruitninja',
+  minPlayers: 2,
+  maxPlayers: 2,
+  getDefaultSettings: () => ({ ...DEFAULT_FRUIT_NINJA_SETTINGS }),
+  createInitialState: (players, settings, rng = defaultRng) =>
+    createInitialFruitNinjaState(players, settings, rng),
+  applyAction: (state, action, rng = defaultRng) =>
+    applyFruitNinjaAction(state, action, rng),
+  getNextBotAction: (state) => getNextFruitNinjaBotAction(state),
+  getPendingBotPlayerId: (state) => getPendingFruitNinjaBotPlayerId(state),
+  isGameOver: (state) => state.phase === 'game_over',
+});
+
+// 84. Tranh Mật Mã Nonogram 5×5 (20 Handcrafted Pixel-Art Picross Duel)
+registerGameEngine<NonogramState, NonogramAction, NonogramSettings>({
+  id: 'nonogram',
+  minPlayers: 2,
+  maxPlayers: 2,
+  getDefaultSettings: () => ({ ...DEFAULT_NONOGRAM_SETTINGS }),
+  createInitialState: (players, settings, rng = defaultRng) =>
+    createInitialNonogramState(players, settings, rng),
+  applyAction: (state, action, rng = defaultRng) =>
+    applyNonogramAction(state, action, rng),
+  getNextBotAction: (state) => getNextNonogramBotAction(state),
+  getPendingBotPlayerId: (state) => getPendingNonogramBotPlayerId(state),
   isGameOver: (state) => state.phase === 'game_over',
 });

@@ -108,6 +108,11 @@ const COVER_PALETTES: Record<string, CoverPalette> = {
   plinko: { from: '#0F172A', via: '#4C1D95', to: '#BE185D', glow: '#FDE047' },
   miniracer: { from: '#0F172A', via: '#1E293B', to: '#9F1239', glow: '#38BDF8' },
   typinglove: { from: '#881337', via: '#DB2777', to: '#F59E0B', glow: '#FEF9C3' },
+  // Sprint 14 (v4.6 — 84/84!)
+  domino: { from: '#022C22', via: '#047857', to: '#0F766E', glow: '#FEF08A' },
+  farkle: { from: '#4C0519', via: '#9F1239', to: '#B45309', glow: '#FDE047' },
+  fruitninja: { from: '#451A03', via: '#9A3412', to: '#15803D', glow: '#FEF08A' },
+  nonogram: { from: '#312E81', via: '#9D174D', to: '#F43F5E', glow: '#FEF9C3' },
 };
 
 function MiniCardSvg({
@@ -2822,6 +2827,239 @@ function renderGameArtwork(gameId: string): ReactNode {
             <path d="M0 7 C-7 2 -7 -5 -3 -5.5 C-1.3 -5.7 -0.4 -4.5 0 -3.5 C0.4 -4.5 1.3 -5.7 3 -5.5 C7 -5 7 2 0 7 Z" fill="#FFFFFF" />
           </g>
           <polygon points="274,24 276.5,30 283,30 277.8,33.8 279.8,40 274,36.2 268.2,40 270.2,33.8 265,30 271.5,30" fill="#FEF08A" />
+        </g>
+      );
+
+    case 'domino':
+      return (
+        <g>
+          {/* Emerald felt chain table frame */}
+          <rect x="24" y="16" width="272" height="108" rx="18" fill="#064E3B" fillOpacity="0.72" stroke="#FDE68A" strokeWidth="2.4" />
+
+          {/* Left horizontal bone domino tile [6 | 4] */}
+          <g transform="translate(88 70)">
+            <rect x="-46" y="-22" width="92" height="44" rx="8" fill="#FFFBEB" stroke="#E2C98A" strokeWidth="2.2" />
+            <line x1="0" y1="-16" x2="0" y2="16" stroke="#D97706" strokeWidth="2.4" strokeLinecap="round" />
+            <circle cx="0" cy="0" r="2.6" fill="#F59E0B" />
+            {/* 6 red pips left */}
+            {[-34, -22, -10].map((px) => (
+              <g key={`d6-${px}`}>
+                <circle cx={px} cy="-10" r="3.4" fill="#E11D48" />
+                <circle cx={px} cy="10" r="3.4" fill="#E11D48" />
+              </g>
+            ))}
+            {/* 4 emerald pips right */}
+            {[12, 34].map((px) => (
+              <g key={`d4-${px}`}>
+                <circle cx={px} cy="-10" r="3.4" fill="#059669" />
+                <circle cx={px} cy="10" r="3.4" fill="#059669" />
+              </g>
+            ))}
+          </g>
+
+          {/* Center vertical Double-4 Spinner Tile [4 / 4] */}
+          <g transform="translate(160 70)">
+            <rect x="-22" y="-44" width="44" height="88" rx="8" fill="#FFFBEB" stroke="#FACC15" strokeWidth="2.6" />
+            <line x1="-15" y1="0" x2="15" y2="0" stroke="#D97706" strokeWidth="2.4" strokeLinecap="round" />
+            <circle cx="0" cy="0" r="2.6" fill="#F59E0B" />
+            {[-28, -12, 12, 28].map((py) => (
+              <g key={`dv4-${py}`}>
+                <circle cx="-10" cy={py} r="3.4" fill="#059669" />
+                <circle cx="10" cy={py} r="3.4" fill="#059669" />
+              </g>
+            ))}
+          </g>
+
+          {/* Right horizontal bone domino tile [4 | 5] */}
+          <g transform="translate(232 70)">
+            <rect x="-46" y="-22" width="92" height="44" rx="8" fill="#FFFBEB" stroke="#E2C98A" strokeWidth="2.2" />
+            <line x1="0" y1="-16" x2="0" y2="16" stroke="#D97706" strokeWidth="2.4" strokeLinecap="round" />
+            <circle cx="0" cy="0" r="2.6" fill="#F59E0B" />
+            {/* 4 emerald pips left */}
+            {[-34, -12].map((px) => (
+              <g key={`dr4-${px}`}>
+                <circle cx={px} cy="-10" r="3.4" fill="#059669" />
+                <circle cx={px} cy="10" r="3.4" fill="#059669" />
+              </g>
+            ))}
+            {/* 5 blue pips right */}
+            {[12, 34].map((px) => (
+              <g key={`dr5-${px}`}>
+                <circle cx={px} cy="-10" r="3.4" fill="#2563EB" />
+                <circle cx={px} cy="10" r="3.4" fill="#2563EB" />
+              </g>
+            ))}
+            <circle cx="23" cy="0" r="3.4" fill="#2563EB" />
+          </g>
+        </g>
+      );
+
+    case 'farkle':
+      return (
+        <g>
+          {/* 6 Cascading Golden & Ruby Farkle Dice */}
+          {[
+            { x: 64, y: 48, rot: -14, bg: '#FFFBEB', pip: '#BE123C', val: 1 },
+            { x: 112, y: 38, rot: 8, bg: '#FEF08A', pip: '#92400E', val: 5 },
+            { x: 162, y: 46, rot: -6, bg: '#FFFBEB', pip: '#BE123C', val: 1 },
+            { x: 212, y: 38, rot: 12, bg: '#FFFBEB', pip: '#0F172A', val: 4 },
+            { x: 256, y: 52, rot: -10, bg: '#FEF08A', pip: '#92400E', val: 5 },
+            { x: 120, y: 94, rot: -8, bg: '#FFFBEB', pip: '#BE123C', val: 1 },
+          ].map((d, idx) => (
+            <g key={`fk-${idx}`} transform={`translate(${d.x} ${d.y}) rotate(${d.rot})`}>
+              <rect x="-17" y="-17" width="34" height="34" rx="7" fill={d.bg} stroke="#F59E0B" strokeWidth="2" />
+              {d.val === 1 && <circle cx="0" cy="0" r="4.8" fill={d.pip} />}
+              {d.val === 4 && (
+                <>
+                  <circle cx="-7" cy="-7" r="3" fill={d.pip} />
+                  <circle cx="7" cy="-7" r="3" fill={d.pip} />
+                  <circle cx="-7" cy="7" r="3" fill={d.pip} />
+                  <circle cx="7" cy="7" r="3" fill={d.pip} />
+                </>
+              )}
+              {d.val === 5 && (
+                <>
+                  <circle cx="-7.5" cy="-7.5" r="2.8" fill={d.pip} />
+                  <circle cx="7.5" cy="-7.5" r="2.8" fill={d.pip} />
+                  <circle cx="0" cy="0" r="2.8" fill={d.pip} />
+                  <circle cx="-7.5" cy="7.5" r="2.8" fill={d.pip} />
+                  <circle cx="7.5" cy="7.5" r="2.8" fill={d.pip} />
+                </>
+              )}
+            </g>
+          ))}
+
+          {/* Glowing 1500! Hot Dice Pill */}
+          <rect x="164" y="80" width="98" height="30" rx="15" fill="#FACC15" stroke="#FEF9C3" strokeWidth="2.4" />
+          <text x="213" y="100" textAnchor="middle" fontSize="15" fontWeight="900" fill="#7F1D1D">+1500!</text>
+          <polygon points="272,78 275,85 282,85 276.5,89.5 278.5,96 272,92 265.5,96 267.5,89.5 262,85 269,85" fill="#FEF08A" />
+        </g>
+      );
+
+    case 'fruitninja':
+      return (
+        <g>
+          {/* Wooden Dojo Plank Lines */}
+          {[32, 68, 104].map((y) => (
+            <line key={y} x1="0" y1={y} x2="320" y2={y} stroke="#29150A" strokeOpacity="0.35" strokeWidth="2" />
+          ))}
+
+          {/* Sliced Watermelon Two Flying Halves (center-left) */}
+          <g transform="translate(114 66) rotate(-24)">
+            {/* Top half */}
+            <g transform="translate(-4 -7)">
+              <path d="M-32 0 A32 32 0 0 1 32 0 Z" fill="#15803D" stroke="#BBF7D0" strokeWidth="2" />
+              <path d="M-26 0 A26 26 0 0 1 26 0 Z" fill="#F43F5E" />
+              <circle cx="-11" cy="-9" r="2" fill="#0F172A" />
+              <circle cx="0" cy="-14" r="2" fill="#0F172A" />
+              <circle cx="11" cy="-9" r="2" fill="#0F172A" />
+            </g>
+            {/* Bottom half */}
+            <g transform="translate(4 7)">
+              <path d="M-32 0 A32 32 0 0 0 32 0 Z" fill="#15803D" stroke="#BBF7D0" strokeWidth="2" />
+              <path d="M-26 0 A26 26 0 0 0 26 0 Z" fill="#F43F5E" />
+              <circle cx="-10" cy="9" r="2" fill="#0F172A" />
+              <circle cx="2" cy="13" r="2" fill="#0F172A" />
+              <circle cx="12" cy="8" r="2" fill="#0F172A" />
+            </g>
+          </g>
+
+          {/* Sliced Juicy Orange Halves (right) */}
+          <g transform="translate(216 74) rotate(-24)">
+            <g transform="translate(-3 -5)">
+              <path d="M-22 0 A22 22 0 0 1 22 0 Z" fill="#EA580C" stroke="#FFEDD5" strokeWidth="1.8" />
+              <path d="M-17 0 A17 17 0 0 1 17 0 Z" fill="#FB923C" />
+            </g>
+            <g transform="translate(3 5)">
+              <path d="M-22 0 A22 22 0 0 0 22 0 Z" fill="#EA580C" stroke="#FFEDD5" strokeWidth="1.8" />
+              <path d="M-17 0 A17 17 0 0 0 17 0 Z" fill="#FB923C" />
+            </g>
+          </g>
+
+          {/* Glowing Tapered Neon Katana Slash Ribbon */}
+          <path
+            d="M36 106 Q158 76 286 32 Q166 64 36 106 Z"
+            fill="#FFFFFF"
+            stroke="#FEF08A"
+            strokeWidth="2.4"
+          />
+
+          {/* Vibrant Juice Droplets */}
+          <circle cx="150" cy="40" r="4.5" fill="#FB7185" />
+          <circle cx="166" cy="98" r="4" fill="#FACC15" />
+          <circle cx="250" cy="48" r="4" fill="#FB923C" />
+          <circle cx="72" cy="44" r="3.5" fill="#4ADE80" />
+        </g>
+      );
+
+    case 'nonogram':
+      return (
+        <g>
+          {/* Crisp Japanese Picross 5x5 Card + Margin Clues */}
+          <rect x="74" y="10" width="172" height="120" rx="14" fill="#FFFDFB" stroke="#FDE047" strokeWidth="2.6" />
+
+          {/* Column numeric clue headers */}
+          {['2', '4', '4', '4', '2'].map((clue, c) => (
+            <text
+              key={`nc-${c}`}
+              x={124 + c * 22}
+              y="26"
+              textAnchor="middle"
+              fontSize="10"
+              fontWeight="900"
+              fill="#059669"
+            >
+              {clue}
+            </text>
+          ))}
+          {/* Row numeric clue headers */}
+          {['1 1', '5', '5', '3', '1'].map((clue, r) => (
+            <text
+              key={`nr-${r}`}
+              x="104"
+              y={46 + r * 18}
+              textAnchor="end"
+              fontSize="9.5"
+              fontWeight="900"
+              fill="#059669"
+            >
+              {clue}
+            </text>
+          ))}
+
+          {/* 5x5 Pixel Heart Pattern Revealed */}
+          {[
+            [0, 1, 0, 1, 0],
+            [1, 1, 1, 1, 1],
+            [1, 1, 1, 1, 1],
+            [0, 1, 1, 1, 0],
+            [0, 0, 1, 0, 0],
+          ].map((row, r) =>
+            row.map((filled, c) => {
+              const x = 114 + c * 22;
+              const y = 32 + r * 18;
+              return (
+                <g key={`ng-${r}-${c}`}>
+                  <rect
+                    x={x}
+                    y={y}
+                    width="20"
+                    height="16"
+                    rx="3.5"
+                    fill={filled ? '#F43F5E' : '#F1F5F9'}
+                    stroke={filled ? '#FFE4E6' : '#CBD5E1'}
+                    strokeWidth="1.2"
+                  />
+                  {!filled && (
+                    <text x={x + 10} y={y + 11.5} textAnchor="middle" fontSize="9" fontWeight="900" fill="#94A3B8">×</text>
+                  )}
+                </g>
+              );
+            }),
+          )}
+
+          <polygon points="266,34 268.5,40 275,40 269.8,43.8 271.8,50 266,46.2 260.2,50 262.2,43.8 257,40 263.5,40" fill="#FEF08A" />
+          <circle cx="54" cy="96" r="3" fill="#FDA4AF" />
         </g>
       );
 

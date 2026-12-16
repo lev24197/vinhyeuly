@@ -115,4 +115,8 @@ export * from './games/pikachuconnect/index.js';
 export * from './games/plinko/index.js';
 export * from './games/miniracer/index.js';
 export * from './games/typinglove/index.js';
+export * from './games/domino/index.js';
+export * from './games/farkle/index.js';
+export * from './games/fruitninja/index.js';
+export * from './games/nonogram/index.js';
 export * from './protocol/room.js';

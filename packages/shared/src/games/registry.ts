@@ -78,7 +78,11 @@ export type GameId =
   | 'pikachuconnect'
   | 'plinko'
   | 'miniracer'
-  | 'typinglove';
+  | 'typinglove'
+  | 'domino'
+  | 'farkle'
+  | 'fruitninja'
+  | 'nonogram';
 
 export const ALL_GAME_IDS: readonly GameId[] = [
   'monopoly',
@@ -161,6 +165,10 @@ export const ALL_GAME_IDS: readonly GameId[] = [
   'plinko',
   'miniracer',
   'typinglove',
+  'domino',
+  'farkle',
+  'fruitninja',
+  'nonogram',
 ] as const;
 
 export type GameCategory = 'card' | 'board' | 'folk' | 'arcade' | 'couple';
@@ -1573,6 +1581,74 @@ export const COUPLE_GAMES: CoupleGameMeta[] = [
     accentFrom: '#F43F5E',
     accentTo: '#A855F7',
     tags: ['80 thơ & lời yêu', '1 chạm hoặc gõ phím', 'Đo tốc độ WPM'],
+  },
+  {
+    id: 'domino',
+    name: 'Domino Xếp Khớp',
+    subtitle: '28 Quân Bàn Cờ Xanh • Nối Trái Phải & Khóa Bàn',
+    description:
+      'Trò Domino Double-Six 28 quân kinh điển trên mặt bàn nỉ xanh sang trọng! Nối khéo hai đầu Trái – Phải, bốc kho thông minh, khóa bàn tính tổng chấm thấp nhất và nút Gợi Ý sắc bén!',
+    emoji: '🔳',
+    status: 'available',
+    playersLabel: '2 người (đấu Bot hoặc Online)',
+    durationLabel: '3 – 6 phút',
+    minPlayers: 2,
+    maxPlayers: 2,
+    category: 'folk',
+    accentFrom: '#10B981',
+    accentTo: '#D97706',
+    tags: ['28 quân chuẩn', 'Nối Trái/Phải', 'Gợi ý chiến thuật'],
+  },
+  {
+    id: 'farkle',
+    name: 'Đổ Xí Ngầu Tham Lam',
+    subtitle: '6 Viên Xí Ngầu 3000đ • Hot Dice Hay Farkle Mất Lượt',
+    description:
+      'Thử thách liều ăn nhiều với 6 viên xí ngầu vàng óng! Chọn bộ 3, sảnh 1500đ hay 3 đôi rồi quyết định Lưu Điểm an toàn hay Đổ Tiếp săn Hot Dice chạm mốc 3000đ trước người thương!',
+    emoji: '🎲',
+    status: 'available',
+    playersLabel: '2 người (đấu Bot hoặc Online)',
+    durationLabel: '2 – 5 phút',
+    minPlayers: 2,
+    maxPlayers: 2,
+    category: 'folk',
+    accentFrom: '#D97706',
+    accentTo: '#E11D48',
+    tags: ['6 xí ngầu 3000đ', 'Hot Dice cực cháy', 'Gợi ý chọn tối ưu'],
+  },
+  {
+    id: 'fruitninja',
+    name: 'Chém Hoa Quả 60fps',
+    subtitle: 'Võ Đường Mùa Hè • Combo ×3 & Chém Dưa Hấu Đôi',
+    description:
+      'Vung đường kiếm ánh hồng mượt 60fps bổ đôi dưa hấu, cam, khế vàng (+30đ) tung tóe nước ép trên võ đường gỗ ấm! Săn Combo ×3 trong một nhát chém, né bom nổ và đua điểm 45 giây!',
+    emoji: '🍉',
+    status: 'available',
+    playersLabel: '2 người (đấu Bot hoặc Online)',
+    durationLabel: '1 – 2 phút',
+    minPlayers: 2,
+    maxPlayers: 2,
+    category: 'arcade',
+    accentFrom: '#F43F5E',
+    accentTo: '#10B981',
+    tags: ['Canvas 60fps', 'Combo chém ×3', 'Khế vàng +30đ'],
+  },
+  {
+    id: 'nonogram',
+    name: 'Tranh Mật Mã 5×5',
+    subtitle: 'Picross Nhật Bản • 20 Bức Tranh Pixel Đáng Yêu',
+    description:
+      'Giải đố logic Nonogram 5×5 siêu thư giãn với 20 bức tranh pixel dễ thương (Trái Tim, Mèo, Vương Miện, Cà Phê...)! Đọc gợi ý số hàng cột, tô ô hay đánh dấu X và khám phá bức tranh ẩn!',
+    emoji: '🖼️',
+    status: 'available',
+    playersLabel: '2 người (đấu Bot hoặc Online)',
+    durationLabel: '2 – 5 phút',
+    minPlayers: 2,
+    maxPlayers: 2,
+    category: 'board',
+    accentFrom: '#EC4899',
+    accentTo: '#6366F1',
+    tags: ['20 tranh pixel 5×5', 'Logic Picross', 'Gợi ý mở ô'],
   },
 ];
 

@@ -1,6 +1,6 @@
 import { loadSoundEnabled, saveSoundEnabled } from './storage';
 
-export type BgmTrackId = 'sakura' | 'piano' | 'cafe';
+export type BgmTrackId = 'sakura' | 'piano' | 'cafe' | 'dalat';
 
 const MUSIC_KEY = 'gg2d_music_enabled_v1';
 const BGM_VOLUME_KEY = 'gg2d_bgm_vol_v1';
@@ -66,7 +66,7 @@ function saveHapticsSetting(enabled: boolean): void {
 }
 
 function isValidBgmTrack(value: unknown): value is BgmTrackId {
-  return value === 'sakura' || value === 'piano' || value === 'cafe';
+  return value === 'sakura' || value === 'piano' || value === 'cafe' || value === 'dalat';
 }
 
 function loadMusicEnabled(): boolean {
@@ -160,6 +160,21 @@ const BGM_TRACKS: Record<BgmTrackId, BgmTrackDefinition> = {
       [110.0, 196.0, 277.18, 311.13, 329.63], // A7alt
     ],
     melodyNotes: [523.25, 493.88, 440.0, 392.0],
+  },
+  // Dreamy nostalgic Da Lat midnight Rhodes progression: Em9 -> Cmaj7 -> Am9 -> B7
+  dalat: {
+    intervalMs: 3800,
+    cutoffHz: 760,
+    staggerSec: 0.09,
+    decaySec: 3.5,
+    wave: 'triangle',
+    chords: [
+      [164.81, 196.0, 246.94, 293.66, 369.99], // Em9
+      [130.81, 196.0, 246.94, 329.63, 392.0], // Cmaj7
+      [110.0, 196.0, 246.94, 261.63, 329.63], // Am9
+      [123.47, 185.0, 220.0, 311.13, 369.99], // B7
+    ],
+    melodyNotes: [739.99, 659.25, 587.33, 493.88, 659.25, 783.99, 739.99, 622.25],
   },
 };
 
@@ -358,7 +373,7 @@ class SoundManager {
       osc.stop(start + trackDef.decaySec + 0.08);
     });
 
-    // Delicate top chime/tine melody note for sakura & cafe tracks
+    // Delicate top chime/tine melody note for sakura, cafe & dalat tracks
     if (trackDef.melodyNotes && trackDef.melodyNotes.length > 0) {
       const melodyFreq = trackDef.melodyNotes[step % trackDef.melodyNotes.length];
       const chime = ctx.createOscillator();
@@ -366,12 +381,30 @@ class SoundManager {
       chime.type = 'sine';
       chime.frequency.setValueAtTime(melodyFreq, now + 0.55);
       chimeGain.gain.setValueAtTime(0.0001, now + 0.55);
-      chimeGain.gain.linearRampToValueAtTime(this.bgmTrack === 'sakura' ? 0.009 : 0.007, now + 0.62);
+      chimeGain.gain.linearRampToValueAtTime(
+        this.bgmTrack === 'sakura' ? 0.009 : this.bgmTrack === 'dalat' ? 0.008 : 0.007,
+        now + 0.62
+      );
       chimeGain.gain.exponentialRampToValueAtTime(0.0001, now + 2.1);
       chime.connect(chimeGain);
       chimeGain.connect(filter);
       chime.start(now + 0.55);
       chime.stop(now + 2.15);
+
+      if (this.bgmTrack === 'dalat') {
+        const echoFreq = trackDef.melodyNotes[(step + 1) % trackDef.melodyNotes.length];
+        const echo = ctx.createOscillator();
+        const echoGain = ctx.createGain();
+        echo.type = 'sine';
+        echo.frequency.setValueAtTime(echoFreq, now + 1.45);
+        echoGain.gain.setValueAtTime(0.0001, now + 1.45);
+        echoGain.gain.linearRampToValueAtTime(0.0055, now + 1.58);
+        echoGain.gain.exponentialRampToValueAtTime(0.0001, now + 3.15);
+        echo.connect(echoGain);
+        echoGain.connect(filter);
+        echo.start(now + 1.45);
+        echo.stop(now + 3.2);
+      }
     }
   }
 

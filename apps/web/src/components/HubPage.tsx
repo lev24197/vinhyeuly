@@ -84,6 +84,7 @@ export interface HubPageProps {
   bucketTotalCount?: number;
   onOpenWeekly?: () => void;
   weeklyClaimableCount?: number;
+  onOpenPassport?: () => void;
 }
 
 type CategoryFilter =
@@ -144,6 +145,10 @@ const NEW_RELEASE_GAME_IDS = new Set<string>([
   'plinko',
   'miniracer',
   'typinglove',
+  'domino',
+  'farkle',
+  'fruitninja',
+  'nonogram',
 ]);
 
 const FAVORITES_STORAGE_KEY = 'gg2d_favorite_games_v1';
@@ -259,6 +264,7 @@ export function HubPage({
   bucketTotalCount = 0,
   onOpenWeekly,
   weeklyClaimableCount = 0,
+  onOpenPassport,
 }: HubPageProps) {
   const [nameInput, setNameInput] = useState(profile.name);
   const [categoryFilter, setCategoryFilter] = useState<CategoryFilter>('all');
@@ -466,7 +472,7 @@ export function HubPage({
                     : 'bg-rose-100 text-rose-700'
                 }`}
               >
-                3.0 • 3D 💕
+                4.6 • 3D 💕
               </span>
             </div>
           </div>
@@ -599,7 +605,7 @@ export function HubPage({
                   <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gradient-to-r from-slate-950/70 via-rose-950/65 to-amber-950/65 border border-amber-300/60 text-[11px] sm:text-xs font-extrabold tracking-wide text-amber-200 shadow-xs">
                     <Sparkles className="w-3.5 h-3.5 text-amber-300 shrink-0" />
                     <span>
-                      GÓC GAME HAI ĐỨA 4.5 · {availableGames.length} GAMES
+                      GÓC GAME HAI ĐỨA 4.6 · {availableGames.length} GAMES
                     </span>
                   </div>
                   <div
@@ -817,6 +823,17 @@ export function HubPage({
                         {weeklyClaimableCount}
                       </span>
                     )}
+                  </button>
+                )}
+                {onOpenPassport && (
+                  <button
+                    type="button"
+                    onClick={onOpenPassport}
+                    data-hub-cta="passport"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-2xl bg-indigo-600/45 hover:bg-indigo-600/60 text-indigo-50 border border-indigo-200/60 font-extrabold text-xs sm:text-sm transition cursor-pointer"
+                  >
+                    <span aria-hidden="true">🎫</span>
+                    <span>Hộ Chiếu</span>
                   </button>
                 )}
               </div>

@@ -45,12 +45,18 @@ import {
   type Crazy8State,
   type DartsAction,
   type DartsState,
+  type DominoAction,
+  type DominoState,
   type DotsBoxesAction,
   type DotsBoxesState,
   type DrawGuessAction,
   type DrawGuessState,
+  type FarkleAction,
+  type FarkleState,
   type FlappyDuelAction,
   type FlappyDuelState,
+  type FruitNinjaAction,
+  type FruitNinjaState,
   type Game2048Action,
   type Game2048State,
   type GameId,
@@ -93,6 +99,8 @@ import {
   type MonopolyAction,
   type NoiTuAction,
   type NoiTuState,
+  type NonogramAction,
+  type NonogramState,
   type OanQuanAction,
   type OanQuanState,
   type OthelloAction,
@@ -287,6 +295,11 @@ const CoupleBucketListModal = lazy(() =>
 const CoupleWeeklyModal = lazy(() =>
   import('./components/CoupleWeeklyModal').then((m) => ({
     default: m.CoupleWeeklyModal,
+  }))
+);
+const CouplePassportModal = lazy(() =>
+  import('./components/CouplePassportModal').then((m) => ({
+    default: m.CouplePassportModal,
   }))
 );
 
@@ -550,6 +563,18 @@ const MiniRacerGame = lazy(() =>
 const TypingLoveGame = lazy(() =>
   import('./components/typinglove/TypingLoveGame').then((m) => ({ default: m.TypingLoveGame }))
 );
+const DominoGame = lazy(() =>
+  import('./components/domino/DominoGame').then((m) => ({ default: m.DominoGame }))
+);
+const FarkleGame = lazy(() =>
+  import('./components/farkle/FarkleGame').then((m) => ({ default: m.FarkleGame }))
+);
+const FruitNinjaGame = lazy(() =>
+  import('./components/fruitninja/FruitNinjaGame').then((m) => ({ default: m.FruitNinjaGame }))
+);
+const NonogramGame = lazy(() =>
+  import('./components/nonogram/NonogramGame').then((m) => ({ default: m.NonogramGame }))
+);
 
 const TERMINAL_PHASES = new Set(['game_over', 'round_over', 'hand_over', 'showdown']);
 
@@ -594,6 +619,7 @@ export function App() {
   const [showGuide, setShowGuide] = useState(false);
   const [showBucketList, setShowBucketList] = useState(false);
   const [showWeekly, setShowWeekly] = useState(false);
+  const [showPassport, setShowPassport] = useState(false);
   const [showVictoryConfetti, setShowVictoryConfetti] = useState(false);
   const [dareWheelState, setDareWheelState] = useState<{
     open: boolean;
@@ -1694,6 +1720,40 @@ export function App() {
             onAction={(action: TypingLoveAction) => t.sendAction(action as AnyGameAction)}
           />
         );
+      case 'domino':
+        return (
+          <DominoGame
+            {...commonProps}
+            state={snap.gameState as DominoState}
+            onAction={(action: DominoAction) =>
+              t.sendAction({ ...action, playerId: action.playerId ?? playerId } as AnyGameAction)
+            }
+          />
+        );
+      case 'farkle':
+        return (
+          <FarkleGame
+            {...commonProps}
+            state={snap.gameState as FarkleState}
+            onAction={(action: FarkleAction) => t.sendAction(action as AnyGameAction)}
+          />
+        );
+      case 'fruitninja':
+        return (
+          <FruitNinjaGame
+            {...commonProps}
+            state={snap.gameState as FruitNinjaState}
+            onAction={(action: FruitNinjaAction) => t.sendAction(action as AnyGameAction)}
+          />
+        );
+      case 'nonogram':
+        return (
+          <NonogramGame
+            {...commonProps}
+            state={snap.gameState as NonogramState}
+            onAction={(action: NonogramAction) => t.sendAction(action as AnyGameAction)}
+          />
+        );
       default: {
         const meta = getGameMeta(snap.gameId);
         return (
@@ -1862,6 +1922,15 @@ export function App() {
           isDark={isDarkTheme}
         />
       )}
+      {showPassport && (
+        <CouplePassportModal
+          isOpen={showPassport}
+          onClose={() => setShowPassport(false)}
+          playerName={profile.name}
+          avatarId={profile.avatarId}
+          isDark={isDarkTheme}
+        />
+      )}
       <AchievementUnlockToast />
     </Suspense>
   );
@@ -1999,6 +2068,7 @@ export function App() {
         bucketTotalCount={bucketItems.length}
         onOpenWeekly={() => setShowWeekly(true)}
         weeklyClaimableCount={weeklyClaimableCount}
+        onOpenPassport={() => setShowPassport(true)}
       />
 
       {modalState.open && (

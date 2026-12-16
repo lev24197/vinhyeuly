@@ -7,7 +7,7 @@ import {
   type BgmTrackId,
 } from '../../utils/sound';
 
-const BGM_TRACK_ORDER: readonly BgmTrackId[] = ['sakura', 'piano', 'cafe'];
+const BGM_TRACK_ORDER: readonly BgmTrackId[] = ['sakura', 'piano', 'cafe', 'dalat'];
 
 export interface BgmTrackMeta {
   id: BgmTrackId;
@@ -22,12 +22,12 @@ export const BGM_TRACK_META: Record<BgmTrackId, BgmTrackMeta> = {
     id: 'sakura',
     emoji: '🌸',
     label: 'Lo-Fi Sakura',
-    shortLabel: 'Lo-Fi',
+    shortLabel: 'Sakura',
     description: 'Nhạc Lo-Fi nhẹ nhàng ấm áp',
   },
   piano: {
     id: 'piano',
-    emoji: '🌙',
+    emoji: '🎹',
     label: 'Piano Đêm',
     shortLabel: 'Piano',
     description: 'Giai điệu piano êm dịu ban đêm',
@@ -35,9 +35,16 @@ export const BGM_TRACK_META: Record<BgmTrackId, BgmTrackMeta> = {
   cafe: {
     id: 'cafe',
     emoji: '☕',
-    label: 'Quán Cafe',
-    shortLabel: 'Cafe',
+    label: 'Quán Café',
+    shortLabel: 'Café',
     description: 'Hợp âm Rhodes thư giãn kiểu quán cà phê',
+  },
+  dalat: {
+    id: 'dalat',
+    emoji: '🌙',
+    label: 'Đêm Đà Lạt',
+    shortLabel: 'Đà Lạt',
+    description: 'Hợp âm Rhodes Em9 mộng mơ giữa đêm Đà Lạt se lạnh',
   },
 };
 
@@ -47,10 +54,12 @@ const TRACK_PILL_CLASSES: Record<BgmTrackId, string> = {
   piano:
     'bg-gradient-to-r from-indigo-600/95 to-violet-600/95 text-white border-indigo-300/60 shadow-sm shadow-indigo-500/20',
   cafe: 'bg-gradient-to-r from-amber-600/95 to-orange-700/95 text-white border-amber-300/60 shadow-sm shadow-amber-500/20',
+  dalat:
+    'bg-gradient-to-r from-teal-600/95 to-indigo-700/95 text-white border-teal-300/60 shadow-sm shadow-teal-500/20',
 };
 
 function isValidTrack(value: unknown): value is BgmTrackId {
-  return value === 'sakura' || value === 'piano' || value === 'cafe';
+  return value === 'sakura' || value === 'piano' || value === 'cafe' || value === 'dalat';
 }
 
 export function getNextBgmTrack(current: BgmTrackId): BgmTrackId {

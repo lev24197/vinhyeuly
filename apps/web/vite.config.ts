@@ -31,14 +31,14 @@ export default defineConfig({
               return 'shared-cards';
             }
             if (
-              /\/packages\/shared\/src\/games\/(monopoly|caro|ludo|battleship|connect4|chess|xiangqi|othello|checkers|oanquan|sudokuduel|slidingpuzzle|jungleshowdown|mancala|hexconnect|minigo|mastermind|pikachuconnect)\//.test(
+              /\/packages\/shared\/src\/games\/(monopoly|caro|ludo|battleship|connect4|chess|xiangqi|othello|checkers|oanquan|sudokuduel|slidingpuzzle|jungleshowdown|mancala|hexconnect|minigo|mastermind|pikachuconnect|nonogram)\//.test(
                 normalized
               )
             ) {
               return 'shared-boards';
             }
             if (
-              /\/packages\/shared\/src\/games\/(baucua|taixiu|snakesladders|yahtzee|airhockey|billiards|pong|minesweeper|dotsboxes|minisoccer|tetrisduel|bubbleshooter|snakebattle|suikaduel|darts|whackamole|flappyduel|simonsays|reactionduel|brickbreaker|rpsls|archeryduel|heartcatcher|spaceinvaders|stacktower|minigolf|bowling2d|tanks2d|plinko|miniracer)\//.test(
+              /\/packages\/shared\/src\/games\/(baucua|taixiu|snakesladders|yahtzee|airhockey|billiards|pong|minesweeper|dotsboxes|minisoccer|tetrisduel|bubbleshooter|snakebattle|suikaduel|darts|whackamole|flappyduel|simonsays|reactionduel|brickbreaker|rpsls|archeryduel|heartcatcher|spaceinvaders|stacktower|minigolf|bowling2d|tanks2d|plinko|miniracer|domino|farkle|fruitninja)\//.test(
                 normalized
               )
             ) {

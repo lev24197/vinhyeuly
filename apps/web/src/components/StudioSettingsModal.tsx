@@ -33,7 +33,7 @@ export interface StudioSettingsModalProps {
   onOpenGuide?: () => void;
 }
 
-const BGM_TRACK_LIST: readonly BgmTrackId[] = ['sakura', 'piano', 'cafe'];
+const BGM_TRACK_LIST: readonly BgmTrackId[] = ['sakura', 'piano', 'cafe', 'dalat'];
 
 export function StudioSettingsModal({
   isOpen,
@@ -240,7 +240,7 @@ export function StudioSettingsModal({
                 <span>Studio Âm Thanh &amp; Rung</span>
               </h3>
 
-              {/* BGM Toggle + Volume + 3-Track Picker */}
+              {/* BGM Toggle + Volume + 4-Track Picker */}
               <div className={`rounded-xl border p-2.5 space-y-2 ${subRowClass}`}>
                 <div className="flex items-center justify-between gap-2">
                   <div className="min-w-0">
@@ -278,7 +278,7 @@ export function StudioSettingsModal({
                   className="w-full h-2 rounded-lg accent-rose-500 cursor-pointer"
                 />
 
-                <div className="grid grid-cols-3 gap-1.5 pt-0.5">
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 pt-0.5">
                   {BGM_TRACK_LIST.map((trackId) => {
                     const meta = BGM_TRACK_META[trackId];
                     const active = bgmTrack === trackId;
@@ -459,7 +459,7 @@ export function StudioSettingsModal({
                     💾 Sao Lưu &amp; Chuyển Dữ Liệu (2 Máy iPhone)
                   </div>
                   <div className={`text-[10px] font-semibold ${mutedTextClass}`}>
-                    Xuất hồ sơ, 75 huy hiệu, thú cưng &amp; thư tình ra file .json
+                    Xuất hồ sơ, 100 huy hiệu, thú cưng &amp; thư tình ra file .json
                   </div>
                 </div>
                 <div className="grid grid-cols-2 gap-1.5">

@@ -400,6 +400,26 @@ const STRESS_PROFILES: Partial<Record<string, StressProfile>> = {
       pack: m % 2 === 0 ? 'mix' : 'sweet',
     }),
   },
+  domino: {
+    matches: 4,
+    maxSteps: 80,
+    getSettings: () => ({ maxPip: 6, handSize: 7 }),
+  },
+  farkle: {
+    matches: 4,
+    maxSteps: 160,
+    getSettings: () => ({ targetScore: 3000 }),
+  },
+  fruitninja: {
+    matches: 4,
+    maxSteps: 40,
+    getSettings: () => ({ durationSec: 45, lives: 3 }),
+  },
+  nonogram: {
+    matches: 4,
+    maxSteps: 120,
+    getSettings: () => ({ totalPuzzles: 3, gridSize: 5 }),
+  },
 };
 
 // Games/phases where multiple players are explicitly permitted to submit actions simultaneously
@@ -442,15 +462,16 @@ function isSimultaneousPhase(gameId: string, state: Record<string, unknown>): bo
   if (gameId === 'bowling2d') return true;
   if (gameId === 'plinko') return true;
   if (gameId === 'miniracer') return true;
+  if (gameId === 'fruitninja') return true;
   return false;
 }
 
 describe('Multi-Game Dispatch Fuzz & Invariant Stress Suite', () => {
   const registeredIds = getRegisteredGameIds();
 
-  it('registers EVERY SINGLE ONE of the 80 games from ALL_GAME_IDS in dispatch.ts', () => {
-    expect(ALL_GAME_IDS.length).toBe(80);
-    expect(registeredIds.length).toBe(80);
+  it('registers EVERY SINGLE ONE of the 84 games from ALL_GAME_IDS in dispatch.ts', () => {
+    expect(ALL_GAME_IDS.length).toBe(84);
+    expect(registeredIds.length).toBe(84);
     for (const id of ALL_GAME_IDS) {
       expect(registeredIds, `Missing dispatch registration for ${id}`).toContain(id);
     }
@@ -520,7 +541,7 @@ describe('Multi-Game Dispatch Fuzz & Invariant Stress Suite', () => {
   });
 
   it(
-    'completes 320+ randomized Bot-vs-Bot stress matches across EVERY ONE of the 80 registered games with 0 stalls and valid numeric invariants',
+    'completes 336+ randomized Bot-vs-Bot stress matches across EVERY ONE of the 84 registered games with 0 stalls and valid numeric invariants',
     () => {
     let totalMatchesCompleted = 0;
 
