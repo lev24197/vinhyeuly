@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { Suspense, lazy, useEffect, useMemo, useState } from 'react';
 import {
   COUPLE_GAMES,
   PLAYER_AVATARS,
@@ -42,8 +42,11 @@ import { UiEditorToggleButton } from './editor/UiEditorToggleButton';
 import { FullscreenButton } from './LandscapeGuard';
 import { LoveCounterCard } from './LoveCounterCard';
 import { PwaInstallButton } from './PwaInstallHint';
-import { RandomGameModal } from './RandomGameModal';
 import { ThemePicker } from './ThemePicker';
+
+const RandomGameModal = lazy(() =>
+  import('./RandomGameModal').then((m) => ({ default: m.RandomGameModal })),
+);
 
 export interface HubPageProps {
   profile: PlayerProfile;
@@ -521,7 +524,7 @@ export function HubPage({
                     : 'bg-gradient-to-r from-amber-100 to-rose-100 text-rose-800 border border-amber-300/80'
                 }`}
               >
-                5.7 • 3D 👑
+                5.8 • 3D 👑
               </span>
             </div>
           </div>
@@ -654,7 +657,7 @@ export function HubPage({
                   <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gradient-to-r from-amber-950/85 via-rose-950/80 to-amber-900/85 border border-amber-300/80 text-[11px] sm:text-xs font-black tracking-wide text-amber-200 shadow-sm">
                     <Sparkles className="w-3.5 h-3.5 text-amber-300 shrink-0" />
                     <span>
-                      👑 GÓC GAME HAI ĐỨA 5.7 · {availableGames.length} GAMES
+                      👑 GÓC GAME HAI ĐỨA 5.8 · {availableGames.length} GAMES
                     </span>
                   </div>
                   <div
@@ -927,9 +930,9 @@ export function HubPage({
               </div>
             </div>
 
-            {/* Profile Card — Glassmorphism 3.0 */}
+            {/* Profile Card — Crisp Theme-Aware Solid Studio Card */}
             <div
-              className={`md:col-span-5 glass-panel-v3 rounded-2xl sm:rounded-3xl p-4 sm:p-5 flex flex-col justify-between gap-3 ${
+              className={`md:col-span-5 bg-[var(--card-surface)] border border-[var(--theme-border)] shadow-sm rounded-2xl sm:rounded-3xl p-4 sm:p-5 flex flex-col justify-between gap-3 ${
                 isDark ? 'text-[#F8F4FF]' : 'text-[#2D1B2E]'
               }`}
             >
@@ -1379,7 +1382,7 @@ export function HubPage({
           {/* Empty State for Search / Favorites */}
           {filteredGames.length === 0 ? (
             <div
-              className={`glass-panel-v3 rounded-3xl p-8 text-center space-y-3 ${
+              className={`bg-[var(--card-surface)] border border-[var(--theme-border)] shadow-sm rounded-3xl p-8 text-center space-y-3 ${
                 isDark ? 'text-[#F8F4FF]' : 'text-[#2D1B2E]'
               }`}
             >
@@ -1416,10 +1419,10 @@ export function HubPage({
                 return (
                   <article
                     key={game.id}
-                    className={`hub-game-card group glass-panel-v3 rounded-3xl overflow-hidden flex flex-col transition-all duration-200 hover:-translate-y-1 hover:shadow-xl ${
+                    className={`hub-game-card group bg-[var(--card-surface)] border shadow-sm rounded-3xl overflow-hidden flex flex-col transition-all duration-200 hover:-translate-y-1 hover:shadow-xl ${
                       isDark
-                        ? 'bg-[#251D3D]/92 border-violet-400/35 hover:border-fuchsia-400/70'
-                        : 'bg-white/95 border-rose-200/80 hover:border-rose-400'
+                        ? 'border-violet-400/35 hover:border-fuchsia-400/70'
+                        : 'border-[var(--theme-border)] hover:border-rose-400'
                     }`}
                   >
                     {/* Custom Illustrated SVG Cover Banner */}
@@ -1583,7 +1586,7 @@ export function HubPage({
               {upcomingGames.map((game) => (
                 <div
                   key={game.id}
-                  className={`glass-panel-v3 rounded-3xl p-4 flex flex-col justify-between gap-3 opacity-90 ${
+                  className={`bg-[var(--card-surface)] border border-[var(--theme-border)] shadow-sm rounded-3xl p-4 flex flex-col justify-between gap-3 opacity-90 ${
                     isDark ? 'text-[#F8F4FF]' : 'text-[#2D1B2E]'
                   }`}
                 >
@@ -1635,19 +1638,23 @@ export function HubPage({
         Chơi 3D Online Miễn Phí trên GitHub Pages &amp; Socket.IO
       </footer>
 
-      <RandomGameModal
-        open={showRandomPicker}
-        games={availableGames}
-        onClose={() => setShowRandomPicker(false)}
-        onCreateRoomForGame={(gameId) => {
-          setShowRandomPicker(false);
-          onOpenCreate(gameId);
-        }}
-        onQuickBotForGame={(gameId) => {
-          setShowRandomPicker(false);
-          onStartLocalQuick(gameId);
-        }}
-      />
+      {showRandomPicker && (
+        <Suspense fallback={null}>
+          <RandomGameModal
+            open={showRandomPicker}
+            games={availableGames}
+            onClose={() => setShowRandomPicker(false)}
+            onCreateRoomForGame={(gameId) => {
+              setShowRandomPicker(false);
+              onOpenCreate(gameId);
+            }}
+            onQuickBotForGame={(gameId) => {
+              setShowRandomPicker(false);
+              onStartLocalQuick(gameId);
+            }}
+          />
+        </Suspense>
+      )}
     </div>
   );
 }

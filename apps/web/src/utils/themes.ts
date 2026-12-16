@@ -42,7 +42,7 @@ export const COUPLE_THEMES: readonly CoupleThemeDefinition[] = [
     bg: '#FFF8F3',
     surface: '#FFFFFF',
     ink: '#2D1B2E',
-    mutedInk: '#64748B',
+    mutedInk: '#5A465C',
     accentFrom: '#FF6B8B',
     accentTo: '#FF9A76',
     border: '#FECDD3',
@@ -240,13 +240,7 @@ export function saveThemeId(id: CoupleThemeId): void {
 
 const THEME_STYLE_ELEMENT_ID = 'gg2d-couple-theme-overrides';
 
-function ensureThemeOverrideStyles(): void {
-  if (typeof document === 'undefined') return;
-  if (document.getElementById(THEME_STYLE_ELEMENT_ID)) return;
-
-  const style = document.createElement('style');
-  style.id = THEME_STYLE_ELEMENT_ID;
-  style.textContent = `
+export const THEME_OVERRIDE_CSS = `
     html[data-theme="midnight"] body {
       color: #F8F4FF;
     }
@@ -351,6 +345,14 @@ function ensureThemeOverrideStyles(): void {
       border-color: rgba(180, 83, 9, 0.26) !important;
     }
   `;
+
+function ensureThemeOverrideStyles(): void {
+  if (typeof document === 'undefined') return;
+  if (document.getElementById(THEME_STYLE_ELEMENT_ID)) return;
+
+  const style = document.createElement('style');
+  style.id = THEME_STYLE_ELEMENT_ID;
+  style.textContent = THEME_OVERRIDE_CSS;
   document.head.appendChild(style);
 }
 

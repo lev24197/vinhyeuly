@@ -14,6 +14,73 @@ export interface VictoryMemoryCardOptions {
 
 export const MEMORY_CARD_WIDTH = 1080;
 export const MEMORY_CARD_HEIGHT = 600;
+export const MEMORY_CARD_EDITION_LABEL = 'Góc Game Hai Đứa · 100 Games';
+export const MEMORY_CARD_MAX_NAME_CHARS = 22;
+
+function isStrictTofuCodePoint(cp: number): boolean {
+  return (
+    (cp >= 0x1f000 && cp <= 0x1f0ce) ||
+    (cp >= 0x1f9c0 && cp <= 0x1f9ff) ||
+    cp >= 0x1fa00
+  );
+}
+
+/**
+ * Strips strict-tofu emoji codepoints (cards/mahjong/Unicode 11-15 symbols that render
+ * as blank tofu boxes on older iOS/Desktop fonts) without breaking UTF-16 surrogate pairs.
+ */
+export function sanitizeVictoryCanvasText(text: string): string {
+  if (!text) return '';
+  let out = '';
+  let prevStripped = false;
+  for (const ch of text) {
+    const cp = ch.codePointAt(0);
+    if (cp === undefined) continue;
+    if (isStrictTofuCodePoint(cp)) {
+      prevStripped = true;
+      continue;
+    }
+    if (prevStripped && (cp === 0xfe0f || cp === 0xfe0e || cp === 0x200d)) {
+      continue;
+    }
+    prevStripped = false;
+    out += ch;
+  }
+  return out.replace(/\s{2,}/g, ' ').trim();
+}
+
+/**
+ * Codepoint-safe Vietnamese text truncation with ellipsis (never splits UTF-16 surrogates).
+ */
+export function truncateVictoryLabel(
+  text: string,
+  maxChars: number = MEMORY_CARD_MAX_NAME_CHARS
+): string {
+  const clean = sanitizeVictoryCanvasText(text);
+  const chars = Array.from(clean);
+  if (chars.length <= maxChars) return clean;
+  const limit = Math.max(1, maxChars - 1);
+  return `${chars.slice(0, limit).join('').trimEnd()}…`;
+}
+
+function formatVictoryCoupleTitle(rawTitle: string): string {
+  const clean = sanitizeVictoryCanvasText(rawTitle || 'Hai Đứa Mình');
+  if (!clean) return 'Hai Đứa Mình';
+  const pairMatch = clean.match(/^(.+?)\s*(💕|♥|❤️|&)\s*(.+)$/);
+  if (pairMatch) {
+    const left = truncateVictoryLabel(pairMatch[1], MEMORY_CARD_MAX_NAME_CHARS);
+    const sep = pairMatch[2];
+    const right = truncateVictoryLabel(pairMatch[3], MEMORY_CARD_MAX_NAME_CHARS);
+    return `${left} ${sep} ${right}`;
+  }
+  return truncateVictoryLabel(clean, MEMORY_CARD_MAX_NAME_CHARS);
+}
+
+function toSafeNonNegInt(value: unknown, fallback = 0): number {
+  const num = Number(value);
+  if (!Number.isFinite(num)) return fallback;
+  return Math.max(0, Math.floor(num));
+}
 
 export function formatMemoryCardDateStamp(date: Date = new Date()): string {
   const d = String(date.getDate()).padStart(2, '0');
@@ -27,12 +94,6 @@ export function buildMemoryCardFilename(date: Date = new Date()): string {
   const m = String(date.getMonth() + 1).padStart(2, '0');
   const d = String(date.getDate()).padStart(2, '0');
   return `the-ky-niem-goc-game-hai-dua-${y}-${m}-${d}.png`;
-}
-
-function truncateText(text: string, maxChars: number): string {
-  const clean = text.trim();
-  if (clean.length <= maxChars) return clean;
-  return `${clean.slice(0, Math.max(1, maxChars - 1))}…`;
 }
 
 function drawRoundedRect(
@@ -156,7 +217,8 @@ export function renderVictoryMemoryCardDataUrl(
   drawDecorativeHeart(ctx, W - 64, H - 64, 16, '#FDA4AF');
 
   // 3. Top Header Ribbon + Date Stamp
-  const dateLabel = opts.dateStamp?.trim() || formatMemoryCardDateStamp();
+  const dateLabel =
+    sanitizeVictoryCanvasText(opts.dateStamp ?? '') || formatMemoryCardDateStamp();
   drawRoundedRect(ctx, 98, 56, 454, 38, 19);
   ctx.fillStyle = 'rgba(255, 255, 255, 0.14)';
   ctx.fill();
@@ -168,7 +230,7 @@ export function renderVictoryMemoryCardDataUrl(
   ctx.font = '800 16px system-ui, -apple-system, Segoe UI, sans-serif';
   ctx.textAlign = 'left';
   ctx.textBaseline = 'middle';
-  ctx.fillText('GÓC GAME HAI ĐỨA  ·  THẺ KỶ NIỆM ĐÔI TA', 118, 76);
+  ctx.fillText('GÓC GAME HAI ĐỨA  ·  THẺ KỶ NIỆM ĐÔI TA', 118, 76, 420);
 
   drawRoundedRect(ctx, W - 266, 56, 168, 38, 19);
   ctx.fillStyle = 'rgba(15, 23, 42, 0.36)';
@@ -176,19 +238,23 @@ export function renderVictoryMemoryCardDataUrl(
   ctx.fillStyle = '#FDE68A';
   ctx.font = '800 16px system-ui, -apple-system, Segoe UI, sans-serif';
   ctx.textAlign = 'center';
-  ctx.fillText(`📅 ${dateLabel}`, W - 182, 76);
+  ctx.fillText(`📅 ${dateLabel}`, W - 182, 76, 152);
 
   // 4. Center Hero: Couple Title + Rank Badge + Love Counter
-  const coupleLabel = truncateText(opts.coupleTitle || 'Hai Đứa Mình', 30);
+  const coupleLabel = formatVictoryCoupleTitle(opts.coupleTitle || 'Hai Đứa Mình');
   ctx.fillStyle = '#FFFFFF';
-  ctx.font = '900 50px system-ui, -apple-system, Segoe UI, sans-serif';
+  ctx.font = '900 48px system-ui, -apple-system, Segoe UI, sans-serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillText(coupleLabel, W / 2, 164);
+  ctx.fillText(coupleLabel, W / 2, 164, W - 140);
 
   // Couple Rank Pill
-  const safeLevel = Math.max(1, Math.floor(Number(opts.coupleLevel) || 1));
-  const rankText = `${opts.rankEmoji || '💖'} ${truncateText(opts.rankTitle || 'Tình Yêu Ngọt Ngào', 28)}  ·  Lv.${safeLevel}`;
+  const safeLevel = Math.max(1, toSafeNonNegInt(opts.coupleLevel, 1));
+  const safeRankEmoji = sanitizeVictoryCanvasText(opts.rankEmoji || '') || '💖';
+  const safeRankTitle =
+    truncateVictoryLabel(opts.rankTitle || 'Tình Yêu Ngọt Ngào', 26) ||
+    'Tình Yêu Ngọt Ngào';
+  const rankText = `${safeRankEmoji} ${safeRankTitle}  ·  Lv.${safeLevel}`;
   drawRoundedRect(ctx, W / 2 - 260, 210, 520, 48, 24);
   const rankGrad = ctx.createLinearGradient(W / 2 - 260, 210, W / 2 + 260, 258);
   rankGrad.addColorStop(0, '#F43F5E');
@@ -203,25 +269,36 @@ export function renderVictoryMemoryCardDataUrl(
   ctx.fillStyle = '#FFFFFF';
   ctx.font = '900 22px system-ui, -apple-system, Segoe UI, sans-serif';
   ctx.textAlign = 'center';
-  ctx.fillText(rankText, W / 2, 235);
+  ctx.fillText(rankText, W / 2, 235, 488);
 
   // Love Counter Subtitle
+  const safeLoveDays =
+    typeof opts.loveDays === 'number' && Number.isFinite(opts.loveDays) && opts.loveDays > 0
+      ? Math.floor(opts.loveDays)
+      : null;
   const loveLine =
-    typeof opts.loveDays === 'number' && opts.loveDays > 0
-      ? `💕 Đã đồng hành bên nhau ${opts.loveDays.toLocaleString('vi-VN')} ngày ngọt ngào 💕`
-      : '✨ Bộ Sưu Tập 50 Trò Chơi Lãng Mạn Dành Riêng Cho Hai Đứa ✨';
+    safeLoveDays !== null
+      ? `💕 Đã đồng hành bên nhau ${safeLoveDays.toLocaleString('vi-VN')} ngày ngọt ngào 💕`
+      : '✨ Bộ Sưu Tập 100 Trò Chơi Lãng Mạn Dành Riêng Cho Hai Đứa ✨';
   ctx.fillStyle = '#FBCFE8';
   ctx.font = '700 20px system-ui, -apple-system, Segoe UI, sans-serif';
-  ctx.fillText(loveLine, W / 2, 294);
+  ctx.fillText(loveLine, W / 2, 294, W - 140);
 
   // 5. Four Crisp Stat Cards
-  const safeMatches = Math.max(0, Math.floor(Number(opts.totalMatches) || 0));
-  const safeWinRate = Math.max(0, Math.min(100, Math.round(Number(opts.winRate) || 0)));
-  const favGame = truncateText(opts.favoriteGameName || 'Đang khám phá', 18);
-  const fourthLabel = opts.petSummary ? 'THÚ CƯNG ĐÔI' : 'CÚP HAI ĐỨA';
-  const fourthValue = opts.petSummary
-    ? truncateText(opts.petSummary, 18)
-    : `🏆 ${Math.max(0, Math.floor(Number(opts.tournamentsWon) || 0))} Cúp`;
+  const safeMatches = toSafeNonNegInt(opts.totalMatches, 0);
+  const rawWinRate = Number(opts.winRate);
+  const safeWinRate = Number.isFinite(rawWinRate)
+    ? Math.max(0, Math.min(100, Math.round(rawWinRate)))
+    : 0;
+  const favGame =
+    truncateVictoryLabel(opts.favoriteGameName || 'Đang khám phá', 18) ||
+    'Đang khám phá';
+  const cleanPetSummary = opts.petSummary
+    ? truncateVictoryLabel(opts.petSummary, 18)
+    : '';
+  const fourthLabel = cleanPetSummary ? 'THÚ CƯNG ĐÔI' : 'CÚP HAI ĐỨA';
+  const fourthValue =
+    cleanPetSummary || `🏆 ${toSafeNonNegInt(opts.tournamentsWon, 0)} Cúp`;
 
   const statCards = [
     { label: 'TỔNG VÁN CHƠI', value: `${safeMatches} ván`, accent: '#FDA4AF' },
@@ -264,14 +341,15 @@ export function renderVictoryMemoryCardDataUrl(
     ctx.fillText(card.value, cx + cardW / 2, startY + 92, cardW - 24);
   });
 
-  // 6. Footer Signature
-  ctx.fillStyle = 'rgba(254, 243, 199, 0.85)';
-  ctx.font = '700 16px system-ui, -apple-system, Segoe UI, sans-serif';
+  // 6. Footer Edition Signature
+  ctx.fillStyle = 'rgba(254, 243, 199, 0.9)';
+  ctx.font = '700 15.5px system-ui, -apple-system, Segoe UI, sans-serif';
   ctx.textAlign = 'center';
   ctx.fillText(
-    '♥ Lưu giữ từng tiếng cười & chiến thắng đáng yêu cùng Góc Game Hai Đứa ♥',
+    `♥ ${MEMORY_CARD_EDITION_LABEL} — Lưu giữ từng tiếng cười & chiến thắng đôi ta ♥`,
     W / 2,
-    H - 58
+    H - 58,
+    W - 140
   );
 
   try {

@@ -1,5 +1,6 @@
 import {
   BOT_PRESETS,
+  REACTION_EMOJIS,
   applyGameAction,
   createGameState,
   generateRoomCode,
@@ -25,12 +26,29 @@ import {
 import type { ConnectionStatus, GameTransport, RoomSession } from './types';
 import { getBotDelayMs } from '../utils/gamePace';
 
+const MAX_CHAT_LENGTH = 300;
+const VALID_REACTIONS = new Set<string>(REACTION_EMOJIS);
+const CONTROL_CHARS_RE = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g;
+
+function isPlainObject(val: unknown): val is Record<string, unknown> {
+  return typeof val === 'object' && val !== null && !Array.isArray(val);
+}
+
+function sanitizeText(raw: unknown, maxLen: number): string {
+  if (typeof raw !== 'string') return '';
+  return raw.replace(CONTROL_CHARS_RE, '').trim().slice(0, maxLen);
+}
+
 export class LocalTransport implements GameTransport {
   readonly mode = 'local' as const;
   private snapshot: RoomSnapshot | null = null;
   private snapshotListeners = new Set<(snapshot: RoomSnapshot) => void>();
   private statusListeners = new Set<(status: ConnectionStatus, message?: string) => void>();
   private botTimer: ReturnType<typeof setTimeout> | null = null;
+
+  getActiveTimerCount(): number {
+    return this.botTimer ? 1 : 0;
+  }
 
   private getMaxPlayers(gameId: GameId): number {
     return getGameEngine(gameId)?.maxPlayers ?? getGameMeta(gameId).maxPlayers ?? 4;
@@ -95,18 +113,22 @@ export class LocalTransport implements GameTransport {
     this.botTimer = setTimeout(() => {
       this.botTimer = null;
       if (!this.snapshot || this.snapshot.status !== 'playing' || !this.snapshot.gameState) return;
-      const action = getGameBotAction(this.snapshot.gameId, this.snapshot.gameState);
-      if (!action) return;
-      const res = applyGameAction(this.snapshot.gameId, this.snapshot.gameState, action);
-      if (res.ok) {
-        this.snapshot.gameState = res.state;
-        if (isGameOver(this.snapshot.gameId, res.state)) {
-          this.snapshot.status = 'finished';
+      try {
+        const action = getGameBotAction(this.snapshot.gameId, this.snapshot.gameState);
+        if (!action) return;
+        const res = applyGameAction(this.snapshot.gameId, this.snapshot.gameState, action);
+        if (res.ok) {
+          this.snapshot.gameState = res.state;
+          if (isGameOver(this.snapshot.gameId, res.state)) {
+            this.snapshot.status = 'finished';
+          }
+          this.emitSnapshot();
+          if (this.snapshot.status === 'playing') {
+            this.scheduleBotIfNeeded();
+          }
         }
-        this.emitSnapshot();
-        if (this.snapshot.status === 'playing') {
-          this.scheduleBotIfNeeded();
-        }
+      } catch {
+        // Never allow a bot timer exception to crash the local match
       }
     }, delayMs);
   }
@@ -120,7 +142,8 @@ export class LocalTransport implements GameTransport {
     const resolvedGameId: GameId = isGameId(gameId) ? gameId : 'monopoly';
     const meta = getGameMeta(resolvedGameId);
     const roomCode = generateRoomCode();
-    const avatar = getAvatarById(profile.avatarId);
+    const safeProfile = isPlainObject(profile) ? profile : ({} as Partial<PlayerProfile>);
+    const avatar = getAvatarById(typeof safeProfile.avatarId === 'string' ? safeProfile.avatarId : '');
     const hostId = `local_${Math.random().toString(36).slice(2, 8)}`;
 
     this.snapshot = {
@@ -131,9 +154,9 @@ export class LocalTransport implements GameTransport {
       players: [
         {
           id: hostId,
-          name: profile.name.trim() || 'Người chơi 1',
+          name: sanitizeText(safeProfile.name, 24) || 'Người chơi 1',
           avatarId: avatar.id,
-          color: profile.color || avatar.color,
+          color: typeof safeProfile.color === 'string' && safeProfile.color.trim() ? safeProfile.color : avatar.color,
           isBot: false,
           isHost: true,
           connected: true,
@@ -141,7 +164,7 @@ export class LocalTransport implements GameTransport {
       ],
       settings: {
         ...getDefaultSettingsForGame(resolvedGameId),
-        ...(settings as Record<string, unknown> | undefined),
+        ...(isPlainObject(settings) ? settings : {}),
       },
       gameState: null,
       chat: [
@@ -180,13 +203,14 @@ export class LocalTransport implements GameTransport {
       return { ok: false, error: `Phòng đã đủ ${maxPlayers} người.` };
     }
 
-    const avatar = getAvatarById(profile.avatarId);
+    const safeProfile = isPlainObject(profile) ? profile : ({} as Partial<PlayerProfile>);
+    const avatar = getAvatarById(typeof safeProfile.avatarId === 'string' ? safeProfile.avatarId : '');
     const id = `local_${Math.random().toString(36).slice(2, 8)}`;
     this.snapshot.players.push({
       id,
-      name: profile.name.trim() || 'Người thương',
+      name: sanitizeText(safeProfile.name, 24) || 'Người thương',
       avatarId: avatar.id,
-      color: profile.color || avatar.color,
+      color: typeof safeProfile.color === 'string' && safeProfile.color.trim() ? safeProfile.color : avatar.color,
       isBot: false,
       isHost: false,
       connected: true,
@@ -197,9 +221,10 @@ export class LocalTransport implements GameTransport {
 
   async updateSettings(settings: PartialGameSettings): Promise<{ ok: boolean; error?: string }> {
     if (!this.snapshot) return { ok: false, error: 'Chưa có phòng.' };
+    if (!isPlainObject(settings)) return { ok: false, error: 'Cài đặt không hợp lệ.' };
     this.snapshot.settings = {
       ...this.snapshot.settings,
-      ...(settings as Record<string, unknown>),
+      ...settings,
     };
     this.emitSnapshot();
     return { ok: true };
@@ -218,6 +243,21 @@ export class LocalTransport implements GameTransport {
     this.snapshot.gameId = gameId;
     this.snapshot.status = 'lobby';
     this.snapshot.gameState = null;
+
+    // Auto-trim excess Bots (never human players) when switching from 4p -> 2p games
+    const newMaxPlayers = this.getMaxPlayers(gameId);
+    if (this.snapshot.players.length > newMaxPlayers) {
+      for (
+        let i = this.snapshot.players.length - 1;
+        i >= 0 && this.snapshot.players.length > newMaxPlayers;
+        i--
+      ) {
+        if (this.snapshot.players[i].isBot) {
+          this.snapshot.players.splice(i, 1);
+        }
+      }
+    }
+
     this.snapshot.settings = {
       ...getDefaultSettingsForGame(gameId),
       ...(preservedDifficulty ? { botDifficulty: preservedDifficulty } : {}),
@@ -265,6 +305,9 @@ export class LocalTransport implements GameTransport {
 
   async startGame(): Promise<{ ok: boolean; error?: string }> {
     if (!this.snapshot) return { ok: false, error: 'Chưa có phòng.' };
+    if (this.snapshot.status === 'playing') {
+      return { ok: false, error: 'Trận đấu đang diễn ra rồi!' };
+    }
     const engine = getGameEngine(this.snapshot.gameId);
     const meta = getGameMeta(this.snapshot.gameId);
     if (!engine) {
@@ -280,6 +323,7 @@ export class LocalTransport implements GameTransport {
       };
     }
 
+    this.clearBotTimer();
     try {
       this.snapshot.gameState = createGameState(
         this.snapshot.gameId,
@@ -322,7 +366,16 @@ export class LocalTransport implements GameTransport {
     ) {
       return { ok: false, error: 'Trận đấu chưa bắt đầu.' };
     }
-    const res = applyGameAction(this.snapshot.gameId, this.snapshot.gameState, action);
+    if (!isPlainObject(action) || typeof action.type !== 'string' || !action.type.trim()) {
+      return { ok: false, error: 'Hành động không hợp lệ.' };
+    }
+
+    let res: { ok: boolean; state: unknown; error?: string };
+    try {
+      res = applyGameAction(this.snapshot.gameId, this.snapshot.gameState, action);
+    } catch {
+      return { ok: false, error: 'Hành động không hợp lệ.' };
+    }
     if (!res.ok) return { ok: false, error: res.error };
 
     this.snapshot.gameState = res.state;
@@ -342,10 +395,11 @@ export class LocalTransport implements GameTransport {
   async sendChat(text: string): Promise<{ ok: boolean; error?: string }> {
     if (!this.snapshot) return { ok: false, error: 'Chưa có phòng.' };
     const sender = this.snapshot.players[0];
-    const clean = text.trim().slice(0, 240);
-    if (!clean) return { ok: false };
+    if (!sender) return { ok: false, error: 'Không tìm thấy người chơi.' };
+    const clean = sanitizeText(text, MAX_CHAT_LENGTH);
+    if (!clean) return { ok: false, error: 'Tin nhắn trống.' };
     const msg: ChatMessage = {
-      id: `chat_${Date.now()}`,
+      id: `chat_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
       senderId: sender.id,
       senderName: sender.name,
       senderAvatarId: sender.avatarId,
@@ -359,7 +413,11 @@ export class LocalTransport implements GameTransport {
 
   async sendReaction(emoji: ReactionEmoji): Promise<{ ok: boolean; error?: string }> {
     if (!this.snapshot) return { ok: false, error: 'Chưa có phòng.' };
+    if (typeof emoji !== 'string' || !VALID_REACTIONS.has(emoji)) {
+      return { ok: false, error: 'Biểu cảm không hợp lệ.' };
+    }
     const sender = this.snapshot.players[0];
+    if (!sender) return { ok: false, error: 'Không tìm thấy người chơi.' };
     const evt: ReactionEvent = {
       id: `react_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
       senderId: sender.id,
@@ -376,6 +434,12 @@ export class LocalTransport implements GameTransport {
     this.clearBotTimer();
     this.snapshot = null;
     this.emitStatus('idle');
+  }
+
+  destroy(): void {
+    this.leaveRoom();
+    this.snapshotListeners.clear();
+    this.statusListeners.clear();
   }
 
   onSnapshot(cb: (snapshot: RoomSnapshot) => void): () => void {

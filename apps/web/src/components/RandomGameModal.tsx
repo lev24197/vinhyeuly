@@ -158,20 +158,42 @@ function matchesMood(game: CoupleGameMeta, mood: CoupleMoodId): boolean {
 function pickUniqueThree(
   pool: readonly CoupleGameMeta[],
   avoidIds: ReadonlySet<string>,
+  diversifyCategories = false,
 ): CoupleGameMeta[] {
   if (pool.length <= 3) return [...pool];
 
   const fresh = pool.filter((g) => !avoidIds.has(g.id));
   const source = fresh.length >= 3 ? [...fresh] : [...pool];
 
-  // Fisher-Yates partial shuffle for 3 distinct games
-  for (let i = 0; i < 3; i++) {
-    const j = i + Math.floor(Math.random() * (source.length - i));
+  // Fisher-Yates shuffle across the source pool
+  for (let i = source.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
     const tmp = source[i];
     source[i] = source[j];
     source[j] = tmp;
   }
-  return source.slice(0, 3);
+
+  if (!diversifyCategories) {
+    return source.slice(0, 3);
+  }
+
+  // Prefer 3 distinct categories when browsing all 100 games for maximum variety
+  const picked: CoupleGameMeta[] = [];
+  const usedCats = new Set<string>();
+  for (const g of source) {
+    if (!usedCats.has(g.category)) {
+      picked.push(g);
+      usedCats.add(g.category);
+      if (picked.length === 3) return picked;
+    }
+  }
+  for (const g of source) {
+    if (!picked.some((p) => p.id === g.id)) {
+      picked.push(g);
+      if (picked.length === 3) break;
+    }
+  }
+  return picked;
 }
 
 export function RandomGameModal({
@@ -246,7 +268,20 @@ export function RandomGameModal({
       return;
     }
 
-    const finalPick = pickUniqueThree(candidates, lastTripletIdsRef.current);
+    const diversify = mood === 'all';
+    const finalPick = pickUniqueThree(candidates, lastTripletIdsRef.current, diversify);
+    const prefersReducedMotion =
+      typeof window !== 'undefined' &&
+      Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
+
+    if (prefersReducedMotion) {
+      setRecommendations(finalPick);
+      lastTripletIdsRef.current = new Set(finalPick.map((g) => g.id));
+      setIsShuffling(false);
+      soundManager.playWin();
+      return;
+    }
+
     setIsShuffling(true);
 
     let elapsed = 0;
@@ -276,7 +311,7 @@ export function RandomGameModal({
             // ignore in non-canvas environments
           }
         } else {
-          setRecommendations(pickUniqueThree(candidates, new Set()));
+          setRecommendations(pickUniqueThree(candidates, new Set(), diversify));
           soundManager.playStone();
         }
       }, elapsed);
@@ -284,7 +319,7 @@ export function RandomGameModal({
     });
 
     return () => clearShuffleTimers();
-  }, [open, candidates, spinNonce]);
+  }, [open, candidates, mood, spinNonce]);
 
   // Escape key dismissal
   useEffect(() => {

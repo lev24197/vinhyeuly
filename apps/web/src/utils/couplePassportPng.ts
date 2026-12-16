@@ -22,6 +22,60 @@ export const PASSPORT_STYLES: readonly PassportStyleMeta[] = [
 
 export const PASSPORT_WIDTH = 1080;
 export const PASSPORT_HEIGHT = 600;
+export const PASSPORT_EDITION_LABEL = 'Góc Game Hai Đứa · 100 Games';
+export const PASSPORT_MAX_NAME_CHARS = 22;
+
+function isStrictTofuCodePoint(cp: number): boolean {
+  return (
+    (cp >= 0x1f000 && cp <= 0x1f0ce) ||
+    (cp >= 0x1f9c0 && cp <= 0x1f9ff) ||
+    cp >= 0x1fa00
+  );
+}
+
+/**
+ * Strips strict-tofu emoji codepoints on Canvas text so exported PNGs render cleanly
+ * without blank tofu boxes on iOS Safari & Desktop browsers.
+ */
+export function sanitizePassportCanvasText(text: string): string {
+  if (!text) return '';
+  let out = '';
+  let prevStripped = false;
+  for (const ch of text) {
+    const cp = ch.codePointAt(0);
+    if (cp === undefined) continue;
+    if (isStrictTofuCodePoint(cp)) {
+      prevStripped = true;
+      continue;
+    }
+    if (prevStripped && (cp === 0xfe0f || cp === 0xfe0e || cp === 0x200d)) {
+      continue;
+    }
+    prevStripped = false;
+    out += ch;
+  }
+  return out.replace(/\s{2,}/g, ' ').trim();
+}
+
+/**
+ * Codepoint-safe Vietnamese nickname truncation with ellipsis (max 22 chars by default).
+ */
+export function truncatePassportName(
+  name: string,
+  maxChars: number = PASSPORT_MAX_NAME_CHARS,
+): string {
+  const clean = sanitizePassportCanvasText(name);
+  const chars = Array.from(clean);
+  if (chars.length <= maxChars) return clean;
+  const limit = Math.max(1, maxChars - 1);
+  return `${chars.slice(0, limit).join('').trimEnd()}…`;
+}
+
+function toSafeNonNegInt(value: unknown, fallback = 0): number {
+  const num = Number(value);
+  if (!Number.isFinite(num)) return fallback;
+  return Math.max(0, Math.floor(num));
+}
 
 export interface CouplePassportTopGame {
   gameId: string;
@@ -87,8 +141,10 @@ export function formatPassportDaysLabel(daysTogether: number | null): string {
 }
 
 export function formatPassportBadgeRatio(unlocked: number, total: number): string {
-  const safeTotal = Math.max(1, Math.floor(total));
-  const safeUnlocked = Math.max(0, Math.min(safeTotal, Math.floor(unlocked)));
+  const safeTotal = Number.isFinite(total) ? Math.max(1, Math.floor(total)) : 100;
+  const safeUnlocked = Number.isFinite(unlocked)
+    ? Math.max(0, Math.min(safeTotal, Math.floor(unlocked)))
+    : 0;
   return `${safeUnlocked}/${safeTotal}`;
 }
 
@@ -102,8 +158,12 @@ export function collectCouplePassportData({
   const startDate = memory.startDate ?? readLegacyLoveCounterStartDate();
   const loveStats = computeLoveStats(startDate, now);
 
-  const partnerA = (playerName || memory.partnerA || 'Anh Vinh').trim().slice(0, 22);
-  const partnerB = (memory.partnerB || 'Người Thương').trim().slice(0, 22);
+  const partnerA =
+    truncatePassportName(playerName || memory.partnerA || 'Anh Vinh', PASSPORT_MAX_NAME_CHARS) ||
+    'Anh Vinh';
+  const partnerB =
+    truncatePassportName(memory.partnerB || 'Người Thương', PASSPORT_MAX_NAME_CHARS) ||
+    'Người Thương';
 
   const avA = getAvatarById(avatarId);
   const avB = getAvatarById(avatarId === 'bunny' ? 'bear' : 'bunny');
@@ -118,7 +178,7 @@ export function collectCouplePassportData({
   const pet = loadCouplePet();
   const petSpecies = PET_SPECIES_LIST.find((s) => s.id === pet.species) ?? PET_SPECIES_LIST[0];
   const petLabel = pet.adopted
-    ? `${petSpecies.emoji} ${pet.name} · Lv.${pet.level}`
+    ? sanitizePassportCanvasText(`${petSpecies.emoji} ${pet.name} · Lv.${pet.level}`)
     : '🥚 Chưa nhận nuôi';
 
   const bucketItems = loadBucketList();
@@ -126,7 +186,7 @@ export function collectCouplePassportData({
 
   const topGames: CouplePassportTopGame[] = summary.games.slice(0, 3).map((g) => ({
     gameId: g.gameId,
-    gameName: g.gameName,
+    gameName: sanitizePassportCanvasText(g.gameName) || g.gameId,
     playCount: g.playCount,
   }));
 
@@ -185,12 +245,13 @@ function truncateCanvasText(
   text: string,
   maxWidth: number,
 ): string {
-  if (ctx.measureText(text).width <= maxWidth) return text;
-  let trimmed = text;
-  while (trimmed.length > 1 && ctx.measureText(`${trimmed}...`).width > maxWidth) {
-    trimmed = trimmed.slice(0, -1);
+  const clean = sanitizePassportCanvasText(text);
+  if (ctx.measureText(clean).width <= maxWidth) return clean;
+  const chars = Array.from(clean);
+  while (chars.length > 1 && ctx.measureText(`${chars.join('').trimEnd()}…`).width > maxWidth) {
+    chars.pop();
   }
-  return `${trimmed}...`;
+  return `${chars.join('').trimEnd()}…`;
 }
 
 interface PassportPalette {
@@ -317,7 +378,9 @@ export function renderCouplePassportPngDataUrl(data: CouplePassportData): string
   ctx.fillStyle = '#FFE4E6';
   ctx.font = `700 15px ${fontStack}`;
   ctx.textAlign = 'right';
-  ctx.fillText(`SỐ: ${data.passportNumber}   |   ${data.issuedDate}`, PASSPORT_WIDTH - 66, 76);
+  const safePassportNum = sanitizePassportCanvasText(data.passportNumber) || 'GG2D-2026-1000';
+  const safeIssuedDate = sanitizePassportCanvasText(data.issuedDate) || formatPassportDateVn();
+  ctx.fillText(`SỐ: ${safePassportNum}   |   ${safeIssuedDate}`, PASSPORT_WIDTH - 66, 76);
 
   // 4. Left Identity Card (Avatars + Active Frame + Couple Names + Days + Rank)
   traceRoundedRect(ctx, 44, 130, 448, 308, 22);
@@ -333,6 +396,7 @@ export function renderCouplePassportPngDataUrl(data: CouplePassportData): string
     cy: number,
     av: { emoji: string; bgColor: string },
     ringColor: string,
+    fallbackEmoji: string,
   ) => {
     ctx.beginPath();
     ctx.arc(cx, cy, 50, 0, Math.PI * 2);
@@ -350,11 +414,12 @@ export function renderCouplePassportPngDataUrl(data: CouplePassportData): string
     ctx.font = `44px ${fontStack}`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText(av.emoji, cx, cy + 3);
+    const safeEmoji = sanitizePassportCanvasText(av.emoji) || fallbackEmoji;
+    ctx.fillText(safeEmoji, cx, cy + 3);
   };
 
-  drawFramedAvatar(188, 206, data.avatarA, data.frameSwatchColor);
-  drawFramedAvatar(348, 206, data.avatarB, data.frameSwatchColor);
+  drawFramedAvatar(188, 206, data.avatarA, data.frameSwatchColor, '🐻');
+  drawFramedAvatar(348, 206, data.avatarB, data.frameSwatchColor, '🐰');
 
   // Heart connector between avatars
   ctx.beginPath();
@@ -369,12 +434,16 @@ export function renderCouplePassportPngDataUrl(data: CouplePassportData): string
   ctx.textBaseline = 'middle';
   ctx.fillText('💕', 268, 208);
 
-  // Couple Names
+  // Couple Names (each clamped to <= 22 chars with ellipsis & strict-tofu stripped)
+  const safePartnerA =
+    truncatePassportName(data.partnerA || 'Anh Vinh', PASSPORT_MAX_NAME_CHARS) || 'Anh Vinh';
+  const safePartnerB =
+    truncatePassportName(data.partnerB || 'Người Thương', PASSPORT_MAX_NAME_CHARS) || 'Người Thương';
   ctx.fillStyle = pal.ink;
   ctx.font = `900 28px ${fontStack}`;
   ctx.textAlign = 'center';
-  const coupleLine = truncateCanvasText(ctx, `${data.partnerA}  ♥  ${data.partnerB}`, 408);
-  ctx.fillText(coupleLine, 268, 290);
+  const coupleLine = truncateCanvasText(ctx, `${safePartnerA}  ♥  ${safePartnerB}`, 408);
+  ctx.fillText(coupleLine, 268, 290, 412);
 
   // Days Together Pill
   traceRoundedRect(ctx, 74, 314, 388, 42, 21);
@@ -382,24 +451,39 @@ export function renderCouplePassportPngDataUrl(data: CouplePassportData): string
   ctx.fill();
   ctx.fillStyle = pal.pillInk;
   ctx.font = `800 18px ${fontStack}`;
-  ctx.fillText(truncateCanvasText(ctx, formatPassportDaysLabel(data.daysTogether), 360), 268, 336);
+  ctx.fillText(truncateCanvasText(ctx, formatPassportDaysLabel(data.daysTogether), 360), 268, 336, 364);
 
   // Rank + Level + Frame Footer
+  const safeLoveLevel = Math.max(1, toSafeNonNegInt(data.loveLevel, 1));
+  const safeLoveXp = toSafeNonNegInt(data.loveXp, 0);
+  const safeRankTitle = sanitizePassportCanvasText(data.loveRankTitle) || 'Tình Yêu Ngọt Ngào';
+  const safeFrameEmoji = sanitizePassportCanvasText(data.frameEmoji) || '✨';
+  const safeFrameName = sanitizePassportCanvasText(data.frameName) || 'Khung Mặc Định';
   ctx.fillStyle = pal.mutedInk;
   ctx.font = `700 15px ${fontStack}`;
   ctx.fillText(
     truncateCanvasText(
       ctx,
-      `💖 Lv.${data.loveLevel} · ${data.loveRankTitle} (${data.loveXp.toLocaleString('vi-VN')} XP)`,
+      `💖 Lv.${safeLoveLevel} · ${safeRankTitle} (${safeLoveXp.toLocaleString('vi-VN')} XP)`,
       412,
     ),
     268,
     384,
+    416,
   );
   ctx.font = `700 13.5px ${fontStack}`;
-  ctx.fillText(`${data.frameEmoji} ${data.frameName}`, 268, 412);
+  ctx.fillText(
+    truncateCanvasText(ctx, `${safeFrameEmoji} ${safeFrameName}`, 412),
+    268,
+    412,
+    416,
+  );
 
   // 5. Right 2x2 Official Visa Stat Cards
+  const safeTotalMatches = toSafeNonNegInt(data.totalMatches, 0);
+  const safeBucketCompleted = toSafeNonNegInt(data.bucketCompleted, 0);
+  const safeBucketTotal = Math.max(safeBucketCompleted, toSafeNonNegInt(data.bucketTotal, 0));
+  const safePetLabel = sanitizePassportCanvasText(data.petLabel) || '🥚 Chưa nhận nuôi';
   const statBoxes = [
     {
       x: 514,
@@ -407,14 +491,14 @@ export function renderCouplePassportPngDataUrl(data: CouplePassportData): string
       icon: '🏆',
       label: 'HUY HIỆU ĐÔI TA',
       value: formatPassportBadgeRatio(data.unlockedBadges, data.totalBadges),
-      sub: 'Bộ sưu tập Century',
+      sub: '100 Huy Hiệu Century',
     },
     {
       x: 784,
       y: 130,
       icon: '🎮',
       label: 'TỔNG SỐ VÁN CHƠI',
-      value: `${data.totalMatches.toLocaleString('vi-VN')} ván`,
+      value: `${safeTotalMatches.toLocaleString('vi-VN')} ván`,
       sub: 'Kỷ niệm bên nhau',
     },
     {
@@ -422,7 +506,7 @@ export function renderCouplePassportPngDataUrl(data: CouplePassportData): string
       y: 292,
       icon: '🐾',
       label: 'THÚ CƯNG ĐỒNG HÀNH',
-      value: data.petLabel,
+      value: safePetLabel,
       sub: 'Chăm sóc mỗi ngày',
     },
     {
@@ -430,7 +514,7 @@ export function renderCouplePassportPngDataUrl(data: CouplePassportData): string
       y: 292,
       icon: '🗺️',
       label: 'ƯỚC MƠ ĐÃ CHINH PHỤC',
-      value: `${data.bucketCompleted}/${data.bucketTotal}`,
+      value: `${safeBucketCompleted}/${safeBucketTotal}`,
       sub: 'Couple Bucket List',
     },
   ];
@@ -458,7 +542,7 @@ export function renderCouplePassportPngDataUrl(data: CouplePassportData): string
   }
 
   // 6. Bottom Visa Strip: Top 3 Most-Played Games
-  traceRoundedRect(ctx, 44, 456, PASSPORT_WIDTH - 88, 96, 20);
+  traceRoundedRect(ctx, 44, 452, PASSPORT_WIDTH - 88, 94, 20);
   ctx.fillStyle = pal.cardBg;
   ctx.fill();
   ctx.lineWidth = 2;
@@ -468,7 +552,7 @@ export function renderCouplePassportPngDataUrl(data: CouplePassportData): string
   ctx.textAlign = 'left';
   ctx.fillStyle = pal.gold;
   ctx.font = `900 14px ${fontStack}`;
-  ctx.fillText('🌟 TOP 3 TRÒ CHƠI YÊU THÍCH NHẤT CỦA HAI ĐỨA', 68, 484);
+  ctx.fillText('🌟 TOP 3 TRÒ CHƠI YÊU THÍCH NHẤT CỦA HAI ĐỨA', 68, 478);
 
   if (data.topGames.length === 0) {
     ctx.fillStyle = pal.mutedInk;
@@ -476,26 +560,39 @@ export function renderCouplePassportPngDataUrl(data: CouplePassportData): string
     ctx.fillText(
       'Hãy chơi những ván đầu tiên để khắc dấu kỷ niệm vào Hộ Chiếu Tình Yêu nhé! ✨',
       68,
-      522,
+      516,
     );
   } else {
     const medals = ['🥇', '🥈', '🥉'];
     data.topGames.slice(0, 3).forEach((game, idx) => {
       const gx = 68 + idx * 314;
-      traceRoundedRect(ctx, gx, 502, 298, 36, 12);
+      const safeName = sanitizePassportCanvasText(game.gameName) || game.gameId;
+      const safePlays = toSafeNonNegInt(game.playCount, 0);
+      traceRoundedRect(ctx, gx, 496, 298, 36, 12);
       ctx.fillStyle = pal.pillBg;
       ctx.fill();
       ctx.fillStyle = pal.pillInk;
       ctx.font = `800 15px ${fontStack}`;
       ctx.fillText(
-        truncateCanvasText(ctx, `${medals[idx]} ${game.gameName} (${game.playCount} ván)`, 274),
+        truncateCanvasText(ctx, `${medals[idx]} ${safeName} (${safePlays} ván)`, 274),
         gx + 14,
-        521,
+        515,
       );
     });
   }
 
-  // 7. Official Tilted Golden Circular Stamp ("CẶP ĐÔI CHÍNH THỨC")
+  // 7. Official Edition Footer Stamp
+  ctx.fillStyle = pal.mutedInk;
+  ctx.font = `800 12px ${fontStack}`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(
+    `♥ ${PASSPORT_EDITION_LABEL} · Hộ Chiếu Tình Yêu Chính Thức ♥`,
+    PASSPORT_WIDTH / 2,
+    561,
+  );
+
+  // 8. Official Tilted Golden Circular Stamp ("CẶP ĐÔI CHÍNH THỨC")
   ctx.save();
   ctx.translate(454, 166);
   ctx.rotate(-0.19);
@@ -523,7 +620,11 @@ export function renderCouplePassportPngDataUrl(data: CouplePassportData): string
   ctx.fillText('CHÍNH THỨC', 0, 16);
   ctx.restore();
 
-  return canvas.toDataURL('image/png');
+  try {
+    return canvas.toDataURL('image/png');
+  } catch {
+    return '';
+  }
 }
 
 export function downloadCouplePassportPng(data: CouplePassportData): {
@@ -536,12 +637,16 @@ export function downloadCouplePassportPng(data: CouplePassportData): {
     return { ok: false, filename };
   }
 
-  const link = document.createElement('a');
-  link.href = dataUrl;
-  link.download = filename;
-  link.style.display = 'none';
-  document.body.appendChild(link);
-  link.click();
-  document.body.removeChild(link);
-  return { ok: true, filename };
+  try {
+    const link = document.createElement('a');
+    link.href = dataUrl;
+    link.download = filename;
+    link.style.display = 'none';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    return { ok: true, filename };
+  } catch {
+    return { ok: false, filename };
+  }
 }

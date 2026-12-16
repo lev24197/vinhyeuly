@@ -83,7 +83,7 @@ interface RawQuoteSeed {
 }
 
 const RAW_QUOTE_SEEDS: readonly RawQuoteSeed[] = [
-  // ======================== SWEET (30) ========================
+  // ======================== SWEET (35) ========================
   { id: 'tl_sweet_01', pack: 'sweet', text: 'Gặp được em là điều tuyệt vời nhất', emoji: '💕' },
   { id: 'tl_sweet_02', pack: 'sweet', text: 'Chỉ cần có anh mọi ngày đều bình yên', emoji: '💖' },
   { id: 'tl_sweet_03', pack: 'sweet', text: 'Nụ cười của em làm nắng sớm thêm rực rỡ', emoji: '☀️' },
@@ -114,8 +114,13 @@ const RAW_QUOTE_SEEDS: readonly RawQuoteSeed[] = [
   { id: 'tl_sweet_28', pack: 'sweet', text: 'Chỉ cần thấy em cười mọi mệt mỏi tan', emoji: '😊' },
   { id: 'tl_sweet_29', pack: 'sweet', text: 'Đôi ta là hai mảnh ghép vừa khít nhau', emoji: '💎' },
   { id: 'tl_sweet_30', pack: 'sweet', text: 'Cảm ơn duyên số đã đưa hai đứa gặp', emoji: '✨' },
+  { id: 'tl_sweet_31', pack: 'sweet', text: 'Có em bên cạnh ngày giông bão hóa êm', emoji: '🌈' },
+  { id: 'tl_sweet_32', pack: 'sweet', text: 'Từng cái nắm tay nhỏ làm tim ấm lạ', emoji: '💕' },
+  { id: 'tl_sweet_33', pack: 'sweet', text: 'Chỉ cần nghe giọng em mọi âu lo tan', emoji: '🎵' },
+  { id: 'tl_sweet_34', pack: 'sweet', text: 'Thương em từ những điều nhỏ bé mỗi ngày', emoji: '🌸' },
+  { id: 'tl_sweet_35', pack: 'sweet', text: 'Góc nhỏ của hai đứa luôn ngập tiếng cười', emoji: '🏡' },
 
-  // ======================== FUNNY (30) ========================
+  // ======================== FUNNY (35) ========================
   { id: 'tl_funny_01', pack: 'funny', text: 'Anh ơi trà sữa ngon nhưng không ngọt bằng em', emoji: '🥤' },
   { id: 'tl_funny_02', pack: 'funny', text: 'Giận thì giận nhưng mua đồ ăn là hết ngay', emoji: '🍗' },
   { id: 'tl_funny_03', pack: 'funny', text: 'Hôm nay ăn gì câu hỏi khó nhất vũ trụ', emoji: '🍜' },
@@ -146,8 +151,13 @@ const RAW_QUOTE_SEEDS: readonly RawQuoteSeed[] = [
   { id: 'tl_funny_28', pack: 'funny', text: 'Mắt nhắm mắt mở vẫn bật dậy khi nghe ăn', emoji: '😴' },
   { id: 'tl_funny_29', pack: 'funny', text: 'Ai thắng ván này được quyền chọn quán tối nay', emoji: '🏆' },
   { id: 'tl_funny_30', pack: 'funny', text: 'Yêu em phải biết chụp ảnh đẹp không rung tay', emoji: '📸' },
+  { id: 'tl_funny_31', pack: 'funny', text: 'Thua ván này nhớ khao ly trà đào nha', emoji: '🍑' },
+  { id: 'tl_funny_32', pack: 'funny', text: 'Đừng giận nữa mà mua bánh kem ngay đây', emoji: '🍰' },
+  { id: 'tl_funny_33', pack: 'funny', text: 'Chơi nốt một ván rồi đi ngủ thật nhé', emoji: '🎮' },
+  { id: 'tl_funny_34', pack: 'funny', text: 'Yêu nhau là phải chia nửa đĩa đồ nướng', emoji: '🍖' },
+  { id: 'tl_funny_35', pack: 'funny', text: 'Bụng kêu rột rột rồi đi ăn ốc thôi', emoji: '🍲' },
 
-  // ======================== POEM (30) ========================
+  // ======================== POEM (35) ========================
   { id: 'tl_poem_01', pack: 'poem', text: 'Trăng lên đỉnh núi trăng tà yêu em mãi nhé', emoji: '🌙' },
   { id: 'tl_poem_02', pack: 'poem', text: 'Gió đưa cành trúc la đà thương nhau mấy núi', emoji: '🍃' },
   { id: 'tl_poem_03', pack: 'poem', text: 'Hoa hồng nở rộ ban mai riêng anh thương mỗi', emoji: '🌹' },
@@ -178,8 +188,13 @@ const RAW_QUOTE_SEEDS: readonly RawQuoteSeed[] = [
   { id: 'tl_poem_28', pack: 'poem', text: 'Nụ hồng hé nở ban mai lòng anh rạng rỡ', emoji: '🌹' },
   { id: 'tl_poem_29', pack: 'poem', text: 'Mùa đông gió bấc ngoài hiên nắm tay thật ấm', emoji: '❄️' },
   { id: 'tl_poem_30', pack: 'poem', text: 'Trăm năm gắn bó keo sơn một lòng son sắt', emoji: '💍' },
+  { id: 'tl_poem_31', pack: 'poem', text: 'Đèn trời bay cao giữa đêm ngàn sao sáng', emoji: '🏮' },
+  { id: 'tl_poem_32', pack: 'poem', text: 'Hoàng hôn buông nhẹ bên bờ biển xanh êm', emoji: '🌅' },
+  { id: 'tl_poem_33', pack: 'poem', text: 'Cơn gió thu về mang theo hương hoa sữa', emoji: '🍂' },
+  { id: 'tl_poem_34', pack: 'poem', text: 'Trăng rằm chiếu sáng con đường đôi ta đi', emoji: '🌕' },
+  { id: 'tl_poem_35', pack: 'poem', text: 'Nắng mai rực rỡ gọi tình yêu thức giấc', emoji: '☀️' },
 
-  // ======================== WISHES (30) ========================
+  // ======================== WISHES (35) ========================
   { id: 'tl_wishes_01', pack: 'wishes', text: 'Chúc em buổi sáng thật nhiều năng lượng vui tươi', emoji: '☀️' },
   { id: 'tl_wishes_02', pack: 'wishes', text: 'Ngủ thật ngon nhé và mơ những giấc mơ đẹp', emoji: '🌙' },
   { id: 'tl_wishes_03', pack: 'wishes', text: 'Chúc hai đứa luôn mạnh khỏe bình an mỗi ngày', emoji: '🍀' },
@@ -210,6 +225,11 @@ const RAW_QUOTE_SEEDS: readonly RawQuoteSeed[] = [
   { id: 'tl_wishes_28', pack: 'wishes', text: 'Mong mọi thử thách rồi sẽ hóa thành quả ngọt', emoji: '🍓' },
   { id: 'tl_wishes_29', pack: 'wishes', text: 'Chúc bữa tối nay thật ngon miệng và ấm cúng', emoji: '🍲' },
   { id: 'tl_wishes_30', pack: 'wishes', text: 'Mong trăm mùa lễ hội vẫn nắm tay nhau nhé', emoji: '🎆' },
+  { id: 'tl_wishes_31', pack: 'wishes', text: 'Chúc hai đứa năm nay du lịch thật nhiều', emoji: '✈️' },
+  { id: 'tl_wishes_32', pack: 'wishes', text: 'Mong mỗi buổi sáng đều tràn đầy năng lượng', emoji: '☀️' },
+  { id: 'tl_wishes_33', pack: 'wishes', text: 'Chúc người thương công việc thuận lợi suôn sẻ', emoji: '🌟' },
+  { id: 'tl_wishes_34', pack: 'wishes', text: 'Mong tình mình luôn ngọt ngào như thuở đầu', emoji: '💖' },
+  { id: 'tl_wishes_35', pack: 'wishes', text: 'Chúc cuối tuần của đôi mình thật bình yên', emoji: '🍀' },
 ];
 
 export const TYPING_LOVE_QUOTES: readonly TypingLoveQuoteEntry[] = RAW_QUOTE_SEEDS.map((seed) => ({

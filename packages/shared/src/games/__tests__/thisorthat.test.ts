@@ -57,8 +57,8 @@ function findHighUnicodeTofuCodepoints(text: string): string[] {
 }
 
 describe('thisorthat engine (Game #68 — Chọn Một Trong Hai)', () => {
-  it('ships 140 unique Vietnamese prompts (35 per pack × 4) with strict zero tofu emojis', () => {
-    expect(THIS_OR_THAT_PROMPTS.length).toBe(140);
+  it('ships 160 unique Vietnamese prompts (40 per pack × 4) with strict zero tofu emojis', () => {
+    expect(THIS_OR_THAT_PROMPTS.length).toBe(160);
 
     const idSet = new Set<string>();
     const titleSet = new Set<string>();
@@ -92,7 +92,7 @@ describe('thisorthat engine (Game #68 — Chọn Một Trong Hai)', () => {
     }
 
     for (const pack of THIS_OR_THAT_PROMPT_PACKS) {
-      expect(packCounts[pack]).toBe(35);
+      expect(packCounts[pack]).toBe(40);
     }
 
     for (const meta of Object.values(THIS_OR_THAT_PACK_META)) {

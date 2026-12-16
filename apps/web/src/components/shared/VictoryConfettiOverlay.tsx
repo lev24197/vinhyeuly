@@ -117,12 +117,22 @@ function createParticles(width: number, height: number, count: number): Confetti
   return particles;
 }
 
+function isReducedMotionPreferred(): boolean {
+  return (
+    typeof window !== 'undefined' &&
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  );
+}
+
 export function VictoryConfettiOverlay({
   active,
   durationMs = 2600,
   className = '',
 }: VictoryConfettiOverlayProps) {
-  const [burstRunId, setBurstRunId] = useState<number>(active ? 1 : 0);
+  const [burstRunId, setBurstRunId] = useState<number>(() =>
+    active && !isReducedMotionPreferred() ? 1 : 0
+  );
   const prevActiveRef = useRef<boolean>(active);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
@@ -131,7 +141,11 @@ export function VictoryConfettiOverlay({
     prevActiveRef.current = active;
 
     if (active && !wasActive) {
-      setBurstRunId((prev) => prev + 1);
+      if (isReducedMotionPreferred()) {
+        setBurstRunId(0);
+      } else {
+        setBurstRunId((prev) => prev + 1);
+      }
     } else if (!active) {
       setBurstRunId(0);
     }
@@ -139,14 +153,15 @@ export function VictoryConfettiOverlay({
 
   useEffect(() => {
     if (!active || burstRunId === 0 || typeof window === 'undefined') return;
+    if (isReducedMotionPreferred()) {
+      setBurstRunId(0);
+      return;
+    }
+
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
-
-    const prefersReducedMotion =
-      typeof window.matchMedia === 'function' &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     const dpr = Math.min(window.devicePixelRatio || 1, getCanvas2DMaxDpr());
     let width = window.innerWidth || 844;
@@ -164,8 +179,8 @@ export function VictoryConfettiOverlay({
     window.addEventListener('resize', resizeCanvas);
 
     const mobile = isMobileTouchDevice();
-    const particleCount = prefersReducedMotion ? 22 : mobile ? 55 : 90;
-    const safeDuration = Math.max(900, prefersReducedMotion ? Math.min(durationMs, 1500) : durationMs);
+    const particleCount = mobile ? 55 : 90;
+    const safeDuration = Math.max(900, durationMs);
     const fadeStartMs = safeDuration * 0.62;
     const gravity = height < 480 ? 340 : 440;
     const particles = createParticles(width, height, particleCount);
@@ -257,7 +272,7 @@ export function VictoryConfettiOverlay({
     };
   }, [active, burstRunId, durationMs]);
 
-  if (!active || burstRunId === 0) {
+  if (!active || burstRunId === 0 || isReducedMotionPreferred()) {
     return null;
   }
 

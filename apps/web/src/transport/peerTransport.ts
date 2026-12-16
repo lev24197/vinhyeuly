@@ -1,6 +1,7 @@
 import Peer, { type DataConnection } from 'peerjs';
 import {
   BOT_PRESETS,
+  REACTION_EMOJIS,
   applyGameAction,
   createGameState,
   generateRoomCode,
@@ -31,6 +32,10 @@ import { getBotDelayMs } from '../utils/gamePace';
 
 const PEER_PREFIX = 'gg2d-vinhly-r3-';
 const BROKER_RECONNECT_BACKOFF_MS = [1200, 2400, 4800] as const;
+const MAX_CHAT_LENGTH = 300;
+const MAX_TOKEN_LENGTH = 128;
+const VALID_REACTIONS = new Set<string>(REACTION_EMOJIS);
+const CONTROL_CHARS_RE = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g;
 
 const ICE_CONFIG = {
   iceServers: [
@@ -43,6 +48,40 @@ const ICE_CONFIG = {
 interface HostPlayerEntry extends RoomPlayer {
   token: string;
   peerId: string | null;
+}
+
+function isPlainObject(val: unknown): val is Record<string, unknown> {
+  return typeof val === 'object' && val !== null && !Array.isArray(val);
+}
+
+function sanitizeText(raw: unknown, maxLen: number): string {
+  if (typeof raw !== 'string') return '';
+  return raw.replace(CONTROL_CHARS_RE, '').trim().slice(0, maxLen);
+}
+
+function sanitizeToken(raw: unknown): string | null {
+  const clean = sanitizeText(raw, MAX_TOKEN_LENGTH);
+  return clean.length > 0 ? clean : null;
+}
+
+function sanitizeProfile(
+  raw: unknown,
+  fallbackName: string
+): { name: string; avatarId: string; color: string } {
+  const obj = isPlainObject(raw) ? raw : {};
+  const avatar = getAvatarById(typeof obj.avatarId === 'string' ? obj.avatarId : '');
+  const name = sanitizeText(obj.name, 24) || fallbackName;
+  const color = typeof obj.color === 'string' && obj.color.trim() ? obj.color.trim() : avatar.color;
+  return { name, avatarId: avatar.id, color };
+}
+
+function safeConnSend(conn: DataConnection | null | undefined, payload: unknown): void {
+  if (!conn || !conn.open) return;
+  try {
+    conn.send(payload);
+  } catch {
+    // Ignore transient send errors on closing WebRTC DataChannels
+  }
 }
 
 export class PeerJSTransport implements GameTransport {
@@ -78,7 +117,17 @@ export class PeerJSTransport implements GameTransport {
   private statusListeners = new Set<(status: ConnectionStatus, message?: string) => void>();
 
   constructor(playerToken: string) {
-    this.playerToken = playerToken;
+    this.playerToken = sanitizeToken(playerToken) ?? `tok_${Date.now().toString(36)}`;
+  }
+
+  getActiveTimerCount(): number {
+    let count = 0;
+    if (this.botTimer) count++;
+    if (this.persistTimer) count++;
+    if (this.heartbeatTimer) count++;
+    if (this.brokerReconnectTimer) count++;
+    if (this.guestReconnectTimer) count++;
+    return count;
   }
 
   private getMaxPlayers(gameId: GameId): number {
@@ -102,10 +151,12 @@ export class PeerJSTransport implements GameTransport {
     if (!this.isHost || !this.snapshot) return;
     this.lastPersistAt = Date.now();
     try {
-      localStorage.setItem(
-        `gg2d_p2p_host_${this.snapshot.roomCode}`,
-        JSON.stringify({ snapshot: this.snapshot, updatedAt: this.lastPersistAt })
-      );
+      if (typeof localStorage !== 'undefined') {
+        localStorage.setItem(
+          `gg2d_p2p_host_${this.snapshot.roomCode}`,
+          JSON.stringify({ snapshot: this.snapshot, updatedAt: this.lastPersistAt })
+        );
+      }
     } catch {
       // Ignore storage quota errors
     }
@@ -143,9 +194,7 @@ export class PeerJSTransport implements GameTransport {
 
     const msg: P2PHostMessage = { type: 'SNAPSHOT', snapshot: this.snapshot };
     for (const conn of this.connections.values()) {
-      if (conn.open) {
-        conn.send(msg);
-      }
+      safeConnSend(conn, msg);
     }
     this.emitSnapshotLocal(this.snapshot);
   }
@@ -240,7 +289,7 @@ export class PeerJSTransport implements GameTransport {
           this.broadcastHostSnapshotIfOpen();
         } else if (this.hostConn?.open) {
           this.emitStatus('connected', 'Đã khôi phục kết nối tới chủ phòng!');
-          this.hostConn.send({ type: 'PING', timestamp: Date.now() } satisfies P2PClientMessage);
+          safeConnSend(this.hostConn, { type: 'PING', timestamp: Date.now() } satisfies P2PClientMessage);
         } else {
           this.scheduleGuestHostReconnect(true);
         }
@@ -252,9 +301,7 @@ export class PeerJSTransport implements GameTransport {
     if (!this.isHost || !this.snapshot) return;
     const msg: P2PHostMessage = { type: 'SNAPSHOT', snapshot: this.snapshot };
     for (const conn of this.connections.values()) {
-      if (conn.open) {
-        conn.send(msg);
-      }
+      safeConnSend(conn, msg);
     }
   }
 
@@ -272,7 +319,7 @@ export class PeerJSTransport implements GameTransport {
     conn.once('open', () => {
       if (this.isLeaving || this.hostConn !== conn) return;
       this.guestReconnectAttempts = 0;
-      conn.send({
+      safeConnSend(conn, {
         type: 'JOIN',
         playerToken: this.playerToken,
         profile,
@@ -281,7 +328,7 @@ export class PeerJSTransport implements GameTransport {
       this.heartbeatTimer = setInterval(() => {
         if (this.isLeaving) return;
         if (conn.open) {
-          conn.send({ type: 'PING', timestamp: Date.now() } satisfies P2PClientMessage);
+          safeConnSend(conn, { type: 'PING', timestamp: Date.now() } satisfies P2PClientMessage);
         } else if (this.hostConn === conn) {
           this.scheduleGuestHostReconnect(false);
         }
@@ -289,19 +336,24 @@ export class PeerJSTransport implements GameTransport {
     });
 
     conn.on('data', (raw) => {
-      const msg = raw as P2PHostMessage;
-      if (msg.type === 'WELCOME') {
-        this.myPlayerId = msg.playerId;
-        this.snapshot = msg.snapshot;
-        this.guestReconnectAttempts = 0;
-        this.emitStatus('connected');
-        this.emitSnapshotLocal(msg.snapshot);
-        onInitialWelcome?.(msg);
-      } else if (msg.type === 'SNAPSHOT') {
-        this.snapshot = msg.snapshot;
-        this.emitSnapshotLocal(msg.snapshot);
-      } else if (msg.type === 'ERROR') {
-        onInitialError?.(msg.message);
+      try {
+        if (!isPlainObject(raw) || typeof raw.type !== 'string') return;
+        const msg = raw as unknown as P2PHostMessage;
+        if (msg.type === 'WELCOME' && typeof msg.playerId === 'string' && isPlainObject(msg.snapshot)) {
+          this.myPlayerId = msg.playerId;
+          this.snapshot = msg.snapshot;
+          this.guestReconnectAttempts = 0;
+          this.emitStatus('connected');
+          this.emitSnapshotLocal(msg.snapshot);
+          onInitialWelcome?.(msg);
+        } else if (msg.type === 'SNAPSHOT' && isPlainObject(msg.snapshot)) {
+          this.snapshot = msg.snapshot;
+          this.emitSnapshotLocal(msg.snapshot);
+        } else if (msg.type === 'ERROR' && typeof msg.message === 'string') {
+          onInitialError?.(msg.message);
+        }
+      } catch {
+        // Ignore malformed host payloads cleanly
       }
     });
 
@@ -387,9 +439,9 @@ export class PeerJSTransport implements GameTransport {
       if (this.isHost) {
         this.broadcastHostSnapshotIfOpen();
       } else if (this.hostConn?.open) {
-        this.hostConn.send({ type: 'PING', timestamp: Date.now() } satisfies P2PClientMessage);
+        safeConnSend(this.hostConn, { type: 'PING', timestamp: Date.now() } satisfies P2PClientMessage);
         if (this.guestProfile) {
-          this.hostConn.send({
+          safeConnSend(this.hostConn, {
             type: 'JOIN',
             playerToken: this.playerToken,
             profile: this.guestProfile,
@@ -434,18 +486,22 @@ export class PeerJSTransport implements GameTransport {
     this.botTimer = setTimeout(() => {
       this.botTimer = null;
       if (!this.snapshot || this.snapshot.status !== 'playing' || !this.snapshot.gameState) return;
-      const action = getGameBotAction(this.snapshot.gameId, this.snapshot.gameState);
-      if (!action) return;
-      const res = applyGameAction(this.snapshot.gameId, this.snapshot.gameState, action);
-      if (res.ok) {
-        this.snapshot.gameState = res.state;
-        if (isGameOver(this.snapshot.gameId, res.state)) {
-          this.snapshot.status = 'finished';
+      try {
+        const action = getGameBotAction(this.snapshot.gameId, this.snapshot.gameState);
+        if (!action) return;
+        const res = applyGameAction(this.snapshot.gameId, this.snapshot.gameState, action);
+        if (res.ok) {
+          this.snapshot.gameState = res.state;
+          if (isGameOver(this.snapshot.gameId, res.state)) {
+            this.snapshot.status = 'finished';
+          }
+          this.syncHostSnapshot();
+          if (this.snapshot.status === 'playing') {
+            this.scheduleBotIfNeeded();
+          }
         }
-        this.syncHostSnapshot();
-        if (this.snapshot.status === 'playing') {
-          this.scheduleBotIfNeeded();
-        }
+      } catch {
+        // Never allow a bot timer error to crash the P2P host room
       }
     }, delayMs);
   }
@@ -464,6 +520,21 @@ export class PeerJSTransport implements GameTransport {
     this.snapshot.gameId = gameId;
     this.snapshot.status = 'lobby';
     this.snapshot.gameState = null;
+
+    // Auto-trim excess Bots (never human players) when switching from 4p -> 2p games
+    const newMaxPlayers = this.getMaxPlayers(gameId);
+    if (this.hostPlayers.length > newMaxPlayers) {
+      for (
+        let i = this.hostPlayers.length - 1;
+        i >= 0 && this.hostPlayers.length > newMaxPlayers;
+        i--
+      ) {
+        if (this.hostPlayers[i].isBot) {
+          this.hostPlayers.splice(i, 1);
+        }
+      }
+    }
+
     this.snapshot.settings = {
       ...getDefaultSettingsForGame(gameId),
       ...(preservedPace ? { gamePace: preservedPace } : {}),
@@ -500,7 +571,11 @@ export class PeerJSTransport implements GameTransport {
           this.peer = peer;
 
           const timeout = setTimeout(() => {
-            peer.destroy();
+            try {
+              peer.destroy();
+            } catch {
+              // ignore
+            }
             reject({
               retryable: false,
               error: new Error('Kết nối tới máy chủ P2P bị quá giờ. Hãy thử lại sau vài giây!'),
@@ -516,7 +591,11 @@ export class PeerJSTransport implements GameTransport {
           peer.once('error', (err) => {
             clearTimeout(timeout);
             if (err.type === 'unavailable-id' && attempt < MAX_CODE_ATTEMPTS) {
-              peer.destroy();
+              try {
+                peer.destroy();
+              } catch {
+                // ignore
+              }
               reject({ retryable: true, error: err });
               return;
             }
@@ -542,7 +621,7 @@ export class PeerJSTransport implements GameTransport {
       }
     }
 
-    const avatar = getAvatarById(profile.avatarId);
+    const cleanProfile = sanitizeProfile(profile, 'Chủ phòng');
     this.roomCode = roomCode;
     if (this.peer) {
       this.attachBrokerRecovery(this.peer);
@@ -555,9 +634,9 @@ export class PeerJSTransport implements GameTransport {
         id: hostId,
         token: this.playerToken,
         peerId: null,
-        name: profile.name.trim().slice(0, 24) || 'Chủ phòng',
-        avatarId: avatar.id,
-        color: profile.color || avatar.color,
+        name: cleanProfile.name,
+        avatarId: cleanProfile.avatarId,
+        color: cleanProfile.color,
         isBot: false,
         isHost: true,
         connected: true,
@@ -572,7 +651,7 @@ export class PeerJSTransport implements GameTransport {
       players: [],
       settings: {
         ...getDefaultSettingsForGame(resolvedGameId),
-        ...(settings as Record<string, unknown> | undefined),
+        ...(isPlainObject(settings) ? settings : {}),
       },
       gameState: null,
       chat: [],
@@ -597,12 +676,20 @@ export class PeerJSTransport implements GameTransport {
     this.connections.set(conn.peer, conn);
 
     conn.on('data', (raw) => {
-      const msg = raw as P2PClientMessage;
-      this.handleClientMessage(conn, msg);
+      try {
+        this.handleClientMessage(conn, raw);
+      } catch {
+        safeConnSend(conn, {
+          type: 'ERROR',
+          message: 'Gói dữ liệu không hợp lệ.',
+        } satisfies P2PHostMessage);
+      }
     });
 
     conn.on('close', () => {
-      this.connections.delete(conn.peer);
+      if (this.connections.get(conn.peer) === conn) {
+        this.connections.delete(conn.peer);
+      }
       const player = this.hostPlayers.find((p) => p.peerId === conn.peer);
       if (player && this.snapshot) {
         player.connected = false;
@@ -611,21 +698,33 @@ export class PeerJSTransport implements GameTransport {
     });
   }
 
-  private handleClientMessage(conn: DataConnection, msg: P2PClientMessage): void {
+  private handleClientMessage(conn: DataConnection, raw: unknown): void {
     if (!this.snapshot) return;
+    if (!isPlainObject(raw) || typeof raw.type !== 'string') return;
+    const msg = raw as unknown as P2PClientMessage;
 
     if (msg.type === 'PING') {
-      conn.send({ type: 'PONG', timestamp: msg.timestamp } satisfies P2PHostMessage);
+      const ts = typeof msg.timestamp === 'number' && Number.isFinite(msg.timestamp) ? msg.timestamp : Date.now();
+      safeConnSend(conn, { type: 'PONG', timestamp: ts } satisfies P2PHostMessage);
       return;
     }
 
     if (msg.type === 'JOIN') {
-      const existing = this.hostPlayers.find((p) => !p.isBot && p.token === msg.playerToken);
+      const cleanToken = sanitizeToken(msg.playerToken);
+      if (!cleanToken) {
+        safeConnSend(conn, {
+          type: 'ERROR',
+          message: 'Phiên người chơi không hợp lệ.',
+        } satisfies P2PHostMessage);
+        return;
+      }
+
+      const existing = this.hostPlayers.find((p) => !p.isBot && p.token === cleanToken);
       if (existing) {
         existing.connected = true;
         existing.peerId = conn.peer;
         this.syncHostSnapshot();
-        conn.send({
+        safeConnSend(conn, {
           type: 'WELCOME',
           playerId: existing.id,
           snapshot: this.snapshot,
@@ -634,27 +733,30 @@ export class PeerJSTransport implements GameTransport {
       }
 
       if (this.snapshot.status !== 'lobby') {
-        conn.send({ type: 'ERROR', message: 'Phòng này đang trong trận đấu rồi!' } satisfies P2PHostMessage);
+        safeConnSend(conn, {
+          type: 'ERROR',
+          message: 'Phòng này đang trong trận đấu rồi!',
+        } satisfies P2PHostMessage);
         return;
       }
       const maxPlayers = this.getMaxPlayers(this.snapshot.gameId);
       if (this.hostPlayers.length >= maxPlayers) {
-        conn.send({
+        safeConnSend(conn, {
           type: 'ERROR',
           message: `Phòng đã đủ tối đa ${maxPlayers} người.`,
         } satisfies P2PHostMessage);
         return;
       }
 
-      const avatar = getAvatarById(msg.profile.avatarId);
+      const cleanProfile = sanitizeProfile(msg.profile, `Người chơi ${this.hostPlayers.length + 1}`);
       const newId = `p_${Math.random().toString(36).slice(2, 10)}`;
       const entry: HostPlayerEntry = {
         id: newId,
-        token: msg.playerToken,
+        token: cleanToken,
         peerId: conn.peer,
-        name: msg.profile.name.trim().slice(0, 24) || `Người chơi ${this.hostPlayers.length + 1}`,
-        avatarId: avatar.id,
-        color: msg.profile.color || avatar.color,
+        name: cleanProfile.name,
+        avatarId: cleanProfile.avatarId,
+        color: cleanProfile.color,
         isBot: false,
         isHost: false,
         connected: true,
@@ -662,7 +764,7 @@ export class PeerJSTransport implements GameTransport {
       this.hostPlayers.push(entry);
       this.pushSystemChat(`💕 ${entry.name} đã vào phòng!`);
       this.syncHostSnapshot();
-      conn.send({
+      safeConnSend(conn, {
         type: 'WELCOME',
         playerId: newId,
         snapshot: this.snapshot,
@@ -670,12 +772,14 @@ export class PeerJSTransport implements GameTransport {
       return;
     }
 
-    const sender = this.hostPlayers.find((p) => p.token === msg.playerToken);
+    const senderToken = sanitizeToken((raw as Record<string, unknown>).playerToken);
+    if (!senderToken) return;
+    const sender = this.hostPlayers.find((p) => !p.isBot && p.token === senderToken);
     if (!sender) return;
 
     if (msg.type === 'SWITCH_GAME') {
       if (sender.id !== this.snapshot.hostId) {
-        conn.send({
+        safeConnSend(conn, {
           type: 'ERROR',
           message: 'Chỉ chủ phòng mới đổi được trò chơi.',
         } satisfies P2PHostMessage);
@@ -683,7 +787,7 @@ export class PeerJSTransport implements GameTransport {
       }
       const res = this.applyHostSwitchGame(msg.gameId);
       if (!res.ok) {
-        conn.send({
+        safeConnSend(conn, {
           type: 'ERROR',
           message: res.error ?? 'Không thể đổi trò chơi.',
         } satisfies P2PHostMessage);
@@ -698,10 +802,29 @@ export class PeerJSTransport implements GameTransport {
       ) {
         return;
       }
+      if (!isPlainObject(msg.action) || typeof msg.action.type !== 'string' || !msg.action.type.trim()) {
+        safeConnSend(conn, {
+          type: 'ERROR',
+          message: 'Hành động không hợp lệ.',
+        } satisfies P2PHostMessage);
+        return;
+      }
       if (msg.action.playerId !== sender.id) return;
-      const res = applyGameAction(this.snapshot.gameId, this.snapshot.gameState, msg.action);
+      let res: { ok: boolean; state: unknown; error?: string };
+      try {
+        res = applyGameAction(this.snapshot.gameId, this.snapshot.gameState, msg.action);
+      } catch {
+        safeConnSend(conn, {
+          type: 'ERROR',
+          message: 'Hành động không hợp lệ.',
+        } satisfies P2PHostMessage);
+        return;
+      }
       if (!res.ok) {
-        conn.send({ type: 'ERROR', message: res.error ?? 'Hành động không hợp lệ.' } satisfies P2PHostMessage);
+        safeConnSend(conn, {
+          type: 'ERROR',
+          message: res.error ?? 'Hành động không hợp lệ.',
+        } satisfies P2PHostMessage);
         return;
       }
       this.snapshot.gameState = res.state;
@@ -719,7 +842,7 @@ export class PeerJSTransport implements GameTransport {
     }
 
     if (msg.type === 'CHAT') {
-      const clean = msg.text.trim().slice(0, 240);
+      const clean = sanitizeText(msg.text, MAX_CHAT_LENGTH);
       if (!clean) return;
       const chatMsg: ChatMessage = {
         id: `chat_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
@@ -735,6 +858,9 @@ export class PeerJSTransport implements GameTransport {
     }
 
     if (msg.type === 'REACTION') {
+      if (typeof msg.emoji !== 'string' || !VALID_REACTIONS.has(msg.emoji)) {
+        return;
+      }
       const evt: ReactionEvent = {
         id: `react_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
         senderId: sender.id,
@@ -762,12 +888,13 @@ export class PeerJSTransport implements GameTransport {
     this.leaveRoom();
     this.isLeaving = false;
     this.isHost = false;
-    const roomCode = normalizeRoomCode(rawCode);
+    const roomCode = typeof rawCode === 'string' ? normalizeRoomCode(rawCode) : '';
     if (roomCode.length !== 3) {
       throw new Error('Hãy nhập đúng mã phòng 3 chữ số (VD: 428)!');
     }
+    const cleanProfile = sanitizeProfile(profile, 'Người chơi');
     this.roomCode = roomCode;
-    this.guestProfile = profile;
+    this.guestProfile = cleanProfile;
 
     this.emitStatus('connecting', `Đang kết nối vào phòng ${roomCode}...`);
 
@@ -806,7 +933,7 @@ export class PeerJSTransport implements GameTransport {
 
         this.bindGuestConnection(
           conn,
-          profile,
+          cleanProfile,
           (msg) => {
             if (!settled) {
               settled = true;
@@ -831,9 +958,10 @@ export class PeerJSTransport implements GameTransport {
 
   async updateSettings(settings: PartialGameSettings): Promise<{ ok: boolean; error?: string }> {
     if (!this.isHost || !this.snapshot) return { ok: false, error: 'Chỉ chủ phòng mới đổi được cài đặt.' };
+    if (!isPlainObject(settings)) return { ok: false, error: 'Cài đặt không hợp lệ.' };
     this.snapshot.settings = {
       ...this.snapshot.settings,
-      ...(settings as Record<string, unknown>),
+      ...settings,
     };
     this.syncHostSnapshot();
     return { ok: true };
@@ -884,6 +1012,9 @@ export class PeerJSTransport implements GameTransport {
 
   async startGame(): Promise<{ ok: boolean; error?: string }> {
     if (!this.isHost || !this.snapshot) return { ok: false, error: 'Chỉ chủ phòng mới bắt đầu được trận.' };
+    if (this.snapshot.status === 'playing') {
+      return { ok: false, error: 'Trận đấu đang diễn ra rồi!' };
+    }
     const engine = getGameEngine(this.snapshot.gameId);
     const meta = getGameMeta(this.snapshot.gameId);
     if (!engine) {
@@ -899,6 +1030,7 @@ export class PeerJSTransport implements GameTransport {
       };
     }
 
+    this.clearBotTimer();
     try {
       this.snapshot.gameState = createGameState(
         this.snapshot.gameId,
@@ -936,6 +1068,10 @@ export class PeerJSTransport implements GameTransport {
   }
 
   async sendAction(action: AnyGameAction | MonopolyAction): Promise<{ ok: boolean; error?: string }> {
+    if (!isPlainObject(action) || typeof action.type !== 'string' || !action.type.trim()) {
+      return { ok: false, error: 'Hành động không hợp lệ.' };
+    }
+
     if (this.isHost) {
       if (
         !this.snapshot?.gameState ||
@@ -943,7 +1079,12 @@ export class PeerJSTransport implements GameTransport {
       ) {
         return { ok: false, error: 'Trận đấu chưa bắt đầu.' };
       }
-      const res = applyGameAction(this.snapshot.gameId, this.snapshot.gameState, action);
+      let res: { ok: boolean; state: unknown; error?: string };
+      try {
+        res = applyGameAction(this.snapshot.gameId, this.snapshot.gameState, action);
+      } catch {
+        return { ok: false, error: 'Hành động không hợp lệ.' };
+      }
       if (!res.ok) return { ok: false, error: res.error };
       this.snapshot.gameState = res.state;
       if (isGameOver(this.snapshot.gameId, res.state)) {
@@ -960,7 +1101,7 @@ export class PeerJSTransport implements GameTransport {
     }
 
     if (!this.hostConn?.open) return { ok: false, error: 'Mất kết nối tới chủ phòng.' };
-    this.hostConn.send({
+    safeConnSend(this.hostConn, {
       type: 'GAME_ACTION',
       playerToken: this.playerToken,
       action,
@@ -969,8 +1110,8 @@ export class PeerJSTransport implements GameTransport {
   }
 
   async sendChat(text: string): Promise<{ ok: boolean; error?: string }> {
-    const clean = text.trim().slice(0, 240);
-    if (!clean) return { ok: false };
+    const clean = sanitizeText(text, MAX_CHAT_LENGTH);
+    if (!clean) return { ok: false, error: 'Tin nhắn trống.' };
 
     if (this.isHost) {
       if (!this.snapshot || !this.myPlayerId) return { ok: false };
@@ -992,7 +1133,7 @@ export class PeerJSTransport implements GameTransport {
     }
 
     if (!this.hostConn?.open) return { ok: false, error: 'Chưa kết nối.' };
-    this.hostConn.send({
+    safeConnSend(this.hostConn, {
       type: 'CHAT',
       playerToken: this.playerToken,
       text: clean,
@@ -1001,6 +1142,10 @@ export class PeerJSTransport implements GameTransport {
   }
 
   async sendReaction(emoji: ReactionEmoji): Promise<{ ok: boolean; error?: string }> {
+    if (typeof emoji !== 'string' || !VALID_REACTIONS.has(emoji)) {
+      return { ok: false, error: 'Biểu cảm không hợp lệ.' };
+    }
+
     if (this.isHost) {
       if (!this.snapshot || !this.myPlayerId) return { ok: false };
       const me = this.hostPlayers.find((p) => p.id === this.myPlayerId);
@@ -1020,7 +1165,7 @@ export class PeerJSTransport implements GameTransport {
     }
 
     if (!this.hostConn?.open) return { ok: false };
-    this.hostConn.send({
+    safeConnSend(this.hostConn, {
       type: 'REACTION',
       playerToken: this.playerToken,
       emoji,
@@ -1034,24 +1179,52 @@ export class PeerJSTransport implements GameTransport {
     this.clearRecoveryTimers();
     this.detachVisibilityRecovery();
     this.flushHostSnapshotPersistence();
+    if (this.persistTimer) {
+      clearTimeout(this.persistTimer);
+      this.persistTimer = null;
+    }
     if (this.heartbeatTimer) {
       clearInterval(this.heartbeatTimer);
       this.heartbeatTimer = null;
     }
     if (!this.isHost && this.hostConn?.open) {
-      this.hostConn.send({ type: 'LEAVE', playerToken: this.playerToken } satisfies P2PClientMessage);
+      safeConnSend(this.hostConn, {
+        type: 'LEAVE',
+        playerToken: this.playerToken,
+      } satisfies P2PClientMessage);
     }
-    this.hostConn?.close();
+    try {
+      this.hostConn?.close();
+    } catch {
+      // ignore
+    }
     this.hostConn = null;
-    for (const conn of this.connections.values()) conn.close();
+    for (const conn of this.connections.values()) {
+      try {
+        conn.close();
+      } catch {
+        // ignore
+      }
+    }
     this.connections.clear();
-    this.peer?.destroy();
+    try {
+      this.peer?.destroy();
+    } catch {
+      // ignore
+    }
     this.peer = null;
     this.roomCode = null;
     this.guestProfile = null;
     this.snapshot = null;
     this.hostPlayers = [];
+    this.myPlayerId = null;
     this.emitStatus('idle');
+  }
+
+  destroy(): void {
+    this.leaveRoom();
+    this.snapshotListeners.clear();
+    this.statusListeners.clear();
   }
 
   onSnapshot(cb: (snapshot: RoomSnapshot) => void): () => void {

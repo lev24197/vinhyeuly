@@ -67,7 +67,7 @@ export const THIS_OR_THAT_PACK_ORDER: readonly ThisOrThatPack[] = [
 ];
 
 export const THIS_OR_THAT_PROMPTS: readonly ThisOrThatPrompt[] = [
-  // ======================== LOVE (35) ========================
+  // ======================== LOVE (40) ========================
   {
     id: 'tot_love_01',
     pack: 'love',
@@ -313,8 +313,43 @@ export const THIS_OR_THAT_PROMPTS: readonly ThisOrThatPrompt[] = [
     optionA: { label: 'Cùng viết chung một điều ước to lớn', emoji: '🏮' },
     optionB: { label: 'Mỗi người bí mật viết một điều ước riêng rồi đoán', emoji: '🌟' },
   },
+  {
+    id: 'tot_love_36',
+    pack: 'love',
+    title: 'Bất ngờ ngọt ngào lúc nửa kia đi làm về muộn?',
+    optionA: { label: 'Chuẩn bị sẵn bữa tối nóng hổi thơm lừng', emoji: '🍲' },
+    optionB: { label: 'Chạy ra ôm chặt kèm ly trà sữa mát lạnh', emoji: '💕' },
+  },
+  {
+    id: 'tot_love_37',
+    pack: 'love',
+    title: 'Kỷ niệm ngày quen nhau muốn lưu giữ kiểu nào?',
+    optionA: { label: 'In album ảnh đôi kèm dòng ghi chú viết tay', emoji: '📸' },
+    optionB: { label: 'Làm video ngắn ghép nhạc kỷ niệm cả năm', emoji: '🎬' },
+  },
+  {
+    id: 'tot_love_38',
+    pack: 'love',
+    title: 'Nghe nhạc chung khi đi dạo buổi tối?',
+    optionA: { label: 'Đeo chung một cặp tai nghe mỗi người một bên', emoji: '🎧' },
+    optionB: { label: 'Bật loa nhỏ nhẹ nhàng ngồi công viên tâm sự', emoji: '🎵' },
+  },
+  {
+    id: 'tot_love_39',
+    pack: 'love',
+    title: 'Nếu hai đứa cùng chọn một biệt danh đáng yêu?',
+    optionA: { label: 'Đặt theo tên thú cưng dễ thương (Gấu, Thỏ, Mèo)', emoji: '🐻' },
+    optionB: { label: 'Đặt theo món ăn ngọt tủ của cả hai đứa', emoji: '🍓' },
+  },
+  {
+    id: 'tot_love_40',
+    pack: 'love',
+    title: 'Hoạt động buổi sáng Chủ Nhật thư thái nhất?',
+    optionA: { label: 'Nằm nướng ôm nhau trò chuyện thêm 30 phút', emoji: '☀️' },
+    optionB: { label: 'Dậy sớm pha cà phê ngắm nắng qua ban công', emoji: '☕' },
+  },
 
-  // ======================== FOOD (35) ========================
+  // ======================== FOOD (40) ========================
   {
     id: 'tot_food_01',
     pack: 'food',
@@ -560,8 +595,43 @@ export const THIS_OR_THAT_PROMPTS: readonly ThisOrThatPrompt[] = [
     optionA: { label: 'Tàu hũ đá trân châu đường đen thơm', emoji: '🍮' },
     optionB: { label: 'Sữa chua mít hạt đác đầy ú ụ', emoji: '🍨' },
   },
+  {
+    id: 'tot_food_36',
+    pack: 'food',
+    title: 'Kèo ăn vặt chiều tan làm siêu cuốn?',
+    optionA: { label: 'Bánh tráng nướng giòn rụm nhiều topping', emoji: '🍕' },
+    optionB: { label: 'Nem chua rán chấm tương ớt cay nồng', emoji: '🌶️' },
+  },
+  {
+    id: 'tot_food_37',
+    pack: 'food',
+    title: 'Chọn thức uống đồng hành buổi học/làm việc?',
+    optionA: { label: 'Bạc xỉu đá thơm béo tỉnh táo liền', emoji: '☕' },
+    optionB: { label: 'Trà đào cam sả thanh mát dễ chịu', emoji: '🍑' },
+  },
+  {
+    id: 'tot_food_38',
+    pack: 'food',
+    title: 'Tối trời mưa rả rích, nồi lẩu nào lên ngôi?',
+    optionA: { label: 'Lẩu Thái chua cay đậm đà đầy hải sản', emoji: '🍲' },
+    optionB: { label: 'Lẩu gà lá é thơm lừng chuẩn vị Đà Lạt', emoji: '🍗' },
+  },
+  {
+    id: 'tot_food_39',
+    pack: 'food',
+    title: 'Bữa cơm nhà ấm cúng có món mặn nào hao cơm nhất?',
+    optionA: { label: 'Thịt kho tàu trứng vịt mềm rục béo ngậy', emoji: '🍚' },
+    optionB: { label: 'Sườn xào chua ngọt óng ánh thơm phức', emoji: '🍖' },
+  },
+  {
+    id: 'tot_food_40',
+    pack: 'food',
+    title: 'Món bánh truyền thống Việt Nam mê mẩn nhất?',
+    optionA: { label: 'Bánh cuốn nóng chả lụa hành phi giòn', emoji: '🍜' },
+    optionB: { label: 'Bánh xèo vàng giòn cuốn rau sống tươi', emoji: '🥗' },
+  },
 
-  // ======================== TRAVEL (35) ========================
+  // ======================== TRAVEL (40) ========================
   {
     id: 'tot_travel_01',
     pack: 'travel',
@@ -807,8 +877,43 @@ export const THIS_OR_THAT_PROMPTS: readonly ThisOrThatPrompt[] = [
     optionA: { label: 'Mứt trái cây, bánh kẹo đặc sản địa phương', emoji: '🎁' },
     optionB: { label: 'Đồ thủ công mỹ nghệ nhỏ xinh trưng ở nhà', emoji: '🏺' },
   },
+  {
+    id: 'tot_travel_36',
+    pack: 'travel',
+    title: 'Đêm phố cổ Hội An muốn trải nghiệm gì trước?',
+    optionA: { label: 'Ngồi thuyền thả hoa đăng giữa sông Hoài', emoji: '🏮' },
+    optionB: { label: 'Dạo bộ chụp ảnh dưới hàng đèn lồng đủ màu', emoji: '📸' },
+  },
+  {
+    id: 'tot_travel_37',
+    pack: 'travel',
+    title: 'Chỗ nghỉ dưỡng yêu thích cho chuyến du lịch đôi?',
+    optionA: { label: 'Homestay gỗ trên đồi thông view săn mây', emoji: '⛺' },
+    optionB: { label: 'Resort sát bãi biển mở cửa nghe tiếng sóng', emoji: '🌊' },
+  },
+  {
+    id: 'tot_travel_38',
+    pack: 'travel',
+    title: 'Phương tiện khám phá một thành phố mới lạ?',
+    optionA: { label: 'Thuê xe máy lượn khắp các con hẻm nhỏ', emoji: '🛵' },
+    optionB: { label: 'Đi bộ thong thả ghé từng quán cà phê xinh', emoji: '👟' },
+  },
+  {
+    id: 'tot_travel_39',
+    pack: 'travel',
+    title: 'Khung cảnh thiên nhiên nào làm tim bạn xao xuyến nhất?',
+    optionA: { label: 'Bình minh rực rỡ trên đỉnh núi mây bay', emoji: '🌅' },
+    optionB: { label: 'Bầu trời đêm đầy sao lấp lánh bên bờ biển', emoji: '🌟' },
+  },
+  {
+    id: 'tot_travel_40',
+    pack: 'travel',
+    title: 'Chuyến đi phượt miền Bắc mùa thu chọn điểm nào?',
+    optionA: { label: 'Hà Nội dạo Hồ Tây ăn cốm thơm lừng', emoji: '🍂' },
+    optionB: { label: 'Sa Pa ngắm ruộng bậc thang vàng óng ả', emoji: '⛰️' },
+  },
 
-  // ======================== FUNNY (35) ========================
+  // ======================== FUNNY (40) ========================
   {
     id: 'tot_funny_01',
     pack: 'funny',
@@ -1053,6 +1158,41 @@ export const THIS_OR_THAT_PROMPTS: readonly ThisOrThatPrompt[] = [
     title: 'Chơi trò chơi thua sát nút 1 điểm ở giây cuối cùng?',
     optionA: { label: 'Hô vang "Ván đó nháp! Đấu lại ngay lập tức!"', emoji: '🔄' },
     optionB: { label: 'Cười xỉu nhận thua rồi đòi nửa kia khao kem an ủi', emoji: '🍦' },
+  },
+  {
+    id: 'tot_funny_36',
+    pack: 'funny',
+    title: 'Khi chuông báo thức sáng Thứ Hai reo inh ỏi?',
+    optionA: { label: 'Tắt cái rụp rồi ngủ nướng thêm đúng 5 phút', emoji: '😴' },
+    optionB: { label: 'Đặt sẵn 7 cái báo thức cách nhau từng 3 phút', emoji: '⏰' },
+  },
+  {
+    id: 'tot_funny_37',
+    pack: 'funny',
+    title: 'Nếu được chọn một thú cưng cực lầy nuôi chung?',
+    optionA: { label: 'Bé mèo mặt quạu nhưng cực kỳ bám chủ', emoji: '🐱' },
+    optionB: { label: 'Bé cún tăng động chạy quanh nhà cả ngày', emoji: '🐶' },
+  },
+  {
+    id: 'tot_funny_38',
+    pack: 'funny',
+    title: 'Thói quen xem phim dài tập cực dễ gây tranh cãi?',
+    optionA: { label: 'Cày liền 6 tập một đêm tới tận 2 giờ sáng', emoji: '🎬' },
+    optionB: { label: 'Xem 15 phút rồi lăn ra ngủ khò khò bên cạnh', emoji: '🌙' },
+  },
+  {
+    id: 'tot_funny_39',
+    pack: 'funny',
+    title: 'Lúc đứng trước tủ đồ chuẩn bị đi hẹn hò?',
+    optionA: { label: 'Thử 5 bộ xong vẫn chốt lại bộ đầu tiên', emoji: '👕' },
+    optionB: { label: 'Nhờ nửa kia chọn giùm rồi mặc ngay trong 1 phút', emoji: '✨' },
+  },
+  {
+    id: 'tot_funny_40',
+    pack: 'funny',
+    title: 'Màn ăn mừng đỉnh cao khi thắng Cúp BO5 Góc Game?',
+    optionA: { label: 'Nhảy điệu chiến thắng cực lầy trước mặt đối thủ', emoji: '🏆' },
+    optionB: { label: 'Chụp ngay tấm ảnh lưu niệm lên Bảng Vàng khoe cả tuần', emoji: '👑' },
   },
 ];
 

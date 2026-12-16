@@ -51,7 +51,8 @@ function getSoundboardAudioCtx(): AudioContext | null {
       return null;
     }
   }
-  if (sharedSoundboardCtx.state === 'suspended') {
+  const ctxState = sharedSoundboardCtx.state as string;
+  if (ctxState === 'suspended' || ctxState === 'interrupted') {
     void sharedSoundboardCtx.resume().catch(() => undefined);
   }
   return sharedSoundboardCtx;
@@ -250,6 +251,7 @@ export function CoupleSoundboard({
   const [open, setOpen] = useState(false);
   const [activeId, setActiveId] = useState<SoundboardEffectId | null>(null);
   const containerRef = useRef<HTMLDivElement | null>(null);
+  const triggerRef = useRef<HTMLButtonElement | null>(null);
   const flashTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
@@ -268,7 +270,11 @@ export function CoupleSoundboard({
       }
     };
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setOpen(false);
+      if (event.key === 'Escape') {
+        event.stopPropagation();
+        setOpen(false);
+        triggerRef.current?.focus();
+      }
     };
 
     document.addEventListener('pointerdown', handlePointerDown);
@@ -299,6 +305,7 @@ export function CoupleSoundboard({
   return (
     <div ref={containerRef} className={`relative inline-flex ${className}`}>
       <button
+        ref={triggerRef}
         type="button"
         disabled={disabled}
         onClick={() => setOpen((prev) => !prev)}
@@ -307,7 +314,7 @@ export function CoupleSoundboard({
         aria-label="Mở bảng hiệu ứng âm thanh cặp đôi"
         title="Bảng hiệu ứng âm thanh vui nhộn"
         data-couple-soundboard-trigger="true"
-        className={`inline-flex items-center gap-1 rounded-full border font-extrabold transition-all active:scale-95 cursor-pointer select-none whitespace-nowrap disabled:opacity-50 disabled:cursor-not-allowed ${
+        className={`inline-flex items-center gap-1 rounded-full border font-extrabold transition-all active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-300 cursor-pointer select-none whitespace-nowrap disabled:opacity-50 disabled:cursor-not-allowed ${
           compact ? 'px-2 py-0.5 text-[10px] leading-tight' : 'px-2.5 py-1 text-[11px] leading-tight'
         } ${
           open
@@ -322,20 +329,23 @@ export function CoupleSoundboard({
       {open && (
         <div
           role="dialog"
-          aria-label="Bảng hiệu ứng âm thanh"
+          aria-label="Bảng hiệu ứng âm thanh cặp đôi"
           data-couple-soundboard-popover="true"
           className={`absolute ${positionClass} z-[65] w-[274px] sm:w-[306px] max-w-[calc(100vw-20px)] rounded-2xl border border-indigo-300/45 bg-[#1B1330] text-white shadow-2xl p-2 space-y-2`}
         >
           <div className="flex items-center justify-between gap-2 pb-1 border-b border-white/10">
             <span className="text-[11px] font-extrabold text-amber-200 flex items-center gap-1">
-              <span>🔊</span>
+              <span aria-hidden="true">🔊</span>
               <span>Hiệu ứng phòng chơi ({COUPLE_SOUNDBOARD_ITEMS.length})</span>
             </span>
             <button
               type="button"
-              onClick={() => setOpen(false)}
-              aria-label="Đóng bảng hiệu ứng"
-              className="p-0.5 rounded-lg text-violet-200 hover:bg-white/10 hover:text-white transition cursor-pointer"
+              onClick={() => {
+                setOpen(false);
+                triggerRef.current?.focus();
+              }}
+              aria-label="Đóng bảng hiệu ứng âm thanh"
+              className="p-0.5 rounded-lg text-violet-200 hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-300 transition cursor-pointer"
             >
               <X className="w-3.5 h-3.5" />
             </button>
@@ -349,10 +359,13 @@ export function CoupleSoundboard({
                   key={item.id}
                   type="button"
                   data-soundboard-id={item.id}
+                  aria-label={`Phát hiệu ứng âm thanh: ${item.label}`}
+                  aria-pressed={isPlaying}
+                  title={`Phát hiệu ứng ${item.label}`}
                   onClick={() => handleTrigger(item)}
-                  className={`flex flex-col items-center justify-center gap-0.5 px-1.5 py-1.5 rounded-xl border text-center text-[10px] font-extrabold transition active:scale-95 cursor-pointer min-w-0 ${
+                  className={`flex flex-col items-center justify-center gap-0.5 px-1.5 py-1.5 rounded-xl border text-center text-[10px] font-extrabold transition active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 cursor-pointer min-w-0 ${
                     isPlaying
-                      ? `bg-gradient-to-r ${item.accent} text-slate-950 border-white shadow-md scale-[1.02]`
+                      ? `bg-gradient-to-r ${item.accent} text-slate-950 border-white shadow-md scale-[1.03]`
                       : 'bg-white/8 hover:bg-white/15 border-white/15 text-rose-50'
                   }`}
                 >
