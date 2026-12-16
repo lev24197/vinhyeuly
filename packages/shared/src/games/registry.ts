@@ -56,7 +56,9 @@ export type GameId =
   | 'reactionduel'
   | 'brickbreaker'
   | 'mathduel'
-  | 'rpsls';
+  | 'rpsls'
+  | 'sudokuduel'
+  | 'archeryduel';
 
 export const ALL_GAME_IDS: readonly GameId[] = [
   'monopoly',
@@ -117,6 +119,8 @@ export const ALL_GAME_IDS: readonly GameId[] = [
   'brickbreaker',
   'mathduel',
   'rpsls',
+  'sudokuduel',
+  'archeryduel',
 ] as const;
 
 export type GameCategory = 'card' | 'board' | 'folk' | 'arcade' | 'couple';
@@ -1155,6 +1159,40 @@ export const COUPLE_GAMES: CoupleGameMeta[] = [
     accentFrom: '#F43F5E',
     accentTo: '#8B5CF6',
     tags: ['5 Nguyên Tố', 'Tung hỏa mù', 'Thắng BO5'],
+  },
+  {
+    id: 'sudokuduel',
+    name: 'Đấu Trường Sudoku 6×6',
+    subtitle: 'Giải Đố Nhanh • Ghi Chú & 3 Mạng Tim',
+    description:
+      'Cuộc đua trí tuệ Sudoku Mini 6×6 siêu gọn (số 1–6) với 3 cấp độ Dễ – Vừa – Khó! Hỗ trợ bút chì Ghi Chú, Gợi Ý thông minh và thanh tiến độ đối thủ trực tiếp!',
+    emoji: '🔢',
+    status: 'available',
+    playersLabel: '2 người (đấu Bot hoặc Online)',
+    durationLabel: '2 – 5 phút',
+    minPlayers: 2,
+    maxPlayers: 2,
+    category: 'board',
+    accentFrom: '#6366F1',
+    accentTo: '#F59E0B',
+    tags: ['Sudoku 6×6 nhanh', 'Chế độ Ghi chú', '3 cấp độ'],
+  },
+  {
+    id: 'archeryduel',
+    name: 'Bắn Cung Tình Yêu 60fps',
+    subtitle: 'Trò #60 • Kéo Dây Cung & Canh Gió',
+    description:
+      'Siêu phẩm #60 Góc Game Hai Đứa 4.0 Gold! Kéo thả dây cung vàng hồng mượt 60fps trên đồng cỏ hoàng hôn, canh hướng gió thổi tung cánh hoa đào và bắn trúng Hồng Tâm 10 điểm!',
+    emoji: '🏹',
+    status: 'available',
+    playersLabel: '2 người (đấu Bot hoặc Online)',
+    durationLabel: '2 – 4 phút',
+    minPlayers: 2,
+    maxPlayers: 2,
+    category: 'arcade',
+    accentFrom: '#EC4899',
+    accentTo: '#F59E0B',
+    tags: ['Kéo thả 60fps', 'Canh hướng gió', 'Hồng Tâm 10đ'],
   },
 ];
 

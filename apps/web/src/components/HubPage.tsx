@@ -69,6 +69,8 @@ export interface HubPageProps {
   onOpenCheckin?: () => void;
   canClaimCheckin?: boolean;
   checkinStreak?: number;
+  onOpenDatePlanner?: () => void;
+  onOpenGuide?: () => void;
 }
 
 type CategoryFilter =
@@ -98,6 +100,8 @@ const NEW_RELEASE_GAME_IDS = new Set<string>([
   'brickbreaker',
   'mathduel',
   'rpsls',
+  'sudokuduel',
+  'archeryduel',
 ]);
 
 const FAVORITES_STORAGE_KEY = 'gg2d_favorite_games_v1';
@@ -206,6 +210,8 @@ export function HubPage({
   onOpenCheckin,
   canClaimCheckin = false,
   checkinStreak = 0,
+  onOpenDatePlanner,
+  onOpenGuide,
 }: HubPageProps) {
   const [nameInput, setNameInput] = useState(profile.name);
   const [categoryFilter, setCategoryFilter] = useState<CategoryFilter>('all');
@@ -494,7 +500,7 @@ export function HubPage({
                   <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-950/45 backdrop-blur-md border border-white/25 text-[11px] sm:text-xs font-extrabold tracking-wide text-amber-200">
                     <Sparkles className="w-3.5 h-3.5 text-amber-300 shrink-0" />
                     <span>
-                      GÓC GAME HAI ĐỨA 4.0-RC • {availableGames.length} TRÒ CHƠI 3D &amp; ONLINE
+                      GÓC GAME HAI ĐỨA 4.0 GOLD • {availableGames.length} TRÒ CHƠI 3D &amp; ONLINE
                     </span>
                   </div>
                   <div
@@ -668,6 +674,17 @@ export function HubPage({
                     )}
                   </button>
                 )}
+                {onOpenDatePlanner && (
+                  <button
+                    type="button"
+                    onClick={onOpenDatePlanner}
+                    data-hub-cta="dateplanner"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-2xl bg-fuchsia-600/45 hover:bg-fuchsia-600/60 text-fuchsia-50 border border-fuchsia-200/60 font-extrabold text-xs sm:text-sm transition cursor-pointer"
+                  >
+                    <span aria-hidden="true">🌹</span>
+                    <span>Hẹn Hò</span>
+                  </button>
+                )}
               </div>
             </div>
 
@@ -809,6 +826,22 @@ export function HubPage({
                       >
                         <span aria-hidden="true" className="leading-none">⚙️</span>
                         <span>Cài Đặt</span>
+                      </button>
+                    )}
+                    {onOpenGuide && (
+                      <button
+                        type="button"
+                        onClick={onOpenGuide}
+                        data-hub-cta="guide"
+                        title="Xem Phím Tắt & Mẹo Chơi Pro (?)"
+                        className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full border font-extrabold text-[10px] leading-tight transition-all active:scale-95 cursor-pointer select-none whitespace-nowrap ${
+                          isDark
+                            ? 'bg-slate-800/95 border-amber-300/45 text-amber-100 hover:bg-slate-700'
+                            : 'bg-amber-50 border-amber-300 text-amber-900 hover:bg-amber-100'
+                        }`}
+                      >
+                        <span aria-hidden="true" className="leading-none">❓</span>
+                        <span>Mẹo</span>
                       </button>
                     )}
                   </div>

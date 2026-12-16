@@ -117,13 +117,13 @@ describe('Couple Scoreboard & Themes', () => {
     expect(summary.headToHead!.winsA + summary.headToHead!.winsB).toBe(6); // 4 Vinh + 2 Ly (1 bot win excluded)
   });
 
-  it('auto-unlocks all 65 couple achievements celebrating all 54 games, milestones & social trophies', () => {
+  it('auto-unlocks all 75 couple achievements celebrating all 60 games, milestones & 4.0 Gold trophies', () => {
     const initialData = loadScoreboard();
     const initial = getScoreboardSummary(initialData);
-    expect(initial.achievements).toHaveLength(65);
+    expect(initial.achievements).toHaveLength(75);
     expect(initial.unlockedAchievementCount).toBe(0);
 
-    // Ensure zero Unicode 12+/13+ tofu emojis across all 65 badges
+    // Ensure zero Unicode 12+/13+ tofu emojis across all 75 badges
     for (const badge of initial.achievements) {
       const high = [...badge.emoji].filter((ch) => {
         const cp = ch.codePointAt(0) ?? 0;
@@ -187,7 +187,24 @@ describe('Couple Scoreboard & Themes', () => {
       { key: 'a52', gameId: 'flappy-duel', gameName: 'Chim Vỗ Cánh Đối Kháng 60fps', winner: 'Ly', ts: 5200 },
       { key: 'a53', gameId: 'wordle', gameName: 'Đoán Từ 5 Chữ Wordle Đôi', winner: 'Vinh', ts: 5300 },
       { key: 'a54', gameId: 'simon-says', gameName: 'Ghi Nhớ Sắc Màu Âm Nhạc', winner: 'Ly', ts: 5400 },
+      { key: 'a55', gameId: 'reaction-duel', gameName: 'Phản Xạ Tia Chớp', winner: 'Vinh', ts: 5500 },
+      { key: 'a56', gameId: 'brick-breaker', gameName: 'Phá Gạch Neon 60fps', winner: 'Ly', ts: 5600 },
+      { key: 'a57', gameId: 'math-duel', gameName: 'Tính Nhanh Siêu Tốc', winner: 'Vinh', ts: 5700 },
+      { key: 'a58', gameId: 'rpsls', gameName: 'Kéo Búa Bao Siêu Cấp', winner: 'Ly', ts: 5800 },
+      { key: 'a59', gameId: 'sudoku-duel', gameName: 'Đấu Trường Sudoku Mini 6×6', winner: 'Vinh', ts: 5900 },
+      { key: 'a60', gameId: 'archery-duel', gameName: 'Bắn Cung Tình Yêu 60fps', winner: 'Ly', ts: 6000 },
     ];
+
+    // Add 40 rematch rounds to reach the 100-match century milestone
+    for (let i = 61; i <= 100; i++) {
+      sequence.push({
+        key: `a${i}`,
+        gameId: 'caro',
+        gameName: 'Cờ Caro Tim Đôi',
+        winner: i % 2 === 0 ? 'Ly' : 'Vinh',
+        ts: i * 100,
+      });
+    }
 
     let prev = initialData;
     let totalNewlyUnlocked = 0;
@@ -207,9 +224,10 @@ describe('Couple Scoreboard & Themes', () => {
     }
 
     const summary = getScoreboardSummary(loadScoreboard());
-    expect(summary.uniqueGamesPlayed).toHaveLength(54);
-    expect(summary.unlockedAchievementCount).toBe(65);
-    expect(totalNewlyUnlocked).toBe(65);
+    expect(summary.uniqueGamesPlayed).toHaveLength(60);
+    expect(summary.totalMatches).toBe(100);
+    expect(summary.unlockedAchievementCount).toBe(75);
+    expect(totalNewlyUnlocked).toBe(75);
     for (const badge of summary.achievements) {
       expect(badge.unlocked, `Badge ${badge.id} should unlock`).toBe(true);
     }

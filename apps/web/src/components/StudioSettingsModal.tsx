@@ -30,6 +30,7 @@ export interface StudioSettingsModalProps {
   onToggleSound: () => void;
   musicEnabled: boolean;
   onToggleMusic: () => void;
+  onOpenGuide?: () => void;
 }
 
 const BGM_TRACK_LIST: readonly BgmTrackId[] = ['sakura', 'piano', 'cafe'];
@@ -42,6 +43,7 @@ export function StudioSettingsModal({
   onToggleSound,
   musicEnabled,
   onToggleMusic,
+  onOpenGuide,
 }: StudioSettingsModalProps) {
   const [bgmVol, setBgmVolState] = useState<number>(() => getBgmVolume());
   const [sfxVol, setSfxVolState] = useState<number>(() => getSfxVolume());
@@ -457,7 +459,7 @@ export function StudioSettingsModal({
                     💾 Sao Lưu &amp; Chuyển Dữ Liệu (2 Máy iPhone)
                   </div>
                   <div className={`text-[10px] font-semibold ${mutedTextClass}`}>
-                    Xuất hồ sơ, 65 huy hiệu, thú cưng &amp; thư tình ra file .json
+                    Xuất hồ sơ, 75 huy hiệu, thú cưng &amp; thư tình ra file .json
                   </div>
                 </div>
                 <div className="grid grid-cols-2 gap-1.5">
@@ -517,6 +519,26 @@ export function StudioSettingsModal({
                   </div>
                 )}
               </div>
+
+              {onOpenGuide && (
+                <button
+                  type="button"
+                  data-studio-open-guide="true"
+                  onClick={() => {
+                    triggerHaptic('light');
+                    onClose();
+                    onOpenGuide();
+                  }}
+                  className={`w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-extrabold border transition active:scale-[0.98] cursor-pointer ${
+                    isDark
+                      ? 'bg-violet-500/20 border-violet-300/45 text-violet-100 hover:bg-violet-500/30'
+                      : 'bg-violet-50 border-violet-200 text-violet-900 hover:bg-violet-100'
+                  }`}
+                >
+                  <span aria-hidden="true">❓</span>
+                  <span>Xem Phím Tắt &amp; Mẹo Chơi Pro</span>
+                </button>
+              )}
 
               <div
                 className={`rounded-xl border px-2.5 py-2 text-[10.5px] font-semibold ${

@@ -31,14 +31,14 @@ export default defineConfig({
               return 'shared-cards';
             }
             if (
-              /\/packages\/shared\/src\/games\/(monopoly|caro|ludo|battleship|connect4|chess|xiangqi|othello|checkers|oanquan)\//.test(
+              /\/packages\/shared\/src\/games\/(monopoly|caro|ludo|battleship|connect4|chess|xiangqi|othello|checkers|oanquan|sudokuduel)\//.test(
                 normalized
               )
             ) {
               return 'shared-boards';
             }
             if (
-              /\/packages\/shared\/src\/games\/(baucua|taixiu|snakesladders|yahtzee|airhockey|billiards|pong|minesweeper|dotsboxes|minisoccer|tetrisduel|bubbleshooter|snakebattle|suikaduel|darts|whackamole|flappyduel|simonsays|reactionduel|brickbreaker|rpsls)\//.test(
+              /\/packages\/shared\/src\/games\/(baucua|taixiu|snakesladders|yahtzee|airhockey|billiards|pong|minesweeper|dotsboxes|minisoccer|tetrisduel|bubbleshooter|snakebattle|suikaduel|darts|whackamole|flappyduel|simonsays|reactionduel|brickbreaker|rpsls|archeryduel)\//.test(
                 normalized
               )
             ) {

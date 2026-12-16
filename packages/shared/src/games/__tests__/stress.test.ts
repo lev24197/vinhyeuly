@@ -279,6 +279,16 @@ const STRESS_PROFILES: Partial<Record<string, StressProfile>> = {
     maxSteps: 80,
     getSettings: (m) => ({ mode: m % 2 === 0 ? 'classic3' : 'elements5', targetWins: 3 }),
   },
+  sudokuduel: {
+    matches: 4,
+    maxSteps: 80,
+    getSettings: (m) => ({ difficulty: m % 2 === 0 ? 'easy' : 'normal', maxMistakes: 3 }),
+  },
+  archeryduel: {
+    matches: 4,
+    maxSteps: 40,
+    getSettings: () => ({ arrowsPerPlayer: 5 }),
+  },
 };
 
 // Games/phases where multiple players are explicitly permitted to submit actions simultaneously
@@ -310,15 +320,16 @@ function isSimultaneousPhase(gameId: string, state: Record<string, unknown>): bo
   if (gameId === 'brickbreaker') return true;
   if (gameId === 'mathduel') return true;
   if (gameId === 'rpsls') return true;
+  if (gameId === 'sudokuduel') return true;
   return false;
 }
 
 describe('Multi-Game Dispatch Fuzz & Invariant Stress Suite', () => {
   const registeredIds = getRegisteredGameIds();
 
-  it('registers EVERY SINGLE ONE of the 58 games from ALL_GAME_IDS in dispatch.ts', () => {
-    expect(ALL_GAME_IDS.length).toBe(58);
-    expect(registeredIds.length).toBe(58);
+  it('registers EVERY SINGLE ONE of the 60 games from ALL_GAME_IDS in dispatch.ts', () => {
+    expect(ALL_GAME_IDS.length).toBe(60);
+    expect(registeredIds.length).toBe(60);
     for (const id of ALL_GAME_IDS) {
       expect(registeredIds, `Missing dispatch registration for ${id}`).toContain(id);
     }
@@ -388,7 +399,7 @@ describe('Multi-Game Dispatch Fuzz & Invariant Stress Suite', () => {
   });
 
   it(
-    'completes 230+ randomized Bot-vs-Bot stress matches across EVERY ONE of the 58 registered games with 0 stalls and valid numeric invariants',
+    'completes 240+ randomized Bot-vs-Bot stress matches across EVERY ONE of the 60 registered games with 0 stalls and valid numeric invariants',
     () => {
     let totalMatchesCompleted = 0;
 

@@ -80,4 +80,6 @@ export {
 } from './games/brickbreaker/engine.js';
 export * from './games/mathduel/index.js';
 export * from './games/rpsls/index.js';
+export * from './games/sudokuduel/index.js';
+export * from './games/archeryduel/index.js';
 export * from './protocol/room.js';

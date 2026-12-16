@@ -536,6 +536,26 @@ import {
   type RpslsSettings,
   type RpslsState,
 } from './rpsls/index.js';
+import {
+  DEFAULT_SUDOKU_DUEL_SETTINGS,
+  applySudokuDuelAction,
+  createInitialSudokuDuelState,
+  getNextSudokuDuelBotAction,
+  getPendingSudokuDuelBotPlayerId,
+  type SudokuDuelAction,
+  type SudokuDuelSettings,
+  type SudokuDuelState,
+} from './sudokuduel/index.js';
+import {
+  DEFAULT_ARCHERY_DUEL_SETTINGS,
+  applyArcheryDuelAction,
+  createInitialArcheryDuelState,
+  getNextArcheryDuelBotAction,
+  getPendingArcheryDuelBotPlayerId,
+  type ArcheryDuelAction,
+  type ArcheryDuelSettings,
+  type ArcheryDuelState,
+} from './archeryduel/index.js';
 
 export interface GameActionResult<TState = unknown> {
   state: TState;
@@ -1994,5 +2014,36 @@ registerGameEngine<RpslsState, RpslsAction, RpslsSettings>({
     applyRpslsAction(state, action, rng),
   getNextBotAction: (state) => getNextRpslsBotAction(state),
   getPendingBotPlayerId: (state) => getPendingRpslsBotPlayerId(state),
+  isGameOver: (state) => state.phase === 'game_over',
+});
+
+// 59. Đấu Trường Sudoku Mini 6×6 (Rapid Couple 6x6 Sudoku Race)
+registerGameEngine<SudokuDuelState, AnyGameAction, SudokuDuelSettings>({
+  id: 'sudokuduel',
+  minPlayers: 2,
+  maxPlayers: 2,
+  getDefaultSettings: () => ({ ...DEFAULT_SUDOKU_DUEL_SETTINGS }),
+  createInitialState: (players, settings, rng = defaultRng) =>
+    createInitialSudokuDuelState(players, settings, rng),
+  applyAction: (state, action, rng = defaultRng) =>
+    applySudokuDuelAction(state, action as unknown as SudokuDuelAction, rng),
+  getNextBotAction: (state) =>
+    getNextSudokuDuelBotAction(state) as unknown as AnyGameAction | null,
+  getPendingBotPlayerId: (state) => getPendingSudokuDuelBotPlayerId(state),
+  isGameOver: (state) => state.phase === 'game_over',
+});
+
+// 60. Bắn Cung Tình Yêu 60fps (Cupid Sunset Wind-Ballistic Archery Finale)
+registerGameEngine<ArcheryDuelState, ArcheryDuelAction, ArcheryDuelSettings>({
+  id: 'archeryduel',
+  minPlayers: 2,
+  maxPlayers: 2,
+  getDefaultSettings: () => ({ ...DEFAULT_ARCHERY_DUEL_SETTINGS }),
+  createInitialState: (players, settings, rng = defaultRng) =>
+    createInitialArcheryDuelState(players, settings, rng),
+  applyAction: (state, action, rng = defaultRng) =>
+    applyArcheryDuelAction(state, action, rng),
+  getNextBotAction: (state) => getNextArcheryDuelBotAction(state),
+  getPendingBotPlayerId: (state) => getPendingArcheryDuelBotPlayerId(state),
   isGameOver: (state) => state.phase === 'game_over',
 });

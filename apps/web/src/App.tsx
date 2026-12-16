@@ -5,6 +5,8 @@ import {
   type AirHockeyAction,
   type AirHockeyState,
   type AnyGameAction,
+  type ArcheryDuelAction,
+  type ArcheryDuelState,
   type BaiCaoAction,
   type BaiCaoState,
   type BaiTanAction,
@@ -97,6 +99,8 @@ import {
   type SnakeBattleState,
   type SnakesLaddersAction,
   type SnakesLaddersState,
+  type SudokuDuelAction,
+  type SudokuDuelState,
   type SuikaDuelAction,
   type SuikaDuelState,
   type TaiXiuAction,
@@ -172,6 +176,7 @@ import {
 } from './utils/scoreboard';
 import { soundManager, triggerHaptic } from './utils/sound';
 import {
+  createTournament,
   getTournamentSummaryLabel,
   recordTournamentRoundResult,
   useTournament,
@@ -223,6 +228,14 @@ const RoomLobbyView = lazy(() =>
 );
 const DailyCheckinModal = lazy(() =>
   import('./components/DailyCheckinModal').then((m) => ({ default: m.DailyCheckinModal }))
+);
+const DateNightPlannerModal = lazy(() =>
+  import('./components/DateNightPlannerModal').then((m) => ({
+    default: m.DateNightPlannerModal,
+  }))
+);
+const ShortcutsGuideModal = lazy(() =>
+  import('./components/ShortcutsGuideModal').then((m) => ({ default: m.ShortcutsGuideModal }))
 );
 
 const MonopolyGame = lazy(() =>
@@ -407,6 +420,12 @@ const MathDuelGame = lazy(() =>
 const RpslsGame = lazy(() =>
   import('./components/rpsls/RpslsGame').then((m) => ({ default: m.RpslsGame }))
 );
+const SudokuDuelGame = lazy(() =>
+  import('./components/sudokuduel/SudokuDuelGame').then((m) => ({ default: m.SudokuDuelGame }))
+);
+const ArcheryDuelGame = lazy(() =>
+  import('./components/archeryduel/ArcheryDuelGame').then((m) => ({ default: m.ArcheryDuelGame }))
+);
 
 const TERMINAL_PHASES = new Set(['game_over', 'round_over', 'hand_over', 'showdown']);
 
@@ -447,6 +466,8 @@ export function App() {
   const [showLoveNotes, setShowLoveNotes] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
   const [showCheckin, setShowCheckin] = useState(false);
+  const [showDatePlanner, setShowDatePlanner] = useState(false);
+  const [showGuide, setShowGuide] = useState(false);
   const [showVictoryConfetti, setShowVictoryConfetti] = useState(false);
   const [dareWheelState, setDareWheelState] = useState<{
     open: boolean;
@@ -523,6 +544,27 @@ export function App() {
     };
     window.addEventListener(COUPLE_BACKUP_RESTORED_EVENT, onBackupRestored);
     return () => window.removeEventListener(COUPLE_BACKUP_RESTORED_EVENT, onBackupRestored);
+  }, []);
+
+  // Global '?' keyboard shortcut to toggle ShortcutsGuideModal (ignored inside text inputs)
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== '?' || e.ctrlKey || e.metaKey || e.altKey) return;
+      const target = e.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === 'INPUT' ||
+          target.tagName === 'TEXTAREA' ||
+          target.tagName === 'SELECT' ||
+          target.isContentEditable)
+      ) {
+        return;
+      }
+      e.preventDefault();
+      setShowGuide((prev) => !prev);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
 
   // Hydrate global default UI layouts from local Node server when available
@@ -821,6 +863,20 @@ export function App() {
       return;
     }
     void handleCreateRoom('local', undefined, undefined, gameId);
+  };
+
+  const handleStartDateCup = (gameIds: GameId[], title: string, stakeDare: string) => {
+    setShowDatePlanner(false);
+    createTournament({
+      format: 'bo3',
+      gameIds,
+      player1Name: profile.name,
+      stakeDare,
+      title,
+    });
+    if (gameIds[0]) {
+      handleLaunchTournamentGame(gameIds[0]);
+    }
   };
 
   const defaultMode: TransportMode = serverAvailable ? 'socket' : 'p2p';
@@ -1314,6 +1370,24 @@ export function App() {
             onAction={(action: RpslsAction) => t.sendAction(action as AnyGameAction)}
           />
         );
+      case 'sudokuduel':
+        return (
+          <SudokuDuelGame
+            {...commonProps}
+            state={snap.gameState as SudokuDuelState}
+            onAction={(action: SudokuDuelAction) =>
+              t.sendAction({ ...action, playerId: action.playerId ?? playerId } as AnyGameAction)
+            }
+          />
+        );
+      case 'archeryduel':
+        return (
+          <ArcheryDuelGame
+            {...commonProps}
+            state={snap.gameState as ArcheryDuelState}
+            onAction={(action: ArcheryDuelAction) => t.sendAction(action as AnyGameAction)}
+          />
+        );
       default: {
         const meta = getGameMeta(snap.gameId);
         return (
@@ -1438,12 +1512,33 @@ export function App() {
           onToggleSound={handleToggleSound}
           musicEnabled={musicEnabled}
           onToggleMusic={handleToggleMusic}
+          onOpenGuide={() => setShowGuide(true)}
         />
       )}
       {showCheckin && (
         <DailyCheckinModal
           isOpen={showCheckin}
           onClose={() => setShowCheckin(false)}
+          isDark={isDarkTheme}
+        />
+      )}
+      {showDatePlanner && (
+        <DateNightPlannerModal
+          isOpen={showDatePlanner}
+          onClose={() => setShowDatePlanner(false)}
+          playerName={profile.name}
+          isDark={isDarkTheme}
+          onStartDateCup={handleStartDateCup}
+          onQuickPlayGame={(gameId) => {
+            setShowDatePlanner(false);
+            void handleCreateRoom('local', undefined, undefined, gameId);
+          }}
+        />
+      )}
+      {showGuide && (
+        <ShortcutsGuideModal
+          isOpen={showGuide}
+          onClose={() => setShowGuide(false)}
           isDark={isDarkTheme}
         />
       )}
@@ -1577,6 +1672,8 @@ export function App() {
         onOpenCheckin={() => setShowCheckin(true)}
         canClaimCheckin={canClaimCheckin}
         checkinStreak={dailyCheckin.streak}
+        onOpenDatePlanner={() => setShowDatePlanner(true)}
+        onOpenGuide={() => setShowGuide(true)}
       />
 
       {modalState.open && (

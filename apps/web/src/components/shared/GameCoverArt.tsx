@@ -80,6 +80,9 @@ const COVER_PALETTES: Record<string, CoverPalette> = {
   brickbreaker: { from: '#0F172A', via: '#312E81', to: '#BE185D', glow: '#38BDF8' },
   mathduel: { from: '#1E1B4B', via: '#1D4ED8', to: '#7C3AED', glow: '#FDE047' },
   rpsls: { from: '#312E81', via: '#7E22CE', to: '#BE123C', glow: '#FDE68A' },
+  // Sprint 8 (v4.0 GOLD — 60/60 Milestone!)
+  sudokuduel: { from: '#1E1B4B', via: '#3730A3', to: '#0F766E', glow: '#FDE047' },
+  archeryduel: { from: '#881337', via: '#EA580C', to: '#F59E0B', glow: '#FEF08A' },
 };
 
 function MiniCardSvg({
@@ -1740,6 +1743,128 @@ function renderGameArtwork(gameId: string): ReactNode {
           {/* Center Electric Clash Emblem */}
           <circle cx="160" cy="72" r="15" fill="#1E1B4B" stroke="#FDE047" strokeWidth="2.4" />
           <polygon points="163,62 154,73 160,73 157,82 166,71 160,71" fill="#FDE047" />
+        </g>
+      );
+
+    case 'sudokuduel':
+      return (
+        <g>
+          {/* Indigo-Gold 6x6 Mini Sudoku Board (2x3 Boxes) */}
+          <rect x="94" y="13" width="132" height="114" rx="12" fill="#0F172A" fillOpacity="0.88" stroke="#FDE047" strokeWidth="2.4" />
+
+          {/* Subtle cell grid lines */}
+          {[116, 138, 182, 204].map((vx) => (
+            <line key={vx} x1={vx} y1="15" x2={vx} y2="125" stroke="#818CF8" strokeOpacity="0.32" strokeWidth="1" />
+          ))}
+          {[32, 70, 108].map((hy) => (
+            <line key={hy} x1="96" y1={hy} x2="224" y2={hy} stroke="#818CF8" strokeOpacity="0.32" strokeWidth="1" />
+          ))}
+
+          {/* Thick golden 2x3 Box Dividers */}
+          <line x1="160" y1="14" x2="160" y2="126" stroke="#FDE047" strokeWidth="2.2" />
+          <line x1="95" y1="51" x2="225" y2="51" stroke="#FDE047" strokeWidth="2.2" />
+          <line x1="95" y1="89" x2="225" y2="89" stroke="#FDE047" strokeWidth="2.2" />
+
+          {/* Highlighted Emerald Solved Cell at (row 2, col 3) */}
+          <rect x="161" y="52" width="20" height="17" rx="3" fill="#10B981" stroke="#FEF08A" strokeWidth="1.6" />
+
+          {/* Crisp Digits 1..6 across 6x6 grid */}
+          {[
+            { x: 105, y: 27, d: '1', hi: false },
+            { x: 149, y: 27, d: '4', hi: false },
+            { x: 193, y: 27, d: '2', hi: false },
+            { x: 127, y: 46, d: '5', hi: false },
+            { x: 171, y: 46, d: '3', hi: false },
+            { x: 215, y: 46, d: '6', hi: false },
+            { x: 105, y: 65, d: '3', hi: false },
+            { x: 171, y: 65, d: '6', hi: true },
+            { x: 215, y: 65, d: '1', hi: false },
+            { x: 149, y: 84, d: '2', hi: false },
+            { x: 193, y: 84, d: '5', hi: false },
+            { x: 105, y: 103, d: '6', hi: false },
+            { x: 127, y: 103, d: '2', hi: false },
+            { x: 171, y: 103, d: '4', hi: false },
+            { x: 149, y: 121, d: '1', hi: false },
+            { x: 215, y: 121, d: '3', hi: false },
+          ].map((cell, idx) => (
+            <text
+              key={idx}
+              x={cell.x}
+              y={cell.y}
+              textAnchor="middle"
+              fontSize="12"
+              fontWeight="900"
+              fill={cell.hi ? '#FEF08A' : '#E0E7FF'}
+            >
+              {cell.d}
+            </text>
+          ))}
+
+          {/* Sleek Pencil Accent & Sparkles */}
+          <g transform="translate(256 76) rotate(-32)">
+            <rect x="-5" y="-22" width="10" height="34" rx="2.5" fill="#FACC15" stroke="#FEF9C3" strokeWidth="1.4" />
+            <polygon points="-5,12 5,12 0,22" fill="#FED7AA" />
+            <polygon points="-2,18 2,18 0,22" fill="#0F172A" />
+            <rect x="-5" y="-26" width="10" height="6" rx="2" fill="#FB7185" />
+          </g>
+          <polygon points="244,34 246.5,40 253,40 247.8,43.8 249.8,50 244,46.2 238.2,50 240.2,43.8 235,40 241.5,40" fill="#FEF08A" />
+          <circle cx="62" cy="52" r="3.2" fill="#6EE7B7" />
+          <circle cx="70" cy="96" r="2.4" fill="#A5B4FC" />
+        </g>
+      );
+
+    case 'archeryduel':
+      return (
+        <g>
+          {/* Romantic Sunset Horizon Sun & Silhouetted Meadow Hills */}
+          <circle cx="158" cy="84" r="36" fill="#FEF08A" fillOpacity="0.28" />
+          <circle cx="158" cy="84" r="24" fill="#FDE047" fillOpacity="0.45" />
+          <path d="M0 108 Q85 84 170 104 Q245 120 320 96 L320 140 L0 140 Z" fill="#4C0519" fillOpacity="0.48" />
+          <path d="M0 120 Q120 104 230 122 Q280 128 320 116 L320 140 L0 140 Z" fill="#2E1065" fillOpacity="0.52" />
+
+          {/* Glowing Rose-Gold Recurve Bow on Left */}
+          <g transform="translate(66 72)">
+            {/* Bowstring drawn taut */}
+            <polyline points="8,-38 -10,0 8,38" fill="none" stroke="#FFF1F2" strokeWidth="1.8" strokeOpacity="0.9" />
+            {/* Curved rose-gold bow limbs */}
+            <path d="M8 -38 C28 -24 28 24 8 38" fill="none" stroke="#FDE047" strokeWidth="5.2" strokeLinecap="round" />
+            <path d="M8 -38 C28 -24 28 24 8 38" fill="none" stroke="#FB7185" strokeWidth="2.4" strokeLinecap="round" />
+            {/* Nocked golden Cupid arrow */}
+            <line x1="-10" y1="0" x2="36" y2="-6" stroke="#FEF08A" strokeWidth="2.6" strokeLinecap="round" />
+            <polygon points="-16,-4 -8,0 -16,4 -12,0" fill="#FB7185" />
+            {/* Heart arrowhead */}
+            <path d="M40 -6.5 C35 -11 31 -7 33 -4.5 C35 -2 37 -3.5 40 -6.5 Z" fill="#F43F5E" />
+          </g>
+
+          {/* Graceful Dotted Parabolic Flight Arc */}
+          <path
+            d="M110 64 Q172 34 228 66"
+            fill="none"
+            stroke="#FEF08A"
+            strokeWidth="2.4"
+            strokeLinecap="round"
+            strokeDasharray="5 6"
+          />
+
+          {/* Olympic 10-Ring Bullseye Target on Wooden Stand (Right) */}
+          <g transform="translate(242 74)">
+            {/* Wooden easel legs */}
+            <line x1="-10" y1="26" x2="-22" y2="54" stroke="#78350F" strokeWidth="4.2" strokeLinecap="round" />
+            <line x1="10" y1="26" x2="22" y2="54" stroke="#78350F" strokeWidth="4.2" strokeLinecap="round" />
+            {/* Concentric Olympic target rings */}
+            <circle cx="0" cy="0" r="36" fill="#FFFFFF" stroke="#E2E8F0" strokeWidth="2" />
+            <circle cx="0" cy="0" r="28" fill="#0F172A" />
+            <circle cx="0" cy="0" r="21" fill="#0EA5E9" />
+            <circle cx="0" cy="0" r="14" fill="#F43F5E" />
+            <circle cx="0" cy="0" r="7.5" fill="#FACC15" stroke="#FEF9C3" strokeWidth="1.4" />
+            {/* Arrow stuck dead-center in 10 Bullseye! */}
+            <line x1="-26" y1="-10" x2="-2" y2="-1" stroke="#FEF08A" strokeWidth="2.6" strokeLinecap="round" />
+            <polygon points="-32,-16 -22,-9 -30,-6 -26,-11" fill="#FB7185" stroke="#FFE4E6" strokeWidth="1" />
+          </g>
+
+          {/* 10 BULLSEYE Gold Sparkle Badge */}
+          <polygon points="242,20 245,27 252,27 246.5,31.5 248.5,38 242,34 235.5,38 237.5,31.5 232,27 239,27" fill="#FEF08A" />
+          <circle cx="182" cy="40" r="2.8" fill="#FFFFFF" />
         </g>
       );
 

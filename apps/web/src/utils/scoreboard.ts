@@ -157,6 +157,11 @@ function normalizeGameId(gameId: string): string {
   if (cleaned === 'whack-a-mole') return 'whackamole';
   if (cleaned === 'flappy-duel') return 'flappyduel';
   if (cleaned === 'simon-says') return 'simonsays';
+  if (cleaned === 'reaction-duel') return 'reactionduel';
+  if (cleaned === 'brick-breaker') return 'brickbreaker';
+  if (cleaned === 'math-duel') return 'mathduel';
+  if (cleaned === 'sudoku-duel') return 'sudokuduel';
+  if (cleaned === 'archery-duel') return 'archeryduel';
   return cleaned;
 }
 
@@ -180,20 +185,32 @@ function hasSocialPetProgress(): boolean {
 
 function hasSocialTournamentWin(): boolean {
   const tour = readLocalJsonSafe('gg2d_couple_tournament_v1') as
-    | { status?: string; winner?: string | null; history?: unknown[] }
+    | { status?: string; champion?: string | null }
     | null;
   if (!tour || typeof tour !== 'object') return false;
-  return (
-    tour.status === 'finished' ||
-    Boolean(tour.winner) ||
-    (Array.isArray(tour.history) && tour.history.length > 0)
-  );
+  return tour.status === 'finished' || Boolean(tour.champion);
 }
 
 function hasSocialLoveNote(): boolean {
   const notes = readLocalJsonSafe('gg2d_love_notes_v1');
   if (!Array.isArray(notes)) return false;
   return notes.length >= 2;
+}
+
+function hasSocial7DayCheckin(): boolean {
+  const checkin = readLocalJsonSafe('gg2d_daily_checkin_v1') as
+    | { streak?: number; totalClaimed?: number }
+    | null;
+  if (!checkin || typeof checkin !== 'object') return false;
+  return Number(checkin.streak ?? 0) >= 7 || Number(checkin.totalClaimed ?? 0) >= 7;
+}
+
+function hasSocialDateNightCup(): boolean {
+  const tour = readLocalJsonSafe('gg2d_couple_tournament_v1') as
+    | { title?: string; id?: string }
+    | null;
+  if (!tour || typeof tour !== 'object') return false;
+  return typeof tour.title === 'string' && tour.title.trim().length > 0;
 }
 
 export function loadScoreboard(): ScoreboardData {
@@ -872,6 +889,76 @@ export function getScoreboardSummary(data: ScoreboardData): ScoreboardSummary {
       title: 'Ghi Dấu Thư Tình',
       description: 'Viết lời nhắn Hộp Thư Tình hoặc hoàn thành 15 trận hẹn hò',
       unlocked: hasSocialLoveNote() || totalMatches >= 15,
+    },
+    {
+      id: 'reactionduel_flash',
+      emoji: '⚡',
+      title: 'Phản Xạ Siêu Nhân',
+      description: 'Giành chiến thắng một trận Phản Xạ Tia Chớp',
+      unlocked: gamesWonSet.has('reactionduel'),
+    },
+    {
+      id: 'brickbreaker_ace',
+      emoji: '💥',
+      title: 'Phá Gạch Thần Tốc',
+      description: 'Giành chiến thắng một trận Phá Gạch Neon 60fps',
+      unlocked: gamesWonSet.has('brickbreaker'),
+    },
+    {
+      id: 'mathduel_prodigy',
+      emoji: '📐',
+      title: 'Thần Đồng Toán Học',
+      description: 'Giành chiến thắng một trận Tính Nhanh Siêu Tốc',
+      unlocked: gamesWonSet.has('mathduel'),
+    },
+    {
+      id: 'rpsls_mindmaster',
+      emoji: '✌️',
+      title: 'Bậc Thầy Tâm Lý',
+      description: 'Giành chiến thắng một trận Kéo Búa Bao Siêu Cấp',
+      unlocked: gamesWonSet.has('rpsls'),
+    },
+    {
+      id: 'sudokuduel_solver',
+      emoji: '🔢',
+      title: 'Cao Thủ Sudoku',
+      description: 'Giành chiến thắng một ván Đấu Trường Sudoku Mini 6×6',
+      unlocked: gamesWonSet.has('sudokuduel'),
+    },
+    {
+      id: 'archeryduel_cupid',
+      emoji: '🏹',
+      title: 'Cung Thủ Cupid',
+      description: 'Giành chiến thắng một trận Bắn Cung Tình Yêu 60fps',
+      unlocked: gamesWonSet.has('archeryduel'),
+    },
+    {
+      id: 'collector_60',
+      emoji: '👑',
+      title: 'Nhà Thám Hiểm 60 Game',
+      description: 'Trải nghiệm trọn vẹn cả 60 tựa game trong bộ sưu tập 4.0 Gold',
+      unlocked: uniqueGamesPlayed.length >= 60,
+    },
+    {
+      id: 'checkin_7_days',
+      emoji: '📅',
+      title: 'Chuỗi 7 Ngày Điểm Danh',
+      description: 'Hoàn thành chu kỳ điểm danh 7 ngày hoặc chơi 25 trận hẹn hò',
+      unlocked: hasSocial7DayCheckin() || totalMatches >= 25,
+    },
+    {
+      id: 'date_night_expert',
+      emoji: '🌹',
+      title: 'Chuyên Gia Đêm Hẹn Hò',
+      description: 'Khởi tạo đêm hẹn hò Cúp 3 Game hoặc chơi 40 trận cùng nhau',
+      unlocked: hasSocialDateNightCup() || totalMatches >= 40,
+    },
+    {
+      id: 'century_matches',
+      emoji: '🏆',
+      title: 'Kỷ Lục 100 Trận Đôi Ta',
+      description: 'Cán mốc 100 trận đấu kỷ niệm cùng người thương',
+      unlocked: totalMatches >= 100,
     },
   ];
 
