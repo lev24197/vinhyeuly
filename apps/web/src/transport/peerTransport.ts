@@ -9,6 +9,7 @@ import {
   getGameBotAction,
   getGameEngine,
   getGameMeta,
+  hasPendingBotTurn,
   isGameId,
   isGameOver,
   normalizeRoomCode,
@@ -55,6 +56,8 @@ export class PeerJSTransport implements GameTransport {
   private snapshot: RoomSnapshot | null = null;
   private connections = new Map<string, DataConnection>(); // peerId -> conn
   private botTimer: ReturnType<typeof setTimeout> | null = null;
+  private persistTimer: ReturnType<typeof setTimeout> | null = null;
+  private lastPersistAt = 0;
 
   // Guest-only state
   private hostConn: DataConnection | null = null;
@@ -80,6 +83,43 @@ export class PeerJSTransport implements GameTransport {
     for (const cb of this.snapshotListeners) cb(clone);
   }
 
+  private flushHostSnapshotPersistence(): void {
+    if (this.persistTimer) {
+      clearTimeout(this.persistTimer);
+      this.persistTimer = null;
+    }
+    if (!this.isHost || !this.snapshot) return;
+    this.lastPersistAt = Date.now();
+    try {
+      localStorage.setItem(
+        `gg2d_p2p_host_${this.snapshot.roomCode}`,
+        JSON.stringify({ snapshot: this.snapshot, updatedAt: this.lastPersistAt })
+      );
+    } catch {
+      // Ignore storage quota errors
+    }
+  }
+
+  private scheduleHostSnapshotPersistence(): void {
+    if (!this.isHost || !this.snapshot) return;
+    if (this.snapshot.status === 'finished') {
+      this.flushHostSnapshotPersistence();
+      return;
+    }
+    const elapsed = Date.now() - this.lastPersistAt;
+    if (elapsed >= 1500 && !this.persistTimer) {
+      this.flushHostSnapshotPersistence();
+      return;
+    }
+    if (!this.persistTimer) {
+      const remaining = Math.max(50, 1500 - elapsed);
+      this.persistTimer = setTimeout(() => {
+        this.persistTimer = null;
+        this.flushHostSnapshotPersistence();
+      }, remaining);
+    }
+  }
+
   private syncHostSnapshot(): void {
     if (!this.snapshot) return;
     this.snapshot = {
@@ -88,14 +128,7 @@ export class PeerJSTransport implements GameTransport {
       updatedAt: Date.now(),
     };
 
-    try {
-      localStorage.setItem(
-        `gg2d_p2p_host_${this.snapshot.roomCode}`,
-        JSON.stringify({ snapshot: this.snapshot, updatedAt: Date.now() })
-      );
-    } catch {
-      // Ignore storage quota errors
-    }
+    this.scheduleHostSnapshotPersistence();
 
     const msg: P2PHostMessage = { type: 'SNAPSHOT', snapshot: this.snapshot };
     for (const conn of this.connections.values()) {
@@ -132,7 +165,7 @@ export class PeerJSTransport implements GameTransport {
     if (!this.isHost || !this.snapshot || this.snapshot.status !== 'playing' || !this.snapshot.gameState) {
       return;
     }
-    if (!getGameBotAction(this.snapshot.gameId, this.snapshot.gameState)) return;
+    if (!hasPendingBotTurn(this.snapshot.gameId, this.snapshot.gameState)) return;
 
     const delayMs = getBotDelayMs(this.snapshot.gameId, this.snapshot.gameState);
     this.botTimer = setTimeout(() => {
@@ -746,6 +779,7 @@ export class PeerJSTransport implements GameTransport {
 
   leaveRoom(): void {
     this.clearBotTimer();
+    this.flushHostSnapshotPersistence();
     if (this.heartbeatTimer) {
       clearInterval(this.heartbeatTimer);
       this.heartbeatTimer = null;

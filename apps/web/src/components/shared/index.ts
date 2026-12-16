@@ -22,3 +22,13 @@ export {
 export { GameChromeV3, type GameChromeV3Props } from './GameChromeV3';
 
 export { GameCoverArt, type GameCoverArtProps } from './GameCoverArt';
+
+export {
+  FPS_HUD_STORAGE_KEY,
+  FpsToggleButton,
+  PerfMonitorPill,
+  getFpsOverlayEnabled,
+  setFpsOverlayEnabled,
+  useFpsOverlayEnabled,
+  type FpsToggleButtonProps,
+} from './PerfMonitorPill';

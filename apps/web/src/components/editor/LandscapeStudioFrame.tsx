@@ -21,6 +21,7 @@ import {
   DEFAULT_BLOCK_TRANSFORM,
   PHONE_PRESETS,
   applyLayoutToStage,
+  clearStageLayoutTransforms,
   sanitizeTransform,
   setBlockTransform,
   setFullGameLayout,
@@ -70,6 +71,27 @@ function detectDesktopViewport(): { isDesktop: boolean; width: number; height: n
   };
 }
 
+function nodeTouchesUiSlot(node: Node): boolean {
+  if (node.nodeType !== 1) return false;
+  const el = node as Element;
+  if (el.getAttribute?.('data-ui-editor-chrome') === 'true') return false;
+  if (el.closest?.('[data-ui-editor-chrome="true"]')) return false;
+  if (el.matches?.('[data-ui-slot]')) return true;
+  return Boolean(el.querySelector?.('[data-ui-slot]'));
+}
+
+function recordTouchesUiSlot(rec: MutationRecord): boolean {
+  const target = rec.target as Element | null;
+  if (target && target.closest?.('[data-ui-editor-chrome="true"]')) return false;
+  for (let i = 0; i < rec.addedNodes.length; i++) {
+    if (nodeTouchesUiSlot(rec.addedNodes[i])) return true;
+  }
+  for (let i = 0; i < rec.removedNodes.length; i++) {
+    if (nodeTouchesUiSlot(rec.removedNodes[i])) return true;
+  }
+  return false;
+}
+
 export function LandscapeStudioFrame({
   gameId,
   roomSyncedLayout,
@@ -102,15 +124,20 @@ export function LandscapeStudioFrame({
   const isEditingRef = useRef(isEditing);
   isEditingRef.current = isEditing;
 
+  const hadAppliedTransformsRef = useRef(false);
   const roomSyncTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  // Track desktop vs mobile viewport dynamically
+  const hasCustomLayout = Object.keys(layout).length > 0;
+  const needsLayoutTracking = isEditing || hasCustomLayout;
+
+  // Track desktop vs mobile viewport dynamically only while editing (desktop bezel emulator)
   useEffect(() => {
-    if (typeof window === 'undefined') return;
+    if (!isEditing || typeof window === 'undefined') return;
+    setViewport(detectDesktopViewport());
     const onResize = () => setViewport(detectDesktopViewport());
     window.addEventListener('resize', onResize);
     return () => window.removeEventListener('resize', onResize);
-  }, []);
+  }, [isEditing]);
 
   // Reset undo/redo & selection cleanly when switching games
   useEffect(() => {
@@ -231,24 +258,47 @@ export function LandscapeStudioFrame({
     setIsEditing,
   ]);
 
-  // Continuously apply layout to stage on layout change, resize, or dynamic DOM mounts (e.g. Suspense)
+  // Apply layout to stage ONLY when editing or a custom layout exists; otherwise stay 100% dormant
   const applyNow = useCallback(() => {
     const stage = stageRef.current;
     if (!stage) return;
-    const found = applyLayoutToStage(stage, layoutRef.current, isEditingRef.current);
-    if (isEditingRef.current) {
+
+    const editing = isEditingRef.current;
+    const currentLayout = layoutRef.current;
+    const hasCustom = Object.keys(currentLayout).length > 0;
+
+    if (!editing && !hasCustom) {
+      if (hadAppliedTransformsRef.current) {
+        clearStageLayoutTransforms(stage);
+        hadAppliedTransformsRef.current = false;
+      }
+      return;
+    }
+
+    const found = applyLayoutToStage(stage, currentLayout, editing);
+    hadAppliedTransformsRef.current = hasCustom;
+    if (editing) {
       setDiscoveredSlots(found);
       setMeasureVersion((v) => v + 1);
     }
   }, []);
 
   useEffect(() => {
+    if (!needsLayoutTracking) {
+      if (hadAppliedTransformsRef.current && stageRef.current) {
+        clearStageLayoutTransforms(stageRef.current);
+        hadAppliedTransformsRef.current = false;
+      }
+      return;
+    }
+
     applyNow();
     const raf = window.requestAnimationFrame(applyNow);
     return () => window.cancelAnimationFrame(raf);
-  }, [applyNow, layout, isEditing, phonePreset, gameId]);
+  }, [applyNow, needsLayoutTracking, layout, isEditing, phonePreset, gameId]);
 
   useEffect(() => {
+    if (!needsLayoutTracking) return;
     const stage = stageRef.current;
     if (!stage) return;
 
@@ -268,10 +318,10 @@ export function LandscapeStudioFrame({
       typeof MutationObserver !== 'undefined'
         ? new MutationObserver((records) => {
             for (const rec of records) {
-              const target = rec.target as HTMLElement | null;
-              if (target && target.closest?.('[data-ui-editor-chrome="true"]')) continue;
-              scheduleApply();
-              break;
+              if (recordTouchesUiSlot(rec)) {
+                scheduleApply();
+                break;
+              }
             }
           })
         : null;
@@ -282,7 +332,7 @@ export function LandscapeStudioFrame({
       ro?.disconnect();
       mo?.disconnect();
     };
-  }, [applyNow]);
+  }, [applyNow, needsLayoutTracking]);
 
   const activePresetMeta = PHONE_PRESETS[phonePreset];
   const isDesktopEmulated = Boolean(

@@ -413,6 +413,7 @@ export interface GameEngineAdapter<
     rng?: RngProvider
   ) => GameActionResult<TState>;
   getNextBotAction?: (state: TState) => TAction | null;
+  getPendingBotPlayerId?: (state: TState) => string | null;
   isGameOver?: (state: TState) => boolean;
 }
 
@@ -504,6 +505,39 @@ export function getGameBotAction(
   return engine.getNextBotAction(state);
 }
 
+/**
+ * O(1) Bot turn detector — inspects only lightweight phase/turn/player flags
+ * and NEVER runs heavy Bot AI search (Alpha-Beta, raycasts, meld DFS, etc.).
+ * Returns the acting Bot's playerId when a Bot has a pending turn, or null.
+ */
+export function getPendingBotPlayerId(gameId: GameId, state: unknown): string | null {
+  if (!state || typeof state !== 'object') return null;
+  const engine = engineRegistry.get(gameId);
+  if (!engine || !engine.getNextBotAction) return null;
+  if (isGameOver(gameId, state)) return null;
+
+  if (engine.getPendingBotPlayerId) {
+    return engine.getPendingBotPlayerId(state);
+  }
+
+  // O(1) fallback for custom externally-registered engines
+  const s = state as {
+    players?: Array<{ id?: unknown; isBot?: unknown }>;
+    currentPlayerIndex?: unknown;
+  };
+  if (Array.isArray(s.players) && typeof s.currentPlayerIndex === 'number') {
+    const actor = s.players[s.currentPlayerIndex];
+    if (actor && actor.isBot === true && typeof actor.id === 'string') {
+      return actor.id;
+    }
+  }
+  return null;
+}
+
+export function hasPendingBotTurn(gameId: GameId, state: unknown): boolean {
+  return getPendingBotPlayerId(gameId, state) !== null;
+}
+
 export function isGameOver(
   gameId: GameId,
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -537,6 +571,31 @@ registerGameEngine<MonopolyState, MonopolyAction, MonopolySettings>({
   applyAction: (state, action, rng = defaultRng) =>
     applyMonopolyAction(state, action, rng),
   getNextBotAction: (state) => getNextBotAction(state),
+  getPendingBotPlayerId: (state) => {
+    if (state.phase === 'game_over') return null;
+    if (state.pendingTrade) {
+      const target = state.players.find((p) => p.id === state.pendingTrade!.toPlayerId);
+      if (target?.isBot && !target.bankrupt) return target.id;
+    }
+    if (state.phase === 'auction' && state.auction) {
+      const bidder = state.players.find((p) => p.id === state.auction!.activeBidderId);
+      return bidder?.isBot && !bidder.bankrupt ? bidder.id : null;
+    }
+    if (state.phase === 'resolving_debt' && state.debt) {
+      const debtor = state.players.find((p) => p.id === state.debt!.debtorId);
+      return debtor?.isBot && !debtor.bankrupt ? debtor.id : null;
+    }
+    const current = state.players[state.currentPlayerIndex];
+    if (!current?.isBot || current.bankrupt) return null;
+    if (
+      state.phase === 'rolling' ||
+      (state.phase === 'awaiting_buy' && state.pendingTileIndex !== null) ||
+      state.phase === 'turn_end'
+    ) {
+      return current.id;
+    }
+    return null;
+  },
   isGameOver: (state) => state.phase === 'game_over',
 });
 
@@ -551,6 +610,16 @@ registerGameEngine<CaroState, CaroAction, CaroSettings>({
   applyAction: (state, action, rng = defaultRng) =>
     applyCaroAction(state, action, rng),
   getNextBotAction: (state) => getNextCaroBotAction(state),
+  getPendingBotPlayerId: (state) => {
+    if (state.phase !== 'playing') return null;
+    if (state.pendingUndo) {
+      const target = state.players.find((p) => p.id === state.pendingUndo!.targetId);
+      return target?.isBot ? target.id : null;
+    }
+    const current = state.players[state.currentPlayerIndex];
+    if (!current?.isBot) return null;
+    return state.moveHistory.length < state.board.length ? current.id : null;
+  },
   isGameOver: (state) => state.phase === 'game_over',
 });
 
@@ -565,6 +634,11 @@ registerGameEngine<TienLenState, TienLenAction, TienLenSettings>({
   applyAction: (state, action, rng = defaultRng) =>
     applyTienLenAction(state, action, rng),
   getNextBotAction: (state) => getNextTienLenBotAction(state),
+  getPendingBotPlayerId: (state) => {
+    if (state.phase !== 'playing') return null;
+    const actor = state.players[state.currentPlayerIndex];
+    return actor?.isBot && !actor.finished && actor.hand.length > 0 ? actor.id : null;
+  },
   isGameOver: (state) => state.phase === 'round_over',
 });
 
@@ -579,6 +653,20 @@ registerGameEngine<LudoState, LudoAction, LudoSettings>({
   applyAction: (state, action, rng = defaultRng) =>
     applyLudoAction(state, action, rng),
   getNextBotAction: (state) => getNextLudoBotAction(state),
+  getPendingBotPlayerId: (state) => {
+    if (state.phase === 'game_over') return null;
+    const current = state.players[state.currentPlayerIndex] ?? state.players[0];
+    if (!current?.isBot) return null;
+    if (state.phase === 'rolling') return current.id;
+    if (
+      state.phase === 'choosing_move' &&
+      state.validTokenIndices.length > 0 &&
+      state.lastDice !== null
+    ) {
+      return current.id;
+    }
+    return null;
+  },
   isGameOver: (state) => state.phase === 'game_over',
 });
 
@@ -593,6 +681,19 @@ registerGameEngine<DrawGuessState, DrawGuessAction, DrawGuessSettings>({
   applyAction: (state, action, rng = defaultRng) =>
     applyDrawGuessAction(state, action, rng),
   getNextBotAction: (state) => getNextDrawGuessBotAction(state),
+  getPendingBotPlayerId: (state) => {
+    if (state.phase === 'game_over') return null;
+    const drawer = state.players[state.drawerIndex];
+    if (!drawer?.isBot) return null;
+    if (
+      state.phase === 'choosing_word' ||
+      state.phase === 'drawing' ||
+      state.phase === 'round_summary'
+    ) {
+      return drawer.id;
+    }
+    return null;
+  },
   isGameOver: (state) => state.phase === 'game_over',
 });
 
@@ -607,6 +708,11 @@ registerGameEngine<LiengState, LiengAction, LiengSettings>({
   applyAction: (state, action, rng = defaultRng) =>
     applyLiengAction(state, action, rng),
   getNextBotAction: (state) => getNextLiengBotAction(state),
+  getPendingBotPlayerId: (state) => {
+    if (state.phase !== 'betting') return null;
+    const bot = state.players[state.currentPlayerIndex];
+    return bot?.isBot && !bot.folded && !bot.allIn ? bot.id : null;
+  },
   isGameOver: (state) => state.phase === 'showdown',
 });
 
@@ -621,6 +727,19 @@ registerGameEngine<PhomState, PhomAction, PhomSettings>({
   applyAction: (state, action, rng = defaultRng) =>
     applyPhomAction(state, action, rng),
   getNextBotAction: (state) => getNextPhomBotAction(state),
+  getPendingBotPlayerId: (state) => {
+    if (state.phase === 'round_over') return null;
+    const current = state.players[state.currentPlayerIndex];
+    if (!current?.isBot) return null;
+    if (state.phase === 'draw_or_eat') return current.id;
+    if (state.phase === 'melding') {
+      return !current.hasLaidMelds || current.hand.length > 0 ? current.id : null;
+    }
+    if (state.phase === 'discarding') {
+      return current.hand.length > 0 ? current.id : null;
+    }
+    return null;
+  },
   isGameOver: (state) => state.phase === 'round_over',
 });
 
@@ -635,6 +754,26 @@ registerGameEngine<XiDachState, XiDachAction, XiDachSettings>({
   applyAction: (state, action, rng = defaultRng) =>
     applyXiDachAction(state, action, rng),
   getNextBotAction: (state) => getNextXiDachBotAction(state),
+  getPendingBotPlayerId: (state) => {
+    if (state.phase === 'round_over') return null;
+    if (state.phase === 'betting') {
+      for (let i = 0; i < state.players.length; i++) {
+        if (i === state.dealerIndex) continue;
+        const p = state.players[i];
+        if (p.isBot && !p.betConfirmed) return p.id;
+      }
+      return null;
+    }
+    if (state.phase === 'player_turns') {
+      const actor = state.players[state.currentPlayerIndex];
+      return actor?.isBot && !actor.stood && !actor.busted ? actor.id : null;
+    }
+    if (state.phase === 'dealer_turn') {
+      const dealer = state.players[state.dealerIndex];
+      return dealer?.isBot && !dealer.stood && !dealer.busted ? dealer.id : null;
+    }
+    return null;
+  },
   isGameOver: (state) => state.phase === 'round_over',
 });
 
@@ -649,6 +788,11 @@ registerGameEngine<UnoState, UnoAction, UnoSettings>({
   applyAction: (state, action, rng = defaultRng) =>
     applyUnoAction(state, action, rng),
   getNextBotAction: (state) => getNextUnoBotAction(state),
+  getPendingBotPlayerId: (state) => {
+    if (state.phase !== 'playing') return null;
+    const current = state.players[state.currentPlayerIndex] ?? state.players[0];
+    return current?.isBot ? current.id : null;
+  },
   isGameOver: (state) => state.phase === 'game_over',
 });
 
@@ -663,6 +807,15 @@ registerGameEngine<BattleshipState, BattleshipAction, BattleshipSettings>({
   applyAction: (state, action, rng = defaultRng) =>
     applyBattleshipAction(state, action, rng),
   getNextBotAction: (state) => getNextBattleshipBotAction(state),
+  getPendingBotPlayerId: (state) => {
+    if (state.phase === 'game_over') return null;
+    if (state.phase === 'setup') {
+      const bot = state.players.find((p) => p.isBot && !p.ready);
+      return bot ? bot.id : null;
+    }
+    const bot = state.players[state.currentPlayerIndex];
+    return bot?.isBot ? bot.id : null;
+  },
   isGameOver: (state) => state.phase === 'game_over',
 });
 
@@ -677,6 +830,13 @@ registerGameEngine<CoupleQuizState, CoupleQuizAction, CoupleQuizSettings>({
   applyAction: (state, action, rng = defaultRng) =>
     applyCoupleQuizAction(state, action, rng),
   getNextBotAction: (state) => getNextCoupleQuizBotAction(state),
+  getPendingBotPlayerId: (state) => {
+    if (state.phase !== 'answering') return null;
+    const pendingBot = state.players.find(
+      (p) => p.isBot && !state.lockedPlayerIds.includes(p.id)
+    );
+    return pendingBot ? pendingBot.id : null;
+  },
   isGameOver: (state) => state.phase === 'game_over',
 });
 
@@ -691,6 +851,16 @@ registerGameEngine<MemoryState, MemoryAction, MemorySettings>({
   applyAction: (state, action, rng = defaultRng) =>
     applyMemoryAction(state, action, rng),
   getNextBotAction: (state) => getNextMemoryBotAction(state),
+  getPendingBotPlayerId: (state) => {
+    if (state.phase === 'game_over') return null;
+    const actor = state.players[state.currentPlayerIndex];
+    if (!actor?.isBot) return null;
+    if (state.phase === 'resolving_mismatch') return actor.id;
+    const hasUnmatched = state.cards.some(
+      (card) => card.matchedBy === null && !state.flippedIndices.includes(card.index)
+    );
+    return hasUnmatched ? actor.id : null;
+  },
   isGameOver: (state) => state.phase === 'game_over',
 });
 
@@ -705,6 +875,16 @@ registerGameEngine<Connect4State, Connect4Action, Connect4Settings>({
   applyAction: (state, action, rng = defaultRng) =>
     applyConnect4Action(state, action, rng),
   getNextBotAction: (state) => getNextConnect4BotAction(state),
+  getPendingBotPlayerId: (state) => {
+    if (state.phase !== 'playing') return null;
+    if (state.cols !== 7 || state.rows !== 6) return null;
+    const actor = state.players[state.currentPlayerIndex];
+    if (!actor?.isBot) return null;
+    for (let c = 0; c < 7; c++) {
+      if ((state.board[c] ?? 0) === 0) return actor.id;
+    }
+    return null;
+  },
   isGameOver: (state) => state.phase === 'game_over',
 });
 
@@ -719,6 +899,12 @@ registerGameEngine<AirHockeyState, AirHockeyAction, AirHockeySettings>({
   applyAction: (state, action, rng = defaultRng) =>
     applyAirHockeyAction(state, action, rng),
   getNextBotAction: (state) => getNextAirHockeyBotAction(state),
+  getPendingBotPlayerId: (state) => {
+    if (state.phase === 'ready' && state.players.length > 0 && state.players.every((p) => p.isBot)) {
+      return state.players[0].id;
+    }
+    return null;
+  },
   isGameOver: (state) => state.phase === 'game_over',
 });
 
@@ -733,6 +919,13 @@ registerGameEngine<SamLocState, SamLocAction, SamLocSettings>({
   applyAction: (state, action, rng = defaultRng) =>
     applySamLocAction(state, action, rng),
   getNextBotAction: (state) => getNextSamLocBotAction(state),
+  getPendingBotPlayerId: (state) => {
+    if (state.phase === 'round_over') return null;
+    const actor = state.players[state.currentPlayerIndex];
+    if (!actor?.isBot) return null;
+    if (state.phase === 'bao_sam') return actor.id;
+    return actor.hand.length > 0 ? actor.id : null;
+  },
   isGameOver: (state) => state.phase === 'round_over',
 });
 
@@ -747,6 +940,11 @@ registerGameEngine<NoiTuState, NoiTuAction, NoiTuSettings>({
   applyAction: (state, action, rng = defaultRng) =>
     applyNoiTuAction(state, action, rng),
   getNextBotAction: (state) => getNextNoiTuBotAction(state),
+  getPendingBotPlayerId: (state) => {
+    if (state.phase !== 'playing') return null;
+    const current = state.players[state.currentPlayerIndex];
+    return current?.isBot && !current.eliminated ? current.id : null;
+  },
   isGameOver: (state) => state.phase === 'game_over',
 });
 
@@ -761,6 +959,11 @@ registerGameEngine<MauBinhState, MauBinhAction, MauBinhSettings>({
   applyAction: (state, action, rng = defaultRng) =>
     applyMauBinhAction(state, action, rng),
   getNextBotAction: (state) => getNextMauBinhBotAction(state),
+  getPendingBotPlayerId: (state) => {
+    if (state.phase !== 'arranging') return null;
+    const bot = state.players.find((p) => p.isBot && !p.confirmed);
+    return bot ? bot.id : null;
+  },
   isGameOver: (state) => state.phase === 'showdown',
 });
 
@@ -775,6 +978,11 @@ registerGameEngine<PokerState, PokerAction, PokerSettings>({
   applyAction: (state, action, rng = defaultRng) =>
     applyPokerAction(state, action, rng),
   getNextBotAction: (state) => getNextPokerBotAction(state),
+  getPendingBotPlayerId: (state) => {
+    if (state.phase === 'showdown') return null;
+    const bot = state.players[state.currentPlayerIndex];
+    return bot?.isBot && !bot.folded && !bot.allIn ? bot.id : null;
+  },
   isGameOver: (state) => state.phase === 'showdown',
 });
 
@@ -789,6 +997,21 @@ registerGameEngine<BaiCaoState, BaiCaoAction, BaiCaoSettings>({
   applyAction: (state, action, rng = defaultRng) =>
     applyBaiCaoAction(state, action, rng),
   getNextBotAction: (state) => getNextBaiCaoBotAction(state),
+  getPendingBotPlayerId: (state) => {
+    if (state.phase === 'showdown') return null;
+    if (state.phase === 'betting') {
+      const dealer = state.players[state.dealerIndex] ?? state.players[0];
+      const bot = state.players.find(
+        (p) => p.isBot && p.id !== dealer?.id && !p.hasPlacedBet
+      );
+      return bot ? bot.id : null;
+    }
+    if (state.phase === 'peeling') {
+      const bot = state.players.find((p) => p.isBot && p.revealedCount < 3);
+      return bot ? bot.id : null;
+    }
+    return null;
+  },
   isGameOver: (state) => state.phase === 'showdown',
 });
 
@@ -803,6 +1026,11 @@ registerGameEngine<CatTeState, CatTeAction, CatTeSettings>({
   applyAction: (state, action, rng = defaultRng) =>
     applyCatTeAction(state, action, rng),
   getNextBotAction: (state) => getNextCatTeBotAction(state),
+  getPendingBotPlayerId: (state) => {
+    if (state.phase === 'round_over') return null;
+    const current = state.players[state.currentPlayerIndex] ?? state.players[0];
+    return current?.isBot && !current.eliminated && current.hand.length > 0 ? current.id : null;
+  },
   isGameOver: (state) => state.phase === 'round_over',
 });
 
@@ -817,6 +1045,11 @@ registerGameEngine<XiToState, XiToAction, XiToSettings>({
   applyAction: (state, action, rng = defaultRng) =>
     applyXiToAction(state, action, rng),
   getNextBotAction: (state) => getNextXiToBotAction(state),
+  getPendingBotPlayerId: (state) => {
+    if (state.phase === 'showdown') return null;
+    const bot = state.players[state.currentPlayerIndex];
+    return bot?.isBot && !bot.folded && !bot.allIn ? bot.id : null;
+  },
   isGameOver: (state) => state.phase === 'showdown',
 });
 
@@ -831,6 +1064,23 @@ registerGameEngine<BaiTanState, BaiTanAction, BaiTanSettings>({
   applyAction: (state, action, rng = defaultRng) =>
     applyBaiTanAction(state, action, rng),
   getNextBotAction: (state) => getNextBaiTanBotAction(state),
+  getPendingBotPlayerId: (state) => {
+    if (state.phase === 'round_over') return null;
+    if (state.phase === 'attacking') {
+      const attacker = state.players[state.attackerIndex];
+      if (!attacker?.isBot) return null;
+      if (state.tablePairs.length === 0 && attacker.hand.length === 0) return null;
+      return attacker.id;
+    }
+    if (state.phase === 'defending') {
+      const defender = state.players[state.defenderIndex];
+      if (!defender?.isBot) return null;
+      const openPair = state.tablePairs[state.tablePairs.length - 1];
+      if (!openPair || openPair.defenseCard !== null) return null;
+      return defender.id;
+    }
+    return null;
+  },
   isGameOver: (state) => state.phase === 'round_over',
 });
 
@@ -845,6 +1095,11 @@ registerGameEngine<TienLenMBState, TienLenMBAction, TienLenMBSettings>({
   applyAction: (state, action, rng = defaultRng) =>
     applyTienLenMBAction(state, action, rng),
   getNextBotAction: (state) => getNextTienLenMBBotAction(state),
+  getPendingBotPlayerId: (state) => {
+    if (state.phase !== 'playing') return null;
+    const actor = state.players[state.currentPlayerIndex];
+    return actor?.isBot && !actor.finished && actor.hand.length > 0 ? actor.id : null;
+  },
   isGameOver: (state) => state.phase === 'round_over',
 });
 
@@ -859,6 +1114,24 @@ registerGameEngine<BlackjackState, BlackjackAction, BlackjackSettings>({
   applyAction: (state, action, rng = defaultRng) =>
     applyBlackjackAction(state, action, rng),
   getNextBotAction: (state) => getNextBlackjackBotAction(state),
+  getPendingBotPlayerId: (state) => {
+    if (state.phase === 'hand_over') return null;
+    if (state.phase === 'betting') {
+      const bot = state.players.find((p) => p.isBot && !p.hasBet);
+      return bot ? bot.id : null;
+    }
+    if (state.phase === 'insurance') {
+      const bot = state.players.find((p) => p.isBot && p.insuranceDecision === 'pending');
+      return bot ? bot.id : null;
+    }
+    if (state.phase === 'player_turns') {
+      const bot = state.players[state.activePlayerIndex];
+      if (!bot?.isBot) return null;
+      const hand = bot.hands[state.activeHandIndex];
+      return hand && !hand.stood ? bot.id : null;
+    }
+    return null;
+  },
   isGameOver: (state) => state.phase === 'hand_over',
 });
 
@@ -873,6 +1146,11 @@ registerGameEngine<Crazy8State, Crazy8Action, Crazy8Settings>({
   applyAction: (state, action, rng = defaultRng) =>
     applyCrazy8Action(state, action, rng),
   getNextBotAction: (state) => getNextCrazy8BotAction(state),
+  getPendingBotPlayerId: (state) => {
+    if (state.phase !== 'playing') return null;
+    const active = state.players[state.currentPlayerIndex];
+    return active?.isBot ? active.id : null;
+  },
   isGameOver: (state) => state.phase === 'game_over',
 });
 
@@ -887,6 +1165,22 @@ registerGameEngine<CardWarState, CardWarAction, CardWarSettings>({
   applyAction: (state, action, rng = defaultRng) =>
     applyCardWarAction(state, action, rng),
   getNextBotAction: (state) => getNextCardWarBotAction(state),
+  getPendingBotPlayerId: (state) => {
+    if (state.phase === 'game_over') return null;
+    if (state.phase === 'round_reveal') {
+      return state.players.length > 0 && state.players.every((p) => p.isBot)
+        ? state.players[0].id
+        : null;
+    }
+    if (state.phase === 'picking' || state.phase === 'war') {
+      for (const contenderId of state.activeContenderIds) {
+        if (state.selectedCards[contenderId] !== null) continue;
+        const player = state.players.find((p) => p.id === contenderId);
+        if (player?.isBot && player.hand.length > 0) return player.id;
+      }
+    }
+    return null;
+  },
   isGameOver: (state) => state.phase === 'game_over',
 });
 
@@ -901,6 +1195,11 @@ registerGameEngine<ChessState, ChessAction, ChessSettings>({
   applyAction: (state, action, rng = defaultRng) =>
     applyChessAction(state, action, rng),
   getNextBotAction: (state) => getNextChessBotAction(state),
+  getPendingBotPlayerId: (state) => {
+    if (state.phase !== 'playing') return null;
+    const bot = state.players[state.currentPlayerIndex];
+    return bot?.isBot ? bot.id : null;
+  },
   isGameOver: (state) => state.phase === 'game_over',
 });
 
@@ -915,6 +1214,11 @@ registerGameEngine<XiangqiState, XiangqiAction, XiangqiSettings>({
   applyAction: (state, action, rng = defaultRng) =>
     applyXiangqiAction(state, action, rng),
   getNextBotAction: (state) => getNextXiangqiBotAction(state),
+  getPendingBotPlayerId: (state) => {
+    if (state.phase !== 'playing') return null;
+    const bot = state.players[state.currentPlayerIndex];
+    return bot?.isBot ? bot.id : null;
+  },
   isGameOver: (state) => state.phase === 'game_over',
 });
 
@@ -929,6 +1233,11 @@ registerGameEngine<OthelloState, OthelloAction, OthelloSettings>({
   applyAction: (state, action, rng = defaultRng) =>
     applyOthelloAction(state, action, rng),
   getNextBotAction: (state) => getNextOthelloBotAction(state),
+  getPendingBotPlayerId: (state) => {
+    if (state.phase !== 'playing') return null;
+    const actor = state.players[state.currentPlayerIndex];
+    return actor?.isBot ? actor.id : null;
+  },
   isGameOver: (state) => state.phase === 'game_over',
 });
 
@@ -943,6 +1252,11 @@ registerGameEngine<CheckersState, CheckersAction, CheckersSettings>({
   applyAction: (state, action, rng = defaultRng) =>
     applyCheckersAction(state, action, rng),
   getNextBotAction: (state) => getNextCheckersBotAction(state),
+  getPendingBotPlayerId: (state) => {
+    if (state.phase !== 'playing') return null;
+    const active = state.players[state.currentPlayerIndex];
+    return active?.isBot && state.validMoves.length > 0 ? active.id : null;
+  },
   isGameOver: (state) => state.phase === 'game_over',
 });
 
@@ -957,6 +1271,11 @@ registerGameEngine<OanQuanState, OanQuanAction, OanQuanSettings>({
   applyAction: (state, action, rng = defaultRng) =>
     applyOanQuanAction(state, action, rng),
   getNextBotAction: (state) => getNextOanQuanBotAction(state),
+  getPendingBotPlayerId: (state) => {
+    if (state.phase !== 'playing') return null;
+    const active = state.players[state.currentPlayerIndex];
+    return active?.isBot ? active.id : null;
+  },
   isGameOver: (state) => state.phase === 'game_over',
 });
 
@@ -971,6 +1290,11 @@ registerGameEngine<BauCuaState, BauCuaAction, BauCuaSettings>({
   applyAction: (state, action, rng = defaultRng) =>
     applyBauCuaAction(state, action, rng),
   getNextBotAction: (state) => getNextBauCuaBotAction(state),
+  getPendingBotPlayerId: (state) => {
+    if (state.phase !== 'betting') return null;
+    const bot = state.players.find((p) => p.isBot && !p.ready);
+    return bot ? bot.id : null;
+  },
   isGameOver: (state) => state.phase === 'round_over',
 });
 
@@ -985,6 +1309,11 @@ registerGameEngine<TaiXiuState, TaiXiuAction, TaiXiuSettings>({
   applyAction: (state, action, rng = defaultRng) =>
     applyTaiXiuAction(state, action, rng),
   getNextBotAction: (state) => getNextTaiXiuBotAction(state),
+  getPendingBotPlayerId: (state) => {
+    if (state.phase !== 'betting') return null;
+    const bot = state.players.find((p) => p.isBot && !p.ready);
+    return bot ? bot.id : null;
+  },
   isGameOver: (state) => state.phase === 'round_over',
 });
 
@@ -999,6 +1328,11 @@ registerGameEngine<SnakesLaddersState, SnakesLaddersAction, SnakesLaddersSetting
   applyAction: (state, action, rng = defaultRng) =>
     applySnakesLaddersAction(state, action, rng),
   getNextBotAction: (state) => getNextSnakesLaddersBotAction(state),
+  getPendingBotPlayerId: (state) => {
+    if (state.phase !== 'playing') return null;
+    const current = state.players[state.currentPlayerIndex] ?? state.players[0];
+    return current?.isBot ? current.id : null;
+  },
   isGameOver: (state) => state.phase === 'game_over',
 });
 
@@ -1013,6 +1347,11 @@ registerGameEngine<YahtzeeState, YahtzeeAction, YahtzeeSettings>({
   applyAction: (state, action, rng = defaultRng) =>
     applyYahtzeeAction(state, action, rng),
   getNextBotAction: (state) => getNextYahtzeeBotAction(state),
+  getPendingBotPlayerId: (state) => {
+    if (state.phase !== 'playing') return null;
+    const current = state.players[state.currentPlayerIndex] ?? state.players[0];
+    return current?.isBot ? current.id : null;
+  },
   isGameOver: (state) => state.phase === 'game_over',
 });
 
@@ -1027,6 +1366,11 @@ registerGameEngine<BilliardsState, BilliardsAction, BilliardsSettings>({
   applyAction: (state, action, rng = defaultRng) =>
     applyBilliardsAction(state, action, rng),
   getNextBotAction: (state) => getNextBilliardsBotAction(state),
+  getPendingBotPlayerId: (state) => {
+    if (state.phase === 'game_over') return null;
+    const bot = state.players[state.currentPlayerIndex];
+    return bot?.isBot ? bot.id : null;
+  },
   isGameOver: (state) => state.phase === 'game_over',
 });
 
@@ -1041,6 +1385,12 @@ registerGameEngine<PongState, PongAction, PongSettings>({
   applyAction: (state, action, rng = defaultRng) =>
     applyPongAction(state, action, rng),
   getNextBotAction: (state) => getNextPongBotAction(state),
+  getPendingBotPlayerId: (state) => {
+    if (state.phase === 'game_over') return null;
+    return state.players.length > 0 && state.players.every((p) => p.isBot)
+      ? state.players[0].id
+      : null;
+  },
   isGameOver: (state) => state.phase === 'game_over',
 });
 
@@ -1055,6 +1405,11 @@ registerGameEngine<MinesweeperState, MinesweeperAction, MinesweeperSettings>({
   applyAction: (state, action, rng = defaultRng) =>
     applyMinesweeperAction(state, action, rng),
   getNextBotAction: (state) => getNextMinesweeperBotAction(state),
+  getPendingBotPlayerId: (state) => {
+    if (state.phase !== 'playing') return null;
+    const active = state.players[state.currentPlayerIndex];
+    return active?.isBot ? active.id : null;
+  },
   isGameOver: (state) => state.phase === 'game_over',
 });
 
@@ -1069,6 +1424,11 @@ registerGameEngine<DotsBoxesState, DotsBoxesAction, DotsBoxesSettings>({
   applyAction: (state, action, rng = defaultRng) =>
     applyDotsBoxesAction(state, action, rng),
   getNextBotAction: (state) => getNextDotsBoxesBotAction(state),
+  getPendingBotPlayerId: (state) => {
+    if (state.phase !== 'playing') return null;
+    const bot = state.players[state.currentPlayerIndex];
+    return bot?.isBot ? bot.id : null;
+  },
   isGameOver: (state) => state.phase === 'game_over',
 });
 
@@ -1083,6 +1443,20 @@ registerGameEngine<HangmanState, HangmanAction, HangmanSettings>({
   applyAction: (state, action, rng = defaultRng) =>
     applyHangmanAction(state, action, rng),
   getNextBotAction: (state) => getNextHangmanBotAction(state),
+  getPendingBotPlayerId: (state) => {
+    if (state.phase === 'game_over') return null;
+    if (state.phase === 'round_over') {
+      const active = state.players[state.currentPlayerIndex];
+      const bot = active?.isBot ? active : state.players.find((p) => p.isBot);
+      return bot ? bot.id : null;
+    }
+    if (state.phase === 'setting_word') {
+      const setter = state.players.find((p) => p.id === state.setterPlayerId);
+      return setter?.isBot ? setter.id : null;
+    }
+    const active = state.players[state.currentPlayerIndex];
+    return active?.isBot ? active.id : null;
+  },
   isGameOver: (state) => state.phase === 'game_over',
 });
 
@@ -1097,6 +1471,21 @@ registerGameEngine<Game2048State, Game2048Action, Game2048Settings>({
   applyAction: (state, action, rng = defaultRng) =>
     applyGame2048Action(state, action, rng),
   getNextBotAction: (state) => getNextGame2048BotAction(state),
+  getPendingBotPlayerId: (state) => {
+    if (state.phase !== 'playing') return null;
+    let bestId: string | null = null;
+    let bestMoves = -1;
+    for (const p of state.players) {
+      if (!p.isBot || state.finishedPlayers[p.id]) continue;
+      const left = state.movesLeft[p.id] ?? 0;
+      if (left <= 0 || !state.boards[p.id]) continue;
+      if (bestId === null || p.movesLeft > bestMoves) {
+        bestId = p.id;
+        bestMoves = p.movesLeft;
+      }
+    }
+    return bestId;
+  },
   isGameOver: (state) => state.phase === 'game_over',
 });
 
@@ -1111,5 +1500,26 @@ registerGameEngine<TruthOrDareState, TruthOrDareAction, TruthOrDareSettings>({
   applyAction: (state, action, rng = defaultRng) =>
     applyTruthOrDareAction(state, action, rng),
   getNextBotAction: (state) => getNextTruthOrDareBotAction(state),
+  getPendingBotPlayerId: (state) => {
+    if (state.phase === 'game_over') return null;
+    if (state.phase === 'spinning') {
+      const spinner = state.players[state.currentPlayerIndex];
+      return spinner?.isBot ? spinner.id : null;
+    }
+    if (state.phase === 'choosing') {
+      const target = state.players.find((p) => p.id === state.targetPlayerId);
+      return target?.isBot ? target.id : null;
+    }
+    if (state.phase === 'performing') {
+      const rater = state.players.find((p) => p.id === state.raterPlayerId);
+      return rater?.isBot ? rater.id : null;
+    }
+    if (state.phase === 'round_over') {
+      const active = state.players[state.currentPlayerIndex];
+      const bot = active?.isBot ? active : state.players.find((p) => p.isBot);
+      return bot ? bot.id : null;
+    }
+    return null;
+  },
   isGameOver: (state) => state.phase === 'game_over',
 });

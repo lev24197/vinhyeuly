@@ -40,7 +40,7 @@ export function GameChromeV3({
       <header
         data-ui-slot="header"
         data-ui-label="Thanh Tiêu Đề"
-        className="relative z-20 h-9 shrink-0 safe-px flex items-center justify-between gap-2 bg-slate-950/55 backdrop-blur-md border-b border-white/15 shadow-sm"
+        className="relative z-20 h-9 shrink-0 safe-px flex items-center justify-between gap-2 bg-slate-950/75 backdrop-blur-md border-b border-white/15 shadow-sm"
       >
         {header ? (
           <div className="flex w-full items-center justify-between gap-2 min-w-0">

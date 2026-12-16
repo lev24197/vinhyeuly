@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   getAvatarById,
-  getGameBotAction,
+  getPendingBotPlayerId,
   isGameOver,
   type AnyGameState,
   type GameId,
@@ -171,17 +171,18 @@ export function ActionSpotlightHUD({
   const hideTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const toastUidRef = useRef(0);
 
-  // Detect live pending Bot action safely across all 42 games
+  // O(1) live pending Bot detection across all 42 games (never invokes heavy Bot AI during render!)
   const botThinkingInfo = useMemo(() => {
     if (!state) return null;
     try {
       if (isGameOver(gameId, state)) return null;
-      const action = getGameBotAction(gameId, state);
-      if (!action) return null;
-      // Skip system mismatch-cleanup ticks so Memory flip pause isn't labeled as Bot thinking
-      if (action.type === 'RESOLVE_MISMATCH') return null;
+      // Skip Memory mismatch-cleanup pause so flip visibility window isn't labeled as Bot thinking
+      if (gameId === 'memory' && state.phase === 'resolving_mismatch') return null;
 
-      const matched = players.find((p) => p.id === action.playerId);
+      const botId = getPendingBotPlayerId(gameId, state);
+      if (!botId) return null;
+
+      const matched = players.find((p) => p.id === botId);
       if (matched && !matched.isBot) return null;
       const botPlayer = matched ?? players.find((p) => p.isBot) ?? null;
       if (!botPlayer) return null;

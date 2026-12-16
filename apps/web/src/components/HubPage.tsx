@@ -26,6 +26,7 @@ import { HubHero3D } from '../three/HubHero3D';
 import { GameCoverArt } from './shared/GameCoverArt';
 import { GamePaceToggle } from './shared/GamePaceToggle';
 import { GraphicsQualityToggle } from './shared/GraphicsQualityToggle';
+import { FpsToggleButton } from './shared/PerfMonitorPill';
 import { UiEditorToggleButton } from './editor/UiEditorToggleButton';
 import { FullscreenButton } from './LandscapeGuard';
 import { LoveCounterCard } from './LoveCounterCard';
@@ -279,6 +280,8 @@ export function HubPage({
             <GamePaceToggle compact />
 
             <GraphicsQualityToggle compact />
+
+            <FpsToggleButton compact />
 
             <button
               type="button"
@@ -705,7 +708,7 @@ export function HubPage({
                 return (
                   <article
                     key={game.id}
-                    className={`group glass-panel-v3 rounded-3xl overflow-hidden flex flex-col transition-all duration-200 hover:-translate-y-1 hover:shadow-xl ${
+                    className={`hub-game-card group glass-panel-v3 rounded-3xl overflow-hidden flex flex-col transition-all duration-200 hover:-translate-y-1 hover:shadow-xl ${
                       isDark
                         ? 'bg-[#251D3D]/92 border-violet-400/35 hover:border-fuchsia-400/70'
                         : 'bg-white/95 border-rose-200/80 hover:border-rose-400'
@@ -737,10 +740,10 @@ export function HubPage({
                             : `Thêm ${game.name} vào yêu thích`
                         }
                         title={isFav ? 'Bỏ yêu thích' : 'Lưu yêu thích'}
-                        className={`absolute top-2.5 right-2.5 z-10 w-8 h-8 rounded-full flex items-center justify-center backdrop-blur-md border transition active:scale-90 cursor-pointer ${
+                        className={`absolute top-2.5 right-2.5 z-10 w-8 h-8 rounded-full flex items-center justify-center border transition active:scale-90 cursor-pointer ${
                           isFav
                             ? 'bg-amber-400 text-amber-950 border-amber-200 shadow-md'
-                            : 'bg-slate-950/45 text-white/90 border-white/25 hover:bg-slate-950/70'
+                            : 'bg-slate-950/65 text-white/90 border-white/25 hover:bg-slate-950/80'
                         }`}
                       >
                         <Star
@@ -750,7 +753,7 @@ export function HubPage({
 
                       {/* Emoji + Title & Subtitle overlaid on Cover Banner */}
                       <div className="absolute inset-x-3 bottom-2.5 z-10 flex items-center gap-2.5 min-w-0">
-                        <div className="w-9 h-9 rounded-xl bg-slate-950/45 backdrop-blur-md border border-white/30 flex items-center justify-center text-xl shadow-sm shrink-0">
+                        <div className="w-9 h-9 rounded-xl bg-slate-950/65 border border-white/30 flex items-center justify-center text-xl shadow-sm shrink-0">
                           {game.emoji}
                         </div>
                         <div className="min-w-0 text-white">

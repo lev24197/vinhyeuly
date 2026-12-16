@@ -2,6 +2,7 @@ import {
   ACESFilmicToneMapping,
   Material,
   Mesh,
+  NoToneMapping,
   Object3D,
   PerspectiveCamera,
   Points,
@@ -10,7 +11,48 @@ import {
   Texture,
   WebGLRenderer,
 } from 'three';
-import { isWebGLSupported, type GraphicsQuality } from './quality';
+import {
+  isWebGLSupported,
+  resolveEffectiveGraphicsProfile,
+  type EffectiveGraphicsProfile,
+  type GraphicsQuality,
+} from './quality';
+
+export interface ThreePerfStats {
+  activeWebGLContexts: number;
+  webglFramesRendered: number;
+  activeWebGLLoops: number;
+}
+
+const perfStats: ThreePerfStats = {
+  activeWebGLContexts: 0,
+  webglFramesRendered: 0,
+  activeWebGLLoops: 0,
+};
+
+function syncWindowPerfStats(): void {
+  try {
+    if (typeof window !== 'undefined') {
+      (window as unknown as { __GG2D_PERF__?: ThreePerfStats }).__GG2D_PERF__ = {
+        activeWebGLContexts: perfStats.activeWebGLContexts,
+        webglFramesRendered: perfStats.webglFramesRendered,
+        activeWebGLLoops: perfStats.activeWebGLLoops,
+      };
+    }
+  } catch {
+    // Ignore restricted runtimes
+  }
+}
+
+syncWindowPerfStats();
+
+export function getThreePerfStats(): ThreePerfStats {
+  return {
+    activeWebGLContexts: perfStats.activeWebGLContexts,
+    webglFramesRendered: perfStats.webglFramesRendered,
+    activeWebGLLoops: perfStats.activeWebGLLoops,
+  };
+}
 
 export interface ThreeStageOptions {
   quality: GraphicsQuality;
@@ -19,6 +61,8 @@ export interface ThreeStageOptions {
   far?: number;
   alpha?: boolean;
   toneMappingExposure?: number;
+  maxFps?: number;
+  pauseWhenOffscreen?: boolean;
   onResize?: (width: number, height: number, camera: PerspectiveCamera) => void;
   onContextLost?: () => void;
   onContextRestored?: () => void;
@@ -67,9 +111,9 @@ function disposeSceneGraph(root: Object3D): void {
 }
 
 /**
- * Safe pooled/disposable Three.js WebGL stage manager.
- * Handles pixel ratio clamping, ResizeObserver, webglcontextlost, visibility pause,
- * and guaranteed GPU cleanup on unmount. Returns `null` when quality === 'off' or WebGL is unavailable.
+ * Safe pooled/disposable Three.js WebGL stage manager tuned for 60fps iOS Safari.
+ * Supports on-demand sleeping loops (0fps idle), FPS throttling, IntersectionObserver offscreen pause,
+ * mobile DPR clamping, ResizeObserver, webglcontextlost, visibility pause, and shared-cache-safe GPU cleanup.
  */
 export class ThreeStageManager {
   public readonly container: HTMLElement;
@@ -77,17 +121,27 @@ export class ThreeStageManager {
   public readonly scene: Scene;
   public readonly camera: PerspectiveCamera;
   public readonly quality: Exclude<GraphicsQuality, 'off'>;
+  public readonly profile: EffectiveGraphicsProfile;
 
   private readonly resizeObserver: ResizeObserver | null;
+  private readonly intersectionObserver: IntersectionObserver | null;
   private readonly onResizeCallback?: (width: number, height: number, camera: PerspectiveCamera) => void;
   private readonly onContextLostCallback?: () => void;
   private readonly onContextRestoredCallback?: () => void;
 
   private rafId: number | null = null;
+  private loopMode: 'none' | 'continuous' | 'demand' = 'none';
   private loopCallback: ((dt: number, elapsed: number) => void) | null = null;
+  private demandCallback: ((dt: number, elapsed: number) => boolean) | null = null;
+  private maxFps: number;
+  private wakeUntilMs = 0;
   private lastTimestamp = 0;
+  private lastRenderMs = 0;
   private elapsedSeconds = 0;
   private contextLost = false;
+  private isOnscreen = true;
+  private pendingWakeOnScreen = false;
+  private loopCountedActive = false;
   private disposed = false;
   private width = 1;
   private height = 1;
@@ -100,14 +154,20 @@ export class ThreeStageManager {
     container: HTMLElement,
     renderer: WebGLRenderer,
     quality: Exclude<GraphicsQuality, 'off'>,
+    profile: EffectiveGraphicsProfile,
     options: ThreeStageOptions,
   ) {
     this.container = container;
     this.renderer = renderer;
     this.quality = quality;
+    this.profile = profile;
+    this.maxFps = typeof options.maxFps === 'number' && options.maxFps > 0 ? options.maxFps : 0;
     this.onResizeCallback = options.onResize;
     this.onContextLostCallback = options.onContextLost;
     this.onContextRestoredCallback = options.onContextRestored;
+
+    perfStats.activeWebGLContexts += 1;
+    syncWindowPerfStats();
 
     this.scene = new Scene();
     const rect = container.getBoundingClientRect();
@@ -122,10 +182,10 @@ export class ThreeStageManager {
     );
 
     const dpr = typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1;
-    renderer.setPixelRatio(Math.min(dpr, quality === 'high' ? 2 : 1.25));
+    renderer.setPixelRatio(Math.min(dpr, profile.maxDpr));
     renderer.setSize(this.width, this.height, false);
     renderer.outputColorSpace = SRGBColorSpace;
-    renderer.toneMapping = ACESFilmicToneMapping;
+    renderer.toneMapping = profile.useLiteMaterials ? NoToneMapping : ACESFilmicToneMapping;
     renderer.toneMappingExposure = options.toneMappingExposure ?? 1.06;
 
     const canvas = renderer.domElement;
@@ -145,9 +205,13 @@ export class ThreeStageManager {
     this.handleContextRestored = () => {
       this.contextLost = false;
       this.onContextRestoredCallback?.();
-      if (this.loopCallback && !this.disposed) {
-        this.lastTimestamp = performance.now();
-        this.scheduleRaf();
+      if (!this.disposed && this.isOnscreen) {
+        if (this.loopMode === 'continuous' && this.loopCallback) {
+          this.lastTimestamp = performance.now();
+          this.scheduleRaf();
+        } else if (this.loopMode === 'demand' && this.demandCallback) {
+          this.renderFrame();
+        }
       }
     };
 
@@ -155,9 +219,19 @@ export class ThreeStageManager {
       if (this.disposed) return;
       if (document.hidden) {
         this.pauseRaf();
-      } else if (this.loopCallback && !this.contextLost) {
-        this.lastTimestamp = performance.now();
-        this.scheduleRaf();
+      } else if (!this.contextLost && this.isOnscreen) {
+        if (this.loopMode === 'continuous' && this.loopCallback) {
+          this.lastTimestamp = performance.now();
+          this.scheduleRaf();
+        } else if (
+          this.loopMode === 'demand' &&
+          this.demandCallback &&
+          (this.pendingWakeOnScreen || performance.now() < this.wakeUntilMs)
+        ) {
+          this.pendingWakeOnScreen = false;
+          this.lastTimestamp = performance.now();
+          this.scheduleRaf();
+        }
       }
     };
 
@@ -180,6 +254,41 @@ export class ThreeStageManager {
     } else {
       this.resizeObserver = null;
     }
+
+    const pauseWhenOffscreen = options.pauseWhenOffscreen !== false;
+    if (pauseWhenOffscreen && typeof IntersectionObserver !== 'undefined') {
+      this.intersectionObserver = new IntersectionObserver(
+        (entries) => {
+          if (this.disposed) return;
+          const entry = entries[0];
+          if (!entry) return;
+          const visible = entry.isIntersecting;
+          if (visible === this.isOnscreen) return;
+          this.isOnscreen = visible;
+
+          if (!visible) {
+            this.pauseRaf();
+          } else if (!this.contextLost && (typeof document === 'undefined' || !document.hidden)) {
+            if (this.loopMode === 'continuous' && this.loopCallback) {
+              this.lastTimestamp = performance.now();
+              this.scheduleRaf();
+            } else if (this.loopMode === 'demand' && this.demandCallback) {
+              if (this.pendingWakeOnScreen || performance.now() < this.wakeUntilMs) {
+                this.pendingWakeOnScreen = false;
+                this.lastTimestamp = performance.now();
+                this.scheduleRaf();
+              } else {
+                this.renderFrame();
+              }
+            }
+          }
+        },
+        { threshold: 0.01 },
+      );
+      this.intersectionObserver.observe(container);
+    } else {
+      this.intersectionObserver = null;
+    }
   }
 
   public static create(
@@ -190,14 +299,16 @@ export class ThreeStageManager {
       return null;
     }
 
+    const profile = resolveEffectiveGraphicsProfile(options.quality);
+
     try {
       const renderer = new WebGLRenderer({
-        antialias: options.quality === 'high',
+        antialias: profile.antialias,
         alpha: options.alpha ?? true,
-        powerPreference: 'high-performance',
+        powerPreference: 'default',
         preserveDrawingBuffer: false,
       });
-      return new ThreeStageManager(container, renderer, options.quality, options);
+      return new ThreeStageManager(container, renderer, options.quality, profile, options);
     } catch {
       return null;
     }
@@ -219,28 +330,114 @@ export class ThreeStageManager {
     this.camera.updateProjectionMatrix();
     this.renderer.setSize(safeW, safeH, false);
     this.onResizeCallback?.(safeW, safeH, this.camera);
-    if (!this.contextLost) {
-      this.renderer.render(this.scene, this.camera);
+    if (!this.contextLost && this.isOnscreen) {
+      this.renderFrame();
     }
   }
 
-  public renderOnce(): void {
+  private renderFrame(): void {
     if (this.disposed || this.contextLost) return;
     this.renderer.render(this.scene, this.camera);
+    perfStats.webglFramesRendered += 1;
+    syncWindowPerfStats();
   }
 
-  public startLoop(onFrame: (dt: number, elapsed: number) => void): void {
+  public renderNow(): void {
+    this.renderFrame();
+  }
+
+  public renderOnce(): void {
+    this.renderFrame();
+  }
+
+  public startLoop(
+    onFrame: (dt: number, elapsed: number) => void,
+    options?: { maxFps?: number },
+  ): void {
     if (this.disposed) return;
+    this.pauseRaf();
+    this.loopMode = 'continuous';
     this.loopCallback = onFrame;
+    this.demandCallback = null;
+    if (typeof options?.maxFps === 'number' && options.maxFps > 0) {
+      this.maxFps = options.maxFps;
+    }
     this.lastTimestamp = performance.now();
-    if (!this.contextLost && (typeof document === 'undefined' || !document.hidden)) {
+    this.lastRenderMs = 0;
+    if (
+      !this.contextLost &&
+      this.isOnscreen &&
+      (typeof document === 'undefined' || !document.hidden)
+    ) {
       this.scheduleRaf();
     }
   }
 
-  public stopLoop(): void {
-    this.loopCallback = null;
+  /**
+   * Starts an on-demand render loop: runs 1 initial tick + render, and sleeps RAF at 0fps
+   * automatically whenever `onTick` returns `false` (unless kept awake via `wake(minDurationMs)`).
+   */
+  public startDemandLoop(onTick: (dt: number, elapsed: number) => boolean): void {
+    if (this.disposed) return;
     this.pauseRaf();
+    this.loopMode = 'demand';
+    this.loopCallback = null;
+    this.demandCallback = onTick;
+    this.lastTimestamp = performance.now();
+
+    const needsMore = onTick(0, this.elapsedSeconds);
+    this.renderFrame();
+
+    if (needsMore || performance.now() < this.wakeUntilMs) {
+      if (
+        !this.contextLost &&
+        this.isOnscreen &&
+        (typeof document === 'undefined' || !document.hidden)
+      ) {
+        this.scheduleRaf();
+      } else {
+        this.pendingWakeOnScreen = true;
+      }
+    }
+  }
+
+  /**
+   * Wakes an on-demand loop cleanly (or triggers an immediate frame if currently idle).
+   */
+  public wake(minDurationMs = 0): void {
+    if (this.disposed || this.contextLost) return;
+    if (minDurationMs > 0) {
+      this.wakeUntilMs = Math.max(this.wakeUntilMs, performance.now() + minDurationMs);
+    }
+
+    if (this.loopMode === 'demand' && this.demandCallback) {
+      if (!this.isOnscreen || (typeof document !== 'undefined' && document.hidden)) {
+        this.pendingWakeOnScreen = true;
+        return;
+      }
+      if (this.rafId === null) {
+        this.lastTimestamp = performance.now();
+        this.scheduleRaf();
+      }
+    } else if (this.loopMode === 'none') {
+      this.renderFrame();
+    }
+  }
+
+  public stopLoop(): void {
+    this.loopMode = 'none';
+    this.loopCallback = null;
+    this.demandCallback = null;
+    this.pendingWakeOnScreen = false;
+    this.wakeUntilMs = 0;
+    this.pauseRaf();
+  }
+
+  private setLoopActive(active: boolean): void {
+    if (active === this.loopCountedActive) return;
+    this.loopCountedActive = active;
+    perfStats.activeWebGLLoops = Math.max(0, perfStats.activeWebGLLoops + (active ? 1 : -1));
+    syncWindowPerfStats();
   }
 
   private pauseRaf(): void {
@@ -248,26 +445,66 @@ export class ThreeStageManager {
       cancelAnimationFrame(this.rafId);
       this.rafId = null;
     }
+    this.setLoopActive(false);
   }
 
   private scheduleRaf(): void {
     if (this.rafId !== null || this.disposed) return;
+    this.setLoopActive(true);
     this.rafId = requestAnimationFrame(this.tick);
   }
 
   private readonly tick = (now: number): void => {
     this.rafId = null;
-    if (this.disposed || this.contextLost || !this.loopCallback) return;
-    if (typeof document !== 'undefined' && document.hidden) return;
+    if (
+      this.disposed ||
+      this.contextLost ||
+      !this.isOnscreen ||
+      (typeof document !== 'undefined' && document.hidden)
+    ) {
+      this.setLoopActive(false);
+      return;
+    }
 
-    const rawDt = (now - this.lastTimestamp) / 1000;
-    this.lastTimestamp = now;
-    const dt = Math.min(Math.max(rawDt, 0.0001), 0.05);
-    this.elapsedSeconds += dt;
+    if (this.loopMode === 'continuous' && this.loopCallback) {
+      if (this.maxFps > 0 && this.lastRenderMs > 0) {
+        const minInterval = 1000 / this.maxFps - 1.5;
+        if (now - this.lastRenderMs < minInterval) {
+          this.scheduleRaf();
+          return;
+        }
+      }
 
-    this.loopCallback(dt, this.elapsedSeconds);
-    this.renderer.render(this.scene, this.camera);
-    this.scheduleRaf();
+      const rawDt = (now - this.lastTimestamp) / 1000;
+      this.lastTimestamp = now;
+      this.lastRenderMs = now;
+      const dt = Math.min(Math.max(rawDt, 0.0001), 0.08);
+      this.elapsedSeconds += dt;
+
+      this.loopCallback(dt, this.elapsedSeconds);
+      this.renderFrame();
+      this.scheduleRaf();
+      return;
+    }
+
+    if (this.loopMode === 'demand' && this.demandCallback) {
+      const rawDt = (now - this.lastTimestamp) / 1000;
+      this.lastTimestamp = now;
+      const dt = Math.min(Math.max(rawDt, 0.0001), 0.05);
+      this.elapsedSeconds += dt;
+
+      const stillAnimating = this.demandCallback(dt, this.elapsedSeconds);
+      this.renderFrame();
+
+      if (stillAnimating || now < this.wakeUntilMs) {
+        this.scheduleRaf();
+      } else {
+        this.setLoopActive(false);
+      }
+      return;
+    }
+
+    this.setLoopActive(false);
   };
 
   public dispose(): void {
@@ -277,6 +514,9 @@ export class ThreeStageManager {
 
     if (this.resizeObserver) {
       this.resizeObserver.disconnect();
+    }
+    if (this.intersectionObserver) {
+      this.intersectionObserver.disconnect();
     }
 
     const canvas = this.renderer.domElement;
@@ -292,6 +532,9 @@ export class ThreeStageManager {
     if (canvas.parentElement === this.container) {
       this.container.removeChild(canvas);
     }
+
+    perfStats.activeWebGLContexts = Math.max(0, perfStats.activeWebGLContexts - 1);
+    syncWindowPerfStats();
   }
 }
 

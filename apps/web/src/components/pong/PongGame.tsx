@@ -51,6 +51,7 @@ import {
   X,
 } from 'lucide-react';
 import { GameChromeV3 } from '../shared';
+import { getCanvas2DMaxDpr } from '../../three/quality';
 import type { ConnectionStatus } from '../../transport/types';
 import { soundManager } from '../../utils/sound';
 import { buildInviteUrl } from '../../utils/storage';
@@ -118,8 +119,115 @@ function drawRoundedRectPath(
   ctx.closePath();
 }
 
+function buildNeonPongBgCanvas(pixelW: number, pixelH: number): HTMLCanvasElement {
+  const off = document.createElement('canvas');
+  off.width = pixelW;
+  off.height = pixelH;
+  const ctx = off.getContext('2d');
+  if (!ctx) return off;
+
+  const W = PONG_WIDTH;
+  const H = PONG_HEIGHT;
+  const CX = PONG_CENTER_X;
+  const CY = PONG_CENTER_Y;
+
+  ctx.setTransform(pixelW / W, 0, 0, pixelH / H, 0, 0);
+
+  // 1. Deep Neon Cyberpunk Court Surface
+  const bg = ctx.createRadialGradient(CX, CY, 40, CX, CY, W * 0.68);
+  bg.addColorStop(0, '#14133A');
+  bg.addColorStop(0.55, '#0B0B24');
+  bg.addColorStop(1, '#050513');
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, W, H);
+
+  // 2. Subtle Synthwave Grid Lines (pre-baked once per resize!)
+  ctx.save();
+  ctx.strokeStyle = 'rgba(56, 189, 248, 0.08)';
+  ctx.lineWidth = 1;
+  const step = 56;
+  ctx.beginPath();
+  for (let x = step; x < W; x += step) {
+    ctx.moveTo(x, 0);
+    ctx.lineTo(x, H);
+  }
+  for (let y = step; y < H; y += step) {
+    ctx.moveTo(0, y);
+    ctx.lineTo(W, y);
+  }
+  ctx.stroke();
+  ctx.restore();
+
+  // 3. Center Dashed Net & Neon Energy Ring
+  ctx.save();
+  ctx.setLineDash([14, 12]);
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.24)';
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.moveTo(CX, 14);
+  ctx.lineTo(CX, H - 14);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  ctx.beginPath();
+  ctx.arc(CX, CY, 64, 0, Math.PI * 2);
+  ctx.strokeStyle = 'rgba(167, 139, 250, 0.15)';
+  ctx.lineWidth = 10;
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.arc(CX, CY, 64, 0, Math.PI * 2);
+  ctx.strokeStyle = 'rgba(167, 139, 250, 0.42)';
+  ctx.lineWidth = 3;
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.arc(CX, CY, 6, 0, Math.PI * 2);
+  ctx.fillStyle = 'rgba(251, 191, 36, 0.55)';
+  ctx.fill();
+  ctx.restore();
+
+  // 4. Glowing Neon Top & Bottom Rails (layered translucent strokes, ZERO shadowBlur!)
+  ctx.save();
+  for (const [lw, col] of [
+    [22, 'rgba(244, 63, 94, 0.14)'],
+    [14, 'rgba(244, 63, 94, 0.30)'],
+    [8, '#FB7185'],
+  ] as const) {
+    ctx.lineWidth = lw;
+    ctx.strokeStyle = col;
+    ctx.beginPath();
+    ctx.moveTo(0, 4);
+    ctx.lineTo(CX, 4);
+    ctx.moveTo(0, H - 4);
+    ctx.lineTo(CX, H - 4);
+    ctx.stroke();
+  }
+
+  for (const [lw, col] of [
+    [22, 'rgba(6, 182, 212, 0.14)'],
+    [14, 'rgba(6, 182, 212, 0.30)'],
+    [8, '#22D3EE'],
+  ] as const) {
+    ctx.lineWidth = lw;
+    ctx.strokeStyle = col;
+    ctx.beginPath();
+    ctx.moveTo(CX, 4);
+    ctx.lineTo(W, 4);
+    ctx.moveTo(CX, H - 4);
+    ctx.lineTo(W, H - 4);
+    ctx.stroke();
+  }
+  ctx.restore();
+
+  return off;
+}
+
 function drawNeonPongCanvas(
   ctx: CanvasRenderingContext2D,
+  bgCanvas: HTMLCanvasElement,
+  canvasPixelW: number,
+  canvasPixelH: number,
   frame: PongFrameState,
   trail: TrailPoint[],
   sparks: SparkParticle[],
@@ -133,95 +241,23 @@ function drawNeonPongCanvas(
   const CX = PONG_CENTER_X;
   const CY = PONG_CENTER_Y;
 
-  ctx.clearRect(0, 0, W, H);
+  // 1. 1:1 Pixel-Aligned Blit of Cached Static Cyberpunk Court
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.drawImage(bgCanvas, 0, 0);
+  ctx.setTransform(canvasPixelW / W, 0, 0, canvasPixelH / H, 0, 0);
 
-  // 1. Deep Neon Cyberpunk Court Surface
-  const bg = ctx.createRadialGradient(CX, CY, 40, CX, CY, W * 0.68);
-  bg.addColorStop(0, '#14133A');
-  bg.addColorStop(0.55, '#0B0B24');
-  bg.addColorStop(1, '#050513');
-  ctx.fillStyle = bg;
-  ctx.fillRect(0, 0, W, H);
-
-  // 2. Subtle Synthwave Grid Lines
-  ctx.save();
-  ctx.strokeStyle = 'rgba(56, 189, 248, 0.08)';
-  ctx.lineWidth = 1;
-  const step = 56;
-  for (let x = step; x < W; x += step) {
-    ctx.beginPath();
-    ctx.moveTo(x, 0);
-    ctx.lineTo(x, H);
-    ctx.stroke();
-  }
-  for (let y = step; y < H; y += step) {
-    ctx.beginPath();
-    ctx.moveTo(0, y);
-    ctx.lineTo(W, y);
-    ctx.stroke();
-  }
-  ctx.restore();
-
-  // 3. Watermark Live Score Backdrop on Court
+  // 2. Watermark Live Score Backdrop on Court
   ctx.save();
   ctx.font = '900 132px "Be Vietnam Pro", system-ui, sans-serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillStyle = 'rgba(244, 63, 94, 0.12)';
+  ctx.fillStyle = 'rgba(244, 63, 94, 0.13)';
   ctx.fillText(String(leftScore), CX - 175, CY + 6);
-  ctx.fillStyle = 'rgba(34, 211, 238, 0.12)';
+  ctx.fillStyle = 'rgba(34, 211, 238, 0.13)';
   ctx.fillText(String(rightScore), CX + 175, CY + 6);
   ctx.restore();
 
-  // 4. Center Dashed Net & Neon Energy Ring
-  ctx.save();
-  ctx.setLineDash([14, 12]);
-  ctx.strokeStyle = 'rgba(255, 255, 255, 0.24)';
-  ctx.lineWidth = 4;
-  ctx.beginPath();
-  ctx.moveTo(CX, 14);
-  ctx.lineTo(CX, H - 14);
-  ctx.stroke();
-  ctx.setLineDash([]);
-
-  ctx.beginPath();
-  ctx.arc(CX, CY, 64, 0, Math.PI * 2);
-  ctx.strokeStyle = 'rgba(167, 139, 250, 0.35)';
-  ctx.lineWidth = 3;
-  ctx.stroke();
-
-  ctx.beginPath();
-  ctx.arc(CX, CY, 6, 0, Math.PI * 2);
-  ctx.fillStyle = 'rgba(251, 191, 36, 0.55)';
-  ctx.fill();
-  ctx.restore();
-
-  // 5. Glowing Neon Top & Bottom Rails
-  ctx.save();
-  ctx.lineWidth = 8;
-  ctx.shadowBlur = 16;
-  // Left half rails (Neon Magenta-Rose)
-  ctx.strokeStyle = '#FB7185';
-  ctx.shadowColor = '#F43F5E';
-  ctx.beginPath();
-  ctx.moveTo(0, 4);
-  ctx.lineTo(CX, 4);
-  ctx.moveTo(0, H - 4);
-  ctx.lineTo(CX, H - 4);
-  ctx.stroke();
-
-  // Right half rails (Neon Cyan)
-  ctx.strokeStyle = '#22D3EE';
-  ctx.shadowColor = '#06B6D4';
-  ctx.beginPath();
-  ctx.moveTo(CX, 4);
-  ctx.lineTo(W, 4);
-  ctx.moveTo(CX, H - 4);
-  ctx.lineTo(W, H - 4);
-  ctx.stroke();
-  ctx.restore();
-
-  // 6. Glowing Comet Ball Trail (shifts color with speed!)
+  // 3. Glowing Comet Ball Trail (shifts color with speed!)
   if (trail.length > 1) {
     for (let i = 0; i < trail.length; i++) {
       const pt = trail[i];
@@ -236,33 +272,47 @@ function drawNeonPongCanvas(
     }
   }
 
-  // 7. Hit & Goal Spark Particles
-  for (const p of sparks) {
-    const alpha = Math.max(0, p.life / p.maxLife);
+  // 4. Hit & Goal Spark Particles (2-ring translucent neon bloom, ZERO shadowBlur!)
+  if (sparks.length > 0) {
     ctx.save();
-    ctx.globalAlpha = alpha;
-    ctx.shadowColor = p.color;
-    ctx.shadowBlur = 12;
-    ctx.fillStyle = p.color;
-    ctx.beginPath();
-    ctx.arc(p.x, p.y, p.size * (0.35 + alpha * 0.65), 0, Math.PI * 2);
-    ctx.fill();
+    for (const p of sparks) {
+      const alpha = Math.max(0, p.life / p.maxLife);
+      const r = p.size * (0.35 + alpha * 0.65);
+      ctx.fillStyle = p.color;
+      ctx.globalAlpha = alpha * 0.24;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, r * 2.2, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.globalAlpha = alpha;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
+      ctx.fill();
+    }
     ctx.restore();
   }
 
-  // 8. Left (Neon Rose) & Right (Neon Cyan) Paddles
+  // 5. Left (Neon Rose) & Right (Neon Cyan) Paddles (layered soft neon halos, ZERO shadowBlur!)
   const drawNeonPaddle = (
     x: number,
     y: number,
     w: number,
     h: number,
-    outerGlow: string,
+    haloOuter: string,
+    haloInner: string,
     bodyTop: string,
     bodyBot: string
   ) => {
     ctx.save();
-    ctx.shadowColor = outerGlow;
-    ctx.shadowBlur = 22;
+    // Outer translucent glow layers
+    drawRoundedRectPath(ctx, x - w / 2 - 9, y - h / 2 - 9, w + 18, h + 18, (w + 18) / 2);
+    ctx.fillStyle = haloOuter;
+    ctx.fill();
+
+    drawRoundedRectPath(ctx, x - w / 2 - 4, y - h / 2 - 4, w + 8, h + 8, (w + 8) / 2);
+    ctx.fillStyle = haloInner;
+    ctx.fill();
+
     const grad = ctx.createLinearGradient(x - w / 2, y - h / 2, x + w / 2, y + h / 2);
     grad.addColorStop(0, bodyTop);
     grad.addColorStop(1, bodyBot);
@@ -274,7 +324,6 @@ function drawNeonPongCanvas(
     ctx.stroke();
 
     // Specular core bar
-    ctx.shadowBlur = 0;
     drawRoundedRectPath(ctx, x - 2.5, y - h * 0.34, 5, h * 0.68, 2.5);
     ctx.fillStyle = 'rgba(255, 255, 255, 0.55)';
     ctx.fill();
@@ -286,7 +335,8 @@ function drawNeonPongCanvas(
     frame.leftPaddle.y,
     frame.leftPaddle.width,
     frame.leftPaddle.height,
-    '#F43F5E',
+    'rgba(244, 63, 94, 0.16)',
+    'rgba(244, 63, 94, 0.32)',
     '#FDA4AF',
     '#E11D48'
   );
@@ -295,17 +345,32 @@ function drawNeonPongCanvas(
     frame.rightPaddle.y,
     frame.rightPaddle.width,
     frame.rightPaddle.height,
-    '#06B6D4',
+    'rgba(6, 182, 212, 0.16)',
+    'rgba(6, 182, 212, 0.32)',
     '#67E8F9',
     '#0284C7'
   );
 
-  // 9. Glowing Energy Ball
+  // 6. Glowing Energy Ball (radial neon bloom, ZERO shadowBlur!)
   const ballSpeed = Math.hypot(frame.ball.vx, frame.ball.vy);
   const hotBall = ballSpeed > 780;
   ctx.save();
-  ctx.shadowColor = hotBall ? '#F472B6' : '#FBBF24';
-  ctx.shadowBlur = hotBall ? 28 : 20;
+  const haloR = frame.ball.radius * (hotBall ? 2.55 : 2.15);
+  const ballHalo = ctx.createRadialGradient(
+    frame.ball.x,
+    frame.ball.y,
+    frame.ball.radius * 0.45,
+    frame.ball.x,
+    frame.ball.y,
+    haloR
+  );
+  ballHalo.addColorStop(0, hotBall ? 'rgba(244, 114, 182, 0.52)' : 'rgba(251, 191, 36, 0.44)');
+  ballHalo.addColorStop(1, 'rgba(0, 0, 0, 0)');
+  ctx.beginPath();
+  ctx.arc(frame.ball.x, frame.ball.y, haloR, 0, Math.PI * 2);
+  ctx.fillStyle = ballHalo;
+  ctx.fill();
+
   const ballGrad = ctx.createRadialGradient(
     frame.ball.x - 4,
     frame.ball.y - 4,
@@ -327,7 +392,7 @@ function drawNeonPongCanvas(
   ctx.stroke();
   ctx.restore();
 
-  // 10. Pre-Serve Countdown Ring
+  // 7. Pre-Serve Countdown Ring
   if (frame.countdownSec > 0.05) {
     ctx.save();
     ctx.beginPath();
@@ -346,7 +411,7 @@ function drawNeonPongCanvas(
     ctx.restore();
   }
 
-  // 11. Goal Flash Overlay
+  // 8. Goal Flash Overlay
   if (goalFlashAlpha > 0.02 && goalFlashSide) {
     ctx.save();
     ctx.fillStyle =
@@ -392,6 +457,7 @@ export function PongGame({
 
   const stageRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const bgCacheRef = useRef<{ canvas: HTMLCanvasElement; w: number; h: number } | null>(null);
   const [canvasDims, setCanvasDims] = useState<{ w: number; h: number }>({ w: 600, h: 336 });
   const [liveRally, setLiveRally] = useState(0);
 
@@ -718,22 +784,32 @@ export function PongGame({
         goalFlashRef.current.alpha = Math.max(0, goalFlashRef.current.alpha - dt * 2.4);
       }
 
-      // Render HiDPI Canvas
+      // Render HiDPI Canvas (DPR capped for silky 60fps on iPhone Safari!)
       const canvas = canvasRef.current;
       if (canvas) {
-        const ctx = canvas.getContext('2d');
+        const ctx = canvas.getContext('2d', { alpha: false });
         if (ctx) {
-          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          const dpr = Math.min(window.devicePixelRatio || 1, getCanvas2DMaxDpr());
           const targetW = Math.max(1, Math.round(canvas.clientWidth * dpr));
           const targetH = Math.max(1, Math.round(canvas.clientHeight * dpr));
           if (canvas.width !== targetW || canvas.height !== targetH) {
             canvas.width = targetW;
             canvas.height = targetH;
           }
-          ctx.save();
-          ctx.scale(canvas.width / PONG_WIDTH, canvas.height / PONG_HEIGHT);
+          let cached = bgCacheRef.current;
+          if (!cached || cached.w !== targetW || cached.h !== targetH) {
+            cached = {
+              canvas: buildNeonPongBgCanvas(targetW, targetH),
+              w: targetW,
+              h: targetH,
+            };
+            bgCacheRef.current = cached;
+          }
           drawNeonPongCanvas(
             ctx,
+            cached.canvas,
+            canvas.width,
+            canvas.height,
             frameRef.current,
             trailRef.current,
             sparksRef.current,
@@ -742,7 +818,6 @@ export function PongGame({
             curState.scores[flags.leftId] ?? 0,
             curState.scores[flags.rightId] ?? 0
           );
-          ctx.restore();
         }
       }
 

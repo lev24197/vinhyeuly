@@ -37,6 +37,7 @@ import {
 } from 'lucide-react';
 import type { ConnectionStatus } from '../../transport/types';
 import { GameChromeV3 } from '../shared';
+import { getCanvas2DMaxDpr, useGraphicsQuality } from '../../three/quality';
 import { soundManager } from '../../utils/sound';
 import { buildInviteUrl } from '../../utils/storage';
 
@@ -271,6 +272,131 @@ function drawPoolBall(
   ctx.restore();
 }
 
+function buildBilliardsTableBgCanvas(pixelW: number, pixelH: number): HTMLCanvasElement {
+  const off = document.createElement('canvas');
+  off.width = pixelW;
+  off.height = pixelH;
+  const ctx = off.getContext('2d');
+  if (!ctx) return off;
+
+  ctx.setTransform(pixelW / TABLE_WIDTH, 0, 0, pixelH / TABLE_HEIGHT, 0, 0);
+
+  // 1. Mahogany Wooden Rail Frame
+  const woodGrad = ctx.createLinearGradient(0, 0, TABLE_WIDTH, TABLE_HEIGHT);
+  woodGrad.addColorStop(0, '#6B3416');
+  woodGrad.addColorStop(0.5, '#4A210C');
+  woodGrad.addColorStop(1, '#2D1206');
+  ctx.fillStyle = woodGrad;
+  ctx.beginPath();
+  ctx.roundRect(0, 0, TABLE_WIDTH, TABLE_HEIGHT, 24);
+  ctx.fill();
+
+  // Gold outer bezel highlight
+  ctx.strokeStyle = 'rgba(251, 191, 36, 0.55)';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.roundRect(2, 2, TABLE_WIDTH - 4, TABLE_HEIGHT - 4, 22);
+  ctx.stroke();
+
+  // Brass corner accents
+  ctx.strokeStyle = 'rgba(245, 158, 11, 0.5)';
+  ctx.lineWidth = 4;
+  for (const [cx, cy, sa, ea] of [
+    [24, 24, Math.PI, Math.PI * 1.5],
+    [TABLE_WIDTH - 24, 24, Math.PI * 1.5, Math.PI * 2],
+    [TABLE_WIDTH - 24, TABLE_HEIGHT - 24, 0, Math.PI * 0.5],
+    [24, TABLE_HEIGHT - 24, Math.PI * 0.5, Math.PI],
+  ] as const) {
+    ctx.beginPath();
+    ctx.arc(cx, cy, 20, sa, ea);
+    ctx.stroke();
+  }
+
+  // Rail aiming diamond inlays
+  ctx.fillStyle = '#FDE68A';
+  for (const fx of [0.25, 0.5, 0.75]) {
+    const dx = RAIL_MARGIN + (TABLE_WIDTH - RAIL_MARGIN * 2) * fx;
+    for (const dy of [RAIL_MARGIN * 0.45, TABLE_HEIGHT - RAIL_MARGIN * 0.45]) {
+      ctx.beginPath();
+      ctx.arc(dx, dy, 3.2, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+  for (const fy of [0.25, 0.5, 0.75]) {
+    const dy = RAIL_MARGIN + (TABLE_HEIGHT - RAIL_MARGIN * 2) * fy;
+    for (const dx of [RAIL_MARGIN * 0.45, TABLE_WIDTH - RAIL_MARGIN * 0.45]) {
+      ctx.beginPath();
+      ctx.arc(dx, dy, 3.2, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  // 2. Tournament Emerald Felt Surface with Overhead Lamp Glow
+  const feltGrad = ctx.createRadialGradient(
+    TABLE_WIDTH * 0.5,
+    TABLE_HEIGHT * 0.46,
+    30,
+    TABLE_WIDTH * 0.5,
+    TABLE_HEIGHT * 0.5,
+    TABLE_WIDTH * 0.56,
+  );
+  feltGrad.addColorStop(0, '#10895A');
+  feltGrad.addColorStop(0.65, '#0B6944');
+  feltGrad.addColorStop(1, '#07492E');
+  ctx.fillStyle = feltGrad;
+  ctx.beginPath();
+  ctx.roundRect(
+    RAIL_MARGIN,
+    RAIL_MARGIN,
+    TABLE_WIDTH - RAIL_MARGIN * 2,
+    TABLE_HEIGHT - RAIL_MARGIN * 2,
+    10,
+  );
+  ctx.fill();
+
+  // Inner cushion shadow bevel
+  ctx.strokeStyle = 'rgba(0, 0, 0, 0.45)';
+  ctx.lineWidth = 6;
+  ctx.strokeRect(
+    RAIL_MARGIN + 2,
+    RAIL_MARGIN + 2,
+    TABLE_WIDTH - RAIL_MARGIN * 2 - 4,
+    TABLE_HEIGHT - RAIL_MARGIN * 2 - 4,
+  );
+
+  // Head string (baulk line) & foot spot
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.16)';
+  ctx.lineWidth = 1.8;
+  ctx.beginPath();
+  ctx.moveTo(260, RAIL_MARGIN + 6);
+  ctx.lineTo(260, TABLE_HEIGHT - RAIL_MARGIN - 6);
+  ctx.stroke();
+
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.25)';
+  ctx.beginPath();
+  ctx.arc(700, TABLE_HEIGHT / 2, 4, 0, Math.PI * 2);
+  ctx.fill();
+
+  // 3. Six Pockets
+  for (const pk of BILLIARDS_POCKETS) {
+    ctx.beginPath();
+    ctx.arc(pk.x, pk.y, POCKET_RADIUS + 4, 0, Math.PI * 2);
+    ctx.fillStyle = '#B45309';
+    ctx.fill();
+
+    const pkGrad = ctx.createRadialGradient(pk.x, pk.y, 4, pk.x, pk.y, POCKET_RADIUS);
+    pkGrad.addColorStop(0, '#020617');
+    pkGrad.addColorStop(0.75, '#0F172A');
+    pkGrad.addColorStop(1, '#1E293B');
+    ctx.beginPath();
+    ctx.arc(pk.x, pk.y, POCKET_RADIUS, 0, Math.PI * 2);
+    ctx.fillStyle = pkGrad;
+    ctx.fill();
+  }
+
+  return off;
+}
+
 export function BilliardsGame({
   snapshot,
   state,
@@ -301,7 +427,9 @@ export function BilliardsGame({
     Array<ReactionEvent & { leftPct: number }>
   >([]);
 
+  const [graphicsQuality] = useGraphicsQuality();
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const bgCacheRef = useRef<{ canvas: HTMLCanvasElement; w: number; h: number } | null>(null);
   const dragOriginRef = useRef<{ x: number; y: number; moved: boolean } | null>(null);
   const prevBallsRef = useRef<BilliardsBall[]>(state.balls);
   const prevShotCountRef = useRef<number>(state.shotCount);
@@ -573,7 +701,7 @@ export function BilliardsGame({
     }
   };
 
-  // HiDPI Canvas 2.5D Renderer (60fps during replay / aiming)
+  // On-Demand HiDPI Canvas 2.5D Renderer (60fps ONLY while replaying a shot — 0fps idle GPU/CPU!)
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
@@ -582,118 +710,47 @@ export function BilliardsGame({
 
     let rafId = 0;
 
+    const computeBackingSize = () => {
+      const dpr = Math.min(window.devicePixelRatio || 1, getCanvas2DMaxDpr());
+      const rect = canvas.getBoundingClientRect();
+      const cssW =
+        rect.width > 0 ? rect.width : canvas.clientWidth > 0 ? canvas.clientWidth : TABLE_WIDTH;
+      const cssH =
+        rect.height > 0 ? rect.height : canvas.clientHeight > 0 ? canvas.clientHeight : TABLE_HEIGHT;
+      const targetW = Math.min(Math.floor(TABLE_WIDTH * dpr), Math.max(1, Math.floor(cssW * dpr)));
+      const targetH = Math.min(Math.floor(TABLE_HEIGHT * dpr), Math.max(1, Math.floor(cssH * dpr)));
+      return { targetW, targetH };
+    };
+
     const renderFrame = (now: number) => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const targetW = Math.round(TABLE_WIDTH * dpr);
-      const targetH = Math.round(TABLE_HEIGHT * dpr);
+      const { targetW, targetH } = computeBackingSize();
       if (canvas.width !== targetW || canvas.height !== targetH) {
         canvas.width = targetW;
         canvas.height = targetH;
       }
 
+      const scaleX = targetW / TABLE_WIDTH;
+      const scaleY = targetH / TABLE_HEIGHT;
+
+      let cached = bgCacheRef.current;
+      if (!cached || cached.w !== targetW || cached.h !== targetH) {
+        cached = {
+          canvas: buildBilliardsTableBgCanvas(targetW, targetH),
+          w: targetW,
+          h: targetH,
+        };
+        bgCacheRef.current = cached;
+      }
+
+      // 1. 1:1 Pixel-Aligned Blit of Cached Static Walnut/Felt/Pockets Table
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, targetW, targetH);
+      ctx.drawImage(cached.canvas, 0, 0);
+
       ctx.save();
-      ctx.scale(dpr, dpr);
+      ctx.setTransform(scaleX, 0, 0, scaleY, 0, 0);
 
-      // 1. Mahogany Wooden Rail Frame
-      const woodGrad = ctx.createLinearGradient(0, 0, TABLE_WIDTH, TABLE_HEIGHT);
-      woodGrad.addColorStop(0, '#6B3416');
-      woodGrad.addColorStop(0.5, '#4A210C');
-      woodGrad.addColorStop(1, '#2D1206');
-      ctx.fillStyle = woodGrad;
-      ctx.beginPath();
-      ctx.roundRect(0, 0, TABLE_WIDTH, TABLE_HEIGHT, 24);
-      ctx.fill();
-
-      // Gold outer bezel highlight
-      ctx.strokeStyle = 'rgba(251, 191, 36, 0.55)';
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      ctx.roundRect(2, 2, TABLE_WIDTH - 4, TABLE_HEIGHT - 4, 22);
-      ctx.stroke();
-
-      // Rail aiming diamond inlays
-      ctx.fillStyle = '#FDE68A';
-      for (const fx of [0.25, 0.5, 0.75]) {
-        const dx = RAIL_MARGIN + (TABLE_WIDTH - RAIL_MARGIN * 2) * fx;
-        for (const dy of [RAIL_MARGIN * 0.45, TABLE_HEIGHT - RAIL_MARGIN * 0.45]) {
-          ctx.beginPath();
-          ctx.arc(dx, dy, 3.2, 0, Math.PI * 2);
-          ctx.fill();
-        }
-      }
-      for (const fy of [0.25, 0.5, 0.75]) {
-        const dy = RAIL_MARGIN + (TABLE_HEIGHT - RAIL_MARGIN * 2) * fy;
-        for (const dx of [RAIL_MARGIN * 0.45, TABLE_WIDTH - RAIL_MARGIN * 0.45]) {
-          ctx.beginPath();
-          ctx.arc(dx, dy, 3.2, 0, Math.PI * 2);
-          ctx.fill();
-        }
-      }
-
-      // 2. Tournament Emerald Felt Surface with Overhead Lamp Glow
-      const feltGrad = ctx.createRadialGradient(
-        TABLE_WIDTH * 0.5,
-        TABLE_HEIGHT * 0.46,
-        30,
-        TABLE_WIDTH * 0.5,
-        TABLE_HEIGHT * 0.5,
-        TABLE_WIDTH * 0.56,
-      );
-      feltGrad.addColorStop(0, '#10895A');
-      feltGrad.addColorStop(0.65, '#0B6944');
-      feltGrad.addColorStop(1, '#07492E');
-      ctx.fillStyle = feltGrad;
-      ctx.beginPath();
-      ctx.roundRect(
-        RAIL_MARGIN,
-        RAIL_MARGIN,
-        TABLE_WIDTH - RAIL_MARGIN * 2,
-        TABLE_HEIGHT - RAIL_MARGIN * 2,
-        10,
-      );
-      ctx.fill();
-
-      // Inner cushion shadow bevel
-      ctx.strokeStyle = 'rgba(0, 0, 0, 0.45)';
-      ctx.lineWidth = 6;
-      ctx.strokeRect(
-        RAIL_MARGIN + 2,
-        RAIL_MARGIN + 2,
-        TABLE_WIDTH - RAIL_MARGIN * 2 - 4,
-        TABLE_HEIGHT - RAIL_MARGIN * 2 - 4,
-      );
-
-      // Head string (baulk line) & foot spot
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.16)';
-      ctx.lineWidth = 1.8;
-      ctx.beginPath();
-      ctx.moveTo(260, RAIL_MARGIN + 6);
-      ctx.lineTo(260, TABLE_HEIGHT - RAIL_MARGIN - 6);
-      ctx.stroke();
-
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.25)';
-      ctx.beginPath();
-      ctx.arc(700, TABLE_HEIGHT / 2, 4, 0, Math.PI * 2);
-      ctx.fill();
-
-      // 3. Six Pockets
-      for (const pk of BILLIARDS_POCKETS) {
-        ctx.beginPath();
-        ctx.arc(pk.x, pk.y, POCKET_RADIUS + 4, 0, Math.PI * 2);
-        ctx.fillStyle = '#B45309';
-        ctx.fill();
-
-        const pkGrad = ctx.createRadialGradient(pk.x, pk.y, 4, pk.x, pk.y, POCKET_RADIUS);
-        pkGrad.addColorStop(0, '#020617');
-        pkGrad.addColorStop(0.75, '#0F172A');
-        pkGrad.addColorStop(1, '#1E293B');
-        ctx.beginPath();
-        ctx.arc(pk.x, pk.y, POCKET_RADIUS, 0, Math.PI * 2);
-        ctx.fillStyle = pkGrad;
-        ctx.fill();
-      }
-
-      // 4. Cue Path Trail from Last Shot (visible during 1.05s replay & subtly after)
+      // 2. Cue Path Trail from Last Shot (visible during 1.05s replay & subtly after)
       const replayElapsed = now - replayStartRef.current;
       const replayT = isReplaying ? Math.min(1, Math.max(0, replayElapsed / 1050)) : 1;
       const easeOut = 1 - Math.pow(1 - replayT, 3);
@@ -718,7 +775,7 @@ export function BilliardsGame({
         ctx.restore();
       }
 
-      // 5. Render Balls (interpolated smoothly during replay!)
+      // 3. Render Balls (interpolated smoothly during replay!)
       const fromMap = new Map(replayBallsFromRef.current.map((b) => [b.id, b]));
       for (const b of state.balls) {
         const prev = fromMap.get(b.id) ?? b;
@@ -751,7 +808,7 @@ export function BilliardsGame({
         drawPoolBall(ctx, b, drawX, drawY, drawScale, drawAlpha);
       }
 
-      // 6. Ball-in-Hand Placement Ghost
+      // 4. Ball-in-Hand Placement Ghost
       if (state.phase === 'ball_in_hand' && isMyTurn && hoverPlacement) {
         const valid = isPlacementValid(hoverPlacement.x, hoverPlacement.y);
         ctx.save();
@@ -766,7 +823,7 @@ export function BilliardsGame({
         ctx.restore();
       }
 
-      // 7. Aiming Ray + Ghost Ball + Cue Stick (Human aiming OR Bot thinking preview!)
+      // 5. Aiming Ray + Ghost Ball + Cue Stick (static on-demand render — zero idle rAF!)
       const isBotAimPreview =
         state.phase === 'aiming' &&
         Boolean(currentPlayer?.isBot) &&
@@ -777,10 +834,7 @@ export function BilliardsGame({
         (state.phase === 'aiming' && isMyTurn && !isReplaying && cueBall && !cueBall.pocketed) ||
         isBotAimPreview
       ) {
-        const previewAngle = isBotAimPreview
-          ? aimAngle + Math.sin(now / 260) * 0.04
-          : aimAngle;
-        const hit = computeAimRay(cueBall, state.balls, previewAngle);
+        const hit = computeAimRay(cueBall, state.balls, aimAngle);
 
         // Sight line
         ctx.save();
@@ -789,7 +843,6 @@ export function BilliardsGame({
           : 'rgba(255, 255, 255, 0.82)';
         ctx.lineWidth = isBotAimPreview ? 2.4 : 2;
         ctx.setLineDash([7, 6]);
-        ctx.lineDashOffset = isBotAimPreview ? -(now / 30) : 0;
         ctx.beginPath();
         ctx.moveTo(cueBall.x, cueBall.y);
         ctx.lineTo(hit.endX, hit.endY);
@@ -830,14 +883,12 @@ export function BilliardsGame({
         }
         ctx.restore();
 
-        // Wooden Pool Cue Stick behind cue ball (pulls back with power or gentle Bot backswing!)
-        const activePower = isBotAimPreview
-          ? 0.45 + Math.abs(Math.sin(now / 320)) * 0.35
-          : power;
+        // Wooden Pool Cue Stick behind cue ball
+        const activePower = isBotAimPreview ? 0.62 : power;
         const pullBack = 20 + activePower * 66;
         const stickLen = 210;
-        const cosA = Math.cos(previewAngle);
-        const sinA = Math.sin(previewAngle);
+        const cosA = Math.cos(aimAngle);
+        const sinA = Math.sin(aimAngle);
         const tipX = cueBall.x - cosA * pullBack;
         const tipY = cueBall.y - sinA * pullBack;
         const buttX = cueBall.x - cosA * (pullBack + stickLen);
@@ -871,25 +922,47 @@ export function BilliardsGame({
 
       ctx.restore();
 
-      if (isReplaying || isBotAimPreview) {
+      if (isReplaying) {
         rafId = requestAnimationFrame(renderFrame);
       }
     };
 
-    rafId = requestAnimationFrame(renderFrame);
-    return () => cancelAnimationFrame(rafId);
+    const ro =
+      typeof ResizeObserver !== 'undefined'
+        ? new ResizeObserver(() => {
+            if (isReplaying) return;
+            const { targetW, targetH } = computeBackingSize();
+            if (canvas.width !== targetW || canvas.height !== targetH) {
+              renderFrame(performance.now());
+            }
+          })
+        : null;
+    ro?.observe(canvas);
+
+    if (isReplaying) {
+      rafId = requestAnimationFrame(renderFrame);
+    } else {
+      renderFrame(performance.now());
+    }
+
+    return () => {
+      ro?.disconnect();
+      if (rafId) cancelAnimationFrame(rafId);
+    };
   }, [
     state.balls,
     state.phase,
     state.lastShot,
     aimAngle,
     power,
+    isDragging,
     isMyTurn,
     isReplaying,
     hoverPlacement,
     cueBall,
     currentPlayer,
     isPlacementValid,
+    graphicsQuality,
   ]);
 
   const handleSendChatSubmit = async (e: React.FormEvent) => {

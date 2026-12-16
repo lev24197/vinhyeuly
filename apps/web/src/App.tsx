@@ -107,7 +107,8 @@ import {
   hydrateFromServerLayouts,
   type GameUiLayout,
 } from './components/editor';
-import { ActionSpotlightHUD } from './components/shared';
+import { ActionSpotlightHUD, PerfMonitorPill } from './components/shared';
+import { applyPerfModeToDocument } from './three/quality';
 import { LocalTransport } from './transport/localTransport';
 import { PeerJSTransport } from './transport/peerTransport';
 import { SocketIOTransport } from './transport/socketTransport';
@@ -329,6 +330,11 @@ export function App() {
   useEffect(() => {
     applyThemeToDocument(themeId);
   }, [themeId]);
+
+  // Apply smart 60fps mobile/desktop performance profile to document root on startup
+  useEffect(() => {
+    applyPerfModeToDocument();
+  }, []);
 
   // Hydrate global default UI layouts from local Node server when available
   useEffect(() => {
@@ -1013,6 +1019,7 @@ export function App() {
             onLeave={handleLeaveRoom}
           />
           {dareWheelModal}
+          <PerfMonitorPill />
         </>
       );
     }
@@ -1060,6 +1067,7 @@ export function App() {
         </LandscapeStudioFrame>
 
         <UiEditorFloatingTrigger />
+        <PerfMonitorPill />
 
         {dareWheelModal}
       </>
@@ -1119,6 +1127,7 @@ export function App() {
       )}
 
       {dareWheelModal}
+      <PerfMonitorPill />
     </>
   );
 }

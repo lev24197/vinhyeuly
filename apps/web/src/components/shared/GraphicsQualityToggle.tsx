@@ -1,4 +1,4 @@
-import { Sparkles, Palette, Zap } from 'lucide-react';
+import { BatteryCharging, Sparkles, Zap } from 'lucide-react';
 import {
   getNextGraphicsQuality,
   useGraphicsQuality,
@@ -19,26 +19,26 @@ const QUALITY_META: Record<
     pillClass: string;
   }
 > = {
+  auto: {
+    label: 'Tự động',
+    shortLabel: 'Auto',
+    title: 'Đồ họa Tự động — siêu mượt 60fps trên iPhone, đầy đủ 3D trên máy tính (nhấn để chuyển 3D Cao)',
+    pillClass:
+      'bg-gradient-to-r from-emerald-500/95 to-teal-500/95 text-white border-emerald-300/60 shadow-sm shadow-emerald-500/20',
+  },
   high: {
     label: '3D Cao',
     shortLabel: '3D',
-    title: 'Đồ họa 3D WebGL Cao (nhấn để đổi sang 3D Nhẹ)',
+    title: 'Đồ họa 3D WebGL toàn cảnh (nhấn để chuyển Siêu Nhẹ 2D)',
     pillClass:
-      'bg-gradient-to-r from-amber-500/90 to-rose-500/90 text-white border-amber-300/60 shadow-sm shadow-rose-500/20',
-  },
-  lite: {
-    label: '3D Nhẹ',
-    shortLabel: 'Nhẹ',
-    title: 'Đồ họa 3D WebGL Nhẹ tiết kiệm pin (nhấn để đổi sang 2D)',
-    pillClass:
-      'bg-gradient-to-r from-indigo-500/90 to-sky-500/90 text-white border-sky-300/60 shadow-sm shadow-indigo-500/20',
+      'bg-gradient-to-r from-amber-500/95 to-rose-500/95 text-white border-amber-300/60 shadow-sm shadow-rose-500/20',
   },
   off: {
-    label: '2D',
+    label: 'Siêu Nhẹ',
     shortLabel: '2D',
-    title: 'Chế độ 2D siêu nhẹ không WebGL (nhấn để bật lại 3D Cao)',
+    title: 'Chế độ Siêu Nhẹ 2D không WebGL tiết kiệm pin tối đa (nhấn để về Tự động)',
     pillClass:
-      'bg-slate-800/85 text-slate-100 border-white/25 hover:bg-slate-700/90',
+      'bg-slate-800/90 text-slate-100 border-white/25 hover:bg-slate-700/90',
   },
 };
 
@@ -47,7 +47,7 @@ export function GraphicsQualityToggle({
   className = '',
 }: GraphicsQualityToggleProps) {
   const [quality, setQuality] = useGraphicsQuality();
-  const meta = QUALITY_META[quality];
+  const meta = QUALITY_META[quality] ?? QUALITY_META.auto;
 
   const handleCycle = () => {
     setQuality(getNextGraphicsQuality(quality));
@@ -64,12 +64,12 @@ export function GraphicsQualityToggle({
         compact ? 'px-2 py-0.5 text-[10px] leading-tight' : 'px-2.5 py-1 text-[11px] leading-tight'
       } ${meta.pillClass} ${className}`}
     >
-      {quality === 'high' ? (
+      {quality === 'auto' ? (
         <Zap className={compact ? 'w-3 h-3 shrink-0' : 'w-3.5 h-3.5 shrink-0'} />
-      ) : quality === 'lite' ? (
+      ) : quality === 'high' ? (
         <Sparkles className={compact ? 'w-3 h-3 shrink-0' : 'w-3.5 h-3.5 shrink-0'} />
       ) : (
-        <Palette className={compact ? 'w-3 h-3 shrink-0' : 'w-3.5 h-3.5 shrink-0'} />
+        <BatteryCharging className={compact ? 'w-3 h-3 shrink-0' : 'w-3.5 h-3.5 shrink-0'} />
       )}
       <span>{compact ? meta.shortLabel : meta.label}</span>
     </button>

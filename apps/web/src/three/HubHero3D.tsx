@@ -13,7 +13,6 @@ import {
   Group,
   LatheGeometry,
   Mesh,
-  MeshPhysicalMaterial,
   MeshStandardMaterial,
   PointLight,
   Points,
@@ -30,7 +29,7 @@ import {
   getSoftParticleTexture,
 } from './ProceduralTextures';
 import { ThreeStageManager } from './ThreeStageManager';
-import { useGraphicsQuality } from './quality';
+import { useEffectiveGraphicsProfile } from './quality';
 
 export interface HubHero3DProps {
   themeId?: CoupleThemeId;
@@ -43,6 +42,8 @@ interface HeroPalette {
   keyLight: number;
   rimLight: number;
   particle: number;
+  accentHexCss: string;
+  secondaryHexCss: string;
   cssFallback: string;
 }
 
@@ -53,8 +54,10 @@ const THEME_HERO_PALETTES: Record<CoupleThemeId, HeroPalette> = {
     keyLight: 0xffe4e6,
     rimLight: 0xfdba74,
     particle: 0xfda4af,
+    accentHexCss: '#FDA4AF',
+    secondaryHexCss: '#FDE68A',
     cssFallback:
-      'radial-gradient(circle at 20% 25%, rgba(255, 107, 139, 0.22), transparent 45%), radial-gradient(circle at 80% 30%, rgba(255, 154, 118, 0.24), transparent 45%), radial-gradient(circle at 50% 80%, rgba(253, 224, 71, 0.14), transparent 50%)',
+      'radial-gradient(circle at 20% 25%, rgba(255, 107, 139, 0.28), transparent 45%), radial-gradient(circle at 80% 30%, rgba(255, 154, 118, 0.28), transparent 45%), radial-gradient(circle at 50% 80%, rgba(253, 224, 71, 0.16), transparent 52%)',
   },
   midnight: {
     heart: 0xd946ef,
@@ -62,8 +65,10 @@ const THEME_HERO_PALETTES: Record<CoupleThemeId, HeroPalette> = {
     keyLight: 0xe9d5ff,
     rimLight: 0x38bdf8,
     particle: 0xc084fc,
+    accentHexCss: '#E879F9',
+    secondaryHexCss: '#7DD3FC',
     cssFallback:
-      'radial-gradient(circle at 22% 24%, rgba(192, 132, 252, 0.28), transparent 46%), radial-gradient(circle at 78% 28%, rgba(244, 114, 182, 0.24), transparent 46%), radial-gradient(circle at 50% 82%, rgba(99, 102, 241, 0.22), transparent 52%)',
+      'radial-gradient(circle at 22% 24%, rgba(192, 132, 252, 0.3), transparent 46%), radial-gradient(circle at 78% 28%, rgba(244, 114, 182, 0.26), transparent 46%), radial-gradient(circle at 50% 82%, rgba(99, 102, 241, 0.24), transparent 52%)',
   },
   ocean: {
     heart: 0x0ea5e9,
@@ -71,8 +76,10 @@ const THEME_HERO_PALETTES: Record<CoupleThemeId, HeroPalette> = {
     keyLight: 0xe0f2fe,
     rimLight: 0x2dd4bf,
     particle: 0x7dd3fc,
+    accentHexCss: '#7DD3FC',
+    secondaryHexCss: '#5EEAD4',
     cssFallback:
-      'radial-gradient(circle at 20% 25%, rgba(14, 165, 233, 0.22), transparent 46%), radial-gradient(circle at 82% 28%, rgba(20, 184, 166, 0.24), transparent 46%), radial-gradient(circle at 50% 85%, rgba(186, 230, 253, 0.3), transparent 50%)',
+      'radial-gradient(circle at 20% 25%, rgba(14, 165, 233, 0.26), transparent 46%), radial-gradient(circle at 82% 28%, rgba(20, 184, 166, 0.26), transparent 46%), radial-gradient(circle at 50% 85%, rgba(186, 230, 253, 0.24), transparent 50%)',
   },
   matcha: {
     heart: 0x10b981,
@@ -80,8 +87,10 @@ const THEME_HERO_PALETTES: Record<CoupleThemeId, HeroPalette> = {
     keyLight: 0xd1fae5,
     rimLight: 0xa3e635,
     particle: 0x6ee7b7,
+    accentHexCss: '#6EE7B7',
+    secondaryHexCss: '#FDE68A',
     cssFallback:
-      'radial-gradient(circle at 20% 25%, rgba(16, 185, 129, 0.22), transparent 46%), radial-gradient(circle at 82% 28%, rgba(132, 204, 22, 0.2), transparent 46%), radial-gradient(circle at 50% 85%, rgba(187, 247, 208, 0.28), transparent 50%)',
+      'radial-gradient(circle at 20% 25%, rgba(16, 185, 129, 0.26), transparent 46%), radial-gradient(circle at 82% 28%, rgba(132, 204, 22, 0.24), transparent 46%), radial-gradient(circle at 50% 85%, rgba(187, 247, 208, 0.24), transparent 50%)',
   },
 };
 
@@ -96,10 +105,10 @@ function createHeartGeometry(): ExtrudeGeometry {
   const geom = new ExtrudeGeometry(shape, {
     depth: 0.26,
     bevelEnabled: true,
-    bevelSegments: 5,
+    bevelSegments: 2,
     steps: 1,
-    bevelSize: 0.14,
-    bevelThickness: 0.14,
+    bevelSize: 0.12,
+    bevelThickness: 0.12,
   });
   geom.center();
   return geom;
@@ -117,15 +126,15 @@ function createChessCrownGroup(goldMat: MeshStandardMaterial): Group {
     new Vector2(0.22, 0.24),
     new Vector2(0.0, 0.22),
   ];
-  const band = new Mesh(new LatheGeometry(baseProfile, 16), goldMat);
+  const band = new Mesh(new LatheGeometry(baseProfile, 14), goldMat);
   group.add(band);
 
   const spireGeom = new ConeGeometry(0.075, 0.22, 6);
-  const pearlGeom = new SphereGeometry(0.048, 10, 10);
+  const pearlGeom = new SphereGeometry(0.048, 8, 8);
   const pearlMat = new MeshStandardMaterial({
     color: 0xfffbeb,
     metalness: 0.35,
-    roughness: 0.18,
+    roughness: 0.22,
   });
 
   for (let i = 0; i < 6; i++) {
@@ -147,13 +156,13 @@ function createChessCrownGroup(goldMat: MeshStandardMaterial): Group {
 }
 
 export function HubHero3D({ themeId = 'peach', className = '' }: HubHero3DProps) {
-  const [quality] = useGraphicsQuality();
+  const profile = useEffectiveGraphicsProfile();
   const containerRef = useRef<HTMLDivElement>(null);
   const [fallbackMode, setFallbackMode] = useState(false);
 
   const themePaletteRef = useRef<HeroPalette>(THEME_HERO_PALETTES[themeId] ?? THEME_HERO_PALETTES.peach);
   const dynamicRefs = useRef<{
-    heartMat: MeshPhysicalMaterial | null;
+    heartMat: MeshStandardMaterial | null;
     keyLight: DirectionalLight | null;
     rimLight: PointLight | null;
     particleMat: PointsMaterial | null;
@@ -178,7 +187,7 @@ export function HubHero3D({ themeId = 'peach', className = '' }: HubHero3DProps)
   }, [themeId]);
 
   useEffect(() => {
-    if (quality === 'off') {
+    if (!profile.enableAmbient3D) {
       setFallbackMode(true);
       return;
     }
@@ -187,10 +196,12 @@ export function HubHero3D({ themeId = 'peach', className = '' }: HubHero3DProps)
     if (!container) return;
 
     const stage = ThreeStageManager.create(container, {
-      quality,
+      quality: profile.quality,
       fov: 40,
       alpha: true,
-      toneMappingExposure: 1.12,
+      maxFps: 30,
+      pauseWhenOffscreen: true,
+      toneMappingExposure: 1.1,
       onContextLost: () => setFallbackMode(true),
     });
 
@@ -205,14 +216,14 @@ export function HubHero3D({ themeId = 'peach', className = '' }: HubHero3DProps)
     stage.camera.lookAt(0, 0, 0);
 
     // Lighting
-    const ambient = new AmbientLight(0xffffff, 0.85);
-    const keyLight = new DirectionalLight(palette.keyLight, 1.55);
+    const ambient = new AmbientLight(0xffffff, 0.88);
+    const keyLight = new DirectionalLight(palette.keyLight, 1.5);
     keyLight.position.set(4.5, 6.2, 5.5);
 
-    const rimLight = new PointLight(palette.rimLight, 2.8, 18);
+    const rimLight = new PointLight(palette.rimLight, 2.6, 18);
     rimLight.position.set(-4.2, -1.8, 3.4);
 
-    const warmSpot = new PointLight(0xfde68a, 1.8, 16);
+    const warmSpot = new PointLight(0xfde68a, 1.7, 16);
     warmSpot.position.set(3.8, 2.2, 2.5);
 
     stage.scene.add(ambient, keyLight, rimLight, warmSpot);
@@ -220,16 +231,13 @@ export function HubHero3D({ themeId = 'peach', className = '' }: HubHero3DProps)
     const rootGroup = new Group();
     stage.scene.add(rootGroup);
 
-    // 1. Iridescent floating 3D Heart crystal centerpiece
-    const heartMat = new MeshPhysicalMaterial({
+    // 1. Lightweight glossy 3D Heart centerpiece (MeshStandardMaterial instead of heavy clearcoat/iridescence)
+    const heartMat = new MeshStandardMaterial({
       color: new Color(palette.heart),
       emissive: new Color(palette.emissive),
-      emissiveIntensity: 0.32,
-      metalness: 0.22,
-      roughness: 0.14,
-      clearcoat: 1.0,
-      clearcoatRoughness: 0.08,
-      iridescence: quality === 'high' ? 0.65 : 0.0,
+      emissiveIntensity: 0.36,
+      metalness: 0.34,
+      roughness: 0.18,
     });
     const heartMesh = new Mesh(createHeartGeometry(), heartMat);
     heartMesh.scale.setScalar(1.08);
@@ -296,10 +304,10 @@ export function HubHero3D({ themeId = 'peach', className = '' }: HubHero3DProps)
     const goldMat = new MeshStandardMaterial({
       map: getGoldTrimTexture(),
       color: 0xfbbf24,
-      metalness: 0.78,
-      roughness: 0.22,
+      metalness: 0.74,
+      roughness: 0.24,
     });
-    const chipGeom = new CylinderGeometry(0.36, 0.36, 0.09, 24);
+    const chipGeom = new CylinderGeometry(0.36, 0.36, 0.09, 20);
     const chipColors = [0xe11d48, 0x0ea5e9, 0x10b981];
     const chipMeshes = chipColors.map((hex, i) => {
       const faceMat = new MeshStandardMaterial({ color: hex, roughness: 0.35, metalness: 0.25 });
@@ -318,7 +326,7 @@ export function HubHero3D({ themeId = 'peach', className = '' }: HubHero3DProps)
     rootGroup.add(crownGroup);
 
     // 6. Floating sparkle bokeh particles
-    const particleCount = quality === 'high' ? 68 : 28;
+    const particleCount = profile.useLiteMaterials ? 24 : 48;
     const positions = new Float32Array(particleCount * 3);
     for (let i = 0; i < particleCount; i++) {
       positions[i * 3] = (Math.random() - 0.5) * 11;
@@ -330,9 +338,9 @@ export function HubHero3D({ themeId = 'peach', className = '' }: HubHero3DProps)
     const particleMat = new PointsMaterial({
       color: new Color(palette.particle),
       map: getSoftParticleTexture(),
-      size: quality === 'high' ? 0.22 : 0.18,
+      size: 0.2,
       transparent: true,
-      opacity: 0.72,
+      opacity: 0.68,
       depthWrite: false,
       blending: AdditiveBlending,
     });
@@ -350,80 +358,156 @@ export function HubHero3D({ themeId = 'peach', className = '' }: HubHero3DProps)
     };
     window.addEventListener('pointermove', handlePointerMove, { passive: true });
 
-    stage.startLoop((dt, elapsed) => {
-      pointer.x += (pointer.targetX - pointer.x) * Math.min(1, dt * 4.2);
-      pointer.y += (pointer.targetY - pointer.y) * Math.min(1, dt * 4.2);
+    stage.startLoop(
+      (dt, elapsed) => {
+        pointer.x += (pointer.targetX - pointer.x) * Math.min(1, dt * 4.2);
+        pointer.y += (pointer.targetY - pointer.y) * Math.min(1, dt * 4.2);
 
-      rootGroup.rotation.y = pointer.x * 0.22;
-      rootGroup.rotation.x = pointer.y * 0.12;
+        rootGroup.rotation.y = pointer.x * 0.22;
+        rootGroup.rotation.x = pointer.y * 0.12;
 
-      // Heart float & gentle pulse
-      heartMesh.position.y = Math.sin(elapsed * 1.45) * 0.18;
-      heartMesh.rotation.y = Math.sin(elapsed * 0.65) * 0.42;
-      heartMesh.rotation.z = Math.cos(elapsed * 0.5) * 0.08;
+        // Heart float & gentle pulse
+        heartMesh.position.y = Math.sin(elapsed * 1.45) * 0.18;
+        heartMesh.rotation.y = Math.sin(elapsed * 0.65) * 0.42;
+        heartMesh.rotation.z = Math.cos(elapsed * 0.5) * 0.08;
 
-      // Orbiting cards
-      for (const { mesh, spec } of cardMeshes) {
-        const angle = elapsed * 0.34 + spec.phase;
-        mesh.position.set(
-          Math.cos(angle) * spec.radius,
-          spec.y + Math.sin(elapsed * 1.1 + spec.phase) * 0.24,
-          Math.sin(angle) * 1.55 - 0.5,
-        );
-        mesh.rotation.y = -angle + Math.PI * 0.5 + Math.sin(elapsed * 0.9 + spec.phase) * 0.35;
-        mesh.rotation.z = Math.sin(elapsed * 0.7 + spec.phase) * 0.16;
-      }
+        // Orbiting cards
+        for (const { mesh, spec } of cardMeshes) {
+          const angle = elapsed * 0.34 + spec.phase;
+          mesh.position.set(
+            Math.cos(angle) * spec.radius,
+            spec.y + Math.sin(elapsed * 1.1 + spec.phase) * 0.24,
+            Math.sin(angle) * 1.55 - 0.5,
+          );
+          mesh.rotation.y = -angle + Math.PI * 0.5 + Math.sin(elapsed * 0.9 + spec.phase) * 0.35;
+          mesh.rotation.z = Math.sin(elapsed * 0.7 + spec.phase) * 0.16;
+        }
 
-      // Tumbling dice
-      dieLeft.rotation.x = elapsed * 0.65;
-      dieLeft.rotation.y = elapsed * 0.82;
-      dieLeft.position.y = 1.32 + Math.sin(elapsed * 1.3) * 0.16;
+        // Tumbling dice
+        dieLeft.rotation.x = elapsed * 0.65;
+        dieLeft.rotation.y = elapsed * 0.82;
+        dieLeft.position.y = 1.32 + Math.sin(elapsed * 1.3) * 0.16;
 
-      dieRight.rotation.x = -elapsed * 0.58;
-      dieRight.rotation.y = elapsed * 0.74;
-      dieRight.position.y = -1.15 + Math.cos(elapsed * 1.25) * 0.16;
+        dieRight.rotation.x = -elapsed * 0.58;
+        dieRight.rotation.y = elapsed * 0.74;
+        dieRight.position.y = -1.15 + Math.cos(elapsed * 1.25) * 0.16;
 
-      // Poker chips bob
-      chipMeshes.forEach((chip, i) => {
-        chip.rotation.y = elapsed * (0.7 + i * 0.15);
-        chip.position.y = -1.25 + i * 0.22 + Math.sin(elapsed * 1.5 + i) * 0.1;
-      });
+        // Poker chips bob
+        chipMeshes.forEach((chip, i) => {
+          chip.rotation.y = elapsed * (0.7 + i * 0.15);
+          chip.position.y = -1.25 + i * 0.22 + Math.sin(elapsed * 1.5 + i) * 0.1;
+        });
 
-      // Chess crown royal float
-      crownGroup.rotation.y = elapsed * 0.6;
-      crownGroup.rotation.z = Math.sin(elapsed * 0.9) * 0.14;
-      crownGroup.position.y = 1.3 + Math.sin(elapsed * 1.35 + 1.2) * 0.14;
+        // Chess crown royal float
+        crownGroup.rotation.y = elapsed * 0.6;
+        crownGroup.rotation.z = Math.sin(elapsed * 0.9) * 0.14;
+        crownGroup.position.y = 1.3 + Math.sin(elapsed * 1.35 + 1.2) * 0.14;
 
-      // Particles gentle drift
-      particles.rotation.y = elapsed * 0.04;
-      particles.position.y = Math.sin(elapsed * 0.4) * 0.18;
-    });
+        // Particles gentle drift
+        particles.rotation.y = elapsed * 0.04;
+        particles.position.y = Math.sin(elapsed * 0.4) * 0.18;
+      },
+      { maxFps: 30 },
+    );
 
     return () => {
       window.removeEventListener('pointermove', handlePointerMove);
       dynamicRefs.current = { heartMat: null, keyLight: null, rimLight: null, particleMat: null };
       stage.dispose();
     };
-  }, [quality]);
+  }, [profile.enableAmbient3D, profile.quality, profile.useLiteMaterials]);
 
   const activePalette = THEME_HERO_PALETTES[themeId] ?? THEME_HERO_PALETTES.peach;
-  const showFallback = fallbackMode || quality === 'off';
+  const showCssShowcase = fallbackMode || !profile.enableAmbient3D;
 
   return (
     <div
       aria-hidden="true"
       className={`pointer-events-none absolute inset-0 overflow-hidden ${className}`}
     >
-      {/* Keep WebGL mount node always attached so 2D -> 3D toggling cleanly recreates the canvas */}
+      {/* Keep WebGL mount node always attached so 2D/Smooth -> 3D toggling cleanly creates the canvas */}
       <div
         ref={containerRef}
-        className={`h-full w-full opacity-90 ${showFallback ? 'invisible absolute inset-0' : ''}`}
+        className={`h-full w-full opacity-90 ${showCssShowcase ? 'invisible absolute inset-0' : ''}`}
       />
-      {showFallback && (
+      {showCssShowcase && (
         <div
-          className="h-full w-full transition-all duration-500"
+          className="relative h-full w-full transition-all duration-500"
           style={{ background: activePalette.cssFallback }}
-        />
+        >
+          {/* Luxury zero-WebGL illustrated 3D-feel SVG diorama (cards, crown, dice, luminous heart) */}
+          <svg
+            viewBox="0 0 960 380"
+            preserveAspectRatio="xMidYMid slice"
+            className="h-full w-full opacity-45"
+          >
+            <defs>
+              <radialGradient id="gg2d-hero-glow" cx="50%" cy="46%" r="48%">
+                <stop offset="0%" stopColor={activePalette.secondaryHexCss} stopOpacity="0.45" />
+                <stop offset="55%" stopColor={activePalette.accentHexCss} stopOpacity="0.16" />
+                <stop offset="100%" stopColor="#000000" stopOpacity="0" />
+              </radialGradient>
+            </defs>
+            <rect width="960" height="380" fill="url(#gg2d-hero-glow)" />
+
+            {/* Decorative orbital rings */}
+            <ellipse
+              cx="490"
+              cy="195"
+              rx="310"
+              ry="120"
+              fill="none"
+              stroke={activePalette.secondaryHexCss}
+              strokeOpacity="0.22"
+              strokeWidth="1.5"
+              strokeDasharray="6 8"
+            />
+
+            {/* Stylized Ace of Hearts & King of Spades cards */}
+            <g transform="translate(115 62) rotate(-14)">
+              <rect x="0" y="0" width="68" height="96" rx="10" fill="#FFFDF9" fillOpacity="0.22" stroke="#FDE68A" strokeOpacity="0.6" strokeWidth="2" />
+              <text x="12" y="26" fill="#FDE68A" fontSize="18" fontWeight="900">A♥</text>
+              <text x="23" y="68" fill="#FDA4AF" fontSize="34" fontWeight="900">♥</text>
+            </g>
+            <g transform="translate(175 186) rotate(11)">
+              <rect x="0" y="0" width="64" height="90" rx="10" fill="#FFFDF9" fillOpacity="0.16" stroke="#FFFFFF" strokeOpacity="0.45" strokeWidth="1.8" />
+              <text x="11" y="24" fill="#FFFFFF" fontSize="16" fontWeight="900">K♠</text>
+              <text x="22" y="64" fill="#FFFFFF" fillOpacity="0.85" fontSize="30" fontWeight="900">♠</text>
+            </g>
+
+            {/* Crystal Heart centerpiece watermark */}
+            <path
+              d="M490 258 C432 212 424 156 458 140 C476 132 486 146 490 156 C494 146 504 132 522 140 C556 156 548 212 490 258 Z"
+              fill={activePalette.accentHexCss}
+              fillOpacity="0.34"
+              stroke="#FFF7ED"
+              strokeOpacity="0.55"
+              strokeWidth="2.5"
+            />
+
+            {/* Royal Crown & Die */}
+            <g transform="translate(765 56) rotate(10)">
+              <path
+                d="M10 46 L18 16 L34 32 L46 10 L58 32 L74 16 L82 46 Z"
+                fill="#FBBF24"
+                fillOpacity="0.45"
+                stroke="#FEF08A"
+                strokeOpacity="0.7"
+                strokeWidth="2"
+                strokeLinejoin="round"
+              />
+              <rect x="12" y="48" width="68" height="8" rx="4" fill="#FDE68A" fillOpacity="0.6" />
+            </g>
+            <g transform="translate(790 228) rotate(-12)">
+              <rect x="0" y="0" width="54" height="54" rx="12" fill="#FFFDF9" fillOpacity="0.22" stroke="#FDE68A" strokeOpacity="0.6" strokeWidth="2" />
+              <circle cx="16" cy="16" r="4" fill="#FEF08A" />
+              <circle cx="38" cy="16" r="4" fill="#FEF08A" />
+              <circle cx="27" cy="27" r="4.5" fill="#FDA4AF" />
+              <circle cx="16" cy="38" r="4" fill="#FEF08A" />
+              <circle cx="38" cy="38" r="4" fill="#FEF08A" />
+            </g>
+          </svg>
+        </div>
       )}
     </div>
   );

@@ -7,6 +7,7 @@ import {
   Group,
   LatheGeometry,
   Mesh,
+  MeshLambertMaterial,
   MeshPhysicalMaterial,
   MeshStandardMaterial,
   PointLight,
@@ -17,7 +18,7 @@ import {
 } from 'three';
 import { getGoldTrimTexture, getWoodBoardTexture } from './ProceduralTextures';
 import { ThreeStageManager } from './ThreeStageManager';
-import { useGraphicsQuality } from './quality';
+import { useEffectiveGraphicsProfile } from './quality';
 
 export interface SpinBottle3DProps {
   spinning: boolean;
@@ -72,7 +73,7 @@ function getBottleHeartLabelTexture(): CanvasTexture {
   return tex;
 }
 
-function createGlassBottleProfile(): LatheGeometry {
+function createGlassBottleProfile(radialSegments: number): LatheGeometry {
   const points: Vector2[] = [
     new Vector2(0.0, -1.2),
     new Vector2(0.42, -1.2),
@@ -88,7 +89,7 @@ function createGlassBottleProfile(): LatheGeometry {
     new Vector2(0.15, 1.5),
     new Vector2(0.14, 1.35),
   ];
-  return new LatheGeometry(points, 32);
+  return new LatheGeometry(points, radialSegments);
 }
 
 function easeOutQuint(t: number): number {
@@ -102,8 +103,9 @@ export function SpinBottle3D({
   onSpinComplete,
   className = '',
 }: SpinBottle3DProps) {
-  const [quality] = useGraphicsQuality();
+  const profile = useEffectiveGraphicsProfile();
   const containerRef = useRef<HTMLDivElement>(null);
+  const stageRef = useRef<ThreeStageManager | null>(null);
   const [fallbackMode, setFallbackMode] = useState(false);
 
   const onCompleteRef = useRef(onSpinComplete);
@@ -154,20 +156,22 @@ export function SpinBottle3D({
       fallbackBaseRef.current = nextDeg;
       setFallbackAngleDeg(nextDeg);
 
-      if (quality === 'off' || fallbackMode) {
+      if (!profile.enableInteractive3D || fallbackMode) {
         const timer = window.setTimeout(() => {
           onCompleteRef.current?.();
         }, Math.round(SPIN_DURATION_SECONDS * 1000));
         return () => window.clearTimeout(timer);
       }
+      stageRef.current?.wake(Math.round(SPIN_DURATION_SECONDS * 1000) + 120);
     } else if (!spinning && !animStateRef.current.active) {
       animStateRef.current.currentAngle = targetAngleRad;
       animStateRef.current.endAngle = targetAngleRad;
+      stageRef.current?.wake(80);
     }
-  }, [spinning, targetAngleRad, quality, fallbackMode]);
+  }, [spinning, targetAngleRad, profile.enableInteractive3D, fallbackMode]);
 
   useEffect(() => {
-    if (quality === 'off') {
+    if (!profile.enableInteractive3D) {
       setFallbackMode(true);
       return;
     }
@@ -176,9 +180,10 @@ export function SpinBottle3D({
     if (!container) return;
 
     const stage = ThreeStageManager.create(container, {
-      quality,
+      quality: profile.quality,
       fov: 38,
       alpha: true,
+      pauseWhenOffscreen: true,
       toneMappingExposure: 1.12,
       onContextLost: () => setFallbackMode(true),
     });
@@ -187,6 +192,7 @@ export function SpinBottle3D({
       setFallbackMode(true);
       return;
     }
+    stageRef.current = stage;
     setFallbackMode(false);
 
     stage.camera.position.set(0, 6.2, 4.5);
@@ -204,32 +210,42 @@ export function SpinBottle3D({
     goldRim.position.set(3.0, 2.0, 2.5);
     stage.scene.add(ambient, keyLight, roseRim, goldRim);
 
+    const useLite = profile.useLiteMaterials;
+    const radialSegs = useLite ? 20 : 32;
+
     // Wooden Coaster Base
     const wood = getWoodBoardTexture('walnut');
-    const coasterMat = new MeshStandardMaterial({
-      map: wood.map,
-      bumpMap: wood.bumpMap,
-      bumpScale: 0.03,
-      roughness: 0.58,
-      metalness: 0.08,
-    });
-    const coaster = new Mesh(new CylinderGeometry(2.18, 2.28, 0.22, 48), coasterMat);
+    const coasterMat = useLite
+      ? new MeshLambertMaterial({ map: wood.map })
+      : new MeshStandardMaterial({
+          map: wood.map,
+          bumpMap: wood.bumpMap,
+          bumpScale: 0.03,
+          roughness: 0.58,
+          metalness: 0.08,
+        });
+    const coaster = new Mesh(new CylinderGeometry(2.18, 2.28, 0.22, useLite ? 28 : 48), coasterMat);
     coaster.position.y = -0.14;
     stage.scene.add(coaster);
 
     // Gold decorative compass ring on coaster
-    const goldMat = new MeshStandardMaterial({
-      map: getGoldTrimTexture(),
-      color: 0xfbbf24,
-      metalness: 0.78,
-      roughness: 0.24,
-    });
-    const rimRing = new Mesh(new TorusGeometry(2.05, 0.045, 12, 56), goldMat);
+    const goldMat = useLite
+      ? new MeshLambertMaterial({
+          map: getGoldTrimTexture(),
+          color: 0xfbbf24,
+        })
+      : new MeshStandardMaterial({
+          map: getGoldTrimTexture(),
+          color: 0xfbbf24,
+          metalness: 0.78,
+          roughness: 0.24,
+        });
+    const rimRing = new Mesh(new TorusGeometry(2.05, 0.045, 10, useLite ? 32 : 56), goldMat);
     rimRing.rotation.x = Math.PI * 0.5;
     rimRing.position.y = -0.02;
     stage.scene.add(rimRing);
 
-    const tickGeom = new SphereGeometry(0.055, 10, 10);
+    const tickGeom = new SphereGeometry(0.055, 8, 8);
     for (let i = 0; i < 8; i++) {
       const a = (i / 8) * Math.PI * 2;
       const tick = new Mesh(tickGeom, goldMat);
@@ -247,18 +263,28 @@ export function SpinBottle3D({
     bottleGroup.rotation.z = -Math.PI * 0.5;
     pivot.add(bottleGroup);
 
-    const glassMat = new MeshPhysicalMaterial({
-      color: 0x0d9488,
-      emissive: 0x042f2e,
-      emissiveIntensity: 0.22,
-      metalness: 0.08,
-      roughness: 0.08,
-      clearcoat: 1.0,
-      clearcoatRoughness: 0.05,
-      transparent: true,
-      opacity: 0.78,
-    });
-    const glassBody = new Mesh(createGlassBottleProfile(), glassMat);
+    const glassMat = useLite
+      ? new MeshStandardMaterial({
+          color: 0x0d9488,
+          emissive: 0x042f2e,
+          emissiveIntensity: 0.24,
+          metalness: 0.14,
+          roughness: 0.14,
+          transparent: true,
+          opacity: 0.78,
+        })
+      : new MeshPhysicalMaterial({
+          color: 0x0d9488,
+          emissive: 0x042f2e,
+          emissiveIntensity: 0.22,
+          metalness: 0.08,
+          roughness: 0.08,
+          clearcoat: 1.0,
+          clearcoatRoughness: 0.05,
+          transparent: true,
+          opacity: 0.78,
+        });
+    const glassBody = new Mesh(createGlassBottleProfile(radialSegs), glassMat);
     bottleGroup.add(glassBody);
 
     // Warm rose-elixir inner glow inside lower half of bottle
@@ -271,40 +297,39 @@ export function SpinBottle3D({
       transparent: true,
       opacity: 0.72,
     });
-    const liquidMesh = new Mesh(new CylinderGeometry(0.41, 0.41, 0.96, 24), liquidMat);
+    const liquidMesh = new Mesh(new CylinderGeometry(0.41, 0.41, 0.96, radialSegs), liquidMat);
     liquidMesh.position.y = -0.58;
     bottleGroup.add(liquidMesh);
 
     // Romantic Heart Label around belly
-    const labelMat = new MeshStandardMaterial({
-      map: getBottleHeartLabelTexture(),
-      roughness: 0.42,
-      metalness: 0.06,
-    });
-    const labelMesh = new Mesh(new CylinderGeometry(0.508, 0.508, 0.56, 32, 1, true), labelMat);
+    const labelMat = useLite
+      ? new MeshLambertMaterial({ map: getBottleHeartLabelTexture() })
+      : new MeshStandardMaterial({
+          map: getBottleHeartLabelTexture(),
+          roughness: 0.42,
+          metalness: 0.06,
+        });
+    const labelMesh = new Mesh(new CylinderGeometry(0.508, 0.508, 0.56, radialSegs, 1, true), labelMat);
     labelMesh.position.y = -0.34;
     labelMesh.rotation.y = Math.PI * 0.5;
     bottleGroup.add(labelMesh);
 
     // Wooden Cork stopper
-    const corkMat = new MeshStandardMaterial({
-      color: 0xc28a52,
-      roughness: 0.85,
-      metalness: 0.02,
-    });
-    const corkMesh = new Mesh(new CylinderGeometry(0.145, 0.125, 0.34, 20), corkMat);
+    const corkMat = new MeshLambertMaterial({ color: 0xc28a52 });
+    const corkMesh = new Mesh(new CylinderGeometry(0.145, 0.125, 0.34, 16), corkMat);
     corkMesh.position.y = 1.56;
     bottleGroup.add(corkMesh);
 
     // Glowing gold tip ring around neck lip to emphasize pointing direction
-    const neckRing = new Mesh(new TorusGeometry(0.2, 0.026, 10, 24), goldMat);
+    const neckRing = new Mesh(new TorusGeometry(0.2, 0.026, 8, radialSegs), goldMat);
     neckRing.rotation.x = Math.PI * 0.5;
     neckRing.position.y = 1.44;
     bottleGroup.add(neckRing);
 
     pivot.rotation.y = -animStateRef.current.currentAngle;
 
-    stage.startLoop((dt, elapsed) => {
+    // On-demand 60fps spin loop: renders at 60fps while spinning, then sleeps at 0fps when settled!
+    stage.startDemandLoop((dt, elapsed) => {
       const anim = animStateRef.current;
 
       if (anim.active) {
@@ -317,32 +342,37 @@ export function SpinBottle3D({
         const speedEnergy = 1 - progress;
         bottleGroup.rotation.x = Math.sin(elapsed * 24) * 0.055 * speedEnergy;
         pivot.position.y = 0.48 + Math.sin(progress * Math.PI) * 0.08;
+        pivot.rotation.y = -anim.currentAngle;
 
         if (progress >= 1) {
           anim.active = false;
           anim.currentAngle = anim.endAngle;
           bottleGroup.rotation.x = 0;
           pivot.position.y = 0.48;
+          pivot.rotation.y = -anim.currentAngle;
           if (!anim.completedForSpin) {
             anim.completedForSpin = true;
             onCompleteRef.current?.();
           }
+          return false;
         }
-      } else {
-        // Gentle idle float shimmer
-        bottleGroup.rotation.x = Math.sin(elapsed * 1.4) * 0.03;
+        return true;
       }
 
+      bottleGroup.rotation.x = 0;
+      pivot.position.y = 0.48;
       // Three.js Y-rotation is counter-clockwise looking down; negate to match CSS/screen clockwise rad
       pivot.rotation.y = -anim.currentAngle;
+      return false;
     });
 
     return () => {
+      stageRef.current = null;
       stage.dispose();
     };
-  }, [quality]);
+  }, [profile.enableInteractive3D, profile.quality, profile.useLiteMaterials]);
 
-  const show2D = fallbackMode || quality === 'off';
+  const show2D = fallbackMode || !profile.enableInteractive3D;
 
   return (
     <div

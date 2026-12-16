@@ -44,6 +44,7 @@ import type { ConnectionStatus } from '../../transport/types';
 import { soundManager } from '../../utils/sound';
 import { buildInviteUrl } from '../../utils/storage';
 import { GameTable3DBackdrop } from '../../three';
+import { getCanvas2DMaxDpr } from '../../three/quality';
 import { GraphicsQualityToggle } from '../shared/GraphicsQualityToggle';
 
 export interface AirHockeyGameProps {
@@ -115,11 +116,20 @@ function drawMallet(
   radius: number,
   primaryHex: string,
   glowHex: string,
+  haloRgba: string,
   emoji: string
 ): void {
   ctx.save();
-  ctx.shadowColor = glowHex;
-  ctx.shadowBlur = 18;
+
+  // Fast radial outer neon halo (zero shadowBlur!)
+  const haloRadius = radius * 1.52;
+  const haloGrad = ctx.createRadialGradient(x, y, radius * 0.65, x, y, haloRadius);
+  haloGrad.addColorStop(0, haloRgba);
+  haloGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+  ctx.beginPath();
+  ctx.arc(x, y, haloRadius, 0, Math.PI * 2);
+  ctx.fillStyle = haloGrad;
+  ctx.fill();
 
   // Outer mallet rim
   const bodyGrad = ctx.createRadialGradient(x - radius * 0.25, y - radius * 0.25, 4, x, y, radius);
@@ -136,7 +146,6 @@ function drawMallet(
   ctx.stroke();
 
   // Inner raised handle ring
-  ctx.shadowBlur = 0;
   ctx.beginPath();
   ctx.arc(x, y, radius * 0.58, 0, Math.PI * 2);
   ctx.fillStyle = 'rgba(255,255,255,0.22)';
@@ -153,22 +162,25 @@ function drawMallet(
   ctx.restore();
 }
 
-function renderAirHockeyFrame(
-  ctx: CanvasRenderingContext2D,
-  rink: AirHockeyRinkState,
-  trail: TrailPoint[],
-  sparks: SparkParticle[],
-  leftEmoji: string,
-  rightEmoji: string,
-  goalFlashAlpha: number,
-  goalFlashSide: AirHockeySide | null
-): void {
-  const W = rink.width;
-  const H = rink.height;
+function buildAirHockeyBgCanvas(
+  pixelW: number,
+  pixelH: number,
+  goalHalfHeight: number
+): HTMLCanvasElement {
+  const off = document.createElement('canvas');
+  off.width = pixelW;
+  off.height = pixelH;
+  const ctx = off.getContext('2d');
+  if (!ctx) return off;
+
+  const W = AIR_HOCKEY_WIDTH;
+  const H = AIR_HOCKEY_HEIGHT;
   const CX = AIR_HOCKEY_CENTER_X;
   const CY = AIR_HOCKEY_CENTER_Y;
-  const goalTop = CY - rink.goalHalfHeight;
-  const goalBottom = CY + rink.goalHalfHeight;
+  const goalTop = CY - goalHalfHeight;
+  const goalBottom = CY + goalHalfHeight;
+
+  ctx.setTransform(pixelW / W, 0, 0, pixelH / H, 0, 0);
 
   // 1. Glossy Midnight-Ice Rink Surface
   const iceGrad = ctx.createLinearGradient(0, 0, W, H);
@@ -219,7 +231,7 @@ function renderAirHockeyFrame(
 
   // Left Goal Crease (Rose-Coral)
   ctx.beginPath();
-  ctx.arc(0, CY, rink.goalHalfHeight + 22, -Math.PI / 2, Math.PI / 2);
+  ctx.arc(0, CY, goalHalfHeight + 22, -Math.PI / 2, Math.PI / 2);
   ctx.fillStyle = 'rgba(255, 107, 139, 0.1)';
   ctx.fill();
   ctx.strokeStyle = 'rgba(255, 107, 139, 0.55)';
@@ -228,7 +240,7 @@ function renderAirHockeyFrame(
 
   // Right Goal Crease (Sky-Blue)
   ctx.beginPath();
-  ctx.arc(W, CY, rink.goalHalfHeight + 22, Math.PI / 2, (Math.PI * 3) / 2);
+  ctx.arc(W, CY, goalHalfHeight + 22, Math.PI / 2, (Math.PI * 3) / 2);
   ctx.fillStyle = 'rgba(56, 189, 248, 0.1)';
   ctx.fill();
   ctx.strokeStyle = 'rgba(56, 189, 248, 0.55)';
@@ -236,30 +248,48 @@ function renderAirHockeyFrame(
   ctx.stroke();
   ctx.restore();
 
-  // 3. Outer Glowing Rails & Illuminated Goal Mouths
+  // 3. Outer Glowing Rails & Illuminated Goal Mouths (layered soft neon strokes, zero shadowBlur)
   ctx.save();
-  ctx.lineWidth = 10;
-  // Top & bottom left-half rose rails
-  ctx.strokeStyle = '#FF6B8B';
-  ctx.beginPath();
-  ctx.moveTo(CX, 5);
-  ctx.lineTo(5, 5);
-  ctx.lineTo(5, goalTop);
-  ctx.moveTo(5, goalBottom);
-  ctx.lineTo(5, H - 5);
-  ctx.lineTo(CX, H - 5);
-  ctx.stroke();
+  const traceLeftRail = () => {
+    ctx.beginPath();
+    ctx.moveTo(CX, 5);
+    ctx.lineTo(5, 5);
+    ctx.lineTo(5, goalTop);
+    ctx.moveTo(5, goalBottom);
+    ctx.lineTo(5, H - 5);
+    ctx.lineTo(CX, H - 5);
+  };
+  const traceRightRail = () => {
+    ctx.beginPath();
+    ctx.moveTo(CX, 5);
+    ctx.lineTo(W - 5, 5);
+    ctx.lineTo(W - 5, goalTop);
+    ctx.moveTo(W - 5, goalBottom);
+    ctx.lineTo(W - 5, H - 5);
+    ctx.lineTo(CX, H - 5);
+  };
 
-  // Top & bottom right-half sky rails
-  ctx.strokeStyle = '#38BDF8';
-  ctx.beginPath();
-  ctx.moveTo(CX, 5);
-  ctx.lineTo(W - 5, 5);
-  ctx.lineTo(W - 5, goalTop);
-  ctx.moveTo(W - 5, goalBottom);
-  ctx.lineTo(W - 5, H - 5);
-  ctx.lineTo(CX, H - 5);
-  ctx.stroke();
+  for (const [lw, col] of [
+    [22, 'rgba(255, 107, 139, 0.16)'],
+    [14, 'rgba(255, 107, 139, 0.34)'],
+    [10, '#FF6B8B'],
+  ] as const) {
+    ctx.lineWidth = lw;
+    ctx.strokeStyle = col;
+    traceLeftRail();
+    ctx.stroke();
+  }
+
+  for (const [lw, col] of [
+    [22, 'rgba(56, 189, 248, 0.16)'],
+    [14, 'rgba(56, 189, 248, 0.34)'],
+    [10, '#38BDF8'],
+  ] as const) {
+    ctx.lineWidth = lw;
+    ctx.strokeStyle = col;
+    traceRightRail();
+    ctx.stroke();
+  }
 
   // Glowing Goal Slots
   ctx.fillStyle = 'rgba(244, 63, 94, 0.45)';
@@ -267,13 +297,17 @@ function renderAirHockeyFrame(
   ctx.fillStyle = 'rgba(14, 165, 233, 0.45)';
   ctx.fillRect(W - 10, goalTop, 10, goalBottom - goalTop);
 
-  // Goal Posts
-  for (const [px, py, col] of [
-    [6, goalTop, '#FDA4AF'],
-    [6, goalBottom, '#FDA4AF'],
-    [W - 6, goalTop, '#7DD3FC'],
-    [W - 6, goalBottom, '#7DD3FC'],
+  // Goal Posts with soft outer ring
+  for (const [px, py, halo, col] of [
+    [6, goalTop, 'rgba(253, 164, 175, 0.32)', '#FDA4AF'],
+    [6, goalBottom, 'rgba(253, 164, 175, 0.32)', '#FDA4AF'],
+    [W - 6, goalTop, 'rgba(125, 211, 252, 0.32)', '#7DD3FC'],
+    [W - 6, goalBottom, 'rgba(125, 211, 252, 0.32)', '#7DD3FC'],
   ] as const) {
+    ctx.beginPath();
+    ctx.arc(px, py, 12, 0, Math.PI * 2);
+    ctx.fillStyle = halo;
+    ctx.fill();
     ctx.beginPath();
     ctx.arc(px, py, 7, 0, Math.PI * 2);
     ctx.fillStyle = col;
@@ -281,7 +315,31 @@ function renderAirHockeyFrame(
   }
   ctx.restore();
 
-  // 4. Puck Glowing Comet Trail
+  return off;
+}
+
+function renderAirHockeyFrame(
+  ctx: CanvasRenderingContext2D,
+  bgCanvas: HTMLCanvasElement,
+  canvasPixelW: number,
+  canvasPixelH: number,
+  rink: AirHockeyRinkState,
+  trail: TrailPoint[],
+  sparks: SparkParticle[],
+  leftEmoji: string,
+  rightEmoji: string,
+  goalFlashAlpha: number,
+  goalFlashSide: AirHockeySide | null
+): void {
+  const W = rink.width;
+  const H = rink.height;
+
+  // 1. 1:1 Pixel-Aligned Blit of Cached Static Rink Background
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.drawImage(bgCanvas, 0, 0);
+  ctx.setTransform(canvasPixelW / W, 0, 0, canvasPixelH / H, 0, 0);
+
+  // 2. Puck Glowing Comet Trail
   if (trail.length > 1) {
     for (let i = 0; i < trail.length; i++) {
       const pt = trail[i];
@@ -293,24 +351,44 @@ function renderAirHockeyFrame(
     }
   }
 
-  // 5. Collision & Goal Spark Particles
-  for (const p of sparks) {
-    const alpha = Math.max(0, p.life / p.maxLife);
+  // 3. Collision & Goal Spark Particles (2-ring translucent neon bloom, ZERO shadowBlur!)
+  if (sparks.length > 0) {
     ctx.save();
-    ctx.globalAlpha = alpha;
-    ctx.beginPath();
-    ctx.arc(p.x, p.y, p.size * (0.4 + alpha * 0.6), 0, Math.PI * 2);
-    ctx.fillStyle = p.color;
-    ctx.shadowColor = p.color;
-    ctx.shadowBlur = 10;
-    ctx.fill();
+    for (const p of sparks) {
+      const alpha = Math.max(0, p.life / p.maxLife);
+      const r = p.size * (0.4 + alpha * 0.6);
+      ctx.fillStyle = p.color;
+      ctx.globalAlpha = alpha * 0.24;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, r * 2.15, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.globalAlpha = alpha;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
+      ctx.fill();
+    }
     ctx.restore();
   }
 
-  // 6. Glowing Puck
+  // 4. Glowing Puck (radial neon halo, ZERO shadowBlur!)
   ctx.save();
-  ctx.shadowColor = '#FBBF24';
-  ctx.shadowBlur = 20;
+  const puckHaloR = rink.puck.radius * 1.95;
+  const puckHalo = ctx.createRadialGradient(
+    rink.puck.x,
+    rink.puck.y,
+    rink.puck.radius * 0.45,
+    rink.puck.x,
+    rink.puck.y,
+    puckHaloR
+  );
+  puckHalo.addColorStop(0, 'rgba(251, 191, 36, 0.42)');
+  puckHalo.addColorStop(1, 'rgba(251, 191, 36, 0)');
+  ctx.beginPath();
+  ctx.arc(rink.puck.x, rink.puck.y, puckHaloR, 0, Math.PI * 2);
+  ctx.fillStyle = puckHalo;
+  ctx.fill();
+
   const puckGrad = ctx.createRadialGradient(
     rink.puck.x - 6,
     rink.puck.y - 6,
@@ -332,7 +410,7 @@ function renderAirHockeyFrame(
   ctx.stroke();
   ctx.restore();
 
-  // 7. Left (Rose) & Right (Sky) Mallets
+  // 5. Left (Rose) & Right (Sky) Mallets
   drawMallet(
     ctx,
     rink.leftPaddle.x,
@@ -340,6 +418,7 @@ function renderAirHockeyFrame(
     rink.leftPaddle.radius,
     '#FB7185',
     '#E11D48',
+    'rgba(225, 29, 72, 0.36)',
     leftEmoji
   );
   drawMallet(
@@ -349,10 +428,11 @@ function renderAirHockeyFrame(
     rink.rightPaddle.radius,
     '#38BDF8',
     '#0284C7',
+    'rgba(2, 132, 199, 0.36)',
     rightEmoji
   );
 
-  // 8. Pre-serve Countdown Ring
+  // 6. Pre-serve Countdown Ring
   if (rink.countdownSec > 0.05) {
     ctx.save();
     ctx.beginPath();
@@ -371,7 +451,7 @@ function renderAirHockeyFrame(
     ctx.restore();
   }
 
-  // 9. Goal Flash Overlay
+  // 7. Goal Flash Overlay
   if (goalFlashAlpha > 0.02 && goalFlashSide) {
     ctx.save();
     ctx.fillStyle =
@@ -416,6 +496,12 @@ export function AirHockeyGame({
 
   const stageRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const bgCacheRef = useRef<{
+    canvas: HTMLCanvasElement;
+    w: number;
+    h: number;
+    goalHalfHeight: number;
+  } | null>(null);
   const [canvasDims, setCanvasDims] = useState<{ w: number; h: number }>({ w: 600, h: 336 });
 
   const [showChatDrawer, setShowChatDrawer] = useState(false);
@@ -667,28 +753,39 @@ export function AirHockeyGame({
         goalFlashRef.current.alpha = Math.max(0, goalFlashRef.current.alpha - dt * 1.9);
       }
 
-      // Render HiDPI canvas frame
+      // Render HiDPI canvas frame (DPR capped for silky 60fps on iPhone Safari!)
       const canvas = canvasRef.current;
       if (canvas) {
-        const ctx = canvas.getContext('2d');
+        const ctx = canvas.getContext('2d', { alpha: false });
         if (ctx) {
-          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          const dpr = Math.min(window.devicePixelRatio || 1, getCanvas2DMaxDpr());
           const targetW = Math.max(1, Math.round(canvas.clientWidth * dpr));
           const targetH = Math.max(1, Math.round(canvas.clientHeight * dpr));
           if (canvas.width !== targetW || canvas.height !== targetH) {
             canvas.width = targetW;
             canvas.height = targetH;
           }
-          ctx.setTransform(
-            canvas.width / AIR_HOCKEY_WIDTH,
-            0,
-            0,
-            canvas.height / AIR_HOCKEY_HEIGHT,
-            0,
-            0
-          );
+          const goalHalfH = rinkRef.current.goalHalfHeight;
+          let cached = bgCacheRef.current;
+          if (
+            !cached ||
+            cached.w !== targetW ||
+            cached.h !== targetH ||
+            cached.goalHalfHeight !== goalHalfH
+          ) {
+            cached = {
+              canvas: buildAirHockeyBgCanvas(targetW, targetH, goalHalfH),
+              w: targetW,
+              h: targetH,
+              goalHalfHeight: goalHalfH,
+            };
+            bgCacheRef.current = cached;
+          }
           renderAirHockeyFrame(
             ctx,
+            cached.canvas,
+            canvas.width,
+            canvas.height,
             rinkRef.current,
             trailRef.current,
             sparksRef.current,

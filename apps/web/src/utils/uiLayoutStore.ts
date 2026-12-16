@@ -670,19 +670,17 @@ function isVisibleEnoughForEdit(el: HTMLElement): boolean {
 }
 
 export function discoverEditableSlots(stageRoot: HTMLElement): DiscoveredSlot[] {
-  // 1. Smart fallback tagging before querying: untagged <header>
+  // PHASE 1 (READ-ONLY): Inspect fallback candidates before mutating any attributes
   const firstHeader = stageRoot.querySelector('header');
-  if (
+  const headerToTag =
     firstHeader instanceof HTMLElement &&
     !isInsideEditorChrome(firstHeader) &&
     !firstHeader.hasAttribute('data-ui-slot') &&
     !firstHeader.querySelector('[data-ui-slot]')
-  ) {
-    firstHeader.setAttribute('data-ui-slot', 'header');
-    firstHeader.setAttribute('data-ui-label', DEFAULT_SLOT_LABELS.header);
-  }
+      ? firstHeader
+      : null;
 
-  // 2. Smart fallback tagging for untagged direct <main> visible sections (up to 4)
+  const mainChildrenToTag: Array<{ el: HTMLElement; slotId: string; label: string }> = [];
   const mainEl = stageRoot.querySelector('main');
   if (mainEl instanceof HTMLElement && !isInsideEditorChrome(mainEl)) {
     const existingMainSlots = mainEl.querySelectorAll('[data-ui-slot]');
@@ -703,23 +701,38 @@ export function discoverEditableSlots(stageRoot: HTMLElement): DiscoveredSlot[] 
           : autoCount === 1
             ? DEFAULT_SLOT_LABELS.board
             : `Khu Vực ${autoCount}`;
-        child.setAttribute('data-ui-slot', autoSlotId);
-        child.setAttribute('data-ui-label', autoLabel);
+        mainChildrenToTag.push({ el: child, slotId: autoSlotId, label: autoLabel });
       }
     }
   }
 
-  // 3. Collect all non-nested [data-ui-slot] elements outside editor chrome
-  const rawNodes = stageRoot.querySelectorAll('[data-ui-slot]');
-  const usedIds = new Set<string>();
-  const discovered: DiscoveredSlot[] = [];
+  // PHASE 2 (WRITE-ONLY): Apply fallback data-ui-slot attributes in one batch
+  if (headerToTag) {
+    headerToTag.setAttribute('data-ui-slot', 'header');
+    headerToTag.setAttribute('data-ui-label', DEFAULT_SLOT_LABELS.header);
+  }
+  for (const item of mainChildrenToTag) {
+    item.el.setAttribute('data-ui-slot', item.slotId);
+    item.el.setAttribute('data-ui-label', item.label);
+  }
 
+  // PHASE 3 (BATCHED READ-ONLY): Collect non-nested [data-ui-slot] candidates & measure visibility together
+  const rawNodes = stageRoot.querySelectorAll('[data-ui-slot]');
+  const candidates: HTMLElement[] = [];
   for (const node of Array.from(rawNodes)) {
     if (!(node instanceof HTMLElement)) continue;
     if (isInsideEditorChrome(node)) continue;
     if (hasSlotAncestorInside(node, stageRoot)) continue;
-    if (!isVisibleEnoughForEdit(node)) continue;
+    candidates.push(node);
+  }
 
+  const visibility = candidates.map((el) => isVisibleEnoughForEdit(el));
+  const usedIds = new Set<string>();
+  const discovered: DiscoveredSlot[] = [];
+
+  for (let i = 0; i < candidates.length; i++) {
+    if (!visibility[i]) continue;
+    const node = candidates[i];
     const baseId = node.getAttribute('data-ui-slot')?.trim();
     if (!baseId) continue;
 
@@ -771,30 +784,110 @@ function restoreOriginals(el: HTMLElement): void {
   delete el.dataset.uiOrigOutline;
 }
 
+/**
+ * Pure write-only cleanup pass stripping any inline layout transforms managed by the HUD Editor.
+ * Performs ZERO layout reads (no getBoundingClientRect / getComputedStyle).
+ */
+export function clearStageLayoutTransforms(stageRoot: HTMLElement): void {
+  const managed = stageRoot.querySelectorAll('[data-ui-layout-managed="true"]');
+  for (const node of Array.from(managed)) {
+    if (node instanceof HTMLElement) {
+      restoreOriginals(node);
+    }
+  }
+}
+
+function setStyleIfChanged(
+  style: CSSStyleDeclaration,
+  prop: 'translate' | 'scale' | 'zIndex' | 'opacity' | 'visibility' | 'pointerEvents' | 'outline',
+  value: string,
+): void {
+  if (style[prop] !== value) {
+    style[prop] = value;
+  }
+}
+
+interface PendingSlotWrite {
+  element: HTMLElement;
+  transform: UiBlockTransform | null;
+  origTranslate: string;
+  origScale: string;
+  origOpacity: string;
+  origZIndex: string;
+  origVisibility: string;
+  origPointerEvents: string;
+  origOutline: string;
+  alreadyManaged: boolean;
+}
+
 export function applyLayoutToStage(
   stageRoot: HTMLElement,
   layout: GameUiLayout,
   isEditing: boolean,
 ): DiscoveredSlot[] {
-  const slots = discoverEditableSlots(stageRoot);
-  const stageRect = stageRoot.getBoundingClientRect();
-  // Prefer clientWidth/clientHeight so CSS scale() on the Desktop Phone Emulator Frame stays 1:1 exact
-  const stageW = Math.max(1, stageRoot.clientWidth || stageRect.width);
-  const stageH = Math.max(1, stageRoot.clientHeight || stageRect.height);
+  // Fast dormant short-circuit when not editing and no custom layout entries exist
+  if (!isEditing && Object.keys(layout).length === 0) {
+    clearStageLayoutTransforms(stageRoot);
+    return [];
+  }
 
+  // =========================================================================
+  // PASS 1 (READ-ONLY): Discover slots, measure stage once, snapshot originals
+  // =========================================================================
+  const slots = discoverEditableSlots(stageRoot);
+  const clientW = stageRoot.clientWidth;
+  const clientH = stageRoot.clientHeight;
+  let stageW = clientW;
+  let stageH = clientH;
+  if (stageW <= 0 || stageH <= 0) {
+    const stageRect = stageRoot.getBoundingClientRect();
+    stageW = Math.max(1, clientW || stageRect.width);
+    stageH = Math.max(1, clientH || stageRect.height);
+  }
+
+  const previouslyManaged = Array.from(
+    stageRoot.querySelectorAll('[data-ui-layout-managed="true"]'),
+  );
   const activeElements = new Set<HTMLElement>();
+  const pendingWrites: PendingSlotWrite[] = [];
 
   for (const slot of slots) {
-    activeElements.add(slot.element);
+    const el = slot.element;
+    activeElements.add(el);
     const rawTransform = layout[slot.slotId];
     const t = rawTransform ? sanitizeTransform(rawTransform) : null;
+    const effective = t && !isDefaultTransform(t) ? t : null;
+    const alreadyManaged = el.dataset.uiLayoutManaged === 'true';
 
-    if (!t || isDefaultTransform(t)) {
-      restoreOriginals(slot.element);
+    pendingWrites.push({
+      element: el,
+      transform: effective,
+      alreadyManaged,
+      origTranslate: alreadyManaged ? (el.dataset.uiOrigTranslate ?? '') : (el.style.translate || ''),
+      origScale: alreadyManaged ? (el.dataset.uiOrigScale ?? '') : (el.style.scale || ''),
+      origOpacity: alreadyManaged ? (el.dataset.uiOrigOpacity ?? '') : (el.style.opacity || ''),
+      origZIndex: alreadyManaged ? (el.dataset.uiOrigZIndex ?? '') : (el.style.zIndex || ''),
+      origVisibility: alreadyManaged ? (el.dataset.uiOrigVisibility ?? '') : (el.style.visibility || ''),
+      origPointerEvents: alreadyManaged
+        ? (el.dataset.uiOrigPointerEvents ?? '')
+        : (el.style.pointerEvents || ''),
+      origOutline: alreadyManaged ? (el.dataset.uiOrigOutline ?? '') : (el.style.outline || ''),
+    });
+  }
+
+  // =========================================================================
+  // PASS 2 (WRITE-ONLY): Apply all inline styles & dataset mutations in one batch
+  // =========================================================================
+  for (const item of pendingWrites) {
+    const { element: el, transform: t } = item;
+    if (!t) {
+      if (item.alreadyManaged) restoreOriginals(el);
       continue;
     }
 
-    captureOriginalsIfNeeded(slot.element);
+    if (!item.alreadyManaged) {
+      captureOriginalsIfNeeded(el);
+    }
 
     const tx = round2((t.dxPct / 100) * stageW);
     const ty = round2((t.dyPct / 100) * stageH);
@@ -804,44 +897,50 @@ export function applyLayoutToStage(
     const isUnitScale = Math.abs(effX - 1) < 0.005 && Math.abs(effY - 1) < 0.005;
 
     // CSS individual translate/scale properties NEVER clobber Tailwind transform classes!
-    slot.element.style.translate =
-      Math.abs(tx) > 0.01 || Math.abs(ty) > 0.01 ? `${tx}px ${ty}px` : slot.element.dataset.uiOrigTranslate ?? '';
-    slot.element.style.scale = isUnitScale
-      ? (slot.element.dataset.uiOrigScale ?? '')
-      : `${effX.toFixed(3)} ${effY.toFixed(3)}`;
-
-    if (t.zIndex !== 0) {
-      slot.element.style.zIndex = String(20 + t.zIndex);
-    } else {
-      slot.element.style.zIndex = slot.element.dataset.uiOrigZIndex ?? '';
-    }
+    setStyleIfChanged(
+      el.style,
+      'translate',
+      Math.abs(tx) > 0.01 || Math.abs(ty) > 0.01 ? `${tx}px ${ty}px` : item.origTranslate,
+    );
+    setStyleIfChanged(
+      el.style,
+      'scale',
+      isUnitScale ? item.origScale : `${effX.toFixed(3)} ${effY.toFixed(3)}`,
+    );
+    setStyleIfChanged(
+      el.style,
+      'zIndex',
+      t.zIndex !== 0 ? String(20 + t.zIndex) : item.origZIndex,
+    );
 
     if (t.hidden) {
-      slot.element.dataset.uiLayoutHidden = 'true';
+      if (el.dataset.uiLayoutHidden !== 'true') el.dataset.uiLayoutHidden = 'true';
       if (isEditing) {
-        slot.element.style.opacity = '0.22';
-        slot.element.style.visibility = 'visible';
-        slot.element.style.pointerEvents = slot.element.dataset.uiOrigPointerEvents ?? '';
-        slot.element.style.outline = '2px dashed rgba(251, 191, 36, 0.78)';
+        setStyleIfChanged(el.style, 'opacity', '0.22');
+        setStyleIfChanged(el.style, 'visibility', 'visible');
+        setStyleIfChanged(el.style, 'pointerEvents', item.origPointerEvents);
+        setStyleIfChanged(el.style, 'outline', '2px dashed rgba(251, 191, 36, 0.78)');
       } else {
-        slot.element.style.opacity = '0';
-        slot.element.style.visibility = 'hidden';
-        slot.element.style.pointerEvents = 'none';
-        slot.element.style.outline = slot.element.dataset.uiOrigOutline ?? '';
+        setStyleIfChanged(el.style, 'opacity', '0');
+        setStyleIfChanged(el.style, 'visibility', 'hidden');
+        setStyleIfChanged(el.style, 'pointerEvents', 'none');
+        setStyleIfChanged(el.style, 'outline', item.origOutline);
       }
     } else {
-      delete slot.element.dataset.uiLayoutHidden;
-      slot.element.style.visibility = slot.element.dataset.uiOrigVisibility ?? '';
-      slot.element.style.pointerEvents = slot.element.dataset.uiOrigPointerEvents ?? '';
-      slot.element.style.outline = slot.element.dataset.uiOrigOutline ?? '';
-      slot.element.style.opacity =
-        Math.abs(t.opacity - 1) > 0.005 ? String(t.opacity) : slot.element.dataset.uiOrigOpacity ?? '';
+      if (el.dataset.uiLayoutHidden !== undefined) delete el.dataset.uiLayoutHidden;
+      setStyleIfChanged(el.style, 'visibility', item.origVisibility);
+      setStyleIfChanged(el.style, 'pointerEvents', item.origPointerEvents);
+      setStyleIfChanged(el.style, 'outline', item.origOutline);
+      setStyleIfChanged(
+        el.style,
+        'opacity',
+        Math.abs(t.opacity - 1) > 0.005 ? String(t.opacity) : item.origOpacity,
+      );
     }
   }
 
   // Restore any previously managed element that is no longer in the active slot set
-  const previouslyManaged = stageRoot.querySelectorAll('[data-ui-layout-managed="true"]');
-  for (const node of Array.from(previouslyManaged)) {
+  for (const node of previouslyManaged) {
     if (node instanceof HTMLElement && !activeElements.has(node)) {
       restoreOriginals(node);
     }

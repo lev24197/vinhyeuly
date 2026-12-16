@@ -8,6 +8,7 @@ import {
   getGameBotAction,
   getGameEngine,
   getGameMeta,
+  hasPendingBotTurn,
   isGameId,
   isGameOver,
   type AnyGameAction,
@@ -69,7 +70,7 @@ export class LocalTransport implements GameTransport {
   private scheduleBotIfNeeded(): void {
     this.clearBotTimer();
     if (!this.snapshot || this.snapshot.status !== 'playing' || !this.snapshot.gameState) return;
-    if (!getGameBotAction(this.snapshot.gameId, this.snapshot.gameState)) return;
+    if (!hasPendingBotTurn(this.snapshot.gameId, this.snapshot.gameState)) return;
 
     const delayMs = getBotDelayMs(this.snapshot.gameId, this.snapshot.gameState);
     this.botTimer = setTimeout(() => {

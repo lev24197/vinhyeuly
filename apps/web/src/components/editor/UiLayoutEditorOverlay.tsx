@@ -539,7 +539,9 @@ export function SelectedBlockInspector({
     if (!selectedSlot) return;
     onBeforeMutate();
     resetBlockTransform(gameId, selectedSlot.slotId);
-    onAfterMutate({ ...layout, [selectedSlot.slotId]: { ...DEFAULT_BLOCK_TRANSFORM } });
+    const nextLayout: GameUiLayout = { ...layout };
+    delete nextLayout[selectedSlot.slotId];
+    onAfterMutate(nextLayout);
   };
 
   const isMobile = dockedMode === 'mobile-floating';
@@ -914,6 +916,7 @@ export function SaveDefaultsModal({
   const handleImportJson = () => {
     const res = importLayoutsJson(importText);
     if (res.ok) {
+      onSyncLayoutToRoom?.(res.file.layouts[gameId] ?? {});
       onLayoutChanged();
       setShowImportPanel(false);
       setImportText('');
@@ -1148,6 +1151,7 @@ export function SaveDefaultsModal({
               onClick={() => {
                 resetGameLayout(gameId);
                 onLayoutChanged();
+                onSyncLayoutToRoom?.({});
                 setStatusBanner({ kind: 'ok', text: `Đã đặt lại bố cục gốc cho game "${gameId}".` });
               }}
               className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-rose-500/20 hover:bg-rose-500/35 text-rose-200 font-bold cursor-pointer"
@@ -1160,6 +1164,7 @@ export function SaveDefaultsModal({
               onClick={() => {
                 resetAllLayouts();
                 onLayoutChanged();
+                onSyncLayoutToRoom?.({});
                 setStatusBanner({ kind: 'ok', text: 'Đã xóa toàn bộ tùy chỉnh cục bộ về mặc định.' });
               }}
               className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-white/8 hover:bg-rose-500/25 text-slate-300 hover:text-rose-200 font-bold cursor-pointer"

@@ -3,13 +3,15 @@ import {
   AmbientLight,
   BoxGeometry,
   DirectionalLight,
+  DoubleSide,
   Euler,
   Mesh,
+  MeshBasicMaterial,
+  MeshLambertMaterial,
   MeshStandardMaterial,
   PointLight,
   Quaternion,
   RingGeometry,
-  DoubleSide,
 } from 'three';
 import { Lock } from 'lucide-react';
 import {
@@ -18,7 +20,7 @@ import {
   getDicePipFaceTextures,
 } from './ProceduralTextures';
 import { ThreeStageManager } from './ThreeStageManager';
-import { useGraphicsQuality } from './quality';
+import { useEffectiveGraphicsProfile } from './quality';
 
 export interface DiceRoller3DProps {
   values: number[];
@@ -168,8 +170,9 @@ export function DiceRoller3D({
   size = 'md',
   className = '',
 }: DiceRoller3DProps) {
-  const [quality] = useGraphicsQuality();
+  const profile = useEffectiveGraphicsProfile();
   const containerRef = useRef<HTMLDivElement>(null);
+  const stageRef = useRef<ThreeStageManager | null>(null);
   const [fallbackMode, setFallbackMode] = useState(false);
 
   const clampedValues = useMemo(() => {
@@ -178,6 +181,10 @@ export function DiceRoller3D({
   }, [values, faceMode]);
 
   const diceCount = clampedValues.length;
+  const valuesKey = clampedValues.join(',');
+  const heldKey = heldIndices.join(',');
+  const wakeSig = `${valuesKey}|${rolling ? 1 : 0}|${heldKey}|${faceMode}`;
+  const prevWakeSigRef = useRef<string>(wakeSig);
 
   const stateRef = useRef({
     values: clampedValues,
@@ -187,16 +194,22 @@ export function DiceRoller3D({
   });
 
   useEffect(() => {
+    const parsedValues = valuesKey ? valuesKey.split(',').map(Number) : [faceMode === 'baucua' ? 0 : 1];
+    const parsedHeld = heldKey ? heldKey.split(',').map(Number) : [];
     stateRef.current = {
-      values: clampedValues,
+      values: parsedValues,
       rolling,
-      heldSet: new Set(heldIndices),
+      heldSet: new Set(parsedHeld),
       faceMode,
     };
-  }, [clampedValues, rolling, heldIndices, faceMode]);
+    if (wakeSig === prevWakeSigRef.current) return;
+    prevWakeSigRef.current = wakeSig;
+    // Wake on-demand 3D renderer ONLY when dice values, rolling state, held set, or faceMode truly changed
+    stageRef.current?.wake(rolling ? 920 : 480);
+  }, [wakeSig, valuesKey, rolling, heldKey, faceMode]);
 
   useEffect(() => {
-    if (quality === 'off') {
+    if (!profile.enableInteractive3D) {
       setFallbackMode(true);
       return;
     }
@@ -205,9 +218,10 @@ export function DiceRoller3D({
     if (!container) return;
 
     const stage = ThreeStageManager.create(container, {
-      quality,
+      quality: profile.quality,
       fov: 34,
       alpha: true,
+      pauseWhenOffscreen: true,
       toneMappingExposure: 1.08,
       onContextLost: () => setFallbackMode(true),
     });
@@ -216,6 +230,7 @@ export function DiceRoller3D({
       setFallbackMode(true);
       return;
     }
+    stageRef.current = stage;
     setFallbackMode(false);
 
     const spacing = diceCount >= 5 ? 1.48 : diceCount >= 4 ? 1.56 : 1.68;
@@ -244,17 +259,20 @@ export function DiceRoller3D({
     const textures = faceMode === 'baucua' ? getBauCuaFaceTextures() : getDicePipFaceTextures();
     // Map slot order matching FACE_INDEX_TO_QUATERNION: [2, 3, 1, 4, 0, 5]
     const slotOrder = [2, 3, 1, 4, 0, 5];
-    const diceMaterials = slotOrder.map(
-      (texIdx) =>
-        new MeshStandardMaterial({
-          map: textures[texIdx],
-          roughness: faceMode === 'baucua' ? 0.34 : 0.24,
-          metalness: 0.06,
-        }),
+    const diceMaterials = slotOrder.map((texIdx) =>
+      profile.useLiteMaterials
+        ? new MeshLambertMaterial({
+            map: textures[texIdx],
+          })
+        : new MeshStandardMaterial({
+            map: textures[texIdx],
+            roughness: faceMode === 'baucua' ? 0.34 : 0.24,
+            metalness: 0.06,
+          }),
     );
 
     const cubeGeom = new BoxGeometry(1.06, 1.06, 1.06);
-    const haloGeom = new RingGeometry(0.66, 0.78, 32);
+    const haloGeom = new RingGeometry(0.66, 0.78, profile.useLiteMaterials ? 20 : 32);
 
     const diceNodes = Array.from({ length: diceCount }, (_, idx) => {
       const baseX = (idx - (diceCount - 1) / 2) * spacing;
@@ -264,10 +282,8 @@ export function DiceRoller3D({
       mesh.quaternion.copy(FACE_INDEX_TO_QUATERNION[initialFaceIdx]);
       stage.scene.add(mesh);
 
-      const haloMat = new MeshStandardMaterial({
+      const haloMat = new MeshBasicMaterial({
         color: 0xfbbf24,
-        emissive: 0xf59e0b,
-        emissiveIntensity: 0.85,
         side: DoubleSide,
         transparent: true,
         opacity: 0.88,
@@ -302,11 +318,13 @@ export function DiceRoller3D({
     const handleResize = () => {
       const s = stage.getSize();
       updateCameraFit(s.width, s.height);
+      stage.renderNow();
     };
     const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(handleResize) : null;
     ro?.observe(container);
 
-    stage.startLoop((dt, elapsed) => {
+    // On-demand 60fps loop: runs while dice tumble/settle, then sleeps at 0fps when idle!
+    stage.startDemandLoop((dt, elapsed) => {
       const { values: curValues, rolling: isRolling, heldSet, faceMode: curMode } = stateRef.current;
 
       // Fresh roll started -> reset bounce arc & alternate spin direction for organic variety
@@ -332,19 +350,18 @@ export function DiceRoller3D({
       }
       wasRolling = isRolling;
 
+      let stillAnimating = false;
+
       for (let i = 0; i < diceNodes.length; i++) {
         const node = diceNodes[i];
         const isHeld = heldSet.has(i);
         node.halo.visible = isHeld;
 
-        if (isHeld) {
-          node.halo.rotation.z = elapsed * 1.4;
-        }
-
         const faceIdx = valueToFaceIndex(curValues[i] ?? 0, curMode);
         const targetQuat = FACE_INDEX_TO_QUATERNION[faceIdx];
 
         if (isRolling && !isHeld) {
+          stillAnimating = true;
           node.rollTime += dt;
           const speedScale = Math.max(0.55, 1 - node.rollTime * 0.34);
           spinEuler.set(
@@ -363,6 +380,7 @@ export function DiceRoller3D({
             node.baseX + Math.sin(node.rollTime * 8.4 + node.bouncePhase) * 0.08;
           node.mesh.scale.setScalar(1 + Math.sin(node.rollTime * 7.6 + node.bouncePhase) * 0.04);
         } else if (node.settleT < 1 && !isHeld) {
+          stillAnimating = true;
           // Smooth damped double-bounce landing directly onto the exact face quaternion
           node.settleT = Math.min(1, node.settleT + dt / 0.44);
           const t = node.settleT;
@@ -383,29 +401,46 @@ export function DiceRoller3D({
         } else {
           // Crisp lock onto target face (handles external value updates even when rolling=false)
           if (node.mesh.quaternion.angleTo(targetQuat) > 0.004) {
-            node.mesh.quaternion.slerp(targetQuat, Math.min(1, dt * 12));
+            node.mesh.quaternion.slerp(targetQuat, Math.min(1, Math.max(dt, 0.016) * 12));
+            stillAnimating = true;
           } else {
             node.mesh.quaternion.copy(targetQuat);
           }
 
           const targetY = isHeld ? 0.08 : 0;
           const targetZ = isHeld ? 0.16 : 0;
-          node.mesh.position.x += (node.baseX - node.mesh.position.x) * Math.min(1, dt * 14);
-          node.mesh.position.y += (targetY - node.mesh.position.y) * Math.min(1, dt * 14);
-          node.mesh.position.z += (targetZ - node.mesh.position.z) * Math.min(1, dt * 14);
+          const dx = node.baseX - node.mesh.position.x;
+          const dy = targetY - node.mesh.position.y;
+          const dz = targetZ - node.mesh.position.z;
+          if (Math.abs(dx) > 0.002 || Math.abs(dy) > 0.002 || Math.abs(dz) > 0.002) {
+            const lerpF = Math.min(1, Math.max(dt, 0.016) * 14);
+            node.mesh.position.x += dx * lerpF;
+            node.mesh.position.y += dy * lerpF;
+            node.mesh.position.z += dz * lerpF;
+            stillAnimating = true;
+          } else {
+            node.mesh.position.set(node.baseX, targetY, targetZ);
+          }
           node.mesh.scale.setScalar(1);
+
+          if (isHeld && stillAnimating) {
+            node.halo.rotation.z = elapsed * 1.4;
+          }
         }
       }
+
+      return stillAnimating;
     });
 
     return () => {
+      stageRef.current = null;
       ro?.disconnect();
       stage.dispose();
     };
-  }, [diceCount, faceMode, quality]);
+  }, [diceCount, faceMode, profile.enableInteractive3D, profile.quality, profile.useLiteMaterials]);
 
   const heightClass = size === 'sm' ? 'h-16 min-w-[160px]' : 'h-24 min-w-[210px]';
-  const show2D = fallbackMode || quality === 'off';
+  const show2D = fallbackMode || !profile.enableInteractive3D;
 
   return (
     <div

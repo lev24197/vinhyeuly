@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AmbientLight,
   BoxGeometry,
+  BufferGeometry,
   CircleGeometry,
   Color,
   CylinderGeometry,
@@ -10,8 +11,10 @@ import {
   ExtrudeGeometry,
   Group,
   LatheGeometry,
+  Material,
   Mesh,
   MeshBasicMaterial,
+  MeshLambertMaterial,
   MeshStandardMaterial,
   Plane,
   PlaneGeometry,
@@ -30,7 +33,7 @@ import {
   getWoodBoardTexture,
 } from './ProceduralTextures';
 import { ThreeStageManager } from './ThreeStageManager';
-import { useGraphicsQuality } from './quality';
+import { useEffectiveGraphicsProfile } from './quality';
 
 export interface Board3DCell {
   row: number;
@@ -83,161 +86,256 @@ function normalizePieceKind(raw: string): NormalizedPieceKind {
   return 'disc';
 }
 
+type DetailTier = 'lite' | 'full';
+
+interface CachedPieceGeometries {
+  pawnBody: LatheGeometry;
+  pawnHead: SphereGeometry;
+  rookBody: LatheGeometry;
+  rookMerlon: BoxGeometry;
+  knightBase: LatheGeometry;
+  knightHead: ExtrudeGeometry;
+  bishopBody: LatheGeometry;
+  bishopCollar: TorusGeometry;
+  bishopTip: SphereGeometry;
+  queenBody: LatheGeometry;
+  queenCrown: TorusGeometry;
+  queenOrb: SphereGeometry;
+  kingBody: LatheGeometry;
+  kingCollar: TorusGeometry;
+  kingCrossV: BoxGeometry;
+  kingCrossH: BoxGeometry;
+  kingDiscBottom: CylinderGeometry;
+  kingDiscTop: CylinderGeometry;
+  kingDiscCrown: TorusGeometry;
+  discBody: CylinderGeometry;
+  discRim: TorusGeometry;
+  discTopCap: CircleGeometry;
+}
+
+const SHARED_PIECE_GEOM_CACHE: Partial<Record<DetailTier, CachedPieceGeometries>> = {};
+
+function markShared<T extends BufferGeometry>(geom: T): T {
+  geom.userData.sharedCache = true;
+  return geom;
+}
+
+function getSharedPieceGeometries(tier: DetailTier): CachedPieceGeometries {
+  const cached = SHARED_PIECE_GEOM_CACHE[tier];
+  if (cached) return cached;
+
+  const seg = tier === 'lite' ? 14 : 24;
+  const discSeg = tier === 'lite' ? 16 : 28;
+  const sphereSeg = tier === 'lite' ? 10 : 16;
+
+  const knightShape = new Shape();
+  knightShape.moveTo(-0.14, 0);
+  knightShape.lineTo(0.16, 0);
+  knightShape.bezierCurveTo(0.22, 0.2, 0.18, 0.45, 0.04, 0.6);
+  knightShape.lineTo(0.08, 0.72);
+  knightShape.lineTo(-0.04, 0.64);
+  knightShape.lineTo(-0.24, 0.44);
+  knightShape.lineTo(-0.18, 0.34);
+  knightShape.lineTo(-0.04, 0.4);
+  knightShape.bezierCurveTo(-0.14, 0.28, -0.18, 0.12, -0.14, 0);
+
+  const knightHead = markShared(
+    new ExtrudeGeometry(knightShape, {
+      depth: 0.18,
+      bevelEnabled: true,
+      bevelThickness: 0.04,
+      bevelSize: 0.035,
+      bevelSegments: tier === 'lite' ? 1 : 2,
+    }),
+  );
+  knightHead.center();
+
+  const built: CachedPieceGeometries = {
+    pawnBody: markShared(
+      new LatheGeometry(
+        [
+          new Vector2(0, 0),
+          new Vector2(0.32, 0),
+          new Vector2(0.31, 0.08),
+          new Vector2(0.24, 0.14),
+          new Vector2(0.16, 0.42),
+          new Vector2(0.21, 0.47),
+          new Vector2(0.12, 0.52),
+          new Vector2(0.0, 0.54),
+        ],
+        seg,
+      ),
+    ),
+    pawnHead: markShared(new SphereGeometry(0.175, sphereSeg, sphereSeg - 2)),
+    rookBody: markShared(
+      new LatheGeometry(
+        [
+          new Vector2(0, 0),
+          new Vector2(0.35, 0),
+          new Vector2(0.34, 0.09),
+          new Vector2(0.26, 0.16),
+          new Vector2(0.22, 0.62),
+          new Vector2(0.29, 0.72),
+          new Vector2(0.29, 0.84),
+          new Vector2(0.18, 0.84),
+          new Vector2(0.18, 0.76),
+          new Vector2(0, 0.76),
+        ],
+        seg,
+      ),
+    ),
+    rookMerlon: markShared(new BoxGeometry(0.12, 0.13, 0.12)),
+    knightBase: markShared(
+      new LatheGeometry(
+        [
+          new Vector2(0, 0),
+          new Vector2(0.35, 0),
+          new Vector2(0.33, 0.1),
+          new Vector2(0.24, 0.2),
+          new Vector2(0.2, 0.3),
+          new Vector2(0, 0.3),
+        ],
+        seg,
+      ),
+    ),
+    knightHead,
+    bishopBody: markShared(
+      new LatheGeometry(
+        [
+          new Vector2(0, 0),
+          new Vector2(0.34, 0),
+          new Vector2(0.33, 0.09),
+          new Vector2(0.24, 0.18),
+          new Vector2(0.17, 0.56),
+          new Vector2(0.25, 0.72),
+          new Vector2(0.16, 0.94),
+          new Vector2(0.05, 1.04),
+          new Vector2(0, 1.06),
+        ],
+        seg,
+      ),
+    ),
+    bishopCollar: markShared(new TorusGeometry(0.19, 0.035, 8, seg)),
+    bishopTip: markShared(new SphereGeometry(0.075, sphereSeg, sphereSeg)),
+    queenBody: markShared(
+      new LatheGeometry(
+        [
+          new Vector2(0, 0),
+          new Vector2(0.37, 0),
+          new Vector2(0.36, 0.1),
+          new Vector2(0.26, 0.2),
+          new Vector2(0.19, 0.72),
+          new Vector2(0.28, 0.92),
+          new Vector2(0.22, 1.08),
+          new Vector2(0.3, 1.18),
+          new Vector2(0.12, 1.12),
+          new Vector2(0, 1.15),
+        ],
+        seg,
+      ),
+    ),
+    queenCrown: markShared(new TorusGeometry(0.24, 0.04, 8, seg)),
+    queenOrb: markShared(new SphereGeometry(0.095, sphereSeg, sphereSeg)),
+    kingBody: markShared(
+      new LatheGeometry(
+        [
+          new Vector2(0, 0),
+          new Vector2(0.38, 0),
+          new Vector2(0.37, 0.1),
+          new Vector2(0.28, 0.22),
+          new Vector2(0.2, 0.78),
+          new Vector2(0.3, 1.02),
+          new Vector2(0.25, 1.18),
+          new Vector2(0, 1.2),
+        ],
+        seg,
+      ),
+    ),
+    kingCollar: markShared(new TorusGeometry(0.25, 0.04, 8, seg)),
+    kingCrossV: markShared(new BoxGeometry(0.08, 0.3, 0.08)),
+    kingCrossH: markShared(new BoxGeometry(0.22, 0.08, 0.08)),
+    kingDiscBottom: markShared(new CylinderGeometry(0.39, 0.42, 0.19, discSeg)),
+    kingDiscTop: markShared(new CylinderGeometry(0.36, 0.38, 0.16, discSeg)),
+    kingDiscCrown: markShared(new TorusGeometry(0.23, 0.045, 8, seg)),
+    discBody: markShared(new CylinderGeometry(0.39, 0.42, 0.22, discSeg)),
+    discRim: markShared(new TorusGeometry(0.36, 0.03, 8, discSeg)),
+    discTopCap: markShared(new CircleGeometry(0.34, discSeg)),
+  };
+
+  SHARED_PIECE_GEOM_CACHE[tier] = built;
+  return built;
+}
+
 function buildPieceMeshGroup(
   kind: NormalizedPieceKind,
   side: 'a' | 'b',
-  material: MeshStandardMaterial,
-  accentMat: MeshStandardMaterial,
+  material: Material,
+  accentMat: Material,
+  geoms: CachedPieceGeometries,
+  useLiteMaterials: boolean,
   label?: string,
 ): Group {
   const group = new Group();
 
   if (kind === 'pawn') {
-    const profile = [
-      new Vector2(0, 0),
-      new Vector2(0.32, 0),
-      new Vector2(0.31, 0.08),
-      new Vector2(0.24, 0.14),
-      new Vector2(0.16, 0.42),
-      new Vector2(0.21, 0.47),
-      new Vector2(0.12, 0.52),
-      new Vector2(0.0, 0.54),
-    ];
-    const body = new Mesh(new LatheGeometry(profile, 20), material);
-    const head = new Mesh(new SphereGeometry(0.175, 16, 14), material);
+    const body = new Mesh(geoms.pawnBody, material);
+    const head = new Mesh(geoms.pawnHead, material);
     head.position.y = 0.64;
     group.add(body, head);
   } else if (kind === 'rook') {
-    const profile = [
-      new Vector2(0, 0),
-      new Vector2(0.35, 0),
-      new Vector2(0.34, 0.09),
-      new Vector2(0.26, 0.16),
-      new Vector2(0.22, 0.62),
-      new Vector2(0.29, 0.72),
-      new Vector2(0.29, 0.84),
-      new Vector2(0.18, 0.84),
-      new Vector2(0.18, 0.76),
-      new Vector2(0, 0.76),
-    ];
-    const body = new Mesh(new LatheGeometry(profile, 20), material);
+    const body = new Mesh(geoms.rookBody, material);
     group.add(body);
-    const merlonGeom = new BoxGeometry(0.12, 0.13, 0.12);
     for (let i = 0; i < 4; i++) {
       const a = (i / 4) * Math.PI * 2 + Math.PI * 0.25;
-      const merlon = new Mesh(merlonGeom, material);
+      const merlon = new Mesh(geoms.rookMerlon, material);
       merlon.position.set(Math.cos(a) * 0.21, 0.89, Math.sin(a) * 0.21);
       group.add(merlon);
     }
   } else if (kind === 'knight') {
-    const baseProfile = [
-      new Vector2(0, 0),
-      new Vector2(0.35, 0),
-      new Vector2(0.33, 0.1),
-      new Vector2(0.24, 0.2),
-      new Vector2(0.2, 0.3),
-      new Vector2(0, 0.3),
-    ];
-    const base = new Mesh(new LatheGeometry(baseProfile, 20), material);
-    group.add(base);
-
-    const shape = new Shape();
-    shape.moveTo(-0.14, 0);
-    shape.lineTo(0.16, 0);
-    shape.bezierCurveTo(0.22, 0.2, 0.18, 0.45, 0.04, 0.6);
-    shape.lineTo(0.08, 0.72); // ear
-    shape.lineTo(-0.04, 0.64);
-    shape.lineTo(-0.24, 0.44); // snout
-    shape.lineTo(-0.18, 0.34);
-    shape.lineTo(-0.04, 0.4);
-    shape.bezierCurveTo(-0.14, 0.28, -0.18, 0.12, -0.14, 0);
-
-    const headGeom = new ExtrudeGeometry(shape, {
-      depth: 0.18,
-      bevelEnabled: true,
-      bevelThickness: 0.04,
-      bevelSize: 0.035,
-      bevelSegments: 2,
-    });
-    headGeom.center();
-    const head = new Mesh(headGeom, material);
+    const base = new Mesh(geoms.knightBase, material);
+    const head = new Mesh(geoms.knightHead, material);
     head.position.set(0, 0.62, 0);
-    // Face opponent side
     head.rotation.y = side === 'a' ? Math.PI * 0.5 : -Math.PI * 0.5;
-    group.add(head);
+    group.add(base, head);
   } else if (kind === 'bishop') {
-    const profile = [
-      new Vector2(0, 0),
-      new Vector2(0.34, 0),
-      new Vector2(0.33, 0.09),
-      new Vector2(0.24, 0.18),
-      new Vector2(0.17, 0.56),
-      new Vector2(0.25, 0.72),
-      new Vector2(0.16, 0.94),
-      new Vector2(0.05, 1.04),
-      new Vector2(0, 1.06),
-    ];
-    const body = new Mesh(new LatheGeometry(profile, 22), material);
-    const collar = new Mesh(new TorusGeometry(0.19, 0.035, 8, 20), accentMat);
+    const body = new Mesh(geoms.bishopBody, material);
+    const collar = new Mesh(geoms.bishopCollar, accentMat);
     collar.rotation.x = Math.PI * 0.5;
     collar.position.y = 0.56;
-    const tip = new Mesh(new SphereGeometry(0.075, 12, 12), accentMat);
+    const tip = new Mesh(geoms.bishopTip, accentMat);
     tip.position.y = 1.1;
     group.add(body, collar, tip);
   } else if (kind === 'queen') {
-    const profile = [
-      new Vector2(0, 0),
-      new Vector2(0.37, 0),
-      new Vector2(0.36, 0.1),
-      new Vector2(0.26, 0.2),
-      new Vector2(0.19, 0.72),
-      new Vector2(0.28, 0.92),
-      new Vector2(0.22, 1.08),
-      new Vector2(0.3, 1.18),
-      new Vector2(0.12, 1.12),
-      new Vector2(0, 1.15),
-    ];
-    const body = new Mesh(new LatheGeometry(profile, 24), material);
-    const crownRing = new Mesh(new TorusGeometry(0.24, 0.04, 10, 24), accentMat);
+    const body = new Mesh(geoms.queenBody, material);
+    const crownRing = new Mesh(geoms.queenCrown, accentMat);
     crownRing.rotation.x = Math.PI * 0.5;
     crownRing.position.y = 1.14;
-    const orb = new Mesh(new SphereGeometry(0.095, 14, 14), accentMat);
+    const orb = new Mesh(geoms.queenOrb, accentMat);
     orb.position.y = 1.26;
     group.add(body, crownRing, orb);
   } else if (kind === 'king') {
-    const profile = [
-      new Vector2(0, 0),
-      new Vector2(0.38, 0),
-      new Vector2(0.37, 0.1),
-      new Vector2(0.28, 0.22),
-      new Vector2(0.2, 0.78),
-      new Vector2(0.3, 1.02),
-      new Vector2(0.25, 1.18),
-      new Vector2(0, 1.2),
-    ];
-    const body = new Mesh(new LatheGeometry(profile, 24), material);
-    const collar = new Mesh(new TorusGeometry(0.25, 0.04, 10, 24), accentMat);
+    const body = new Mesh(geoms.kingBody, material);
+    const collar = new Mesh(geoms.kingCollar, accentMat);
     collar.rotation.x = Math.PI * 0.5;
     collar.position.y = 0.98;
-    const crossV = new Mesh(new BoxGeometry(0.08, 0.3, 0.08), accentMat);
+    const crossV = new Mesh(geoms.kingCrossV, accentMat);
     crossV.position.y = 1.36;
-    const crossH = new Mesh(new BoxGeometry(0.22, 0.08, 0.08), accentMat);
+    const crossH = new Mesh(geoms.kingCrossH, accentMat);
     crossH.position.y = 1.4;
     group.add(body, collar, crossV, crossH);
   } else if (kind === 'king_disc') {
-    const bottomDisc = new Mesh(new CylinderGeometry(0.39, 0.42, 0.19, 28), material);
+    const bottomDisc = new Mesh(geoms.kingDiscBottom, material);
     bottomDisc.position.y = 0.1;
-    const topDisc = new Mesh(new CylinderGeometry(0.36, 0.38, 0.16, 28), material);
+    const topDisc = new Mesh(geoms.kingDiscTop, material);
     topDisc.position.y = 0.27;
-    const crown = new Mesh(new TorusGeometry(0.23, 0.045, 10, 24), accentMat);
+    const crown = new Mesh(geoms.kingDiscCrown, accentMat);
     crown.rotation.x = Math.PI * 0.5;
     crown.position.y = 0.38;
     group.add(bottomDisc, topDisc, crown);
   } else {
-    // Classic beveled disc / chip / Xiangqi piece
-    const disc = new Mesh(new CylinderGeometry(0.39, 0.42, 0.22, 28), material);
+    const disc = new Mesh(geoms.discBody, material);
     disc.position.y = 0.11;
-    const rim = new Mesh(new TorusGeometry(0.36, 0.03, 8, 28), accentMat);
+    const rim = new Mesh(geoms.discRim, accentMat);
     rim.rotation.x = Math.PI * 0.5;
     rim.position.y = 0.22;
     group.add(disc, rim);
@@ -250,8 +348,10 @@ function buildPieceMeshGroup(
         side === 'a' ? '#D97706' : '#38BDF8',
       );
       const topCap = new Mesh(
-        new CircleGeometry(0.34, 28),
-        new MeshStandardMaterial({ map: topTex, roughness: 0.35 }),
+        geoms.discTopCap,
+        useLiteMaterials
+          ? new MeshLambertMaterial({ map: topTex })
+          : new MeshStandardMaterial({ map: topTex, roughness: 0.35 }),
       );
       topCap.rotation.x = -Math.PI * 0.5;
       topCap.position.y = 0.225;
@@ -303,7 +403,7 @@ export function Board3DStage({
   onCellClick,
   className = '',
 }: Board3DStageProps) {
-  const [quality] = useGraphicsQuality();
+  const profile = useEffectiveGraphicsProfile();
   const containerRef = useRef<HTMLDivElement>(null);
   const [fallbackMode, setFallbackMode] = useState(false);
 
@@ -326,7 +426,7 @@ export function Board3DStage({
   const syncSceneRef = useRef<(() => void) | null>(null);
 
   useEffect(() => {
-    if (quality === 'off') {
+    if (!profile.enableInteractive3D) {
       setFallbackMode(true);
       return;
     }
@@ -335,9 +435,10 @@ export function Board3DStage({
     if (!container) return;
 
     const stage = ThreeStageManager.create(container, {
-      quality,
+      quality: profile.quality,
       fov: 38,
       alpha: true,
+      pauseWhenOffscreen: true,
       toneMappingExposure: 1.08,
       onContextLost: () => setFallbackMode(true),
     });
@@ -384,41 +485,55 @@ export function Board3DStage({
     rimPoint.position.set(0, 5, 6);
     stage.scene.add(ambient, keyLight, fillLight, rimPoint);
 
+    const useLite = profile.useLiteMaterials;
+    const sharedGeoms = getSharedPieceGeometries(useLite ? 'lite' : 'full');
+
     // Beveled wooden board frame
     const wood = getWoodBoardTexture('mahogany');
-    const frameMat = new MeshStandardMaterial({
-      map: wood.map,
-      bumpMap: wood.bumpMap,
-      bumpScale: 0.03,
-      roughness: 0.48,
-      metalness: 0.12,
-    });
+    const frameMat: Material = useLite
+      ? new MeshLambertMaterial({ map: wood.map })
+      : new MeshStandardMaterial({
+          map: wood.map,
+          bumpMap: wood.bumpMap,
+          bumpScale: 0.03,
+          roughness: 0.48,
+          metalness: 0.12,
+        });
     const frameMesh = new Mesh(new BoxGeometry(boardW + 0.72, 0.36, boardH + 0.72), frameMat);
     frameMesh.position.y = -0.22;
     stage.scene.add(frameMesh);
 
     // Gold inlay trim around the inner board edge
-    const goldMat = new MeshStandardMaterial({
-      map: getGoldTrimTexture(),
-      color: 0xfbbf24,
-      metalness: 0.74,
-      roughness: 0.24,
-    });
+    const goldMat: Material = useLite
+      ? new MeshLambertMaterial({
+          map: getGoldTrimTexture(),
+          color: 0xfbbf24,
+        })
+      : new MeshStandardMaterial({
+          map: getGoldTrimTexture(),
+          color: 0xfbbf24,
+          metalness: 0.74,
+          roughness: 0.24,
+        });
     const borderW = new Mesh(new BoxGeometry(boardW + 0.12, 0.06, boardH + 0.12), goldMat);
     borderW.position.y = -0.05;
     stage.scene.add(borderW);
 
     // Individual board tiles
-    const lightMat = new MeshStandardMaterial({
-      color: new Color(lightColor),
-      roughness: 0.56,
-      metalness: 0.05,
-    });
-    const darkMat = new MeshStandardMaterial({
-      color: new Color(darkColor),
-      roughness: 0.58,
-      metalness: 0.06,
-    });
+    const lightMat: Material = useLite
+      ? new MeshLambertMaterial({ color: new Color(lightColor) })
+      : new MeshStandardMaterial({
+          color: new Color(lightColor),
+          roughness: 0.56,
+          metalness: 0.05,
+        });
+    const darkMat: Material = useLite
+      ? new MeshLambertMaterial({ color: new Color(darkColor) })
+      : new MeshStandardMaterial({
+          color: new Color(darkColor),
+          roughness: 0.58,
+          metalness: 0.06,
+        });
     const tileGeom = new BoxGeometry(tileSize * 0.985, 0.08, tileSize * 0.985);
     const tileMeshes: Mesh[] = [];
 
@@ -438,14 +553,15 @@ export function Board3DStage({
     const overlaysGroup = new Group();
     stage.scene.add(overlaysGroup);
 
-    const validRingGeom = new RingGeometry(0.24, 0.39, 28);
+    const ringSegs = useLite ? 18 : 32;
+    const validRingGeom = new RingGeometry(0.24, 0.39, ringSegs);
     const validRingMat = new MeshBasicMaterial({
       color: 0x10b981,
       side: DoubleSide,
       transparent: true,
       opacity: 0.92,
     });
-    const validCoreGeom = new CircleGeometry(0.14, 20);
+    const validCoreGeom = new CircleGeometry(0.14, 16);
     const validCoreMat = new MeshBasicMaterial({
       color: 0x34d399,
       side: DoubleSide,
@@ -453,7 +569,7 @@ export function Board3DStage({
       opacity: 0.55,
     });
 
-    const selectedRingGeom = new RingGeometry(0.36, 0.47, 32);
+    const selectedRingGeom = new RingGeometry(0.36, 0.47, ringSegs);
     const selectedRingMat = new MeshBasicMaterial({
       color: 0xfacc15,
       side: DoubleSide,
@@ -474,21 +590,21 @@ export function Board3DStage({
       transparent: true,
       opacity: 0.36,
     });
-    const originRingGeom = new RingGeometry(0.32, 0.44, 32);
+    const originRingGeom = new RingGeometry(0.32, 0.44, ringSegs);
     const originRingMat = new MeshBasicMaterial({
       color: 0xf59e0b,
       side: DoubleSide,
       transparent: true,
       opacity: 0.9,
     });
-    const destRingGeom = new RingGeometry(0.35, 0.47, 32);
+    const destRingGeom = new RingGeometry(0.35, 0.47, ringSegs);
     const destRingMat = new MeshBasicMaterial({
       color: 0xfde047,
       side: DoubleSide,
       transparent: true,
       opacity: 0.96,
     });
-    const destPulseRingGeom = new RingGeometry(0.41, 0.48, 32);
+    const destPulseRingGeom = new RingGeometry(0.41, 0.48, ringSegs);
     const destPulseRingMat = new MeshBasicMaterial({
       color: 0xfbbf24,
       side: DoubleSide,
@@ -496,29 +612,41 @@ export function Board3DStage({
       opacity: 0.82,
     });
 
-    // Piece materials
+    // Piece materials (cached shared materials on lite & full)
     const parsedSideA = new Color(sideAColor);
     const parsedSideB = new Color(sideBColor);
-    const sideAMat = new MeshStandardMaterial({
-      color: parsedSideA,
-      emissive: parsedSideA.clone().multiplyScalar(0.14),
-      emissiveIntensity: 1,
-      roughness: 0.24,
-      metalness: 0.14,
-    });
-    const sideBMat = new MeshStandardMaterial({
-      color: parsedSideB,
-      emissive: parsedSideB.clone().multiplyScalar(0.14),
-      emissiveIntensity: 1,
-      roughness: 0.28,
-      metalness: 0.28,
-    });
+    const sideAMat: Material = useLite
+      ? new MeshLambertMaterial({
+          color: parsedSideA,
+          emissive: parsedSideA.clone().multiplyScalar(0.14),
+        })
+      : new MeshStandardMaterial({
+          color: parsedSideA,
+          emissive: parsedSideA.clone().multiplyScalar(0.14),
+          emissiveIntensity: 1,
+          roughness: 0.24,
+          metalness: 0.14,
+        });
+    const sideBMat: Material = useLite
+      ? new MeshLambertMaterial({
+          color: parsedSideB,
+          emissive: parsedSideB.clone().multiplyScalar(0.14),
+        })
+      : new MeshStandardMaterial({
+          color: parsedSideB,
+          emissive: parsedSideB.clone().multiplyScalar(0.14),
+          emissiveIntensity: 1,
+          roughness: 0.28,
+          metalness: 0.28,
+        });
     const sideAAccent = goldMat;
-    const sideBAccent = new MeshStandardMaterial({
-      color: 0x94a3b8,
-      metalness: 0.72,
-      roughness: 0.25,
-    });
+    const sideBAccent: Material = useLite
+      ? new MeshLambertMaterial({ color: 0x94a3b8 })
+      : new MeshStandardMaterial({
+          color: 0x94a3b8,
+          metalness: 0.72,
+          roughness: 0.25,
+        });
 
     const piecesGroup = new Group();
     stage.scene.add(piecesGroup);
@@ -528,6 +656,8 @@ export function Board3DStage({
     let originPulseRings: Mesh[] = [];
     let hasSyncedOnce = false;
     let lastAnimatedMoveKey = '';
+    let moveHighlightTimer = 0;
+    let selectionPulseTimer = 0;
 
     const syncScene = () => {
       const {
@@ -658,6 +788,8 @@ export function Board3DStage({
             p.side,
             p.side === 'a' ? sideAMat : sideBMat,
             p.side === 'a' ? sideAAccent : sideBAccent,
+            sharedGeoms,
+            useLite,
             p.label,
           );
 
@@ -711,8 +843,21 @@ export function Board3DStage({
         }
       }
 
+      if (isFreshLastMove) {
+        moveHighlightTimer = 1.4;
+      }
+      if (sel || targets.length > 0) {
+        selectionPulseTimer = 0.9;
+      }
+
+      const shouldWake = hasSyncedOnce || isFreshLastMove || Boolean(sel) || targets.length > 0;
       hasSyncedOnce = true;
       lastAnimatedMoveKey = lmKey;
+
+      // Wake on-demand WebGL loop smoothly to animate hops/flips/rings, then sleep at 0fps!
+      if (shouldWake) {
+        stage.wake(isFreshLastMove ? 750 : 250);
+      }
     };
 
     syncSceneRef.current = syncScene;
@@ -780,34 +925,58 @@ export function Board3DStage({
         ? new ResizeObserver(() => {
             const s = stage.getSize();
             fitCamera(s.width, s.height);
+            stage.renderNow();
           })
         : null;
     ro?.observe(container);
 
-    stage.startLoop((dt, elapsed) => {
+    // On-demand 60fps loop: runs smoothly during 580ms piece hops / flips / selection pulses, then sleeps at 0fps!
+    stage.startDemandLoop((dt, elapsed) => {
       const sel = propsRef.current.selectedCell;
+      let stillAnimating = false;
 
-      // Animate valid move rings gently
-      const pulse = 1 + Math.sin(elapsed * 5.2) * 0.08;
-      for (const ring of pulsingRings) {
-        ring.scale.setScalar(pulse);
+      // Brief tactile selection pulse then rest crisply
+      if (selectionPulseTimer > 0) {
+        selectionPulseTimer = Math.max(0, selectionPulseTimer - dt);
+        const pulse = 1 + Math.sin(elapsed * 5.2) * 0.08 * (selectionPulseTimer / 0.9);
+        for (const ring of pulsingRings) {
+          ring.scale.setScalar(pulse);
+        }
+        if (selectionPulseTimer > 0) stillAnimating = true;
+      } else {
+        for (const ring of pulsingRings) {
+          ring.scale.setScalar(1);
+        }
       }
 
-      // Pulse glowing 3D last-move destination & origin rings so Bot moves are unmistakable
-      const destWave = (elapsed * 1.35) % 1;
-      destPulseRingMat.opacity = (1 - destWave) * 0.85;
-      const destScale = 0.92 + destWave * 0.34;
-      for (const ring of destPulseRings) {
-        ring.scale.setScalar(destScale);
-      }
-      const originScale = 1 + Math.sin(elapsed * 3.8) * 0.05;
-      for (const ring of originPulseRings) {
-        ring.scale.setScalar(originScale);
+      // Crisp 1.4s ripple burst on newly played destination square, then hold steady glowing ring at 0fps
+      if (moveHighlightTimer > 0) {
+        moveHighlightTimer = Math.max(0, moveHighlightTimer - dt);
+        const destWave = (elapsed * 1.45) % 1;
+        destPulseRingMat.opacity = (1 - destWave) * 0.85;
+        const destScale = 0.92 + destWave * 0.34;
+        for (const ring of destPulseRings) {
+          ring.scale.setScalar(destScale);
+        }
+        const originScale = 1 + Math.sin(elapsed * 3.8) * 0.05;
+        for (const ring of originPulseRings) {
+          ring.scale.setScalar(originScale);
+        }
+        if (moveHighlightTimer > 0) stillAnimating = true;
+      } else {
+        destPulseRingMat.opacity = 0.62;
+        for (const ring of destPulseRings) {
+          ring.scale.setScalar(1.04);
+        }
+        for (const ring of originPulseRings) {
+          ring.scale.setScalar(1);
+        }
       }
 
-      // Animate dramatic 580ms parabolic hop-slide (0.85u arc), drop-in, 3D disc flip & selected hover
+      // Animate dramatic 580ms parabolic hop-slide (0.85u arc), drop-in, 3D disc flip & selected lift
       for (const node of trackedPieces.values()) {
         if (node.moveT < 1) {
+          stillAnimating = true;
           node.moveT = Math.min(1, node.moveT + dt / 0.58);
           const t = node.moveT;
           const ease = 1 - Math.pow(1 - t, 3);
@@ -818,6 +987,7 @@ export function Board3DStage({
           node.group.scale.setScalar(scalePulse);
           node.group.rotation.x = 0;
         } else if (node.dropT < 1) {
+          stillAnimating = true;
           node.dropT = Math.min(1, node.dropT + dt / 0.44);
           const t = node.dropT;
           const inv = 1 - t;
@@ -826,6 +996,7 @@ export function Board3DStage({
           node.group.scale.setScalar(1);
           node.group.rotation.x = 0;
         } else if (node.flipT < 1) {
+          stillAnimating = true;
           node.flipT = Math.min(1, node.flipT + dt / 0.52);
           const t = node.flipT;
           node.group.position.y = 0.01 + Math.sin(t * Math.PI) * 0.48;
@@ -833,12 +1004,20 @@ export function Board3DStage({
           node.group.scale.setScalar(1);
         } else {
           const isSelected = sel && sel.row === node.row && sel.col === node.col;
-          const targetY = isSelected ? 0.16 + Math.sin(elapsed * 5) * 0.04 : 0.01;
-          node.group.position.y += (targetY - node.group.position.y) * Math.min(1, dt * 12);
+          const targetY = isSelected ? 0.18 : 0.01;
+          const dy = targetY - node.group.position.y;
+          if (Math.abs(dy) > 0.003) {
+            node.group.position.y += dy * Math.min(1, Math.max(dt, 0.016) * 14);
+            stillAnimating = true;
+          } else {
+            node.group.position.y = targetY;
+          }
           node.group.rotation.x = 0;
           node.group.scale.setScalar(1);
         }
       }
+
+      return stillAnimating;
     });
 
     return () => {
@@ -848,7 +1027,7 @@ export function Board3DStage({
       container.removeEventListener('pointerup', handlePointerUp);
       stage.dispose();
     };
-  }, [rows, cols, lightColor, darkColor, sideAColor, sideBColor, quality]);
+  }, [rows, cols, lightColor, darkColor, sideAColor, sideBColor, profile.enableInteractive3D, profile.quality, profile.useLiteMaterials]);
 
   const pieceMap2D = useMemo(() => {
     const map = new Map<string, Board3DPiece>();
@@ -864,7 +1043,7 @@ export function Board3DStage({
     return set;
   }, [validTargets]);
 
-  const show2D = fallbackMode || quality === 'off';
+  const show2D = fallbackMode || !profile.enableInteractive3D;
 
   return (
     <div

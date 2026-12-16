@@ -8,6 +8,7 @@ import {
   getGameBotAction,
   getGameEngine,
   getGameMeta,
+  hasPendingBotTurn,
   isGameId,
   isGameOver,
   normalizeRoomCode,
@@ -142,8 +143,7 @@ export class RoomManager {
   private scheduleBotIfNeeded(room: InternalRoom): void {
     this.clearBotTimer(room);
     if (room.status !== 'playing' || !room.gameState) return;
-    const nextAction = getGameBotAction(room.gameId, room.gameState);
-    if (!nextAction) return;
+    if (!hasPendingBotTurn(room.gameId, room.gameState)) return;
 
     const delayMs = this.resolveBotDelayMs(room);
     room.botTimer = setTimeout(() => {
