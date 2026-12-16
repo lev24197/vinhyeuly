@@ -162,6 +162,13 @@ function normalizeGameId(gameId: string): string {
   if (cleaned === 'math-duel') return 'mathduel';
   if (cleaned === 'sudoku-duel') return 'sudokuduel';
   if (cleaned === 'archery-duel') return 'archeryduel';
+  if (cleaned === 'heart-catcher') return 'heartcatcher';
+  if (cleaned === 'sliding-puzzle') return 'slidingpuzzle';
+  if (cleaned === 'jungle-showdown') return 'jungleshowdown';
+  if (cleaned === 'love-story') return 'lovestory';
+  if (cleaned === 'hex-connect') return 'hexconnect';
+  if (cleaned === 'space-invaders') return 'spaceinvaders';
+  if (cleaned === 'this-or-that') return 'thisorthat';
   return cleaned;
 }
 
@@ -211,6 +218,20 @@ function hasSocialDateNightCup(): boolean {
     | null;
   if (!tour || typeof tour !== 'object') return false;
   return typeof tour.title === 'string' && tour.title.trim().length > 0;
+}
+
+function hasSocialBucketListDream(): boolean {
+  const raw = readLocalJsonSafe('gg2d_bucket_list_v1');
+  const items = Array.isArray(raw)
+    ? raw
+    : raw && typeof raw === 'object' && Array.isArray((raw as { items?: unknown }).items)
+      ? (raw as { items: unknown[] }).items
+      : null;
+  if (!items) return false;
+  return items.some(
+    (item) =>
+      Boolean(item && typeof item === 'object' && (item as { completed?: unknown }).completed === true)
+  );
 }
 
 export function loadScoreboard(): ScoreboardData {
@@ -959,6 +980,76 @@ export function getScoreboardSummary(data: ScoreboardData): ScoreboardSummary {
       title: 'Kỷ Lục 100 Trận Đôi Ta',
       description: 'Cán mốc 100 trận đấu kỷ niệm cùng người thương',
       unlocked: totalMatches >= 100,
+    },
+    {
+      id: 'heartcatcher_chef',
+      emoji: '🍰',
+      title: 'Bếp Trưởng Hứng Bánh',
+      description: 'Giành chiến thắng một trận Hứng Bánh & Tim 60fps',
+      unlocked: gamesWonSet.has('heartcatcher'),
+    },
+    {
+      id: 'slidingpuzzle_master',
+      emoji: '🔲',
+      title: 'Bậc Thầy Trượt Ô',
+      description: 'Giành chiến thắng một ván Ghép Hình Trượt 3×3 / 4×4',
+      unlocked: gamesWonSet.has('slidingpuzzle'),
+    },
+    {
+      id: 'jungleshowdown_king',
+      emoji: '🦁',
+      title: 'Chúa Sơn Lâm Cờ Thú',
+      description: 'Giành chiến thắng một ván Cờ Thú Việt Nam 9×7',
+      unlocked: gamesWonSet.has('jungleshowdown'),
+    },
+    {
+      id: 'lovestory_author',
+      emoji: '📖',
+      title: 'Nhà Văn Hài Hước',
+      description: 'Cùng người thương hoàn thành một cuốn Chuyện Tình Hài Hước',
+      unlocked: gamesPlayedSet.has('lovestory'),
+    },
+    {
+      id: 'mancala_merchant',
+      emoji: '💎',
+      title: 'Thương Nhân Kalah',
+      description: 'Giành chiến thắng một ván Mancala Kalah 6×2',
+      unlocked: gamesWonSet.has('mancala'),
+    },
+    {
+      id: 'hexconnect_architect',
+      emoji: '🔷',
+      title: 'Kiến Trúc Sư Hex',
+      description: 'Nối cầu chiến thắng một ván Cờ Nối Đảo Hex 7×7',
+      unlocked: gamesWonSet.has('hexconnect'),
+    },
+    {
+      id: 'spaceinvaders_hero',
+      emoji: '🚀',
+      title: 'Anh Hùng Ngân Hà',
+      description: 'Giành chiến thắng một trận Bắn Phi Thuyền Đôi 60fps',
+      unlocked: gamesWonSet.has('spaceinvaders'),
+    },
+    {
+      id: 'thisorthat_soulmates',
+      emoji: '⚖️',
+      title: 'Cặp Đôi Cùng Gu',
+      description: 'Hoàn thành một ván Chọn Một Trong Hai cùng người thương',
+      unlocked: gamesPlayedSet.has('thisorthat'),
+    },
+    {
+      id: 'bucket_list_dreamer',
+      emoji: '🗺️',
+      title: 'Hoàn Thành Ước Mơ Đôi Ta',
+      description: 'Đánh dấu hoàn thành ước mơ trong Danh Sách Ước Mơ hoặc chơi 50 trận',
+      unlocked: hasSocialBucketListDream() || totalMatches >= 50,
+    },
+    {
+      id: 'collector_68',
+      emoji: '👑',
+      title: 'Bộ Sưu Tập 68 Trò Chơi',
+      description: 'Trải nghiệm trọn vẹn cả 68 tựa game trong Góc Game Hai Đứa 4.2',
+      unlocked: uniqueGamesPlayed.length >= 68,
     },
   ];
 

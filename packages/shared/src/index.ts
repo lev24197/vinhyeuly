@@ -86,4 +86,21 @@ export * from './games/heartcatcher/index.js';
 export * from './games/slidingpuzzle/index.js';
 export * from './games/jungleshowdown/index.js';
 export * from './games/lovestory/index.js';
+export * from './games/mancala/index.js';
+export * from './games/hexconnect/types.js';
+export * from './games/hexconnect/bot.js';
+export {
+  HEX_NEIGHBOR_OFFSETS,
+  applyHexConnectAction,
+  createInitialHexConnectState,
+  findHexWinningPath,
+  getHexConnectCurrentPlayer,
+  getHexConnectPlayer,
+  getHexNeighbors as getHexConnectNeighbors,
+  getLegalHexIndices,
+  hexCoordToIndex,
+  hexIndexToCoord,
+} from './games/hexconnect/engine.js';
+export * from './games/spaceinvaders/index.js';
+export * from './games/thisorthat/index.js';
 export * from './protocol/room.js';

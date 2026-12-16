@@ -78,6 +78,9 @@ export interface HubPageProps {
   checkinStreak?: number;
   onOpenDatePlanner?: () => void;
   onOpenGuide?: () => void;
+  onOpenBucketList?: () => void;
+  bucketCompletedCount?: number;
+  bucketTotalCount?: number;
 }
 
 type CategoryFilter =
@@ -113,6 +116,10 @@ const NEW_RELEASE_GAME_IDS = new Set<string>([
   'slidingpuzzle',
   'jungleshowdown',
   'lovestory',
+  'mancala',
+  'hexconnect',
+  'spaceinvaders',
+  'thisorthat',
 ]);
 
 const FAVORITES_STORAGE_KEY = 'gg2d_favorite_games_v1';
@@ -223,6 +230,9 @@ export function HubPage({
   checkinStreak = 0,
   onOpenDatePlanner,
   onOpenGuide,
+  onOpenBucketList,
+  bucketCompletedCount = 0,
+  bucketTotalCount = 0,
 }: HubPageProps) {
   const [nameInput, setNameInput] = useState(profile.name);
   const [categoryFilter, setCategoryFilter] = useState<CategoryFilter>('all');
@@ -522,7 +532,7 @@ export function HubPage({
                   <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-950/45 backdrop-blur-md border border-white/25 text-[11px] sm:text-xs font-extrabold tracking-wide text-amber-200">
                     <Sparkles className="w-3.5 h-3.5 text-amber-300 shrink-0" />
                     <span>
-                      GÓC GAME HAI ĐỨA 4.1 • {availableGames.length} TRÒ CHƠI 3D &amp; ONLINE
+                      GÓC GAME HAI ĐỨA 4.2 • {availableGames.length} TRÒ CHƠI 3D &amp; ONLINE
                     </span>
                   </div>
                   <div
@@ -705,6 +715,22 @@ export function HubPage({
                   >
                     <span aria-hidden="true">🌹</span>
                     <span>Hẹn Hò</span>
+                  </button>
+                )}
+                {onOpenBucketList && (
+                  <button
+                    type="button"
+                    onClick={onOpenBucketList}
+                    data-hub-cta="bucketlist"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-2xl bg-teal-600/45 hover:bg-teal-600/60 text-teal-50 border border-teal-200/60 font-extrabold text-xs sm:text-sm transition cursor-pointer"
+                  >
+                    <span aria-hidden="true">🗺️</span>
+                    <span>Ước Mơ</span>
+                    {bucketTotalCount > 0 && (
+                      <span className="ml-0.5 px-1.5 py-0.5 rounded-full bg-slate-950/35 text-teal-100 text-[10px] font-black leading-none">
+                        {bucketCompletedCount}/{bucketTotalCount}
+                      </span>
+                    )}
                   </button>
                 )}
               </div>

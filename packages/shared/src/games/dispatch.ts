@@ -596,6 +596,46 @@ import {
   type LoveStorySettings,
   type LoveStoryState,
 } from './lovestory/index.js';
+import {
+  DEFAULT_MANCALA_SETTINGS,
+  applyMancalaAction,
+  createInitialMancalaState,
+  getNextMancalaBotAction,
+  getPendingMancalaBotPlayerId,
+  type MancalaAction,
+  type MancalaSettings,
+  type MancalaState,
+} from './mancala/index.js';
+import {
+  DEFAULT_HEX_CONNECT_SETTINGS,
+  applyHexConnectAction,
+  createInitialHexConnectState,
+  getNextHexConnectBotAction,
+  getPendingHexConnectBotPlayerId,
+  type HexConnectAction,
+  type HexConnectSettings,
+  type HexConnectState,
+} from './hexconnect/index.js';
+import {
+  DEFAULT_SPACE_INVADERS_SETTINGS,
+  applySpaceInvadersAction,
+  createInitialSpaceInvadersState,
+  getNextSpaceInvadersBotAction,
+  getPendingSpaceInvadersBotPlayerId,
+  type SpaceInvadersAction,
+  type SpaceInvadersSettings,
+  type SpaceInvadersState,
+} from './spaceinvaders/index.js';
+import {
+  DEFAULT_THIS_OR_THAT_SETTINGS,
+  applyThisOrThatAction,
+  createInitialThisOrThatState,
+  getNextThisOrThatBotAction,
+  getPendingThisOrThatBotPlayerId,
+  type ThisOrThatAction,
+  type ThisOrThatSettings,
+  type ThisOrThatState,
+} from './thisorthat/index.js';
 
 export interface GameActionResult<TState = unknown> {
   state: TState;
@@ -2148,5 +2188,64 @@ registerGameEngine<LoveStoryState, LoveStoryAction, LoveStorySettings>({
   },
   getNextBotAction: (state) => getNextLoveStoryBotAction(state),
   getPendingBotPlayerId: (state) => getPendingLoveStoryBotPlayerId(state),
+  isGameOver: (state) => state.phase === 'game_over',
+});
+
+// 65. Mancala Kalah 6×2 (Classic Gem-Sowing Extra-Turn & Capture Strategy)
+registerGameEngine<MancalaState, AnyGameAction, MancalaSettings>({
+  id: 'mancala',
+  minPlayers: 2,
+  maxPlayers: 2,
+  getDefaultSettings: () => ({ ...DEFAULT_MANCALA_SETTINGS }),
+  createInitialState: (players, settings) => createInitialMancalaState(players, settings),
+  applyAction: (state, action) => applyMancalaAction(state, action as unknown as MancalaAction),
+  getNextBotAction: (state) =>
+    getNextMancalaBotAction(state) as unknown as AnyGameAction | null,
+  getPendingBotPlayerId: (state) => getPendingMancalaBotPlayerId(state),
+  isGameOver: (state) => state.phase === 'game_over',
+});
+
+// 66. Cờ Nối Đảo Hex 7×7 (Zero-Draw Honeycomb Connection Strategy)
+registerGameEngine<HexConnectState, HexConnectAction, HexConnectSettings>({
+  id: 'hexconnect',
+  minPlayers: 2,
+  maxPlayers: 2,
+  getDefaultSettings: () => ({ ...DEFAULT_HEX_CONNECT_SETTINGS }),
+  createInitialState: (players, settings, rng = defaultRng) =>
+    createInitialHexConnectState(players, settings, rng),
+  applyAction: (state, action, rng = defaultRng) =>
+    applyHexConnectAction(state, action, rng),
+  getNextBotAction: (state) => getNextHexConnectBotAction(state),
+  getPendingBotPlayerId: (state) => getPendingHexConnectBotPlayerId(state),
+  isGameOver: (state) => state.phase === 'game_over',
+});
+
+// 67. Bắn Phi Thuyền Đôi 60fps (Neon Galaxy Space Invaders Arcade Duel)
+registerGameEngine<SpaceInvadersState, SpaceInvadersAction, SpaceInvadersSettings>({
+  id: 'spaceinvaders',
+  minPlayers: 2,
+  maxPlayers: 2,
+  getDefaultSettings: () => ({ ...DEFAULT_SPACE_INVADERS_SETTINGS }),
+  createInitialState: (players, settings, rng = defaultRng) =>
+    createInitialSpaceInvadersState(players, settings, rng),
+  applyAction: (state, action, rng = defaultRng) =>
+    applySpaceInvadersAction(state, action, rng),
+  getNextBotAction: (state) => getNextSpaceInvadersBotAction(state),
+  getPendingBotPlayerId: (state) => getPendingSpaceInvadersBotPlayerId(state),
+  isGameOver: (state) => state.phase === 'game_over',
+});
+
+// 68. Chọn Một Trong Hai (104 Vietnamese Couple This-or-That Dilemmas)
+registerGameEngine<ThisOrThatState, ThisOrThatAction, ThisOrThatSettings>({
+  id: 'thisorthat',
+  minPlayers: 2,
+  maxPlayers: 2,
+  getDefaultSettings: () => ({ ...DEFAULT_THIS_OR_THAT_SETTINGS }),
+  createInitialState: (players, settings, rng = defaultRng) =>
+    createInitialThisOrThatState(players, settings, rng),
+  applyAction: (state, action, rng = defaultRng) =>
+    applyThisOrThatAction(state, action, rng),
+  getNextBotAction: (state) => getNextThisOrThatBotAction(state),
+  getPendingBotPlayerId: (state) => getPendingThisOrThatBotPlayerId(state),
   isGameOver: (state) => state.phase === 'game_over',
 });

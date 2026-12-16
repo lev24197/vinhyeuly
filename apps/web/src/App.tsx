@@ -54,6 +54,8 @@ import {
   type HangmanState,
   type HeartCatcherAction,
   type HeartCatcherState,
+  type HexConnectAction,
+  type HexConnectState,
   type JungleAction,
   type JungleState,
   type LiengAction,
@@ -64,6 +66,8 @@ import {
   type LoveStoryState,
   type LudoAction,
   type LudoState,
+  type MancalaAction,
+  type MancalaState,
   type MathDuelAction,
   type MathDuelState,
   type MauBinhAction,
@@ -107,6 +111,8 @@ import {
   type SnakeBattleState,
   type SnakesLaddersAction,
   type SnakesLaddersState,
+  type SpaceInvadersAction,
+  type SpaceInvadersState,
   type SudokuDuelAction,
   type SudokuDuelState,
   type SuikaDuelAction,
@@ -115,6 +121,8 @@ import {
   type TaiXiuState,
   type TetrisDuelAction,
   type TetrisDuelState,
+  type ThisOrThatAction,
+  type ThisOrThatState,
   type TienLenAction,
   type TienLenMBAction,
   type TienLenMBState,
@@ -173,6 +181,7 @@ import {
   useCouplePet,
 } from './utils/couplePetStore';
 import { useLoveNotes } from './utils/loveNotesStore';
+import { useBucketList } from './utils/bucketListStore';
 import { canClaimTodayCheckin, useDailyCheckin } from './utils/dailyCheckinStore';
 import { COUPLE_BACKUP_RESTORED_EVENT } from './utils/coupleBackup';
 import { recordRecentGame } from './utils/recentGames';
@@ -244,6 +253,11 @@ const DateNightPlannerModal = lazy(() =>
 );
 const ShortcutsGuideModal = lazy(() =>
   import('./components/ShortcutsGuideModal').then((m) => ({ default: m.ShortcutsGuideModal }))
+);
+const CoupleBucketListModal = lazy(() =>
+  import('./components/CoupleBucketListModal').then((m) => ({
+    default: m.CoupleBucketListModal,
+  }))
 );
 
 const MonopolyGame = lazy(() =>
@@ -452,6 +466,20 @@ const JungleShowdownGame = lazy(() =>
 const LoveStoryGame = lazy(() =>
   import('./components/lovestory/LoveStoryGame').then((m) => ({ default: m.LoveStoryGame }))
 );
+const MancalaGame = lazy(() =>
+  import('./components/mancala/MancalaGame').then((m) => ({ default: m.MancalaGame }))
+);
+const HexConnectGame = lazy(() =>
+  import('./components/hexconnect/HexConnectGame').then((m) => ({ default: m.HexConnectGame }))
+);
+const SpaceInvadersGame = lazy(() =>
+  import('./components/spaceinvaders/SpaceInvadersGame').then((m) => ({
+    default: m.SpaceInvadersGame,
+  }))
+);
+const ThisOrThatGame = lazy(() =>
+  import('./components/thisorthat/ThisOrThatGame').then((m) => ({ default: m.ThisOrThatGame }))
+);
 
 const TERMINAL_PHASES = new Set(['game_over', 'round_over', 'hand_over', 'showdown']);
 
@@ -494,6 +522,7 @@ export function App() {
   const [showCheckin, setShowCheckin] = useState(false);
   const [showDatePlanner, setShowDatePlanner] = useState(false);
   const [showGuide, setShowGuide] = useState(false);
+  const [showBucketList, setShowBucketList] = useState(false);
   const [showVictoryConfetti, setShowVictoryConfetti] = useState(false);
   const [dareWheelState, setDareWheelState] = useState<{
     open: boolean;
@@ -517,6 +546,11 @@ export function App() {
   const petSummary = useMemo(() => getCouplePetSummary(couplePet), [couplePet]);
   const petHasTreats = couplePet.treats > 0;
   const loveNotes = useLoveNotes();
+  const bucketItems = useBucketList();
+  const bucketCompletedCount = useMemo(
+    () => bucketItems.filter((item) => item.completed).length,
+    [bucketItems]
+  );
   const dailyCheckin = useDailyCheckin();
   const canClaimCheckin = useMemo(() => canClaimTodayCheckin(dailyCheckin), [dailyCheckin]);
   const isDarkTheme = getCoupleThemeById(themeId).isDark;
@@ -1448,6 +1482,40 @@ export function App() {
             onAction={(action: LoveStoryAction) => t.sendAction(action as AnyGameAction)}
           />
         );
+      case 'mancala':
+        return (
+          <MancalaGame
+            {...commonProps}
+            state={snap.gameState as MancalaState}
+            onAction={(action: MancalaAction) =>
+              t.sendAction({ ...action, playerId: action.playerId ?? playerId } as AnyGameAction)
+            }
+          />
+        );
+      case 'hexconnect':
+        return (
+          <HexConnectGame
+            {...commonProps}
+            state={snap.gameState as HexConnectState}
+            onAction={(action: HexConnectAction) => t.sendAction(action as AnyGameAction)}
+          />
+        );
+      case 'spaceinvaders':
+        return (
+          <SpaceInvadersGame
+            {...commonProps}
+            state={snap.gameState as SpaceInvadersState}
+            onAction={(action: SpaceInvadersAction) => t.sendAction(action as AnyGameAction)}
+          />
+        );
+      case 'thisorthat':
+        return (
+          <ThisOrThatGame
+            {...commonProps}
+            state={snap.gameState as ThisOrThatState}
+            onAction={(action: ThisOrThatAction) => t.sendAction(action as AnyGameAction)}
+          />
+        );
       default: {
         const meta = getGameMeta(snap.gameId);
         return (
@@ -1602,6 +1670,13 @@ export function App() {
           isDark={isDarkTheme}
         />
       )}
+      {showBucketList && (
+        <CoupleBucketListModal
+          isOpen={showBucketList}
+          onClose={() => setShowBucketList(false)}
+          isDark={isDarkTheme}
+        />
+      )}
       <AchievementUnlockToast />
     </Suspense>
   );
@@ -1734,6 +1809,9 @@ export function App() {
         checkinStreak={dailyCheckin.streak}
         onOpenDatePlanner={() => setShowDatePlanner(true)}
         onOpenGuide={() => setShowGuide(true)}
+        onOpenBucketList={() => setShowBucketList(true)}
+        bucketCompletedCount={bucketCompletedCount}
+        bucketTotalCount={bucketItems.length}
       />
 
       {modalState.open && (

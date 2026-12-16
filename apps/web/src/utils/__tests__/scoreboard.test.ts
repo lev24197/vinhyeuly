@@ -117,13 +117,13 @@ describe('Couple Scoreboard & Themes', () => {
     expect(summary.headToHead!.winsA + summary.headToHead!.winsB).toBe(6); // 4 Vinh + 2 Ly (1 bot win excluded)
   });
 
-  it('auto-unlocks all 75 couple achievements celebrating all 60 games, milestones & 4.0 Gold trophies', () => {
+  it('auto-unlocks all 85 couple achievements celebrating all 68 games, milestones & 4.2 trophies', () => {
     const initialData = loadScoreboard();
     const initial = getScoreboardSummary(initialData);
-    expect(initial.achievements).toHaveLength(75);
+    expect(initial.achievements).toHaveLength(85);
     expect(initial.unlockedAchievementCount).toBe(0);
 
-    // Ensure zero Unicode 12+/13+ tofu emojis across all 75 badges
+    // Ensure zero Unicode 12+/13+ tofu emojis across all 85 badges
     for (const badge of initial.achievements) {
       const high = [...badge.emoji].filter((ch) => {
         const cp = ch.codePointAt(0) ?? 0;
@@ -193,10 +193,18 @@ describe('Couple Scoreboard & Themes', () => {
       { key: 'a58', gameId: 'rpsls', gameName: 'Kéo Búa Bao Siêu Cấp', winner: 'Ly', ts: 5800 },
       { key: 'a59', gameId: 'sudoku-duel', gameName: 'Đấu Trường Sudoku Mini 6×6', winner: 'Vinh', ts: 5900 },
       { key: 'a60', gameId: 'archery-duel', gameName: 'Bắn Cung Tình Yêu 60fps', winner: 'Ly', ts: 6000 },
+      { key: 'a61', gameId: 'heart-catcher', gameName: 'Hứng Bánh & Tim 60fps', winner: 'Vinh', ts: 6100 },
+      { key: 'a62', gameId: 'sliding-puzzle', gameName: 'Ghép Hình Trượt', winner: 'Ly', ts: 6200 },
+      { key: 'a63', gameId: 'jungle-showdown', gameName: 'Cờ Thú Việt Nam', winner: 'Vinh', ts: 6300 },
+      { key: 'a64', gameId: 'love-story', gameName: 'Chuyện Tình Hài Hước', winner: 'Ly', ts: 6400 },
+      { key: 'a65', gameId: 'mancala', gameName: 'Mancala Kalah', winner: 'Vinh', ts: 6500 },
+      { key: 'a66', gameId: 'hex-connect', gameName: 'Cờ Nối Đảo Hex 7×7', winner: 'Ly', ts: 6600 },
+      { key: 'a67', gameId: 'space-invaders', gameName: 'Bắn Phi Thuyền Đôi 60fps', winner: 'Vinh', ts: 6700 },
+      { key: 'a68', gameId: 'this-or-that', gameName: 'Chọn Một Trong Hai', winner: 'Ly', ts: 6800 },
     ];
 
-    // Add 40 rematch rounds to reach the 100-match century milestone
-    for (let i = 61; i <= 100; i++) {
+    // Add 32 rematch rounds to reach the 100-match century milestone
+    for (let i = 69; i <= 100; i++) {
       sequence.push({
         key: `a${i}`,
         gameId: 'caro',
@@ -224,10 +232,10 @@ describe('Couple Scoreboard & Themes', () => {
     }
 
     const summary = getScoreboardSummary(loadScoreboard());
-    expect(summary.uniqueGamesPlayed).toHaveLength(60);
+    expect(summary.uniqueGamesPlayed).toHaveLength(68);
     expect(summary.totalMatches).toBe(100);
-    expect(summary.unlockedAchievementCount).toBe(75);
-    expect(totalNewlyUnlocked).toBe(75);
+    expect(summary.unlockedAchievementCount).toBe(85);
+    expect(totalNewlyUnlocked).toBe(85);
     for (const badge of summary.achievements) {
       expect(badge.unlocked, `Badge ${badge.id} should unlock`).toBe(true);
     }

@@ -88,6 +88,11 @@ const COVER_PALETTES: Record<string, CoverPalette> = {
   slidingpuzzle: { from: '#312E81', via: '#7C3AED', to: '#0891B2', glow: '#FDE047' },
   jungleshowdown: { from: '#064E3B', via: '#15803D', to: '#0369A1', glow: '#FDE68A' },
   lovestory: { from: '#9D174D', via: '#EC4899', to: '#7C3AED', glow: '#FEF08A' },
+  // Sprint 10 (v4.2 — 68/68!)
+  mancala: { from: '#451A03', via: '#92400E', to: '#047857', glow: '#FDE68A' },
+  hexconnect: { from: '#0F172A', via: '#312E81', to: '#BE185D', glow: '#38BDF8' },
+  spaceinvaders: { from: '#09091F', via: '#3B0764', to: '#0E7490', glow: '#F472B6' },
+  thisorthat: { from: '#BE123C', via: '#7C3AED', to: '#0284C7', glow: '#FEF08A' },
 };
 
 function MiniCardSvg({
@@ -2073,6 +2078,197 @@ function renderGameArtwork(gameId: string): ReactNode {
             />
           </g>
           <polygon points="160,12 162,17 167,17 163,20 164.5,25 160,22 155.5,25 157,20 153,17 158,17" fill="#FEF08A" />
+        </g>
+      );
+
+    case 'mancala':
+      return (
+        <g>
+          {/* Carved Mahogany Kalah Wooden Board */}
+          <rect x="20" y="22" width="280" height="96" rx="28" fill="#78350F" stroke="#FDE68A" strokeWidth="2.8" />
+          <rect x="26" y="28" width="268" height="84" rx="23" fill="#5A280A" stroke="#B45309" strokeWidth="1.6" />
+
+          {/* Left & Right Flanking Treasure Stores (Kho) */}
+          <rect x="36" y="38" width="32" height="64" rx="16" fill="#2B1204" stroke="#D97706" strokeWidth="1.8" />
+          <rect x="252" y="38" width="32" height="64" rx="16" fill="#2B1204" stroke="#D97706" strokeWidth="1.8" />
+
+          {/* Gems overflowing inside Left & Right Treasure Stores */}
+          {[
+            { cx: 48, cy: 56, fill: '#34D399' },
+            { cx: 56, cy: 65, fill: '#FB7185' },
+            { cx: 47, cy: 76, fill: '#FACC15' },
+            { cx: 55, cy: 86, fill: '#38BDF8' },
+            { cx: 264, cy: 54, fill: '#FACC15' },
+            { cx: 272, cy: 64, fill: '#34D399' },
+            { cx: 263, cy: 74, fill: '#C084FC' },
+            { cx: 271, cy: 84, fill: '#FB7185' },
+            { cx: 266, cy: 64, fill: '#38BDF8' },
+          ].map((g, idx) => (
+            <g key={`st-${idx}`}>
+              <circle cx={g.cx} cy={g.cy} r="5.5" fill={g.fill} stroke="#FFFFFF" strokeOpacity="0.65" strokeWidth="1" />
+              <circle cx={g.cx - 1.5} cy={g.cy - 1.5} r="1.4" fill="#FFFFFF" fillOpacity="0.8" />
+            </g>
+          ))}
+
+          {/* 6x2 Recessed Gem Bowls */}
+          {[90, 118, 146, 174, 202, 230].map((px, idx) => (
+            <g key={`pit-${idx}`}>
+              {/* Top row */}
+              <circle cx={px} cy="52" r="12" fill="#2B1204" stroke="#B45309" strokeWidth="1.4" />
+              <circle cx={px - 3} cy="50" r="3.6" fill="#38BDF8" />
+              <circle cx={px + 3.5} cy="51" r="3.6" fill="#FB7185" />
+              <circle cx={px} cy="55.5" r="3.6" fill="#FACC15" />
+              {/* Bottom row */}
+              <circle cx={px} cy="88" r="12" fill="#2B1204" stroke="#B45309" strokeWidth="1.4" />
+              <circle cx={px - 3.5} cy="87" r="3.6" fill="#34D399" />
+              <circle cx={px + 3} cy="86" r="3.6" fill="#FACC15" />
+              <circle cx={px + 0.5} cy="91.5" r="3.6" fill="#C084FC" />
+            </g>
+          ))}
+
+          {/* Sparkling golden sowing arc toward right Store */}
+          <path d="M202 88 Q236 108 264 90" fill="none" stroke="#FEF08A" strokeWidth="2.2" strokeDasharray="4 4" />
+          <polygon points="268,26 270.5,31 276,31 271.5,34.5 273,40 268,36.8 263,40 264.5,34.5 260,31 265.5,31" fill="#FEF08A" />
+        </g>
+      );
+
+    case 'hexconnect':
+      return (
+        <g>
+          {/* Glowing Border Rails: Rose Top/Bottom vs Cyan Left/Right */}
+          <line x1="76" y1="20" x2="216" y2="20" stroke="#FB7185" strokeWidth="4.5" strokeLinecap="round" />
+          <line x1="104" y1="120" x2="244" y2="120" stroke="#FB7185" strokeWidth="4.5" strokeLinecap="round" />
+          <line x1="68" y1="28" x2="96" y2="112" stroke="#38BDF8" strokeWidth="4.5" strokeLinecap="round" />
+          <line x1="224" y1="28" x2="252" y2="112" stroke="#38BDF8" strokeWidth="4.5" strokeLinecap="round" />
+
+          {/* Skewed Neon Honeycomb Grid (5x4 stylized showcase of Hex 7x7) */}
+          {[0, 1, 2, 3].map((row) =>
+            [0, 1, 2, 3, 4].map((col) => {
+              const cx = 88 + col * 30 + row * 12;
+              const cy = 36 + row * 22;
+              const isRose =
+                (row === 0 && col === 2) ||
+                (row === 1 && col === 2) ||
+                (row === 2 && col === 1) ||
+                (row === 3 && col === 1);
+              const isCyan =
+                (row === 1 && col === 0) ||
+                (row === 1 && col === 1) ||
+                (row === 2 && col === 2) ||
+                (row === 2 && col === 3) ||
+                (row === 2 && col === 4);
+              const fill = isRose ? '#F43F5E' : isCyan ? '#06B6D4' : '#1E293B';
+              const stroke = isRose ? '#FEF08A' : isCyan ? '#CFFAFE' : '#6366F1';
+              return (
+                <polygon
+                  key={`hex-${row}-${col}`}
+                  points={`${cx},${cy - 13} ${cx + 12},${cy - 6.5} ${cx + 12},${cy + 6.5} ${cx},${cy + 13} ${cx - 12},${cy + 6.5} ${cx - 12},${cy - 6.5}`}
+                  fill={fill}
+                  stroke={stroke}
+                  strokeWidth={isRose || isCyan ? 2 : 1.3}
+                />
+              );
+            }),
+          )}
+
+          {/* Golden glowing Rose Bridge Link */}
+          <polyline
+            points="148,36 160,58 142,80 154,102"
+            fill="none"
+            stroke="#FEF08A"
+            strokeWidth="2.8"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+          <circle cx="148" cy="36" r="3.2" fill="#FEF08A" />
+          <circle cx="154" cy="102" r="3.2" fill="#FEF08A" />
+        </g>
+      );
+
+    case 'spaceinvaders':
+      return (
+        <g>
+          {/* Deep space starfield dots */}
+          {[
+            [44, 24], [82, 38], [134, 18], [218, 22], [276, 36], [54, 96], [268, 92],
+          ].map(([sx, sy], idx) => (
+            <circle key={idx} cx={sx} cy={sy} r="1.8" fill="#FFFFFF" fillOpacity="0.65" />
+          ))}
+
+          {/* Golden Bonus UFO Saucer at top */}
+          <g transform="translate(226 24)">
+            <ellipse cx="0" cy="2" rx="22" ry="7" fill="#FACC15" stroke="#FEF9C3" strokeWidth="1.6" />
+            <path d="M-11 0 C-11 -10 11 -10 11 0 Z" fill="#38BDF8" stroke="#E0F2FE" strokeWidth="1.4" />
+            <circle cx="-10" cy="2" r="2" fill="#F43F5E" />
+            <circle cx="0" cy="3" r="2" fill="#FFFFFF" />
+            <circle cx="10" cy="2" r="2" fill="#F43F5E" />
+          </g>
+
+          {/* Cute Pixel-Style Neon Alien Invaders */}
+          {[
+            { x: 76, y: 46, fill: '#E879F9' },
+            { x: 122, y: 46, fill: '#E879F9' },
+            { x: 168, y: 46, fill: '#22D3EE' },
+            { x: 98, y: 74, fill: '#34D399' },
+            { x: 144, y: 74, fill: '#34D399' },
+            { x: 190, y: 74, fill: '#22D3EE' },
+          ].map((al, idx) => (
+            <g key={`al-${idx}`} transform={`translate(${al.x} ${al.y})`}>
+              <rect x="-12" y="-7" width="24" height="14" rx="4" fill={al.fill} stroke="#FFFFFF" strokeOpacity="0.7" strokeWidth="1.2" />
+              <rect x="-7" y="-3" width="4" height="4" rx="1" fill="#0F172A" />
+              <rect x="3" y="-3" width="4" height="4" rx="1" fill="#0F172A" />
+              <line x1="-8" y1="-7" x2="-11" y2="-12" stroke={al.fill} strokeWidth="2" strokeLinecap="round" />
+              <line x1="8" y1="-7" x2="11" y2="-12" stroke={al.fill} strokeWidth="2" strokeLinecap="round" />
+            </g>
+          ))}
+
+          {/* Twin Rose Neon Laser Beams firing upward */}
+          <line x1="150" y1="104" x2="150" y2="56" stroke="#FB7185" strokeWidth="3.5" strokeLinecap="round" />
+          <line x1="170" y1="104" x2="170" y2="56" stroke="#FB7185" strokeWidth="3.5" strokeLinecap="round" />
+          <polygon points="168,46 172,53 180,53 174,58 176,65 168,61 160,65 162,58 156,53 164,53" fill="#FEF08A" />
+
+          {/* Sleek Rose-Gold Player Starfighter at bottom center */}
+          <g transform="translate(160 114)">
+            <polygon points="0,-16 22,10 8,6 0,12 -8,6 -22,10" fill="#F43F5E" stroke="#FFE4E6" strokeWidth="2" strokeLinejoin="round" />
+            <polygon points="0,-10 7,3 0,0 -7,3" fill="#FEF08A" />
+          </g>
+        </g>
+      );
+
+    case 'thisorthat':
+      return (
+        <g>
+          {/* Left Rose-Coral Choice Card A */}
+          <g transform="translate(88 70) rotate(-6)">
+            <rect x="-54" y="-42" width="108" height="84" rx="14" fill="#E11D48" stroke="#FFE4E6" strokeWidth="2.4" />
+            <rect x="-42" y="-32" width="24" height="16" rx="8" fill="#FFF1F2" />
+            <text x="-30" y="-20" textAnchor="middle" fontSize="11" fontWeight="900" fill="#BE123C">A</text>
+            {/* Heart emblem */}
+            <path
+              d="M0 16 C-18 4 -18 -12 -8.5 -13 C-3.6 -13.6 -1.2 -10.5 0 -8.2 C1.2 -10.5 3.6 -13.6 8.5 -13 C18 -12 18 4 0 16 Z"
+              fill="#FEF08A"
+            />
+          </g>
+
+          {/* Right Sky-Cyan Choice Card B */}
+          <g transform="translate(232 70) rotate(6)">
+            <rect x="-54" y="-42" width="108" height="84" rx="14" fill="#0284C7" stroke="#E0F2FE" strokeWidth="2.4" />
+            <rect x="18" y="-32" width="24" height="16" rx="8" fill="#F0F9FF" />
+            <text x="30" y="-20" textAnchor="middle" fontSize="11" fontWeight="900" fill="#0369A1">B</text>
+            {/* Star emblem */}
+            <polygon
+              points="0,-16 4.8,-5 16,-5 7,2 10.5,14 0,7 -10.5,14 -7,2 -16,-5 -4.8,-5"
+              fill="#FEF08A"
+            />
+          </g>
+
+          {/* Central Glowing Golden VS Medallion */}
+          <g transform="translate(160 70)">
+            <circle cx="0" cy="0" r="24" fill="#0F172A" stroke="#FDE047" strokeWidth="3.2" />
+            <text x="0" y="6" textAnchor="middle" fontSize="16" fontWeight="900" fill="#FEF08A">VS</text>
+          </g>
+          <circle cx="160" cy="24" r="3" fill="#FEF08A" />
+          <circle cx="160" cy="116" r="3" fill="#F9A8D4" />
         </g>
       );
 

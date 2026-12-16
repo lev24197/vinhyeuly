@@ -62,7 +62,11 @@ export type GameId =
   | 'heartcatcher'
   | 'slidingpuzzle'
   | 'jungleshowdown'
-  | 'lovestory';
+  | 'lovestory'
+  | 'mancala'
+  | 'hexconnect'
+  | 'spaceinvaders'
+  | 'thisorthat';
 
 export const ALL_GAME_IDS: readonly GameId[] = [
   'monopoly',
@@ -129,6 +133,10 @@ export const ALL_GAME_IDS: readonly GameId[] = [
   'slidingpuzzle',
   'jungleshowdown',
   'lovestory',
+  'mancala',
+  'hexconnect',
+  'spaceinvaders',
+  'thisorthat',
 ] as const;
 
 export type GameCategory = 'card' | 'board' | 'folk' | 'arcade' | 'couple';
@@ -1269,6 +1277,74 @@ export const COUPLE_GAMES: CoupleGameMeta[] = [
     accentFrom: '#F43F5E',
     accentTo: '#A855F7',
     tags: ['3 kịch bản Việt', '60 tình tiết lầy', 'Cuốn truyện đôi'],
+  },
+  {
+    id: 'mancala',
+    name: 'Mancala Kalah 6×2',
+    subtitle: 'Rải Ngọc Hoàng Gia • Thêm Lượt & Hốt Kho',
+    description:
+      'Bàn gỗ mahogany cổ điển với 48 viên ngọc rực rỡ! Rải ngọc khéo léo vào Kho để giành liên tiếp Thêm Lượt và hốt trọn kho đối phương, có nút Gợi Ý Alpha-Beta thông minh!',
+    emoji: '💎',
+    status: 'available',
+    playersLabel: '2 người (đấu Bot hoặc Online)',
+    durationLabel: '3 – 6 phút',
+    minPlayers: 2,
+    maxPlayers: 2,
+    category: 'board',
+    accentFrom: '#D97706',
+    accentTo: '#059669',
+    tags: ['48 viên ngọc', 'Thêm lượt & Hốt kho', 'Gợi ý thông minh'],
+  },
+  {
+    id: 'hexconnect',
+    name: 'Cờ Nối Đảo Hex 7×7',
+    subtitle: 'Đấu Trí Tổ Ong • Không Bao Giờ Hòa',
+    description:
+      'Cờ tổ ong 7×7 sắc bén — Đỏ nối bờ Trên ↔ Dưới, Xanh nối bờ Trái ↔ Phải! Không bao giờ hòa, trận đấu 2–3 phút kịch tính với AI tìm đường ngắn nhất và nút Gợi Ý chiến thuật!',
+    emoji: '🔷',
+    status: 'available',
+    playersLabel: '2 người (đấu Bot hoặc Online)',
+    durationLabel: '2 – 4 phút',
+    minPlayers: 2,
+    maxPlayers: 2,
+    category: 'board',
+    accentFrom: '#F43F5E',
+    accentTo: '#0EA5E9',
+    tags: ['Tổ ong 7×7', '0% tỷ lệ hòa', 'Gợi ý nối cầu'],
+  },
+  {
+    id: 'spaceinvaders',
+    name: 'Bắn Phi Thuyền 60fps',
+    subtitle: 'Bảo Vệ Ngân Hà • UFO Vàng & Đạn Đôi Laser',
+    description:
+      'Đua điểm bắn phi thuyền 60fps giữa tinh vân rực rỡ! Tiêu diệt đội hình người ngoài hành tinh 4×8, hạ đĩa bay UFO Vàng +50đ nhặt Đạn Đôi Laser và chinh phục từng đợt sóng!',
+    emoji: '🚀',
+    status: 'available',
+    playersLabel: '2 người (đấu Bot hoặc Online)',
+    durationLabel: '1 – 2 phút',
+    minPlayers: 2,
+    maxPlayers: 2,
+    category: 'arcade',
+    accentFrom: '#6366F1',
+    accentTo: '#EC4899',
+    tags: ['Arcade 60fps', 'UFO Vàng +50đ', 'Đạn Đôi Laser'],
+  },
+  {
+    id: 'thisorthat',
+    name: 'Chọn Một Trong Hai',
+    subtitle: '104 Tình Huống Cặp Đôi • Đo Độ Cùng Gu',
+    description:
+      '104 câu hỏi "Bạn chọn A hay B?" siêu cuốn chia 4 gói Tình Yêu, Ăn Uống, Du Lịch và Siêu Hài! Khóa chọn bí mật rồi cùng lật bài xem hai đứa có cùng gu 100% không nhé!',
+    emoji: '⚖️',
+    status: 'available',
+    playersLabel: '2 người (đấu Bot hoặc Online)',
+    durationLabel: '2 – 4 phút',
+    minPlayers: 2,
+    maxPlayers: 2,
+    category: 'couple',
+    accentFrom: '#EC4899',
+    accentTo: '#0EA5E9',
+    tags: ['104 tình huống Việt', '4 chủ đề cuốn', 'Đo độ cùng gu %'],
   },
 ];
 
