@@ -84,7 +84,13 @@ export default defineConfig({
           if (normalized.includes('/apps/web/src/utils/themes')) {
             return 'couple-themes';
           }
-          if (normalized.includes('/apps/web/src/components/editor/')) {
+          if (
+            normalized.includes('/apps/web/src/utils/uiLayoutStore') ||
+            normalized.includes('/apps/web/src/utils/githubLayoutSync')
+          ) {
+            return 'hud-layout-store';
+          }
+          if (normalized.includes('/apps/web/src/components/editor/UiLayoutEditorOverlay')) {
             return 'hud-editor';
           }
           if (normalized.includes('/apps/web/src/three/quality')) {

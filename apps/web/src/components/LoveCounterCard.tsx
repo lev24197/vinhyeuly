@@ -1,4 +1,4 @@
-import { useMemo, useState, type FormEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { Calendar, Check, ChevronDown, Heart, Pencil, RefreshCw, Sparkles, X } from 'lucide-react';
 import {
   DAILY_SWEET_PROMPTS,
@@ -91,6 +91,17 @@ export function LoveCounterCard({
   const [draftDate, setDraftDate] = useState(memory.startDate ?? '');
   const [formError, setFormError] = useState<string | null>(null);
   const [promptIndex, setPromptIndex] = useState<number>(() => getDailyPromptIndex(new Date()));
+  const [copiedPrompt, setCopiedPrompt] = useState(false);
+  const copyTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current !== null && typeof window !== 'undefined') {
+        window.clearTimeout(copyTimerRef.current);
+        copyTimerRef.current = null;
+      }
+    };
+  }, []);
 
   const todayIso = useMemo(() => formatLocalDateIso(new Date()), []);
   const stats = useMemo(() => computeLoveStats(memory.startDate, new Date()), [memory.startDate]);
@@ -170,7 +181,58 @@ export function LoveCounterCard({
   };
 
   const handleShufflePrompt = () => {
+    if (copyTimerRef.current !== null && typeof window !== 'undefined') {
+      window.clearTimeout(copyTimerRef.current);
+      copyTimerRef.current = null;
+    }
+    setCopiedPrompt(false);
     setPromptIndex((cur) => getShuffledPrompt(cur).index);
+  };
+
+  const handleCopyPrompt = async () => {
+    const shareText = `“${currentPrompt}” 💕 — Góc Game Hai Đứa`;
+    let copied = false;
+
+    try {
+      if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(shareText);
+        copied = true;
+      }
+    } catch {
+      copied = false;
+    }
+
+    if (!copied && typeof document !== 'undefined') {
+      const textarea = document.createElement('textarea');
+      textarea.value = shareText;
+      textarea.setAttribute('readonly', '');
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      textarea.style.left = '-9999px';
+      textarea.style.top = '0';
+      document.body.appendChild(textarea);
+      try {
+        textarea.select();
+        textarea.setSelectionRange(0, shareText.length);
+        document.execCommand('copy');
+        copied = true;
+      } catch {
+        copied = false;
+      } finally {
+        document.body.removeChild(textarea);
+      }
+    }
+
+    if (copied && typeof window !== 'undefined') {
+      setCopiedPrompt(true);
+      if (copyTimerRef.current !== null) {
+        window.clearTimeout(copyTimerRef.current);
+      }
+      copyTimerRef.current = window.setTimeout(() => {
+        setCopiedPrompt(false);
+        copyTimerRef.current = null;
+      }, 2000);
+    }
   };
 
   const formatDurationLabel = () => {
@@ -424,28 +486,60 @@ export function LoveCounterCard({
           )}
         </div>
 
-        {/* RIGHT COLUMN: Daily Sweet Prompt with Shuffle */}
+        {/* RIGHT COLUMN: Daily Sweet Prompt with 1-Tap Copy & Shuffle */}
         <div
           style={{
             backgroundColor: 'var(--theme-bg, #FFF8F3)',
             borderColor: 'var(--theme-border, #FECDD3)',
           }}
-          className="md:col-span-5 rounded-2xl border px-3 py-2 sm:py-2.5 flex flex-col justify-between gap-1.5"
+          className="md:col-span-5 rounded-2xl border px-3 py-2 sm:py-2.5 flex flex-col justify-between gap-1.5 min-w-0"
         >
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-[10px] sm:text-[11px] font-black uppercase tracking-wider text-rose-500">
+          <div className="flex flex-wrap items-center justify-between gap-1.5">
+            <span className="text-[10px] sm:text-[11px] font-black uppercase tracking-wider text-rose-500 shrink-0">
               💌 Lời Nhắn Hôm Nay
             </span>
-            <button
-              type="button"
-              onClick={handleShufflePrompt}
-              style={{ borderColor: 'var(--theme-border, #FECDD3)' }}
-              className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg border text-[10px] font-extrabold hover:bg-rose-500/10 transition cursor-pointer shrink-0"
-              title="Đổi câu gợi ý ngọt ngào khác"
-            >
-              <RefreshCw className="w-3 h-3 text-rose-500" />
-              <span>Đổi câu</span>
-            </button>
+            <div className="flex items-center gap-1 shrink-0">
+              <button
+                type="button"
+                onClick={handleCopyPrompt}
+                data-love-copy-prompt="true"
+                data-love-copy-state={copiedPrompt ? 'copied' : 'idle'}
+                aria-label="Sao chép lời nhắn hôm nay để gửi người thương"
+                title="Sao chép lời nhắn hôm nay để gửi người thương"
+                style={
+                  copiedPrompt
+                    ? undefined
+                    : {
+                        borderColor: 'var(--theme-border, #FECDD3)',
+                        color: 'var(--theme-ink, #2D1B2E)',
+                      }
+                }
+                className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-lg border text-[10px] font-extrabold transition cursor-pointer shrink-0 whitespace-nowrap active:scale-95 ${
+                  copiedPrompt
+                    ? 'bg-emerald-600 border-emerald-500 text-white shadow-xs'
+                    : 'bg-rose-500/15 hover:bg-rose-500/25'
+                }`}
+              >
+                <span aria-hidden="true">{copiedPrompt ? '✅' : '💌'}</span>
+                <span role="status" aria-live="polite">
+                  {copiedPrompt ? 'Đã copy!' : 'Copy'}
+                </span>
+              </button>
+              <button
+                type="button"
+                onClick={handleShufflePrompt}
+                aria-label="Đổi câu lời nhắn ngọt ngào khác"
+                style={{
+                  borderColor: 'var(--theme-border, #FECDD3)',
+                  color: 'var(--theme-ink, #2D1B2E)',
+                }}
+                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg border text-[10px] font-extrabold hover:bg-rose-500/15 transition cursor-pointer shrink-0 whitespace-nowrap active:scale-95"
+                title="Đổi câu gợi ý ngọt ngào khác"
+              >
+                <RefreshCw aria-hidden="true" className="w-3 h-3 text-rose-500" />
+                <span>Đổi câu</span>
+              </button>
+            </div>
           </div>
 
           <p className="text-xs sm:text-[13px] font-bold italic leading-snug">

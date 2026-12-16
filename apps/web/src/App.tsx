@@ -227,8 +227,6 @@ import { getBotDifficulty } from './components/shared/BotDifficultyToggle';
 import { PerfMonitorPill } from './components/shared/PerfMonitorPill';
 import { applyPerfModeToDocument } from './three/quality';
 import { LocalTransport } from './transport/localTransport';
-import { PeerJSTransport } from './transport/peerTransport';
-import { SocketIOTransport } from './transport/socketTransport';
 import type { ConnectionStatus, GameTransport } from './transport/types';
 import {
   getCoupleRankInfo,
@@ -794,6 +792,7 @@ export function App() {
   });
 
   const transportRef = useRef<GameTransport | null>(null);
+  const transportSessionSeqRef = useRef(0);
   const unsubsRef = useRef<Array<() => void>>([]);
   const recordedMatchKeysRef = useRef<Set<string>>(new Set());
   const confettiTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -1056,6 +1055,7 @@ export function App() {
   }, [snapshot, terminalMatchInfo, myPlayerId, activeMode]);
 
   const cleanupTransport = () => {
+    transportSessionSeqRef.current += 1;
     unsubsRef.current.forEach((u) => u());
     unsubsRef.current = [];
     transportRef.current?.leaveRoom();
@@ -1096,10 +1096,17 @@ export function App() {
     }
   };
 
-  const buildTransport = (mode: TransportMode, customServerUrl?: string): GameTransport => {
+  const buildTransport = async (
+    mode: TransportMode,
+    customServerUrl?: string
+  ): Promise<GameTransport> => {
     const token = getOrCreatePlayerToken();
     if (mode === 'local') return new LocalTransport();
-    if (mode === 'socket') return new SocketIOTransport(token, customServerUrl);
+    if (mode === 'socket') {
+      const { SocketIOTransport } = await import('./transport/socketTransport');
+      return new SocketIOTransport(token, customServerUrl);
+    }
+    const { PeerJSTransport } = await import('./transport/peerTransport');
     return new PeerJSTransport(token);
   };
 
@@ -1117,7 +1124,12 @@ export function App() {
     gameId: GameId = 'monopoly'
   ) => {
     cleanupTransport();
-    const transport = buildTransport(mode, customServerUrl);
+    const seq = transportSessionSeqRef.current;
+    const transport = await buildTransport(mode, customServerUrl);
+    if (transportSessionSeqRef.current !== seq) {
+      transport.leaveRoom();
+      return;
+    }
     attachTransport(transport);
     try {
       const session = await transport.createRoom(
@@ -1125,6 +1137,7 @@ export function App() {
         { botDifficulty: getBotDifficulty() },
         gameId
       );
+      if (transportSessionSeqRef.current !== seq) return;
       setActiveMode(mode);
       setActiveServerUrl(customServerUrl);
       setMyPlayerId(session.playerId);
@@ -1133,7 +1146,9 @@ export function App() {
       setInviteNotice(null);
       clearRoomInviteFromUrl();
     } catch (err) {
-      cleanupTransport();
+      if (transportSessionSeqRef.current === seq) {
+        cleanupTransport();
+      }
       throw err;
     }
   };
@@ -1148,11 +1163,17 @@ export function App() {
     overrideProfile?: PlayerProfile
   ) => {
     cleanupTransport();
-    const transport = buildTransport(mode, customServerUrl);
+    const seq = transportSessionSeqRef.current;
+    const transport = await buildTransport(mode, customServerUrl);
+    if (transportSessionSeqRef.current !== seq) {
+      transport.leaveRoom();
+      return;
+    }
     attachTransport(transport);
     try {
       const cleanCode = sanitizeRoomCode(roomCode) ?? roomCode.trim();
       const session = await transport.joinRoom(cleanCode, overrideProfile ?? profile);
+      if (transportSessionSeqRef.current !== seq) return;
       setActiveMode(mode);
       setActiveServerUrl(customServerUrl);
       setMyPlayerId(session.playerId);
@@ -1161,7 +1182,9 @@ export function App() {
       setInviteNotice(null);
       clearRoomInviteFromUrl();
     } catch (err) {
-      cleanupTransport();
+      if (transportSessionSeqRef.current === seq) {
+        cleanupTransport();
+      }
       throw err;
     }
   };

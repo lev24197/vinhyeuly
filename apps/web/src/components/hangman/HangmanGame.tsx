@@ -252,9 +252,21 @@ export function HangmanGame({
     }
   };
 
-  // Physical A-Z keyboard shortcut when playing & not focused in an input
+  // Physical A-Z keyboard shortcut when playing & Escape dismissal for rules/chat
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        if (showRules) {
+          e.preventDefault();
+          setShowRules(false);
+          return;
+        }
+        if (showChat) {
+          e.preventDefault();
+          setShowChat(false);
+          return;
+        }
+      }
       if (!isMyTurn || showRules || showChat) return;
       const tag = (e.target as HTMLElement | null)?.tagName;
       if (tag === 'INPUT' || tag === 'TEXTAREA') return;
@@ -376,6 +388,7 @@ export function HangmanGame({
             onClick={() => setShowRules(true)}
             className="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white cursor-pointer"
             title="Luật chơi"
+            aria-label="Xem luật chơi Đuổi Chữ Tiếng Việt"
           >
             <HelpCircle className="w-3.5 h-3.5" />
           </button>
@@ -385,6 +398,8 @@ export function HangmanGame({
               onClick={() => setShowChat((v) => !v)}
               className="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white cursor-pointer"
               title="Trò chuyện"
+              aria-label={showChat ? 'Đóng bảng trò chuyện' : 'Mở bảng trò chuyện'}
+              aria-expanded={showChat}
             >
               <MessageCircle className="w-3.5 h-3.5" />
             </button>
@@ -395,6 +410,7 @@ export function HangmanGame({
               onClick={onToggleSound}
               className="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white cursor-pointer"
               title={soundEnabled ? 'Tắt âm thanh' : 'Bật âm thanh'}
+              aria-label={soundEnabled ? 'Tắt âm thanh' : 'Bật âm thanh'}
             >
               {soundEnabled ? <Volume2 className="w-3.5 h-3.5" /> : <VolumeX className="w-3.5 h-3.5" />}
             </button>
@@ -403,7 +419,8 @@ export function HangmanGame({
             type="button"
             onClick={toggleFullscreen}
             className="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white cursor-pointer"
-            title="Toàn màn hình"
+            title={isFullscreen ? 'Thoát toàn màn hình' : 'Toàn màn hình'}
+            aria-label={isFullscreen ? 'Thoát toàn màn hình' : 'Bật toàn màn hình'}
           >
             {isFullscreen ? <Minimize2 className="w-3.5 h-3.5" /> : <Maximize2 className="w-3.5 h-3.5" />}
           </button>
@@ -528,6 +545,7 @@ export function HangmanGame({
               value={wordGuessInput}
               onChange={(e) => setWordGuessInput(e.target.value)}
               disabled={!isMyTurn}
+              aria-label="Nhập cụm từ tiếng Việt đoán trọn đáp án"
               placeholder={
                 isMyTurn
                   ? 'Đoán trọn cụm từ (không cần gõ dấu)...'
@@ -538,6 +556,7 @@ export function HangmanGame({
             <button
               type="submit"
               disabled={!isMyTurn || !wordGuessInput.trim()}
+              aria-label="Chốt từ đoán đáp án"
               className="arcade-btn-3d px-3 py-1.5 [@media(min-height:520px)]:px-4 [@media(min-height:520px)]:py-2.5 rounded-xl bg-gradient-to-b from-amber-300 to-orange-500 text-amber-950 font-black text-xs [@media(min-height:520px)]:text-sm disabled:opacity-45 cursor-pointer shrink-0"
             >
               Chốt Từ!
@@ -573,6 +592,8 @@ export function HangmanGame({
                   key={`${letter}_${isJustClicked ? state.guessHistory.length : 'idle'}`}
                   type="button"
                   disabled={disabled}
+                  aria-pressed={isHit || isMiss}
+                  aria-label={`Đoán chữ cái ${letter}${isHit ? ' (đã mở đúng)' : isMiss ? ' (đã đoán sai)' : ''}`}
                   onClick={() => handleGuessLetter(letter)}
                   className={`h-8 sm:h-9 [@media(min-height:520px)]:h-11 rounded-xl font-black text-xs sm:text-sm [@media(min-height:520px)]:text-base border transition-all flex items-center justify-center ${
                     isJustClicked ? 'anim-tile-pop anim-cell-ripple ' : ''
@@ -600,8 +621,13 @@ export function HangmanGame({
 
       {/* Custom Word Setter Modal */}
       {state.phase === 'setting_word' && (
-        <div className="fixed inset-0 z-40 flex items-center justify-center bg-slate-950/80 p-3">
-          <div className="w-full max-w-md rounded-3xl bg-slate-950/95 border border-rose-300/50 p-4 [@media(min-height:520px)]:p-6 shadow-2xl space-y-3">
+        <div
+          className="fixed inset-0 z-40 flex items-center justify-center bg-slate-950/80 p-3"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Đặt Từ Bí Mật Đuổi Chữ"
+        >
+          <div className="w-full max-w-md max-h-[92dvh] overflow-y-auto rounded-3xl bg-slate-950/95 border border-rose-300/50 p-4 [@media(min-height:520px)]:p-6 shadow-2xl space-y-3">
             {isMySettingTurn ? (
               <form onSubmit={handleCustomWordSubmit} className="space-y-3">
                 <h2 className="text-base [@media(min-height:520px)]:text-xl font-black text-rose-100">
@@ -612,6 +638,7 @@ export function HangmanGame({
                   onChange={(e) => setCustomWord(e.target.value)}
                   placeholder="Nhập cụm từ tiếng Việt (vd: Phở bò tái)..."
                   maxLength={48}
+                  aria-label="Nhập cụm từ bí mật tiếng Việt"
                   className="w-full px-3 py-2 rounded-xl bg-slate-950/70 border border-white/20 text-sm font-bold text-white placeholder:text-white/45 focus:outline-none focus:border-amber-300"
                 />
                 <input
@@ -619,11 +646,13 @@ export function HangmanGame({
                   onChange={(e) => setCustomHint(e.target.value)}
                   placeholder="Gợi ý nhỏ cho đối phương (tùy chọn)..."
                   maxLength={100}
+                  aria-label="Nhập gợi ý nhỏ tùy chọn"
                   className="w-full px-3 py-2 rounded-xl bg-slate-950/70 border border-white/20 text-xs font-semibold text-white placeholder:text-white/45 focus:outline-none focus:border-amber-300"
                 />
                 <button
                   type="submit"
                   disabled={customWord.trim().length < 2}
+                  aria-label="Khóa từ bí mật và bắt đầu đoán"
                   className="arcade-btn-3d w-full py-2.5 rounded-xl bg-gradient-to-b from-amber-300 to-orange-500 text-amber-950 font-black text-sm disabled:opacity-45 cursor-pointer"
                 >
                   Khóa Từ & Bắt Đầu Đoán!
@@ -643,8 +672,13 @@ export function HangmanGame({
 
       {/* Round Over / Game Over Centered Modal */}
       {(state.phase === 'round_over' || state.phase === 'game_over') && (
-        <div className="fixed inset-0 z-40 flex items-center justify-center bg-slate-950/80 p-3">
-          <div className="w-full max-w-md rounded-3xl bg-slate-950/95 border border-rose-300/50 p-4 [@media(min-height:520px)]:p-6 text-center shadow-2xl space-y-2.5">
+        <div
+          className="fixed inset-0 z-40 flex items-center justify-center bg-slate-950/80 p-3"
+          role="dialog"
+          aria-modal="true"
+          aria-label={state.phase === 'game_over' ? 'Kết thúc ván Đuổi Chữ' : `Kết quả vòng ${state.roundNumber}`}
+        >
+          <div className="w-full max-w-md max-h-[92dvh] overflow-y-auto rounded-3xl bg-slate-950/95 border border-rose-300/50 p-4 [@media(min-height:520px)]:p-6 text-center shadow-2xl space-y-2.5">
             <div className="inline-flex items-center justify-center w-11 h-11 rounded-2xl bg-rose-400/25 border border-rose-300/60 text-amber-200 mx-auto">
               <Trophy className="w-6 h-6" />
             </div>
@@ -676,6 +710,7 @@ export function HangmanGame({
             <div className="flex items-center justify-center gap-2 pt-1">
               <button
                 type="button"
+                aria-label={state.phase === 'round_over' ? 'Chuyển sang vòng Đuổi Chữ tiếp theo' : 'Chơi ván Đuổi Chữ mới'}
                 onClick={() => void dispatchAction({ type: 'next_round', playerId: myPlayerId })}
                 className="arcade-btn-3d inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-b from-amber-300 to-orange-500 text-amber-950 font-black text-xs sm:text-sm cursor-pointer"
               >
@@ -685,6 +720,7 @@ export function HangmanGame({
               {state.phase === 'game_over' && isHost && onBackToLobby && (
                 <button
                   type="button"
+                  aria-label="Quay lại sảnh đổi trò chơi"
                   onClick={() => void onBackToLobby()}
                   className="px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white font-bold text-xs sm:text-sm cursor-pointer"
                 >
@@ -698,20 +734,32 @@ export function HangmanGame({
 
       {/* Toast */}
       {errorToast && (
-        <div className="fixed top-12 left-1/2 -translate-x-1/2 z-50 px-4 py-1.5 rounded-full bg-rose-600 text-white text-xs font-extrabold shadow-lg">
+        <div
+          role="status"
+          className="fixed top-12 left-1/2 -translate-x-1/2 z-50 px-4 py-1.5 rounded-full bg-rose-600 text-white text-xs font-extrabold shadow-lg"
+        >
           {errorToast}
         </div>
       )}
 
       {/* Rules Modal */}
       {showRules && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-3">
-          <div className="w-full max-w-md rounded-3xl bg-slate-950/95 border border-white/20 p-4 space-y-2.5 text-left shadow-2xl">
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-3"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Luật Đuổi Chữ Tiếng Việt"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setShowRules(false);
+          }}
+        >
+          <div className="w-full max-w-md max-h-[92dvh] overflow-y-auto rounded-3xl bg-slate-950/95 border border-white/20 p-4 space-y-2.5 text-left shadow-2xl">
             <div className="flex items-center justify-between">
               <h3 className="font-black text-base text-rose-200">🎋 Luật Đuổi Chữ Tiếng Việt</h3>
               <button
                 type="button"
                 onClick={() => setShowRules(false)}
+                aria-label="Đóng luật chơi Đuổi Chữ"
                 className="p-1 rounded-lg bg-white/10 hover:bg-white/20 cursor-pointer"
               >
                 <X className="w-4 h-4" />
@@ -729,12 +777,17 @@ export function HangmanGame({
 
       {/* Chat Drawer */}
       {showChat && onSendChat && (
-        <div className="fixed right-2 top-11 bottom-2 w-64 sm:w-72 z-40 rounded-2xl bg-slate-950/95 border border-white/20 flex flex-col overflow-hidden shadow-2xl">
+        <div
+          role="dialog"
+          aria-label="Bảng trò chuyện Đuổi Chữ"
+          className="fixed right-2 top-11 bottom-2 w-64 sm:w-72 z-40 rounded-2xl bg-slate-950/95 border border-white/20 flex flex-col overflow-hidden shadow-2xl"
+        >
           <div className="flex items-center justify-between px-3 py-2 border-b border-white/15">
             <span className="text-xs font-black text-rose-100">💬 Trò chuyện</span>
             <button
               type="button"
               onClick={() => setShowChat(false)}
+              aria-label="Đóng bảng trò chuyện"
               className="p-1 rounded-lg hover:bg-white/15 cursor-pointer"
             >
               <X className="w-3.5 h-3.5" />
@@ -746,6 +799,7 @@ export function HangmanGame({
                 <button
                   key={emoji}
                   type="button"
+                  aria-label={`Thả cảm xúc ${emoji}`}
                   onClick={() => {
                     soundManager.playReaction();
                     void onSendReaction(emoji);
@@ -757,7 +811,7 @@ export function HangmanGame({
               ))}
             </div>
           )}
-          <div className="flex-1 overflow-y-auto p-2 space-y-1.5 text-xs">
+          <div className="flex-1 min-h-0 overflow-y-auto p-2 space-y-1.5 text-xs">
             {chatMessages.length === 0 ? (
               <p className="text-white/55 text-center py-4">Chưa có tin nhắn nào</p>
             ) : (
@@ -774,10 +828,12 @@ export function HangmanGame({
               value={chatInput}
               onChange={(e) => setChatInput(e.target.value)}
               placeholder="Nhắn gì đó..."
+              aria-label="Nhập tin nhắn trò chuyện"
               className="flex-1 min-w-0 px-2.5 py-1.5 rounded-xl bg-slate-900/70 border border-white/15 text-xs text-white placeholder:text-white/45 focus:outline-none focus:border-rose-300"
             />
             <button
               type="submit"
+              aria-label="Gửi tin nhắn"
               className="p-1.5 rounded-xl bg-rose-400 text-slate-950 font-black cursor-pointer"
             >
               <Send className="w-3.5 h-3.5" />

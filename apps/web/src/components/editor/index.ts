@@ -3,14 +3,12 @@ export {
   type LandscapeStudioFrameProps,
 } from './LandscapeStudioFrame';
 
-export {
-  UiLayoutEditorOverlay,
-  SelectedBlockInspector,
-  SaveDefaultsModal,
-  type UiLayoutEditorOverlayProps,
-  type SelectedBlockInspectorProps,
-  type SaveDefaultsModalProps,
-  type SlotOverlayBox,
+export type {
+  ResizeMode,
+  UiLayoutEditorOverlayProps,
+  SelectedBlockInspectorProps,
+  SaveDefaultsModalProps,
+  SlotOverlayBox,
 } from './UiLayoutEditorOverlay';
 
 export {

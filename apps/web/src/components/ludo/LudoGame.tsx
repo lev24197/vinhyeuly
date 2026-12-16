@@ -245,6 +245,8 @@ export function LudoGame({
   const hopTimersRef = useRef<Array<ReturnType<typeof setTimeout>>>([]);
   const hintTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const ribbonTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const copiedTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // Follow active human automatically in local pass-and-play mode
   const actingPlayerId = useMemo(() => {
@@ -295,15 +297,30 @@ export function LudoGame({
     [state.logs]
   );
 
-  // Clear dice roll, hop, hint & callout timers on unmount
+  // Clear dice roll, hop, hint, callout, toast & invite copy timers on unmount
   useEffect(() => {
     return () => {
       if (diceRollTimerRef.current) clearTimeout(diceRollTimerRef.current);
       if (hintTimerRef.current) clearTimeout(hintTimerRef.current);
       if (ribbonTimerRef.current) clearTimeout(ribbonTimerRef.current);
+      if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+      if (copiedTimerRef.current) clearTimeout(copiedTimerRef.current);
       hopTimersRef.current.forEach(clearTimeout);
     };
   }, []);
+
+  // Dismiss Rules modal cleanly via Escape key
+  useEffect(() => {
+    if (!showRulesModal) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        setShowRulesModal(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [showRulesModal]);
 
   // Ensure rolling visual & hops always reset cleanly on game over or rematch/round reset
   useEffect(() => {
@@ -487,7 +504,11 @@ export function LudoGame({
     const res = await onAction(action);
     if (!res.ok && res.error) {
       setToastError(res.error);
-      setTimeout(() => setToastError(null), 2800);
+      if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+      toastTimerRef.current = setTimeout(() => {
+        toastTimerRef.current = null;
+        setToastError(null);
+      }, 2800);
     }
   };
 
@@ -554,7 +575,11 @@ export function LudoGame({
       // ignore
     }
     setCopiedInvite(true);
-    setTimeout(() => setCopiedInvite(false), 2000);
+    if (copiedTimerRef.current) clearTimeout(copiedTimerRef.current);
+    copiedTimerRef.current = setTimeout(() => {
+      copiedTimerRef.current = null;
+      setCopiedInvite(false);
+    }, 2000);
   };
 
   const handleChatSubmit = (e: FormEvent) => {
@@ -699,6 +724,7 @@ export function LudoGame({
             onClick={onLeave}
             className="p-1.5 sm:p-2 [@media(max-height:460px)]:p-1.5 rounded-xl bg-white border border-rose-200 text-rose-600 hover:bg-rose-50 transition cursor-pointer shrink-0"
             title="Rời phòng"
+            aria-label="Rời phòng"
           >
             <ArrowLeft className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
           </button>
@@ -736,6 +762,7 @@ export function LudoGame({
               onClick={handleCopyInvite}
               className="inline-flex items-center gap-1 px-2 py-1 sm:py-1.5 rounded-xl bg-white border border-rose-200 text-rose-600 hover:bg-rose-50 font-extrabold text-[11px] transition cursor-pointer"
               title="Chép link mời bạn chơi"
+              aria-label="Sao chép link mời bạn chơi"
             >
               {copiedInvite ? (
                 <Check className="w-3.5 h-3.5 text-emerald-600" />
@@ -752,6 +779,7 @@ export function LudoGame({
             type="button"
             onClick={handleToggleFullscreen}
             title={isFullscreen ? 'Thoát toàn màn hình' : 'Toàn màn hình'}
+            aria-label={isFullscreen ? 'Thoát toàn màn hình' : 'Toàn màn hình'}
             className="hidden md:inline-flex p-1.5 sm:p-2 rounded-xl bg-white border border-rose-200 text-slate-600 hover:bg-rose-50 transition cursor-pointer"
           >
             {isFullscreen ? (
@@ -765,6 +793,7 @@ export function LudoGame({
             type="button"
             onClick={() => setShowRulesModal(true)}
             title="Luật chơi Cờ Cá Ngựa"
+            aria-label="Luật chơi Cờ Cá Ngựa"
             className="p-1.5 sm:p-2 rounded-xl bg-white border border-rose-200 text-slate-600 hover:bg-rose-50 transition cursor-pointer"
           >
             <HelpCircle className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
@@ -774,6 +803,7 @@ export function LudoGame({
             type="button"
             onClick={onToggleSound}
             title={soundEnabled ? 'Tắt âm thanh' : 'Bật âm thanh'}
+            aria-label={soundEnabled ? 'Tắt âm thanh' : 'Bật âm thanh'}
             className="p-1.5 sm:p-2 rounded-xl bg-white border border-rose-200 text-rose-600 hover:bg-rose-50 transition cursor-pointer"
           >
             {soundEnabled ? (
@@ -787,7 +817,11 @@ export function LudoGame({
 
       {/* Error Toast */}
       {toastError && (
-        <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 px-3.5 py-2 rounded-2xl bg-red-600 text-white font-extrabold text-xs shadow-xl animate-pop-in">
+        <div
+          role="status"
+          aria-live="polite"
+          className="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 px-3.5 py-2 rounded-2xl bg-red-600 text-white font-extrabold text-xs shadow-xl animate-pop-in"
+        >
           ⚠️ {toastError}
         </div>
       )}
@@ -1147,6 +1181,9 @@ export function LudoGame({
                     key={`${item.player.id}_${item.tokenIndex}`}
                     type="button"
                     disabled={!item.isMovable}
+                    aria-label={`Ngựa #${item.tokenIndex + 1} của ${item.player.name}${
+                      item.isMovable ? ' - bấm để di chuyển' : ''
+                    }`}
                     onMouseEnter={() => {
                       if (item.isMovable) setHoveredTokenIndex(item.tokenIndex);
                     }}
@@ -1174,7 +1211,6 @@ export function LudoGame({
                       backgroundColor: slotMeta.accentHex,
                     }}
                     title={`${item.player.name} — Ngựa #${item.tokenIndex + 1}`}
-                    aria-label={`${item.player.name} Ngựa ${item.tokenIndex + 1}`}
                     className={`absolute -translate-x-1/2 -translate-y-1/2 rounded-full flex items-center justify-center transition-all duration-200 ease-out border-2 border-white shadow-md ${sizeClass} ${
                       isAiHinted
                         ? 'pointer-events-auto cursor-pointer z-30 ring-4 ring-emerald-400 scale-125'
@@ -1364,6 +1400,13 @@ export function LudoGame({
                 }
                 disabled={!canRollNow}
                 title={canRollNow ? 'Bấm để tung xúc xắc 3D!' : `Xúc xắc: ${state.lastDice ?? 1}`}
+                aria-label={
+                  canRollNow
+                    ? state.mustRollAgain
+                      ? 'Tung xúc xắc tiếp'
+                      : 'Tung xúc xắc 3D'
+                    : `Xúc xắc: ${state.lastDice ?? 1}`
+                }
                 className={`relative shrink-0 rounded-xl [@media(min-height:501px)]:rounded-2xl border-2 p-0.5 transition ${
                   (state.lastDice ?? 1) === 6
                     ? 'border-amber-400 bg-amber-50/90 shadow-md shadow-amber-300/40'
@@ -1404,6 +1447,7 @@ export function LudoGame({
                     onClick={() =>
                       void dispatchAction({ type: 'ROLL_DICE', playerId: actingPlayerId })
                     }
+                    aria-label={state.mustRollAgain ? 'Tung xúc xắc tiếp' : 'Tung xúc xắc'}
                     className="arcade-btn-3d w-full py-1.5 sm:py-2 [@media(max-height:500px)]:py-1 px-2.5 rounded-xl bg-gradient-to-r from-[#FF6B8B] to-[#FF8E72] text-white font-black text-xs sm:text-sm flex items-center justify-center gap-1.5 cursor-pointer"
                   >
                     <Dices className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
@@ -1420,6 +1464,7 @@ export function LudoGame({
                       type="button"
                       onClick={handleRequestHint}
                       title="Gợi ý chọn ngựa tối ưu"
+                      aria-label="Gợi ý chọn ngựa tối ưu"
                       className="shrink-0 rounded-md bg-emerald-500 hover:bg-emerald-600 text-white px-1.5 py-0.5 text-[9px] sm:text-[10px] font-black transition cursor-pointer active:scale-95"
                     >
                       💡 Gợi ý
@@ -1441,6 +1486,7 @@ export function LudoGame({
                     onClick={() =>
                       void dispatchAction({ type: 'REMATCH', playerId: actingPlayerId })
                     }
+                    aria-label="Chơi ván mới"
                     className="arcade-btn-3d w-full py-1.5 px-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 text-white font-black text-xs flex items-center justify-center gap-1 cursor-pointer"
                   >
                     <RotateCcw className="w-3.5 h-3.5" />
@@ -1483,6 +1529,7 @@ export function LudoGame({
                             : slotMeta.pastelBg,
                       }}
                       title={`Ngựa #${tokenIdx + 1} (${hint.label})`}
+                      aria-label={`Di chuyển Ngựa #${tokenIdx + 1} (${hint.label})`}
                       className={`px-1 py-1 [@media(min-height:501px)]:px-2 [@media(min-height:501px)]:py-1.5 rounded-lg [@media(min-height:501px)]:rounded-xl border-2 text-center [@media(min-height:501px)]:text-left hover:brightness-98 active:scale-[0.97] transition cursor-pointer flex items-center justify-center [@media(min-height:501px)]:justify-between gap-0.5 [@media(min-height:501px)]:gap-1 ${
                         isHintBtn ? 'ring-2 ring-emerald-400 animate-pulse' : ''
                       }`}
@@ -1515,6 +1562,7 @@ export function LudoGame({
                   type="button"
                   onClick={() => void onSendReaction(em)}
                   title={`Thả ${em}`}
+                  aria-label={`Thả cảm xúc ${em}`}
                   className="text-sm sm:text-base hover:scale-125 active:scale-90 transition p-0.5 cursor-pointer leading-none"
                 >
                   {em}
@@ -1523,9 +1571,16 @@ export function LudoGame({
             </div>
 
             {/* Tabs */}
-            <div className="shrink-0 grid grid-cols-2 border-b border-rose-100 text-[10px] sm:text-xs font-extrabold">
+            <div
+              role="tablist"
+              aria-label="Chuyển đổi trò chuyện và nhật ký"
+              className="shrink-0 grid grid-cols-2 border-b border-rose-100 text-[10px] sm:text-xs font-extrabold"
+            >
               <button
                 type="button"
+                role="tab"
+                aria-selected={rightTab === 'chat'}
+                aria-label={`Trò chuyện (${snapshot.chat.length})`}
                 onClick={() => setRightTab('chat')}
                 className={`py-1 sm:py-1.5 flex items-center justify-center gap-1 transition cursor-pointer ${
                   rightTab === 'chat'
@@ -1538,6 +1593,9 @@ export function LudoGame({
               </button>
               <button
                 type="button"
+                role="tab"
+                aria-selected={rightTab === 'logs'}
+                aria-label={`Nhật ký ván đấu (${state.logs.length})`}
                 onClick={() => setRightTab('logs')}
                 className={`py-1 sm:py-1.5 flex items-center justify-center gap-1 transition cursor-pointer ${
                   rightTab === 'logs'
@@ -1599,13 +1657,15 @@ export function LudoGame({
                     value={chatText}
                     onChange={(e) => setChatText(e.target.value)}
                     placeholder="Nhắn trêu đối thủ..."
+                    aria-label="Nhập tin nhắn trò chuyện"
                     maxLength={240}
                     className="flex-1 min-w-0 px-2 py-1 rounded-xl bg-[#FFF8F3] border border-rose-200 text-[11px] sm:text-xs font-bold focus:outline-none focus:border-rose-400"
                   />
                   <button
                     type="submit"
                     className="px-2 sm:px-2.5 py-1 rounded-xl bg-rose-500 hover:bg-rose-600 text-white transition cursor-pointer shrink-0"
-                    title="Gửi"
+                    title="Gửi tin nhắn"
+                    aria-label="Gửi tin nhắn"
                   >
                     <Send className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
                   </button>
@@ -1630,7 +1690,12 @@ export function LudoGame({
 
       {/* Winner Celebration Modal */}
       {state.phase === 'game_over' && (
-        <div className="fixed inset-0 z-50 bg-[#2D1B2E]/72 flex items-center justify-center p-3 sm:p-4">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Kết quả ván Cờ Cá Ngựa Hẹn Hò"
+          className="fixed inset-0 z-50 bg-[#2D1B2E]/72 flex items-center justify-center p-3 sm:p-4"
+        >
           <div className="bg-white rounded-3xl max-w-md w-full p-4 sm:p-6 text-center shadow-2xl border-4 border-amber-200 animate-pop-in space-y-3 sm:space-y-4 max-h-[92dvh] overflow-y-auto">
             <div className="w-12 h-12 sm:w-14 sm:h-14 mx-auto rounded-2xl bg-gradient-to-br from-amber-300 to-rose-400 flex items-center justify-center text-white shadow-lg">
               <Trophy className="w-7 h-7 sm:w-8 sm:h-8" />
@@ -1684,6 +1749,7 @@ export function LudoGame({
             <div className="flex gap-2 pt-1">
               <button
                 type="button"
+                aria-label="Đấu ván mới"
                 onClick={() =>
                   void dispatchAction({ type: 'REMATCH', playerId: actingPlayerId })
                 }
@@ -1695,6 +1761,7 @@ export function LudoGame({
               {isHost && (
                 <button
                   type="button"
+                  aria-label="Quay về phòng chờ"
                   onClick={() => void onBackToLobby()}
                   className="px-3.5 py-2.5 rounded-2xl bg-amber-50 hover:bg-amber-100 text-amber-800 font-black text-xs sm:text-sm cursor-pointer"
                 >
@@ -1703,6 +1770,7 @@ export function LudoGame({
               )}
               <button
                 type="button"
+                aria-label="Thoát phòng"
                 onClick={onLeave}
                 className="px-3.5 py-2.5 rounded-2xl bg-rose-50 hover:bg-rose-100 text-rose-600 font-black text-xs sm:text-sm flex items-center justify-center gap-1 cursor-pointer"
               >
@@ -1717,6 +1785,9 @@ export function LudoGame({
       {/* Rules Modal */}
       {showRulesModal && (
         <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Luật chơi Cờ Cá Ngựa Hẹn Hò"
           className="fixed inset-0 z-50 bg-[#2D1B2E]/70 flex items-center justify-center p-3 sm:p-4"
           onClick={() => setShowRulesModal(false)}
         >
@@ -1731,6 +1802,7 @@ export function LudoGame({
               <button
                 type="button"
                 onClick={() => setShowRulesModal(false)}
+                aria-label="Đóng luật chơi"
                 className="p-1.5 rounded-xl hover:bg-rose-50 cursor-pointer"
               >
                 <X className="w-4 h-4" />

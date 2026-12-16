@@ -194,6 +194,18 @@ export function ThisOrThatGame({
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        if (showRules) {
+          e.preventDefault();
+          setShowRules(false);
+          return;
+        }
+        if (showChat) {
+          e.preventDefault();
+          setShowChat(false);
+          return;
+        }
+      }
       if (showChat || showRules) return;
       const target = e.target as HTMLElement | null;
       if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA')) return;
@@ -306,7 +318,8 @@ export function ThisOrThatGame({
               onClick={() => setShowChat((v) => !v)}
               className="h-7 w-7 rounded-lg bg-white/10 hover:bg-white/20 text-white border border-white/15 flex items-center justify-center transition-colors cursor-pointer"
               title="Trò chuyện"
-              aria-label="Trò chuyện"
+              aria-label={showChat ? 'Đóng bảng trò chuyện' : 'Mở bảng trò chuyện'}
+              aria-expanded={showChat}
             >
               <MessageCircle className="w-3.5 h-3.5" />
             </button>
@@ -316,7 +329,7 @@ export function ThisOrThatGame({
             onClick={() => setShowRules(true)}
             className="h-7 w-7 rounded-lg bg-white/10 hover:bg-white/20 text-white border border-white/15 flex items-center justify-center transition-colors cursor-pointer"
             title="Luật chơi"
-            aria-label="Luật chơi"
+            aria-label="Xem luật chơi Chọn Một Trong Hai"
           >
             <HelpCircle className="w-3.5 h-3.5" />
           </button>
@@ -326,7 +339,7 @@ export function ThisOrThatGame({
               onClick={onToggleSound}
               className="h-7 w-7 rounded-lg bg-white/10 hover:bg-white/20 text-white border border-white/15 flex items-center justify-center transition-colors cursor-pointer"
               title={soundEnabled ? 'Tắt âm thanh' : 'Bật âm thanh'}
-              aria-label="Âm thanh"
+              aria-label={soundEnabled ? 'Tắt âm thanh' : 'Bật âm thanh'}
             >
               {soundEnabled ? (
                 <Volume2 className="w-3.5 h-3.5" />
@@ -340,7 +353,7 @@ export function ThisOrThatGame({
             onClick={() => void toggleFullscreen()}
             className="hidden sm:flex h-7 w-7 rounded-lg bg-white/10 hover:bg-white/20 text-white border border-white/15 items-center justify-center transition-colors cursor-pointer"
             title={isFullscreen ? 'Thoát toàn màn hình' : 'Toàn màn hình'}
-            aria-label="Toàn màn hình"
+            aria-label={isFullscreen ? 'Thoát toàn màn hình' : 'Bật toàn màn hình'}
           >
             {isFullscreen ? (
               <Minimize2 className="w-3.5 h-3.5" />
@@ -386,6 +399,8 @@ export function ThisOrThatGame({
                   <button
                     type="button"
                     disabled={!canPickSide}
+                    aria-pressed={myLockedSide === 'A'}
+                    aria-label={`Chọn phương án A: ${state.currentPrompt.optionA.label}`}
                     onClick={() => handlePickSide('A')}
                     className={[
                       'group relative h-full min-h-0 rounded-2xl border-2 px-2.5 py-2 sm:px-4 sm:py-3 [@media(max-height:460px)]:px-2 [@media(max-height:460px)]:py-1.5 flex flex-col items-center justify-center text-center transition-all duration-200 overflow-hidden',
@@ -486,6 +501,8 @@ export function ThisOrThatGame({
                   <button
                     type="button"
                     disabled={!canPickSide}
+                    aria-pressed={myLockedSide === 'B'}
+                    aria-label={`Chọn phương án B: ${state.currentPrompt.optionB.label}`}
                     onClick={() => handlePickSide('B')}
                     className={[
                       'group relative h-full min-h-0 rounded-2xl border-2 px-2.5 py-2 sm:px-4 sm:py-3 [@media(max-height:460px)]:px-2 [@media(max-height:460px)]:py-1.5 flex flex-col items-center justify-center text-center transition-all duration-200 overflow-hidden',
@@ -649,6 +666,7 @@ export function ThisOrThatGame({
                 <button
                   type="button"
                   disabled={!canPickSide}
+                  aria-label={`Chọn bí mật phương án A: ${state.currentPrompt.optionA.label}`}
                   onClick={() => handlePickSide('A')}
                   className={[
                     'px-3 sm:px-4 py-1 rounded-xl font-black text-xs sm:text-sm transition-all shrink-0',
@@ -669,6 +687,7 @@ export function ThisOrThatGame({
                 <button
                   type="button"
                   disabled={!canPickSide}
+                  aria-label={`Chọn bí mật phương án B: ${state.currentPrompt.optionB.label}`}
                   onClick={() => handlePickSide('B')}
                   className={[
                     'px-3 sm:px-4 py-1 rounded-xl font-black text-xs sm:text-sm transition-all shrink-0',
@@ -708,6 +727,11 @@ export function ThisOrThatGame({
                 <button
                   type="button"
                   onClick={handleNextRound}
+                  aria-label={
+                    state.currentRound >= state.totalRounds
+                      ? 'Xem tổng kết hợp gu'
+                      : 'Chuyển sang vòng Chọn Một Trong Hai tiếp theo'
+                  }
                   className="inline-flex items-center gap-1.5 px-3 sm:px-4 py-1 rounded-xl bg-gradient-to-r from-rose-500 to-sky-500 hover:from-rose-600 hover:to-sky-600 text-white font-black text-xs sm:text-sm shadow-sm cursor-pointer active:scale-95 shrink-0"
                 >
                   <span>
@@ -727,6 +751,7 @@ export function ThisOrThatGame({
                     <button
                       type="button"
                       onClick={() => void onBackToLobby()}
+                      aria-label="Quay lại sảnh chờ"
                       className="inline-flex items-center gap-1 px-2.5 sm:px-3 py-1 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold text-xs sm:text-sm cursor-pointer"
                     >
                       <Home className="w-3.5 h-3.5" />
@@ -737,6 +762,7 @@ export function ThisOrThatGame({
                 <button
                   type="button"
                   onClick={handleRematch}
+                  aria-label="Chơi lại kèo Chọn Một Trong Hai mới"
                   className="inline-flex items-center gap-1.5 px-3.5 sm:px-5 py-1 rounded-xl bg-gradient-to-r from-rose-500 to-sky-500 hover:from-rose-600 hover:to-sky-600 text-white font-black text-xs sm:text-sm shadow-sm cursor-pointer active:scale-95"
                 >
                   <RotateCcw className="w-3.5 h-3.5" />
@@ -777,7 +803,7 @@ export function ThisOrThatGame({
               <span>Đổi chủ đề</span>
               <span className="text-rose-500">{THIS_OR_THAT_PROMPTS.length} kèo</span>
             </div>
-            <div className="grid grid-cols-2 gap-1">
+            <div role="group" aria-label="Đổi chủ đề Chọn Một Trong Hai" className="grid grid-cols-2 gap-1">
               {THIS_OR_THAT_PACK_ORDER.map((packId) => {
                 const meta = THIS_OR_THAT_PACK_META[packId];
                 const isActive = state.pack === packId;
@@ -785,6 +811,8 @@ export function ThisOrThatGame({
                   <button
                     key={packId}
                     type="button"
+                    aria-pressed={isActive}
+                    aria-label={`Chọn chủ đề ${meta.label}`}
                     onClick={() => handleChangePack(packId)}
                     className={[
                       packId === 'mix' ? 'col-span-2' : '',
@@ -893,15 +921,26 @@ export function ThisOrThatGame({
 
       {/* TOAST NOTIFICATION (POSITIONED BOTTOM-12 SO IT NEVER OVERLAPS PROMPT OR SIDEBAR) */}
       {errorToast && (
-        <div className="fixed bottom-12 left-1/2 -translate-x-1/2 z-50 px-4 py-1.5 rounded-full bg-slate-900 text-white text-xs sm:text-sm font-bold shadow-lg">
+        <div
+          role="status"
+          className="fixed bottom-12 left-1/2 -translate-x-1/2 z-50 px-4 py-1.5 rounded-full bg-slate-900 text-white text-xs sm:text-sm font-bold shadow-lg"
+        >
           {errorToast}
         </div>
       )}
 
       {/* RULES MODAL (ZERO BACKDROP-BLUR) */}
       {showRules && (
-        <div className="fixed inset-0 z-50 bg-slate-900/55 flex items-center justify-center p-3">
-          <div className="w-full max-w-md rounded-2xl bg-white border-2 border-rose-200 p-4 shadow-2xl space-y-3">
+        <div
+          className="fixed inset-0 z-50 bg-slate-900/55 flex items-center justify-center p-3"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Luật chơi Chọn Một Trong Hai"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setShowRules(false);
+          }}
+        >
+          <div className="w-full max-w-md max-h-[92dvh] overflow-y-auto rounded-2xl bg-white border-2 border-rose-200 p-4 shadow-2xl space-y-3">
             <div className="flex items-center justify-between">
               <h3 className="font-black text-base text-slate-900 flex items-center gap-1.5">
                 <span>⚖️</span>
@@ -911,7 +950,7 @@ export function ThisOrThatGame({
                 type="button"
                 onClick={() => setShowRules(false)}
                 className="p-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 cursor-pointer"
-                aria-label="Đóng"
+                aria-label="Đóng luật chơi Chọn Một Trong Hai"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -929,6 +968,7 @@ export function ThisOrThatGame({
             <button
               type="button"
               onClick={() => setShowRules(false)}
+              aria-label="Đã hiểu luật chơi, bắt đầu chọn kèo"
               className="w-full py-2 rounded-xl bg-gradient-to-r from-rose-500 to-sky-500 text-white font-black text-sm cursor-pointer"
             >
               Đã hiểu, chốt kèo thôi!
@@ -939,7 +979,15 @@ export function ThisOrThatGame({
 
       {/* CHAT DRAWER MODAL (ZERO BACKDROP-BLUR) */}
       {showChat && onSendChat && (
-        <div className="fixed inset-0 z-50 bg-slate-900/50 flex items-end sm:items-center justify-center p-2 sm:p-4">
+        <div
+          className="fixed inset-0 z-50 bg-slate-900/50 flex items-end sm:items-center justify-center p-2 sm:p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Trò chuyện nhanh Chọn Một Trong Hai"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setShowChat(false);
+          }}
+        >
           <div className="w-full max-w-md h-[70dvh] max-h-[380px] rounded-2xl bg-white border-2 border-sky-200 shadow-2xl flex flex-col overflow-hidden">
             <div className="px-3 py-2 bg-sky-50 border-b border-sky-200 flex items-center justify-between">
               <span className="font-black text-sm text-slate-900">💬 Trò chuyện nhanh</span>
@@ -978,6 +1026,7 @@ export function ThisOrThatGame({
                 value={chatInput}
                 onChange={(e) => setChatInput(e.target.value)}
                 placeholder="Nhắn gì đó cho người thương..."
+                aria-label="Nhập tin nhắn cho người thương"
                 className="flex-1 px-3 py-1.5 rounded-xl border border-slate-300 text-xs sm:text-sm focus:outline-none focus:border-sky-500"
               />
               <button

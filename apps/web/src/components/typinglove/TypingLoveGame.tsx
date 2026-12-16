@@ -90,6 +90,21 @@ export function TypingLoveGame({
   const prevHistoryLenRef = useRef(state.history.length);
   const prevPhaseRef = useRef(state.phase);
   const submittingRef = useRef(false);
+  const wrongChipTimerRef = useRef<number | null>(null);
+  const hintChipTimerRef = useRef<number | null>(null);
+
+  const clearFeedbackTimers = useCallback(() => {
+    if (wrongChipTimerRef.current !== null) {
+      window.clearTimeout(wrongChipTimerRef.current);
+      wrongChipTimerRef.current = null;
+    }
+    if (hintChipTimerRef.current !== null) {
+      window.clearTimeout(hintChipTimerRef.current);
+      hintChipTimerRef.current = null;
+    }
+  }, []);
+
+  useEffect(() => clearFeedbackTimers, [clearFeedbackTimers]);
 
   const isLocalHotseat = mode === 'local' && state.players.every((p) => !p.isBot);
   const isHost = !snapshot || snapshot.hostId === myPlayerId;
@@ -107,6 +122,7 @@ export function TypingLoveGame({
   useEffect(() => {
     if (prevQuoteKeyRef.current !== quoteKey) {
       prevQuoteKeyRef.current = quoteKey;
+      clearFeedbackTimers();
       setProgressIndex(0);
       setUsedChipIndices([]);
       setMistakes(0);
@@ -117,7 +133,7 @@ export function TypingLoveGame({
       startedAtRef.current = null;
       submittingRef.current = false;
     }
-  }, [quoteKey]);
+  }, [quoteKey, clearFeedbackTimers]);
 
   // Smooth live elapsed timer while actively composing a quote
   useEffect(() => {
@@ -234,7 +250,11 @@ export function TypingLoveGame({
         triggerHaptic('medium');
         setMistakes((m) => m + 1);
         setWrongChipIdx(chipIdx);
-        window.setTimeout(() => {
+        if (wrongChipTimerRef.current !== null) {
+          window.clearTimeout(wrongChipTimerRef.current);
+        }
+        wrongChipTimerRef.current = window.setTimeout(() => {
+          wrongChipTimerRef.current = null;
           setWrongChipIdx((cur) => (cur === chipIdx ? null : cur));
         }, 380);
       }
@@ -251,7 +271,11 @@ export function TypingLoveGame({
     if (foundIdx >= 0) {
       soundManager.playCard();
       setPulseHintChipIdx(foundIdx);
-      window.setTimeout(() => {
+      if (hintChipTimerRef.current !== null) {
+        window.clearTimeout(hintChipTimerRef.current);
+      }
+      hintChipTimerRef.current = window.setTimeout(() => {
+        hintChipTimerRef.current = null;
         setPulseHintChipIdx((cur) => (cur === foundIdx ? null : cur));
       }, 1300);
     }
@@ -291,9 +315,21 @@ export function TypingLoveGame({
     });
   }, [activePlayer, myPlayerId, state.pack, dispatchAction]);
 
-  // Seamless desktop keyboard typing (auto-matches next word or confirms on Space/Enter)
+  // Seamless desktop keyboard typing (auto-matches next word or confirms on Space/Enter) + Escape dismissal
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        if (showRules) {
+          e.preventDefault();
+          setShowRules(false);
+          return;
+        }
+        if (showChat) {
+          e.preventDefault();
+          setShowChat(false);
+          return;
+        }
+      }
       if (showChat || showRules || !canInteract || submittingRef.current || !targetWord) return;
       const targetEl = e.target as HTMLElement | null;
       if (targetEl && (targetEl.tagName === 'INPUT' || targetEl.tagName === 'TEXTAREA')) return;
@@ -446,7 +482,8 @@ export function TypingLoveGame({
               onClick={() => setShowChat((v) => !v)}
               className="h-7 w-7 rounded-lg bg-white/10 hover:bg-white/20 text-white border border-white/15 flex items-center justify-center transition-colors cursor-pointer"
               title="Trò chuyện"
-              aria-label="Trò chuyện"
+              aria-label={showChat ? 'Đóng bảng trò chuyện' : 'Mở bảng trò chuyện'}
+              aria-expanded={showChat}
             >
               <MessageCircle className="w-3.5 h-3.5" />
             </button>
@@ -456,7 +493,7 @@ export function TypingLoveGame({
             onClick={() => setShowRules(true)}
             className="h-7 w-7 rounded-lg bg-white/10 hover:bg-white/20 text-white border border-white/15 flex items-center justify-center transition-colors cursor-pointer"
             title="Luật chơi"
-            aria-label="Luật chơi"
+            aria-label="Xem luật chơi Đua Gõ Thơ Tình"
           >
             <HelpCircle className="w-3.5 h-3.5" />
           </button>
@@ -466,7 +503,7 @@ export function TypingLoveGame({
               onClick={onToggleSound}
               className="h-7 w-7 rounded-lg bg-white/10 hover:bg-white/20 text-white border border-white/15 flex items-center justify-center transition-colors cursor-pointer"
               title={soundEnabled ? 'Tắt âm thanh' : 'Bật âm thanh'}
-              aria-label="Âm thanh"
+              aria-label={soundEnabled ? 'Tắt âm thanh' : 'Bật âm thanh'}
             >
               {soundEnabled ? (
                 <Volume2 className="w-3.5 h-3.5" />
@@ -480,7 +517,7 @@ export function TypingLoveGame({
             onClick={() => void toggleFullscreen()}
             className="hidden sm:flex h-7 w-7 rounded-lg bg-white/10 hover:bg-white/20 text-white border border-white/15 items-center justify-center transition-colors cursor-pointer"
             title={isFullscreen ? 'Thoát toàn màn hình' : 'Toàn màn hình'}
-            aria-label="Toàn màn hình"
+            aria-label={isFullscreen ? 'Thoát toàn màn hình' : 'Bật toàn màn hình'}
           >
             {isFullscreen ? (
               <Minimize2 className="w-3.5 h-3.5" />
@@ -562,6 +599,8 @@ export function TypingLoveGame({
                           type="button"
                           data-word-chip={word}
                           disabled={!canInteract || isUsed}
+                          aria-pressed={isUsed}
+                          aria-label={`Chọn thẻ từ ${word}${isUsed ? ' (đã ghép)' : ''}`}
                           onClick={() => handleTapWordChip(chipIdx)}
                           className={[
                             'px-2.5 py-1.5 sm:px-3.5 sm:py-2 [@media(max-height:460px)]:px-2.5 [@media(max-height:460px)]:py-1 rounded-xl font-black text-xs sm:text-sm lg:text-base border transition-all select-none',
@@ -673,6 +712,7 @@ export function TypingLoveGame({
                         : 'bg-slate-50 text-slate-300 border-slate-200 cursor-not-allowed',
                     ].join(' ')}
                     title="Làm sáng từ cần chạm tiếp theo"
+                    aria-label="Làm sáng từ cần chạm tiếp theo"
                   >
                     <Lightbulb className="w-3.5 h-3.5" />
                     <span>Nháy từ</span>
@@ -688,6 +728,7 @@ export function TypingLoveGame({
                         : 'bg-slate-50 text-slate-300 border-slate-200 cursor-not-allowed',
                     ].join(' ')}
                     title="Bỏ qua câu thơ này"
+                    aria-label="Bỏ qua câu thơ này"
                   >
                     <SkipForward className="w-3.5 h-3.5" />
                     <span>Bỏ qua</span>
@@ -701,6 +742,7 @@ export function TypingLoveGame({
                     <button
                       type="button"
                       onClick={() => void onBackToLobby()}
+                      aria-label="Quay lại sảnh chờ"
                       className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold text-xs sm:text-sm cursor-pointer"
                     >
                       <Home className="w-3.5 h-3.5" />
@@ -711,6 +753,7 @@ export function TypingLoveGame({
                 <button
                   type="button"
                   onClick={handleRematch}
+                  aria-label="Đua lại 5 câu thơ tình mới"
                   className="inline-flex items-center gap-1.5 px-4 py-1 rounded-xl bg-gradient-to-r from-rose-500 to-pink-500 hover:from-rose-600 hover:to-pink-600 text-white font-black text-xs sm:text-sm shadow-sm cursor-pointer active:scale-95"
                 >
                   <RotateCcw className="w-3.5 h-3.5" />
@@ -756,7 +799,7 @@ export function TypingLoveGame({
               <span>Tuyển tập</span>
               <span className="text-rose-500">{TYPING_LOVE_QUOTES.length} câu</span>
             </div>
-            <div className="grid grid-cols-2 gap-1">
+            <div role="group" aria-label="Chọn tuyển tập thơ tình" className="grid grid-cols-2 gap-1">
               {TYPING_LOVE_PACK_ORDER.map((packId) => {
                 const meta = TYPING_LOVE_PACK_META[packId];
                 const isActive = state.pack === packId;
@@ -764,6 +807,8 @@ export function TypingLoveGame({
                   <button
                     key={packId}
                     type="button"
+                    aria-pressed={isActive}
+                    aria-label={`Chọn tuyển tập ${meta.label}`}
                     onClick={() => handleChangePack(packId)}
                     className={[
                       packId === 'mix' ? 'col-span-2' : '',
@@ -858,15 +903,26 @@ export function TypingLoveGame({
 
       {/* TOAST NOTIFICATION */}
       {errorToast && (
-        <div className="fixed bottom-12 left-1/2 -translate-x-1/2 z-50 px-4 py-1.5 rounded-full bg-slate-900 text-white text-xs sm:text-sm font-bold shadow-lg">
+        <div
+          role="status"
+          className="fixed bottom-12 left-1/2 -translate-x-1/2 z-50 px-4 py-1.5 rounded-full bg-slate-900 text-white text-xs sm:text-sm font-bold shadow-lg"
+        >
           {errorToast}
         </div>
       )}
 
       {/* RULES MODAL (ZERO BACKDROP-BLUR) */}
       {showRules && (
-        <div className="fixed inset-0 z-50 bg-slate-900/55 flex items-center justify-center p-3">
-          <div className="w-full max-w-md rounded-2xl bg-white border-2 border-rose-200 p-4 shadow-2xl space-y-3">
+        <div
+          className="fixed inset-0 z-50 bg-slate-900/55 flex items-center justify-center p-3"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Luật chơi Đua Gõ Thơ Tình"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setShowRules(false);
+          }}
+        >
+          <div className="w-full max-w-md max-h-[92dvh] overflow-y-auto rounded-2xl bg-white border-2 border-rose-200 p-4 shadow-2xl space-y-3">
             <div className="flex items-center justify-between">
               <h3 className="font-black text-base text-slate-900 flex items-center gap-1.5">
                 <span>⌨️</span>
@@ -876,7 +932,7 @@ export function TypingLoveGame({
                 type="button"
                 onClick={() => setShowRules(false)}
                 className="p-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 cursor-pointer"
-                aria-label="Đóng"
+                aria-label="Đóng luật chơi Đua Gõ Thơ Tình"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -899,6 +955,7 @@ export function TypingLoveGame({
             <button
               type="button"
               onClick={() => setShowRules(false)}
+              aria-label="Đã hiểu luật chơi, sẵn sàng đua gõ thơ tình"
               className="w-full py-2 rounded-xl bg-gradient-to-r from-rose-500 to-pink-500 text-white font-black text-sm cursor-pointer"
             >
               Sẵn sàng đua gõ thơ tình!
@@ -909,7 +966,15 @@ export function TypingLoveGame({
 
       {/* CHAT DRAWER MODAL (ZERO BACKDROP-BLUR) */}
       {showChat && onSendChat && (
-        <div className="fixed inset-0 z-50 bg-slate-900/50 flex items-end sm:items-center justify-center p-2 sm:p-4">
+        <div
+          className="fixed inset-0 z-50 bg-slate-900/50 flex items-end sm:items-center justify-center p-2 sm:p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Trò chuyện nhanh Đua Gõ Thơ Tình"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setShowChat(false);
+          }}
+        >
           <div className="w-full max-w-md h-[70dvh] max-h-[380px] rounded-2xl bg-white border-2 border-sky-200 shadow-2xl flex flex-col overflow-hidden">
             <div className="px-3 py-2 bg-sky-50 border-b border-sky-200 flex items-center justify-between">
               <span className="font-black text-sm text-slate-900">💬 Trò chuyện nhanh</span>
@@ -948,6 +1013,7 @@ export function TypingLoveGame({
                 value={chatInput}
                 onChange={(e) => setChatInput(e.target.value)}
                 placeholder="Nhắn gì đó cho người thương..."
+                aria-label="Nhập tin nhắn cho người thương"
                 className="flex-1 px-3 py-1.5 rounded-xl border border-slate-300 text-xs sm:text-sm focus:outline-none focus:border-sky-500"
               />
               <button

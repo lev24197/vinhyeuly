@@ -165,6 +165,7 @@ export function XiangqiGame({
   const [unreadChat, setUnreadChat] = useState(0);
 
   const hintTimerRef = useRef<number | null>(null);
+  const copiedInviteTimerRef = useRef<number | null>(null);
 
   const lastReactionIdRef = useRef<string | null>(null);
   const lastMoveCountRef = useRef(state.moveHistory.length);
@@ -279,6 +280,9 @@ export function XiangqiGame({
       if (hintTimerRef.current !== null) {
         window.clearTimeout(hintTimerRef.current);
       }
+      if (copiedInviteTimerRef.current !== null) {
+        window.clearTimeout(copiedInviteTimerRef.current);
+      }
     };
   }, []);
 
@@ -353,7 +357,13 @@ export function XiangqiGame({
     const url = buildInviteUrl(snapshot.roomCode, mode, customServerUrl);
     void navigator.clipboard?.writeText(url);
     setCopiedInvite(true);
-    window.setTimeout(() => setCopiedInvite(false), 1800);
+    if (copiedInviteTimerRef.current !== null) {
+      window.clearTimeout(copiedInviteTimerRef.current);
+    }
+    copiedInviteTimerRef.current = window.setTimeout(() => {
+      copiedInviteTimerRef.current = null;
+      setCopiedInvite(false);
+    }, 1800);
   };
 
   const dispatchAction = async (action: XiangqiAction) => {
@@ -453,14 +463,27 @@ export function XiangqiGame({
   // Keyboard accessibility: Esc clears selection/modals; H triggers on-demand tactical hint
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        if (showRules) {
+          setShowRules(false);
+          return;
+        }
+        if (showChat) {
+          setShowChat(false);
+          return;
+        }
+        if (selectedCell) {
+          setSelectedCell(null);
+          return;
+        }
+        if (tacticalHint) {
+          setTacticalHint(null);
+          return;
+        }
+      }
       const target = e.target as HTMLElement | null;
       if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA')) return;
-      if (e.key === 'Escape') {
-        if (showRules) setShowRules(false);
-        else if (showChat) setShowChat(false);
-        else if (selectedCell) setSelectedCell(null);
-        else if (tacticalHint) setTacticalHint(null);
-      } else if ((e.key === 'h' || e.key === 'H') && isMyTurn && !isGameOver && !busy) {
+      if ((e.key === 'h' || e.key === 'H') && isMyTurn && !isGameOver && !busy) {
         e.preventDefault();
         handleRequestHint();
       }
@@ -496,6 +519,8 @@ export function XiangqiGame({
             <button
               type="button"
               onClick={handleCopyInvite}
+              title="Sao chép mã mời"
+              aria-label="Sao chép mã mời phòng Cờ Tướng"
               className="h-7 px-2 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 inline-flex items-center gap-1 text-[10px] font-bold transition cursor-pointer"
             >
               {copiedInvite ? (
@@ -541,6 +566,7 @@ export function XiangqiGame({
             }}
             className="relative h-7 w-7 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 flex items-center justify-center transition cursor-pointer"
             title="Chat & Cảm xúc"
+            aria-label="Mở khung trò chuyện và cảm xúc"
           >
             <MessageCircleHeart className="w-3.5 h-3.5 text-rose-300" />
             {unreadChat > 0 && (
@@ -554,6 +580,7 @@ export function XiangqiGame({
             onClick={() => setShowRules(true)}
             className="h-7 w-7 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 flex items-center justify-center transition cursor-pointer"
             title="Luật Cờ Tướng"
+            aria-label="Luật Cờ Tướng Việt Nam"
           >
             <HelpCircle className="w-3.5 h-3.5 text-amber-200" />
           </button>
@@ -1006,7 +1033,12 @@ export function XiangqiGame({
           {/* Terminal Winner Overlay (centered on board, clear of Dare Wheel!) */}
           {isGameOver && (
             <div className="absolute inset-0 z-30 flex items-center justify-center bg-slate-950/75 p-3">
-              <div className="bg-slate-900/95 rounded-2xl p-4 [@media(min-height:520px)]:p-5 max-w-xs w-full text-center border border-amber-300/50 shadow-2xl space-y-2.5 animate-pop-in">
+              <div
+                role="dialog"
+                aria-modal="true"
+                aria-label="Kết quả ván Cờ Tướng"
+                className="bg-slate-900/95 rounded-2xl p-4 [@media(min-height:520px)]:p-5 max-w-xs w-full text-center border border-amber-300/50 shadow-2xl space-y-2.5 animate-pop-in"
+              >
                 <div className="text-3xl leading-none">{winnerPlayer ? '🏆' : '🤝'}</div>
                 <div className="text-base [@media(min-height:520px)]:text-lg font-black text-amber-200">
                   {winnerPlayer ? `${winnerPlayer.name} chiếu bí!` : 'Hòa Cờ Tướng!'}
@@ -1019,6 +1051,7 @@ export function XiangqiGame({
                     type="button"
                     disabled={busy}
                     onClick={() => void dispatchAction({ type: 'next_round', playerId: actingPlayerId })}
+                    aria-label="Chơi ván Cờ Tướng mới"
                     className="arcade-btn-3d px-3.5 py-2 rounded-xl bg-gradient-to-r from-amber-400 to-rose-500 text-slate-950 font-black text-xs inline-flex items-center gap-1.5 cursor-pointer"
                   >
                     <Sparkles className="w-3.5 h-3.5" />
@@ -1028,6 +1061,7 @@ export function XiangqiGame({
                     type="button"
                     disabled={busy}
                     onClick={() => void dispatchAction({ type: 'reset_game', playerId: actingPlayerId })}
+                    aria-label="Đặt lại trận Cờ Tướng"
                     className="px-3 py-2 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 text-white font-bold text-xs inline-flex items-center gap-1 cursor-pointer"
                   >
                     <RotateCcw className="w-3.5 h-3.5" />
@@ -1134,6 +1168,7 @@ export function XiangqiGame({
                 key={emoji}
                 type="button"
                 onClick={() => void onSendReaction(emoji)}
+                aria-label={`Thả biểu cảm ${emoji}`}
                 className="flex-1 h-6 rounded-lg hover:bg-white/15 text-sm leading-none flex items-center justify-center transition active:scale-90 cursor-pointer"
               >
                 {emoji}
@@ -1152,6 +1187,7 @@ export function XiangqiGame({
                     onClick={handleRequestHint}
                     className="px-1.5 min-[740px]:px-2.5 py-1.5 rounded-xl bg-emerald-500/25 hover:bg-emerald-500/40 border border-emerald-300/50 text-emerald-100 font-extrabold text-[10px] min-[740px]:text-[11px] inline-flex items-center justify-center gap-1 transition cursor-pointer shrink-0 whitespace-nowrap"
                     title="Gợi ý nước đi chiến thuật tốt nhất (Phím H)"
+                    aria-label="Gợi ý nước đi Cờ Tướng tốt nhất"
                   >
                     <Lightbulb className="w-3.5 h-3.5 text-amber-300 shrink-0" />
                     Gợi ý
@@ -1161,6 +1197,7 @@ export function XiangqiGame({
                   type="button"
                   disabled={busy}
                   onClick={() => void dispatchAction({ type: 'resign', playerId: actingPlayerId })}
+                  aria-label="Xin thua ván Cờ Tướng hiện tại"
                   className="flex-1 min-w-0 px-1 py-1.5 rounded-xl bg-rose-500/25 hover:bg-rose-500/40 border border-rose-300/40 text-rose-100 font-extrabold text-[10px] min-[740px]:text-[11px] inline-flex items-center justify-center gap-1 transition cursor-pointer whitespace-nowrap"
                 >
                   <Flag className="w-3 h-3 min-[740px]:w-3.5 min-[740px]:h-3.5 shrink-0" />
@@ -1172,7 +1209,7 @@ export function XiangqiGame({
                   onClick={() => void dispatchAction({ type: 'next_round', playerId: actingPlayerId })}
                   className="px-2 min-[740px]:px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white font-bold text-[11px] inline-flex items-center gap-1 transition cursor-pointer shrink-0"
                   title="Ván mới"
-                  aria-label="Ván mới"
+                  aria-label="Chơi ván Cờ Tướng mới"
                 >
                   <RotateCcw className="w-3.5 h-3.5" />
                 </button>
@@ -1182,6 +1219,7 @@ export function XiangqiGame({
                 type="button"
                 disabled={busy}
                 onClick={() => void dispatchAction({ type: 'next_round', playerId: actingPlayerId })}
+                aria-label="Chơi ván Cờ Tướng tiếp theo"
                 className="arcade-btn-3d flex-1 py-1.5 rounded-xl bg-gradient-to-r from-amber-400 to-rose-500 text-slate-950 font-black text-xs inline-flex items-center justify-center gap-1.5 cursor-pointer"
               >
                 <Sparkles className="w-3.5 h-3.5" />
@@ -1194,12 +1232,18 @@ export function XiangqiGame({
 
       {/* Chat Drawer */}
       {showChat && (
-        <div className="absolute top-9 right-0 bottom-0 w-72 max-w-[85vw] z-40 bg-slate-950/96 border-l border-white/15 flex flex-col p-3 gap-2 shadow-2xl">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Khung trò chuyện Cờ Tướng"
+          className="absolute top-9 right-0 bottom-0 w-72 max-w-[85vw] z-40 bg-slate-950/96 border-l border-white/15 flex flex-col p-3 gap-2 shadow-2xl"
+        >
           <div className="flex items-center justify-between">
             <span className="text-xs font-black text-amber-200">💬 Trò chuyện cặp đôi</span>
             <button
               type="button"
               onClick={() => setShowChat(false)}
+              aria-label="Đóng khung trò chuyện"
               className="p-1 rounded-lg hover:bg-white/15 cursor-pointer"
             >
               <X className="w-4 h-4" />
@@ -1211,6 +1255,7 @@ export function XiangqiGame({
                 key={emoji}
                 type="button"
                 onClick={() => void onSendReaction(emoji)}
+                aria-label={`Thả biểu cảm ${emoji}`}
                 className="w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 text-sm cursor-pointer"
               >
                 {emoji}
@@ -1236,10 +1281,12 @@ export function XiangqiGame({
               value={chatText}
               onChange={(e) => setChatText(e.target.value)}
               placeholder="Nhắn tin..."
+              aria-label="Nhập tin nhắn trò chuyện"
               className="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg bg-white/10 border border-white/20 text-xs text-white placeholder:text-white/45 focus:outline-none focus:border-amber-300"
             />
             <button
               type="submit"
+              aria-label="Gửi tin nhắn"
               className="px-2.5 py-1.5 rounded-lg bg-amber-400 text-slate-950 font-black cursor-pointer"
             >
               <Send className="w-3.5 h-3.5" />
@@ -1255,6 +1302,9 @@ export function XiangqiGame({
           onClick={() => setShowRules(false)}
         >
           <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Luật Cờ Tướng Việt Nam"
             className="bg-slate-900/95 rounded-2xl max-w-md w-full max-h-[90dvh] overflow-y-auto p-4 border border-amber-300/40 shadow-2xl space-y-2.5 text-xs text-white/90"
             onClick={(e) => e.stopPropagation()}
           >
@@ -1263,6 +1313,7 @@ export function XiangqiGame({
               <button
                 type="button"
                 onClick={() => setShowRules(false)}
+                aria-label="Đóng luật Cờ Tướng"
                 className="p-1 rounded-lg hover:bg-white/15 cursor-pointer"
               >
                 <X className="w-4 h-4" />

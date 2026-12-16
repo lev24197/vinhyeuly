@@ -545,6 +545,7 @@ export function CrossyRoadGame({
   const syncAccumMsRef = useRef(0);
   const calloutKeyRef = useRef(1);
   const calloutTimerRef = useRef<number | null>(null);
+  const copiedTimerRef = useRef<number | null>(null);
   const prevChatLenRef = useRef(snapshot.chat.length);
   const seenReactionIdsRef = useRef<Set<string>>(
     new Set(snapshot.recentReactions.map((r) => r.id))
@@ -672,9 +673,22 @@ export function CrossyRoadGame({
     return () => ro.disconnect();
   }, []);
 
-  // Keyboard ↑/↓/←/→ / WASD / Space controls
+  // Escape closes modals/drawers; Keyboard ↑/↓/←/→ / WASD / Space controls hop
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        if (showRules) {
+          e.preventDefault();
+          setShowRules(false);
+          return;
+        }
+        if (showDrawer) {
+          e.preventDefault();
+          setShowDrawer(false);
+          return;
+        }
+      }
+      if (showRules || showDrawer) return;
       const tag = (e.target as HTMLElement | null)?.tagName;
       if (tag === 'INPUT' || tag === 'TEXTAREA') return;
       if (e.code === 'ArrowUp' || e.code === 'KeyW' || e.code === 'Space') {
@@ -693,7 +707,15 @@ export function CrossyRoadGame({
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [triggerPlayerHop]);
+  }, [triggerPlayerHop, showRules, showDrawer]);
+
+  // Clear callout & copy-invite timers on unmount
+  useEffect(() => {
+    return () => {
+      if (calloutTimerRef.current !== null) window.clearTimeout(calloutTimerRef.current);
+      if (copiedTimerRef.current !== null) window.clearTimeout(copiedTimerRef.current);
+    };
+  }, []);
 
   // Direct Canvas Tap-to-Hop-Forward & Directional Swipe!
   const handleCanvasPointerDown = useCallback((e: ReactPointerEvent<HTMLCanvasElement>) => {
@@ -1179,7 +1201,11 @@ export function CrossyRoadGame({
     const url = buildInviteUrl(snapshot.roomCode, mode, customServerUrl);
     void navigator.clipboard?.writeText(url);
     setCopiedInvite(true);
-    window.setTimeout(() => setCopiedInvite(false), 1800);
+    if (copiedTimerRef.current !== null) window.clearTimeout(copiedTimerRef.current);
+    copiedTimerRef.current = window.setTimeout(() => {
+      copiedTimerRef.current = null;
+      setCopiedInvite(false);
+    }, 1800);
   }, [snapshot.roomCode, mode, customServerUrl]);
 
   const handleToggleFullscreen = useCallback(() => {
@@ -1281,6 +1307,7 @@ export function CrossyRoadGame({
             }}
             title="Mở trò chuyện & nhật ký"
             aria-label="Mở trò chuyện & nhật ký"
+            aria-expanded={showDrawer}
             className="relative flex items-center justify-center w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 text-white"
           >
             <MessageCircleHeart className="w-3.5 h-3.5" />
@@ -1311,8 +1338,8 @@ export function CrossyRoadGame({
           <button
             type="button"
             onClick={handleToggleFullscreen}
-            title="Toàn màn hình"
-            aria-label="Toàn màn hình"
+            title={isFullscreen ? 'Thoát toàn màn hình' : 'Toàn màn hình'}
+            aria-label={isFullscreen ? 'Thoát toàn màn hình' : 'Toàn màn hình'}
             className="hidden sm:flex items-center justify-center w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 text-white"
           >
             {isFullscreen ? <Minimize2 className="w-3.5 h-3.5" /> : <Maximize2 className="w-3.5 h-3.5" />}
@@ -1467,6 +1494,8 @@ export function CrossyRoadGame({
                   key={diff}
                   type="button"
                   onClick={() => setBotDifficulty(diff)}
+                  aria-label={`Chọn độ khó Bot ${DIFFICULTY_LABELS[diff]}`}
+                  aria-pressed={botDifficulty === diff}
                   className={`rounded-lg py-0.5 text-[10px] font-extrabold transition-colors ${
                     botDifficulty === diff
                       ? 'bg-gradient-to-r from-emerald-400 to-amber-300 text-slate-950'
@@ -1485,6 +1514,7 @@ export function CrossyRoadGame({
               type="button"
               disabled={state.phase !== 'playing' || hud.myFinished}
               onClick={() => triggerPlayerHop('up')}
+              aria-label="Nhảy tiến lên"
               className="w-full h-9 sm:h-11 rounded-xl bg-gradient-to-r from-emerald-400 via-teal-400 to-amber-300 hover:brightness-110 active:scale-95 disabled:opacity-45 text-slate-950 font-black text-xs sm:text-sm touch-none select-none flex items-center justify-center gap-1 shadow-lg transition-transform"
             >
               ▲ Tiến
@@ -1538,6 +1568,7 @@ export function CrossyRoadGame({
                   onClick={() => void onSendReaction(emoji)}
                   className="h-6 sm:h-7 rounded-md hover:bg-white/15 active:scale-90 text-xs sm:text-sm flex items-center justify-center transition-transform"
                   title={`Thả cảm xúc ${emoji}`}
+                  aria-label={`Thả cảm xúc ${emoji}`}
                 >
                   {emoji}
                 </button>
@@ -1548,7 +1579,12 @@ export function CrossyRoadGame({
 
         {/* GAME OVER OVERLAY */}
         {state.phase === 'game_over' && (
-          <div className="absolute inset-0 z-30 flex items-center justify-center bg-slate-950/75 p-3">
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Kết quả Vượt Đường Đôi"
+            className="absolute inset-0 z-30 flex items-center justify-center bg-slate-950/75 p-3"
+          >
             <div className="w-full max-w-[372px] rounded-2xl bg-slate-900 border border-amber-400/50 p-4 text-center shadow-2xl">
               <div className="mx-auto w-11 h-11 rounded-full bg-amber-500/20 border border-amber-400/50 flex items-center justify-center mb-2">
                 <Trophy className="w-6 h-6 text-amber-300" />
@@ -1586,6 +1622,7 @@ export function CrossyRoadGame({
               <div className="flex gap-2">
                 <button
                   type="button"
+                  aria-label="Đua lại Vượt Đường Đôi"
                   onClick={() =>
                     void onAction({ type: 'REMATCH', playerId: myPlayer?.id ?? myPlayerId })
                   }
@@ -1597,6 +1634,7 @@ export function CrossyRoadGame({
                 {isHost && (
                   <button
                     type="button"
+                    aria-label="Quay về sảnh phòng"
                     onClick={() => void onBackToLobby()}
                     className="px-3.5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold text-sm"
                   >
@@ -1612,6 +1650,9 @@ export function CrossyRoadGame({
       {/* RULES MODAL */}
       {showRules && (
         <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Luật chơi Vượt Đường Đôi 60fps"
           className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-4"
           onClick={() => setShowRules(false)}
         >
@@ -1656,6 +1697,9 @@ export function CrossyRoadGame({
       {/* CHAT & LOGS SLIDE-OVER DRAWER */}
       {showDrawer && (
         <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Bảng trò chuyện và nhật ký Vượt Đường Đôi"
           className="fixed inset-0 z-50 flex justify-end bg-slate-950/70"
           onClick={() => setShowDrawer(false)}
         >
@@ -1664,9 +1708,12 @@ export function CrossyRoadGame({
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between px-3 py-2.5 border-b border-white/10">
-              <div className="flex gap-1.5">
+              <div role="tablist" aria-label="Chuyển đổi trò chuyện và nhật ký" className="flex gap-1.5">
                 <button
                   type="button"
+                  role="tab"
+                  aria-selected={drawerTab === 'chat'}
+                  aria-label="Tab trò chuyện"
                   onClick={() => {
                     setDrawerTab('chat');
                     setUnreadChat(0);
@@ -1682,6 +1729,9 @@ export function CrossyRoadGame({
                 </button>
                 <button
                   type="button"
+                  role="tab"
+                  aria-selected={drawerTab === 'logs'}
+                  aria-label="Tab nhật ký"
                   onClick={() => setDrawerTab('logs')}
                   className={`px-2.5 py-1 rounded-lg text-xs font-bold flex items-center gap-1 ${
                     drawerTab === 'logs'
@@ -1731,6 +1781,7 @@ export function CrossyRoadGame({
                     value={chatText}
                     onChange={(e) => setChatText(e.target.value)}
                     placeholder="Nhắn tin..."
+                    aria-label="Nhập tin nhắn trò chuyện"
                     maxLength={140}
                     className="flex-1 rounded-lg bg-slate-950 border border-white/15 px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-amber-400"
                   />

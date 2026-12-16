@@ -86,6 +86,7 @@ export function OthelloGame({
   const lastPhaseRef = useRef(state.phase);
   const seenReactionIdsRef = useRef<Set<string>>(new Set());
   const seenChatCountRef = useRef(snapshot.chat.length);
+  const reactionTimersRef = useRef<Set<number>>(new Set());
 
   const activePlayer = state.players[state.currentPlayerIndex];
   const isMyTurn = state.phase === 'playing' && activePlayer?.id === myPlayerId;
@@ -154,6 +155,13 @@ export function OthelloGame({
   }, [state.phase, state.winnerId, myPlayerId]);
 
   useEffect(() => {
+    return () => {
+      reactionTimersRef.current.forEach((id) => window.clearTimeout(id));
+      reactionTimersRef.current.clear();
+    };
+  }, []);
+
+  useEffect(() => {
     const incoming: ReactionEvent[] = snapshot.recentReactions.filter(
       (r) => !seenReactionIdsRef.current.has(r.id)
     );
@@ -165,9 +173,11 @@ export function OthelloGame({
         ...prev.slice(-5),
         { id: r.id, emoji: r.emoji, playerName: r.senderName, leftPct: 20 + Math.random() * 60 },
       ]);
-      window.setTimeout(() => {
+      const tid = window.setTimeout(() => {
+        reactionTimersRef.current.delete(tid);
         setFloatingReactions((prev) => prev.filter((x) => x.id !== r.id));
       }, 2200);
+      reactionTimersRef.current.add(tid);
     });
   }, [snapshot.recentReactions]);
 
@@ -296,13 +306,23 @@ export function OthelloGame({
   // Keyboard accessibility: Esc closes modals/hint; H triggers on-demand tactical hint
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        if (showRules) {
+          setShowRules(false);
+          return;
+        }
+        if (showChat) {
+          setShowChat(false);
+          return;
+        }
+        if (hintMove) {
+          setHintMove(null);
+          return;
+        }
+      }
       const target = e.target as HTMLElement | null;
       if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA')) return;
-      if (e.key === 'Escape') {
-        if (showRules) setShowRules(false);
-        else if (showChat) setShowChat(false);
-        else if (hintMove) setHintMove(null);
-      } else if ((e.key === 'h' || e.key === 'H') && isMyTurn && !isGameOver && !busy) {
+      if ((e.key === 'h' || e.key === 'H') && isMyTurn && !isGameOver && !busy) {
         e.preventDefault();
         handleRequestHint();
       }
@@ -374,6 +394,7 @@ export function OthelloGame({
             type="button"
             onClick={() => setViewMode((v) => (v === '2d' ? '3d' : '2d'))}
             title="Chuyển góc nhìn 3D / 2D"
+            aria-label={viewMode === '3d' ? 'Chuyển sang bàn cờ 2D' : 'Chuyển sang bàn cờ 3D'}
             className="h-7 px-2 rounded-lg bg-emerald-500/25 hover:bg-emerald-500/40 border border-emerald-300/45 inline-flex items-center gap-1 text-[11px] font-black cursor-pointer"
           >
             {viewMode === '3d' ? <Grid3X3 className="w-3.5 h-3.5" /> : <Box className="w-3.5 h-3.5" />}
@@ -658,6 +679,7 @@ export function OthelloGame({
                 type="button"
                 onClick={handleRequestHint}
                 disabled={busy}
+                aria-label="Gợi ý nước cờ Othello tốt nhất"
                 className="w-full h-7 px-2.5 rounded-lg bg-emerald-500/25 hover:bg-emerald-500/40 border border-emerald-300/60 text-emerald-100 inline-flex items-center justify-center gap-1 text-[11px] font-black transition active:scale-95 disabled:opacity-45 cursor-pointer"
               >
                 <span>💡 Gợi ý</span>
@@ -670,6 +692,7 @@ export function OthelloGame({
                     key={emoji}
                     type="button"
                     onClick={() => void onSendReaction(emoji)}
+                    aria-label={`Thả biểu cảm ${emoji}`}
                     className="w-6 h-6 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center text-xs cursor-pointer"
                   >
                     {emoji}
@@ -681,6 +704,7 @@ export function OthelloGame({
                 onClick={() => void handleResetGame()}
                 disabled={busy}
                 title="Chơi lại ván mới"
+                aria-label="Chơi lại ván Othello mới"
                 className="h-7 px-1.5 min-[740px]:px-2 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 inline-flex items-center gap-1 text-[10px] font-bold cursor-pointer whitespace-nowrap shrink-0"
               >
                 <RotateCcw className="w-3 h-3 shrink-0" />
@@ -695,7 +719,12 @@ export function OthelloGame({
       {/* Centered Game Over Modal */}
       {isGameOver && (
         <div className="fixed inset-0 z-30 flex items-center justify-center bg-slate-950/78 p-3 pb-16">
-          <div className="w-full max-w-sm rounded-2xl bg-slate-950/95 border border-amber-300/45 p-4 text-center shadow-2xl">
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Kết quả trận Cờ Lật Othello"
+            className="w-full max-w-sm rounded-2xl bg-slate-950/95 border border-amber-300/45 p-4 text-center shadow-2xl"
+          >
             <Trophy className="w-8 h-8 text-amber-300 mx-auto mb-1.5" />
             <h2 className="text-base font-black text-amber-200 mb-1">
               {state.isDraw
@@ -710,6 +739,7 @@ export function OthelloGame({
                 <button
                   type="button"
                   onClick={() => void onBackToLobby()}
+                  aria-label="Về sảnh chờ"
                   className="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-bold inline-flex items-center gap-1 cursor-pointer"
                 >
                   <ArrowLeft className="w-3.5 h-3.5" />
@@ -719,6 +749,7 @@ export function OthelloGame({
               <button
                 type="button"
                 onClick={() => void handleResetGame()}
+                aria-label="Đặt lại tỷ số trận Othello"
                 className="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-bold cursor-pointer"
               >
                 Đặt lại tỷ số
@@ -726,6 +757,7 @@ export function OthelloGame({
               <button
                 type="button"
                 onClick={() => void handleNextRound()}
+                aria-label="Chơi ván Othello tiếp theo"
                 className="px-4 py-1.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 text-white text-xs font-black shadow-lg cursor-pointer arcade-btn-3d"
               >
                 Ván tiếp theo!
@@ -737,13 +769,23 @@ export function OthelloGame({
 
       {/* Rules Modal */}
       {showRules && (
-        <div className="fixed inset-0 z-40 flex items-center justify-center bg-slate-950/80 p-3">
-          <div className="w-full max-w-md max-h-[85dvh] overflow-y-auto rounded-2xl bg-slate-900 border border-emerald-400/30 p-4 text-white">
+        <div
+          className="fixed inset-0 z-40 flex items-center justify-center bg-slate-950/80 p-3"
+          onClick={() => setShowRules(false)}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Luật Cờ Lật Othello"
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-md max-h-[90dvh] overflow-y-auto rounded-2xl bg-slate-900 border border-emerald-400/30 p-4 text-white"
+          >
             <div className="flex items-center justify-between mb-2">
               <h3 className="text-sm font-black text-emerald-200">⚫ Luật Cờ Lật Othello</h3>
               <button
                 type="button"
                 onClick={() => setShowRules(false)}
+                aria-label="Đóng luật Cờ Lật Othello"
                 className="w-7 h-7 rounded-lg bg-white/10 flex items-center justify-center cursor-pointer"
               >
                 <X className="w-4 h-4" />
@@ -761,12 +803,18 @@ export function OthelloGame({
 
       {/* Slide-over Chat Drawer */}
       {showChat && (
-        <div className="fixed inset-y-0 right-0 z-40 w-72 max-w-[84vw] bg-slate-950/96 border-l border-white/15 flex flex-col p-3 shadow-2xl">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Khung trò chuyện Cờ Lật Othello"
+          className="fixed inset-y-0 right-0 z-40 w-72 max-w-[84vw] bg-slate-950/96 border-l border-white/15 flex flex-col p-3 shadow-2xl"
+        >
           <div className="flex items-center justify-between pb-2 border-b border-white/10">
             <span className="text-xs font-black text-emerald-200">💬 Trò chuyện</span>
             <button
               type="button"
               onClick={() => setShowChat(false)}
+              aria-label="Đóng khung trò chuyện"
               className="w-6 h-6 rounded-lg bg-white/10 flex items-center justify-center cursor-pointer"
             >
               <X className="w-3.5 h-3.5" />
@@ -791,10 +839,12 @@ export function OthelloGame({
               value={chatText}
               onChange={(e) => setChatText(e.target.value)}
               placeholder="Nhắn tin..."
+              aria-label="Nhập tin nhắn trò chuyện"
               className="flex-1 min-w-0 px-2.5 py-1.5 rounded-xl bg-white/10 border border-white/15 text-xs text-white placeholder-white/40 focus:outline-none focus:border-emerald-400"
             />
             <button
               type="submit"
+              aria-label="Gửi tin nhắn"
               className="w-8 h-8 rounded-xl bg-emerald-500 hover:bg-emerald-400 flex items-center justify-center cursor-pointer"
             >
               <Send className="w-3.5 h-3.5" />

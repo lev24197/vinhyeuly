@@ -1,4 +1,6 @@
 import {
+  Suspense,
+  lazy,
   useCallback,
   useEffect,
   useMemo,
@@ -33,12 +35,21 @@ import {
   type GameUiLayout,
   type PhonePresetId,
 } from '../../utils/uiLayoutStore';
-import {
-  SaveDefaultsModal,
-  SelectedBlockInspector,
-  UiLayoutEditorOverlay,
-  type ResizeMode,
-} from './UiLayoutEditorOverlay';
+import type { ResizeMode } from './UiLayoutEditorOverlay';
+
+const loadEditorOverlayModule = () => import('./UiLayoutEditorOverlay');
+
+const LazyUiLayoutEditorOverlay = lazy(() =>
+  loadEditorOverlayModule().then((m) => ({ default: m.UiLayoutEditorOverlay })),
+);
+
+const LazySelectedBlockInspector = lazy(() =>
+  loadEditorOverlayModule().then((m) => ({ default: m.SelectedBlockInspector })),
+);
+
+const LazySaveDefaultsModal = lazy(() =>
+  loadEditorOverlayModule().then((m) => ({ default: m.SaveDefaultsModal })),
+);
 
 export interface LandscapeStudioFrameProps {
   gameId: GameId;
@@ -652,55 +663,63 @@ export function LandscapeStudioFrame({
               </div>
             )}
 
-            {/* Interactive Drag / Resize / Stretch / Alignment Guide Overlay */}
+            {/* Interactive Drag / Resize / Stretch / Alignment Guide Overlay (Lazy-loaded on Edit) */}
             {isEditing && (
-              <UiLayoutEditorOverlay
-                gameId={gameId}
-                stageRef={stageRef}
-                slots={discoveredSlots}
-                layout={layout}
-                snapGrid={snapGrid}
-                resizeMode={resizeMode}
-                selectedSlotId={selectedSlotId}
-                onSelectSlot={setSelectedSlotId}
-                onBeforeMutate={pushUndoSnapshot}
-                onAfterMutate={handleAfterMutate}
-                measureVersion={measureVersion}
-              />
+              <Suspense fallback={null}>
+                <LazyUiLayoutEditorOverlay
+                  gameId={gameId}
+                  stageRef={stageRef}
+                  slots={discoveredSlots}
+                  layout={layout}
+                  snapGrid={snapGrid}
+                  resizeMode={resizeMode}
+                  selectedSlotId={selectedSlotId}
+                  onSelectSlot={setSelectedSlotId}
+                  onBeforeMutate={pushUndoSnapshot}
+                  onAfterMutate={handleAfterMutate}
+                  measureVersion={measureVersion}
+                />
+              </Suspense>
             )}
           </div>
         </div>
       </div>
 
-      {/* Selected Block Inspector + Hidden Blocks Recovery Bar */}
+      {/* Selected Block Inspector + Hidden Blocks Recovery Bar (Lazy-loaded on Edit) */}
       {isEditing && (
-        <SelectedBlockInspector
-          gameId={gameId}
-          slots={discoveredSlots}
-          layout={layout}
-          selectedSlotId={selectedSlotId}
-          resizeMode={resizeMode}
-          onChangeResizeMode={setResizeMode}
-          onSelectSlot={setSelectedSlotId}
-          onBeforeMutate={pushUndoSnapshot}
-          onAfterMutate={handleAfterMutate}
-          dockedMode={isDesktopEmulated ? 'desktop-dock' : 'mobile-floating'}
-        />
+        <Suspense fallback={null}>
+          <LazySelectedBlockInspector
+            gameId={gameId}
+            slots={discoveredSlots}
+            layout={layout}
+            selectedSlotId={selectedSlotId}
+            resizeMode={resizeMode}
+            onChangeResizeMode={setResizeMode}
+            onSelectSlot={setSelectedSlotId}
+            onBeforeMutate={pushUndoSnapshot}
+            onAfterMutate={handleAfterMutate}
+            dockedMode={isDesktopEmulated ? 'desktop-dock' : 'mobile-floating'}
+          />
+        </Suspense>
       )}
 
-      {/* 3-Way Global Default Persistence Modal */}
-      <SaveDefaultsModal
-        open={showSaveModal}
-        gameId={gameId}
-        layout={layout}
-        serverAvailable={serverAvailable}
-        onSyncLayoutToRoom={onSyncLayoutToRoom}
-        onLayoutChanged={() => {
-          applyNow();
-          setMeasureVersion((v) => v + 1);
-        }}
-        onClose={() => setShowSaveModal(false)}
-      />
+      {/* 3-Way Global Default Persistence Modal (Lazy-loaded only when opened) */}
+      {showSaveModal && (
+        <Suspense fallback={null}>
+          <LazySaveDefaultsModal
+            open={showSaveModal}
+            gameId={gameId}
+            layout={layout}
+            serverAvailable={serverAvailable}
+            onSyncLayoutToRoom={onSyncLayoutToRoom}
+            onLayoutChanged={() => {
+              applyNow();
+              setMeasureVersion((v) => v + 1);
+            }}
+            onClose={() => setShowSaveModal(false)}
+          />
+        </Suspense>
+      )}
     </div>
   );
 }

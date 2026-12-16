@@ -553,6 +553,30 @@ export function AirHockeyGame({
   );
   const prevScoreKey = useRef<string>('');
   const prevWinnerId = useRef<string | null>(null);
+  const copiedTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (copiedTimerRef.current) clearTimeout(copiedTimerRef.current);
+    };
+  }, []);
+
+  // Dismiss Rules modal or Chat drawer cleanly via Escape key
+  useEffect(() => {
+    if (!showRulesModal && !showChatDrawer) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        if (showRulesModal) {
+          setShowRulesModal(false);
+        } else if (showChatDrawer) {
+          setShowChatDrawer(false);
+        }
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [showRulesModal, showChatDrawer]);
 
   // Sync live refs
   stateRef.current = state;
@@ -951,7 +975,11 @@ export function AirHockeyGame({
       // ignore
     }
     setCopiedInvite(true);
-    setTimeout(() => setCopiedInvite(false), 2000);
+    if (copiedTimerRef.current) clearTimeout(copiedTimerRef.current);
+    copiedTimerRef.current = setTimeout(() => {
+      copiedTimerRef.current = null;
+      setCopiedInvite(false);
+    }, 2000);
   };
 
   const handleChatSubmit = (e: FormEvent) => {
@@ -984,6 +1012,7 @@ export function AirHockeyGame({
             onClick={onLeave}
             className="p-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white transition cursor-pointer shrink-0"
             title="Rời phòng"
+            aria-label="Rời phòng"
           >
             <ArrowLeft className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
           </button>
@@ -1043,6 +1072,7 @@ export function AirHockeyGame({
               onClick={handleCopyInvite}
               className="p-1.5 sm:px-2 sm:py-1 rounded-xl bg-white/10 hover:bg-white/20 text-white font-extrabold text-[11px] inline-flex items-center gap-1 transition cursor-pointer"
               title="Chép link mời"
+              aria-label="Sao chép link mời bạn chơi"
             >
               {copiedInvite ? (
                 <Check className="w-3.5 h-3.5 text-emerald-400" />
@@ -1057,6 +1087,8 @@ export function AirHockeyGame({
             type="button"
             onClick={() => setShowChatDrawer(true)}
             title="Chat & Cảm xúc"
+            aria-label="Mở bảng chat và cảm xúc"
+            aria-expanded={showChatDrawer}
             className="relative p-1.5 sm:px-2 sm:py-1 rounded-xl bg-white/10 hover:bg-white/20 text-white font-extrabold text-[11px] inline-flex items-center gap-1 transition cursor-pointer"
           >
             <MessageCircleHeart className="w-3.5 h-3.5 text-rose-300" />
@@ -1072,6 +1104,7 @@ export function AirHockeyGame({
             type="button"
             onClick={handleToggleFullscreen}
             title={isFullscreen ? 'Thoát toàn màn hình' : 'Toàn màn hình'}
+            aria-label={isFullscreen ? 'Thoát toàn màn hình' : 'Toàn màn hình'}
             className="p-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white transition cursor-pointer"
           >
             {isFullscreen ? (
@@ -1085,6 +1118,7 @@ export function AirHockeyGame({
             type="button"
             onClick={() => setShowRulesModal(true)}
             title="Hướng dẫn chơi"
+            aria-label="Luật chơi Khúc Côn Cầu Bàn"
             className="p-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white transition cursor-pointer"
           >
             <HelpCircle className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
@@ -1094,6 +1128,7 @@ export function AirHockeyGame({
             type="button"
             onClick={onToggleSound}
             title={soundEnabled ? 'Tắt âm thanh' : 'Bật âm thanh'}
+            aria-label={soundEnabled ? 'Tắt âm thanh' : 'Bật âm thanh'}
             className="p-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-rose-200 transition cursor-pointer"
           >
             {soundEnabled ? (
@@ -1178,6 +1213,7 @@ export function AirHockeyGame({
                 </div>
                 <button
                   type="button"
+                  aria-label={`Bắt đầu trận đấu Khúc Côn Cầu Bàn chạm ${state.settings.targetScore} điểm`}
                   onClick={() =>
                     void onAction({ type: 'START_MATCH', playerId: actingPlayerId })
                   }
@@ -1195,6 +1231,9 @@ export function AirHockeyGame({
       {/* Slide-Over Chat & Emoji Drawer */}
       {showChatDrawer && (
         <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Bảng chat và cảm xúc"
           className="fixed inset-0 z-50 bg-black/65 flex justify-end"
           onClick={() => setShowChatDrawer(false)}
         >
@@ -1207,7 +1246,7 @@ export function AirHockeyGame({
               <button
                 type="button"
                 onClick={() => setShowChatDrawer(false)}
-                aria-label="Đóng"
+                aria-label="Đóng bảng chat"
                 className="p-1.5 rounded-xl hover:bg-rose-50 cursor-pointer"
               >
                 <X className="w-4 h-4" />
@@ -1220,6 +1259,7 @@ export function AirHockeyGame({
                   key={em}
                   type="button"
                   onClick={() => void onSendReaction(em)}
+                  aria-label={`Thả cảm xúc ${em}`}
                   className="text-base hover:scale-125 active:scale-90 transition cursor-pointer"
                 >
                   {em}
@@ -1227,9 +1267,16 @@ export function AirHockeyGame({
               ))}
             </div>
 
-            <div className="grid grid-cols-2 border-b border-rose-100 text-xs font-extrabold">
+            <div
+              role="tablist"
+              aria-label="Chuyển giữa Chat và Bàn thắng"
+              className="grid grid-cols-2 border-b border-rose-100 text-xs font-extrabold"
+            >
               <button
                 type="button"
+                role="tab"
+                aria-selected={drawerTab === 'chat'}
+                aria-label={`Trò chuyện (${snapshot.chat.length})`}
                 onClick={() => setDrawerTab('chat')}
                 className={`py-2 flex items-center justify-center gap-1 cursor-pointer ${
                   drawerTab === 'chat'
@@ -1242,6 +1289,9 @@ export function AirHockeyGame({
               </button>
               <button
                 type="button"
+                role="tab"
+                aria-selected={drawerTab === 'logs'}
+                aria-label={`Nhật ký bàn thắng (${state.logs.length})`}
                 onClick={() => setDrawerTab('logs')}
                 className={`py-2 flex items-center justify-center gap-1 cursor-pointer ${
                   drawerTab === 'logs'
@@ -1296,11 +1346,13 @@ export function AirHockeyGame({
                     value={chatText}
                     onChange={(e) => setChatText(e.target.value)}
                     placeholder="Nhắn trêu đối thủ..."
+                    aria-label="Nhập tin nhắn trò chuyện"
                     maxLength={240}
                     className="flex-1 px-3 py-1.5 rounded-xl bg-[#FFF8F3] border border-rose-200 text-xs font-bold focus:outline-none focus:border-rose-400"
                   />
                   <button
                     type="submit"
+                    aria-label="Gửi tin nhắn"
                     className="px-3 py-1.5 rounded-xl bg-rose-500 hover:bg-rose-600 text-white transition cursor-pointer"
                   >
                     <Send className="w-3.5 h-3.5" />
@@ -1326,7 +1378,12 @@ export function AirHockeyGame({
 
       {/* Match Victory Modal */}
       {state.phase === 'game_over' && (
-        <div className="fixed inset-0 z-50 bg-[#140F24]/82 flex items-center justify-center p-3 sm:p-4">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Kết quả trận Khúc Côn Cầu Bàn"
+          className="fixed inset-0 z-50 bg-[#140F24]/82 flex items-center justify-center p-3 sm:p-4"
+        >
           <div className="bg-white rounded-3xl max-w-md w-full p-4 sm:p-6 text-center shadow-2xl border-4 border-amber-200 animate-pop-in space-y-3 sm:space-y-4 max-h-[92dvh] overflow-y-auto text-[#2D1B2E]">
             <div className="w-12 h-12 sm:w-14 sm:h-14 mx-auto rounded-2xl bg-gradient-to-br from-amber-300 to-rose-400 flex items-center justify-center text-white shadow-lg">
               <Trophy className="w-7 h-7 sm:w-8 sm:h-8" />
@@ -1376,6 +1433,7 @@ export function AirHockeyGame({
             <div className="flex gap-2 pt-1 flex-wrap">
               <button
                 type="button"
+                aria-label="Đấu ván mới"
                 onClick={() =>
                   void onAction({ type: 'REMATCH', playerId: actingPlayerId })
                 }
@@ -1387,6 +1445,7 @@ export function AirHockeyGame({
               {isHost && (
                 <button
                   type="button"
+                  aria-label="Quay về phòng chờ"
                   onClick={() => void onBackToLobby()}
                   className="px-3.5 py-2.5 rounded-2xl bg-amber-50 hover:bg-amber-100 text-amber-800 font-black text-xs sm:text-sm cursor-pointer"
                 >
@@ -1395,6 +1454,7 @@ export function AirHockeyGame({
               )}
               <button
                 type="button"
+                aria-label="Thoát phòng"
                 onClick={onLeave}
                 className="px-3.5 py-2.5 rounded-2xl bg-rose-50 hover:bg-rose-100 text-rose-600 font-black text-xs sm:text-sm flex items-center justify-center gap-1 cursor-pointer"
               >
@@ -1409,6 +1469,9 @@ export function AirHockeyGame({
       {/* Rules Modal */}
       {showRulesModal && (
         <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Luật chơi Khúc Côn Cầu Bàn"
           className="fixed inset-0 z-50 bg-[#140F24]/78 flex items-center justify-center p-3 sm:p-4"
           onClick={() => setShowRulesModal(false)}
         >
@@ -1421,7 +1484,7 @@ export function AirHockeyGame({
               <button
                 type="button"
                 onClick={() => setShowRulesModal(false)}
-                aria-label="Đóng"
+                aria-label="Đóng luật chơi"
                 className="p-1.5 rounded-xl hover:bg-rose-50 cursor-pointer"
               >
                 <X className="w-4 h-4" />

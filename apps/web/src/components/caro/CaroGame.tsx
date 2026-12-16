@@ -94,6 +94,10 @@ export function CaroGame({
   const boardWrapRef = useRef<HTMLDivElement>(null);
   const chatEndRef = useRef<HTMLDivElement>(null);
   const hintTimerRef = useRef<number | null>(null);
+  const toastTimerRef = useRef<number | null>(null);
+  const copiedInviteTimerRef = useRef<number | null>(null);
+  const confirmRematchTimerRef = useRef<number | null>(null);
+  const confirmSurrenderTimerRef = useRef<number | null>(null);
   const seenReactionIds = useRef<Set<string>>(
     new Set(snapshot.recentReactions.map((r) => r.id))
   );
@@ -258,7 +262,11 @@ export function CaroGame({
     const res = await onAction(action);
     if (!res.ok && res.error) {
       setToastError(res.error);
-      setTimeout(() => setToastError(null), 3000);
+      if (toastTimerRef.current !== null) window.clearTimeout(toastTimerRef.current);
+      toastTimerRef.current = window.setTimeout(() => {
+        toastTimerRef.current = null;
+        setToastError(null);
+      }, 3000);
     }
   };
 
@@ -272,9 +280,11 @@ export function CaroGame({
 
   useEffect(() => {
     return () => {
-      if (hintTimerRef.current !== null) {
-        window.clearTimeout(hintTimerRef.current);
-      }
+      if (hintTimerRef.current !== null) window.clearTimeout(hintTimerRef.current);
+      if (toastTimerRef.current !== null) window.clearTimeout(toastTimerRef.current);
+      if (copiedInviteTimerRef.current !== null) window.clearTimeout(copiedInviteTimerRef.current);
+      if (confirmRematchTimerRef.current !== null) window.clearTimeout(confirmRematchTimerRef.current);
+      if (confirmSurrenderTimerRef.current !== null) window.clearTimeout(confirmSurrenderTimerRef.current);
     };
   }, []);
 
@@ -336,7 +346,11 @@ export function CaroGame({
       // ignore clipboard errors
     }
     setCopiedInvite(true);
-    setTimeout(() => setCopiedInvite(false), 2000);
+    if (copiedInviteTimerRef.current !== null) window.clearTimeout(copiedInviteTimerRef.current);
+    copiedInviteTimerRef.current = window.setTimeout(() => {
+      copiedInviteTimerRef.current = null;
+      setCopiedInvite(false);
+    }, 2000);
   };
 
   const handleSendChatSubmit = (e: React.FormEvent) => {
@@ -348,22 +362,42 @@ export function CaroGame({
 
   const handleRematchClick = () => {
     if (state.phase === 'game_over' || state.moveHistory.length === 0 || confirmRematch) {
+      if (confirmRematchTimerRef.current !== null) {
+        window.clearTimeout(confirmRematchTimerRef.current);
+        confirmRematchTimerRef.current = null;
+      }
       setConfirmRematch(false);
       void dispatchAction({ type: 'REMATCH', playerId: actingPlayerId });
     } else {
       setConfirmRematch(true);
-      setTimeout(() => setConfirmRematch(false), 3500);
+      if (confirmRematchTimerRef.current !== null) {
+        window.clearTimeout(confirmRematchTimerRef.current);
+      }
+      confirmRematchTimerRef.current = window.setTimeout(() => {
+        confirmRematchTimerRef.current = null;
+        setConfirmRematch(false);
+      }, 3500);
     }
   };
 
   const handleSurrenderClick = () => {
     if (state.phase !== 'playing') return;
     if (confirmSurrender) {
+      if (confirmSurrenderTimerRef.current !== null) {
+        window.clearTimeout(confirmSurrenderTimerRef.current);
+        confirmSurrenderTimerRef.current = null;
+      }
       setConfirmSurrender(false);
       void dispatchAction({ type: 'SURRENDER', playerId: actingPlayerId });
     } else {
       setConfirmSurrender(true);
-      setTimeout(() => setConfirmSurrender(false), 3500);
+      if (confirmSurrenderTimerRef.current !== null) {
+        window.clearTimeout(confirmSurrenderTimerRef.current);
+      }
+      confirmSurrenderTimerRef.current = window.setTimeout(() => {
+        confirmSurrenderTimerRef.current = null;
+        setConfirmSurrender(false);
+      }, 3500);
     }
   };
 
@@ -390,12 +424,19 @@ export function CaroGame({
   // Keyboard accessibility: Esc closes rules/hint; H triggers on-demand tactical hint
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        if (showRulesModal) {
+          setShowRulesModal(false);
+          return;
+        }
+        if (tacticalHint) {
+          clearHint();
+          return;
+        }
+      }
       const target = e.target as HTMLElement | null;
       if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA')) return;
-      if (e.key === 'Escape') {
-        if (showRulesModal) setShowRulesModal(false);
-        else if (tacticalHint) clearHint();
-      } else if ((e.key === 'h' || e.key === 'H') && isMyTurn && state.phase === 'playing') {
+      if ((e.key === 'h' || e.key === 'H') && isMyTurn && state.phase === 'playing') {
         e.preventDefault();
         handleRequestHint();
       }
@@ -466,6 +507,7 @@ export function CaroGame({
               onClick={handleCopyInvite}
               className="inline-flex items-center gap-1 px-2 py-1.5 rounded-xl bg-white border border-rose-200 text-rose-600 hover:bg-rose-50 font-extrabold text-[11px] transition cursor-pointer"
               title="Sao chép link mời"
+              aria-label="Sao chép link mời phòng chơi"
             >
               {copiedInvite ? (
                 <Check className="w-3.5 h-3.5 text-emerald-600" />
@@ -484,6 +526,7 @@ export function CaroGame({
               onClick={() => void onBackToLobby()}
               className="p-1.5 sm:p-2 rounded-xl bg-white border border-rose-200 text-slate-600 hover:bg-rose-50 hover:text-rose-600 transition cursor-pointer"
               title="Về phòng chờ"
+              aria-label="Về phòng chờ"
             >
               <Home className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
             </button>
@@ -508,6 +551,7 @@ export function CaroGame({
             onClick={() => setShowRulesModal(true)}
             className="p-1.5 sm:p-2 rounded-xl bg-white border border-rose-200 text-slate-600 hover:bg-rose-50 hover:text-rose-600 transition cursor-pointer"
             title="Luật chơi Cờ Caro"
+            aria-label="Luật chơi Cờ Caro"
           >
             <HelpCircle className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
           </button>
@@ -517,6 +561,7 @@ export function CaroGame({
             onClick={onToggleSound}
             className="p-1.5 sm:p-2 rounded-xl bg-white border border-rose-200 text-slate-600 hover:bg-rose-50 hover:text-rose-600 transition cursor-pointer"
             title={soundEnabled ? 'Tắt âm thanh' : 'Bật âm thanh'}
+            aria-label={soundEnabled ? 'Tắt âm thanh' : 'Bật âm thanh'}
           >
             {soundEnabled ? (
               <Volume2 className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-rose-500" />
@@ -654,7 +699,11 @@ export function CaroGame({
 
             {/* Game Over Floating Victory/Draw Strip (keeps winning 5 visible!) */}
             {state.phase === 'game_over' && (
-              <div className="absolute bottom-2.5 left-1/2 -translate-x-1/2 z-20 max-w-[94%] bg-white/95 border-2 border-amber-300 rounded-2xl px-3 py-1.5 sm:px-4 sm:py-2 shadow-xl flex items-center gap-2 sm:gap-3 animate-pop-in">
+              <div
+                role="status"
+                aria-live="polite"
+                className="absolute bottom-2.5 left-1/2 -translate-x-1/2 z-20 max-w-[94%] bg-white/95 border-2 border-amber-300 rounded-2xl px-3 py-1.5 sm:px-4 sm:py-2 shadow-xl flex items-center gap-2 sm:gap-3 animate-pop-in"
+              >
                 <div className="flex items-center gap-1.5 min-w-0">
                   <Sparkles className="w-4 h-4 text-amber-500 shrink-0" />
                   <div className="min-w-0">
@@ -673,6 +722,7 @@ export function CaroGame({
                 <button
                   type="button"
                   onClick={handleRematchClick}
+                  aria-label="Chơi ván Caro mới"
                   className="arcade-btn-3d px-2.5 sm:px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-[#FF6B8B] to-[#FF8E72] text-white font-black text-[11px] sm:text-xs flex items-center gap-1 shrink-0 cursor-pointer"
                 >
                   <RotateCcw className="w-3.5 h-3.5" />
@@ -700,14 +750,22 @@ export function CaroGame({
 
           {/* Tactical Hint Toast Pill */}
           {tacticalHint && state.phase === 'playing' && (
-            <div className="pointer-events-none absolute top-2 left-1/2 -translate-x-1/2 z-30 px-3 py-1 rounded-full bg-emerald-600/95 border border-emerald-200 text-white text-[11px] font-black shadow-lg whitespace-nowrap animate-pop-in">
+            <div
+              role="status"
+              aria-live="polite"
+              className="pointer-events-none absolute top-2 left-1/2 -translate-x-1/2 z-30 px-3 py-1 rounded-full bg-emerald-600/95 border border-emerald-200 text-white text-[11px] font-black shadow-lg whitespace-nowrap animate-pop-in"
+            >
               💡 Gợi ý: Ô hàng {tacticalHint.row + 1}, cột {tacticalHint.col + 1}
             </div>
           )}
 
           {/* Toast Error */}
           {toastError && (
-            <div className="absolute top-2 left-1/2 -translate-x-1/2 z-30 bg-rose-600 text-white text-xs font-extrabold px-3 py-1.5 rounded-xl shadow-lg animate-pop-in">
+            <div
+              role="status"
+              aria-live="polite"
+              className="absolute top-2 left-1/2 -translate-x-1/2 z-30 bg-rose-600 text-white text-xs font-extrabold px-3 py-1.5 rounded-xl shadow-lg animate-pop-in"
+            >
               {toastError}
             </div>
           )}
@@ -811,6 +869,7 @@ export function CaroGame({
                       onClick={() =>
                         void dispatchAction({ type: 'ACCEPT_UNDO', playerId: actingPlayerId })
                       }
+                      aria-label="Đồng ý cho đối phương đi lại"
                       className="py-1 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-[11px] font-black cursor-pointer transition"
                     >
                       💕 Đồng ý
@@ -820,6 +879,7 @@ export function CaroGame({
                       onClick={() =>
                         void dispatchAction({ type: 'REJECT_UNDO', playerId: actingPlayerId })
                       }
+                      aria-label="Từ chối yêu cầu đi lại"
                       className="py-1 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-700 text-[11px] font-black cursor-pointer transition"
                     >
                       😜 Không cho
@@ -843,6 +903,7 @@ export function CaroGame({
                 onClick={handleRequestHint}
                 className="py-1.5 sm:py-2 px-1 rounded-xl border border-emerald-400 bg-emerald-500 hover:bg-emerald-600 text-white text-[10px] min-[740px]:text-xs font-black flex items-center justify-center gap-0.5 transition cursor-pointer whitespace-nowrap"
                 title="Gợi ý nước cờ mạnh nhất (Phím H)"
+                aria-label="Gợi ý nước cờ Caro tốt nhất"
               >
                 <Lightbulb className="w-3 h-3 shrink-0 text-amber-200" />
                 <span className="truncate">Gợi ý</span>
@@ -860,6 +921,7 @@ export function CaroGame({
                   : 'bg-slate-50 border-slate-200 text-slate-300 cursor-not-allowed'
               }`}
               title="Xin đối phương cho đi lại nước vừa đánh"
+              aria-label="Xin đối phương cho đi lại nước vừa đánh"
             >
               <Undo2 className="w-3 h-3 shrink-0" />
               <span className="min-[740px]:hidden truncate">Đi lại</span>
@@ -877,6 +939,7 @@ export function CaroGame({
                     : 'bg-white border border-rose-200 text-[#2D1B2E] hover:bg-rose-50'
               }`}
               title="Bắt đầu ván mới (đổi người đi trước, giữ tỉ số)"
+              aria-label={confirmRematch ? 'Xác nhận bắt đầu ván mới' : 'Bắt đầu ván mới'}
             >
               <RotateCcw className="w-3 h-3 shrink-0" />
               <span className="min-[740px]:hidden truncate">{confirmRematch ? 'Chắc?' : 'Mới'}</span>
@@ -895,6 +958,7 @@ export function CaroGame({
                     : 'bg-white border-rose-200 text-slate-600 hover:bg-rose-50 hover:text-rose-600 cursor-pointer'
               }`}
               title="Nhận thua ván hiện tại"
+              aria-label={confirmSurrender ? 'Xác nhận nhận thua ván này' : 'Nhận thua ván hiện tại'}
             >
               <Flag className="w-3 h-3 shrink-0" />
               <span className="min-[740px]:hidden truncate">{confirmSurrender ? 'Chắc?' : 'Thua'}</span>
@@ -912,6 +976,7 @@ export function CaroGame({
                   type="button"
                   onClick={() => void onSendReaction(em)}
                   title={`Thả ${em}`}
+                  aria-label={`Thả biểu cảm ${em}`}
                   className="text-xs min-[740px]:text-base hover:scale-125 active:scale-90 transition p-0.5 cursor-pointer leading-none"
                 >
                   {em}
@@ -920,9 +985,12 @@ export function CaroGame({
             </div>
 
             {/* Chat / Logs Tabs */}
-            <div className="grid grid-cols-2 border-b border-rose-100 text-[10px] sm:text-xs font-extrabold shrink-0">
+            <div role="tablist" aria-label="Chuyển đổi trò chuyện và nhật ký" className="grid grid-cols-2 border-b border-rose-100 text-[10px] sm:text-xs font-extrabold shrink-0">
               <button
                 type="button"
+                role="tab"
+                aria-selected={chatTab === 'chat'}
+                aria-label="Mở khung trò chuyện"
                 onClick={() => setChatTab('chat')}
                 className={`py-1 sm:py-1.5 flex items-center justify-center gap-1 transition cursor-pointer ${
                   chatTab === 'chat'
@@ -935,6 +1003,9 @@ export function CaroGame({
               </button>
               <button
                 type="button"
+                role="tab"
+                aria-selected={chatTab === 'logs'}
+                aria-label="Xem nhật ký ván đấu"
                 onClick={() => setChatTab('logs')}
                 className={`py-1 sm:py-1.5 flex items-center justify-center gap-1 transition cursor-pointer ${
                   chatTab === 'logs'
@@ -997,6 +1068,7 @@ export function CaroGame({
                     value={chatText}
                     onChange={(e) => setChatText(e.target.value)}
                     placeholder="Nhắn trêu..."
+                    aria-label="Nhập tin nhắn trò chuyện"
                     maxLength={200}
                     className="flex-1 min-w-0 px-2.5 py-1 rounded-xl bg-[#FFF8F3] border border-rose-200 text-[11px] sm:text-xs font-bold focus:outline-none focus:border-rose-400"
                   />
@@ -1004,6 +1076,7 @@ export function CaroGame({
                     type="submit"
                     className="px-2.5 py-1 rounded-xl bg-rose-500 hover:bg-rose-600 text-white transition cursor-pointer shrink-0"
                     title="Gửi tin nhắn"
+                    aria-label="Gửi tin nhắn"
                   >
                     <Send className="w-3.5 h-3.5" />
                   </button>
@@ -1033,7 +1106,10 @@ export function CaroGame({
           onClick={() => setShowRulesModal(false)}
         >
           <div
-            className="bg-white rounded-3xl max-w-md w-full p-5 shadow-2xl border-2 border-rose-200 animate-pop-in space-y-3"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Luật chơi Cờ Caro Tim Đôi"
+            className="bg-white rounded-3xl max-w-md w-full max-h-[92dvh] overflow-y-auto p-5 shadow-2xl border-2 border-rose-200 animate-pop-in space-y-3"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between">
@@ -1043,6 +1119,7 @@ export function CaroGame({
               <button
                 type="button"
                 onClick={() => setShowRulesModal(false)}
+                aria-label="Đóng luật chơi Cờ Caro"
                 className="p-1.5 rounded-xl bg-rose-50 text-rose-600 hover:bg-rose-100 cursor-pointer"
               >
                 <X className="w-4 h-4" />
@@ -1075,6 +1152,7 @@ export function CaroGame({
             <button
               type="button"
               onClick={() => setShowRulesModal(false)}
+              aria-label="Đóng hướng dẫn và tiếp tục chơi"
               className="w-full py-2.5 rounded-2xl bg-gradient-to-r from-[#FF6B8B] to-[#FF8E72] text-white font-black text-sm cursor-pointer"
             >
               Đã hiểu, chiến thôi!

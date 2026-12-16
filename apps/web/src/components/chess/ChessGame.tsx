@@ -203,6 +203,7 @@ export function ChessGame({
   const [unreadChat, setUnreadChat] = useState(0);
 
   const hintTimerRef = useRef<number | null>(null);
+  const copiedInviteTimerRef = useRef<number | null>(null);
 
   const lastReactionIdRef = useRef<string | null>(null);
   const lastMoveCountRef = useRef(state.moveHistory.length);
@@ -305,6 +306,9 @@ export function ChessGame({
       if (hintTimerRef.current !== null) {
         window.clearTimeout(hintTimerRef.current);
       }
+      if (copiedInviteTimerRef.current !== null) {
+        window.clearTimeout(copiedInviteTimerRef.current);
+      }
     };
   }, []);
 
@@ -386,7 +390,13 @@ export function ChessGame({
     const url = buildInviteUrl(snapshot.roomCode, mode, customServerUrl);
     void navigator.clipboard?.writeText(url);
     setCopiedInvite(true);
-    window.setTimeout(() => setCopiedInvite(false), 1800);
+    if (copiedInviteTimerRef.current !== null) {
+      window.clearTimeout(copiedInviteTimerRef.current);
+    }
+    copiedInviteTimerRef.current = window.setTimeout(() => {
+      copiedInviteTimerRef.current = null;
+      setCopiedInvite(false);
+    }, 1800);
   };
 
   const dispatchAction = async (action: ChessAction) => {
@@ -562,15 +572,31 @@ export function ChessGame({
   // Keyboard accessibility: Esc cancels selection/modals; H triggers on-demand tactical hint
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        if (pendingPromotion) {
+          setPendingPromotion(null);
+          return;
+        }
+        if (showRules) {
+          setShowRules(false);
+          return;
+        }
+        if (showChat) {
+          setShowChat(false);
+          return;
+        }
+        if (selectedCell) {
+          setSelectedCell(null);
+          return;
+        }
+        if (tacticalHint) {
+          setTacticalHint(null);
+          return;
+        }
+      }
       const target = e.target as HTMLElement | null;
       if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA')) return;
-      if (e.key === 'Escape') {
-        if (pendingPromotion) setPendingPromotion(null);
-        else if (showRules) setShowRules(false);
-        else if (showChat) setShowChat(false);
-        else if (selectedCell) setSelectedCell(null);
-        else if (tacticalHint) setTacticalHint(null);
-      } else if ((e.key === 'h' || e.key === 'H') && isMyTurn && !isGameOver && !busy) {
+      if ((e.key === 'h' || e.key === 'H') && isMyTurn && !isGameOver && !busy) {
         e.preventDefault();
         handleRequestHint();
       }
@@ -608,6 +634,7 @@ export function ChessGame({
               onClick={handleCopyInvite}
               className="h-7 px-2 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 inline-flex items-center gap-1 text-[10px] font-bold transition cursor-pointer"
               title="Sao chép mã mời"
+              aria-label="Sao chép mã mời phòng Cờ Vua"
             >
               {copiedInvite ? (
                 <Check className="w-3 h-3 text-emerald-300" />
@@ -653,6 +680,7 @@ export function ChessGame({
                 : 'bg-white/10 border-white/20 text-white/90'
             }`}
             title="Chuyển góc nhìn 3D / 2D"
+            aria-label={viewMode === '3d' ? 'Chuyển sang bàn Cờ Vua 2D' : 'Chuyển sang bàn Cờ Vua 3D'}
           >
             {viewMode === '3d' ? <Box className="w-3.5 h-3.5" /> : <Grid2X2 className="w-3.5 h-3.5" />}
             <span>{viewMode === '3d' ? '3D' : '2D'}</span>
@@ -665,6 +693,7 @@ export function ChessGame({
             }}
             className="relative h-7 w-7 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 flex items-center justify-center transition cursor-pointer"
             title="Chat & Cảm xúc"
+            aria-label="Mở khung trò chuyện và cảm xúc"
           >
             <MessageCircleHeart className="w-3.5 h-3.5 text-rose-300" />
             {unreadChat > 0 && (
@@ -678,6 +707,7 @@ export function ChessGame({
             onClick={() => setShowRules(true)}
             className="h-7 w-7 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 flex items-center justify-center transition cursor-pointer"
             title="Luật Cờ Vua"
+            aria-label="Luật Cờ Vua 3D"
           >
             <HelpCircle className="w-3.5 h-3.5 text-amber-200" />
           </button>
@@ -695,6 +725,7 @@ export function ChessGame({
             onClick={onToggleSound}
             className="h-7 w-7 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 flex items-center justify-center transition cursor-pointer"
             title={soundEnabled ? 'Tắt âm thanh' : 'Bật âm thanh'}
+            aria-label={soundEnabled ? 'Tắt âm thanh' : 'Bật âm thanh'}
           >
             {soundEnabled ? <Volume2 className="w-3.5 h-3.5 text-emerald-300" /> : <VolumeX className="w-3.5 h-3.5 text-white/50" />}
           </button>
@@ -855,7 +886,12 @@ export function ChessGame({
           {/* Terminal Winner Overlay (centered on board, clear of bottom-right Dare Wheel!) */}
           {isGameOver && (
             <div className="absolute inset-0 z-30 flex items-center justify-center bg-slate-950/75 p-3">
-              <div className="bg-slate-900/95 rounded-2xl p-4 [@media(min-height:520px)]:p-5 max-w-xs w-full text-center border border-amber-300/50 shadow-2xl space-y-2.5 animate-pop-in">
+              <div
+                role="dialog"
+                aria-modal="true"
+                aria-label="Kết quả ván Cờ Vua"
+                className="bg-slate-900/95 rounded-2xl p-4 [@media(min-height:520px)]:p-5 max-w-xs w-full text-center border border-amber-300/50 shadow-2xl space-y-2.5 animate-pop-in"
+              >
                 <div className="text-3xl leading-none">{winnerPlayer ? '👑' : '🤝'}</div>
                 <div className="text-base [@media(min-height:520px)]:text-lg font-black text-amber-200">
                   {winnerPlayer ? `${winnerPlayer.name} chiến thắng!` : 'Ván cờ Hòa!'}
@@ -868,6 +904,7 @@ export function ChessGame({
                     type="button"
                     disabled={busy}
                     onClick={() => void dispatchAction({ type: 'next_round', playerId: actingPlayerId })}
+                    aria-label="Chơi ván Cờ Vua mới"
                     className="arcade-btn-3d px-3.5 py-2 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 font-black text-xs inline-flex items-center gap-1.5 cursor-pointer"
                   >
                     <Sparkles className="w-3.5 h-3.5" />
@@ -877,6 +914,7 @@ export function ChessGame({
                     type="button"
                     disabled={busy}
                     onClick={() => void dispatchAction({ type: 'reset_game', playerId: actingPlayerId })}
+                    aria-label="Đặt lại trận Cờ Vua"
                     className="px-3 py-2 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 text-white font-bold text-xs inline-flex items-center gap-1 cursor-pointer"
                   >
                     <RotateCcw className="w-3.5 h-3.5" />
@@ -889,8 +927,17 @@ export function ChessGame({
 
           {/* Pawn Promotion Picker Modal */}
           {pendingPromotion && (
-            <div className="absolute inset-0 z-40 flex items-center justify-center bg-slate-950/80 p-3">
-              <div className="bg-slate-900/95 rounded-2xl p-4 max-w-xs w-full text-center border border-amber-300/60 shadow-2xl space-y-3 animate-pop-in">
+            <div
+              className="absolute inset-0 z-40 flex items-center justify-center bg-slate-950/80 p-3"
+              onClick={() => setPendingPromotion(null)}
+            >
+              <div
+                role="dialog"
+                aria-modal="true"
+                aria-label="Chọn quân phong cấp"
+                onClick={(e) => e.stopPropagation()}
+                className="bg-slate-900/95 rounded-2xl p-4 max-w-xs w-full text-center border border-amber-300/60 shadow-2xl space-y-3 animate-pop-in"
+              >
                 <div className="text-sm font-black text-amber-200 flex items-center justify-center gap-1.5">
                   <Crown className="w-4 h-4" />
                   Chọn quân Phong Cấp
@@ -901,6 +948,7 @@ export function ChessGame({
                       key={piece}
                       type="button"
                       onClick={() => handleConfirmPromotion(piece)}
+                      aria-label={`Phong cấp thành ${label}`}
                       className="flex flex-col items-center justify-center gap-1 py-2.5 rounded-xl bg-white/15 hover:bg-amber-400/35 border border-amber-200/40 transition cursor-pointer"
                     >
                       <span className="text-2xl leading-none">
@@ -913,6 +961,7 @@ export function ChessGame({
                 <button
                   type="button"
                   onClick={() => setPendingPromotion(null)}
+                  aria-label="Hủy chọn phong cấp"
                   className="text-[11px] font-bold text-white/70 hover:text-white cursor-pointer"
                 >
                   Hủy chọn
@@ -1012,6 +1061,7 @@ export function ChessGame({
                 key={emoji}
                 type="button"
                 onClick={() => void onSendReaction(emoji)}
+                aria-label={`Thả biểu cảm ${emoji}`}
                 className="flex-1 h-6 rounded-lg hover:bg-white/15 text-sm leading-none flex items-center justify-center transition active:scale-90 cursor-pointer"
               >
                 {emoji}
@@ -1030,6 +1080,7 @@ export function ChessGame({
                     onClick={handleRequestHint}
                     className="px-1.5 min-[740px]:px-2.5 py-1.5 rounded-xl bg-emerald-500/25 hover:bg-emerald-500/40 border border-emerald-300/50 text-emerald-100 font-extrabold text-[10px] min-[740px]:text-[11px] inline-flex items-center justify-center gap-1 transition cursor-pointer shrink-0 whitespace-nowrap"
                     title="Gợi ý nước đi chiến thuật tốt nhất (Phím H)"
+                    aria-label="Gợi ý nước đi Cờ Vua tốt nhất"
                   >
                     <Lightbulb className="w-3.5 h-3.5 text-amber-300 shrink-0" />
                     Gợi ý
@@ -1039,6 +1090,7 @@ export function ChessGame({
                   type="button"
                   disabled={busy}
                   onClick={() => void dispatchAction({ type: 'resign', playerId: actingPlayerId })}
+                  aria-label="Xin thua ván Cờ Vua hiện tại"
                   className="flex-1 min-w-0 px-1 py-1.5 rounded-xl bg-rose-500/25 hover:bg-rose-500/40 border border-rose-300/40 text-rose-100 font-extrabold text-[10px] min-[740px]:text-[11px] inline-flex items-center justify-center gap-1 transition cursor-pointer whitespace-nowrap"
                 >
                   <Flag className="w-3 h-3 min-[740px]:w-3.5 min-[740px]:h-3.5 shrink-0" />
@@ -1050,7 +1102,7 @@ export function ChessGame({
                   onClick={() => void dispatchAction({ type: 'next_round', playerId: actingPlayerId })}
                   className="px-2 min-[740px]:px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white font-bold text-[11px] inline-flex items-center gap-1 transition cursor-pointer shrink-0"
                   title="Ván mới"
-                  aria-label="Ván mới"
+                  aria-label="Chơi ván Cờ Vua mới"
                 >
                   <RotateCcw className="w-3.5 h-3.5" />
                 </button>
@@ -1060,6 +1112,7 @@ export function ChessGame({
                 type="button"
                 disabled={busy}
                 onClick={() => void dispatchAction({ type: 'next_round', playerId: actingPlayerId })}
+                aria-label="Chơi ván Cờ Vua tiếp theo"
                 className="arcade-btn-3d flex-1 py-1.5 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 font-black text-xs inline-flex items-center justify-center gap-1.5 cursor-pointer"
               >
                 <Sparkles className="w-3.5 h-3.5" />
@@ -1072,12 +1125,18 @@ export function ChessGame({
 
       {/* Slide-Over Chat Drawer */}
       {showChat && (
-        <div className="absolute top-9 right-0 bottom-0 w-72 max-w-[85vw] z-40 bg-slate-950/96 border-l border-white/15 flex flex-col p-3 gap-2 shadow-2xl">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Khung trò chuyện Cờ Vua"
+          className="absolute top-9 right-0 bottom-0 w-72 max-w-[85vw] z-40 bg-slate-950/96 border-l border-white/15 flex flex-col p-3 gap-2 shadow-2xl"
+        >
           <div className="flex items-center justify-between">
             <span className="text-xs font-black text-amber-200">💬 Trò chuyện cặp đôi</span>
             <button
               type="button"
               onClick={() => setShowChat(false)}
+              aria-label="Đóng khung trò chuyện"
               className="p-1 rounded-lg hover:bg-white/15 cursor-pointer"
             >
               <X className="w-4 h-4" />
@@ -1089,6 +1148,7 @@ export function ChessGame({
                 key={emoji}
                 type="button"
                 onClick={() => void onSendReaction(emoji)}
+                aria-label={`Thả biểu cảm ${emoji}`}
                 className="w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 text-sm cursor-pointer"
               >
                 {emoji}
@@ -1114,10 +1174,12 @@ export function ChessGame({
               value={chatText}
               onChange={(e) => setChatText(e.target.value)}
               placeholder="Nhắn tin..."
+              aria-label="Nhập tin nhắn trò chuyện"
               className="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg bg-white/10 border border-white/20 text-xs text-white placeholder:text-white/45 focus:outline-none focus:border-amber-300"
             />
             <button
               type="submit"
+              aria-label="Gửi tin nhắn"
               className="px-2.5 py-1.5 rounded-lg bg-amber-400 text-slate-950 font-black cursor-pointer"
             >
               <Send className="w-3.5 h-3.5" />
@@ -1133,6 +1195,9 @@ export function ChessGame({
           onClick={() => setShowRules(false)}
         >
           <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Luật Cờ Vua 3D Hoàng Gia"
             className="bg-slate-900/95 rounded-2xl max-w-md w-full max-h-[90dvh] overflow-y-auto p-4 border border-amber-300/40 shadow-2xl space-y-2.5 text-xs text-white/90"
             onClick={(e) => e.stopPropagation()}
           >
@@ -1141,6 +1206,7 @@ export function ChessGame({
               <button
                 type="button"
                 onClick={() => setShowRules(false)}
+                aria-label="Đóng luật Cờ Vua"
                 className="p-1 rounded-lg hover:bg-white/15 cursor-pointer"
               >
                 <X className="w-4 h-4" />

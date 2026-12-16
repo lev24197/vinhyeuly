@@ -462,6 +462,30 @@ export function BilliardsGame({
   const lastReactionIdRef = useRef<string | null>(null);
   const prevPhaseRef = useRef(state.phase);
   const prevChatCountRef = useRef(snapshot.chat.length);
+  const copiedTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (copiedTimerRef.current !== null) window.clearTimeout(copiedTimerRef.current);
+    };
+  }, []);
+
+  // Dismiss Rules modal or Chat drawer cleanly via Escape key
+  useEffect(() => {
+    if (!showRules && !showChat) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        if (showRules) {
+          setShowRules(false);
+        } else if (showChat) {
+          setShowChat(false);
+        }
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [showRules, showChat]);
 
   const currentPlayer = state.players[state.currentPlayerIndex] ?? state.players[0];
   const actingPlayerId = useMemo(() => {
@@ -592,7 +616,11 @@ export function BilliardsGame({
     const url = buildInviteUrl(snapshot.roomCode, mode, customServerUrl);
     void navigator.clipboard?.writeText(url);
     setCopiedInvite(true);
-    window.setTimeout(() => setCopiedInvite(false), 1800);
+    if (copiedTimerRef.current !== null) window.clearTimeout(copiedTimerRef.current);
+    copiedTimerRef.current = window.setTimeout(() => {
+      copiedTimerRef.current = null;
+      setCopiedInvite(false);
+    }, 1800);
   };
 
   const dispatchAction = useCallback(
@@ -1010,6 +1038,7 @@ export function BilliardsGame({
             onClick={() => (isHost ? void onBackToLobby() : onLeave())}
             className="h-7 px-2 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 inline-flex items-center gap-1 text-[11px] font-bold transition cursor-pointer"
             title={isHost ? 'Về sảnh phòng' : 'Rời phòng'}
+            aria-label={isHost ? 'Quay về sảnh phòng' : 'Rời phòng'}
           >
             {isHost ? <ArrowLeft className="w-3.5 h-3.5" /> : <Home className="w-3.5 h-3.5" />}
             <span className="hidden sm:inline">{isHost ? 'Sảnh' : 'Thoát'}</span>
@@ -1024,6 +1053,8 @@ export function BilliardsGame({
             <button
               type="button"
               onClick={handleCopyInvite}
+              title="Sao chép link mời bạn chơi"
+              aria-label="Sao chép link mời bạn chơi"
               className="h-7 px-2 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 inline-flex items-center gap-1 text-[10px] font-bold transition cursor-pointer"
             >
               {copiedInvite ? (
@@ -1063,6 +1094,9 @@ export function BilliardsGame({
               setShowChat((v) => !v);
               setUnreadChat(0);
             }}
+            title="Trò chuyện bàn Bi-a"
+            aria-label="Mở trò chuyện bàn Bi-a"
+            aria-expanded={showChat}
             className="relative h-7 w-7 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 flex items-center justify-center transition cursor-pointer"
           >
             <MessageCircleHeart className="w-3.5 h-3.5 text-rose-300" />
@@ -1075,6 +1109,8 @@ export function BilliardsGame({
           <button
             type="button"
             onClick={() => setShowRules(true)}
+            title="Luật chơi Bi-a 8 Bi"
+            aria-label="Luật chơi Bi-a 8 Bi"
             className="h-7 w-7 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 flex items-center justify-center transition cursor-pointer"
           >
             <HelpCircle className="w-3.5 h-3.5 text-amber-200" />
@@ -1082,6 +1118,8 @@ export function BilliardsGame({
           <button
             type="button"
             onClick={toggleFullscreen}
+            title={isFullscreen ? 'Thoát toàn màn hình' : 'Toàn màn hình'}
+            aria-label={isFullscreen ? 'Thoát toàn màn hình' : 'Toàn màn hình'}
             className="h-7 w-7 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 hidden sm:flex items-center justify-center transition cursor-pointer"
           >
             {isFullscreen ? <Minimize2 className="w-3.5 h-3.5" /> : <Maximize2 className="w-3.5 h-3.5" />}
@@ -1089,6 +1127,8 @@ export function BilliardsGame({
           <button
             type="button"
             onClick={onToggleSound}
+            title={soundEnabled ? 'Tắt âm thanh' : 'Bật âm thanh'}
+            aria-label={soundEnabled ? 'Tắt âm thanh' : 'Bật âm thanh'}
             className="h-7 w-7 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 flex items-center justify-center transition cursor-pointer"
           >
             {soundEnabled ? <Volume2 className="w-3.5 h-3.5 text-emerald-300" /> : <VolumeX className="w-3.5 h-3.5 text-white/50" />}
@@ -1110,6 +1150,7 @@ export function BilliardsGame({
               onPointerMove={handlePointerMove}
               onPointerUp={handlePointerUp}
               onPointerLeave={() => setHoverPlacement(null)}
+              aria-label="Bàn Bi-a 8 Bi tương tác"
               className={`w-full h-full rounded-2xl shadow-[0_14px_40px_rgba(0,0,0,0.6)] touch-none ${
                 isMyTurn && !isReplaying ? 'cursor-crosshair' : 'cursor-default'
               }`}
@@ -1134,7 +1175,12 @@ export function BilliardsGame({
 
           {/* Terminal Winner Overlay (centered over table, clear of bottom-right Dare Wheel!) */}
           {isGameOver && (
-            <div className="absolute inset-0 z-30 flex items-center justify-center bg-slate-950/75 p-3">
+            <div
+              role="dialog"
+              aria-modal="true"
+              aria-label="Kết quả ván Bi-a 8 Bi"
+              className="absolute inset-0 z-30 flex items-center justify-center bg-slate-950/75 p-3"
+            >
               <div className="bg-slate-900/95 rounded-2xl p-4 [@media(min-height:520px)]:p-5 max-w-xs w-full text-center border border-emerald-300/55 shadow-2xl space-y-2.5 animate-pop-in">
                 <div className="text-3xl leading-none">🎱🏆</div>
                 <div className="text-base [@media(min-height:520px)]:text-lg font-black text-amber-200">
@@ -1147,6 +1193,7 @@ export function BilliardsGame({
                   <button
                     type="button"
                     disabled={busy}
+                    aria-label="Chơi ván Bi-a mới"
                     onClick={() => void dispatchAction({ type: 'next_round', playerId: actingPlayerId })}
                     className="arcade-btn-3d px-3.5 py-2 rounded-xl bg-gradient-to-r from-emerald-400 to-teal-500 text-slate-950 font-black text-xs inline-flex items-center gap-1.5 cursor-pointer"
                   >
@@ -1156,6 +1203,7 @@ export function BilliardsGame({
                   <button
                     type="button"
                     disabled={busy}
+                    aria-label="Đặt lại tỉ số ván Bi-a"
                     onClick={() => void dispatchAction({ type: 'reset_game', playerId: actingPlayerId })}
                     className="px-3 py-2 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 text-white font-bold text-xs inline-flex items-center gap-1 cursor-pointer"
                   >
@@ -1242,6 +1290,7 @@ export function BilliardsGame({
                 <button
                   type="button"
                   disabled={busy}
+                  aria-label="Đặt Bi Trắng nhanh vào vị trí an toàn"
                   onClick={() => {
                     const safe = findSafeCuePlacement(state.balls);
                     void dispatchAction({
@@ -1271,6 +1320,7 @@ export function BilliardsGame({
                   max={100}
                   value={Math.round(power * 100)}
                   onChange={(e) => setPower(Number(e.target.value) / 100)}
+                  aria-label="Thanh chỉnh lực đánh bi"
                   className="w-full accent-amber-400 cursor-pointer h-1.5"
                 />
                 <div className="grid grid-cols-3 gap-1">
@@ -1283,6 +1333,8 @@ export function BilliardsGame({
                       key={preset.label}
                       type="button"
                       onClick={() => setPower(preset.v)}
+                      aria-label={`Chọn lực đánh ${preset.label} (${Math.round(preset.v * 100)}%)`}
+                      aria-pressed={Math.abs(power - preset.v) < 0.08}
                       className={`py-0.5 rounded-lg text-[10px] font-extrabold border transition cursor-pointer ${
                         Math.abs(power - preset.v) < 0.08
                           ? 'bg-amber-400/30 border-amber-300 text-amber-100'
@@ -1296,6 +1348,7 @@ export function BilliardsGame({
                 <button
                   type="button"
                   disabled={!isMyTurn || busy || isReplaying || state.phase !== 'aiming'}
+                  aria-label={`Đánh bi với lực ${Math.round(power * 100)}%`}
                   onClick={() =>
                     void dispatchAction({
                       type: 'shoot',
@@ -1324,6 +1377,7 @@ export function BilliardsGame({
                 key={emoji}
                 type="button"
                 onClick={() => void onSendReaction(emoji)}
+                aria-label={`Thả cảm xúc ${emoji}`}
                 className="flex-1 h-6 rounded-lg hover:bg-white/15 text-sm leading-none flex items-center justify-center transition active:scale-90 cursor-pointer"
               >
                 {emoji}
@@ -1335,12 +1389,18 @@ export function BilliardsGame({
 
       {/* Chat Drawer */}
       {showChat && (
-        <div className="absolute top-9 right-0 bottom-0 w-72 max-w-[85vw] z-40 bg-slate-950/95 border-l border-white/15 flex flex-col p-3 gap-2 shadow-2xl">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Trò chuyện bàn Bi-a"
+          className="absolute top-9 right-0 bottom-0 w-72 max-w-[85vw] z-40 bg-slate-950/95 border-l border-white/15 flex flex-col p-3 gap-2 shadow-2xl"
+        >
           <div className="flex items-center justify-between">
             <span className="text-xs font-black text-amber-200">💬 Trò chuyện bàn Bi-a</span>
             <button
               type="button"
               onClick={() => setShowChat(false)}
+              aria-label="Đóng trò chuyện"
               className="p-1 rounded-lg hover:bg-white/15 cursor-pointer"
             >
               <X className="w-4 h-4" />
@@ -1352,6 +1412,7 @@ export function BilliardsGame({
                 key={emoji}
                 type="button"
                 onClick={() => void onSendReaction(emoji)}
+                aria-label={`Thả cảm xúc ${emoji}`}
                 className="w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 text-sm cursor-pointer"
               >
                 {emoji}
@@ -1377,10 +1438,12 @@ export function BilliardsGame({
               value={chatText}
               onChange={(e) => setChatText(e.target.value)}
               placeholder="Nhắn tin..."
+              aria-label="Nhập tin nhắn trò chuyện"
               className="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg bg-white/10 border border-white/20 text-xs text-white placeholder:text-white/45 focus:outline-none focus:border-amber-300"
             />
             <button
               type="submit"
+              aria-label="Gửi tin nhắn"
               className="px-2.5 py-1.5 rounded-lg bg-amber-400 text-slate-950 font-black cursor-pointer"
             >
               <Send className="w-3.5 h-3.5" />
@@ -1392,6 +1455,9 @@ export function BilliardsGame({
       {/* Rules Modal */}
       {showRules && (
         <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Luật chơi Bi-a 8 Bi Mini"
           className="fixed inset-0 z-50 bg-slate-950/80 flex items-center justify-center p-4"
           onClick={() => setShowRules(false)}
         >
@@ -1404,6 +1470,7 @@ export function BilliardsGame({
               <button
                 type="button"
                 onClick={() => setShowRules(false)}
+                aria-label="Đóng luật chơi"
                 className="p-1 rounded-lg hover:bg-white/15 cursor-pointer"
               >
                 <X className="w-4 h-4" />

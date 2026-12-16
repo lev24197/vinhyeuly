@@ -8,6 +8,7 @@ import {
   type TransportMode,
 } from '@couple-games/shared';
 import {
+  WORDLE_WORD_BANK,
   WORDLE_WORD_LENGTH,
   normalizeWordleInput,
   type WordleAction,
@@ -239,9 +240,22 @@ export function WordleGame({
     [canType, handleSubmitGuess, soundEnabled]
   );
 
-  // Physical keyboard support (A-Z, Enter, Backspace)
+  // Physical keyboard support (A-Z, Enter, Backspace) + Escape modal/drawer dismissal
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        if (showRules) {
+          e.preventDefault();
+          setShowRules(false);
+          return;
+        }
+        if (showChat) {
+          e.preventDefault();
+          setShowChat(false);
+          return;
+        }
+      }
+      if (showRules || showChat) return;
       if (
         e.target instanceof HTMLInputElement ||
         e.target instanceof HTMLTextAreaElement
@@ -265,7 +279,13 @@ export function WordleGame({
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [handleKeyPress]);
+  }, [handleKeyPress, showRules, showChat]);
+
+  useEffect(() => {
+    const onFsChange = () => setIsFullscreen(Boolean(document.fullscreenElement));
+    document.addEventListener('fullscreenchange', onFsChange);
+    return () => document.removeEventListener('fullscreenchange', onFsChange);
+  }, []);
 
   const handleUseHint = () => {
     if (!activePlayer || activePlayer.usedHint || state.phase !== 'playing') return;
@@ -327,6 +347,7 @@ export function WordleGame({
                 onClick={() => void onBackToLobby()}
                 className="px-2 py-1 rounded-xl bg-white/15 hover:bg-white/25 border border-white/20 text-[11px] font-black flex items-center gap-1 cursor-pointer shrink-0"
                 title="Quay lại phòng chờ"
+                aria-label="Quay lại phòng chờ"
               >
                 <ArrowLeft className="w-3.5 h-3.5" />
                 <span className="hidden sm:inline">Phòng</span>
@@ -338,6 +359,7 @@ export function WordleGame({
                 onClick={onLeave}
                 className="px-2 py-1 rounded-xl bg-white/15 hover:bg-white/25 border border-white/20 text-[11px] font-black flex items-center gap-1 cursor-pointer shrink-0"
                 title="Về Sảnh Chính"
+                aria-label="Về sảnh chính"
               >
                 <Home className="w-3.5 h-3.5" />
                 <span>Sảnh</span>
@@ -359,6 +381,12 @@ export function WordleGame({
               type="button"
               onClick={handleUseHint}
               disabled={!canType || Boolean(activePlayer?.usedHint)}
+              aria-pressed={Boolean(activePlayer?.usedHint)}
+              aria-label={
+                activePlayer?.usedHint
+                  ? 'Đã mở gợi ý tiếng Việt'
+                  : 'Mở gợi ý tiếng Việt, trừ 30 điểm thưởng'
+              }
               className={`px-2 py-1 rounded-xl border text-[11px] font-black inline-flex items-center gap-1 cursor-pointer disabled:opacity-45 ${
                 activePlayer?.usedHint
                   ? 'bg-amber-500/30 border-amber-300/50 text-amber-100'
@@ -375,7 +403,7 @@ export function WordleGame({
               type="button"
               onClick={() => setShowRules(true)}
               className="p-1.5 rounded-xl bg-white/15 hover:bg-white/25 border border-white/20 cursor-pointer"
-              aria-label="Luật chơi"
+              aria-label="Xem luật chơi Wordle Đôi 5 Chữ"
               title="Luật chơi"
             >
               <HelpCircle className="w-3.5 h-3.5" />
@@ -385,7 +413,8 @@ export function WordleGame({
                 type="button"
                 onClick={() => setShowChat((v) => !v)}
                 className="p-1.5 rounded-xl bg-white/15 hover:bg-white/25 border border-white/20 cursor-pointer"
-                aria-label="Trò chuyện"
+                aria-label={showChat ? 'Đóng bảng trò chuyện' : 'Mở bảng trò chuyện'}
+                aria-expanded={showChat}
                 title="Trò chuyện"
               >
                 <MessageCircle className="w-3.5 h-3.5" />
@@ -396,8 +425,8 @@ export function WordleGame({
                 type="button"
                 onClick={onToggleSound}
                 className="p-1.5 rounded-xl bg-white/15 hover:bg-white/25 border border-white/20 cursor-pointer"
-                aria-label="Âm thanh"
-                title="Âm thanh"
+                aria-label={soundEnabled ? 'Tắt âm thanh' : 'Bật âm thanh'}
+                title={soundEnabled ? 'Tắt âm thanh' : 'Bật âm thanh'}
               >
                 {soundEnabled ? <Volume2 className="w-3.5 h-3.5" /> : <VolumeX className="w-3.5 h-3.5" />}
               </button>
@@ -406,8 +435,8 @@ export function WordleGame({
               type="button"
               onClick={() => void toggleFullscreen()}
               className="p-1.5 rounded-xl bg-white/15 hover:bg-white/25 border border-white/20 cursor-pointer hidden sm:flex"
-              aria-label="Toàn màn hình"
-              title="Toàn màn hình"
+              aria-label={isFullscreen ? 'Thoát toàn màn hình' : 'Bật toàn màn hình'}
+              title={isFullscreen ? 'Thoát toàn màn hình' : 'Toàn màn hình'}
             >
               {isFullscreen ? <Minimize2 className="w-3.5 h-3.5" /> : <Maximize2 className="w-3.5 h-3.5" />}
             </button>
@@ -466,15 +495,23 @@ export function WordleGame({
 
             {/* Inline Validation Toast */}
             {errorToast && (
-              <div className="anim-tile-pop absolute bottom-1.5 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-rose-600 text-white text-[11px] font-black shadow-lg whitespace-nowrap pointer-events-none">
+              <div
+                role="status"
+                className="anim-tile-pop absolute bottom-1.5 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-rose-600 text-white text-[11px] font-black shadow-lg whitespace-nowrap pointer-events-none"
+              >
                 {errorToast}
               </div>
             )}
 
             {/* Round Over / Game Over Overlay */}
             {(state.phase === 'round_over' || state.phase === 'game_over') && (
-              <div className="absolute inset-0 z-20 flex items-center justify-center bg-slate-950/88 p-2 sm:p-3">
-                <div className="w-full max-w-sm rounded-2xl border-2 border-pink-400/55 bg-[#241638] p-3 sm:p-4 text-center space-y-2 shadow-2xl">
+              <div
+                className="absolute inset-0 z-20 flex items-center justify-center bg-slate-950/88 p-2 sm:p-3"
+                role="dialog"
+                aria-modal="true"
+                aria-label={state.phase === 'game_over' ? 'Kết thúc trận Wordle Đôi' : `Kết quả ván ${state.roundNumber}`}
+              >
+                <div className="w-full max-w-sm max-h-full overflow-y-auto rounded-2xl border-2 border-pink-400/55 bg-[#241638] p-3 sm:p-4 text-center space-y-2 shadow-2xl">
                   <div className="text-[11px] font-black uppercase tracking-wider text-amber-300">
                     {state.phase === 'game_over'
                       ? '👑 Kết Thúc Trận Đấu!'
@@ -502,6 +539,7 @@ export function WordleGame({
                       <button
                         type="button"
                         onClick={handleNextRound}
+                        aria-label="Chuyển sang ván Wordle tiếp theo"
                         className="arcade-btn-3d flex-1 py-2 px-3 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 text-white font-black text-xs sm:text-sm inline-flex items-center justify-center gap-1.5 cursor-pointer"
                       >
                         <span>Ván Tiếp Theo</span>
@@ -511,6 +549,7 @@ export function WordleGame({
                       <button
                         type="button"
                         onClick={handleRematch}
+                        aria-label={`Chơi lại trận Wordle BO${state.settings.targetWins * 2 - 1}`}
                         className="arcade-btn-3d flex-1 py-2 px-3 rounded-xl bg-gradient-to-r from-rose-500 to-amber-500 text-white font-black text-xs sm:text-sm inline-flex items-center justify-center gap-1.5 cursor-pointer"
                       >
                         <RotateCcw className="w-4 h-4" />
@@ -521,6 +560,7 @@ export function WordleGame({
                       <button
                         type="button"
                         onClick={onLeave}
+                        aria-label="Quay lại sảnh chính"
                         className="py-2 px-3 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white font-black text-xs cursor-pointer"
                       >
                         ← Sảnh
@@ -623,6 +663,7 @@ export function WordleGame({
                 type="button"
                 onClick={handleUseHint}
                 disabled={!canType}
+                aria-label="Mở gợi ý tiếng Việt, trừ 30 điểm"
                 className="w-full py-1 px-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-amber-200 text-[11px] font-black cursor-pointer disabled:opacity-45"
               >
                 💡 Mở gợi ý tiếng Việt (-30đ)
@@ -702,23 +743,27 @@ export function WordleGame({
       {showRules && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-3"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Cách Chơi Wordle Đôi 5 Chữ"
           onClick={(e) => {
             if (e.target === e.currentTarget) setShowRules(false);
           }}
         >
-          <div className="w-full max-w-md rounded-2xl border-2 border-pink-400/45 bg-[#241638] text-white p-4 space-y-2.5 shadow-2xl">
+          <div className="w-full max-w-md max-h-[92dvh] overflow-y-auto rounded-2xl border-2 border-pink-400/45 bg-[#241638] text-white p-4 space-y-2.5 shadow-2xl">
             <div className="flex items-center justify-between">
               <h3 className="font-black text-base">🔤 Cách Chơi Wordle Đôi 5 Chữ</h3>
               <button
                 type="button"
                 onClick={() => setShowRules(false)}
+                aria-label="Đóng hướng dẫn chơi Wordle"
                 className="p-1 rounded-lg bg-white/10 hover:bg-white/20 cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
             <ul className="text-xs font-semibold space-y-1.5 text-slate-200 list-disc pl-4">
-              <li>Đoán từ tiếng Việt không dấu gồm đúng <b>5 chữ cái (A–Z)</b> (VD: <b>TRANG</b> = Trăng, <b>CHUOI</b> = Chuối, <b>NGUOI</b> = Người) trong tối đa 6 lượt!</li>
+              <li>Đoán từ tiếng Việt không dấu gồm đúng <b>5 chữ cái (A–Z)</b> từ kho <b>{WORDLE_WORD_BANK.length} từ</b> (VD: <b>TRANG</b> = Trăng, <b>CHUOI</b> = Chuối, <b>NGUOI</b> = Người) trong tối đa 6 lượt!</li>
               <li><b className="text-emerald-400">Ô Xanh lá</b>: Chữ đúng và nằm đúng vị trí!</li>
               <li><b className="text-amber-300">Ô Vàng cam</b>: Có chữ này trong từ bí mật nhưng khác vị trí!</li>
               <li><b className="text-slate-400">Ô Xám</b>: Chữ không có trong từ bí mật.</li>
@@ -730,18 +775,23 @@ export function WordleGame({
 
       {/* Compact Chat Drawer */}
       {showChat && onSendChat && (
-        <div className="fixed right-2 bottom-2 z-50 w-72 max-h-[75dvh] rounded-2xl border-2 border-pink-400/45 bg-[#241638] text-white shadow-2xl flex flex-col overflow-hidden">
+        <div
+          role="dialog"
+          aria-label="Bảng trò chuyện Wordle Đôi"
+          className="fixed right-2 bottom-2 z-50 w-72 max-h-[75dvh] rounded-2xl border-2 border-pink-400/45 bg-[#241638] text-white shadow-2xl flex flex-col overflow-hidden"
+        >
           <div className="px-3 py-2 border-b border-white/15 flex items-center justify-between">
             <span className="font-black text-xs">💬 Trò Chuyện</span>
             <button
               type="button"
               onClick={() => setShowChat(false)}
+              aria-label="Đóng bảng trò chuyện"
               className="p-1 rounded-lg hover:bg-white/15 cursor-pointer"
             >
               <X className="w-3.5 h-3.5" />
             </button>
           </div>
-          <div className="flex-1 min-h-[100px] max-h-44 overflow-y-auto p-2 space-y-1.5 text-xs">
+          <div className="flex-1 min-h-0 max-h-44 overflow-y-auto p-2 space-y-1.5 text-xs">
             {(snapshot?.chat ?? []).slice(-20).map((m) => (
               <div key={m.id} className="rounded-lg bg-white/10 px-2 py-1">
                 <span className="font-black text-pink-300">{m.senderName}: </span>
@@ -755,12 +805,13 @@ export function WordleGame({
               value={chatInput}
               onChange={(e) => setChatInput(e.target.value)}
               placeholder="Cổ vũ người thương nào..."
+              aria-label="Nhập tin nhắn cổ vũ"
               className="flex-1 min-w-0 rounded-lg bg-white/10 border border-white/20 px-2 py-1 text-xs text-white outline-none"
             />
             <button
               type="submit"
               className="px-2.5 py-1 rounded-lg bg-pink-500 text-white font-bold cursor-pointer"
-              aria-label="Gửi tin"
+              aria-label="Gửi tin nhắn"
             >
               <Send className="w-3.5 h-3.5" />
             </button>
