@@ -66,7 +66,7 @@ export const VIET_RIDDLES_PACK_ORDER: readonly VietRiddlesPack[] = [
 ];
 
 export const VIET_RIDDLES_BANK: readonly VietRiddleEntry[] = [
-  // ======================== FOLK (25) ========================
+  // ======================== FOLK (30) ========================
   {
     id: 'vr_folk_01',
     pack: 'folk',
@@ -292,8 +292,53 @@ export const VIET_RIDDLES_BANK: readonly VietRiddleEntry[] = [
     explanation: 'Đèn lồng lụa rực rỡ sắc màu là nét đẹp biểu tượng của phố cổ Hội An!',
     emoji: '🏮',
   },
+  {
+    id: 'vr_folk_26',
+    pack: 'folk',
+    question: 'Buộc hai đầu vào hai gốc cây mát, đung đưa nhịp nhàng ru giấc ngủ trưa hè là cái gì?',
+    options: ['Cái võng', 'Cái xích đu', 'Cái giường', 'Cái chiếu'],
+    answerIndex: 0,
+    explanation: 'Cái võng đung đưa dưới bóng tre là ký ức trưa hè êm đềm của làng quê Việt Nam!',
+    emoji: '🌿',
+  },
+  {
+    id: 'vr_folk_27',
+    pack: 'folk',
+    question: 'Thắp lửa bên trong rồi thả nhẹ lên trời đêm, bay cao rực rỡ mang theo ước nguyện đôi ta là gì?',
+    options: ['Đèn trời', 'Ngôi sao', 'Bóng bay', 'Đom đóm'],
+    answerIndex: 0,
+    explanation: 'Đèn trời rực sáng bay lên cao mang theo những lời chúc bình an và yêu thương!',
+    emoji: '✨',
+  },
+  {
+    id: 'vr_folk_28',
+    pack: 'folk',
+    question: 'Nằm im dưới lòng suối trong veo, qua bao năm tháng nước chảy mài nhẵn tròn trịa là gì?',
+    options: ['Đá cuội', 'Hạt cát', 'Vỏ ốc', 'Cành cây'],
+    answerIndex: 0,
+    explanation: 'Những viên đá cuội được dòng suối mài giũa qua thời gian trở nên tròn mịn tuyệt đẹp!',
+    emoji: '⛰️',
+  },
+  {
+    id: 'vr_folk_29',
+    pack: 'folk',
+    question: 'Một thân bó gọn những cọng rơm vàng, sáng sáng chăm chỉ quét sạch bụi khắp sân nhà là gì?',
+    options: ['Cây chổi', 'Cái xẻng', 'Cái giỏ', 'Cây gậy'],
+    answerIndex: 0,
+    explanation: 'Cây chổi rơm hay chổi đót là vật dụng thân quen giữ sân nhà luôn sạch bong sáng bóng!',
+    emoji: '🌾',
+  },
+  {
+    id: 'vr_folk_30',
+    pack: 'folk',
+    question: 'Căng phồng đón gió giữa đại dương bao la, đưa con thuyền rẽ sóng vươn ra khơi xa là gì?',
+    options: ['Cánh buồm', 'Mái chèo', 'Mỏ neo', 'Bánh lái'],
+    answerIndex: 0,
+    explanation: 'Cánh buồm no gió giúp con thuyền lướt băng băng trên mặt biển xanh rì rào!',
+    emoji: '⛵',
+  },
 
-  // ======================== FOOD (25) ========================
+  // ======================== FOOD (30) ========================
   {
     id: 'vr_food_01',
     pack: 'food',
@@ -519,8 +564,53 @@ export const VIET_RIDDLES_BANK: readonly VietRiddleEntry[] = [
     explanation: 'Gỏi cuốn thanh mát, hài hòa sắc màu là món khai vị Việt Nam nổi tiếng toàn cầu!',
     emoji: '🥗',
   },
+  {
+    id: 'vr_food_26',
+    pack: 'food',
+    question: 'Quả gì mùa hè vỏ đỏ sần sùi, bóc ra cùi trắng trong mọng nước ngọt lịm bọc hạt nâu bóng?',
+    options: ['Quả vải', 'Quả dâu', 'Quả táo', 'Quả hồng'],
+    answerIndex: 0,
+    explanation: 'Quả vải thiều ngọt thanh mọng nước là đặc sản trứ danh mỗi độ hè về!',
+    emoji: '🍒',
+  },
+  {
+    id: 'vr_food_27',
+    pack: 'food',
+    question: 'Quả gì lúc xanh ăn giòn chua chấm muối ớt, lúc chín vàng ươm thơm lừng ngọt mềm?',
+    options: ['Quả xoài', 'Quả ổi', 'Quả cóc', 'Quả lê'],
+    answerIndex: 0,
+    explanation: 'Quả xoài ăn sống lắc muối ớt hay ăn chín làm sinh tố đều ngon khó cưỡng!',
+    emoji: '🍑',
+  },
+  {
+    id: 'vr_food_28',
+    pack: 'food',
+    question: 'Bánh gì gói bằng lá chuối hình trụ dài, bên trong nếp dẻo nhân đậu xanh thịt mỡ dịp Tết miền Nam?',
+    options: ['Bánh tét', 'Bánh dày', 'Bánh ít', 'Bánh giò'],
+    answerIndex: 0,
+    explanation: 'Bánh tét là món bánh truyền thống không thể thiếu trên mâm cỗ ngày Tết phương Nam!',
+    emoji: '🎋',
+  },
+  {
+    id: 'vr_food_29',
+    pack: 'food',
+    question: 'Thức uống gì nhỏ từng giọt đậm đà qua chiếc phin, hòa quyện sữa đặc và đá mát sáng Sài Gòn?',
+    options: ['Cà phê sữa đá', 'Trà đào cam sả', 'Sữa đậu nành', 'Nước mía tắc'],
+    answerIndex: 0,
+    explanation: 'Cà phê sữa đá đậm vị béo ngọt là biểu tượng ẩm thực đường phố được yêu thích khắp thế giới!',
+    emoji: '☕',
+  },
+  {
+    id: 'vr_food_30',
+    pack: 'food',
+    question: 'Trái gì nhỏ tròn đỏ thẫm mọc khắp cao nguyên Mộc Châu, cắn vào giòn tan chua ngọt thanh mát?',
+    options: ['Quả mận', 'Quả cam', 'Quả đào', 'Quả quýt'],
+    answerIndex: 0,
+    explanation: 'Mận hậu Mộc Châu giòn ngọt, chấm chút muối tôm thì ăn hoài không ngừng được!',
+    emoji: '🍎',
+  },
 
-  // ======================== ANIMALS (25) ========================
+  // ======================== ANIMALS (30) ========================
   {
     id: 'vr_ani_01',
     pack: 'animals',
@@ -746,8 +836,53 @@ export const VIET_RIDDLES_BANK: readonly VietRiddleEntry[] = [
     explanation: 'Cá heo cực kỳ thông minh, vui vẻ và hay nhảy nhào lộn chào đón du khách trên biển!',
     emoji: '🐬',
   },
+  {
+    id: 'vr_ani_26',
+    pack: 'animals',
+    question: 'Loài chim nhỏ cánh thon đuôi chẻ đôi như chiếc kéo, bay rợp trời báo hiệu mùa xuân sắp về?',
+    options: ['Chim én', 'Chim sẻ', 'Chim sáo', 'Chim bồ câu'],
+    answerIndex: 0,
+    explanation: 'Từng đàn chim én chao lượn trên bầu trời là dấu hiệu quen thuộc báo Tết và mùa xuân về!',
+    emoji: '🕊️',
+  },
+  {
+    id: 'vr_ani_27',
+    pack: 'animals',
+    question: 'Loài cá gì vảy óng ánh rực rỡ, gắn liền với sự tích vượt vũ môn hóa rồng và tiễn ông Táo?',
+    options: ['Cá chép', 'Cá rô', 'Cá lóc', 'Cá thu'],
+    answerIndex: 0,
+    explanation: 'Cá chép vượt vũ môn tượng trưng cho sự kiên trì, may mắn và bứt phá thành công!',
+    emoji: '🐟',
+  },
+  {
+    id: 'vr_ani_28',
+    pack: 'animals',
+    question: 'Con vật nào là bậc thầy ngụy trang, có thể đổi màu da tiệp với lá cây chỉ trong chớp mắt?',
+    options: ['Tắc kè hoa', 'Thằn lằn', 'Bọ ngựa', 'Kỳ nhông'],
+    answerIndex: 0,
+    explanation: 'Tắc kè hoa có tế bào sắc tố đặc biệt giúp thay đổi màu da siêu tài tình!',
+    emoji: '🦎',
+  },
+  {
+    id: 'vr_ani_29',
+    pack: 'animals',
+    question: 'Loài chim nào có đôi mắt tròn xoe sáng rực ban đêm, bay cực êm và xoay đầu rất linh hoạt?',
+    options: ['Cú mèo', 'Đại bàng', 'Chim ưng', 'Chim vẹt'],
+    answerIndex: 0,
+    explanation: 'Cú mèo có thị giác ban đêm tuyệt đỉnh và bộ lông mềm giúp bay gần như không phát tiếng động!',
+    emoji: '🦉',
+  },
+  {
+    id: 'vr_ani_30',
+    pack: 'animals',
+    question: 'Con vật nào bốn vó phi nhanh như gió trên thảo nguyên, là biểu tượng của sự bền bỉ trung thành?',
+    options: ['Con ngựa', 'Con trâu', 'Con hươu', 'Con nai'],
+    answerIndex: 0,
+    explanation: 'Ngựa chạy cực nhanh, dẻo dai và luôn gắn liền với lời chúc "Mã đáo thành công"!',
+    emoji: '🐴',
+  },
 
-  // ======================== TRICK (25) ========================
+  // ======================== TRICK (30) ========================
   {
     id: 'vr_trick_01',
     pack: 'trick',
@@ -972,6 +1107,51 @@ export const VIET_RIDDLES_BANK: readonly VietRiddleEntry[] = [
     answerIndex: 0,
     explanation: 'Chơi chữ vui: đàn piano có hàng chục phím ("keys") nhưng chỉ dùng mở giai điệu thôi!',
     emoji: '🎹',
+  },
+  {
+    id: 'vr_trick_26',
+    pack: 'trick',
+    question: 'Cây cầu nào không hề bắc qua sông suối mà chỉ thích chạy đuổi theo quả bóng trên sân cỏ?',
+    options: ['Cầu thủ', 'Cầu vồng', 'Cầu thang', 'Cầu vượt'],
+    answerIndex: 0,
+    explanation: 'Mẹo chơi chữ siêu vui: "cầu thủ" trên sân bóng chứ không phải cây cầu bắc qua sông!',
+    emoji: '⚽',
+  },
+  {
+    id: 'vr_trick_27',
+    pack: 'trick',
+    question: 'Cái cổ nào chẳng nằm dưới đầu mà bên trong chứa đầy hoàng tử, công chúa và phép màu?',
+    options: ['Cổ tích', 'Cổ áo', 'Cổ tay', 'Cổ điển'],
+    answerIndex: 0,
+    explanation: 'Truyện cổ tích luôn chứa đầy những câu chuyện kỳ diệu và cái kết có hậu ngọt ngào!',
+    emoji: '📖',
+  },
+  {
+    id: 'vr_trick_28',
+    pack: 'trick',
+    question: 'Loại nước nào không chảy ngoài sông hồ mà lại xuất hiện khi bạn quá xúc động hoặc cười chảy lệ?',
+    options: ['Nước mắt', 'Nước suối', 'Nước mưa', 'Nước biển'],
+    answerIndex: 0,
+    explanation: 'Nước mắt niềm vui mỗi khi cười bể bụng bên nửa kia là loại nước ấm áp nhất!',
+    emoji: '💧',
+  },
+  {
+    id: 'vr_trick_29',
+    pack: 'trick',
+    question: 'Cái mặt nào mỗi sáng đều tỏa sáng rạng rỡ trên cao nhưng chẳng ai dám nhìn chằm chằm quá lâu?',
+    options: ['Mặt trời', 'Mặt gương', 'Mặt đồng hồ', 'Mặt nước'],
+    answerIndex: 0,
+    explanation: 'Mặt trời rực rỡ ban ngày chói chang nên chẳng ai nhìn thẳng trực tiếp lâu được!',
+    emoji: '☀️',
+  },
+  {
+    id: 'vr_trick_30',
+    pack: 'trick',
+    question: 'Thứ gì cực kỳ mong manh, dễ vỡ ngay cả khi bạn chỉ lỡ quên đi chứ chẳng cần chạm tay vào?',
+    options: ['Lời hứa', 'Chiếc ly thủy tinh', 'Bong bóng xà phòng', 'Quả trứng'],
+    answerIndex: 0,
+    explanation: 'Lời hứa là điều quý giá cần giữ gìn bằng cả tấm lòng giữa hai người thương nhau!',
+    emoji: '💌',
   },
 ];
 

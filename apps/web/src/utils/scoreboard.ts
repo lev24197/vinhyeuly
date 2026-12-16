@@ -632,7 +632,7 @@ export function getScoreboardSummary(data: ScoreboardData): ScoreboardSummary {
     },
     {
       id: 'maubinh_master',
-      emoji: '🀄',
+      emoji: '🎴',
       title: 'Cao Thủ Mậu Binh',
       description: 'Giành chiến thắng một ván Mậu Binh Xập Xám',
       unlocked: gamesWonSet.has('maubinh'),

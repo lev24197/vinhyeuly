@@ -260,6 +260,9 @@ export function ScoreboardModal({
       onClick={onClose}
     >
       <div
+        role="dialog"
+        aria-modal="true"
+        aria-label="Bảng vàng và thành tựu cặp đôi"
         onClick={(e) => e.stopPropagation()}
         style={{
           backgroundColor: 'var(--theme-surface, #FFFFFF)',

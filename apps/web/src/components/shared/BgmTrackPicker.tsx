@@ -7,7 +7,14 @@ import {
   type BgmTrackId,
 } from '../../utils/sound';
 
-const BGM_TRACK_ORDER: readonly BgmTrackId[] = ['sakura', 'piano', 'cafe', 'dalat', 'phuquoc'];
+export const BGM_TRACK_ORDER: readonly BgmTrackId[] = [
+  'sakura',
+  'piano',
+  'cafe',
+  'dalat',
+  'phuquoc',
+  'tokyo',
+];
 
 export interface BgmTrackMeta {
   id: BgmTrackId;
@@ -53,6 +60,13 @@ export const BGM_TRACK_META: Record<BgmTrackId, BgmTrackMeta> = {
     shortLabel: 'Phú Quốc',
     description: 'Hợp âm Rhodes Fmaj9 êm dịu hòa tiếng sóng biển đêm Phú Quốc',
   },
+  tokyo: {
+    id: 'tokyo',
+    emoji: '🌃',
+    label: 'Đêm Tokyo',
+    shortLabel: 'Tokyo',
+    description: 'Hợp âm Rhodes City-Pop êm ái giữa phố đêm Tokyo',
+  },
 };
 
 const TRACK_PILL_CLASSES: Record<BgmTrackId, string> = {
@@ -65,6 +79,8 @@ const TRACK_PILL_CLASSES: Record<BgmTrackId, string> = {
     'bg-gradient-to-r from-teal-600/95 to-indigo-700/95 text-white border-teal-300/60 shadow-sm shadow-teal-500/20',
   phuquoc:
     'bg-gradient-to-r from-cyan-600/95 to-blue-700/95 text-white border-cyan-300/60 shadow-sm shadow-cyan-500/20',
+  tokyo:
+    'bg-gradient-to-r from-violet-600/95 to-fuchsia-600/95 text-white border-fuchsia-300/60 shadow-sm shadow-fuchsia-500/20',
 };
 
 function isValidTrack(value: unknown): value is BgmTrackId {
@@ -73,7 +89,8 @@ function isValidTrack(value: unknown): value is BgmTrackId {
     value === 'piano' ||
     value === 'cafe' ||
     value === 'dalat' ||
-    value === 'phuquoc'
+    value === 'phuquoc' ||
+    value === 'tokyo'
   );
 }
 

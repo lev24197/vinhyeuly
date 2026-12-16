@@ -34,7 +34,14 @@ export interface StudioSettingsModalProps {
   onOpenGuide?: () => void;
 }
 
-const BGM_TRACK_LIST: readonly BgmTrackId[] = ['sakura', 'piano', 'cafe', 'dalat', 'phuquoc'];
+const BGM_TRACK_LIST: readonly BgmTrackId[] = [
+  'sakura',
+  'piano',
+  'cafe',
+  'dalat',
+  'phuquoc',
+  'tokyo',
+];
 
 export function StudioSettingsModal({
   isOpen,
@@ -255,7 +262,7 @@ export function StudioSettingsModal({
                 <span>Studio Âm Thanh &amp; Rung</span>
               </h3>
 
-              {/* BGM Toggle + Volume + 5-Track Picker */}
+              {/* BGM Toggle + Volume + 6-Track Picker */}
               <div className={`rounded-xl border p-2.5 space-y-2 ${subRowClass}`}>
                 <div className="flex items-center justify-between gap-2">
                   <div className="min-w-0">

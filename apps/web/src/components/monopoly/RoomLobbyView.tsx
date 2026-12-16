@@ -127,6 +127,8 @@ export function RoomLobbyView({
   const [copiedLink, setCopiedLink] = useState(false);
   const [copiedCode, setCopiedCode] = useState(false);
   const [copiedInviteMsg, setCopiedInviteMsg] = useState(false);
+  const [sharedNativeInvite, setSharedNativeInvite] = useState(false);
+  const [randomPickToast, setRandomPickToast] = useState<string | null>(null);
   const [showQrModal, setShowQrModal] = useState(false);
   const [chatText, setChatText] = useState('');
   const [partnerName, setPartnerName] = useState('');
@@ -139,6 +141,15 @@ export function RoomLobbyView({
   const [botDifficulty] = useBotDifficulty();
   const lastSyncedPaceKeyRef = useRef<string>('');
   const lastSyncedDifficultyKeyRef = useRef<string>('');
+  const randomToastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const nativeShareTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (randomToastTimerRef.current) clearTimeout(randomToastTimerRef.current);
+      if (nativeShareTimerRef.current) clearTimeout(nativeShareTimerRef.current);
+    };
+  }, []);
   const [floatingReactions, setFloatingReactions] = useState<
     Array<ReactionEvent & { leftPct: number }>
   >([]);
@@ -170,6 +181,8 @@ export function RoomLobbyView({
   }, [snapshot.recentReactions]);
 
   const isHost = snapshot.hostId === myPlayerId;
+  const canNativeShare =
+    typeof navigator !== 'undefined' && typeof navigator.share === 'function';
   const inviteUrl = buildInviteUrl(
     snapshot.roomCode,
     mode === 'local' ? 'p2p' : mode,
@@ -253,6 +266,23 @@ export function RoomLobbyView({
     }
   };
 
+  const handleNativeShare = async () => {
+    if (!canNativeShare) return;
+    try {
+      await navigator.share({
+        title: `Góc Game Hai Đứa · ${activeMeta.name}`,
+        text: `💕 Vào chơi ${activeMeta.name} cùng anh/em trên Góc Game Hai Đứa nhé! Mã phòng: ${snapshot.roomCode}`,
+        url: inviteUrl,
+      });
+      soundManager.playCorrect();
+      setSharedNativeInvite(true);
+      if (nativeShareTimerRef.current) clearTimeout(nativeShareTimerRef.current);
+      nativeShareTimerRef.current = setTimeout(() => setSharedNativeInvite(false), 2600);
+    } catch (err) {
+      if (err instanceof Error && err.name === 'AbortError') return;
+    }
+  };
+
   const handleSwitchGame = async (gameId: GameId) => {
     if (!isHost || gameId === snapshot.gameId) return;
     setError(null);
@@ -260,6 +290,34 @@ export function RoomLobbyView({
     const res = await onSwitchGame(gameId);
     if (!res.ok && res.error) setError(res.error);
     setSwitchingGameId(null);
+  };
+
+  const handleRandomSwitchGame = async () => {
+    if (!isHost || switchingGameId !== null) return;
+    const filteredOthers = filteredSwitcherGames.filter(
+      (g) => g.id !== snapshot.gameId
+    );
+    const allOthers = availableGames.filter((g) => g.id !== snapshot.gameId);
+    const candidates =
+      filteredSwitcherGames.length > 1 && filteredOthers.length > 0
+        ? filteredOthers
+        : allOthers;
+    if (candidates.length === 0) return;
+    const pick = candidates[Math.floor(Math.random() * candidates.length)];
+    if (!pick) return;
+
+    soundManager.playDice();
+    setError(null);
+    setSwitchingGameId(pick.id);
+    const res = await onSwitchGame(pick.id);
+    setSwitchingGameId(null);
+    if (!res.ok) {
+      if (res.error) setError(res.error);
+      return;
+    }
+    setRandomPickToast(`✨ Đã chọn: ${pick.name}`);
+    if (randomToastTimerRef.current) clearTimeout(randomToastTimerRef.current);
+    randomToastTimerRef.current = setTimeout(() => setRandomPickToast(null), 2800);
   };
 
   const handleStart = async () => {
@@ -549,7 +607,7 @@ export function RoomLobbyView({
                 'invite'
               )
             }
-            className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-2xl bg-white/25 hover:bg-white/35 text-white border border-white/40 font-extrabold text-xs sm:text-sm transition cursor-pointer shadow-sm whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 px-3 py-2 sm:px-3.5 sm:py-2.5 rounded-2xl bg-white/25 hover:bg-white/35 text-white border border-white/40 font-extrabold text-xs sm:text-sm transition cursor-pointer shadow-sm whitespace-nowrap"
           >
             {copiedInviteMsg ? (
               <Check className="w-4 h-4 text-emerald-200 shrink-0" />
@@ -560,11 +618,28 @@ export function RoomLobbyView({
             )}
             <span>{copiedInviteMsg ? 'Đã copy lời mời!' : 'Copy Lời Mời'}</span>
           </button>
+          {canNativeShare && (
+            <button
+              type="button"
+              data-lobby-native-share="true"
+              onClick={() => void handleNativeShare()}
+              className="inline-flex items-center gap-1.5 px-3 py-2 sm:px-3.5 sm:py-2.5 rounded-2xl bg-white/25 hover:bg-white/35 text-white border border-white/40 font-extrabold text-xs sm:text-sm transition cursor-pointer shadow-sm whitespace-nowrap"
+            >
+              {sharedNativeInvite ? (
+                <Check className="w-4 h-4 text-emerald-200 shrink-0" />
+              ) : (
+                <span aria-hidden="true" className="leading-none">
+                  📤
+                </span>
+              )}
+              <span>{sharedNativeInvite ? 'Đã chia sẻ!' : 'Chia Sẻ'}</span>
+            </button>
+          )}
           <button
             type="button"
             data-lobby-qr-btn="true"
             onClick={() => setShowQrModal(true)}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-2xl bg-white/25 hover:bg-white/35 text-white border border-white/40 font-extrabold text-xs sm:text-sm transition cursor-pointer shadow-sm whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 px-3 py-2 sm:px-3.5 sm:py-2.5 rounded-2xl bg-white/25 hover:bg-white/35 text-white border border-white/40 font-extrabold text-xs sm:text-sm transition cursor-pointer shadow-sm whitespace-nowrap"
           >
             <span className="leading-none">📱</span>
             <span>Mã QR</span>
@@ -573,13 +648,17 @@ export function RoomLobbyView({
         </div>
       </div>
 
-      {copiedInviteMsg && (
+      {(copiedInviteMsg || sharedNativeInvite) && (
         <div
           role="status"
           data-lobby-invite-toast="true"
           className="rounded-2xl px-3.5 py-2 bg-emerald-600 text-white text-xs font-extrabold shadow-md flex items-center justify-center gap-1.5 text-center"
         >
-          <span>✨ Đã copy lời mời gửi người thương!</span>
+          <span>
+            {copiedInviteMsg
+              ? '✨ Đã copy lời mời gửi người thương!'
+              : '✨ Đã chia sẻ lời mời vào phòng!'}
+          </span>
         </div>
       )}
 
@@ -636,7 +715,7 @@ export function RoomLobbyView({
       )}
 
       {/* Interactive In-Room Game Switcher (100 Games — Fast Search + Category Pills + Random Switch) */}
-      <div className="glass-panel-v3 rounded-3xl p-3 sm:p-4 border border-[var(--glass-border)] text-[var(--theme-ink)] shadow-sm space-y-2.5">
+      <div className="bg-[var(--card-surface)] rounded-3xl p-3 sm:p-4 border border-[var(--theme-border)] text-[var(--theme-ink)] shadow-sm space-y-2.5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2 min-w-0">
             <div className="font-black text-xs sm:text-sm text-[var(--theme-ink)] flex items-center gap-1.5">
@@ -653,8 +732,8 @@ export function RoomLobbyView({
             </span>
           </div>
 
-          <div className="flex items-center gap-1.5 flex-1 sm:flex-initial min-w-[180px]">
-            <div className="relative flex-1 sm:w-56 min-w-[140px]">
+          <div className="flex items-center gap-1.5 flex-1 sm:flex-initial min-w-0 max-w-full">
+            <div className="relative flex-1 sm:w-52 min-w-0">
               <Search className="w-3.5 h-3.5 text-rose-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
                 type="text"
@@ -663,7 +742,7 @@ export function RoomLobbyView({
                 value={gameSearch}
                 onChange={(e) => setGameSearch(e.target.value)}
                 placeholder={`Tìm nhanh trong ${availableGames.length} trò...`}
-                className="w-full pl-8 pr-7 py-1.5 rounded-xl bg-[var(--card-surface)] border border-[var(--theme-border)] text-xs font-bold text-[var(--theme-ink)] placeholder:text-[var(--theme-muted-ink)] focus:outline-none focus:border-rose-400"
+                className="w-full pl-8 pr-7 py-1.5 rounded-xl bg-[var(--theme-bg)] border border-[var(--theme-border)] text-xs font-bold text-[var(--theme-ink)] placeholder:text-[var(--theme-muted-ink)] focus:outline-none focus:border-rose-400"
               />
               {gameSearch && (
                 <button
@@ -676,26 +755,31 @@ export function RoomLobbyView({
                 </button>
               )}
             </div>
-            {isHost && filteredSwitcherGames.length > 0 && (
+            {isHost && (
               <button
                 type="button"
                 data-lobby-random-game="true"
                 disabled={switchingGameId !== null}
-                onClick={() => {
-                  const pool = filteredSwitcherGames.filter((g) => g.id !== snapshot.gameId);
-                  const candidates = pool.length > 0 ? pool : filteredSwitcherGames;
-                  const pick = candidates[Math.floor(Math.random() * candidates.length)];
-                  if (pick) void handleSwitchGame(pick.id);
-                }}
-                title="Đổi nhanh sang 1 trò ngẫu nhiên trong danh sách đang lọc"
-                className="shrink-0 inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-[var(--card-surface)] border border-[var(--theme-border)] hover:border-rose-400 text-[11px] font-extrabold text-[var(--theme-ink)] transition cursor-pointer disabled:opacity-60"
+                onClick={() => void handleRandomSwitchGame()}
+                title="Đổi nhanh 1 chạm sang trò chơi ngẫu nhiên khác"
+                className="shrink-0 inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-gradient-to-r from-[#FF6B8B] via-[#FB7185] to-[#F59E0B] hover:brightness-105 active:scale-[0.98] border border-amber-200/60 text-[11px] font-extrabold text-white shadow-sm transition cursor-pointer whitespace-nowrap disabled:opacity-60"
               >
                 <span aria-hidden="true">🎲</span>
-                <span className="hidden min-[520px]:inline">Ngẫu nhiên</span>
+                <span>Ngẫu Nhiên</span>
               </button>
             )}
           </div>
         </div>
+
+        {randomPickToast && (
+          <div
+            role="status"
+            data-lobby-random-feedback="true"
+            className="rounded-xl px-3 py-1.5 bg-gradient-to-r from-rose-500/15 to-amber-500/15 border border-rose-400/35 text-xs font-extrabold text-[var(--theme-ink)] flex items-center justify-between gap-2"
+          >
+            <span className="truncate">{randomPickToast}</span>
+          </div>
+        )}
 
         {/* Mini Category Filter Pills */}
         <div
@@ -801,7 +885,7 @@ export function RoomLobbyView({
         {/* Left: Players + Game-Specific Settings */}
         <div className="sm:col-span-7 space-y-4">
           {/* Players Card */}
-          <div className="glass-panel-v3 rounded-3xl p-4 sm:p-5 border border-[var(--glass-border)] text-[var(--theme-ink)] shadow-md space-y-3.5">
+          <div className="bg-[var(--card-surface)] rounded-3xl p-4 sm:p-5 border border-[var(--theme-border)] text-[var(--theme-ink)] shadow-md space-y-3.5">
             <div className="flex items-center justify-between gap-2">
               <h2 className="font-black text-base sm:text-lg text-[var(--theme-ink)]">
                 Người chơi ({snapshot.players.length}/{maxPlayers})
@@ -927,7 +1011,7 @@ export function RoomLobbyView({
           </div>
 
           {/* Game-Specific Rules Config */}
-          <div className="glass-panel-v3 rounded-3xl p-4 sm:p-5 border border-[var(--glass-border)] text-[var(--theme-ink)] shadow-md space-y-3.5">
+          <div className="bg-[var(--card-surface)] rounded-3xl p-4 sm:p-5 border border-[var(--theme-border)] text-[var(--theme-ink)] shadow-md space-y-3.5">
             <h2 className="font-black text-base sm:text-lg text-[var(--theme-ink)] flex items-center gap-2">
               <Settings2 className="w-4 h-4 sm:w-5 sm:h-5 text-rose-500" />
               Cài đặt {activeMeta.emoji} {activeMeta.name}
@@ -1286,7 +1370,7 @@ export function RoomLobbyView({
             {snapshot.gameId === 'phom' && (
               <div className="p-3 rounded-2xl bg-indigo-50/95 border border-indigo-200 text-xs font-semibold text-indigo-950 leading-relaxed space-y-1">
                 <div>
-                  🂡 <strong>Luật Phỏm (Tá Lả) chuẩn 2 – 4 người:</strong>
+                  🎴 <strong>Luật Phỏm (Tá Lả) chuẩn 2 – 4 người:</strong>
                 </div>
                 <ul className="list-disc pl-4 space-y-0.5 text-[11px]">
                   <li>Người đi đầu nhận 10 lá, các người còn lại 9 lá — chơi 4 vòng bốc Nọc hoặc Ăn bài tạo Phỏm (Sáp 3–4 lá hoặc Sảnh đồng chất ≥3 lá).</li>
@@ -2404,7 +2488,7 @@ export function RoomLobbyView({
         </div>
 
         {/* Right: Lobby Chat & Reactions */}
-        <div className="sm:col-span-5 glass-panel-v3 rounded-3xl p-4 sm:p-5 border border-[var(--glass-border)] text-[var(--theme-ink)] shadow-md flex flex-col h-[360px] sm:h-[480px]">
+        <div className="sm:col-span-5 bg-[var(--card-surface)] rounded-3xl p-4 sm:p-5 border border-[var(--theme-border)] text-[var(--theme-ink)] shadow-md flex flex-col h-[360px] sm:h-[480px]">
           <h3 className="font-black text-sm sm:text-base text-[var(--theme-ink)] pb-2.5 border-b border-[var(--theme-border)]">
             💬 Trò chuyện trong phòng
           </h3>

@@ -118,4 +118,58 @@ describe('Web 60fps Safari iOS Performance Budget CI Guards', () => {
       }
     }
   });
+
+  it('enforces Escape key dismissal, role="dialog", and aria-modal="true" on 100% of Hub modals (17/17)', () => {
+    const modalFiles = readdirSync(COMPONENTS_DIR)
+      .filter((name) => name.endsWith('Modal.tsx'))
+      .sort();
+    expect(modalFiles.length).toBeGreaterThanOrEqual(17);
+
+    const violations: string[] = [];
+    for (const name of modalFiles) {
+      const src = readFileSync(join(COMPONENTS_DIR, name), 'utf8');
+      const missing: string[] = [];
+      if (!/\bEscape\b/.test(src)) missing.push('Escape');
+      if (!/role=["']dialog["']/.test(src)) missing.push('role="dialog"');
+      if (!/aria-modal=(?:"true"|'true'|\{true\})/.test(src)) missing.push('aria-modal="true"');
+      if (missing.length > 0) {
+        violations.push(`${name}: missing ${missing.join(', ')}`);
+      }
+    }
+    expect(violations).toEqual([]);
+  });
+
+  it('has ZERO active backdrop-filter blur rules in apps/web/src/index.css (pure zero-blur studio CSS)', () => {
+    const css = readFileSync(join(WEB_SRC_DIR, 'index.css'), 'utf8');
+    const lines = css.split(/\r?\n/);
+    const hits: string[] = [];
+    let inBlockComment = false;
+
+    lines.forEach((line, idx) => {
+      let cleaned = '';
+      let i = 0;
+      while (i < line.length) {
+        if (inBlockComment) {
+          const end = line.indexOf('*/', i);
+          if (end === -1) break;
+          inBlockComment = false;
+          i = end + 2;
+        } else {
+          const start = line.indexOf('/*', i);
+          if (start === -1) {
+            cleaned += line.slice(i);
+            break;
+          }
+          cleaned += line.slice(i, start);
+          inBlockComment = true;
+          i = start + 2;
+        }
+      }
+      if (/backdrop-filter\s*:(?!\s*none\b)/i.test(cleaned)) {
+        hits.push(`index.css:${idx + 1}: ${cleaned.trim()}`);
+      }
+    });
+
+    expect(hits).toEqual([]);
+  });
 });

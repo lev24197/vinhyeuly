@@ -13,7 +13,7 @@ export const COUPLE_QUIZ_CATEGORIES: readonly CoupleQuizCategory[] = [
 
 export const COUPLE_QUIZ_QUESTIONS: readonly CoupleQuizQuestion[] = [
   // ==========================================
-  // 1. Ăn uống & Hẹn hò (35 câu)
+  // 1. Ăn uống & Hẹn hò (40 câu)
   // ==========================================
   {
     id: 'food_01',
@@ -260,9 +260,44 @@ export const COUPLE_QUIZ_QUESTIONS: readonly CoupleQuizQuestion[] = [
     prompt: 'Một buổi hẹn hò tiết kiệm mà vẫn siêu vui của hai đứa là gì?',
     options: ['Uống trà đá vỉa hè tâm sự', 'Đi dạo công viên chụp ảnh', 'Nấu mì trứng tại nhà xem phim', 'Chơi đủ trò trên Góc Game'],
   },
+  {
+    id: 'food_36',
+    category: 'Ăn uống & Hẹn hò',
+    emoji: '🌙',
+    prompt: '11 giờ đêm bụng bỗng réo ầm ĩ, kèo ăn khuya chân ái nhất của hai đứa là?',
+    options: ['Bát mì gói 2 trứng xúc xích tại nhà', 'Chạy ù ra quán ốc nóng đầu hẻm', 'Đặt ngay hộp bánh tráng trộn & trà đào', 'Nằm ôm nhau ngủ cho quên cơn đói'],
+  },
+  {
+    id: 'food_37',
+    category: 'Ăn uống & Hẹn hò',
+    emoji: '☕',
+    prompt: 'Sáng Chủ Nhật thức dậy muộn, combo bữa sáng xịn nhất hai đứa chọn là?',
+    options: ['Phở bò tái chín + trà đá mát lạnh', 'Bánh mì chảo ốp la + cà phê sữa đá', 'Bún chả nóng hổi đầy rau thơm', 'Tự làm bánh mì bơ trứng ngay tại bếp'],
+  },
+  {
+    id: 'food_38',
+    category: 'Ăn uống & Hẹn hò',
+    emoji: '🍧',
+    prompt: 'Trời trưa nắng chang chang, món giải nhiệt nào khiến hai đứa tỉnh táo tức thì?',
+    options: ['Chè thái sầu riêng mát lạnh', 'Trà tắc khổng lồ nhiều đá', 'Kem tươi dừa béo ngậy', 'Sinh tố bơ dầm sữa đặc'],
+  },
+  {
+    id: 'food_39',
+    category: 'Ăn uống & Hẹn hò',
+    emoji: '🕯️',
+    prompt: 'Kỷ niệm ngày yêu nhau, phong cách quán ăn nào hợp vibe hai đứa nhất?',
+    options: ['Quán rooftop ngắm đèn thành phố lung linh', 'Quán nhỏ ấm cúng nhạc acoustic nhẹ nhàng', 'Tự nấu bữa tối 3 món dưới ánh nến ở nhà', 'Tiệc nướng lẩu ăn thả ga không lo giữ dáng'],
+  },
+  {
+    id: 'food_40',
+    category: 'Ăn uống & Hẹn hò',
+    emoji: '🍲',
+    prompt: 'Đi ăn lẩu chung nồi, thói quen đáng yêu nhất của hai đứa là gì?',
+    options: ['Gắp miếng thịt ngon nhất bỏ sang bát kia', 'Tranh nhau miếng đậu hũ cuối cùng cười xỉu', 'Một người chuyên nhúng, một người chuyên ăn', 'Chấm nước sốt công thức bí mật tự pha'],
+  },
 
   // ==========================================
-  // 2. Thói quen & Tính cách (35 câu)
+  // 2. Thói quen & Tính cách (40 câu)
   // ==========================================
   {
     id: 'habit_01',
@@ -509,9 +544,44 @@ export const COUPLE_QUIZ_QUESTIONS: readonly CoupleQuizQuestion[] = [
     prompt: 'Một buổi chiều rảnh rỗi không có kế hoạch, hai đứa hay làm gì nhất?',
     options: ['Nằm đọc sách / lướt phim cạnh nhau', 'Dọn dẹp trang trí lại góc phòng', 'Xuống bếp thử công thức bánh mới', 'Mở ngay 3 ván game đua điểm'],
   },
+  {
+    id: 'habit_36',
+    category: 'Thói quen & Tính cách',
+    emoji: '📱',
+    prompt: 'Trước khi đi ngủ, thói quen cuối cùng của hai đứa trên điện thoại là?',
+    options: ['Nhắn tin chúc ngủ ngon kèm cả dàn tim', 'Gọi video tâm sự tới khi buồn ngủ díu mắt', 'Gửi nhau mấy clip hài hước xem cười tủm tỉm', 'Làm nhanh 1 ván game nhẹ trước khi tắt đèn'],
+  },
+  {
+    id: 'habit_37',
+    category: 'Thói quen & Tính cách',
+    emoji: '⏰',
+    prompt: 'Mỗi khi hẹn giờ đi chơi cuối tuần, phong cách chuẩn bị của hai đứa là?',
+    options: ['Luôn đúng giờ từng phút như đồng hồ Thụy Sĩ', 'Sớm hơn 10 phút đứng chờ với ly nước trên tay', 'Trễ nhẹ 15 phút vì chọn đồ mãi chưa ưng', 'Nhắn "đang ra cửa rồi" dù mới chuẩn bị mang giày'],
+  },
+  {
+    id: 'habit_38',
+    category: 'Thói quen & Tính cách',
+    emoji: '🎵',
+    prompt: 'Lúc ngồi cạnh nhau làm việc hoặc học bài, kiểu âm thanh nào dễ chịu nhất?',
+    options: ['Nhạc Lo-Fi piano / cafe êm dịu', 'Tiếng mưa rơi rả rích bên ngoài cửa sổ', 'Im lặng tuyệt đối chỉ thỉnh thoảng liếc nhau cười', 'Vừa bật playlist US-UK vừa ngân nga theo'],
+  },
+  {
+    id: 'habit_39',
+    category: 'Thói quen & Tính cách',
+    emoji: '🎁',
+    prompt: 'Khi muốn tặng quà bất ngờ cho nửa kia, hai đứa hay chọn kiểu nào?',
+    options: ['Món đồ người kia từng vô tình khen 1 lần', 'Món quà handmade tự tay viết thiệp tỉ mỉ', 'Một buổi đi ăn món tủ thật bất ngờ', 'Đồ đôi dễ thương để cả hai cùng dùng mỗi ngày'],
+  },
+  {
+    id: 'habit_40',
+    category: 'Thói quen & Tính cách',
+    emoji: '😊',
+    prompt: 'Dấu hiệu dễ nhận biết nhất khi một trong hai đứa đang mệt cần được ôm là?',
+    options: ['Bỗng nhiên im lặng ít nói hẳn đi', 'Thở dài nhẹ rồi tựa đầu vào vai người kia', 'Nhắn tin cụt ngủn hơn bình thường một chút', 'Nói thẳng "Ôm em/anh một cái đi hết pin rồi!"'],
+  },
 
   // ==========================================
-  // 3. Du lịch & Ước mơ (35 câu)
+  // 3. Du lịch & Ước mơ (40 câu)
   // ==========================================
   {
     id: 'travel_01',
@@ -758,9 +828,44 @@ export const COUPLE_QUIZ_QUESTIONS: readonly CoupleQuizQuestion[] = [
     prompt: 'Sau mỗi chuyến đi chơi xa trở về, cảm giác đáng nhớ nhất của hai đứa là?',
     options: ['Ngồi xem lại cả trăm tấm ảnh cười', 'Lên ngay kế hoạch cho chuyến tiếp theo', 'Ôm nhau ngủ bù một giấc thật sâu', 'Kể cho bạn bè nghe toàn kỷ niệm hài'],
   },
+  {
+    id: 'travel_36',
+    category: 'Du lịch & Ước mơ',
+    emoji: '🏮',
+    prompt: 'Nếu đặt chân tới phố cổ Hội An buổi tối, hoạt động đầu tiên hai đứa chọn là?',
+    options: ['Đi thuyền gỗ thả đèn hoa đăng ước nguyện', 'Dạo bộ chụp ảnh dưới con phố đèn lồng rực rỡ', 'Ngồi quán vỉa hè thưởng thức cao lầu & bánh mì', 'Uống trà thảo mộc ngắm dòng sông Hoài lấp lánh'],
+  },
+  {
+    id: 'travel_37',
+    category: 'Du lịch & Ước mơ',
+    emoji: '⛺',
+    prompt: 'Đi cắm trại qua đêm giữa rừng thông Đà Lạt, khoảnh khắc tuyệt nhất là?',
+    options: ['Quây quần bên bếp lửa nướng khoai nghe nhạc', 'Dậy sớm 5 giờ sáng săn biển mây bồng bềnh', 'Ngắm bầu trời đầy sao và kể đủ chuyện trên đời', 'Pha ly cà phê nóng hổi hít thở không khí lạnh'],
+  },
+  {
+    id: 'travel_38',
+    category: 'Du lịch & Ước mơ',
+    emoji: '🚂',
+    prompt: 'Trong chuyến tàu hỏa xuyên Việt đường dài, hai đứa thích làm gì trên toa nhất?',
+    options: ['Ngắm đèo Hải Vân qua khung cửa sổ chụp hình', 'Mở Góc Game làm ngay giải Cúp BO5 siêu cuốn', 'Ăn vặt đủ món rồi tựa vai nhau ngủ gà ngủ gật', 'Đeo chung một cặp tai nghe nghe nhạc chill'],
+  },
+  {
+    id: 'travel_39',
+    category: 'Du lịch & Ước mơ',
+    emoji: '🏡',
+    prompt: 'Nếu hai đứa tự thiết kế căn nhà mơ ước, góc yêu thích nhất sẽ là?',
+    options: ['Ban công trồng đầy hoa và bàn trà nhỏ chill', 'Phòng khách có máy chiếu xem phim & chơi game', 'Căn bếp rộng thoáng đầy đủ đồ làm bánh ngon', 'Góc đọc sách cửa kính lớn đón nắng sớm'],
+  },
+  {
+    id: 'travel_40',
+    category: 'Du lịch & Ước mơ',
+    emoji: '🌅',
+    prompt: 'Chuyến đi biển trong mơ tại Phú Quốc hay Nha Trang, lịch trình chuẩn gu hai đứa là?',
+    options: ['Ngủ nướng thoải mái rồi chiều ra đón hoàng hôn', 'Sáng lặn ngắm san hô, tối ăn hải sản thả ga', 'Thuê xe máy chạy dọc cung đường ven biển lộng gió', 'Nằm dài ở resort đọc sách và chụp ảnh đôi thật xinh'],
+  },
 
   // ==========================================
-  // 4. Tình huống vui nhộn (35 câu)
+  // 4. Tình huống vui nhộn (40 câu)
   // ==========================================
   {
     id: 'fun_01',
@@ -1006,6 +1111,41 @@ export const COUPLE_QUIZ_QUESTIONS: readonly CoupleQuizQuestion[] = [
     emoji: '👑',
     prompt: 'Nếu hai đứa mở lớp dạy "Bí Kíp Hạnh Phúc", bài học số 1 sẽ là gì?',
     options: ['Đói là phải đi ăn ngay kẻo cọc!', 'Luôn lắng nghe và nhường nhau một bước', 'Mỗi ngày cười cùng nhau ít nhất 10 lần', 'Chơi game thua cũng phải ôm nhau làm hòa'],
+  },
+  {
+    id: 'fun_36',
+    category: 'Tình huống vui nhộn',
+    emoji: '🎬',
+    prompt: 'Nếu cuộc sống của hai đứa được dựng thành phim, thể loại chuẩn nhất sẽ là?',
+    options: ['Hài lãng mạn (Rom-Com) cười từ đầu tới cuối', 'Ẩm thực khám phá ăn sập mọi ngõ ngách', 'Phiêu lưu du lịch đi khắp bốn phương', 'Chữa lành nhẹ nhàng ấm áp như trà chiều'],
+  },
+  {
+    id: 'fun_37',
+    category: 'Tình huống vui nhộn',
+    emoji: '⚡',
+    prompt: 'Bỗng dưng cả nhà mất điện 2 tiếng buổi tối, hai đứa sẽ giải trí bằng cách nào?',
+    options: ['Thắp nến kể chuyện vui và đố mẹo dân gian', 'Ra ban công hóng gió ngắm sao tâm sự', 'Chạy ngay ra quán cà phê có điều hòa trú ẩn', 'Chơi Nối Từ bằng miệng không cần điện thoại'],
+  },
+  {
+    id: 'fun_38',
+    category: 'Tình huống vui nhộn',
+    emoji: '📸',
+    prompt: 'Khi nhờ người lạ chụp giùm 1 tấm ảnh đôi mà ảnh hơi bị nhòe, hai đứa làm gì?',
+    options: ['Vẫn cảm ơn thật tươi rồi giữ làm kỷ niệm hài', 'Lén chụp lại bằng chế độ hẹn giờ ngay sau đó', 'Cười phá lên vì góc chụp nghệ thuật quá cỡ', 'Đăng luôn lên nhật ký kèm dòng caption tấu hài'],
+  },
+  {
+    id: 'fun_39',
+    category: 'Tình huống vui nhộn',
+    emoji: '🎲',
+    prompt: 'Đang dẫn trước ván game rồi bị nửa kia lật kèo phút chót, phản ứng chuẩn là?',
+    options: ['Hô to "Ván này nháp, đấu lại BO3 ngay!"', 'Chúc mừng thật lòng rồi khao ly trà sữa liền', 'Mắt chữ A mồm chữ O không tin nổi màn lật kèo', 'Cười xỉu rồi rủ đổi sang trò tủ phục thù'],
+  },
+  {
+    id: 'fun_40',
+    category: 'Tình huống vui nhộn',
+    emoji: '🚀',
+    prompt: 'Nếu hai đứa được tặng 1 siêu năng lực vui nhộn trong 24 giờ, chọn siêu năng lực nào?',
+    options: ['Dịch chuyển tức thời tới mọi quán ăn ngon khắp VN', 'Ăn bao nhiêu món ngọt cũng không bao giờ tăng cân', 'Đọc suy nghĩ để khỏi đoán xem tối nay ăn gì', 'Dừng thời gian để ngày cuối tuần dài gấp đôi'],
   },
 ];
 

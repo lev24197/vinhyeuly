@@ -324,8 +324,15 @@ export function generateDailyQuests(dateKey: string): CoupleQuest[] {
   return picked;
 }
 
+function toFiniteNonNegInt(value: unknown, fallback = 0): number {
+  const n = Number(value);
+  if (!Number.isFinite(n)) return fallback;
+  return Math.max(0, Math.floor(n));
+}
+
 export function getXpRequiredForLevel(level: number): number {
-  const safeLevel = Math.max(1, Math.min(MAX_COUPLE_LEVEL - 1, Math.floor(level)));
+  const finiteLevel = Number.isFinite(level) ? level : 1;
+  const safeLevel = Math.max(1, Math.min(MAX_COUPLE_LEVEL - 1, Math.floor(finiteLevel)));
   return 100 + (safeLevel - 1) * 25;
 }
 
@@ -394,8 +401,8 @@ function sanitizeQuests(raw: unknown, dateKey: string): CoupleQuest[] {
     if (typeof q.id !== 'string' || typeof q.title !== 'string' || !isValidQuestKind(q.kind)) {
       continue;
     }
-    const target = Math.max(1, Math.floor(Number(q.target) || 1));
-    const progress = Math.max(0, Math.min(target, Math.floor(Number(q.progress) || 0)));
+    const target = Math.max(1, toFiniteNonNegInt(q.target, 1));
+    const progress = Math.max(0, Math.min(target, toFiniteNonNegInt(q.progress, 0)));
     const category = isValidGameCategory(q.category) ? q.category : undefined;
     if (q.kind === 'play_category' && !category) {
       continue;
@@ -409,7 +416,7 @@ function sanitizeQuests(raw: unknown, dateKey: string): CoupleQuest[] {
       emoji: typeof q.emoji === 'string' ? q.emoji : '💖',
       target,
       progress,
-      rewardXp: Math.max(5, Math.floor(Number(q.rewardXp) || 30)),
+      rewardXp: Math.max(5, toFiniteNonNegInt(q.rewardXp, 30)),
       claimed: Boolean(q.claimed),
     });
   }
@@ -424,16 +431,20 @@ export function loadCoupleProgress(now: Date = new Date()): CoupleProgressState 
   }
 
   try {
-    const parsed = JSON.parse(raw) as Partial<CoupleProgressState>;
+    const parsedRaw = JSON.parse(raw) as unknown;
+    if (!parsedRaw || typeof parsedRaw !== 'object' || Array.isArray(parsedRaw)) {
+      return createFreshProgress(todayKey);
+    }
+    const parsed = parsedRaw as Partial<CoupleProgressState>;
     const sameDay = parsed.dailyDate === todayKey;
 
     const base: CoupleProgressState = {
-      xp: Math.max(0, Math.floor(Number(parsed.xp) || 0)),
-      totalMatches: Math.max(0, Math.floor(Number(parsed.totalMatches) || 0)),
-      totalWins: Math.max(0, Math.floor(Number(parsed.totalWins) || 0)),
-      totalReactions: Math.max(0, Math.floor(Number(parsed.totalReactions) || 0)),
-      totalTournamentsWon: Math.max(0, Math.floor(Number(parsed.totalTournamentsWon) || 0)),
-      streakDays: Math.max(0, Math.floor(Number(parsed.streakDays) || 0)),
+      xp: toFiniteNonNegInt(parsed.xp, 0),
+      totalMatches: toFiniteNonNegInt(parsed.totalMatches, 0),
+      totalWins: toFiniteNonNegInt(parsed.totalWins, 0),
+      totalReactions: toFiniteNonNegInt(parsed.totalReactions, 0),
+      totalTournamentsWon: toFiniteNonNegInt(parsed.totalTournamentsWon, 0),
+      streakDays: toFiniteNonNegInt(parsed.streakDays, 0),
       lastPlayedDate: typeof parsed.lastPlayedDate === 'string' ? parsed.lastPlayedDate : null,
       dailyDate: todayKey,
       dailyUniqueGames:

@@ -59,8 +59,8 @@ function findHighUnicodeTofu(text: string): string[] {
 }
 
 describe('vietriddles engine (Game #96 — Đố Vui Dân Gian Việt Nam)', () => {
-  it('ships 100 unique curated Vietnamese riddles (25 per pack × 4) with 4 distinct options and strict zero tofu', () => {
-    expect(VIET_RIDDLES_BANK.length).toBe(100);
+  it('ships 120 unique curated Vietnamese riddles (30 per pack × 4) with 4 distinct options and strict zero tofu', () => {
+    expect(VIET_RIDDLES_BANK.length).toBe(120);
 
     const idSet = new Set<string>();
     const qSet = new Set<string>();
@@ -95,7 +95,7 @@ describe('vietriddles engine (Game #96 — Đố Vui Dân Gian Việt Nam)', () 
     }
 
     for (const pack of VIET_RIDDLES_PROMPT_PACKS) {
-      expect(packCounts[pack]).toBe(25);
+      expect(packCounts[pack]).toBe(30);
     }
 
     for (const meta of Object.values(VIET_RIDDLES_PACK_META)) {

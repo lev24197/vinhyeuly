@@ -1,6 +1,15 @@
 import { loadSoundEnabled, saveSoundEnabled } from './storage';
 
-export type BgmTrackId = 'sakura' | 'piano' | 'cafe' | 'dalat' | 'phuquoc';
+export type BgmTrackId = 'sakura' | 'piano' | 'cafe' | 'dalat' | 'phuquoc' | 'tokyo';
+
+export const BGM_TRACK_IDS: readonly BgmTrackId[] = [
+  'sakura',
+  'piano',
+  'cafe',
+  'dalat',
+  'phuquoc',
+  'tokyo',
+];
 
 const MUSIC_KEY = 'gg2d_music_enabled_v1';
 const BGM_VOLUME_KEY = 'gg2d_bgm_vol_v1';
@@ -14,7 +23,9 @@ export const BGM_TRACK_CHANGE_EVENT = 'gg2d:bgm-track-change';
 export const AUDIO_SETTINGS_CHANGE_EVENT = 'gg2d-audio-settings-change';
 
 function clamp01(value: number): number {
-  if (!Number.isFinite(value)) return 0;
+  if (!Number.isFinite(value)) {
+    return value === Number.POSITIVE_INFINITY ? 1 : 0;
+  }
   return Math.max(0, Math.min(1, value));
 }
 
@@ -65,13 +76,14 @@ function saveHapticsSetting(enabled: boolean): void {
   }
 }
 
-function isValidBgmTrack(value: unknown): value is BgmTrackId {
+export function isValidBgmTrack(value: unknown): value is BgmTrackId {
   return (
     value === 'sakura' ||
     value === 'piano' ||
     value === 'cafe' ||
     value === 'dalat' ||
-    value === 'phuquoc'
+    value === 'phuquoc' ||
+    value === 'tokyo'
   );
 }
 
@@ -197,6 +209,21 @@ const BGM_TRACKS: Record<BgmTrackId, BgmTrackDefinition> = {
     ],
     melodyNotes: [659.25, 783.99, 587.33, 523.25, 659.25, 587.33, 440.0, 523.25],
   },
+  // Smooth Japanese City-Pop / Jazz Rhodes progression: Fm11 -> Bb13 -> Ebmaj9 -> Cm11
+  tokyo: {
+    intervalMs: 3250,
+    cutoffHz: 940,
+    staggerSec: 0.065,
+    decaySec: 3.05,
+    wave: 'triangle',
+    chords: [
+      [174.61, 207.65, 311.13, 392.0, 466.16], // Fm11
+      [116.54, 207.65, 293.66, 392.0, 466.16], // Bb13
+      [155.56, 196.0, 233.08, 293.66, 349.23], // Ebmaj9
+      [130.81, 155.56, 233.08, 293.66, 349.23], // Cm11
+    ],
+    melodyNotes: [698.46, 622.25, 587.33, 466.16, 587.33, 622.25, 783.99, 698.46],
+  },
 };
 
 export function triggerHaptic(kind: 'light' | 'medium' | 'success'): void {
@@ -227,6 +254,71 @@ class SoundManager {
   private musicMasterGain: GainNode | null = null;
   private surfNoiseBuffer: AudioBuffer | null = null;
   private musicChordIndex = 0;
+  private lifecycleBound = false;
+
+  constructor() {
+    this.bindLifecycleResume();
+  }
+
+  private handleVisibilityResume = (): void => {
+    try {
+      if (typeof document !== 'undefined' && document.visibilityState === 'hidden') {
+        return;
+      }
+      this.resumeAudioContext();
+    } catch {
+      // Safe no-op in non-DOM / SSR / restricted Safari environments
+    }
+  };
+
+  private bindLifecycleResume(): void {
+    if (this.lifecycleBound) return;
+    try {
+      if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') {
+        document.addEventListener('visibilitychange', this.handleVisibilityResume);
+        this.lifecycleBound = true;
+      }
+      if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+        window.addEventListener('pageshow', this.handleVisibilityResume, { passive: true });
+        this.lifecycleBound = true;
+      }
+    } catch {
+      // Safe no-op in SSR / Node test runtimes
+    }
+  }
+
+  /**
+   * Passively resumes a suspended/interrupted AudioContext (critical on iOS Safari
+   * when returning from Zalo/Messenger after copying or pasting a room invite code).
+   */
+  resumeAudioContext(): boolean {
+    if (!this.enabled) return false;
+    try {
+      if (!this.ctx) {
+        if (this.musicEnabled && typeof window !== 'undefined') {
+          this.startMusicLoop();
+          return this.ctx !== null;
+        }
+        return false;
+      }
+      const state = this.ctx.state as string;
+      if (state === 'suspended' || state === 'interrupted') {
+        const res = this.ctx.resume();
+        if (res && typeof res.catch === 'function') {
+          void res.catch(() => {
+            // Safari may require a user gesture before unlocking audio
+          });
+        }
+        return true;
+      }
+      if (this.musicEnabled && !this.musicTimer && typeof window !== 'undefined') {
+        this.startMusicLoop();
+      }
+      return false;
+    } catch {
+      return false;
+    }
+  }
 
   isEnabled(): boolean {
     return this.enabled;
@@ -319,6 +411,7 @@ class SoundManager {
 
   private getCtx(force = false): AudioContext | null {
     if ((!this.enabled && !force) || typeof window === 'undefined') return null;
+    this.bindLifecycleResume();
     if (!this.ctx) {
       const AudioCtx =
         window.AudioContext ||
@@ -327,8 +420,18 @@ class SoundManager {
         this.ctx = new AudioCtx();
       }
     }
-    if (this.ctx?.state === 'suspended') {
-      void this.ctx.resume();
+    const ctxState = this.ctx?.state as string | undefined;
+    if (this.ctx && (ctxState === 'suspended' || ctxState === 'interrupted')) {
+      try {
+        const res = this.ctx.resume();
+        if (res && typeof res.catch === 'function') {
+          void res.catch(() => {
+            // Safe no-op until user gesture unlocks iOS AudioContext
+          });
+        }
+      } catch {
+        // ignore
+      }
     }
     return this.ctx;
   }
@@ -372,7 +475,10 @@ class SoundManager {
     const filter = ctx.createBiquadFilter();
     filter.type = 'lowpass';
     filter.frequency.setValueAtTime(trackDef.cutoffHz, now);
-    filter.Q.setValueAtTime(this.bgmTrack === 'cafe' ? 1.1 : 0.7, now);
+    filter.Q.setValueAtTime(
+      this.bgmTrack === 'cafe' ? 1.1 : this.bgmTrack === 'tokyo' ? 0.95 : 0.7,
+      now
+    );
     filter.connect(this.musicMasterGain);
 
     chord.forEach((freq, idx) => {
@@ -381,12 +487,24 @@ class SoundManager {
       osc.type = idx === 0 ? 'sine' : trackDef.wave;
       // Subtle gentle lo-fi detune warmth
       osc.frequency.setValueAtTime(freq, now);
-      osc.detune.setValueAtTime((idx % 2 === 0 ? 1 : -1) * (this.bgmTrack === 'piano' ? 1.8 : 3.5), now);
+      const detuneAmt =
+        this.bgmTrack === 'piano' ? 1.8 : this.bgmTrack === 'tokyo' ? 2.6 : 3.5;
+      osc.detune.setValueAtTime((idx % 2 === 0 ? 1 : -1) * detuneAmt, now);
 
       const start = now + idx * trackDef.staggerSec;
-      const peak = idx === 0 ? 0.017 : this.bgmTrack === 'piano' ? 0.013 : 0.01;
+      const peak =
+        idx === 0
+          ? 0.017
+          : this.bgmTrack === 'piano'
+            ? 0.013
+            : this.bgmTrack === 'tokyo'
+              ? 0.011
+              : 0.01;
       noteGain.gain.setValueAtTime(0.0001, start);
-      noteGain.gain.linearRampToValueAtTime(peak, start + (this.bgmTrack === 'piano' ? 0.06 : 0.24));
+      noteGain.gain.linearRampToValueAtTime(
+        peak,
+        start + (this.bgmTrack === 'piano' ? 0.06 : this.bgmTrack === 'tokyo' ? 0.14 : 0.24)
+      );
       noteGain.gain.exponentialRampToValueAtTime(0.0001, start + trackDef.decaySec);
 
       osc.connect(noteGain);
@@ -395,7 +513,7 @@ class SoundManager {
       osc.stop(start + trackDef.decaySec + 0.08);
     });
 
-    // Delicate top chime/tine melody note for sakura, cafe & dalat tracks
+    // Delicate top chime/tine melody note for sakura, cafe, dalat, phuquoc & tokyo tracks
     if (trackDef.melodyNotes && trackDef.melodyNotes.length > 0) {
       const melodyFreq = trackDef.melodyNotes[step % trackDef.melodyNotes.length];
       const chime = ctx.createOscillator();
@@ -404,7 +522,11 @@ class SoundManager {
       chime.frequency.setValueAtTime(melodyFreq, now + 0.55);
       chimeGain.gain.setValueAtTime(0.0001, now + 0.55);
       chimeGain.gain.linearRampToValueAtTime(
-        this.bgmTrack === 'sakura' ? 0.009 : this.bgmTrack === 'dalat' ? 0.008 : 0.007,
+        this.bgmTrack === 'sakura'
+          ? 0.009
+          : this.bgmTrack === 'dalat' || this.bgmTrack === 'tokyo'
+            ? 0.008
+            : 0.007,
         now + 0.62
       );
       chimeGain.gain.exponentialRampToValueAtTime(0.0001, now + 2.1);
@@ -413,19 +535,20 @@ class SoundManager {
       chime.start(now + 0.55);
       chime.stop(now + 2.15);
 
-      if (this.bgmTrack === 'dalat') {
+      if (this.bgmTrack === 'dalat' || this.bgmTrack === 'tokyo') {
+        const echoDelay = this.bgmTrack === 'tokyo' ? 1.35 : 1.45;
         const echoFreq = trackDef.melodyNotes[(step + 1) % trackDef.melodyNotes.length];
         const echo = ctx.createOscillator();
         const echoGain = ctx.createGain();
         echo.type = 'sine';
-        echo.frequency.setValueAtTime(echoFreq, now + 1.45);
-        echoGain.gain.setValueAtTime(0.0001, now + 1.45);
-        echoGain.gain.linearRampToValueAtTime(0.0055, now + 1.58);
-        echoGain.gain.exponentialRampToValueAtTime(0.0001, now + 3.15);
+        echo.frequency.setValueAtTime(echoFreq, now + echoDelay);
+        echoGain.gain.setValueAtTime(0.0001, now + echoDelay);
+        echoGain.gain.linearRampToValueAtTime(0.0055, now + echoDelay + 0.12);
+        echoGain.gain.exponentialRampToValueAtTime(0.0001, now + echoDelay + 1.65);
         echo.connect(echoGain);
         echoGain.connect(filter);
-        echo.start(now + 1.45);
-        echo.stop(now + 3.2);
+        echo.start(now + echoDelay);
+        echo.stop(now + echoDelay + 1.7);
       }
     }
 
@@ -703,4 +826,8 @@ export function getHapticsEnabled(): boolean {
 
 export function setHapticsEnabled(on: boolean): void {
   soundManager.setHapticsEnabled(on);
+}
+
+export function resumeAudioContext(): boolean {
+  return soundManager.resumeAudioContext();
 }

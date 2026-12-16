@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   COUPLE_GAMES,
   PLAYER_AVATARS,
@@ -85,6 +85,16 @@ export function LobbyModal({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape' && !loading) {
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [loading, onClose]);
+
   const availableGames = useMemo(
     () => COUPLE_GAMES.filter((g) => g.status === 'available'),
     []
@@ -136,6 +146,9 @@ export function LobbyModal({
       onClick={onClose}
     >
       <div
+        role="dialog"
+        aria-modal="true"
+        aria-label="Tạo hoặc tham gia phòng chơi"
         onClick={(e) => e.stopPropagation()}
         style={{
           backgroundColor: 'var(--theme-surface, #FFFFFF)',

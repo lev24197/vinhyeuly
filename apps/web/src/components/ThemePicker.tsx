@@ -82,7 +82,7 @@ export function ThemePicker({
             borderColor: activeTheme.isDark ? activeTheme.border : '#FECDD3',
             color: activeTheme.isDark ? activeTheme.ink : '#2D1B2E',
           }}
-          className="absolute right-0 mt-2 w-[300px] sm:w-[352px] max-w-[calc(100vw-16px)] rounded-2xl border-2 shadow-xl p-2 z-50 animate-pop-in space-y-1.5 max-h-[72dvh] overflow-y-auto"
+          className="absolute right-0 mt-1.5 w-[300px] sm:w-[352px] max-w-[calc(100vw-16px)] rounded-2xl border-2 shadow-xl p-1.5 z-50 animate-pop-in space-y-1 max-h-[86dvh] overflow-y-auto"
         >
           <div className="px-1.5 py-0.5 flex items-center justify-between gap-2">
             <span
@@ -100,7 +100,7 @@ export function ThemePicker({
             </span>
           </div>
 
-          <div className="grid grid-cols-2 gap-1.5">
+          <div className="grid grid-cols-2 gap-1">
             {COUPLE_THEMES.map((theme) => {
               const selected = theme.id === themeId;
               return (
@@ -131,11 +131,11 @@ export function ThemePicker({
                             : '#F1F5F9',
                         }
                   }
-                  className="relative flex flex-col gap-1 px-2 py-1.5 rounded-xl border text-left transition cursor-pointer hover:brightness-98"
+                  className="relative flex flex-col gap-0.5 px-2 py-1 rounded-xl border text-left transition cursor-pointer hover:brightness-98"
                 >
-                  <div className="flex items-center gap-2 min-w-0">
+                  <div className="flex items-center gap-1.5 min-w-0">
                     <span
-                      className="w-7 h-7 rounded-lg shrink-0 flex items-center justify-center text-sm shadow-xs border border-white/80 relative overflow-hidden"
+                      className="w-6 h-6 rounded-lg shrink-0 flex items-center justify-center text-xs shadow-xs border border-white/80 relative overflow-hidden"
                       style={{
                         background: `linear-gradient(135deg, ${theme.accentFrom} 0%, ${theme.accentTo} 100%)`,
                       }}
@@ -166,7 +166,7 @@ export function ThemePicker({
                   </div>
 
                   {/* 3-Dot Live Palette Swatches + Light/Dark Micro-Tag */}
-                  <div className="flex items-center justify-between gap-1.5 pl-0.5 pt-0.5">
+                  <div className="flex items-center justify-between gap-1.5 pl-0.5">
                     <div
                       data-theme-swatches={theme.id}
                       className="inline-flex items-center gap-1"

@@ -31,14 +31,14 @@ const couplePlayers = [
 ];
 
 describe('Couple Sync Quiz — Question Bank & Ranks', () => {
-  it('has 140 unique Vietnamese couple questions across all 4 categories (35 each) with strict zero tofu emojis', () => {
+  it('has 160 unique Vietnamese couple questions across all 4 categories (40 each) with strict zero tofu emojis', () => {
     expect(COUPLE_QUIZ_CATEGORIES).toEqual([
       'Ăn uống & Hẹn hò',
       'Thói quen & Tính cách',
       'Du lịch & Ước mơ',
       'Tình huống vui nhộn',
     ]);
-    expect(COUPLE_QUIZ_QUESTIONS.length).toBe(140);
+    expect(COUPLE_QUIZ_QUESTIONS.length).toBe(160);
 
     const idSet = new Set<string>();
     const promptSet = new Set<string>();
@@ -63,7 +63,7 @@ describe('Couple Sync Quiz — Question Bank & Ranks', () => {
     expect(idSet.size).toBe(COUPLE_QUIZ_QUESTIONS.length);
     expect(promptSet.size).toBe(COUPLE_QUIZ_QUESTIONS.length);
     for (const cat of COUPLE_QUIZ_CATEGORIES) {
-      expect(perCategory.get(cat) ?? 0).toBe(35);
+      expect(perCategory.get(cat) ?? 0).toBe(40);
     }
   });
 

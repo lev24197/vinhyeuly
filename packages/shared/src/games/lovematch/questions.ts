@@ -39,7 +39,7 @@ const WHO_MORE_BASE_OPTIONS: readonly string[] = [
 ];
 
 const RAW_PROMPTS: ReadonlyArray<Omit<LoveMatchPrompt, 'id'>> = [
-  // ======================== 1. ROMANTIC 💕 (40 prompts: 20 who_more + 20 guess_partner) ========================
+  // ======================== 1. ROMANTIC 💕 (48 prompts: 24 who_more + 24 guess_partner) ========================
   {
     mode: 'who_more',
     pack: 'romantic',
@@ -380,8 +380,76 @@ const RAW_PROMPTS: ReadonlyArray<Omit<LoveMatchPrompt, 'id'>> = [
       'Câu nói hài hước phá tan bầu không khí ngại ngùng 💬',
     ],
   },
+  {
+    mode: 'who_more',
+    pack: 'romantic',
+    question: 'Ai là người hay bất ngờ ôm từ phía sau hoặc nắm chặt tay khi qua đường hơn?',
+    options: [...WHO_MORE_BASE_OPTIONS],
+  },
+  {
+    mode: 'who_more',
+    pack: 'romantic',
+    question: 'Ai là người hay lưu lại những tấm ảnh chụp lén cực dễ thương của nửa kia hơn?',
+    options: [...WHO_MORE_BASE_OPTIONS],
+  },
+  {
+    mode: 'who_more',
+    pack: 'romantic',
+    question: 'Ai là người hay nói câu "Về tới nhà nhắn liền nha" ấm áp nhất mỗi khi tạm biệt?',
+    options: [...WHO_MORE_BASE_OPTIONS],
+  },
+  {
+    mode: 'who_more',
+    pack: 'romantic',
+    question: 'Ai là người dễ tủm tỉm cười một mình khi đọc lại tin nhắn cũ của hai đứa hơn?',
+    options: [...WHO_MORE_BASE_OPTIONS],
+  },
+  {
+    mode: 'guess_partner',
+    pack: 'romantic',
+    question: 'Cử chỉ quan tâm nhỏ nào lúc đang đi chơi khiến nửa kia thấy tan chảy ngay?',
+    options: [
+      'Tự động đưa áo khoác khi trời bỗng se lạnh 🌙',
+      'Chủ động đi phía ngoài sát lề đường che chắn 🛡️',
+      'Nhớ đúng khẩu vị ít đường ít đá không cần nhắc ☕',
+      'Khẽ vén tóc hoặc chỉnh cổ áo thật dịu dàng ✨',
+    ],
+  },
+  {
+    mode: 'guess_partner',
+    pack: 'romantic',
+    question: 'Một buổi hẹn tối mưa lãng mạn trong mơ của hai đứa sẽ diễn ra thế nào?',
+    options: [
+      'Ngồi quán cà phê kính ngắm mưa rơi cùng nghe nhạc 🌧️',
+      'Nấu nồi lẩu nhỏ bốc khói nghi ngút tại nhà 🍲',
+      'Trùm chăn xem bộ phim tình cảm yêu thích 🎬',
+      'Chơi vài ván Đèn Trời Ước Nguyện & viết thư tình 🏮',
+    ],
+  },
+  {
+    mode: 'guess_partner',
+    pack: 'romantic',
+    question: 'Nếu được chọn một món kỷ vật nhỏ luôn mang theo bên mình, hai đứa thích món nào?',
+    options: [
+      'Tấm ảnh photobooth nhỏ kẹp sau ốp điện thoại 📸',
+      'Móc khóa đôi hình thú cưng dễ thương 🐾',
+      'Chiếc vòng tay hoặc nhẫn đôi tối giản tinh tế 💍',
+      'Mảnh giấy viết tay lời chúc may mắn để trong ví 💌',
+    ],
+  },
+  {
+    mode: 'guess_partner',
+    pack: 'romantic',
+    question: 'Khoảnh khắc bình dị nào trong ngày khiến hai đứa thấy hạnh phúc nhất?',
+    options: [
+      'Nhận được tin nhắn chào buổi sáng đầy năng lượng ☀️',
+      'Cùng ngồi ăn bữa tối kể nhau nghe chuyện trong ngày 🍜',
+      'Cười giòn tan khi cùng thắng hoặc thua một ván game 🎮',
+      'Tựa vai nhau yên bình sau một ngày làm việc dài 💕',
+    ],
+  },
 
-  // ======================== 2. FUNNY 😂 (40 prompts: 20 who_more + 20 guess_partner) ========================
+  // ======================== 2. FUNNY 😂 (48 prompts: 24 who_more + 24 guess_partner) ========================
   {
     mode: 'who_more',
     pack: 'funny',
@@ -722,8 +790,76 @@ const RAW_PROMPTS: ReadonlyArray<Omit<LoveMatchPrompt, 'id'>> = [
       'Đèn ngủ và đồ trang trí phòng nhỏ xinh lung linh ✨',
     ],
   },
+  {
+    mode: 'who_more',
+    pack: 'funny',
+    question: 'Ai là người hay thề "chơi nốt 1 ván rồi ngủ" xong quất thêm tận 5 ván nữa?',
+    options: [...WHO_MORE_BASE_OPTIONS],
+  },
+  {
+    mode: 'who_more',
+    pack: 'funny',
+    question: 'Ai là người hay ăn ké món của đối phương sau khi tuyên bố "mình không đói đâu"?',
+    options: [...WHO_MORE_BASE_OPTIONS],
+  },
+  {
+    mode: 'who_more',
+    pack: 'funny',
+    question: 'Ai là người có khả năng chụp 50 tấm hình mới chọn được đúng 1 tấm đăng bài?',
+    options: [...WHO_MORE_BASE_OPTIONS],
+  },
+  {
+    mode: 'who_more',
+    pack: 'funny',
+    question: 'Ai là người hay bật cười sặc sụa trước khi kịp kể hết câu chuyện cười của mình?',
+    options: [...WHO_MORE_BASE_OPTIONS],
+  },
+  {
+    mode: 'guess_partner',
+    pack: 'funny',
+    question: 'Khi lỡ thua đậm 3 ván liên tiếp, lời biện minh hài hước nhất hay được tung ra là?',
+    options: [
+      '"Tại ngón tay hơi trơn chứ bình thường thắng chắc!" 😂',
+      '"Mình cố tình nhường cho bạn vui đó biết không!" 😇',
+      '"Mạng hơi chớp nhẹ đúng giây quyết định luôn!" 📶',
+      '"Trò này chưa phải sở trường, đổi sang trò tủ đi!" 🎮',
+    ],
+  },
+  {
+    mode: 'guess_partner',
+    pack: 'funny',
+    question: 'Tình huống dở khóc dở cười nào dễ xảy ra nhất khi hai đứa cùng vào bếp?',
+    options: [
+      'Nêm gia vị theo "tổ tiên mách bảo" mà hóa ra ngon bất ngờ 🍳',
+      'Bày biện 10 cái bát đĩa chỉ để nấu 1 món đơn giản 🍲',
+      'Một người nấu còn một người đứng ăn thử hết nửa đĩa 😋',
+      'Bật nhạc nhảy nhót tưng bừng quên luôn nồi đang sôi 🎵',
+    ],
+  },
+  {
+    mode: 'guess_partner',
+    pack: 'funny',
+    question: 'Nếu hai đứa lập kênh vlog chung, tập đầu tiên có chủ đề gì dễ viral nhất?',
+    options: [
+      'Thử thách 24 giờ chỉ ăn món do Vòng Quay Kèo chọn 🎡',
+      'Đọ trí thông minh qua 10 trò chơi liên hoàn không nghỉ 🏆',
+      'Review quán ăn vặt vỉa hè siêu ngon giá hạt dẻ 🍜',
+      'Bóc phốt nhẹ 10 thói quen siêu đáng yêu của nhau 😆',
+    ],
+  },
+  {
+    mode: 'guess_partner',
+    pack: 'funny',
+    question: 'Khoảnh khắc "tâm linh tương thông" buồn cười nhất giữa hai đứa thường là?',
+    options: [
+      'Cùng thèm đúng một món ăn vào cùng một khung giờ 🍕',
+      'Nhắn hai tin nhắn giống hệt nhau trong cùng một giây 📱',
+      'Chưa mở miệng đã biết nửa kia chuẩn bị trêu câu gì 👀',
+      'Vô tình mặc đồ trùng tông màu dù chẳng hề hẹn trước ✨',
+    ],
+  },
 
-  // ======================== 3. DEEP 🌙 (40 prompts: 20 who_more + 20 guess_partner) ========================
+  // ======================== 3. DEEP 🌙 (48 prompts: 24 who_more + 24 guess_partner) ========================
   {
     mode: 'who_more',
     pack: 'deep',
@@ -1062,6 +1198,74 @@ const RAW_PROMPTS: ReadonlyArray<Omit<LoveMatchPrompt, 'id'>> = [
       'Cặp tách cà phê nóng ấm giữa buổi sáng se lạnh ☕',
       'Đôi giày song hành cùng nhau qua mọi cung đường 👟',
       'Khu vườn nhỏ mỗi ngày cùng nhau tưới nước nở hoa 🌸',
+    ],
+  },
+  {
+    mode: 'who_more',
+    pack: 'deep',
+    question: 'Ai là người hay suy nghĩ chu đáo cho kế hoạch tương lai chung của hai đứa hơn?',
+    options: [...WHO_MORE_BASE_OPTIONS],
+  },
+  {
+    mode: 'who_more',
+    pack: 'deep',
+    question: 'Ai là người dễ nhận ra tâm trạng thật của nửa kia chỉ qua giọng nói điện thoại hơn?',
+    options: [...WHO_MORE_BASE_OPTIONS],
+  },
+  {
+    mode: 'who_more',
+    pack: 'deep',
+    question: 'Ai là người hay chủ động ôm làm hòa trước để xóa tan bầu không khí căng thẳng hơn?',
+    options: [...WHO_MORE_BASE_OPTIONS],
+  },
+  {
+    mode: 'who_more',
+    pack: 'deep',
+    question: 'Ai là người hay trân trọng và kể lại những kỷ niệm đẹp ngày đầu của hai đứa hơn?',
+    options: [...WHO_MORE_BASE_OPTIONS],
+  },
+  {
+    mode: 'guess_partner',
+    pack: 'deep',
+    question: 'Điều quý giá nhất mà hai đứa đã học được từ nhau kể từ khi ở bên nhau là gì?',
+    options: [
+      'Biết kiên nhẫn lắng nghe và đặt mình vào vị trí đối phương 💗',
+      'Biết tận hưởng niềm vui từ những điều bình dị mỗi ngày 🌷',
+      'Dám tự tin theo đuổi ước mơ vì luôn có người cổ vũ 🌟',
+      'Biết chia sẻ yếu đuối mà không sợ bị chê cười 🌙',
+    ],
+  },
+  {
+    mode: 'guess_partner',
+    pack: 'deep',
+    question: 'Khi hai đứa có ý kiến khác nhau về một quyết định lớn, cách giải quyết đẹp nhất là?',
+    options: [
+      'Pha hai ly trà ngồi phân tích ưu nhược điểm thật bình tĩnh ☕',
+      'Lắng nghe trọn vẹn góc nhìn của nhau trước khi chốt 💬',
+      'Tìm phương án dung hòa để cả hai cùng thấy thoải mái 🤝',
+      'Cho nhau thời gian suy nghĩ rồi cùng quyết định hôm sau 🌅',
+    ],
+  },
+  {
+    mode: 'guess_partner',
+    pack: 'deep',
+    question: '5 năm nữa nhìn lại khoảng thời gian hiện tại, hai đứa mong sẽ nhớ điều gì nhất?',
+    options: [
+      'Những buổi tối cười thả ga bên nhau dù chẳng cần cầu kỳ 😊',
+      'Cách hai đứa cùng nhau vượt qua từng cột mốc trưởng thành 🌱',
+      'Những chuyến đi tuổi trẻ đầy nắng gió và kỷ niệm đẹp ✈️',
+      'Sự chân thành ấm áp chưa bao giờ thay đổi dành cho nhau 💕',
+    ],
+  },
+  {
+    mode: 'guess_partner',
+    pack: 'deep',
+    question: 'Định nghĩa "bình yên" trọn vẹn nhất đối với hai đứa lúc này là gì?',
+    options: [
+      'Về tới nhà có người thương chờ cùng ăn bữa cơm ấm cúng 🏡',
+      'Chỉ cần ngồi cạnh nhau không nói gì vẫn thấy nhẹ lòng ✨',
+      'Cùng khỏe mạnh, vui vẻ và đồng hành qua từng mùa năm tháng 🍀',
+      'Biết rằng dù ngoài kia sóng gió vẫn luôn có một chỗ dựa vững vàng 💖',
     ],
   },
 ];
