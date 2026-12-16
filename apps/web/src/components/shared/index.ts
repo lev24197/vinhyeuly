@@ -58,3 +58,10 @@ export {
   useBgmTrack,
   type BgmTrackPickerProps,
 } from './BgmTrackPicker';
+
+export {
+  COUPLE_QUICK_PHRASES,
+  CoupleEmoteWheel,
+  type CoupleEmoteWheelProps,
+  type CoupleQuickPhrase,
+} from './CoupleEmoteWheel';

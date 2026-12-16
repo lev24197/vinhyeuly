@@ -28,14 +28,18 @@ import {
   Send,
   Volume2,
   VolumeX,
-  Wand2,
   X,
+  Zap,
 } from 'lucide-react';
 import {
+  autoArrangeMauBinh,
+  compareMauBinhHands,
   evaluateMauBinhArrangement,
   getMauBinhCardInfo,
   getMauBinhPlayer,
+  getNextMauBinhBotAction,
   type MauBinhAction,
+  type MauBinhHandCategory,
   type MauBinhState,
 } from '@couple-games/shared';
 import type { ConnectionStatus } from '../../transport/types';
@@ -59,6 +63,18 @@ export interface MauBinhGameProps {
   onBackToLobby: () => Promise<{ ok: boolean; error?: string }>;
   onLeave: () => void;
 }
+
+const CHI_CATEGORY_BADGES: Record<MauBinhHandCategory, string> = {
+  straight_flush: 'Thùng Phá Sảnh',
+  four_of_kind: 'Tứ Quý',
+  full_house: 'Cù Lũ',
+  flush: 'Thùng',
+  straight: 'Sảnh',
+  three_of_kind: 'Sám Cô',
+  two_pair: 'Thú',
+  one_pair: 'Đôi',
+  high_card: 'Mậu Thầu',
+};
 
 function playMauBinhSfx(kind: 'swap' | 'auto' | 'confirm' | 'win' | 'reaction'): void {
   const sm = soundManager as typeof soundManager & {
@@ -199,6 +215,7 @@ export function MauBinhGame({
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [copiedInvite, setCopiedInvite] = useState(false);
   const [toastError, setToastError] = useState<string | null>(null);
+  const [arrangeToast, setArrangeToast] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [hotSeatConcealedFor, setHotSeatConcealedFor] = useState<string | null>(null);
   const [floatingReactions, setFloatingReactions] = useState<
@@ -212,6 +229,7 @@ export function MauBinhGame({
   const lastPhaseRef = useRef<string>(state.phase);
   const prevLocalHumanRef = useRef<string>(actingPlayerId);
   const chatEndRef = useRef<HTMLDivElement>(null);
+  const arrangeToastTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
     const onFsChange = () => setIsFullscreen(Boolean(document.fullscreenElement));
@@ -230,10 +248,19 @@ export function MauBinhGame({
     }
   }, [isMultiHumanLocal, actingPlayerId, state.phase]);
 
-  // Reset card selection on new round or showdown
+  // Reset card selection & arrange toast on new round or showdown
   useEffect(() => {
     setSelectedCardIdx(null);
+    setArrangeToast(null);
   }, [state.round, state.phase]);
+
+  useEffect(() => {
+    return () => {
+      if (arrangeToastTimerRef.current !== null) {
+        window.clearTimeout(arrangeToastTimerRef.current);
+      }
+    };
+  }, []);
 
   // Showdown celebration confetti
   useEffect(() => {
@@ -302,6 +329,24 @@ export function MauBinhGame({
     [actingPlayer.cards, state.settings.naturalEnabled]
   );
 
+  // O(1) instant Binh Lủng pinpointing (Chi 1 > Chi 2 or Chi 2 > Chi 3)
+  const binhLungInfo = useMemo(() => {
+    if (!myEval.isBinhLung || myEval.natural) {
+      return { frontGtMiddle: false, middleGtBack: false, reason: null as string | null };
+    }
+    const frontGtMiddle = compareMauBinhHands(myEval.front, myEval.middle) > 0;
+    const middleGtBack = compareMauBinhHands(myEval.middle, myEval.back) > 0;
+    const reason =
+      frontGtMiddle && middleGtBack
+        ? 'Chi 1 > Chi 2 > Chi 3 (ngược thứ tự!)'
+        : frontGtMiddle
+          ? 'Chi 1 đang mạnh hơn Chi 2!'
+          : middleGtBack
+            ? 'Chi 2 đang mạnh hơn Chi 3!'
+            : 'Thứ tự 3 Chi chưa tăng dần!';
+    return { frontGtMiddle, middleGtBack, reason };
+  }, [myEval]);
+
   const showToast = useCallback((msg: string) => {
     setToastError(msg);
     setTimeout(() => setToastError(null), 3000);
@@ -313,8 +358,9 @@ export function MauBinhGame({
       setIsSubmitting(true);
       try {
         if (action.type === 'SWAP_CARDS') playMauBinhSfx('swap');
-        else if (action.type === 'AUTO_ARRANGE') playMauBinhSfx('auto');
-        else if (action.type === 'CONFIRM_BINH') playMauBinhSfx('confirm');
+        else if (action.type === 'AUTO_ARRANGE' || action.type === 'SET_ARRANGEMENT') {
+          playMauBinhSfx('auto');
+        } else if (action.type === 'CONFIRM_BINH') playMauBinhSfx('confirm');
 
         const res = await onAction(action);
         if (!res.ok && res.error) {
@@ -326,6 +372,55 @@ export function MauBinhGame({
     },
     [isSubmitting, onAction, showToast]
   );
+
+  // On-demand 1-tap optimal 3-chi arrangement — computed STRICTLY on click (0 render-time AI!)
+  const handleAutoArrangeBest = useCallback(() => {
+    if (
+      state.phase !== 'arranging' ||
+      actingPlayer.confirmed ||
+      isSubmitting ||
+      actingPlayer.cards.length !== 13
+    ) {
+      return;
+    }
+    setSelectedCardIdx(null);
+    const simulatedState: MauBinhState = {
+      ...state,
+      players: state.players.map((p) =>
+        p.id === actingPlayer.id
+          ? { ...p, isBot: true, autoArranged: false, confirmed: false }
+          : { ...p, isBot: false }
+      ),
+    };
+    const botStep = getNextMauBinhBotAction(simulatedState);
+    const optimal = autoArrangeMauBinh(actingPlayer.cards);
+    const arrangedCards = [...optimal.front, ...optimal.middle, ...optimal.back];
+    const evalBest = evaluateMauBinhArrangement(arrangedCards, state.settings.naturalEnabled);
+
+    if (botStep?.type === 'AUTO_ARRANGE') {
+      void dispatchAction({
+        type: 'SET_ARRANGEMENT',
+        playerId: actingPlayer.id,
+        front: optimal.front,
+        middle: optimal.middle,
+        back: optimal.back,
+      });
+    } else {
+      void dispatchAction({ type: 'AUTO_ARRANGE', playerId: actingPlayer.id });
+    }
+
+    const summary = evalBest.natural
+      ? `👑 Mậu Binh Tới Trắng: ${evalBest.natural.label}!`
+      : `⚡ Đã xếp tối ưu: Chi 1 ${CHI_CATEGORY_BADGES[evalBest.front.category]} · Chi 2 ${CHI_CATEGORY_BADGES[evalBest.middle.category]} · Chi 3 ${CHI_CATEGORY_BADGES[evalBest.back.category]}`;
+    setArrangeToast(summary);
+    if (arrangeToastTimerRef.current !== null) {
+      window.clearTimeout(arrangeToastTimerRef.current);
+    }
+    arrangeToastTimerRef.current = window.setTimeout(() => {
+      setArrangeToast(null);
+      arrangeToastTimerRef.current = null;
+    }, 3600);
+  }, [actingPlayer.cards, actingPlayer.confirmed, actingPlayer.id, dispatchAction, isSubmitting, state]);
 
   const handleTapArrangeCard = (index: number) => {
     if (state.phase !== 'arranging' || actingPlayer.confirmed || isSubmitting) return;
@@ -385,27 +480,30 @@ export function MauBinhGame({
   const chiRows = [
     {
       key: 'front',
-      title: 'Chi Đầu',
+      title: 'Chi 1 · Đầu',
       sub: '3 lá',
       startIdx: 0,
       cards: actingPlayer.cards.slice(0, 3),
       evalHand: myEval.front,
+      hasViolation: binhLungInfo.frontGtMiddle,
     },
     {
       key: 'middle',
-      title: 'Chi Giữa',
+      title: 'Chi 2 · Giữa',
       sub: '5 lá',
       startIdx: 3,
       cards: actingPlayer.cards.slice(3, 8),
       evalHand: myEval.middle,
+      hasViolation: binhLungInfo.frontGtMiddle || binhLungInfo.middleGtBack,
     },
     {
       key: 'back',
-      title: 'Chi Cuối',
+      title: 'Chi 3 · Cuối',
       sub: '5 lá',
       startIdx: 8,
       cards: actingPlayer.cards.slice(8, 13),
       evalHand: myEval.back,
+      hasViolation: binhLungInfo.middleGtBack,
     },
   ] as const;
 
@@ -529,6 +627,13 @@ export function MauBinhGame({
         </div>
       )}
 
+      {/* Optimal Auto-Arrange Toast (pointer-events-none, zero backdrop-filter!) */}
+      {arrangeToast && (
+        <div className="pointer-events-none fixed top-12 left-1/2 -translate-x-1/2 z-40 px-3.5 py-1 rounded-2xl bg-slate-950/95 border border-amber-300/85 text-amber-100 font-black text-[11px] sm:text-xs shadow-xl anim-tile-pop max-w-[92vw] truncate">
+          {arrangeToast}
+        </div>
+      )}
+
       {/* Jade-Gold 3D Royal Felt Card Table */}
       <main className="flex-1 min-h-0 p-1 [@media(min-height:520px)]:p-2.5 bg-gradient-to-b from-[#FFF3EC] to-[#FFE7E2] flex flex-col overflow-hidden">
         <div className="flex-1 min-h-0 relative overflow-hidden rounded-2xl [@media(min-height:520px)]:rounded-3xl border-2 [@media(min-height:520px)]:border-4 border-[#F7C5B8] shadow-[inset_0_2px_28px_rgba(0,0,0,0.48),0_8px_24px_rgba(15,118,110,0.18)] flex flex-col">
@@ -594,9 +699,9 @@ export function MauBinhGame({
                           MẬU BINH: {myEval.natural.label}!
                         </span>
                       ) : myEval.isBinhLung ? (
-                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-rose-600 text-white font-black text-[10px] [@media(min-height:520px)]:text-xs border border-rose-300 shadow-md shrink-0 animate-pulse">
-                          <AlertTriangle className="w-3 h-3" />
-                          ⚠️ BINH LỦNG!
+                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-rose-600 text-white font-black text-[10px] [@media(min-height:520px)]:text-xs border border-rose-200 shadow-md shrink-0 animate-pulse">
+                          <AlertTriangle className="w-3 h-3 shrink-0" />
+                          <span>⚠️ Binh Lủng{binhLungInfo.reason ? ` · ${binhLungInfo.reason}` : '!'}</span>
                         </span>
                       ) : (
                         <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/85 text-white font-black text-[10px] [@media(min-height:520px)]:text-xs shrink-0">
@@ -607,38 +712,45 @@ export function MauBinhGame({
                     </div>
 
                     {/* 3 Chi Rows */}
-                    {chiRows.map((row) => (
-                      <div
-                        key={row.key}
-                        className={`flex items-center justify-between gap-2 px-2 [@media(min-height:520px)]:px-3.5 py-1 [@media(min-height:520px)]:py-2 rounded-xl [@media(min-height:520px)]:rounded-2xl border backdrop-blur-xs transition ${
-                          myEval.isBinhLung && !myEval.natural
-                            ? 'bg-rose-950/35 border-rose-400/60'
-                            : 'bg-black/25 border-amber-300/20'
-                        }`}
-                      >
-                        <div className="w-[88px] sm:w-[128px] shrink-0 flex flex-col gap-0.5">
-                          <div className="flex items-center gap-1">
-                            <span className="font-black text-[11px] [@media(min-height:520px)]:text-sm text-amber-200">
-                              {row.title}
-                            </span>
-                            <span className="text-[9px] [@media(min-height:520px)]:text-[11px] font-bold text-teal-200/75">
-                              ({row.sub})
+                    {chiRows.map((row) => {
+                      const rankName = CHI_CATEGORY_BADGES[row.evalHand.category];
+                      return (
+                        <div
+                          key={row.key}
+                          className={`flex items-center justify-between gap-2 px-2 [@media(min-height:520px)]:px-3.5 py-1 [@media(min-height:520px)]:py-2 rounded-xl [@media(min-height:520px)]:rounded-2xl border backdrop-blur-xs transition ${
+                            row.hasViolation
+                              ? 'bg-rose-950/50 border-rose-400 ring-1 ring-rose-400/75'
+                              : myEval.isBinhLung && !myEval.natural
+                              ? 'bg-rose-950/30 border-rose-400/50'
+                              : 'bg-black/25 border-amber-300/20'
+                          }`}
+                        >
+                          <div className="w-[96px] sm:w-[138px] shrink-0 flex flex-col gap-0.5">
+                            <div className="flex items-center gap-1">
+                              <span className="font-black text-[10px] [@media(min-height:520px)]:text-xs text-amber-200 whitespace-nowrap">
+                                {row.title}
+                              </span>
+                              <span className="text-[9px] [@media(min-height:520px)]:text-[10px] font-bold text-teal-200/75">
+                                ({row.sub})
+                              </span>
+                            </div>
+                            <span
+                              title={row.evalHand.label}
+                              className={`w-fit max-w-full truncate px-2 py-0.5 rounded-full text-[10px] [@media(min-height:520px)]:text-xs font-black border ${
+                                row.hasViolation
+                                  ? 'bg-rose-600 text-white border-rose-200/80'
+                                  : row.evalHand.tier >= 5
+                                  ? 'bg-gradient-to-r from-amber-400 via-orange-400 to-rose-400 text-[#2D1B2E] border-amber-200'
+                                  : row.evalHand.tier >= 3
+                                  ? 'bg-emerald-500/95 text-white border-emerald-200/60'
+                                  : row.evalHand.tier >= 1
+                                  ? 'bg-teal-600/95 text-white border-teal-300/50'
+                                  : 'bg-slate-900/80 text-teal-100 border-white/15'
+                              }`}
+                            >
+                              {row.hasViolation ? `⚠️ ${rankName}` : rankName}
                             </span>
                           </div>
-                          <span
-                            className={`w-fit max-w-full truncate px-2 py-0.5 rounded-full text-[10px] [@media(min-height:520px)]:text-xs font-black ${
-                              row.evalHand.tier >= 4
-                                ? 'bg-gradient-to-r from-amber-400 to-orange-500 text-[#2D1B2E]'
-                                : row.evalHand.tier >= 2
-                                ? 'bg-emerald-500/90 text-white'
-                                : row.evalHand.tier === 1
-                                ? 'bg-teal-600/90 text-white'
-                                : 'bg-black/40 text-teal-100'
-                            }`}
-                          >
-                            {row.evalHand.label}
-                          </span>
-                        </div>
 
                         <div className="flex items-center justify-center gap-1 [@media(min-height:520px)]:gap-2 flex-1">
                           {row.cards.map((cid, offset) => {
@@ -656,7 +768,8 @@ export function MauBinhGame({
                           })}
                         </div>
                       </div>
-                    ))}
+                      );
+                    })}
                   </>
                 )}
               </div>
@@ -720,17 +833,13 @@ export function MauBinhGame({
                   <button
                     type="button"
                     disabled={actingPlayer.confirmed || isSubmitting || isConcealed}
-                    onClick={() => {
-                      setSelectedCardIdx(null);
-                      void dispatchAction({
-                        type: 'AUTO_ARRANGE',
-                        playerId: actingPlayer.id,
-                      });
-                    }}
-                    className="w-full py-1.5 [@media(min-height:520px)]:py-2.5 px-3 rounded-xl bg-gradient-to-r from-amber-400 to-orange-400 hover:brightness-105 disabled:opacity-45 disabled:cursor-not-allowed text-[#2D1B2E] font-black text-xs [@media(min-height:520px)]:text-sm shadow-md flex items-center justify-center gap-1.5 active:scale-95 transition cursor-pointer arcade-btn-3d"
+                    onClick={handleAutoArrangeBest}
+                    className={`w-full py-1.5 [@media(min-height:520px)]:py-2.5 px-2.5 rounded-xl bg-gradient-to-r from-amber-400 to-orange-400 hover:brightness-105 disabled:opacity-45 disabled:cursor-not-allowed text-[#2D1B2E] font-black text-[11px] sm:text-xs [@media(min-height:520px)]:text-sm shadow-md flex items-center justify-center gap-1 active:scale-95 transition cursor-pointer arcade-btn-3d whitespace-nowrap ${
+                      myEval.isBinhLung && !myEval.natural ? 'ring-2 ring-white animate-pulse' : ''
+                    }`}
                   >
-                    <Wand2 className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-                    <span>✨ Xếp Gợi Ý</span>
+                    <Zap className="w-3.5 h-3.5 sm:w-4 sm:h-4 fill-current shrink-0" />
+                    <span>Tự Xếp Mạnh Nhất</span>
                   </button>
 
                   <button

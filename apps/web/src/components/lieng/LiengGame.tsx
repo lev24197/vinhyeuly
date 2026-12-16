@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import confetti from 'canvas-confetti';
 import {
   REACTION_EMOJIS,
@@ -7,6 +7,7 @@ import {
   getLiengCallAmount,
   getLiengCurrentPlayer,
   getLiengPlayer,
+  getNextLiengBotAction,
   parseLiengCard,
   type LiengAction,
   type LiengHandEvaluation,
@@ -26,6 +27,7 @@ import {
   HelpCircle,
   History,
   Home,
+  Lightbulb,
   Link2,
   Maximize2,
   MessageCircleHeart,
@@ -137,6 +139,20 @@ function PlayingCard({
   );
 }
 
+function formatLiengStrengthBadge(evalHand: LiengHandEvaluation): string {
+  if (evalHand.category === 'sap') {
+    const rank = evalHand.label.replace(/^Sáp\s*/i, '').trim();
+    return rank ? `👑 Sáp ${rank}` : '👑 Sáp';
+  }
+  if (evalHand.category === 'lieng') {
+    return `🔥 ${evalHand.label}`;
+  }
+  if (evalHand.category === 'anh') {
+    return '✨ Ảnh';
+  }
+  return evalHand.points === 0 ? '😅 0 Điểm' : `✨ ${evalHand.points} Điểm`;
+}
+
 function getHandBadgeClasses(evalHand: LiengHandEvaluation): string {
   if (evalHand.category === 'sap') {
     return 'bg-gradient-to-r from-amber-400 via-orange-500 to-rose-500 text-white border-amber-200 shadow-[0_0_16px_rgba(251,146,60,0.65)]';
@@ -182,6 +198,8 @@ export function LiengGame({
   const [unreadChat, setUnreadChat] = useState(0);
   const [showRulesModal, setShowRulesModal] = useState(false);
   const [toastError, setToastError] = useState<string | null>(null);
+  const [hintToast, setHintToast] = useState<string | null>(null);
+  const [hintAction, setHintAction] = useState<LiengAction['type'] | null>(null);
   const [copiedInvite, setCopiedInvite] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [confirmRematch, setConfirmRematch] = useState(false);
@@ -195,6 +213,7 @@ export function LiengGame({
   const prevTurnCountRef = useRef<number>(state.turnCount);
   const prevHandNumberRef = useRef<number>(state.handNumber);
   const celebratedShowdownRef = useRef<string>('');
+  const hintTimerRef = useRef<number | null>(null);
   const seenReactionIds = useRef<Set<string>>(
     new Set(snapshot.recentReactions.map((r) => r.id))
   );
@@ -251,6 +270,49 @@ export function LiengGame({
       return null;
     }
   }, [myPlayer.cards]);
+
+  // Clear Smart Hint on turn/hand/phase change & unmount
+  useEffect(() => {
+    setHintToast(null);
+    setHintAction(null);
+  }, [state.turnCount, state.handNumber, state.phase]);
+
+  useEffect(() => {
+    return () => {
+      if (hintTimerRef.current !== null) window.clearTimeout(hintTimerRef.current);
+    };
+  }, []);
+
+  // On-demand Smart Advice — runs getNextLiengBotAction STRICTLY on tap (0 render-time AI!)
+  const handleSmartHint = useCallback(() => {
+    if (!isMyTurn || state.phase !== 'betting') return;
+    const simulatedState: LiengState = {
+      ...state,
+      players: state.players.map((p) => (p.id === myPlayer.id ? { ...p, isBot: true } : p)),
+    };
+    const suggested = getNextLiengBotAction(simulatedState);
+    let msg = '💡 Gợi ý: Cân nhắc số điểm và tiền gà trước khi tố!';
+    if (suggested?.type === 'CALL') {
+      msg =
+        toCall === 0
+          ? '💡 Gợi ý: Xem bài (Check) — Chưa cần tốn thêm xu!'
+          : `💡 Gợi ý: Theo (Call ${Math.min(myPlayer.chips, toCall)} xu)!`;
+    } else if (suggested?.type === 'RAISE') {
+      msg = `💡 Gợi ý: Tố thêm (Raise +${suggested.amount} xu)!`;
+    } else if (suggested?.type === 'ALL_IN') {
+      msg = '💡 Gợi ý: Tất tay (All-In) — Bài cực mạnh!';
+    } else if (suggested?.type === 'FOLD') {
+      msg = '💡 Gợi ý: Úp bài (Fold) — Bảo toàn xu cho ván sau!';
+    }
+    setHintToast(msg);
+    setHintAction(suggested?.type ?? null);
+    if (hintTimerRef.current !== null) window.clearTimeout(hintTimerRef.current);
+    hintTimerRef.current = window.setTimeout(() => {
+      setHintToast(null);
+      setHintAction(null);
+      hintTimerRef.current = null;
+    }, 3600);
+  }, [isMyTurn, myPlayer.chips, myPlayer.id, state, toCall]);
 
   // Fullscreen sync
   useEffect(() => {
@@ -736,11 +798,12 @@ export function LiengGame({
               <div className="flex flex-col gap-1 min-w-0 pb-0.5">
                 {showMyCardsFaceUp && myHandEval && (
                   <div
-                    className={`inline-flex items-center self-start px-2.5 sm:px-3 py-0.5 sm:py-1 rounded-xl border text-[11px] sm:text-sm font-black whitespace-nowrap ${getHandBadgeClasses(
+                    title={myHandEval.label}
+                    className={`inline-flex items-center gap-1 self-start px-2.5 sm:px-3 py-0.5 sm:py-1 rounded-full border text-[11px] sm:text-sm font-black whitespace-nowrap ${getHandBadgeClasses(
                       myHandEval
                     )}`}
                   >
-                    {myHandEval.shortBadge}
+                    <span>{formatLiengStrengthBadge(myHandEval)}</span>
                   </div>
                 )}
 
@@ -785,14 +848,26 @@ export function LiengGame({
             >
               {isMyTurn ? (
                 <>
-                  {/* Primary Actions Row: Úp bài, Theo/Xem, Tất tay */}
+                  {/* Primary Actions Row: Gợi ý, Úp bài, Theo/Xem, Tất tay */}
                   <div className="flex items-center gap-1 sm:gap-1.5 flex-wrap justify-end">
+                    <button
+                      type="button"
+                      onClick={handleSmartHint}
+                      title="Gợi ý quyết định Liêng thông minh"
+                      className="px-2 sm:px-2.5 py-1.5 sm:py-2 rounded-xl bg-amber-300 hover:bg-amber-200 border border-amber-100 text-slate-950 font-black text-[11px] sm:text-xs shadow-sm inline-flex items-center gap-1 cursor-pointer transition active:scale-95 whitespace-nowrap"
+                    >
+                      <Lightbulb className="w-3.5 h-3.5 text-amber-800 shrink-0" />
+                      <span>Gợi ý</span>
+                    </button>
+
                     <button
                       type="button"
                       onClick={() =>
                         void dispatchAction({ type: 'FOLD', playerId: myPlayer.id })
                       }
-                      className="px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-500/60 text-slate-100 font-black text-[11px] sm:text-sm shadow-sm cursor-pointer transition active:scale-95"
+                      className={`px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-500/60 text-slate-100 font-black text-[11px] sm:text-sm shadow-sm cursor-pointer transition active:scale-95 ${
+                        hintAction === 'FOLD' ? 'ring-2 ring-amber-300 animate-pulse' : ''
+                      }`}
                     >
                       🙈 Úp bài
                     </button>
@@ -802,7 +877,9 @@ export function LiengGame({
                       onClick={() =>
                         void dispatchAction({ type: 'CALL', playerId: myPlayer.id })
                       }
-                      className="arcade-btn-3d px-3 sm:px-5 py-1.5 sm:py-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 text-white font-black text-[11px] sm:text-sm inline-flex items-center gap-1 cursor-pointer"
+                      className={`arcade-btn-3d px-3 sm:px-5 py-1.5 sm:py-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 text-white font-black text-[11px] sm:text-sm inline-flex items-center gap-1 cursor-pointer ${
+                        hintAction === 'CALL' ? 'ring-2 ring-amber-300 animate-pulse' : ''
+                      }`}
                     >
                       {toCall === 0 ? (
                         '👀 Xem bài'
@@ -820,7 +897,9 @@ export function LiengGame({
                       onClick={() =>
                         void dispatchAction({ type: 'ALL_IN', playerId: myPlayer.id })
                       }
-                      className="arcade-btn-3d px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-xl bg-gradient-to-r from-amber-500 via-orange-500 to-rose-600 disabled:opacity-40 text-white font-black text-[11px] sm:text-sm inline-flex items-center gap-1 cursor-pointer"
+                      className={`arcade-btn-3d px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-xl bg-gradient-to-r from-amber-500 via-orange-500 to-rose-600 disabled:opacity-40 text-white font-black text-[11px] sm:text-sm inline-flex items-center gap-1 cursor-pointer ${
+                        hintAction === 'ALL_IN' ? 'ring-2 ring-amber-200 animate-pulse' : ''
+                      }`}
                     >
                       <Flame className="w-3.5 h-3.5" />
                       Tất tay
@@ -845,7 +924,9 @@ export function LiengGame({
                           }
                           className={`px-2 sm:px-3 py-1 sm:py-1.5 rounded-xl border font-black text-[10px] sm:text-xs transition ${
                             canAfford
-                              ? 'bg-amber-400/20 hover:bg-amber-400/35 border-amber-300/70 text-amber-100 cursor-pointer active:scale-95'
+                              ? `bg-amber-400/20 hover:bg-amber-400/35 border-amber-300/70 text-amber-100 cursor-pointer active:scale-95 ${
+                                  hintAction === 'RAISE' ? 'ring-2 ring-amber-300' : ''
+                                }`
                               : 'bg-black/25 border-white/10 text-white/30 cursor-not-allowed'
                           }`}
                         >
@@ -899,6 +980,13 @@ export function LiengGame({
               </div>
             ))}
           </div>
+
+          {/* Smart Hint Toast (pointer-events-none, zero backdrop-filter!) */}
+          {hintToast && (
+            <div className="pointer-events-none absolute top-3 left-1/2 -translate-x-1/2 z-30 px-3.5 py-1 rounded-2xl bg-slate-950/95 border border-amber-300/85 text-amber-100 text-[11px] sm:text-xs font-black shadow-xl anim-tile-pop max-w-[92vw] truncate">
+              {hintToast}
+            </div>
+          )}
 
           {/* Toast Error */}
           {toastError && (

@@ -58,6 +58,9 @@ export interface HubPageProps {
   unclaimedQuestsCount?: number;
   coupleLevel?: number;
   activeTournamentSummary?: string | null;
+  onOpenPet?: () => void;
+  petSummary?: string | null;
+  petHasTreats?: boolean;
 }
 
 type CategoryFilter =
@@ -141,6 +144,9 @@ export function HubPage({
   unclaimedQuestsCount = 0,
   coupleLevel = 1,
   activeTournamentSummary = null,
+  onOpenPet,
+  petSummary = null,
+  petHasTreats = false,
 }: HubPageProps) {
   const [nameInput, setNameInput] = useState(profile.name);
   const [categoryFilter, setCategoryFilter] = useState<CategoryFilter>('all');
@@ -509,6 +515,26 @@ export function HubPage({
                       >
                         {unclaimedQuestsCount}
                       </span>
+                    )}
+                  </button>
+                )}
+                {onOpenPet && (
+                  <button
+                    type="button"
+                    onClick={onOpenPet}
+                    data-hub-cta="pet"
+                    className="relative inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-2xl bg-emerald-600/45 hover:bg-emerald-600/60 text-emerald-50 border border-emerald-200/55 font-extrabold text-xs sm:text-sm transition cursor-pointer"
+                  >
+                    <span aria-hidden="true">🐾</span>
+                    <span>Thú Cưng</span>
+                    <span className="ml-0.5 px-1.5 py-0.5 rounded-full bg-slate-950/35 text-emerald-100 text-[10px] font-black leading-none">
+                      {petSummary || 'Nhận nuôi!'}
+                    </span>
+                    {petHasTreats && (
+                      <span
+                        aria-label="Có bánh quy cho thú cưng"
+                        className="w-2 h-2 rounded-full bg-amber-300 shadow-xs border border-white/80 shrink-0"
+                      />
                     )}
                   </button>
                 )}

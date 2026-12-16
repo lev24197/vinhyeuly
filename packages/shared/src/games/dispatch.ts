@@ -392,6 +392,34 @@ import {
   type MiniSoccerSettings,
   type MiniSoccerState,
 } from './minisoccer/index.js';
+import {
+  DEFAULT_TETRIS_DUEL_SETTINGS,
+  applyTetrisDuelAction,
+  createInitialTetrisDuelState,
+  getNextTetrisDuelBotAction,
+  type TetrisDuelAction,
+  type TetrisDuelSettings,
+  type TetrisDuelState,
+} from './tetrisduel/index.js';
+import {
+  DEFAULT_BUBBLE_SHOOTER_SETTINGS,
+  applyBubbleShooterAction,
+  createInitialBubbleShooterState,
+  getNextBubbleShooterBotAction,
+  type BubbleShooterAction,
+  type BubbleShooterSettings,
+  type BubbleShooterState,
+} from './bubbleshooter/index.js';
+import {
+  DEFAULT_LOVE_MATCH_SETTINGS,
+  applyLoveMatchAction,
+  createInitialLoveMatchState,
+  getNextLoveMatchBotAction,
+  getPendingLoveMatchBotPlayerId,
+  type LoveMatchAction,
+  type LoveMatchSettings,
+  type LoveMatchState,
+} from './lovematch/index.js';
 
 export interface GameActionResult<TState = unknown> {
   state: TState;
@@ -1551,5 +1579,71 @@ registerGameEngine<MiniSoccerState, MiniSoccerAction, MiniSoccerSettings>({
     if (state.phase === 'goal_pause') return botPlayer.id;
     return state.players.every((p) => p.isBot) ? state.players[0].id : null;
   },
+  isGameOver: (state) => state.phase === 'game_over',
+});
+
+// 44. Xếp Gạch Đối Kháng 60fps (7-Bag Tetris Duel with Heart Garbage)
+registerGameEngine<TetrisDuelState, TetrisDuelAction, TetrisDuelSettings>({
+  id: 'tetrisduel',
+  minPlayers: 2,
+  maxPlayers: 2,
+  getDefaultSettings: () => ({ ...DEFAULT_TETRIS_DUEL_SETTINGS }),
+  createInitialState: (players, settings, rng = defaultRng) =>
+    createInitialTetrisDuelState(players, settings, rng),
+  applyAction: (state, action, rng = defaultRng) =>
+    applyTetrisDuelAction(state, action, rng),
+  getNextBotAction: (state) => getNextTetrisDuelBotAction(state),
+  getPendingBotPlayerId: (state) => {
+    if (state.phase === 'game_over') return null;
+    const botPlayer = state.players.find((p) => p.isBot);
+    if (!botPlayer) return null;
+    if (state.phase === 'round_over') return botPlayer.id;
+    if (!state.players.every((p) => p.isBot)) return null;
+    const totalLines = state.players.reduce((s, p) => s + p.lines, 0);
+    if (totalLines > 0 && totalLines % 6 === 0) {
+      const loserIdx = state.roundNumber % 2 === 0 ? 0 : 1;
+      return state.players[loserIdx]?.id ?? null;
+    }
+    const actorIdx = (totalLines + state.roundNumber) % 2;
+    return state.players[actorIdx]?.id ?? null;
+  },
+  isGameOver: (state) => state.phase === 'game_over',
+});
+
+// 45. Bắn Bóng Đôi 60fps (Hex-Grid Bubble Shooter Duel)
+registerGameEngine<BubbleShooterState, BubbleShooterAction, BubbleShooterSettings>({
+  id: 'bubbleshooter',
+  minPlayers: 2,
+  maxPlayers: 2,
+  getDefaultSettings: () => ({ ...DEFAULT_BUBBLE_SHOOTER_SETTINGS }),
+  createInitialState: (players, settings, rng = defaultRng) =>
+    createInitialBubbleShooterState(players, settings, rng),
+  applyAction: (state, action, rng = defaultRng) =>
+    applyBubbleShooterAction(state, action, rng),
+  getNextBotAction: (state) => getNextBubbleShooterBotAction(state),
+  getPendingBotPlayerId: (state) => {
+    if (state.phase === 'game_over') return null;
+    const botPlayer = state.players.find((p) => p.isBot);
+    if (!botPlayer) return null;
+    if (state.phase === 'round_over') return botPlayer.id;
+    if (!state.players.every((p) => p.isBot)) return null;
+    const totalPopped = state.players.reduce((sum, p) => sum + p.popped, 0);
+    return state.players[(totalPopped + state.roundNumber) % state.players.length]?.id ?? null;
+  },
+  isGameOver: (state) => state.phase === 'game_over',
+});
+
+// 46. Đoán Ý Người Thương (84+ Vietnamese Couple Prompts)
+registerGameEngine<LoveMatchState, LoveMatchAction, LoveMatchSettings>({
+  id: 'lovematch',
+  minPlayers: 2,
+  maxPlayers: 2,
+  getDefaultSettings: () => ({ ...DEFAULT_LOVE_MATCH_SETTINGS }),
+  createInitialState: (players, settings, rng = defaultRng) =>
+    createInitialLoveMatchState(players, settings, rng),
+  applyAction: (state, action, rng = defaultRng) =>
+    applyLoveMatchAction(state, action, rng),
+  getNextBotAction: (state) => getNextLoveMatchBotAction(state),
+  getPendingBotPlayerId: (state) => getPendingLoveMatchBotPlayerId(state),
   isGameOver: (state) => state.phase === 'game_over',
 });

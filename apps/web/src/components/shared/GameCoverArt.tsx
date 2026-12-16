@@ -61,6 +61,10 @@ const COVER_PALETTES: Record<string, CoverPalette> = {
   truthordare: { from: '#4C0519', via: '#9D174D', to: '#0F766E', glow: '#F9A8D4' },
   // Sprint 1 (v3.4) Game #43
   minisoccer: { from: '#065F46', via: '#059669', to: '#0284C7', glow: '#6EE7B7' },
+  // Sprint 2 (v3.5) Games #44-#46
+  tetrisduel: { from: '#1E1B4B', via: '#312E81', to: '#86198F', glow: '#38BDF8' },
+  bubbleshooter: { from: '#1E1B4B', via: '#5B21B6', to: '#0E7490', glow: '#F472B6' },
+  lovematch: { from: '#9F1239', via: '#DB2777', to: '#7C3AED', glow: '#FDE68A' },
 };
 
 function MiniCardSvg({
@@ -886,6 +890,185 @@ function renderGameArtwork(gameId: string): ReactNode {
           </g>
           <circle cx="192" cy="44" r="3" fill="#FEF08A" />
           <circle cx="136" cy="46" r="2.2" fill="#FFFFFF" fillOpacity="0.8" />
+        </g>
+      );
+
+    case 'tetrisduel':
+      return (
+        <g>
+          {/* Midnight duel board frame + faint grid */}
+          <rect x="86" y="12" width="148" height="116" rx="12" fill="#0F172A" fillOpacity="0.86" stroke="#818CF8" strokeWidth="2.2" />
+          {[104, 122, 140, 158, 176, 194, 212].map((gx) => (
+            <line key={gx} x1={gx} y1="14" x2={gx} y2="126" stroke="#6366F1" strokeOpacity="0.2" strokeWidth="1" />
+          ))}
+          {[32, 50, 68, 86, 104].map((gy) => (
+            <line key={gy} x1="88" y1={gy} x2="232" y2={gy} stroke="#6366F1" strokeOpacity="0.2" strokeWidth="1" />
+          ))}
+
+          {/* Glowing rose heart-garbage bottom row (gap at col 5) */}
+          {[90, 108, 126, 144, 180, 198, 216].map((bx) => (
+            <g key={bx} transform={`translate(${bx} 107)`}>
+              <rect x="0" y="0" width="16" height="16" rx="3.5" fill="#E11D48" stroke="#FDA4AF" strokeWidth="1.4" />
+              <path
+                d="M8 12.2 C4.5 9.6 4.5 6.3 6.5 6 C7.3 5.9 7.8 6.5 8 7 C8.2 6.5 8.7 5.9 9.5 6 C11.5 6.3 11.5 9.6 8 12.2 Z"
+                fill="#FFE4E6"
+              />
+            </g>
+          ))}
+
+          {/* Stacked neon blocks */}
+          {/* Amber L-blocks left */}
+          <rect x="90" y="89" width="16" height="16" rx="3.5" fill="#F59E0B" stroke="#FEF3C7" strokeWidth="1.3" />
+          <rect x="108" y="89" width="16" height="16" rx="3.5" fill="#F59E0B" stroke="#FEF3C7" strokeWidth="1.3" />
+          <rect x="90" y="71" width="16" height="16" rx="3.5" fill="#F59E0B" stroke="#FEF3C7" strokeWidth="1.3" />
+          {/* Emerald S-blocks center-right */}
+          <rect x="180" y="89" width="16" height="16" rx="3.5" fill="#10B981" stroke="#D1FAE5" strokeWidth="1.3" />
+          <rect x="198" y="89" width="16" height="16" rx="3.5" fill="#10B981" stroke="#D1FAE5" strokeWidth="1.3" />
+          <rect x="198" y="71" width="16" height="16" rx="3.5" fill="#10B981" stroke="#D1FAE5" strokeWidth="1.3" />
+          <rect x="216" y="71" width="16" height="16" rx="3.5" fill="#10B981" stroke="#D1FAE5" strokeWidth="1.3" />
+          {/* Sky O-block far right */}
+          <rect x="216" y="89" width="16" height="16" rx="3.5" fill="#38BDF8" stroke="#E0F2FE" strokeWidth="1.3" />
+
+          {/* Ghost drop preview for falling T-piece */}
+          <line x1="152" y1="54" x2="152" y2="88" stroke="#F0ABFC" strokeOpacity="0.45" strokeWidth="1.5" strokeDasharray="3 3" />
+          <rect x="126" y="89" width="16" height="16" rx="3.5" fill="none" stroke="#F0ABFC" strokeOpacity="0.55" strokeWidth="1.4" strokeDasharray="3 2" />
+          <rect x="144" y="89" width="16" height="16" rx="3.5" fill="none" stroke="#F0ABFC" strokeOpacity="0.55" strokeWidth="1.4" strokeDasharray="3 2" />
+          <rect x="162" y="89" width="16" height="16" rx="3.5" fill="none" stroke="#F0ABFC" strokeOpacity="0.55" strokeWidth="1.4" strokeDasharray="3 2" />
+
+          {/* Falling vibrant neon T-tetromino */}
+          <g>
+            <rect x="144" y="20" width="16" height="16" rx="3.5" fill="#E879F9" stroke="#FDF4FF" strokeWidth="1.5" />
+            <rect x="126" y="38" width="16" height="16" rx="3.5" fill="#D946EF" stroke="#FDF4FF" strokeWidth="1.5" />
+            <rect x="144" y="38" width="16" height="16" rx="3.5" fill="#E879F9" stroke="#FDF4FF" strokeWidth="1.5" />
+            <rect x="162" y="38" width="16" height="16" rx="3.5" fill="#D946EF" stroke="#FDF4FF" strokeWidth="1.5" />
+          </g>
+
+          {/* Left NEXT Cyan I-piece preview pod */}
+          <rect x="30" y="30" width="42" height="78" rx="10" fill="#1E1B4B" fillOpacity="0.72" stroke="#38BDF8" strokeWidth="1.6" />
+          {[40, 56, 72, 88].map((iy) => (
+            <rect key={iy} x="44" y={iy} width="14" height="14" rx="3" fill="#22D3EE" stroke="#ECFEFF" strokeWidth="1.2" />
+          ))}
+
+          {/* Right Duel Attack Spark Pod */}
+          <rect x="248" y="30" width="42" height="78" rx="10" fill="#1E1B4B" fillOpacity="0.72" stroke="#FB7185" strokeWidth="1.6" />
+          <path d="M269 66 C257 57 257 46 264 45 C267 44.5 268.3 46.8 269 48.2 C269.7 46.8 271 44.5 274 45 C281 46 281 57 269 66 Z" fill="#FB7185" />
+          <polygon points="269,72 273,82 283,82 275,88 278,98 269,92 260,98 263,88 255,82 265,82" fill="#FDE047" />
+        </g>
+      );
+
+    case 'bubbleshooter':
+      return (
+        <g>
+          {/* Neon arena frame */}
+          <rect x="44" y="10" width="232" height="120" rx="16" fill="#0F172A" fillOpacity="0.65" stroke="#A78BFA" strokeOpacity="0.75" strokeWidth="2" />
+
+          {/* Hex cluster of glossy pastel-neon candy bubbles */}
+          {[
+            { cx: 74, cy: 28, fill: '#FB7185', rim: '#FFE4E6' },
+            { cx: 102, cy: 28, fill: '#FB7185', rim: '#FFE4E6' },
+            { cx: 130, cy: 28, fill: '#22D3EE', rim: '#CFFAFE' },
+            { cx: 158, cy: 28, fill: '#FACC15', rim: '#FEF9C3' },
+            { cx: 186, cy: 28, fill: '#C084FC', rim: '#F3E8FF' },
+            { cx: 214, cy: 28, fill: '#34D399', rim: '#D1FAE5' },
+            { cx: 242, cy: 28, fill: '#FB923C', rim: '#FFEDD5' },
+            { cx: 88, cy: 50, fill: '#22D3EE', rim: '#CFFAFE' },
+            { cx: 116, cy: 50, fill: '#FACC15', rim: '#FEF9C3' },
+            { cx: 144, cy: 50, fill: '#34D399', rim: '#D1FAE5' },
+            { cx: 172, cy: 50, fill: '#FB7185', rim: '#FFE4E6' },
+            { cx: 200, cy: 50, fill: '#FB7185', rim: '#FFE4E6' },
+            { cx: 228, cy: 50, fill: '#22D3EE', rim: '#CFFAFE' },
+            { cx: 102, cy: 72, fill: '#C084FC', rim: '#F3E8FF' },
+            { cx: 186, cy: 72, fill: '#FB7185', rim: '#FFE4E6' },
+          ].map((b, idx) => (
+            <g key={idx} transform={`translate(${b.cx} ${b.cy})`}>
+              <circle cx="0" cy="0" r="13" fill={b.fill} stroke={b.rim} strokeWidth="1.5" />
+              <ellipse cx="-4.2" cy="-4.5" rx="4.2" ry="2.4" transform="rotate(-32 -4.2 -4.5)" fill="#FFFFFF" fillOpacity="0.72" />
+              <circle cx="4.5" cy="4.5" r="1.6" fill="#FFFFFF" fillOpacity="0.4" />
+            </g>
+          ))}
+
+          {/* Target pop burst ring around rose cluster */}
+          <circle cx="186" cy="60" r="24" fill="none" stroke="#FEF08A" strokeWidth="1.8" strokeDasharray="5 4" strokeOpacity="0.85" />
+          <circle cx="212" cy="70" r="3" fill="#FEF08A" />
+          <circle cx="160" cy="70" r="2.4" fill="#FFFFFF" />
+
+          {/* Dotted wall-bounce aim laser */}
+          <polyline
+            points="160,116 266,80 198,64"
+            fill="none"
+            stroke="#67E8F9"
+            strokeWidth="2.6"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeDasharray="5 6"
+          />
+          <circle cx="266" cy="80" r="4" fill="#67E8F9" />
+
+          {/* Cute heart bubble launcher at bottom center */}
+          <g transform="translate(160 116)">
+            <circle cx="0" cy="0" r="19" fill="#312E81" stroke="#F472B6" strokeWidth="2.4" />
+            <circle cx="0" cy="0" r="13" fill="#F43F5E" stroke="#FFE4E6" strokeWidth="1.6" />
+            <path
+              d="M0 5.5 C-5.5 1.5 -5.5 -3.5 -2.3 -4 C-1 -4.2 -0.3 -3.2 0 -2.4 C0.3 -3.2 1 -4.2 2.3 -4 C5.5 -3.5 5.5 1.5 0 5.5 Z"
+              fill="#FFF1F2"
+            />
+          </g>
+          {/* Next bubble swap orb */}
+          <g transform="translate(124 116)">
+            <circle cx="0" cy="0" r="9.5" fill="#22D3EE" stroke="#ECFEFF" strokeWidth="1.4" />
+            <ellipse cx="-3" cy="-3" rx="3" ry="1.6" transform="rotate(-30 -3 -3)" fill="#FFFFFF" fillOpacity="0.7" />
+          </g>
+        </g>
+      );
+
+    case 'lovematch':
+      return (
+        <g>
+          {/* Radiant center compatibility glow rings */}
+          <circle cx="160" cy="70" r="52" fill="#FDE047" fillOpacity="0.14" />
+          <circle cx="160" cy="70" r="36" fill="none" stroke="#FDE68A" strokeOpacity="0.45" strokeWidth="1.8" strokeDasharray="5 5" />
+
+          {/* Left glowing secret love letter card */}
+          <g transform="translate(100 72) rotate(-12)">
+            <rect x="-42" y="-30" width="84" height="60" rx="11" fill="#FFF1F2" stroke="#FDA4AF" strokeWidth="2.4" />
+            <polyline points="-38,-25 0,4 38,-25" fill="none" stroke="#FB7185" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+            <line x1="-36" y1="24" x2="-12" y2="4" stroke="#FECDD3" strokeWidth="1.6" />
+            <line x1="36" y1="24" x2="12" y2="4" stroke="#FECDD3" strokeWidth="1.6" />
+            <circle cx="0" cy="5" r="11" fill="#E11D48" stroke="#FFF1F2" strokeWidth="2" />
+            <path
+              d="M0 10 C-5 6.4 -5 2 -2.2 1.6 C-1 1.4 -0.3 2.3 0 3 C0.3 2.3 1 1.4 2.2 1.6 C5 2 5 6.4 0 10 Z"
+              fill="#FFFFFF"
+            />
+          </g>
+
+          {/* Right glowing secret love letter card */}
+          <g transform="translate(220 72) rotate(12)">
+            <rect x="-42" y="-30" width="84" height="60" rx="11" fill="#FAF5FF" stroke="#FDE68A" strokeWidth="2.4" />
+            <polyline points="-38,-25 0,4 38,-25" fill="none" stroke="#C084FC" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+            <line x1="-36" y1="24" x2="-12" y2="4" stroke="#E9D5FF" strokeWidth="1.6" />
+            <line x1="36" y1="24" x2="12" y2="4" stroke="#E9D5FF" strokeWidth="1.6" />
+            <circle cx="0" cy="5" r="11" fill="#9333EA" stroke="#FAF5FF" strokeWidth="2" />
+            <path
+              d="M0 10 C-5 6.4 -5 2 -2.2 1.6 C-1 1.4 -0.3 2.3 0 3 C0.3 2.3 1 1.4 2.2 1.6 C5 2 5 6.4 0 10 Z"
+              fill="#FEF08A"
+            />
+          </g>
+
+          {/* Center golden twin-heart match badge */}
+          <g transform="translate(160 66)">
+            <circle cx="0" cy="0" r="24" fill="#9F1239" stroke="#FDE047" strokeWidth="2.8" />
+            <path
+              d="M0 11 C-13 2 -13 -9 -6.2 -10 C-2.8 -10.5 -0.8 -8.2 0 -6.4 C0.8 -8.2 2.8 -10.5 6.2 -10 C13 -9 13 2 0 11 Z"
+              fill="#FDE047"
+            />
+          </g>
+          <rect x="134" y="96" width="52" height="20" rx="10" fill="#FFFBEB" stroke="#F59E0B" strokeWidth="1.8" />
+          <text x="160" y="110" textAnchor="middle" fontSize="11.5" fontWeight="900" fill="#9F1239">100%</text>
+
+          {/* Floating spark stars */}
+          <polygon points="160,18 162.5,24 169,24 163.8,27.8 165.8,34 160,30.2 154.2,34 156.2,27.8 151,24 157.5,24" fill="#FEF08A" />
+          <circle cx="132" cy="30" r="2.6" fill="#FBCFE8" />
+          <circle cx="188" cy="30" r="2.6" fill="#FDE68A" />
         </g>
       );
 

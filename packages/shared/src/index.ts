@@ -47,4 +47,7 @@ export * from './games/hangman/index.js';
 export * from './games/game2048/index.js';
 export * from './games/truthordare/index.js';
 export * from './games/minisoccer/index.js';
+export * from './games/tetrisduel/index.js';
+export * from './games/bubbleshooter/index.js';
+export * from './games/lovematch/index.js';
 export * from './protocol/room.js';

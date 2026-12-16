@@ -17,6 +17,8 @@ import {
   type BilliardsState,
   type BlackjackAction,
   type BlackjackState,
+  type BubbleShooterAction,
+  type BubbleShooterState,
   type CardWarAction,
   type CardWarState,
   type CaroAction,
@@ -44,6 +46,8 @@ import {
   type HangmanState,
   type LiengAction,
   type LiengState,
+  type LoveMatchAction,
+  type LoveMatchState,
   type LudoAction,
   type LudoState,
   type MauBinhAction,
@@ -77,6 +81,8 @@ import {
   type SnakesLaddersState,
   type TaiXiuAction,
   type TaiXiuState,
+  type TetrisDuelAction,
+  type TetrisDuelState,
   type TienLenAction,
   type TienLenMBAction,
   type TienLenMBState,
@@ -96,13 +102,8 @@ import {
   type YahtzeeState,
 } from '@couple-games/shared';
 import { Loader2 } from 'lucide-react';
-import { CoupleDareWheelModal } from './components/CoupleDareWheelModal';
-import { CoupleQuestModal } from './components/CoupleQuestModal';
 import { HubPage } from './components/HubPage';
 import { LandscapeGuard } from './components/LandscapeGuard';
-import { LobbyModal } from './components/LobbyModal';
-import { ScoreboardModal } from './components/ScoreboardModal';
-import { TournamentModal } from './components/TournamentModal';
 import { RoomLobbyView } from './components/monopoly/RoomLobbyView';
 import {
   LandscapeStudioFrame,
@@ -129,6 +130,11 @@ import {
   recordReactionSent,
   useCoupleProgress,
 } from './utils/coupleProgress';
+import {
+  awardPetTreats,
+  getCouplePetSummary,
+  useCouplePet,
+} from './utils/couplePetStore';
 import { recordRecentGame } from './utils/recentGames';
 import {
   loadScoreboard,
@@ -154,6 +160,25 @@ import {
   saveThemeId,
   type CoupleThemeId,
 } from './utils/themes';
+
+const CoupleDareWheelModal = lazy(() =>
+  import('./components/CoupleDareWheelModal').then((m) => ({ default: m.CoupleDareWheelModal }))
+);
+const CoupleQuestModal = lazy(() =>
+  import('./components/CoupleQuestModal').then((m) => ({ default: m.CoupleQuestModal }))
+);
+const LobbyModal = lazy(() =>
+  import('./components/LobbyModal').then((m) => ({ default: m.LobbyModal }))
+);
+const ScoreboardModal = lazy(() =>
+  import('./components/ScoreboardModal').then((m) => ({ default: m.ScoreboardModal }))
+);
+const TournamentModal = lazy(() =>
+  import('./components/TournamentModal').then((m) => ({ default: m.TournamentModal }))
+);
+const CouplePetModal = lazy(() =>
+  import('./components/CouplePetModal').then((m) => ({ default: m.CouplePetModal }))
+);
 
 const MonopolyGame = lazy(() =>
   import('./components/monopoly/MonopolyGame').then((m) => ({ default: m.MonopolyGame }))
@@ -286,6 +311,17 @@ const TruthOrDareGame = lazy(() =>
 const MiniSoccerGame = lazy(() =>
   import('./components/minisoccer/MiniSoccerGame').then((m) => ({ default: m.MiniSoccerGame }))
 );
+const TetrisDuelGame = lazy(() =>
+  import('./components/tetrisduel/TetrisDuelGame').then((m) => ({ default: m.TetrisDuelGame }))
+);
+const BubbleShooterGame = lazy(() =>
+  import('./components/bubbleshooter/BubbleShooterGame').then((m) => ({
+    default: m.BubbleShooterGame,
+  }))
+);
+const LoveMatchGame = lazy(() =>
+  import('./components/lovematch/LoveMatchGame').then((m) => ({ default: m.LoveMatchGame }))
+);
 
 const TERMINAL_PHASES = new Set(['game_over', 'round_over', 'hand_over', 'showdown']);
 
@@ -321,6 +357,7 @@ export function App() {
   const [showScoreboard, setShowScoreboard] = useState(false);
   const [showTournament, setShowTournament] = useState(false);
   const [showQuests, setShowQuests] = useState(false);
+  const [showPetModal, setShowPetModal] = useState(false);
   const [showVictoryConfetti, setShowVictoryConfetti] = useState(false);
   const [dareWheelState, setDareWheelState] = useState<{
     open: boolean;
@@ -340,6 +377,9 @@ export function App() {
     () => getTournamentSummaryLabel(activeTournament),
     [activeTournament]
   );
+  const couplePet = useCouplePet();
+  const petSummary = useMemo(() => getCouplePetSummary(couplePet), [couplePet]);
+  const petHasTreats = couplePet.treats > 0;
   const isDarkTheme = themeId === 'midnight';
 
   const [modalState, setModalState] = useState<{
@@ -486,6 +526,7 @@ export function App() {
 
     const didIWin = Boolean(myPlayerId && winnerId && winnerId === myPlayerId);
     recordGamePlayed(snapshot.gameId, didIWin);
+    awardPetTreats(didIWin ? 3 : 2);
     recordTournamentRoundResult(
       snapshot.gameId,
       winnerId ? (didIWin ? 'p1' : 'p2') : 'draw'
@@ -1029,6 +1070,30 @@ export function App() {
             onAction={(action: MiniSoccerAction) => t.sendAction(action as AnyGameAction)}
           />
         );
+      case 'tetrisduel':
+        return (
+          <TetrisDuelGame
+            {...commonProps}
+            state={snap.gameState as TetrisDuelState}
+            onAction={(action: TetrisDuelAction) => t.sendAction(action as AnyGameAction)}
+          />
+        );
+      case 'bubbleshooter':
+        return (
+          <BubbleShooterGame
+            {...commonProps}
+            state={snap.gameState as BubbleShooterState}
+            onAction={(action: BubbleShooterAction) => t.sendAction(action as AnyGameAction)}
+          />
+        );
+      case 'lovematch':
+        return (
+          <LoveMatchGame
+            {...commonProps}
+            state={snap.gameState as LoveMatchState}
+            onAction={(action: LoveMatchAction) => t.sendAction(action as AnyGameAction)}
+          />
+        );
       default: {
         const meta = getGameMeta(snap.gameId);
         return (
@@ -1095,31 +1160,40 @@ export function App() {
     [myPlayerId]
   );
 
-  const dareWheelModal = (
-    <CoupleDareWheelModal
-      open={dareWheelState.open}
-      onClose={() => setDareWheelState({ open: false })}
-      winnerName={dareWheelState.winnerName}
-      loserName={dareWheelState.loserName}
-    />
-  );
-
   const studioModals = (
-    <>
-      {dareWheelModal}
-      <TournamentModal
-        isOpen={showTournament}
-        onClose={() => setShowTournament(false)}
-        playerName={profile.name}
-        isDark={isDarkTheme}
-        onLaunchTournamentGame={handleLaunchTournamentGame}
-      />
-      <CoupleQuestModal
-        isOpen={showQuests}
-        onClose={() => setShowQuests(false)}
-        isDark={isDarkTheme}
-      />
-    </>
+    <Suspense fallback={null}>
+      {dareWheelState.open && (
+        <CoupleDareWheelModal
+          open={dareWheelState.open}
+          onClose={() => setDareWheelState({ open: false })}
+          winnerName={dareWheelState.winnerName}
+          loserName={dareWheelState.loserName}
+        />
+      )}
+      {showTournament && (
+        <TournamentModal
+          isOpen={showTournament}
+          onClose={() => setShowTournament(false)}
+          playerName={profile.name}
+          isDark={isDarkTheme}
+          onLaunchTournamentGame={handleLaunchTournamentGame}
+        />
+      )}
+      {showQuests && (
+        <CoupleQuestModal
+          isOpen={showQuests}
+          onClose={() => setShowQuests(false)}
+          isDark={isDarkTheme}
+        />
+      )}
+      {showPetModal && (
+        <CouplePetModal
+          isOpen={showPetModal}
+          onClose={() => setShowPetModal(false)}
+          isDark={isDarkTheme}
+        />
+      )}
+    </Suspense>
   );
 
   if (snapshot && myPlayerId && transportRef.current) {
@@ -1235,31 +1309,38 @@ export function App() {
         unclaimedQuestsCount={unclaimedQuestsCount}
         coupleLevel={coupleRank.level}
         activeTournamentSummary={activeTournamentSummary}
+        onOpenPet={() => setShowPetModal(true)}
+        petSummary={petSummary}
+        petHasTreats={petHasTreats}
       />
 
       {modalState.open && (
-        <LobbyModal
-          initialTab={modalState.tab}
-          initialMode={modalState.mode}
-          initialGameId={modalState.gameId}
-          initialRoomCode={modalState.roomCode}
-          initialServerUrl={modalState.serverUrl}
-          serverAvailable={serverAvailable}
-          profile={profile}
-          onUpdateProfile={handleUpdateProfile}
-          onClose={() => setModalState((prev) => ({ ...prev, open: false }))}
-          onCreateRoom={handleCreateRoom}
-          onJoinRoom={handleJoinRoom}
-        />
+        <Suspense fallback={null}>
+          <LobbyModal
+            initialTab={modalState.tab}
+            initialMode={modalState.mode}
+            initialGameId={modalState.gameId}
+            initialRoomCode={modalState.roomCode}
+            initialServerUrl={modalState.serverUrl}
+            serverAvailable={serverAvailable}
+            profile={profile}
+            onUpdateProfile={handleUpdateProfile}
+            onClose={() => setModalState((prev) => ({ ...prev, open: false }))}
+            onCreateRoom={handleCreateRoom}
+            onJoinRoom={handleJoinRoom}
+          />
+        </Suspense>
       )}
 
       {showScoreboard && (
-        <ScoreboardModal
-          open={showScoreboard}
-          onClose={() => setShowScoreboard(false)}
-          data={scoreboardData}
-          onReset={() => setScoreboardData(loadScoreboard())}
-        />
+        <Suspense fallback={null}>
+          <ScoreboardModal
+            open={showScoreboard}
+            onClose={() => setShowScoreboard(false)}
+            data={scoreboardData}
+            onReset={() => setScoreboardData(loadScoreboard())}
+          />
+        </Suspense>
       )}
 
       {studioModals}

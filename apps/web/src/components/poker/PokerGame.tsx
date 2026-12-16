@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import confetti from 'canvas-confetti';
 import {
   REACTION_EMOJIS,
@@ -18,6 +18,7 @@ import {
   HelpCircle,
   History,
   Home,
+  Lightbulb,
   Link2,
   Maximize2,
   MessageCircleHeart,
@@ -32,6 +33,7 @@ import {
 import {
   evaluateHoldemBestFive,
   evaluatePreFlopHoleCards,
+  getNextPokerBotAction,
   getPokerCallAmount,
   getPokerCurrentPlayer,
   getPokerPlayer,
@@ -183,6 +185,8 @@ export function PokerGame({
   const [unreadChat, setUnreadChat] = useState(0);
   const [showRulesModal, setShowRulesModal] = useState(false);
   const [toastError, setToastError] = useState<string | null>(null);
+  const [hintToast, setHintToast] = useState<string | null>(null);
+  const [hintAction, setHintAction] = useState<PokerAction['type'] | null>(null);
   const [copiedInvite, setCopiedInvite] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [confirmRematch, setConfirmRematch] = useState(false);
@@ -197,6 +201,7 @@ export function PokerGame({
   const prevBoardLenRef = useRef<number>(state.communityCards.length);
   const prevHandNumberRef = useRef<number>(state.handNumber);
   const celebratedShowdownRef = useRef<string>('');
+  const hintTimerRef = useRef<number | null>(null);
   const seenReactionIds = useRef<Set<string>>(
     new Set(snapshot.recentReactions.map((r) => r.id))
   );
@@ -247,7 +252,7 @@ export function PokerGame({
     }
   }, [actingPlayerId, state.handNumber, needsLocalPrivacy]);
 
-  // Live best-hand hint badge (Pre-Flop pair/high hint, Flop/Turn/River exact Hold'em rank!)
+  // Live best-hand strength pill (Pre-Flop pair/high hint, Flop/Turn/River exact Hold'em 5-card rank!)
   const liveHandHint = useMemo(() => {
     if (myPlayer.cards.length < 2) return null;
     try {
@@ -255,20 +260,66 @@ export function PokerGame({
         const best = evaluateHoldemBestFive([...myPlayer.cards, ...state.communityCards]);
         return {
           badge: best.shortBadge,
+          label: best.label,
           categoryRank: best.categoryRank,
+          isFullFive: true,
           bestIds: new Set(best.bestFiveCardIds),
         };
       }
       const pre = evaluatePreFlopHoleCards(myPlayer.cards);
       return {
         badge: pre.shortBadge,
+        label: pre.shortBadge,
         categoryRank: pre.strength >= 0.78 ? 3 : pre.strength >= 0.55 ? 1 : 0,
+        isFullFive: false,
         bestIds: new Set<string>(),
       };
     } catch {
       return null;
     }
   }, [myPlayer.cards, state.communityCards]);
+
+  // Auto-clear Smart Hint on turn/hand/phase change & unmount
+  useEffect(() => {
+    setHintToast(null);
+    setHintAction(null);
+  }, [state.turnCount, state.handNumber, state.phase]);
+
+  useEffect(() => {
+    return () => {
+      if (hintTimerRef.current !== null) window.clearTimeout(hintTimerRef.current);
+    };
+  }, []);
+
+  // On-demand Smart Advice — runs getNextPokerBotAction STRICTLY on button click (0 render-time AI!)
+  const handleSmartHint = useCallback(() => {
+    if (!isMyTurn || state.phase === 'showdown') return;
+    const simulatedState: PokerState = {
+      ...state,
+      players: state.players.map((p) => (p.id === myPlayer.id ? { ...p, isBot: true } : p)),
+    };
+    const suggested = getNextPokerBotAction(simulatedState);
+    let msg = '💡 Gợi ý: Xem xét kỹ bài chung và Pot trước khi cược!';
+    if (suggested?.type === 'CHECK') {
+      msg = '💡 Gợi ý: Xem bài (Check) — Miễn phí qua vòng!';
+    } else if (suggested?.type === 'CALL') {
+      msg = `💡 Gợi ý: Theo (Call ${Math.min(myPlayer.chips, toCall)} xu)!`;
+    } else if (suggested?.type === 'RAISE') {
+      msg = `💡 Gợi ý: Tố thêm (Raise +${suggested.amount} xu)!`;
+    } else if (suggested?.type === 'ALL_IN') {
+      msg = '💡 Gợi ý: Tất tay (All-In) — Tay bài cực mạnh!';
+    } else if (suggested?.type === 'FOLD') {
+      msg = '💡 Gợi ý: Bỏ bài (Fold) — Bảo toàn xu cho ván sau!';
+    }
+    setHintToast(msg);
+    setHintAction(suggested?.type ?? null);
+    if (hintTimerRef.current !== null) window.clearTimeout(hintTimerRef.current);
+    hintTimerRef.current = window.setTimeout(() => {
+      setHintToast(null);
+      setHintAction(null);
+      hintTimerRef.current = null;
+    }, 3600);
+  }, [isMyTurn, myPlayer.chips, myPlayer.id, state, toCall]);
 
   // Fullscreen sync
   useEffect(() => {
@@ -718,7 +769,12 @@ export function PokerGame({
                     key={`${state.handNumber}_board_${cid}`}
                     cardId={cid}
                     variant="board"
-                    highlight={winningBestSet.has(cid)}
+                    highlight={
+                      winningBestSet.has(cid) ||
+                      (state.phase !== 'showdown' &&
+                        showMyCardsFaceUp &&
+                        Boolean(liveHandHint?.isFullFive && liveHandHint.bestIds.has(cid)))
+                    }
                     animClass="anim-card-from-top"
                     animDelayMs={idx < 3 ? idx * 80 : 0}
                   />
@@ -790,7 +846,12 @@ export function PokerGame({
                     faceDown={!showMyCardsFaceUp}
                     variant="hole"
                     tiltClass={idx === 0 ? '-rotate-4' : 'rotate-4'}
-                    highlight={isMySeatWinner || (showMyCardsFaceUp && winningBestSet.has(cid))}
+                    highlight={
+                      isMySeatWinner ||
+                      (showMyCardsFaceUp &&
+                        (winningBestSet.has(cid) ||
+                          Boolean(liveHandHint?.isFullFive && liveHandHint.bestIds.has(cid))))
+                    }
                     animClass="anim-card-from-bottom"
                     animDelayMs={idx * 75}
                   />
@@ -800,15 +861,19 @@ export function PokerGame({
               <div className="flex flex-col gap-1 min-w-0 pb-0.5">
                 {showMyCardsFaceUp && liveHandHint && (
                   <div
-                    className={`inline-flex items-center self-start px-2 [@media(min-height:520px)]:px-2.5 py-0.5 rounded-lg border text-[10px] [@media(min-height:520px)]:text-xs font-black whitespace-nowrap ${
+                    title={liveHandHint.label}
+                    className={`inline-flex items-center gap-1 self-start px-2 [@media(min-height:520px)]:px-2.5 py-0.5 rounded-full border text-[10px] [@media(min-height:520px)]:text-xs font-black whitespace-nowrap shadow-sm ${
                       liveHandHint.categoryRank >= 5
-                        ? 'bg-gradient-to-r from-amber-400 via-orange-500 to-rose-500 text-white border-amber-200 shadow-sm'
+                        ? 'bg-gradient-to-r from-amber-400 via-orange-500 to-rose-500 text-white border-amber-200'
                         : liveHandHint.categoryRank >= 2
                           ? 'bg-gradient-to-r from-emerald-500 to-teal-500 text-white border-emerald-200'
-                          : 'bg-black/40 text-amber-100 border-amber-300/35'
+                          : 'bg-slate-950/75 text-amber-100 border-amber-300/45'
                     }`}
                   >
-                    {liveHandHint.badge}
+                    <span className="hidden sm:inline text-[9px] uppercase tracking-wider opacity-85">
+                      {liveHandHint.isFullFive ? '5 lá:' : 'Tay:'}
+                    </span>
+                    <span>{liveHandHint.badge}</span>
                   </div>
                 )}
 
@@ -854,14 +919,26 @@ export function PokerGame({
             >
               {isMyTurn ? (
                 <>
-                  {/* Primary Actions + Quick Raises */}
+                  {/* Primary Actions + Quick Raises + On-Demand Smart Hint */}
                   <div className="flex items-center gap-1 flex-wrap justify-end">
+                    <button
+                      type="button"
+                      onClick={handleSmartHint}
+                      title="Gợi ý quyết định Poker thông minh"
+                      className="px-2 sm:px-2.5 py-1.5 [@media(min-height:520px)]:py-2 rounded-xl bg-amber-300 hover:bg-amber-200 border border-amber-100 text-slate-950 font-black text-[11px] [@media(min-height:520px)]:text-xs shadow-sm inline-flex items-center gap-1 cursor-pointer transition active:scale-95 whitespace-nowrap"
+                    >
+                      <Lightbulb className="w-3.5 h-3.5 text-amber-800 shrink-0" />
+                      <span>Gợi ý</span>
+                    </button>
+
                     <button
                       type="button"
                       onClick={() =>
                         void dispatchAction({ type: 'FOLD', playerId: myPlayer.id })
                       }
-                      className="px-2 sm:px-3 py-1.5 [@media(min-height:520px)]:py-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-500/60 text-slate-100 font-black text-[11px] [@media(min-height:520px)]:text-xs shadow-sm cursor-pointer transition active:scale-95 whitespace-nowrap"
+                      className={`px-2 sm:px-3 py-1.5 [@media(min-height:520px)]:py-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-500/60 text-slate-100 font-black text-[11px] [@media(min-height:520px)]:text-xs shadow-sm cursor-pointer transition active:scale-95 whitespace-nowrap ${
+                        hintAction === 'FOLD' ? 'ring-2 ring-amber-300 animate-pulse' : ''
+                      }`}
                     >
                       🙈 Úp bài
                     </button>
@@ -875,7 +952,11 @@ export function PokerGame({
                             : { type: 'CALL', playerId: myPlayer.id }
                         )
                       }
-                      className="px-2.5 sm:px-4 py-1.5 [@media(min-height:520px)]:py-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:brightness-110 text-white font-black text-[11px] [@media(min-height:520px)]:text-xs shadow-md inline-flex items-center gap-1 cursor-pointer transition active:scale-95 whitespace-nowrap"
+                      className={`px-2.5 sm:px-4 py-1.5 [@media(min-height:520px)]:py-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:brightness-110 text-white font-black text-[11px] [@media(min-height:520px)]:text-xs shadow-md inline-flex items-center gap-1 cursor-pointer transition active:scale-95 whitespace-nowrap ${
+                        hintAction === 'CHECK' || hintAction === 'CALL'
+                          ? 'ring-2 ring-amber-300 animate-pulse'
+                          : ''
+                      }`}
                     >
                       {toCall === 0 ? (
                         <span>👀 Xem</span>
@@ -903,7 +984,9 @@ export function PokerGame({
                           }
                           className={`px-2 py-1.5 [@media(min-height:520px)]:py-2 rounded-xl border font-black text-[10px] [@media(min-height:520px)]:text-xs transition whitespace-nowrap ${
                             canAfford
-                              ? 'bg-amber-400/20 hover:bg-amber-400/35 border-amber-300/70 text-amber-100 cursor-pointer active:scale-95'
+                              ? `bg-amber-400/20 hover:bg-amber-400/35 border-amber-300/70 text-amber-100 cursor-pointer active:scale-95 ${
+                                  hintAction === 'RAISE' ? 'ring-2 ring-amber-300' : ''
+                                }`
                               : 'bg-black/25 border-white/10 text-white/30 cursor-not-allowed'
                           }`}
                         >
@@ -918,7 +1001,9 @@ export function PokerGame({
                       onClick={() =>
                         void dispatchAction({ type: 'ALL_IN', playerId: myPlayer.id })
                       }
-                      className="px-2.5 sm:px-3.5 py-1.5 [@media(min-height:520px)]:py-2 rounded-xl bg-gradient-to-r from-amber-500 via-orange-500 to-rose-600 hover:brightness-110 disabled:opacity-40 text-white font-black text-[11px] [@media(min-height:520px)]:text-xs shadow-md inline-flex items-center gap-1 cursor-pointer transition active:scale-95 whitespace-nowrap"
+                      className={`px-2.5 sm:px-3.5 py-1.5 [@media(min-height:520px)]:py-2 rounded-xl bg-gradient-to-r from-amber-500 via-orange-500 to-rose-600 hover:brightness-110 disabled:opacity-40 text-white font-black text-[11px] [@media(min-height:520px)]:text-xs shadow-md inline-flex items-center gap-1 cursor-pointer transition active:scale-95 whitespace-nowrap ${
+                        hintAction === 'ALL_IN' ? 'ring-2 ring-amber-200 animate-pulse' : ''
+                      }`}
                     >
                       <Flame className="w-3.5 h-3.5 shrink-0" />
                       Tất tay
@@ -967,6 +1052,13 @@ export function PokerGame({
               </div>
             ))}
           </div>
+
+          {/* Smart Hint Toast (pointer-events-none, zero backdrop-filter!) */}
+          {hintToast && (
+            <div className="pointer-events-none absolute top-3 left-1/2 -translate-x-1/2 z-30 px-3.5 py-1 rounded-2xl bg-slate-950/95 border border-amber-300/85 text-amber-100 text-[11px] sm:text-xs font-black shadow-xl anim-tile-pop max-w-[92vw] truncate">
+              {hintToast}
+            </div>
+          )}
 
           {/* Toast Error */}
           {toastError && (

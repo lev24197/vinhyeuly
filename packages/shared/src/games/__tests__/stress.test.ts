@@ -204,6 +204,21 @@ const STRESS_PROFILES: Partial<Record<string, StressProfile>> = {
     maxSteps: 60,
     getSettings: () => ({ targetScore: 5 }),
   },
+  tetrisduel: {
+    matches: 4,
+    maxSteps: 80,
+    getSettings: () => ({ targetWins: 2 }),
+  },
+  bubbleshooter: {
+    matches: 4,
+    maxSteps: 80,
+    getSettings: () => ({ targetWins: 2 }),
+  },
+  lovematch: {
+    matches: 4,
+    maxSteps: 60,
+    getSettings: () => ({ totalRounds: 6 }),
+  },
 };
 
 // Games/phases where multiple players are explicitly permitted to submit actions simultaneously
@@ -222,15 +237,18 @@ function isSimultaneousPhase(gameId: string, state: Record<string, unknown>): bo
   if (gameId === 'game2048' && phase === 'playing') return true;
   if (gameId === 'pong') return true;
   if (gameId === 'minisoccer') return true;
+  if (gameId === 'tetrisduel') return true;
+  if (gameId === 'bubbleshooter') return true;
+  if (gameId === 'lovematch' && (phase === 'answering' || phase === 'reveal')) return true;
   return false;
 }
 
 describe('Multi-Game Dispatch Fuzz & Invariant Stress Suite', () => {
   const registeredIds = getRegisteredGameIds();
 
-  it('registers EVERY SINGLE ONE of the 43 games from ALL_GAME_IDS in dispatch.ts', () => {
-    expect(ALL_GAME_IDS.length).toBe(43);
-    expect(registeredIds.length).toBe(43);
+  it('registers EVERY SINGLE ONE of the 46 games from ALL_GAME_IDS in dispatch.ts', () => {
+    expect(ALL_GAME_IDS.length).toBe(46);
+    expect(registeredIds.length).toBe(46);
     for (const id of ALL_GAME_IDS) {
       expect(registeredIds, `Missing dispatch registration for ${id}`).toContain(id);
     }

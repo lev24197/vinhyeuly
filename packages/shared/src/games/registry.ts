@@ -41,7 +41,10 @@ export type GameId =
   | 'hangman'
   | 'game2048'
   | 'truthordare'
-  | 'minisoccer';
+  | 'minisoccer'
+  | 'tetrisduel'
+  | 'bubbleshooter'
+  | 'lovematch';
 
 export const ALL_GAME_IDS: readonly GameId[] = [
   'monopoly',
@@ -87,6 +90,9 @@ export const ALL_GAME_IDS: readonly GameId[] = [
   'game2048',
   'truthordare',
   'minisoccer',
+  'tetrisduel',
+  'bubbleshooter',
+  'lovematch',
 ] as const;
 
 export type GameCategory = 'card' | 'board' | 'folk' | 'arcade' | 'couple';
@@ -870,6 +876,57 @@ export const COUPLE_GAMES: CoupleGameMeta[] = [
     accentFrom: '#10B981',
     accentTo: '#06B6D4',
     tags: ['60fps siêu mượt', 'Sút Mạnh Dash', 'Vật phẩm tăng tốc'],
+  },
+  {
+    id: 'tetrisduel',
+    name: 'Xếp Gạch Đối Kháng 60fps',
+    subtitle: '7-Bag • Combo Gửi Gạch Tim',
+    description:
+      'Xếp gạch 10×20 tốc độ 60fps có ô Giữ (Hold), xem trước 3 khối và bóng rơi chuẩn! Ăn 2–4 hàng cùng lúc để gửi gạch tim hồng sang bàn đối thủ — thắng BO3 siêu kịch tính!',
+    emoji: '🧱',
+    status: 'available',
+    playersLabel: '2 người (đấu Bot hoặc Online)',
+    durationLabel: '3 – 6 phút',
+    minPlayers: 2,
+    maxPlayers: 2,
+    category: 'arcade',
+    accentFrom: '#EC4899',
+    accentTo: '#8B5CF6',
+    tags: ['60fps đối kháng', 'Gửi gạch tim', 'Giữ khối & Bóng rơi'],
+  },
+  {
+    id: 'bubbleshooter',
+    name: 'Bắn Bóng Đôi 60fps',
+    subtitle: 'Lưới Lục Giác • Tia Ngắm Dội Tường',
+    description:
+      'Kéo ngắm tia laser dội tường siêu chuẩn, nổ chuỗi 3+ bóng kẹo pastel để thả rơi cả mảng bóng và bắn bóng phạt sang sân người thương trong cuộc đua 60fps cực đã!',
+    emoji: '🔮',
+    status: 'available',
+    playersLabel: '2 người (đấu Bot hoặc Online)',
+    durationLabel: '3 – 6 phút',
+    minPlayers: 2,
+    maxPlayers: 2,
+    category: 'arcade',
+    accentFrom: '#06B6D4',
+    accentTo: '#EC4899',
+    tags: ['Tia ngắm dội tường', 'Nổ chuỗi rớt bóng', '60fps siêu mượt'],
+  },
+  {
+    id: 'lovematch',
+    name: 'Đoán Ý Người Thương',
+    subtitle: '84+ Câu Hỏi • Thước Đo Tâm Đầu Ý Hợp',
+    description:
+      '84 câu hỏi tiếng Việt cực ngọt, hài hước và sâu sắc với 2 chế độ "Ai hay... hơn?" & "Đoán gu người thương"! Chọn bí mật rồi cùng mở khóa độ ăn ý 0–100%!',
+    emoji: '💌',
+    status: 'available',
+    playersLabel: '2 người (đấu Bot hoặc Online)',
+    durationLabel: '5 – 10 phút',
+    minPlayers: 2,
+    maxPlayers: 2,
+    category: 'couple',
+    accentFrom: '#FF6B8B',
+    accentTo: '#F43F5E',
+    tags: ['84+ câu hỏi Việt', 'Chọn bí mật', 'Thước đo 100%'],
   },
 ];
 

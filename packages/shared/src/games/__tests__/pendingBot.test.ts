@@ -51,11 +51,11 @@ const ALL_HUMANS: CreatePlayerInput[] = [
   { id: 'h_2', name: 'Ly', avatarId: 'bunny', color: '#EA580C', isBot: false },
 ];
 
-describe('O(1) Pending Bot Turn Detection across all 43 registered games', () => {
+describe('O(1) Pending Bot Turn Detection across all 46 registered games', () => {
   const allGameIds = getRegisteredGameIds();
 
-  it('covers all 43 registered games', () => {
-    expect(allGameIds.length).toBe(43);
+  it('covers all 46 registered games', () => {
+    expect(allGameIds.length).toBe(46);
   });
 
   it('returns null/false for null/invalid states and all-human initial states across all 42 games', () => {

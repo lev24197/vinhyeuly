@@ -8,6 +8,7 @@ import {
   classifyTienLenMBCombo,
   formatTienLenMBCardLabel,
   getAvatarById,
+  getNextTienLenMBBotAction,
   getTienLenMBCardInfo,
   getTienLenMBCurrentPlayer,
   getTienLenMBPlayer,
@@ -28,6 +29,7 @@ import {
   Crown,
   HelpCircle,
   Home,
+  Lightbulb,
   Link2,
   Maximize2,
   MessageCircleHeart,
@@ -63,7 +65,7 @@ export interface TienLenMBGameProps {
   onLeave: () => void;
 }
 
-type HandSortMode = 'value' | 'suit' | 'color';
+type HandSortMode = 'value' | 'suit' | 'groups';
 
 function sortHandForMode(cards: number[], mode: HandSortMode): number[] {
   if (mode === 'value') return sortTienLenMBCards(cards);
@@ -75,11 +77,19 @@ function sortHandForMode(cards: number[], mode: HandSortMode): number[] {
       return ia.rank - ib.rank;
     });
   }
+  const rankCounts = new Map<number, number>();
+  for (const cid of cards) {
+    const r = getTienLenMBCardInfo(cid).rank;
+    rankCounts.set(r, (rankCounts.get(r) ?? 0) + 1);
+  }
   return [...cards].sort((a, b) => {
     const ia = getTienLenMBCardInfo(a);
     const ib = getTienLenMBCardInfo(b);
-    if (ia.color !== ib.color) return ia.color === 'black' ? -1 : 1;
+    const ca = rankCounts.get(ia.rank) ?? 1;
+    const cb = rankCounts.get(ib.rank) ?? 1;
+    if (ca !== cb) return cb - ca;
     if (ia.rank !== ib.rank) return ia.rank - ib.rank;
+    if (ia.color !== ib.color) return ia.color === 'black' ? -1 : 1;
     return ia.suit - ib.suit;
   });
 }
@@ -196,12 +206,17 @@ export function TienLenMBGame({
     Array<{ id: string; emoji: string; playerName: string; leftPct: number }>
   >([]);
   const [unreadChat, setUnreadChat] = useState(0);
+  const [hintToast, setHintToast] = useState<string | null>(null);
+  const [comboRibbon, setComboRibbon] = useState<{ id: number; text: string } | null>(null);
 
   const seenReactionIdsRef = useRef<Set<string>>(new Set());
   const seenChatCountRef = useRef(snapshot.chat.length);
   const lastBannerRef = useRef<string | null>(null);
   const lastPhaseRef = useRef(state.phase);
   const lastTurnRef = useRef(state.turnCount);
+  const hintTimerRef = useRef<number | null>(null);
+  const comboRibbonTimerRef = useRef<number | null>(null);
+  const lastRibbonKeyRef = useRef<string>('');
 
   const me = useMemo(() => getTienLenMBPlayer(state, myPlayerId), [state, myPlayerId]);
   const currentPlayer = useMemo(() => getTienLenMBCurrentPlayer(state), [state]);
@@ -256,6 +271,52 @@ export function TienLenMBGame({
       lastBannerRef.current = null;
     }
   }, [state.lastBanner]);
+
+  // Dramatic 1.4s Combo Callout Ribbon (zero backdrop-filter!)
+  useEffect(() => {
+    const key = `${state.roundNumber}_${state.turnCount}_${state.lastBanner ?? ''}_${state.tableCombo?.type ?? ''}_${state.tableCombo?.length ?? 0}`;
+    if (key === lastRibbonKeyRef.current) return;
+    lastRibbonKeyRef.current = key;
+
+    let text: string | null = null;
+    if (state.lastBanner?.includes('TỚI TRẮNG')) {
+      text = '👑 TỚI TRẮNG!';
+    } else if (state.lastBanner?.includes('CHẶT')) {
+      text = '🔥 CHẶT HEO!';
+    } else if (state.tableCombo?.type === 'four_of_kind') {
+      text = '⚡ TỨ QUÝ!';
+    } else if (state.tableCombo?.type === 'double_seq') {
+      const pairs = Math.max(3, Math.floor(state.tableCombo.length / 2));
+      text = `🔥 ${pairs} ĐÔI THÔNG!`;
+    } else if (state.tableCombo?.type === 'straight' && state.tableCombo.length >= 3) {
+      text =
+        state.tableCombo.length >= 5
+          ? `🌟 SẢNH ĐỒNG CHẤT ${state.tableCombo.length} LÁ!`
+          : '🌟 SẢNH ĐỒNG CHẤT!';
+    }
+
+    if (!text) return;
+    if (comboRibbonTimerRef.current !== null) {
+      window.clearTimeout(comboRibbonTimerRef.current);
+    }
+    setComboRibbon({ id: Date.now(), text });
+    comboRibbonTimerRef.current = window.setTimeout(() => {
+      setComboRibbon(null);
+      comboRibbonTimerRef.current = null;
+    }, 1400);
+  }, [state.roundNumber, state.turnCount, state.lastBanner, state.tableCombo]);
+
+  // Clear hint toast on turn/round/phase change & cleanup timers on unmount
+  useEffect(() => {
+    setHintToast(null);
+  }, [state.turnCount, state.roundNumber, state.phase]);
+
+  useEffect(() => {
+    return () => {
+      if (hintTimerRef.current !== null) window.clearTimeout(hintTimerRef.current);
+      if (comboRibbonTimerRef.current !== null) window.clearTimeout(comboRibbonTimerRef.current);
+    };
+  }, []);
 
   useEffect(() => {
     if (state.phase === 'round_over' && lastPhaseRef.current !== 'round_over') {
@@ -451,12 +512,41 @@ export function TienLenMBGame({
 
   const cycleSort = () => {
     setSortMode((prev) =>
-      prev === 'value' ? 'suit' : prev === 'suit' ? 'color' : 'value'
+      prev === 'value' ? 'suit' : prev === 'suit' ? 'groups' : 'value'
     );
   };
 
   const sortLabel =
-    sortMode === 'value' ? 'Giá trị' : sortMode === 'suit' ? 'Theo chất' : 'Đỏ / Đen';
+    sortMode === 'value' ? '🔢 Số' : sortMode === 'suit' ? '♠️ Chất' : '🃏 Bộ';
+
+  // On-demand 1-tap Smart Move Hint — computed STRICTLY on click (0 render-time AI!)
+  const handleSmartHint = useCallback(() => {
+    if (!isMyTurn || !me || state.phase !== 'playing') return;
+    const simulatedState: TienLenMBState = {
+      ...state,
+      players: state.players.map((p) => (p.id === me.id ? { ...p, isBot: true } : p)),
+    };
+    const suggested = getNextTienLenMBBotAction(simulatedState);
+    let msg = '💡 Chưa có nước đi gợi ý phù hợp.';
+    if (suggested?.type === 'play_cards' && suggested.cardIds.length > 0) {
+      setSelectedIds(suggested.cardIds);
+      const combo = classifyTienLenMBCombo(suggested.cardIds);
+      const preview = suggested.cardIds.map(formatTienLenMBCardLabel).join(' ');
+      msg = combo
+        ? `💡 Gợi ý: Đánh ${combo.label} (${preview})`
+        : `💡 Gợi ý: Đánh ${preview}`;
+      soundManager.playCard();
+    } else if (suggested?.type === 'pass_turn') {
+      setSelectedIds([]);
+      msg = '💡 Gợi ý: Nên Bỏ Lượt để giữ bài mạnh!';
+    }
+    setHintToast(msg);
+    if (hintTimerRef.current !== null) window.clearTimeout(hintTimerRef.current);
+    hintTimerRef.current = window.setTimeout(() => {
+      setHintToast(null);
+      hintTimerRef.current = null;
+    }, 3600);
+  }, [isMyTurn, me, state]);
 
   // Responsive card overlap so 13 cards always fit cleanly on 667x375 & 844x390
   const fanOverlapClass =
@@ -645,9 +735,26 @@ export function TienLenMBGame({
             <span className="truncate max-w-[86vw]">{requirement.badge}</span>
           </div>
 
-          {/* Dramatic Event Banner */}
-          {state.lastBanner && (
-            <div className="px-3.5 py-1 rounded-full bg-gradient-to-r from-amber-500 via-rose-500 to-amber-500 text-white text-xs [@media(min-height:520px)]:text-sm font-black tracking-wide shadow-lg border border-white/50 animate-bounce">
+          {/* Dramatic 1.4s Combo Callout Ribbon (zero backdrop-filter!) */}
+          {comboRibbon && (
+            <div
+              key={comboRibbon.id}
+              className="pointer-events-none absolute top-1 left-1/2 -translate-x-1/2 z-30 anim-tile-pop px-4 py-1 rounded-full bg-gradient-to-r from-amber-500 via-rose-500 to-purple-500 text-white text-xs [@media(min-height:520px)]:text-sm font-black tracking-wide shadow-[0_0_24px_rgba(245,158,11,0.75)] border border-amber-200 whitespace-nowrap"
+            >
+              {comboRibbon.text}
+            </div>
+          )}
+
+          {/* Smart Hint Toast (zero backdrop-filter!) */}
+          {hintToast && (
+            <div className="pointer-events-none absolute bottom-1 left-1/2 -translate-x-1/2 z-30 px-3.5 py-1 rounded-2xl bg-slate-950/95 border border-amber-300/85 text-amber-100 text-[11px] sm:text-xs font-black shadow-xl anim-tile-pop max-w-[92vw] truncate">
+              {hintToast}
+            </div>
+          )}
+
+          {/* Dramatic Event Banner (suppressed while comboRibbon displays to avoid clutter) */}
+          {state.lastBanner && !comboRibbon && (
+            <div className="px-3.5 py-1 rounded-full bg-gradient-to-r from-amber-500 via-rose-500 to-amber-500 text-white text-xs [@media(min-height:520px)]:text-sm font-black tracking-wide shadow-lg border border-white/50">
               {state.lastBanner}
             </div>
           )}
@@ -772,13 +879,25 @@ export function TienLenMBGame({
             </div>
 
             <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
+              {isMyTurn && state.phase === 'playing' && (
+                <button
+                  type="button"
+                  onClick={handleSmartHint}
+                  title="Gợi ý nước đi thông minh"
+                  className="h-7 [@media(min-height:520px)]:h-8 px-2 sm:px-2.5 rounded-lg bg-amber-300 hover:bg-amber-200 text-slate-950 border border-amber-100 inline-flex items-center gap-1 text-[11px] font-black cursor-pointer shrink-0"
+                >
+                  <Lightbulb className="w-3.5 h-3.5 text-amber-800" />
+                  <span>Gợi ý</span>
+                </button>
+              )}
               <button
                 type="button"
                 onClick={cycleSort}
-                className="h-7 [@media(min-height:520px)]:h-8 px-2 sm:px-2.5 rounded-lg bg-white/12 hover:bg-white/20 border border-white/15 inline-flex items-center gap-1 text-[11px] font-bold cursor-pointer"
+                title="Đổi kiểu xếp bài (Số / Chất / Bộ)"
+                className="h-7 [@media(min-height:520px)]:h-8 px-1.5 sm:px-2.5 rounded-lg bg-white/12 hover:bg-white/20 border border-white/15 inline-flex items-center gap-1 text-[10px] sm:text-[11px] font-bold cursor-pointer whitespace-nowrap"
               >
-                <ArrowUpDown className="w-3.5 h-3.5" />
-                <span className="hidden min-[520px]:inline">{sortLabel}</span>
+                <ArrowUpDown className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
+                <span>{sortLabel}</span>
               </button>
               <button
                 type="button"
