@@ -118,6 +118,11 @@ const COVER_PALETTES: Record<string, CoverPalette> = {
   hearts: { from: '#1E1B4B', via: '#881337', to: '#BE123C', glow: '#FDA4AF' },
   pinball: { from: '#09091F', via: '#312E81', to: '#BE185D', glow: '#38BDF8' },
   xocdia: { from: '#7F1D1D', via: '#B91C1C', to: '#CA8A04', glow: '#FEF08A' },
+  // Sprint 16 (v4.8 — 92/92!)
+  spades: { from: '#0F172A', via: '#1E3A8A', to: '#065F46', glow: '#93C5FD' },
+  backgammon: { from: '#451A03', via: '#78350F', to: '#92400E', glow: '#FDE68A' },
+  basketball: { from: '#7C2D12', via: '#EA580C', to: '#312E81', glow: '#FDE047' },
+  liarsdice: { from: '#29150A', via: '#78350F', to: '#064E3B', glow: '#FDE047' },
 };
 
 function MiniCardSvg({
@@ -3300,6 +3305,248 @@ function renderGameArtwork(gameId: string): ReactNode {
           <polygon points="274,76 276.2,81.5 282,81.5 277.4,84.8 279,90 274,86.8 269,90 270.6,84.8 266,81.5 271.8,81.5" fill="#FEF08A" />
           <circle cx="88" cy="54" r="3.5" fill="#FDE047" />
           <circle cx="268" cy="36" r="3" fill="#FDE68A" />
+        </g>
+      );
+
+    case 'spades':
+      return (
+        <g>
+          {/* Midnight Navy & Emerald Casino Felt Arc */}
+          <ellipse cx="160" cy="78" rx="132" ry="50" fill="#0F172A" fillOpacity="0.62" stroke="#93C5FD" strokeOpacity="0.45" strokeWidth="2.2" />
+          <ellipse cx="160" cy="78" rx="118" ry="40" fill="none" stroke="#34D399" strokeOpacity="0.35" strokeWidth="1.2" strokeDasharray="6 4" />
+
+          {/* Silver Metallic Halo Behind Trump Cards */}
+          <circle cx="146" cy="64" r="46" fill="#1E3A8A" fillOpacity="0.42" stroke="#CBD5E1" strokeOpacity="0.6" strokeWidth="1.8" />
+
+          {/* Hero Fanned K♠ & A♠ Trump Cards */}
+          <g transform="translate(122 68) rotate(-14)">
+            <rect x="-24" y="-34" width="48" height="68" rx="7" fill="#F8FAFC" stroke="#94A3B8" strokeWidth="2" />
+            <rect x="-19" y="-29" width="38" height="58" rx="4.5" fill="none" stroke="#CBD5E1" strokeWidth="1.1" />
+            <text x="-15" y="-15" fontSize="13" fontWeight="900" fill="#0F172A">K</text>
+            <text x="-14" y="-3" fontSize="11" fill="#0F172A">♠</text>
+            <text x="0" y="14" textAnchor="middle" fontSize="26" fill="#0F172A">♠</text>
+          </g>
+
+          <g transform="translate(162 62) rotate(8)">
+            <rect x="-26" y="-36" width="52" height="72" rx="7" fill="#FFFFFF" stroke="#FDE047" strokeWidth="2.4" />
+            <rect x="-21" y="-31" width="42" height="62" rx="4.5" fill="none" stroke="#93C5FD" strokeWidth="1.2" />
+            <text x="-16" y="-16" fontSize="14" fontWeight="900" fill="#0F172A">A</text>
+            <text x="-15" y="-3" fontSize="12" fill="#0F172A">♠</text>
+            <text x="0" y="15" textAnchor="middle" fontSize="30" fill="#0F172A">♠</text>
+            <text x="16" y="27" textAnchor="end" fontSize="12" fontWeight="900" fill="#0F172A">A</text>
+          </g>
+
+          {/* Golden BID 5 Bidding Chip (right) */}
+          <g transform="translate(242 80)">
+            <circle cx="0" cy="0" r="24" fill="#B45309" stroke="#FEF08A" strokeWidth="2.6" />
+            <circle cx="0" cy="0" r="18" fill="#F59E0B" stroke="#FFFBEB" strokeWidth="1.4" strokeDasharray="5 3" />
+            <text x="0" y="-2" textAnchor="middle" fontSize="8.5" fontWeight="900" fill="#451A03">BID</text>
+            <text x="0" y="11" textAnchor="middle" fontSize="13.5" fontWeight="900" fill="#FFFDF5">5</text>
+          </g>
+
+          {/* Silver-Blue Trump Crown Sparkles */}
+          <polygon points="74,34 76.5,40 82.5,40 77.8,43.8 79.5,50 74,46.2 68.5,50 70.2,43.8 65.5,40 71.5,40" fill="#E0F2FE" />
+          <polygon points="244,32 246.2,37.2 252,37.2 247.4,40.6 249,46 244,42.8 239,46 240.6,40.6 236,37.2 241.8,37.2" fill="#FEF08A" />
+        </g>
+      );
+
+    case 'backgammon':
+      return (
+        <g>
+          {/* Carved Walnut Wooden Backgammon Case */}
+          <rect x="44" y="14" width="232" height="112" rx="12" fill="#451A03" stroke="#FDE68A" strokeWidth="2.8" />
+          {/* Left & Right Inlaid Cream Board Halves */}
+          <rect x="52" y="22" width="100" height="96" rx="5" fill="#FEF3C7" />
+          <rect x="168" y="22" width="100" height="96" rx="5" fill="#FEF3C7" />
+          {/* Center Walnut Bar */}
+          <rect x="152" y="20" width="16" height="100" fill="#78350F" stroke="#FDE68A" strokeWidth="1.2" />
+
+          {/* Top & Bottom Alternating Rosewood / Amber Points (Left Half) */}
+          {[0, 1, 2, 3, 4].map((i) => {
+            const x = 52 + i * 20;
+            const darkTop = i % 2 === 0;
+            return (
+              <g key={`bg-l-${i}`}>
+                <polygon points={`${x},22 ${x + 20},22 ${x + 10},64`} fill={darkTop ? '#991B1B' : '#B45309'} />
+                <polygon points={`${x},118 ${x + 20},118 ${x + 10},76`} fill={darkTop ? '#B45309' : '#991B1B'} />
+              </g>
+            );
+          })}
+          {/* Top & Bottom Alternating Points (Right Half) */}
+          {[0, 1, 2, 3, 4].map((i) => {
+            const x = 168 + i * 20;
+            const darkTop = i % 2 === 1;
+            return (
+              <g key={`bg-r-${i}`}>
+                <polygon points={`${x},22 ${x + 20},22 ${x + 10},64`} fill={darkTop ? '#991B1B' : '#B45309'} />
+                <polygon points={`${x},118 ${x + 20},118 ${x + 10},76`} fill={darkTop ? '#B45309' : '#991B1B'} />
+              </g>
+            );
+          })}
+
+          {/* Glossy Rose & Cyan Checkers Stacked on Points */}
+          {[
+            { cx: 62, cy: 31, c: '#F43F5E' },
+            { cx: 62, cy: 45, c: '#F43F5E' },
+            { cx: 102, cy: 109, c: '#F43F5E' },
+            { cx: 102, cy: 95, c: '#F43F5E' },
+            { cx: 102, cy: 81, c: '#F43F5E' },
+            { cx: 178, cy: 31, c: '#06B6D4' },
+            { cx: 178, cy: 45, c: '#06B6D4' },
+            { cx: 258, cy: 109, c: '#06B6D4' },
+            { cx: 258, cy: 95, c: '#06B6D4' },
+            { cx: 160, cy: 68, c: '#F43F5E' },
+          ].map((ck, i) => (
+            <g key={`bck-${i}`}>
+              <circle cx={ck.cx} cy={ck.cy} r="7.2" fill={ck.c} stroke="#FFFFFF" strokeWidth="1.6" />
+              <circle cx={ck.cx - 2} cy={ck.cy - 2} r="2.2" fill="#FFFFFF" fillOpacity="0.65" />
+            </g>
+          ))}
+
+          {/* Pair of Ivory Dice (6 & 4) on Right Half */}
+          <g transform="translate(212 68) rotate(-12)">
+            <rect x="-12" y="-12" width="24" height="24" rx="5" fill="#FFFDF9" stroke="#D97706" strokeWidth="1.8" />
+            <circle cx="-5.5" cy="-5.5" r="2" fill="#18181B" />
+            <circle cx="5.5" cy="-5.5" r="2" fill="#18181B" />
+            <circle cx="-5.5" cy="0" r="2" fill="#18181B" />
+            <circle cx="5.5" cy="0" r="2" fill="#18181B" />
+            <circle cx="-5.5" cy="5.5" r="2" fill="#18181B" />
+            <circle cx="5.5" cy="5.5" r="2" fill="#18181B" />
+          </g>
+          <g transform="translate(238 56) rotate(14)">
+            <rect x="-11" y="-11" width="22" height="22" rx="4.5" fill="#FFFDF9" stroke="#D97706" strokeWidth="1.8" />
+            <circle cx="-4.8" cy="-4.8" r="2" fill="#DC2626" />
+            <circle cx="4.8" cy="-4.8" r="2" fill="#DC2626" />
+            <circle cx="-4.8" cy="4.8" r="2" fill="#DC2626" />
+            <circle cx="4.8" cy="4.8" r="2" fill="#DC2626" />
+          </g>
+        </g>
+      );
+
+    case 'basketball':
+      return (
+        <g>
+          {/* Sunset Streetball Horizon Glow */}
+          <circle cx="88" cy="112" r="46" fill="#FDE047" fillOpacity="0.22" />
+          <line x1="20" y1="122" x2="300" y2="122" stroke="#FDBA74" strokeOpacity="0.45" strokeWidth="2" />
+
+          {/* Golden Money Ball Dotted Parabolic Trajectory */}
+          <path
+            d="M46 106 Q132 10 212 52"
+            fill="none"
+            stroke="#FEF08A"
+            strokeWidth="3.2"
+            strokeDasharray="6 6"
+            strokeLinecap="round"
+          />
+
+          {/* Glass Streetball Backboard & Mounting Pole (Right) */}
+          <rect x="262" y="54" width="12" height="74" rx="3" fill="#1E293B" stroke="#94A3B8" strokeWidth="1.4" />
+          <rect x="234" y="20" width="44" height="54" rx="6" fill="#E0F2FE" fillOpacity="0.24" stroke="#FFFFFF" strokeWidth="2.6" />
+          {/* Inner Shooter's Square */}
+          <rect x="244" y="42" width="22" height="20" rx="2" fill="none" stroke="#FB923C" strokeWidth="2" />
+
+          {/* Crisp White Swishing Net */}
+          <path
+            d="M194 64 L202 100 L226 100 L236 64"
+            fill="#FFFFFF"
+            fillOpacity="0.16"
+            stroke="#FFFFFF"
+            strokeWidth="2"
+          />
+          <path d="M198 64 L218 100 M212 64 L228 96 M226 64 L204 100 M234 64 L214 98" stroke="#FFFFFF" strokeOpacity="0.85" strokeWidth="1.6" />
+          <path d="M198 78 L232 78 M200 90 L228 90" stroke="#FFFFFF" strokeOpacity="0.8" strokeWidth="1.4" />
+
+          {/* Bright Orange Hoop Rim */}
+          <rect x="190" y="60" width="48" height="6" rx="3" fill="#EA580C" stroke="#FEF08A" strokeWidth="1.5" />
+
+          {/* Spinning Ribbed Basketball Swishing In */}
+          <g transform="translate(208 44)">
+            <circle cx="0" cy="0" r="19" fill="#F97316" stroke="#7C2D12" strokeWidth="2.2" />
+            <path d="M-18 -2 Q0 -10 18 -2 M-18 4 Q0 12 18 4" fill="none" stroke="#431407" strokeWidth="1.6" />
+            <path d="M-2 -18 Q-10 0 -2 18 M4 -18 Q12 0 4 18" fill="none" stroke="#431407" strokeWidth="1.6" />
+            <circle cx="-6" cy="-7" r="4.5" fill="#FDE68A" fillOpacity="0.45" />
+          </g>
+
+          {/* Golden Money Ball Mini Badge (Left) */}
+          <g transform="translate(72 52)">
+            <circle cx="0" cy="0" r="13" fill="#FACC15" stroke="#FFFBEB" strokeWidth="2" />
+            <text x="0" y="4" textAnchor="middle" fontSize="11" fontWeight="900" fill="#78350F">×2</text>
+          </g>
+
+          {/* SWISH! Speed Burst Badge */}
+          <rect x="52" y="96" width="84" height="22" rx="11" fill="#1E1B4B" stroke="#FDE047" strokeWidth="2" />
+          <text x="94" y="111" textAnchor="middle" fontSize="11" fontWeight="900" fill="#FEF08A" letterSpacing="0.8">
+            SWISH +3
+          </text>
+        </g>
+      );
+
+    case 'liarsdice':
+      return (
+        <g>
+          {/* Tavern Velvet Dice Mat */}
+          <ellipse cx="152" cy="94" rx="112" ry="30" fill="#064E3B" fillOpacity="0.7" stroke="#FDE047" strokeOpacity="0.65" strokeWidth="2.2" />
+
+          {/* Lifted Stitched Mahogany Leather Dice Cup (Top Right) */}
+          <g transform="translate(216 44) rotate(26)">
+            <path
+              d="M-28 -24 L28 -24 L36 22 C36 30 -36 30 -36 22 Z"
+              fill="#78350F"
+              stroke="#FDE68A"
+              strokeWidth="2.4"
+            />
+            <ellipse cx="0" cy="-24" rx="28" ry="7" fill="#92400E" stroke="#FDE68A" strokeWidth="1.8" />
+            <ellipse cx="0" cy="22" rx="36" ry="9" fill="#451A03" stroke="#FEF08A" strokeWidth="2" />
+            <line x1="-24" y1="-8" x2="24" y2="-8" stroke="#FDE68A" strokeOpacity="0.6" strokeWidth="1.6" strokeDasharray="4 4" />
+          </g>
+
+          {/* 3 Matching '5' Dice + 1 Glowing Golden Wild '1★' Die */}
+          {[
+            { x: 86, y: 88, rot: -10, wild: false },
+            { x: 124, y: 80, rot: 8, wild: true },
+            { x: 162, y: 92, rot: -6, wild: false },
+            { x: 198, y: 86, rot: 14, wild: false },
+          ].map((d, idx) => (
+            <g key={`ld-${idx}`} transform={`translate(${d.x} ${d.y}) rotate(${d.rot})`}>
+              <rect
+                x="-14"
+                y="-14"
+                width="28"
+                height="28"
+                rx="6"
+                fill={d.wild ? '#FEF08A' : '#FFFDF9'}
+                stroke={d.wild ? '#F59E0B' : '#CBD5E1'}
+                strokeWidth={d.wild ? '2.6' : '1.8'}
+              />
+              {d.wild ? (
+                <polygon
+                  points="0,-8.5 2.4,-2.6 8.8,-2.6 3.6,1.2 5.5,7.4 0,3.6 -5.5,7.4 -3.6,1.2 -8.8,-2.6 -2.4,-2.6"
+                  fill="#DC2626"
+                />
+              ) : (
+                <>
+                  <circle cx="-6.2" cy="-6.2" r="2.2" fill="#0F172A" />
+                  <circle cx="6.2" cy="-6.2" r="2.2" fill="#0F172A" />
+                  <circle cx="0" cy="0" r="2.2" fill="#0F172A" />
+                  <circle cx="-6.2" cy="6.2" r="2.2" fill="#0F172A" />
+                  <circle cx="6.2" cy="6.2" r="2.2" fill="#0F172A" />
+                </>
+              )}
+            </g>
+          ))}
+
+          {/* Dramatic Crimson-Gold BLUFF! Ribbon */}
+          <g transform="translate(106 34)">
+            <rect x="-44" y="-12" width="88" height="24" rx="12" fill="#B91C1C" stroke="#FEF08A" strokeWidth="2.2" />
+            <text x="0" y="4.2" textAnchor="middle" fontSize="11.5" fontWeight="900" fill="#FEF9C3" letterSpacing="1">
+              BLUFF!
+            </text>
+          </g>
+
+          {/* Golden Wild Sparkles */}
+          <polygon points="164,34 166.2,39.5 172,39.5 167.4,43 169,48.5 164,45.2 159,48.5 160.6,43 156,39.5 161.8,39.5" fill="#FEF08A" />
+          <circle cx="52" cy="64" r="3" fill="#FDE047" />
         </g>
       );
 

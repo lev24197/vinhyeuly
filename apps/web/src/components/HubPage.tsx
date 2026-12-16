@@ -85,6 +85,8 @@ export interface HubPageProps {
   onOpenWeekly?: () => void;
   weeklyClaimableCount?: number;
   onOpenPassport?: () => void;
+  onOpenFortune?: () => void;
+  hasDrawnFortuneToday?: boolean;
 }
 
 type CategoryFilter =
@@ -153,6 +155,10 @@ const NEW_RELEASE_GAME_IDS = new Set<string>([
   'hearts',
   'pinball',
   'xocdia',
+  'spades',
+  'backgammon',
+  'basketball',
+  'liarsdice',
 ]);
 
 const FAVORITES_STORAGE_KEY = 'gg2d_favorite_games_v1';
@@ -272,6 +278,8 @@ export function HubPage({
   onOpenWeekly,
   weeklyClaimableCount = 0,
   onOpenPassport,
+  onOpenFortune,
+  hasDrawnFortuneToday = false,
 }: HubPageProps) {
   const [nameInput, setNameInput] = useState(profile.name);
   const [categoryFilter, setCategoryFilter] = useState<CategoryFilter>('all');
@@ -479,7 +487,7 @@ export function HubPage({
                     : 'bg-rose-100 text-rose-700'
                 }`}
               >
-                4.7 • 3D 💕
+                4.8 • 3D 💕
               </span>
             </div>
           </div>
@@ -612,7 +620,7 @@ export function HubPage({
                   <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gradient-to-r from-slate-950/70 via-rose-950/65 to-amber-950/65 border border-amber-300/60 text-[11px] sm:text-xs font-extrabold tracking-wide text-amber-200 shadow-xs">
                     <Sparkles className="w-3.5 h-3.5 text-amber-300 shrink-0" />
                     <span>
-                      GÓC GAME HAI ĐỨA 4.7 · {availableGames.length} GAMES
+                      GÓC GAME HAI ĐỨA 4.8 · {availableGames.length} GAMES
                     </span>
                   </div>
                   <div
@@ -841,6 +849,23 @@ export function HubPage({
                   >
                     <span aria-hidden="true">🎫</span>
                     <span>Hộ Chiếu</span>
+                  </button>
+                )}
+                {onOpenFortune && (
+                  <button
+                    type="button"
+                    onClick={onOpenFortune}
+                    data-hub-cta="fortune"
+                    className="relative inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-2xl bg-red-600/50 hover:bg-red-600/65 text-amber-50 border border-amber-200/65 font-extrabold text-xs sm:text-sm transition cursor-pointer"
+                  >
+                    <span aria-hidden="true">🏮</span>
+                    <span>Gieo Quẻ</span>
+                    {!hasDrawnFortuneToday && (
+                      <span
+                        aria-label="Chưa gieo quẻ tình duyên hôm nay"
+                        className="w-2.5 h-2.5 rounded-full bg-amber-300 animate-pulse border border-white/85 shrink-0"
+                      />
+                    )}
                   </button>
                 )}
               </div>

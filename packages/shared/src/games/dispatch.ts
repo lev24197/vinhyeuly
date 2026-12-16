@@ -836,6 +836,46 @@ import {
   type XocDiaSettings,
   type XocDiaState,
 } from './xocdia/index.js';
+import {
+  DEFAULT_SPADES_SETTINGS,
+  applySpadesAction,
+  createInitialSpadesState,
+  getNextSpadesBotAction,
+  getPendingSpadesBotPlayerId,
+  type SpadesAction,
+  type SpadesSettings,
+  type SpadesState,
+} from './spades/index.js';
+import {
+  DEFAULT_BACKGAMMON_SETTINGS,
+  applyBackgammonAction,
+  createInitialBackgammonState,
+  getNextBackgammonBotAction,
+  getPendingBackgammonBotPlayerId,
+  type BackgammonAction,
+  type BackgammonSettings,
+  type BackgammonState,
+} from './backgammon/index.js';
+import {
+  DEFAULT_BASKETBALL_SETTINGS,
+  applyBasketballAction,
+  createInitialBasketballState,
+  getNextBasketballBotAction,
+  getPendingBasketballBotPlayerId,
+  type BasketballAction,
+  type BasketballSettings,
+  type BasketballState,
+} from './basketball/index.js';
+import {
+  DEFAULT_LIARS_DICE_SETTINGS,
+  applyLiarsDiceAction,
+  createInitialLiarsDiceState,
+  getNextLiarsDiceBotAction,
+  getPendingLiarsDiceBotPlayerId,
+  type LiarsDiceAction,
+  type LiarsDiceSettings,
+  type LiarsDiceState,
+} from './liarsdice/index.js';
 
 export interface GameActionResult<TState = unknown> {
   state: TState;
@@ -2751,5 +2791,66 @@ registerGameEngine<XocDiaState, XocDiaAction, XocDiaSettings>({
     applyXocDiaAction(state, action, rng),
   getNextBotAction: (state) => getNextXocDiaBotAction(state),
   getPendingBotPlayerId: (state) => getPendingXocDiaBotPlayerId(state),
+  isGameOver: (state) => state.phase === 'game_over',
+});
+
+// 89. Đấu Thầu Bích (2–4 Player Spades Bid & Trump Trick-Taking)
+registerGameEngine<SpadesState, AnyGameAction, SpadesSettings>({
+  id: 'spades',
+  minPlayers: 2,
+  maxPlayers: 4,
+  getDefaultSettings: () => ({ ...DEFAULT_SPADES_SETTINGS }),
+  createInitialState: (players, settings, rng = defaultRng) =>
+    createInitialSpadesState(players, settings, rng),
+  applyAction: (state, action, rng = defaultRng) =>
+    applySpadesAction(state, action as unknown as SpadesAction, rng),
+  getNextBotAction: (state) =>
+    getNextSpadesBotAction(state) as unknown as AnyGameAction | null,
+  getPendingBotPlayerId: (state) => getPendingSpadesBotPlayerId(state),
+  isGameOver: (state) => state.phase === 'game_over',
+});
+
+// 90. Cờ Backgammon (24-Point Walnut Strategy Board with Bar & Bearing Off)
+registerGameEngine<BackgammonState, BackgammonAction, BackgammonSettings>({
+  id: 'backgammon',
+  minPlayers: 2,
+  maxPlayers: 2,
+  getDefaultSettings: () => ({ ...DEFAULT_BACKGAMMON_SETTINGS }),
+  createInitialState: (players, settings, rng = defaultRng) =>
+    createInitialBackgammonState(players, settings, rng),
+  applyAction: (state, action, rng = defaultRng) =>
+    applyBackgammonAction(state, action, rng),
+  getNextBotAction: (state) => getNextBackgammonBotAction(state),
+  getPendingBotPlayerId: (state) => getPendingBackgammonBotPlayerId(state),
+  isGameOver: (state) => state.phase === 'game_over',
+});
+
+// 91. Ném Bóng Rổ Đôi 60fps (Sunset Streetball 60fps Hoops Shootout)
+registerGameEngine<BasketballState, BasketballAction, BasketballSettings>({
+  id: 'basketball',
+  minPlayers: 2,
+  maxPlayers: 2,
+  getDefaultSettings: () => ({ ...DEFAULT_BASKETBALL_SETTINGS }),
+  createInitialState: (players, settings, rng = defaultRng) =>
+    createInitialBasketballState(players, settings, rng),
+  applyAction: (state, action, rng = defaultRng) =>
+    applyBasketballAction(state, action, rng),
+  getNextBotAction: (state) => getNextBasketballBotAction(state),
+  getPendingBotPlayerId: (state) => getPendingBasketballBotPlayerId(state),
+  isGameOver: (state) => state.phase === 'game_over',
+});
+
+// 92. Xúc Xắc Nói Dối (2–4 Player Perudo Bluffing Dice with Wild 1★)
+registerGameEngine<LiarsDiceState, LiarsDiceAction, LiarsDiceSettings>({
+  id: 'liarsdice',
+  minPlayers: 2,
+  maxPlayers: 4,
+  getDefaultSettings: () => ({ ...DEFAULT_LIARS_DICE_SETTINGS }),
+  createInitialState: (players, settings, rng = defaultRng) =>
+    createInitialLiarsDiceState(players, settings, rng),
+  applyAction: (state, action, rng = defaultRng) =>
+    applyLiarsDiceAction(state, action, rng),
+  getNextBotAction: (state) => getNextLiarsDiceBotAction(state),
+  getPendingBotPlayerId: (state) => getPendingLiarsDiceBotPlayerId(state),
   isGameOver: (state) => state.phase === 'game_over',
 });

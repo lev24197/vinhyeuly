@@ -123,4 +123,8 @@ export * from './games/ginrummy/index.js';
 export * from './games/hearts/index.js';
 export * from './games/pinball/index.js';
 export * from './games/xocdia/index.js';
+export * from './games/spades/index.js';
+export * from './games/backgammon/index.js';
+export * from './games/basketball/index.js';
+export * from './games/liarsdice/index.js';
 export * from './protocol/room.js';

@@ -7,10 +7,14 @@ import {
   type AnyGameAction,
   type ArcheryDuelAction,
   type ArcheryDuelState,
+  type BackgammonAction,
+  type BackgammonState,
   type BaiCaoAction,
   type BaiCaoState,
   type BaiTanAction,
   type BaiTanState,
+  type BasketballAction,
+  type BasketballState,
   type BattleshipAction,
   type BattleshipState,
   type BauCuaAction,
@@ -72,6 +76,8 @@ import {
   type HexConnectState,
   type JungleAction,
   type JungleState,
+  type LiarsDiceAction,
+  type LiarsDiceState,
   type LiengAction,
   type LiengState,
   type LoveMatchAction,
@@ -143,6 +149,8 @@ import {
   type SnakesLaddersState,
   type SpaceInvadersAction,
   type SpaceInvadersState,
+  type SpadesAction,
+  type SpadesState,
   type StackTowerAction,
   type StackTowerState,
   type SudokuDuelAction,
@@ -224,6 +232,7 @@ import { useLoveNotes } from './utils/loveNotesStore';
 import { useBucketList } from './utils/bucketListStore';
 import { getWeeklyClaimableCount, useWeeklyChallenge } from './utils/weeklyChallengeStore';
 import { canClaimTodayCheckin, useDailyCheckin } from './utils/dailyCheckinStore';
+import { useDailyFortune } from './utils/fortuneStore';
 import { COUPLE_BACKUP_RESTORED_EVENT } from './utils/coupleBackup';
 import { recordRecentGame } from './utils/recentGames';
 import {
@@ -308,6 +317,11 @@ const CoupleWeeklyModal = lazy(() =>
 const CouplePassportModal = lazy(() =>
   import('./components/CouplePassportModal').then((m) => ({
     default: m.CouplePassportModal,
+  }))
+);
+const CoupleFortuneModal = lazy(() =>
+  import('./components/CoupleFortuneModal').then((m) => ({
+    default: m.CoupleFortuneModal,
   }))
 );
 
@@ -595,6 +609,18 @@ const PinballGame = lazy(() =>
 const XocDiaGame = lazy(() =>
   import('./components/xocdia/XocDiaGame').then((m) => ({ default: m.XocDiaGame }))
 );
+const SpadesGame = lazy(() =>
+  import('./components/spades/SpadesGame').then((m) => ({ default: m.SpadesGame }))
+);
+const BackgammonGame = lazy(() =>
+  import('./components/backgammon/BackgammonGame').then((m) => ({ default: m.BackgammonGame }))
+);
+const BasketballGame = lazy(() =>
+  import('./components/basketball/BasketballGame').then((m) => ({ default: m.BasketballGame }))
+);
+const LiarsDiceGame = lazy(() =>
+  import('./components/liarsdice/LiarsDiceGame').then((m) => ({ default: m.LiarsDiceGame }))
+);
 
 const TERMINAL_PHASES = new Set(['game_over', 'round_over', 'hand_over', 'showdown']);
 
@@ -640,6 +666,7 @@ export function App() {
   const [showBucketList, setShowBucketList] = useState(false);
   const [showWeekly, setShowWeekly] = useState(false);
   const [showPassport, setShowPassport] = useState(false);
+  const [showFortune, setShowFortune] = useState(false);
   const [showVictoryConfetti, setShowVictoryConfetti] = useState(false);
   const [dareWheelState, setDareWheelState] = useState<{
     open: boolean;
@@ -675,6 +702,7 @@ export function App() {
   );
   const dailyCheckin = useDailyCheckin();
   const canClaimCheckin = useMemo(() => canClaimTodayCheckin(dailyCheckin), [dailyCheckin]);
+  const dailyFortune = useDailyFortune();
   const isDarkTheme = getCoupleThemeById(themeId).isDark;
 
   const [modalState, setModalState] = useState<{
@@ -1808,6 +1836,40 @@ export function App() {
             onAction={(action: XocDiaAction) => t.sendAction(action as AnyGameAction)}
           />
         );
+      case 'spades':
+        return (
+          <SpadesGame
+            {...commonProps}
+            state={snap.gameState as SpadesState}
+            onAction={(action: SpadesAction) =>
+              t.sendAction({ ...action, playerId: action.playerId ?? playerId } as AnyGameAction)
+            }
+          />
+        );
+      case 'backgammon':
+        return (
+          <BackgammonGame
+            {...commonProps}
+            state={snap.gameState as BackgammonState}
+            onAction={(action: BackgammonAction) => t.sendAction(action as AnyGameAction)}
+          />
+        );
+      case 'basketball':
+        return (
+          <BasketballGame
+            {...commonProps}
+            state={snap.gameState as BasketballState}
+            onAction={(action: BasketballAction) => t.sendAction(action as AnyGameAction)}
+          />
+        );
+      case 'liarsdice':
+        return (
+          <LiarsDiceGame
+            {...commonProps}
+            state={snap.gameState as LiarsDiceState}
+            onAction={(action: LiarsDiceAction) => t.sendAction(action as AnyGameAction)}
+          />
+        );
       default: {
         const meta = getGameMeta(snap.gameId);
         return (
@@ -1985,6 +2047,17 @@ export function App() {
           isDark={isDarkTheme}
         />
       )}
+      {showFortune && (
+        <CoupleFortuneModal
+          isOpen={showFortune}
+          onClose={() => setShowFortune(false)}
+          isDark={isDarkTheme}
+          onSelectGame={(gameId) => {
+            setShowFortune(false);
+            void handleCreateRoom('local', undefined, undefined, gameId);
+          }}
+        />
+      )}
       <AchievementUnlockToast />
     </Suspense>
   );
@@ -2123,6 +2196,8 @@ export function App() {
         onOpenWeekly={() => setShowWeekly(true)}
         weeklyClaimableCount={weeklyClaimableCount}
         onOpenPassport={() => setShowPassport(true)}
+        onOpenFortune={() => setShowFortune(true)}
+        hasDrawnFortuneToday={dailyFortune.hasDrawnToday}
       />
 
       {modalState.open && (

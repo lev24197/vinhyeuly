@@ -86,7 +86,11 @@ export type GameId =
   | 'ginrummy'
   | 'hearts'
   | 'pinball'
-  | 'xocdia';
+  | 'xocdia'
+  | 'spades'
+  | 'backgammon'
+  | 'basketball'
+  | 'liarsdice';
 
 export const ALL_GAME_IDS: readonly GameId[] = [
   'monopoly',
@@ -177,6 +181,10 @@ export const ALL_GAME_IDS: readonly GameId[] = [
   'hearts',
   'pinball',
   'xocdia',
+  'spades',
+  'backgammon',
+  'basketball',
+  'liarsdice',
 ] as const;
 
 export type GameCategory = 'card' | 'board' | 'folk' | 'arcade' | 'couple';
@@ -1725,6 +1733,74 @@ export const COUPLE_GAMES: CoupleGameMeta[] = [
     accentFrom: '#DC2626',
     accentTo: '#F59E0B',
     tags: ['Dân gian Tết Việt', 'Tứ Tử nhân ×12', 'Cược lại 1 chạm'],
+  },
+  {
+    id: 'spades',
+    name: 'Đấu Thầu Bích',
+    subtitle: 'Bài Spades 2–4 Người • Bích Chưởng & Thầu 0 (+50đ)',
+    description:
+      'Đấu trí đặt thầu bài Tây chuẩn quốc tế cho 2–4 người! Dự đoán chính xác số vòng thắng hoặc mạo hiểm hô Thầu 0 (NIL +50đ), dùng chất Bích ♠️ chặt bài đúng lúc và bứt phá đạt mốc 100đ!',
+    emoji: '♠️',
+    status: 'available',
+    playersLabel: '2 – 4 người (đấu Bot hoặc Online)',
+    durationLabel: '3 – 6 phút',
+    minPlayers: 2,
+    maxPlayers: 4,
+    category: 'card',
+    accentFrom: '#0F172A',
+    accentTo: '#10B981',
+    tags: ['Hỗ trợ 2–4 người', 'Bích ♠️ luôn chưởng', 'Thầu 0 thưởng +50đ'],
+  },
+  {
+    id: 'backgammon',
+    name: 'Cờ Backgammon',
+    subtitle: 'Bàn Gỗ 24 Đỉnh • Tung Xúc Xắc, Đá Quân & Đua Pip',
+    description:
+      'Trò cờ cổ điển bậc nhất thế giới trên bàn gỗ óc chó sang trọng! Tung đôi xúc xắc (Đôi nhân 4 nước!), đá quân đơn đối thủ lên thanh chắn, khóa điểm an toàn và đưa hết 10 quân về đích trước!',
+    emoji: '🏛️',
+    status: 'available',
+    playersLabel: '2 người (đấu Bot hoặc Online)',
+    durationLabel: '3 – 6 phút',
+    minPlayers: 2,
+    maxPlayers: 2,
+    category: 'board',
+    accentFrom: '#B45309',
+    accentTo: '#E11D48',
+    tags: ['24 đỉnh gỗ óc chó', 'Đôi nhân 4 nước', 'Gợi ý & Đua Pip'],
+  },
+  {
+    id: 'basketball',
+    name: 'Ném Bóng Rổ Đôi 60fps',
+    subtitle: 'Sân Hoàng Hôn • Swish +3đ & Bóng Vàng ×2 (+6đ)',
+    description:
+      'Kéo thả ngắm đường cong parabol cực mượt 60fps trên sân bóng rổ đường phố hoàng hôn! Săn cú Swish không chạm vành (+3đ), ghi điểm đôi với Bóng Vàng mỗi lượt thứ 5 (+6đ) và chinh phục rổ lắc lư!',
+    emoji: '🏀',
+    status: 'available',
+    playersLabel: '2 người (đấu Bot hoặc Online)',
+    durationLabel: '1 – 2 phút',
+    minPlayers: 2,
+    maxPlayers: 2,
+    category: 'arcade',
+    accentFrom: '#F97316',
+    accentTo: '#EC4899',
+    tags: ['Vật lý 60fps', 'Swish +3đ & Bóng Vàng ×2', 'Rổ di chuyển theo chuỗi'],
+  },
+  {
+    id: 'liarsdice',
+    name: 'Xúc Xắc Nói Dối',
+    subtitle: 'Perudo 2–4 Người • Mặt 1★ Đa Năng & Lật Tẩy Cân Não',
+    description:
+      'Trò đấu trí tâm lý huyền thoại trong quán gỗ ấm cúng! Lắc 4 viên xí ngầu bí mật (mặt 1★ là Đa Năng tính cho mọi mặt!), nâng giá cược hoặc hô Lật Tẩy mở nắp cốc phơi bày sự thật gay cấn!',
+    emoji: '🎲',
+    status: 'available',
+    playersLabel: '2 – 4 người (đấu Bot hoặc Online)',
+    durationLabel: '2 – 5 phút',
+    minPlayers: 2,
+    maxPlayers: 4,
+    category: 'folk',
+    accentFrom: '#92400E',
+    accentTo: '#059669',
+    tags: ['Hỗ trợ 2–4 người', 'Mặt 1★ Đa Năng', 'Tâm lý Lật Tẩy'],
   },
 ];
 
