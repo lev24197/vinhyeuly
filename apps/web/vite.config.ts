@@ -38,14 +38,14 @@ export default defineConfig({
               return 'shared-boards';
             }
             if (
-              /\/packages\/shared\/src\/games\/(baucua|taixiu|snakesladders|yahtzee|airhockey|billiards|pong|minesweeper|dotsboxes|minisoccer|tetrisduel|bubbleshooter|snakebattle|suikaduel|darts|whackamole|flappyduel|simonsays)\//.test(
+              /\/packages\/shared\/src\/games\/(baucua|taixiu|snakesladders|yahtzee|airhockey|billiards|pong|minesweeper|dotsboxes|minisoccer|tetrisduel|bubbleshooter|snakebattle|suikaduel|darts|whackamole|flappyduel|simonsays|reactionduel|brickbreaker|rpsls)\//.test(
                 normalized
               )
             ) {
               return 'shared-folk-arcade';
             }
             if (
-              /\/packages\/shared\/src\/games\/(drawguess|couplequiz|memory|hangman|noitu|game2048|truthordare|lovematch|rhythmtap|wordle)\//.test(
+              /\/packages\/shared\/src\/games\/(drawguess|couplequiz|memory|hangman|noitu|game2048|truthordare|lovematch|rhythmtap|wordle|mathduel)\//.test(
                 normalized
               )
             ) {
@@ -54,6 +54,12 @@ export default defineConfig({
           }
           if (normalized.includes('/packages/shared/src/')) {
             return 'shared-core';
+          }
+          if (normalized.includes('/apps/web/src/components/shared/GameCoverArt')) {
+            return 'hub-covers';
+          }
+          if (normalized.includes('/apps/web/src/components/editor/')) {
+            return 'hud-editor';
           }
           if (!normalized.includes('/node_modules/')) return undefined;
           if (normalized.includes('/node_modules/three/build/three.core')) {

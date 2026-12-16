@@ -66,6 +66,9 @@ export interface HubPageProps {
   onOpenLoveNotes?: () => void;
   loveNotesCount?: number;
   onOpenSettings?: () => void;
+  onOpenCheckin?: () => void;
+  canClaimCheckin?: boolean;
+  checkinStreak?: number;
 }
 
 type CategoryFilter =
@@ -91,6 +94,10 @@ const NEW_RELEASE_GAME_IDS = new Set<string>([
   'flappyduel',
   'wordle',
   'simonsays',
+  'reactionduel',
+  'brickbreaker',
+  'mathduel',
+  'rpsls',
 ]);
 
 const FAVORITES_STORAGE_KEY = 'gg2d_favorite_games_v1';
@@ -196,6 +203,9 @@ export function HubPage({
   onOpenLoveNotes,
   loveNotesCount = 0,
   onOpenSettings,
+  onOpenCheckin,
+  canClaimCheckin = false,
+  checkinStreak = 0,
 }: HubPageProps) {
   const [nameInput, setNameInput] = useState(profile.name);
   const [categoryFilter, setCategoryFilter] = useState<CategoryFilter>('all');
@@ -484,7 +494,7 @@ export function HubPage({
                   <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-950/45 backdrop-blur-md border border-white/25 text-[11px] sm:text-xs font-extrabold tracking-wide text-amber-200">
                     <Sparkles className="w-3.5 h-3.5 text-amber-300 shrink-0" />
                     <span>
-                      GÓC GAME HAI ĐỨA 3.9 • {availableGames.length} TRÒ CHƠI 3D &amp; ONLINE
+                      GÓC GAME HAI ĐỨA 4.0-RC • {availableGames.length} TRÒ CHƠI 3D &amp; ONLINE
                     </span>
                   </div>
                   <div
@@ -633,6 +643,28 @@ export function HubPage({
                       <span className="ml-0.5 px-1.5 py-0.5 rounded-full bg-slate-950/35 text-rose-100 text-[10px] font-black leading-none">
                         {loveNotesCount}
                       </span>
+                    )}
+                  </button>
+                )}
+                {onOpenCheckin && (
+                  <button
+                    type="button"
+                    onClick={onOpenCheckin}
+                    data-hub-cta="checkin"
+                    className="relative inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-2xl bg-amber-600/45 hover:bg-amber-600/60 text-amber-50 border border-amber-200/60 font-extrabold text-xs sm:text-sm transition cursor-pointer"
+                  >
+                    <span aria-hidden="true">📅</span>
+                    <span>Điểm Danh</span>
+                    {checkinStreak > 0 && (
+                      <span className="ml-0.5 px-1.5 py-0.5 rounded-full bg-slate-950/35 text-amber-100 text-[10px] font-black leading-none">
+                        {checkinStreak}d
+                      </span>
+                    )}
+                    {canClaimCheckin && (
+                      <span
+                        aria-label="Có quà điểm danh hôm nay"
+                        className="w-2.5 h-2.5 rounded-full bg-rose-400 animate-pulse border border-white/85 shrink-0"
+                      />
                     )}
                   </button>
                 )}

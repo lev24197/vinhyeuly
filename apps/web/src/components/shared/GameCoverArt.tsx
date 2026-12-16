@@ -75,6 +75,11 @@ const COVER_PALETTES: Record<string, CoverPalette> = {
   flappyduel: { from: '#0284C7', via: '#EC4899', to: '#F59E0B', glow: '#FEF9C3' },
   wordle: { from: '#0F172A', via: '#1E293B', to: '#065F46', glow: '#34D399' },
   simonsays: { from: '#1E1B4B', via: '#4C1D95', to: '#9D174D', glow: '#38BDF8' },
+  // Sprint 7 (v4.0-RC) Games #55-#58
+  reactionduel: { from: '#881337', via: '#1E1B4B', to: '#047857', glow: '#FDE047' },
+  brickbreaker: { from: '#0F172A', via: '#312E81', to: '#BE185D', glow: '#38BDF8' },
+  mathduel: { from: '#1E1B4B', via: '#1D4ED8', to: '#7C3AED', glow: '#FDE047' },
+  rpsls: { from: '#312E81', via: '#7E22CE', to: '#BE123C', glow: '#FDE68A' },
 };
 
 function MiniCardSvg({
@@ -1571,6 +1576,170 @@ function renderGameArtwork(gameId: string): ReactNode {
           </g>
           <circle cx="80" cy="96" r="3" fill="#FDE047" />
           <circle cx="242" cy="40" r="3" fill="#E879F9" />
+        </g>
+      );
+
+    case 'reactionduel':
+      return (
+        <g>
+          {/* Split-screen reflex arena: Crimson Wait vs Emerald GO */}
+          <rect x="24" y="14" width="136" height="112" rx="12" fill="#9F1239" fillOpacity="0.72" stroke="#FDA4AF" strokeWidth="2" />
+          <rect x="160" y="14" width="136" height="112" rx="12" fill="#059669" fillOpacity="0.78" stroke="#6EE7B7" strokeWidth="2" />
+
+          {/* Concentric reflex radar rings on left & right halves */}
+          <circle cx="84" cy="64" r="32" fill="none" stroke="#FFE4E6" strokeOpacity="0.32" strokeWidth="1.6" />
+          <circle cx="84" cy="64" r="18" fill="#E11D48" stroke="#FFE4E6" strokeWidth="2" />
+          <circle cx="236" cy="64" r="34" fill="none" stroke="#D1FAE5" strokeOpacity="0.45" strokeWidth="1.8" strokeDasharray="6 4" />
+          <circle cx="236" cy="64" r="20" fill="#10B981" stroke="#ECFDF5" strokeWidth="2.2" />
+          <text x="236" y="69" textAnchor="middle" fontSize="13" fontWeight="900" fill="#FFFFFF">GO!</text>
+
+          {/* Giant electric golden lightning bolt splitting center */}
+          <polygon
+            points="170,8 140,66 162,66 148,132 184,60 162,60"
+            fill="#FACC15"
+            stroke="#FEF9C3"
+            strokeWidth="2.4"
+            strokeLinejoin="round"
+          />
+
+          {/* Crisp 214 ms reaction time pill */}
+          <rect x="122" y="98" width="76" height="22" rx="11" fill="#0F172A" stroke="#FDE047" strokeWidth="2" />
+          <text x="160" y="113" textAnchor="middle" fontSize="11.5" fontWeight="900" fill="#FEF08A">214 ms</text>
+        </g>
+      );
+
+    case 'brickbreaker':
+      return (
+        <g>
+          {/* Neon starry Arkanoid frame */}
+          <rect x="34" y="10" width="252" height="120" rx="14" fill="#090D1F" fillOpacity="0.82" stroke="#818CF8" strokeOpacity="0.7" strokeWidth="2" />
+
+          {/* Row 1: Rose neon bricks */}
+          {[46, 86, 126, 206, 246].map((bx) => (
+            <rect key={`b1-${bx}`} x={bx} y="20" width="32" height="12" rx="4" fill="#FB7185" stroke="#FFE4E6" strokeWidth="1.4" />
+          ))}
+          {/* Row 2: Gold neon bricks (with shattered gap at x=166) */}
+          {[46, 86, 126, 206, 246].map((bx) => (
+            <rect key={`b2-${bx}`} x={bx} y="37" width="32" height="12" rx="4" fill="#FACC15" stroke="#FEF9C3" strokeWidth="1.4" />
+          ))}
+          {/* Row 3: Cyan neon bricks */}
+          {[46, 86, 166, 206, 246].map((bx) => (
+            <rect key={`b3-${bx}`} x={bx} y="54" width="32" height="12" rx="4" fill="#22D3EE" stroke="#ECFEFF" strokeWidth="1.4" />
+          ))}
+
+          {/* Shattering brick burst sparks */}
+          <rect x="174" y="24" width="7" height="6" rx="1.5" transform="rotate(24 174 24)" fill="#FDE047" />
+          <rect x="190" y="34" width="6" height="6" rx="1.5" transform="rotate(-18 190 34)" fill="#FB7185" />
+          <polygon points="182,36 184.5,41 190,41 185.5,44 187,49 182,46 177,49 178.5,44 174,41 179.5,41" fill="#FEF08A" />
+
+          {/* Falling x3 Multiball powerup orb */}
+          <g transform="translate(106 84)">
+            <circle cx="0" cy="0" r="12" fill="#EC4899" stroke="#FBCFE8" strokeWidth="1.8" />
+            <text x="0" y="4" textAnchor="middle" fontSize="10" fontWeight="900" fill="#FFFFFF">×3</text>
+          </g>
+
+          {/* Energy ball trajectory & glowing ball */}
+          <path d="M164 110 Q176 82 184 52" fill="none" stroke="#67E8F9" strokeOpacity="0.65" strokeWidth="2.4" strokeDasharray="4 4" />
+          <circle cx="182" cy="72" r="8.5" fill="#FFFFFF" stroke="#38BDF8" strokeWidth="2.6" />
+
+          {/* Sleek glowing energy paddle */}
+          <rect x="120" y="110" width="80" height="12" rx="6" fill="#38BDF8" stroke="#E0F2FE" strokeWidth="2" />
+          <rect x="142" y="113" width="36" height="6" rx="3" fill="#FEF08A" />
+        </g>
+      );
+
+    case 'mathduel':
+      return (
+        <g>
+          {/* Electric indigo chalkboard */}
+          <rect x="44" y="14" width="232" height="112" rx="16" fill="#0F172A" fillOpacity="0.82" stroke="#60A5FA" strokeWidth="2.4" />
+
+          {/* 4 Corner Operator Pastel Badges (+, -, x, ÷) */}
+          <g transform="translate(66 36)">
+            <circle cx="0" cy="0" r="13" fill="#F43F5E" stroke="#FFE4E6" strokeWidth="1.6" />
+            <text x="0" y="5" textAnchor="middle" fontSize="15" fontWeight="900" fill="#FFFFFF">+</text>
+          </g>
+          <g transform="translate(254 36)">
+            <circle cx="0" cy="0" r="13" fill="#F59E0B" stroke="#FEF3C7" strokeWidth="1.6" />
+            <text x="0" y="5" textAnchor="middle" fontSize="15" fontWeight="900" fill="#FFFFFF">−</text>
+          </g>
+          <g transform="translate(66 104)">
+            <circle cx="0" cy="0" r="13" fill="#06B6D4" stroke="#CFFAFE" strokeWidth="1.6" />
+            <text x="0" y="5" textAnchor="middle" fontSize="14" fontWeight="900" fill="#FFFFFF">×</text>
+          </g>
+          <g transform="translate(254 104)">
+            <circle cx="0" cy="0" r="13" fill="#8B5CF6" stroke="#EDE9FE" strokeWidth="1.6" />
+            <text x="0" y="5" textAnchor="middle" fontSize="15" fontWeight="900" fill="#FFFFFF">÷</text>
+          </g>
+
+          {/* Bold center equation card */}
+          <rect x="86" y="42" width="148" height="44" rx="12" fill="#1E293B" stroke="#FDE047" strokeWidth="2" />
+          <text x="160" y="72" textAnchor="middle" fontSize="24" fontWeight="900" fill="#FFFFFF">7 × 8 = ?</text>
+
+          {/* Golden Combo Spark & Answer Pill */}
+          <rect x="112" y="94" width="96" height="22" rx="11" fill="#10B981" stroke="#A7F3D0" strokeWidth="1.8" />
+          <text x="160" y="109" textAnchor="middle" fontSize="11.5" fontWeight="900" fill="#FFFFFF">56 · COMBO ×5</text>
+          <polygon points="160,18 162.5,24 169,24 163.8,27.8 165.8,34 160,30.2 154.2,34 156.2,27.8 151,24 157.5,24" fill="#FEF08A" />
+        </g>
+      );
+
+    case 'rpsls':
+      return (
+        <g>
+          {/* Glowing 5-element pentagon ring */}
+          <circle cx="160" cy="72" r="46" fill="#0F172A" fillOpacity="0.52" stroke="#FDE68A" strokeOpacity="0.55" strokeWidth="2" strokeDasharray="5 4" />
+          {/* Pentagon + Star clash lines */}
+          <polygon
+            points="160,26 204,58 187,109 133,109 116,58"
+            fill="none"
+            stroke="#F9A8D4"
+            strokeOpacity="0.65"
+            strokeWidth="2"
+          />
+          <polygon
+            points="160,26 187,109 116,58 204,58 133,109"
+            fill="none"
+            stroke="#67E8F9"
+            strokeOpacity="0.48"
+            strokeWidth="1.6"
+          />
+
+          {/* 5 Element Medallion Nodes */}
+          {/* Top: Rock (Amber) */}
+          <g transform="translate(160 26)">
+            <circle cx="0" cy="0" r="15" fill="#F59E0B" stroke="#FEF3C7" strokeWidth="2" />
+            <rect x="-7" y="-5" width="14" height="11" rx="4.5" fill="#FFFBEB" />
+          </g>
+          {/* Top-Right: Paper (Cyan) */}
+          <g transform="translate(206 58)">
+            <circle cx="0" cy="0" r="15" fill="#06B6D4" stroke="#CFFAFE" strokeWidth="2" />
+            <rect x="-6" y="-8" width="12" height="16" rx="2.5" fill="#ECFEFF" />
+            <line x1="-3.5" y1="-3" x2="3.5" y2="-3" stroke="#0891B2" strokeWidth="1.4" />
+            <line x1="-3.5" y1="2" x2="3.5" y2="2" stroke="#0891B2" strokeWidth="1.4" />
+          </g>
+          {/* Bottom-Right: Scissors (Rose) */}
+          <g transform="translate(188 109)">
+            <circle cx="0" cy="0" r="15" fill="#F43F5E" stroke="#FFE4E6" strokeWidth="2" />
+            <line x1="-6" y1="-6" x2="6" y2="6" stroke="#FFFFFF" strokeWidth="2.4" strokeLinecap="round" />
+            <line x1="6" y1="-6" x2="-6" y2="6" stroke="#FFFFFF" strokeWidth="2.4" strokeLinecap="round" />
+            <circle cx="-5" cy="5.5" r="2.8" fill="none" stroke="#FFE4E6" strokeWidth="1.6" />
+            <circle cx="5" cy="5.5" r="2.8" fill="none" stroke="#FFE4E6" strokeWidth="1.6" />
+          </g>
+          {/* Bottom-Left: Lizard (Emerald) */}
+          <g transform="translate(132 109)">
+            <circle cx="0" cy="0" r="15" fill="#10B981" stroke="#D1FAE5" strokeWidth="2" />
+            <path d="M-7 3 Q-2 -7 7 -2 Q2 7 -7 3 Z" fill="#ECFDF5" />
+            <circle cx="2" cy="-2" r="1.4" fill="#065F46" />
+          </g>
+          {/* Top-Left: Spock (Violet) */}
+          <g transform="translate(114 58)">
+            <circle cx="0" cy="0" r="15" fill="#8B5CF6" stroke="#EDE9FE" strokeWidth="2" />
+            <polygon points="0,-8 2.5,-2.5 8,-2.5 3.6,1 5.2,7 0,3.5 -5.2,7 -3.6,1 -8,-2.5 -2.5,-2.5" fill="#FEF08A" />
+          </g>
+
+          {/* Center Electric Clash Emblem */}
+          <circle cx="160" cy="72" r="15" fill="#1E1B4B" stroke="#FDE047" strokeWidth="2.4" />
+          <polygon points="163,62 154,73 160,73 157,82 166,71 160,71" fill="#FDE047" />
         </g>
       );
 

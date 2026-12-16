@@ -497,6 +497,45 @@ import {
   type SimonSaysSettings,
   type SimonSaysState,
 } from './simonsays/index.js';
+import {
+  DEFAULT_REACTION_DUEL_SETTINGS,
+  applyReactionDuelAction,
+  createInitialReactionDuelState,
+  getNextReactionDuelBotAction,
+  getPendingReactionDuelBotPlayerId,
+  type ReactionDuelAction,
+  type ReactionDuelSettings,
+  type ReactionDuelState,
+} from './reactionduel/index.js';
+import {
+  DEFAULT_BRICK_BREAKER_SETTINGS,
+  applyBrickBreakerAction,
+  createInitialBrickBreakerState,
+  getNextBrickBreakerBotAction,
+  type BrickBreakerAction,
+  type BrickBreakerSettings,
+  type BrickBreakerState,
+} from './brickbreaker/index.js';
+import {
+  DEFAULT_MATH_DUEL_SETTINGS,
+  applyMathDuelAction,
+  createInitialMathDuelState,
+  getNextMathDuelBotAction,
+  getPendingMathDuelBotPlayerId,
+  type MathDuelAction,
+  type MathDuelSettings,
+  type MathDuelState,
+} from './mathduel/index.js';
+import {
+  DEFAULT_RPSLS_SETTINGS,
+  applyRpslsAction,
+  createInitialRpslsState,
+  getNextRpslsBotAction,
+  getPendingRpslsBotPlayerId,
+  type RpslsAction,
+  type RpslsSettings,
+  type RpslsState,
+} from './rpsls/index.js';
 
 export interface GameActionResult<TState = unknown> {
   state: TState;
@@ -1880,5 +1919,80 @@ registerGameEngine<SimonSaysState, SimonSaysAction, SimonSaysSettings>({
     applySimonSaysAction(state, action, rng),
   getNextBotAction: (state) => getNextSimonSaysBotAction(state),
   getPendingBotPlayerId: (state) => getPendingSimonSaysBotPlayerId(state),
+  isGameOver: (state) => state.phase === 'game_over',
+});
+
+// 55. Phản Xạ Tia Chớp (Millisecond Reflex Duel & Split-Screen 2P)
+registerGameEngine<ReactionDuelState, ReactionDuelAction, ReactionDuelSettings>({
+  id: 'reactionduel',
+  minPlayers: 2,
+  maxPlayers: 2,
+  getDefaultSettings: () => ({ ...DEFAULT_REACTION_DUEL_SETTINGS }),
+  createInitialState: (players, settings, rng = defaultRng) =>
+    createInitialReactionDuelState(players, settings, rng),
+  applyAction: (state, action, rng = defaultRng) => {
+    const res = applyReactionDuelAction(state, action, rng);
+    return res.ok ? { ok: true, state: res.state } : { ok: false, state, error: res.error };
+  },
+  getNextBotAction: (state) => getNextReactionDuelBotAction(state),
+  getPendingBotPlayerId: (state) => getPendingReactionDuelBotPlayerId(state),
+  isGameOver: (state) => state.phase === 'game_over',
+});
+
+// 56. Phá Gạch Neon 60fps (Arkanoid Brick Breaker Duel)
+registerGameEngine<BrickBreakerState, BrickBreakerAction, BrickBreakerSettings>({
+  id: 'brickbreaker',
+  minPlayers: 2,
+  maxPlayers: 2,
+  getDefaultSettings: () => ({ ...DEFAULT_BRICK_BREAKER_SETTINGS }),
+  createInitialState: (players, settings, rng = defaultRng) =>
+    createInitialBrickBreakerState(players, settings, rng),
+  applyAction: (state, action, rng = defaultRng) =>
+    applyBrickBreakerAction(state, action, rng),
+  getNextBotAction: (state) => getNextBrickBreakerBotAction(state),
+  getPendingBotPlayerId: (state) => {
+    if (state.phase === 'round_over') {
+      return state.players.find((p) => p.isBot)?.id ?? null;
+    }
+    if (
+      state.phase === 'playing' &&
+      state.players.length >= 2 &&
+      state.players.every((p) => p.isBot)
+    ) {
+      return state.players[(state.roundNumber - 1) % 2]?.id ?? null;
+    }
+    return null;
+  },
+  isGameOver: (state) => state.phase === 'game_over',
+});
+
+// 57. Tính Nhanh Siêu Tốc (45s Rapid Mental Math Sprint Duel)
+registerGameEngine<MathDuelState, AnyGameAction, MathDuelSettings>({
+  id: 'mathduel',
+  minPlayers: 2,
+  maxPlayers: 2,
+  getDefaultSettings: () => ({ ...DEFAULT_MATH_DUEL_SETTINGS }),
+  createInitialState: (players, settings, rng = defaultRng) =>
+    createInitialMathDuelState(players, settings, rng),
+  applyAction: (state, action, rng = defaultRng) =>
+    applyMathDuelAction(state, action as unknown as MathDuelAction, rng),
+  getNextBotAction: (state) =>
+    getNextMathDuelBotAction(state) as unknown as AnyGameAction | null,
+  getPendingBotPlayerId: (state) => getPendingMathDuelBotPlayerId(state),
+  isGameOver: (state) => state.phase === 'game_over',
+});
+
+// 58. Kéo Búa Bao Siêu Cấp (Classic 3 & 5-Element RPSLS Mind-Game Duel)
+registerGameEngine<RpslsState, RpslsAction, RpslsSettings>({
+  id: 'rpsls',
+  minPlayers: 2,
+  maxPlayers: 2,
+  getDefaultSettings: () => ({ ...DEFAULT_RPSLS_SETTINGS }),
+  createInitialState: (players, settings, rng = defaultRng) =>
+    createInitialRpslsState(players, settings, rng),
+  applyAction: (state, action, rng = defaultRng) =>
+    applyRpslsAction(state, action, rng),
+  getNextBotAction: (state) => getNextRpslsBotAction(state),
+  getPendingBotPlayerId: (state) => getPendingRpslsBotPlayerId(state),
   isGameOver: (state) => state.phase === 'game_over',
 });

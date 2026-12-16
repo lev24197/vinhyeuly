@@ -259,6 +259,26 @@ const STRESS_PROFILES: Partial<Record<string, StressProfile>> = {
     maxSteps: 60,
     getSettings: () => ({ startLength: 3, maxRound: 12 }),
   },
+  reactionduel: {
+    matches: 4,
+    maxSteps: 50,
+    getSettings: () => ({ targetWins: 3 }),
+  },
+  brickbreaker: {
+    matches: 4,
+    maxSteps: 40,
+    getSettings: () => ({ targetWins: 2, targetScore: 1200 }),
+  },
+  mathduel: {
+    matches: 4,
+    maxSteps: 80,
+    getSettings: () => ({ durationSec: 45, difficulty: 'normal' }),
+  },
+  rpsls: {
+    matches: 4,
+    maxSteps: 80,
+    getSettings: (m) => ({ mode: m % 2 === 0 ? 'classic3' : 'elements5', targetWins: 3 }),
+  },
 };
 
 // Games/phases where multiple players are explicitly permitted to submit actions simultaneously
@@ -286,15 +306,19 @@ function isSimultaneousPhase(gameId: string, state: Record<string, unknown>): bo
   if (gameId === 'whackamole') return true;
   if (gameId === 'flappyduel') return true;
   if (gameId === 'wordle') return true;
+  if (gameId === 'reactionduel') return true;
+  if (gameId === 'brickbreaker') return true;
+  if (gameId === 'mathduel') return true;
+  if (gameId === 'rpsls') return true;
   return false;
 }
 
 describe('Multi-Game Dispatch Fuzz & Invariant Stress Suite', () => {
   const registeredIds = getRegisteredGameIds();
 
-  it('registers EVERY SINGLE ONE of the 54 games from ALL_GAME_IDS in dispatch.ts', () => {
-    expect(ALL_GAME_IDS.length).toBe(54);
-    expect(registeredIds.length).toBe(54);
+  it('registers EVERY SINGLE ONE of the 58 games from ALL_GAME_IDS in dispatch.ts', () => {
+    expect(ALL_GAME_IDS.length).toBe(58);
+    expect(registeredIds.length).toBe(58);
     for (const id of ALL_GAME_IDS) {
       expect(registeredIds, `Missing dispatch registration for ${id}`).toContain(id);
     }
@@ -364,7 +388,7 @@ describe('Multi-Game Dispatch Fuzz & Invariant Stress Suite', () => {
   });
 
   it(
-    'completes 220+ randomized Bot-vs-Bot stress matches across EVERY ONE of the 54 registered games with 0 stalls and valid numeric invariants',
+    'completes 230+ randomized Bot-vs-Bot stress matches across EVERY ONE of the 58 registered games with 0 stalls and valid numeric invariants',
     () => {
     let totalMatchesCompleted = 0;
 

@@ -52,7 +52,11 @@ export type GameId =
   | 'whackamole'
   | 'flappyduel'
   | 'wordle'
-  | 'simonsays';
+  | 'simonsays'
+  | 'reactionduel'
+  | 'brickbreaker'
+  | 'mathduel'
+  | 'rpsls';
 
 export const ALL_GAME_IDS: readonly GameId[] = [
   'monopoly',
@@ -109,6 +113,10 @@ export const ALL_GAME_IDS: readonly GameId[] = [
   'flappyduel',
   'wordle',
   'simonsays',
+  'reactionduel',
+  'brickbreaker',
+  'mathduel',
+  'rpsls',
 ] as const;
 
 export type GameCategory = 'card' | 'board' | 'folk' | 'arcade' | 'couple';
@@ -1079,6 +1087,74 @@ export const COUPLE_GAMES: CoupleGameMeta[] = [
     accentFrom: '#8B5CF6',
     accentTo: '#F43F5E',
     tags: ['Âm nhạc 4 phím', 'Trí nhớ tăng tốc', 'Quyền Xem Lại'],
+  },
+  {
+    id: 'reactionduel',
+    name: 'Phản Xạ Tia Chớp',
+    subtitle: 'Đo Tốc Độ Miligiây • Chia Đôi 2 Người',
+    description:
+      'Chờ tín hiệu xanh bùng nổ, né bẫy vàng lừa tình và bấm nhanh từng miligiây! Hỗ trợ cả đấu Bot AI lẫn Chia Đôi Màn Hình 2 người trên cùng một chiếc điện thoại cực vui!',
+    emoji: '⚡',
+    status: 'available',
+    playersLabel: '2 người (Bot AI hoặc Chia đôi màn hình)',
+    durationLabel: '1 – 3 phút',
+    minPlayers: 2,
+    maxPlayers: 2,
+    category: 'arcade',
+    accentFrom: '#F59E0B',
+    accentTo: '#10B981',
+    tags: ['Đo phản xạ ms', 'Bẫy vàng lừa tình', 'Chia đôi 2P'],
+  },
+  {
+    id: 'brickbreaker',
+    name: 'Phá Gạch Neon 60fps',
+    subtitle: 'Arkanoid • Bóng Nhân 3 & Thanh Dài',
+    description:
+      'Đỡ bóng phá tường gạch neon 6×8 siêu mượt 60fps! Hứng vật phẩm ×3 Bóng, Thanh Dài và Tim +50đ để càn quét cả bàn gạch và vượt điểm người thương thắng BO3!',
+    emoji: '🧱',
+    status: 'available',
+    playersLabel: '2 người (đấu Bot hoặc Online)',
+    durationLabel: '2 – 5 phút',
+    minPlayers: 2,
+    maxPlayers: 2,
+    category: 'arcade',
+    accentFrom: '#EC4899',
+    accentTo: '#06B6D4',
+    tags: ['60fps siêu mượt', 'Vật phẩm ×3 Bóng', 'Phá màn BO3'],
+  },
+  {
+    id: 'mathduel',
+    name: 'Tính Nhanh Siêu Tốc',
+    subtitle: '45 Giây Đua Não • Combo Thần Đồng ×5',
+    description:
+      'Thử thách tính nhẩm cộng trừ nhân chia 45 giây cực cuốn với 3 cấp độ Dễ – Vừa – Thần Đồng! Giữ chuỗi trả lời đúng nhân ×5 điểm và bứt tốc bỏ xa đối thủ!',
+    emoji: '🧮',
+    status: 'available',
+    playersLabel: '2 người (đấu Bot hoặc Online)',
+    durationLabel: '1 – 2 phút',
+    minPlayers: 2,
+    maxPlayers: 2,
+    category: 'couple',
+    accentFrom: '#6366F1',
+    accentTo: '#EC4899',
+    tags: ['45s siêu tốc', '3 cấp độ', 'Combo nhân ×5'],
+  },
+  {
+    id: 'rpsls',
+    name: 'Kéo Búa Bao Siêu Cấp',
+    subtitle: '3 Cửa Cổ Điển & 5 Nguyên Tố • Đấu Trí Tâm Lý',
+    description:
+      'Kéo Búa Bao kinh điển nâng cấp chế độ 5 Nguyên Tố (Thằn Lằn & Spock) cùng nút Tung Hỏa Mù thả thính siêu lầy! Khóa lựa chọn bí mật rồi cùng đếm 3-2-1 BÙM!',
+    emoji: '✌️',
+    status: 'available',
+    playersLabel: '2 người (đấu Bot hoặc Online)',
+    durationLabel: '2 – 4 phút',
+    minPlayers: 2,
+    maxPlayers: 2,
+    category: 'folk',
+    accentFrom: '#F43F5E',
+    accentTo: '#8B5CF6',
+    tags: ['5 Nguyên Tố', 'Tung hỏa mù', 'Thắng BO5'],
   },
 ];
 

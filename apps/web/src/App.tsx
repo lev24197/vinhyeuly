@@ -17,6 +17,8 @@ import {
   type BilliardsState,
   type BlackjackAction,
   type BlackjackState,
+  type BrickBreakerAction,
+  type BrickBreakerState,
   type BubbleShooterAction,
   type BubbleShooterState,
   type CardWarAction,
@@ -54,6 +56,8 @@ import {
   type LoveMatchState,
   type LudoAction,
   type LudoState,
+  type MathDuelAction,
+  type MathDuelState,
   type MauBinhAction,
   type MauBinhState,
   type MemoryAction,
@@ -77,10 +81,14 @@ import {
   type PokerState,
   type PongAction,
   type PongState,
+  type ReactionDuelAction,
+  type ReactionDuelState,
   type ReactionEmoji,
   type RhythmTapAction,
   type RhythmTapState,
   type RoomSnapshot,
+  type RpslsAction,
+  type RpslsState,
   type SamLocAction,
   type SamLocState,
   type SimonSaysAction,
@@ -120,7 +128,6 @@ import {
 import { Loader2 } from 'lucide-react';
 import { HubPage } from './components/HubPage';
 import { LandscapeGuard } from './components/LandscapeGuard';
-import { RoomLobbyView } from './components/monopoly/RoomLobbyView';
 import {
   LandscapeStudioFrame,
   UiEditorFloatingTrigger,
@@ -154,6 +161,8 @@ import {
   useCouplePet,
 } from './utils/couplePetStore';
 import { useLoveNotes } from './utils/loveNotesStore';
+import { canClaimTodayCheckin, useDailyCheckin } from './utils/dailyCheckinStore';
+import { COUPLE_BACKUP_RESTORED_EVENT } from './utils/coupleBackup';
 import { recordRecentGame } from './utils/recentGames';
 import {
   getNewlyUnlockedBadges,
@@ -208,6 +217,12 @@ const CoupleLoveNotesModal = lazy(() =>
 );
 const StudioSettingsModal = lazy(() =>
   import('./components/StudioSettingsModal').then((m) => ({ default: m.StudioSettingsModal }))
+);
+const RoomLobbyView = lazy(() =>
+  import('./components/monopoly/RoomLobbyView').then((m) => ({ default: m.RoomLobbyView }))
+);
+const DailyCheckinModal = lazy(() =>
+  import('./components/DailyCheckinModal').then((m) => ({ default: m.DailyCheckinModal }))
 );
 
 const MonopolyGame = lazy(() =>
@@ -376,6 +391,22 @@ const WordleGame = lazy(() =>
 const SimonSaysGame = lazy(() =>
   import('./components/simonsays/SimonSaysGame').then((m) => ({ default: m.SimonSaysGame }))
 );
+const ReactionDuelGame = lazy(() =>
+  import('./components/reactionduel/ReactionDuelGame').then((m) => ({
+    default: m.ReactionDuelGame,
+  }))
+);
+const BrickBreakerGame = lazy(() =>
+  import('./components/brickbreaker/BrickBreakerGame').then((m) => ({
+    default: m.BrickBreakerGame,
+  }))
+);
+const MathDuelGame = lazy(() =>
+  import('./components/mathduel/MathDuelGame').then((m) => ({ default: m.MathDuelGame }))
+);
+const RpslsGame = lazy(() =>
+  import('./components/rpsls/RpslsGame').then((m) => ({ default: m.RpslsGame }))
+);
 
 const TERMINAL_PHASES = new Set(['game_over', 'round_over', 'hand_over', 'showdown']);
 
@@ -415,6 +446,7 @@ export function App() {
   const [showScrapbook, setShowScrapbook] = useState(false);
   const [showLoveNotes, setShowLoveNotes] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
+  const [showCheckin, setShowCheckin] = useState(false);
   const [showVictoryConfetti, setShowVictoryConfetti] = useState(false);
   const [dareWheelState, setDareWheelState] = useState<{
     open: boolean;
@@ -438,6 +470,8 @@ export function App() {
   const petSummary = useMemo(() => getCouplePetSummary(couplePet), [couplePet]);
   const petHasTreats = couplePet.treats > 0;
   const loveNotes = useLoveNotes();
+  const dailyCheckin = useDailyCheckin();
+  const canClaimCheckin = useMemo(() => canClaimTodayCheckin(dailyCheckin), [dailyCheckin]);
   const isDarkTheme = getCoupleThemeById(themeId).isDark;
 
   const [modalState, setModalState] = useState<{
@@ -474,6 +508,21 @@ export function App() {
   // Apply smart 60fps mobile/desktop performance profile to document root on startup
   useEffect(() => {
     applyPerfModeToDocument();
+  }, []);
+
+  // Live-refresh App state whenever a JSON couple backup is restored in StudioSettingsModal
+  useEffect(() => {
+    const onBackupRestored = () => {
+      setProfile(loadProfile());
+      setScoreboardData(loadScoreboard());
+      const nextTheme = loadThemeId();
+      setThemeId(nextTheme);
+      applyThemeToDocument(nextTheme);
+      setSoundEnabled(soundManager.isEnabled());
+      setMusicEnabled(soundManager.isMusicEnabled());
+    };
+    window.addEventListener(COUPLE_BACKUP_RESTORED_EVENT, onBackupRestored);
+    return () => window.removeEventListener(COUPLE_BACKUP_RESTORED_EVENT, onBackupRestored);
   }, []);
 
   // Hydrate global default UI layouts from local Node server when available
@@ -1231,6 +1280,40 @@ export function App() {
             onAction={(action: SimonSaysAction) => t.sendAction(action as AnyGameAction)}
           />
         );
+      case 'reactionduel':
+        return (
+          <ReactionDuelGame
+            {...commonProps}
+            state={snap.gameState as ReactionDuelState}
+            onAction={(action: ReactionDuelAction) => t.sendAction(action as AnyGameAction)}
+          />
+        );
+      case 'brickbreaker':
+        return (
+          <BrickBreakerGame
+            {...commonProps}
+            state={snap.gameState as BrickBreakerState}
+            onAction={(action: BrickBreakerAction) => t.sendAction(action as AnyGameAction)}
+          />
+        );
+      case 'mathduel':
+        return (
+          <MathDuelGame
+            {...commonProps}
+            state={snap.gameState as MathDuelState}
+            onAction={(action: MathDuelAction) =>
+              t.sendAction({ ...action, playerId: action.playerId ?? playerId } as AnyGameAction)
+            }
+          />
+        );
+      case 'rpsls':
+        return (
+          <RpslsGame
+            {...commonProps}
+            state={snap.gameState as RpslsState}
+            onAction={(action: RpslsAction) => t.sendAction(action as AnyGameAction)}
+          />
+        );
       default: {
         const meta = getGameMeta(snap.gameId);
         return (
@@ -1357,6 +1440,13 @@ export function App() {
           onToggleMusic={handleToggleMusic}
         />
       )}
+      {showCheckin && (
+        <DailyCheckinModal
+          isOpen={showCheckin}
+          onClose={() => setShowCheckin(false)}
+          isDark={isDarkTheme}
+        />
+      )}
       <AchievementUnlockToast />
     </Suspense>
   );
@@ -1368,25 +1458,27 @@ export function App() {
       return (
         <>
           <LandscapeGuard />
-          <RoomLobbyView
-            snapshot={snapshot}
-            myPlayerId={myPlayerId}
-            mode={activeMode}
-            customServerUrl={activeServerUrl}
-            onUpdateSettings={(s: PartialGameSettings) => t.updateSettings(s)}
-            onSwitchGame={(gameId: GameId) => t.switchGame(gameId)}
-            onAddBot={() => t.addBot()}
-            onRemoveBot={(id) => t.removeBot(id)}
-            onAddLocalHuman={t.addLocalHuman ? (p) => t.addLocalHuman!(p) : undefined}
-            onStartGame={() => t.startGame()}
-            onSendChat={(text) => t.sendChat(text)}
-            onSendReaction={(emoji: ReactionEmoji) => {
-              recordReactionSent();
-              triggerHaptic('light');
-              return t.sendReaction(emoji);
-            }}
-            onLeave={handleLeaveRoom}
-          />
+          <Suspense fallback={<GameLoadingScreen gameId={snapshot.gameId} />}>
+            <RoomLobbyView
+              snapshot={snapshot}
+              myPlayerId={myPlayerId}
+              mode={activeMode}
+              customServerUrl={activeServerUrl}
+              onUpdateSettings={(s: PartialGameSettings) => t.updateSettings(s)}
+              onSwitchGame={(gameId: GameId) => t.switchGame(gameId)}
+              onAddBot={() => t.addBot()}
+              onRemoveBot={(id) => t.removeBot(id)}
+              onAddLocalHuman={t.addLocalHuman ? (p) => t.addLocalHuman!(p) : undefined}
+              onStartGame={() => t.startGame()}
+              onSendChat={(text) => t.sendChat(text)}
+              onSendReaction={(emoji: ReactionEmoji) => {
+                recordReactionSent();
+                triggerHaptic('light');
+                return t.sendReaction(emoji);
+              }}
+              onLeave={handleLeaveRoom}
+            />
+          </Suspense>
           {studioModals}
           <PerfMonitorPill />
         </>
@@ -1482,6 +1574,9 @@ export function App() {
         onOpenLoveNotes={() => setShowLoveNotes(true)}
         loveNotesCount={loveNotes.length}
         onOpenSettings={() => setShowSettings(true)}
+        onOpenCheckin={() => setShowCheckin(true)}
+        canClaimCheckin={canClaimCheckin}
+        checkinStreak={dailyCheckin.streak}
       />
 
       {modalState.open && (

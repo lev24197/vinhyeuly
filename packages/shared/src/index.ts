@@ -58,4 +58,26 @@ export * from './games/whackamole/index.js';
 export * from './games/flappyduel/index.js';
 export * from './games/wordle/index.js';
 export * from './games/simonsays/index.js';
+export * from './games/reactionduel/index.js';
+export * from './games/brickbreaker/types.js';
+export * from './games/brickbreaker/bot.js';
+export {
+  BALL_RADIUS as BRICK_BALL_RADIUS,
+  MAX_ACTIVE_BALLS,
+  PADDLE_BASE_WIDTH,
+  PADDLE_HEIGHT,
+  PADDLE_KEY_SPEED,
+  PADDLE_WIDE_WIDTH,
+  PADDLE_Y,
+  WIDE_DURATION_SEC,
+  applyBrickBreakerAction,
+  cloneBrickArenaFrame,
+  createBrickArenaFrame,
+  createBrickWall,
+  createInitialBrickBreakerState,
+  getBrickBreakerPlayer,
+  stepBrickArenaFrame,
+} from './games/brickbreaker/engine.js';
+export * from './games/mathduel/index.js';
+export * from './games/rpsls/index.js';
 export * from './protocol/room.js';

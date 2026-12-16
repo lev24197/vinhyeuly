@@ -1,5 +1,9 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ChangeEvent } from 'react';
 import { SlidersHorizontal, Volume2, VolumeX, X } from 'lucide-react';
+import {
+  downloadCoupleBackupFile,
+  importCoupleBackupJson,
+} from '../utils/coupleBackup';
 import {
   AUDIO_SETTINGS_CHANGE_EVENT,
   getBgmVolume,
@@ -43,13 +47,19 @@ export function StudioSettingsModal({
   const [sfxVol, setSfxVolState] = useState<number>(() => getSfxVolume());
   const [hapticsOn, setHapticsOnState] = useState<boolean>(() => getHapticsEnabled());
   const [sfxTestFeedback, setSfxTestFeedback] = useState<string | null>(null);
+  const [backupStatus, setBackupStatus] = useState<{ ok: boolean; text: string } | null>(null);
   const [bgmTrack, setBgmTrack] = useBgmTrack();
   const feedbackTimerRef = useRef<number | null>(null);
+  const backupTimerRef = useRef<number | null>(null);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
     return () => {
       if (feedbackTimerRef.current !== null) {
         window.clearTimeout(feedbackTimerRef.current);
+      }
+      if (backupTimerRef.current !== null) {
+        window.clearTimeout(backupTimerRef.current);
       }
     };
   }, []);
@@ -115,6 +125,43 @@ export function StudioSettingsModal({
       setSfxTestFeedback(null);
       feedbackTimerRef.current = null;
     }, 1400);
+  };
+
+  const showBackupToast = (ok: boolean, text: string) => {
+    setBackupStatus({ ok, text });
+    if (backupTimerRef.current !== null) {
+      window.clearTimeout(backupTimerRef.current);
+    }
+    backupTimerRef.current = window.setTimeout(() => {
+      setBackupStatus(null);
+      backupTimerRef.current = null;
+    }, 3600);
+  };
+
+  const handleExportBackup = () => {
+    const res = downloadCoupleBackupFile();
+    triggerHaptic('light');
+    showBackupToast(true, `Đã tải file sao lưu (${res.keyCount} mục dữ liệu)! ✨`);
+  };
+
+  const handleRestoreFile = async (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) return;
+
+    try {
+      const text = await file.text();
+      const res = importCoupleBackupJson(text);
+      if (res.ok) {
+        soundManager.playCorrect();
+        triggerHaptic('success');
+        showBackupToast(true, `Đã khôi phục ${res.restoredKeys} mục dữ liệu thành công! ✨`);
+      } else {
+        showBackupToast(false, res.error ?? 'File sao lưu không hợp lệ.');
+      }
+    } catch {
+      showBackupToast(false, 'Không thể đọc file sao lưu này.');
+    }
   };
 
   const modalShellClass = isDark
@@ -402,6 +449,73 @@ export function StudioSettingsModal({
                 <div className="shrink-0">
                   <FpsToggleButton />
                 </div>
+              </div>
+
+              <div className={`rounded-xl border p-2.5 space-y-2 ${subRowClass}`}>
+                <div className="min-w-0">
+                  <div className="text-xs font-extrabold truncate">
+                    💾 Sao Lưu &amp; Chuyển Dữ Liệu (2 Máy iPhone)
+                  </div>
+                  <div className={`text-[10px] font-semibold ${mutedTextClass}`}>
+                    Xuất hồ sơ, 65 huy hiệu, thú cưng &amp; thư tình ra file .json
+                  </div>
+                </div>
+                <div className="grid grid-cols-2 gap-1.5">
+                  <button
+                    type="button"
+                    onClick={handleExportBackup}
+                    data-studio-backup-export="true"
+                    className={`inline-flex items-center justify-center gap-1 px-2 py-1.5 rounded-xl text-[10.5px] font-extrabold border transition active:scale-95 cursor-pointer ${
+                      isDark
+                        ? 'bg-sky-500/20 border-sky-300/45 text-sky-100 hover:bg-sky-500/30'
+                        : 'bg-sky-50 border-sky-200 text-sky-900 hover:bg-sky-100'
+                    }`}
+                  >
+                    <span aria-hidden="true">📤</span>
+                    <span className="truncate">Tải File Sao Lưu</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => fileInputRef.current?.click()}
+                    data-studio-backup-import="true"
+                    className={`inline-flex items-center justify-center gap-1 px-2 py-1.5 rounded-xl text-[10.5px] font-extrabold border transition active:scale-95 cursor-pointer ${
+                      isDark
+                        ? 'bg-emerald-500/20 border-emerald-300/45 text-emerald-100 hover:bg-emerald-500/30'
+                        : 'bg-emerald-50 border-emerald-200 text-emerald-900 hover:bg-emerald-100'
+                    }`}
+                  >
+                    <span aria-hidden="true">📥</span>
+                    <span className="truncate">Khôi Phục (.json)</span>
+                  </button>
+                </div>
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept=".json,application/json"
+                  onChange={(e) => {
+                    void handleRestoreFile(e);
+                  }}
+                  aria-label="Chọn file sao lưu JSON để khôi phục"
+                  data-studio-backup-file-input="true"
+                  className="hidden"
+                />
+                {backupStatus && (
+                  <div
+                    role="status"
+                    data-studio-backup-status={backupStatus.ok ? 'ok' : 'error'}
+                    className={`rounded-lg px-2 py-1 text-[10.5px] font-bold ${
+                      backupStatus.ok
+                        ? isDark
+                          ? 'bg-emerald-500/20 text-emerald-200'
+                          : 'bg-emerald-50 text-emerald-800'
+                        : isDark
+                          ? 'bg-rose-500/20 text-rose-200'
+                          : 'bg-rose-50 text-rose-700'
+                    }`}
+                  >
+                    {backupStatus.text}
+                  </div>
+                )}
               </div>
 
               <div
