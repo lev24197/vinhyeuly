@@ -3,6 +3,7 @@ import confetti from 'canvas-confetti';
 import {
   REACTION_EMOJIS,
   getAvatarById,
+  getNextOanQuanBotAction,
   getOanQuanCellPoints,
   type OanQuanAction,
   type OanQuanCell,
@@ -105,6 +106,11 @@ export function OAnQuanGame({
   onLeave,
 }: OAnQuanGameProps) {
   const [selectedCell, setSelectedCell] = useState<number | null>(null);
+  const [hintMove, setHintMove] = useState<{
+    cellIndex: number;
+    visualSide: 'left' | 'right';
+    label: string;
+  } | null>(null);
   const [capturePop, setCapturePop] = useState<{
     key: number;
     points: number;
@@ -160,10 +166,17 @@ export function OAnQuanGame({
     [state.lastMove]
   );
 
-  // Clear selection whenever turn or phase changes
+  // Clear selection & hint whenever turn or phase changes
   useEffect(() => {
     setSelectedCell(null);
+    setHintMove(null);
   }, [state.turnCount, state.phase, state.currentPlayerIndex]);
+
+  useEffect(() => {
+    if (!hintMove) return;
+    const t = window.setTimeout(() => setHintMove(null), 3800);
+    return () => window.clearTimeout(t);
+  }, [hintMove]);
 
   // Sound, capture pop badge & confetti cues
   useEffect(() => {
@@ -237,6 +250,41 @@ export function OAnQuanGame({
     setSelectedCell((prev) => (prev === cell.index ? null : cell.index));
   };
 
+  const handleRequestHint = () => {
+    if (!isMyTurn || state.phase !== 'playing') return;
+    const botState: OanQuanState = {
+      ...state,
+      players: state.players.map((p, idx) =>
+        idx === state.currentPlayerIndex ? { ...p, isBot: true } : p
+      ),
+    };
+    const rec = getNextOanQuanBotAction(botState);
+    if (!rec || rec.type !== 'sow') {
+      setErrorToast('Không tìm thấy nước rải gợi ý.');
+      soundManager.playAlert();
+      return;
+    }
+    const isOnTopRow = topIndices.includes(rec.cellIndex);
+    const visualSide: 'left' | 'right' = isOnTopRow
+      ? rec.direction === 'ccw'
+        ? 'right'
+        : 'left'
+      : rec.direction === 'cw'
+        ? 'right'
+        : 'left';
+    const rowIndices = isOnTopRow ? topIndices : bottomIndices;
+    const pitPos = rowIndices.indexOf(rec.cellIndex);
+    const pitNum = pitPos >= 0 ? pitPos + 1 : rec.cellIndex;
+
+    setSelectedCell(rec.cellIndex);
+    setHintMove({
+      cellIndex: rec.cellIndex,
+      visualSide,
+      label: `💡 Gợi ý: Ô số ${pitNum} → ${visualSide === 'left' ? '⬅️ Rải Trái' : '➡️ Rải Phải'}`,
+    });
+    soundManager.playStone();
+  };
+
   // Visual left/right direction mapped cleanly to engine cw/ccw depending on which row the selected pit is on
   const handleSow = (visualSide: 'left' | 'right') => {
     if (selectedCell === null || !isMyTurn) return;
@@ -257,6 +305,7 @@ export function OAnQuanGame({
       direction,
     });
     setSelectedCell(null);
+    setHintMove(null);
   };
 
   const handleChatSubmit = (e: FormEvent) => {
@@ -307,6 +356,7 @@ export function OAnQuanGame({
     const canPick =
       isMyTurn && myOwnIndices.includes(idx) && cell.smallStones > 0;
     const isSelected = selectedCell === idx;
+    const isHintPit = hintMove?.cellIndex === idx;
     const isOrigin = state.turnCount > 0 && state.lastMove?.startCell === idx;
     const wasCaptured = capturedSet.has(idx);
     const wasVisited = visitedSet.has(idx) && !isOrigin && !wasCaptured;
@@ -318,20 +368,27 @@ export function OAnQuanGame({
         disabled={!canPick}
         onClick={() => handlePitClick(cell)}
         className={`relative h-full w-full min-h-0 rounded-2xl border-2 transition-all duration-200 overflow-hidden flex flex-col items-center justify-between p-1 ${
-          isSelected
-            ? 'border-amber-300 bg-gradient-to-b from-amber-600/80 to-amber-900/90 scale-[1.04] ring-2 ring-amber-300/80 shadow-[0_0_20px_rgba(251,191,36,0.55)] cursor-pointer'
-            : wasCaptured
-              ? 'anim-cell-ripple border-amber-300 bg-gradient-to-b from-rose-900/80 to-[#341a0c]/95 shadow-[inset_0_3px_12px_rgba(251,191,36,0.45)]'
-              : isOrigin
-                ? `anim-origin-marker border-amber-300/80 bg-gradient-to-b from-[#693a1d]/95 to-[#351b0c]/95 shadow-[inset_0_3px_10px_rgba(0,0,0,0.65)] ${canPick ? 'cursor-pointer hover:brightness-110' : ''}`
-                : canPick
-                  ? `${wasVisited ? 'anim-tile-pop ' : ''}border-amber-400/55 bg-gradient-to-b from-[#6e3d1e]/95 to-[#3c1f0e]/95 hover:border-amber-300 hover:brightness-110 active:scale-95 cursor-pointer shadow-[inset_0_3px_10px_rgba(0,0,0,0.6)]`
-                  : wasVisited
-                    ? 'anim-tile-pop border-amber-300/60 bg-gradient-to-b from-[#63371b]/95 to-[#341a0c]/95 shadow-[inset_0_3px_10px_rgba(0,0,0,0.65)]'
-                    : 'border-amber-700/40 bg-gradient-to-b from-[#502b14]/90 to-[#2e170a]/95 shadow-[inset_0_3px_10px_rgba(0,0,0,0.65)]'
+          isHintPit
+            ? 'border-emerald-300 bg-gradient-to-b from-emerald-600/80 to-emerald-950/90 scale-[1.04] ring-2 ring-emerald-300 shadow-[0_0_22px_rgba(52,211,153,0.85)] cursor-pointer animate-pulse'
+            : isSelected
+              ? 'border-amber-300 bg-gradient-to-b from-amber-600/80 to-amber-900/90 scale-[1.04] ring-2 ring-amber-300/80 shadow-[0_0_20px_rgba(251,191,36,0.55)] cursor-pointer'
+              : wasCaptured
+                ? 'anim-cell-ripple border-amber-300 bg-gradient-to-b from-rose-900/80 to-[#341a0c]/95 shadow-[inset_0_3px_12px_rgba(251,191,36,0.45)]'
+                : isOrigin
+                  ? `anim-origin-marker border-amber-300/80 bg-gradient-to-b from-[#693a1d]/95 to-[#351b0c]/95 shadow-[inset_0_3px_10px_rgba(0,0,0,0.65)] ${canPick ? 'cursor-pointer hover:brightness-110' : ''}`
+                  : canPick
+                    ? `${wasVisited ? 'anim-tile-pop ' : ''}border-amber-400/55 bg-gradient-to-b from-[#6e3d1e]/95 to-[#3c1f0e]/95 hover:border-amber-300 hover:brightness-110 active:scale-95 cursor-pointer shadow-[inset_0_3px_10px_rgba(0,0,0,0.6)]`
+                    : wasVisited
+                      ? 'anim-tile-pop border-amber-300/60 bg-gradient-to-b from-[#63371b]/95 to-[#341a0c]/95 shadow-[inset_0_3px_10px_rgba(0,0,0,0.65)]'
+                      : 'border-amber-700/40 bg-gradient-to-b from-[#502b14]/90 to-[#2e170a]/95 shadow-[inset_0_3px_10px_rgba(0,0,0,0.65)]'
         }`}
         aria-label={`Ô dân số ${idx}, ${cell.smallStones} quân`}
       >
+        {isHintPit && (
+          <span className="pointer-events-none absolute top-0.5 right-1 z-30 text-[10px] leading-none">
+            💡
+          </span>
+        )}
         <div className="w-full flex-1 relative min-h-0">
           <PebbleCluster count={cell.smallStones} />
         </div>
@@ -538,22 +595,43 @@ export function OAnQuanGame({
             </div>
           )}
 
+          {/* Floating Hint Toast (zero backdrop-blur) */}
+          {hintMove && (
+            <div className="pointer-events-none absolute top-1 left-1/2 -translate-x-1/2 z-30 px-3 py-1 rounded-full bg-emerald-950/95 border border-emerald-400/80 text-emerald-100 text-[11px] font-extrabold shadow-lg whitespace-nowrap">
+              {hintMove.label}
+            </div>
+          )}
+
           {/* Floating Direction Action Pills when a pit is selected */}
           {selectedCell !== null && isMyTurn && (
             <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-30 flex items-center gap-2.5 px-3 py-2 rounded-2xl glass-panel-dark bg-amber-950/90 border border-amber-300/80 shadow-2xl">
               <button
                 type="button"
                 onClick={() => handleSow('left')}
-                className="arcade-btn-3d inline-flex items-center gap-1.5 px-3.5 py-1.5 [@media(min-height:520px)]:px-5 [@media(min-height:520px)]:py-2.5 rounded-xl bg-gradient-to-b from-amber-400 to-orange-500 text-amber-950 font-black text-xs [@media(min-height:520px)]:text-sm cursor-pointer"
+                className={`arcade-btn-3d inline-flex items-center gap-1.5 px-3.5 py-1.5 [@media(min-height:520px)]:px-5 [@media(min-height:520px)]:py-2.5 rounded-xl bg-gradient-to-b from-amber-400 to-orange-500 text-amber-950 font-black text-xs [@media(min-height:520px)]:text-sm cursor-pointer ${
+                  hintMove?.cellIndex === selectedCell && hintMove.visualSide === 'left'
+                    ? 'ring-2 ring-emerald-200 shadow-[0_0_18px_rgba(52,211,153,0.95)] animate-pulse'
+                    : ''
+                }`}
               >
-                <ArrowLeft className="w-4 h-4" /> Rải Trái
+                <ArrowLeft className="w-4 h-4" />
+                {hintMove?.cellIndex === selectedCell && hintMove.visualSide === 'left'
+                  ? '💡 Rải Trái'
+                  : 'Rải Trái'}
               </button>
               <button
                 type="button"
                 onClick={() => handleSow('right')}
-                className="arcade-btn-3d inline-flex items-center gap-1.5 px-3.5 py-1.5 [@media(min-height:520px)]:px-5 [@media(min-height:520px)]:py-2.5 rounded-xl bg-gradient-to-b from-emerald-400 to-teal-600 text-white font-black text-xs [@media(min-height:520px)]:text-sm cursor-pointer"
+                className={`arcade-btn-3d inline-flex items-center gap-1.5 px-3.5 py-1.5 [@media(min-height:520px)]:px-5 [@media(min-height:520px)]:py-2.5 rounded-xl bg-gradient-to-b from-emerald-400 to-teal-600 text-white font-black text-xs [@media(min-height:520px)]:text-sm cursor-pointer ${
+                  hintMove?.cellIndex === selectedCell && hintMove.visualSide === 'right'
+                    ? 'ring-2 ring-emerald-100 shadow-[0_0_18px_rgba(52,211,153,0.95)] animate-pulse'
+                    : ''
+                }`}
               >
-                Rải Phải <ArrowRight className="w-4 h-4" />
+                {hintMove?.cellIndex === selectedCell && hintMove.visualSide === 'right'
+                  ? '💡 Rải Phải'
+                  : 'Rải Phải'}{' '}
+                <ArrowRight className="w-4 h-4" />
               </button>
               <button
                 type="button"
@@ -567,14 +645,23 @@ export function OAnQuanGame({
           )}
         </div>
 
-        {/* Bottom bar: My Score + Compact Hint */}
+        {/* Bottom bar: My Score + On-Demand Hint CTA */}
         <div
           data-ui-slot="controls"
           data-ui-label="Bảng Điểm & Gợi Ý"
           className="shrink-0 flex items-center gap-2"
         >
           <div className="flex-1 min-w-0">{renderPlayerBar(bottomPlayer, false)}</div>
-          <div className="hidden sm:flex items-center px-3 py-1.5 rounded-xl bg-slate-950/45 border border-white/12 text-[11px] font-bold text-amber-200/90 shrink-0">
+          {isMyTurn && state.phase === 'playing' && (
+            <button
+              type="button"
+              onClick={handleRequestHint}
+              className="shrink-0 h-8 sm:h-9 px-3 rounded-xl bg-emerald-600/90 hover:bg-emerald-500 border border-emerald-300/70 text-white text-xs font-black inline-flex items-center gap-1 shadow active:scale-95 transition cursor-pointer"
+            >
+              <span>💡 Gợi ý</span>
+            </button>
+          )}
+          <div className="hidden md:flex items-center px-3 py-1.5 rounded-xl bg-slate-950/45 border border-white/12 text-[11px] font-bold text-amber-200/90 shrink-0">
             {isMyTurn
               ? selectedCell !== null
                 ? 'Chọn hướng Rải Trái hoặc Rải Phải'

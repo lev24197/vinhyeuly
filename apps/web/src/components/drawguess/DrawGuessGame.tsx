@@ -41,6 +41,7 @@ import type { ConnectionStatus } from '../../transport/types';
 import { soundManager } from '../../utils/sound';
 import { buildInviteUrl } from '../../utils/storage';
 import { GameTable3DBackdrop } from '../../three';
+import { getCanvas2DMaxDpr } from '../../three/quality';
 import { GraphicsQualityToggle } from '../shared/GraphicsQualityToggle';
 
 export interface DrawGuessGameProps {
@@ -247,13 +248,16 @@ export function DrawGuessGame({
   const redrawCanvas = useCallback(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    const ctx = canvas.getContext('2d');
+    const ctx = canvas.getContext('2d', { alpha: false });
     if (!ctx) return;
 
     const { width, height } = canvasDimsRef.current;
     if (width <= 0 || height <= 0) return;
 
-    const dpr = typeof window !== 'undefined' ? Math.min(window.devicePixelRatio || 1, 2.5) : 1;
+    const dpr =
+      typeof window !== 'undefined'
+        ? Math.min(window.devicePixelRatio || 1, getCanvas2DMaxDpr())
+        : 1;
     const targetW = Math.max(1, Math.floor(width * dpr));
     const targetH = Math.max(1, Math.floor(height * dpr));
 

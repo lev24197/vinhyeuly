@@ -9,6 +9,7 @@ import {
   canXiDachPlayerStand,
   evaluateXiDachHand,
   getAvatarById,
+  getNextXiDachBotAction,
   getXiDachCardInfo,
   getXiDachCurrentPlayer,
   getXiDachDealer,
@@ -32,6 +33,7 @@ import {
   HelpCircle,
   History,
   Home,
+  Lightbulb,
   Link2,
   Maximize2,
   MessageCircleHeart,
@@ -258,6 +260,13 @@ export function XiDachGame({
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [copiedInvite, setCopiedInvite] = useState(false);
   const [toastError, setToastError] = useState<string | null>(null);
+  const [hintToast, setHintToast] = useState<string | null>(null);
+  const [hintAction, setHintAction] = useState<'HIT' | 'STAND' | 'REVEAL_ALL' | null>(null);
+  const [calloutRibbon, setCalloutRibbon] = useState<{
+    id: number;
+    text: string;
+    tone: 'gold' | 'rose' | 'emerald';
+  } | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [hotSeatConcealedFor, setHotSeatConcealedFor] = useState<string | null>(null);
   const [floatingReactions, setFloatingReactions] = useState<
@@ -272,6 +281,9 @@ export function XiDachGame({
   const lastPhaseRef = useRef<string>(state.phase);
   const prevLocalHumanRef = useRef<string>(actingPlayerId);
   const chatEndRef = useRef<HTMLDivElement>(null);
+  const hintTimerRef = useRef<number | null>(null);
+  const ribbonTimerRef = useRef<number | null>(null);
+  const lastRibbonKeyRef = useRef<string>('');
 
   // Clamp selectedBet whenever chips or round change
   useEffect(() => {
@@ -397,6 +409,46 @@ export function XiDachGame({
     [actingPlayer.hand]
   );
 
+  // Celebratory 1.4s Callout Ribbon for Xì Bàn, Xì Dách, Ngũ Linh, Quắc!
+  useEffect(() => {
+    const key = `${state.round}_${state.turnCount}_${state.phase}_${state.lastBanner ?? ''}_${myHandEval.rank}`;
+    if (key === lastRibbonKeyRef.current) return;
+    lastRibbonKeyRef.current = key;
+
+    let next: { text: string; tone: 'gold' | 'rose' | 'emerald' } | null = null;
+    const upperBanner = (state.lastBanner ?? '').toUpperCase();
+    if (upperBanner.includes('XÌ BÀN') || myHandEval.rank === 'xi_bang') {
+      next = { text: '👑 XÌ BÀN!', tone: 'gold' };
+    } else if (upperBanner.includes('XÌ DÁCH') || myHandEval.rank === 'xi_dach') {
+      next = { text: '🔥 XÌ DÁCH!', tone: 'gold' };
+    } else if (upperBanner.includes('NGŨ LINH') || myHandEval.rank === 'ngu_linh') {
+      next = { text: '⚡ NGŨ LINH!', tone: 'emerald' };
+    } else if (upperBanner.includes('QUẮC') || myHandEval.rank === 'bust') {
+      next = { text: '💥 QUẮC!', tone: 'rose' };
+    }
+
+    if (!next) return;
+    if (ribbonTimerRef.current !== null) window.clearTimeout(ribbonTimerRef.current);
+    setCalloutRibbon({ id: Date.now(), ...next });
+    ribbonTimerRef.current = window.setTimeout(() => {
+      setCalloutRibbon(null);
+      ribbonTimerRef.current = null;
+    }, 1400);
+  }, [state.round, state.turnCount, state.phase, state.lastBanner, myHandEval.rank]);
+
+  // Auto-clear hint toast on turn/round/phase change & unmount cleanup
+  useEffect(() => {
+    setHintToast(null);
+    setHintAction(null);
+  }, [state.round, state.turnCount, state.phase, actingPlayer.id]);
+
+  useEffect(() => {
+    return () => {
+      if (hintTimerRef.current !== null) window.clearTimeout(hintTimerRef.current);
+      if (ribbonTimerRef.current !== null) window.clearTimeout(ribbonTimerRef.current);
+    };
+  }, []);
+
   const canStandNow = useMemo(
     () => canXiDachPlayerStand(actingPlayer.hand, amIDealer),
     [actingPlayer.hand, amIDealer]
@@ -477,6 +529,39 @@ export function XiDachGame({
       amIDealer &&
       !actingPlayer.stood &&
       !actingPlayer.busted);
+
+  // On-Demand Smart Advice — runs getNextXiDachBotAction STRICTLY on button tap (0 render-time AI!)
+  const handleSmartHint = useCallback(() => {
+    if (!isMyDrawTurn) return;
+    const simulatedState: XiDachState = {
+      ...state,
+      players: state.players.map((p) => (p.id === actingPlayer.id ? { ...p, isBot: true } : p)),
+    };
+    const suggested = getNextXiDachBotAction(simulatedState);
+    let msg = `💡 Gợi ý: Đang có ${myHandEval.score} điểm — cân nhắc kỹ trước khi rút!`;
+    let nextAct: 'HIT' | 'STAND' | 'REVEAL_ALL' | null = null;
+    if (suggested?.type === 'HIT') {
+      nextAct = 'HIT';
+      msg =
+        actingPlayer.hand.length === 4
+          ? `💡 Gợi ý: Nên Rút thêm bài để săn Ngũ Linh (đang ${myHandEval.score} điểm)!`
+          : `💡 Gợi ý: Nên Rút thêm bài (đang ${myHandEval.score} điểm)!`;
+    } else if (suggested?.type === 'STAND') {
+      nextAct = 'STAND';
+      msg = `💡 Gợi ý: Dằn bài an toàn ở ${myHandEval.score} điểm!`;
+    } else if (suggested?.type === 'REVEAL_ALL') {
+      nextAct = 'REVEAL_ALL';
+      msg = `💡 Gợi ý: Nên Xét bài ngay ở ${myHandEval.score} điểm!`;
+    }
+    setHintToast(msg);
+    setHintAction(nextAct);
+    if (hintTimerRef.current !== null) window.clearTimeout(hintTimerRef.current);
+    hintTimerRef.current = window.setTimeout(() => {
+      setHintToast(null);
+      setHintAction(null);
+      hintTimerRef.current = null;
+    }, 3600);
+  }, [actingPlayer.hand.length, actingPlayer.id, isMyDrawTurn, myHandEval.score, state]);
 
   const isConcealed =
     isMultiHumanLocal &&
@@ -793,7 +878,30 @@ export function XiDachGame({
             data-ui-label="Sân Bài Giữa"
             className="relative z-10 flex-1 min-h-0 flex flex-col [@media(max-height:500px)]:flex-row [@media(max-height:500px)]:flex-wrap items-center justify-center gap-1 sm:gap-2 [@media(max-height:500px)]:gap-1.5 px-2 overflow-hidden"
           >
-            {state.lastBanner && state.phase !== 'round_over' && (
+            {/* Dramatic 1.4s Celebratory Callout Ribbon (pointer-events-none, zero backdrop-filter!) */}
+            {calloutRibbon && (
+              <div
+                key={calloutRibbon.id}
+                className={`pointer-events-none absolute bottom-2 left-1/2 -translate-x-1/2 z-30 anim-tile-pop px-4 py-1 rounded-full font-black text-xs sm:text-sm tracking-wide border shadow-xl whitespace-nowrap ${
+                  calloutRibbon.tone === 'rose'
+                    ? 'bg-gradient-to-r from-rose-600 to-orange-600 text-white border-rose-200'
+                    : calloutRibbon.tone === 'emerald'
+                      ? 'bg-gradient-to-r from-emerald-500 to-teal-500 text-white border-emerald-200'
+                      : 'bg-gradient-to-r from-amber-400 via-orange-500 to-rose-500 text-white border-amber-200'
+                }`}
+              >
+                {calloutRibbon.text}
+              </div>
+            )}
+
+            {/* On-Demand Smart Hint Toast (pointer-events-none, zero backdrop-filter!) */}
+            {hintToast && (
+              <div className="pointer-events-none absolute bottom-1 right-2 lg:left-1/2 lg:right-auto lg:-translate-x-1/2 z-30 px-3.5 py-1 rounded-2xl bg-slate-950/95 border border-amber-300/85 text-amber-100 font-black text-[11px] sm:text-xs shadow-xl anim-tile-pop max-w-[90%] truncate">
+                {hintToast}
+              </div>
+            )}
+
+            {state.lastBanner && state.phase !== 'round_over' && !calloutRibbon && (
               <div
                 key={`${state.turnCount}_${state.lastBanner}`}
                 className="animate-pop-in shrink-0 px-3 sm:px-5 [@media(max-height:500px)]:px-2.5 py-0.5 sm:py-1 [@media(max-height:500px)]:py-0.5 rounded-full bg-gradient-to-r from-amber-400 via-orange-500 to-rose-500 text-white font-black text-xs sm:text-base [@media(max-height:500px)]:text-[11px] tracking-wide shadow-[0_0_20px_rgba(251,191,36,0.55)] border border-amber-200"
@@ -1050,6 +1158,16 @@ export function XiDachGame({
                   <>
                     <button
                       type="button"
+                      onClick={handleSmartHint}
+                      title="Gợi ý Rút hoặc Dằn bài thông minh"
+                      className="inline-flex items-center gap-1 px-3 py-1.5 sm:py-2 [@media(max-height:500px)]:py-1 rounded-xl bg-amber-300 hover:bg-amber-200 border border-amber-100 text-slate-950 font-black text-xs sm:text-sm shadow-md active:scale-95 transition cursor-pointer"
+                    >
+                      <Lightbulb className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-amber-800 shrink-0" />
+                      <span>Gợi ý</span>
+                    </button>
+
+                    <button
+                      type="button"
                       disabled={
                         isSubmitting ||
                         actingPlayer.hand.length >= XIDACH_MAX_CARDS ||
@@ -1061,7 +1179,9 @@ export function XiDachGame({
                           playerId: actingPlayer.id,
                         })
                       }
-                      className="inline-flex items-center gap-1.5 px-4 sm:px-6 py-1.5 sm:py-2 [@media(max-height:500px)]:py-1 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 hover:brightness-105 disabled:opacity-40 text-[#2D1B2E] font-black text-xs sm:text-sm shadow-lg active:scale-95 transition cursor-pointer"
+                      className={`inline-flex items-center gap-1.5 px-4 sm:px-6 py-1.5 sm:py-2 [@media(max-height:500px)]:py-1 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 hover:brightness-105 disabled:opacity-40 text-[#2D1B2E] font-black text-xs sm:text-sm shadow-lg active:scale-95 transition cursor-pointer ${
+                        hintAction === 'HIT' ? 'ring-2 ring-white animate-pulse' : ''
+                      }`}
                     >
                       <Plus className="w-4 h-4 stroke-[3]" />
                       <span>Rút Bài 🃏</span>
@@ -1076,7 +1196,11 @@ export function XiDachGame({
                           playerId: actingPlayer.id,
                         })
                       }
-                      className="inline-flex items-center gap-1.5 px-4 sm:px-6 py-1.5 sm:py-2 [@media(max-height:500px)]:py-1 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:brightness-105 disabled:opacity-40 disabled:grayscale disabled:cursor-not-allowed text-white font-black text-xs sm:text-sm shadow-lg active:scale-95 transition cursor-pointer"
+                      className={`inline-flex items-center gap-1.5 px-4 sm:px-6 py-1.5 sm:py-2 [@media(max-height:500px)]:py-1 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:brightness-105 disabled:opacity-40 disabled:grayscale disabled:cursor-not-allowed text-white font-black text-xs sm:text-sm shadow-lg active:scale-95 transition cursor-pointer ${
+                        hintAction === 'STAND' || hintAction === 'REVEAL_ALL'
+                          ? 'ring-2 ring-amber-200 animate-pulse'
+                          : ''
+                      }`}
                     >
                       {amIDealer ? (
                         <>

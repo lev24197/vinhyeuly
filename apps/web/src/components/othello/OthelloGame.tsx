@@ -3,6 +3,7 @@ import confetti from 'canvas-confetti';
 import {
   REACTION_EMOJIS,
   getAvatarById,
+  getNextOthelloBotAction,
   getOthelloFlipsAt,
   type OthelloAction,
   type OthelloState,
@@ -62,6 +63,14 @@ export function OthelloGame({
 }: OthelloGameProps) {
   const [viewMode, setViewMode] = useState<'2d' | '3d'>('2d');
   const [hoveredCell, setHoveredCell] = useState<{ r: number; c: number } | null>(null);
+  const [hintMove, setHintMove] = useState<{
+    r: number;
+    c: number;
+    flipCount: number;
+    flipKeys: Set<string>;
+    isCorner: boolean;
+    label: string;
+  } | null>(null);
   const [busy, setBusy] = useState(false);
   const [toastError, setToastError] = useState<string | null>(null);
   const [showRules, setShowRules] = useState(false);
@@ -173,6 +182,16 @@ export function OthelloGame({
   }, [snapshot.chat.length, showChat]);
 
   useEffect(() => {
+    setHintMove(null);
+  }, [state.turnCount, state.phase, isMyTurn]);
+
+  useEffect(() => {
+    if (!hintMove) return;
+    const t = window.setTimeout(() => setHintMove(null), 3500);
+    return () => window.clearTimeout(t);
+  }, [hintMove]);
+
+  useEffect(() => {
     if (!toastError) return;
     const t = window.setTimeout(() => setToastError(null), 2400);
     return () => window.clearTimeout(t);
@@ -192,6 +211,37 @@ export function OthelloGame({
     }
   }, []);
 
+  const handleRequestHint = () => {
+    if (!isMyTurn || isGameOver || busy || !activePlayer) return;
+    const botState: OthelloState = {
+      ...state,
+      players: state.players.map((p, idx) =>
+        idx === state.currentPlayerIndex ? { ...p, isBot: true } : p
+      ),
+    };
+    const rec = getNextOthelloBotAction(botState);
+    if (!rec || rec.type !== 'place_disc') {
+      setToastError('Không có nước đi hợp lệ để gợi ý.');
+      soundManager.playAlert();
+      return;
+    }
+    const flips = getOthelloFlipsAt(state.board, rec.r, rec.c, activePlayer.disc, state.size);
+    const flipKeys = new Set(flips.map((f) => `${f.r}:${f.c}`));
+    const isCorner =
+      (rec.r === 0 || rec.r === state.size - 1) && (rec.c === 0 || rec.c === state.size - 1);
+    setHintMove({
+      r: rec.r,
+      c: rec.c,
+      flipCount: flips.length,
+      flipKeys,
+      isCorner,
+      label: isCorner
+        ? `💡 Gợi ý: Góc (${rec.r + 1},${rec.c + 1}) — lật +${flips.length} quân!`
+        : `💡 Gợi ý: Ô (${rec.r + 1},${rec.c + 1}) — lật +${flips.length} quân!`,
+    });
+    soundManager.playCard();
+  };
+
   const handlePlace = async (r: number, c: number) => {
     if (!isMyTurn || busy) return;
     if (!validMoveSet.has(`${r}:${c}`)) {
@@ -199,6 +249,7 @@ export function OthelloGame({
       soundManager.playAlert();
       return;
     }
+    setHintMove(null);
     setBusy(true);
     try {
       const res = await onAction({ type: 'place_disc', playerId: myPlayerId, r, c });
@@ -369,14 +420,20 @@ export function OthelloGame({
                 lightColor="#15803D"
                 darkColor="#14532D"
                 pieces={pieces3D}
+                selectedCell={hintMove ? { row: hintMove.r, col: hintMove.c } : null}
                 validTargets={validTargets3D}
                 lastMove={
-                  state.lastMove
+                  hintMove
                     ? {
-                        from: { row: state.lastMove.r, col: state.lastMove.c },
-                        to: { row: state.lastMove.r, col: state.lastMove.c },
+                        from: { row: hintMove.r, col: hintMove.c },
+                        to: { row: hintMove.r, col: hintMove.c },
                       }
-                    : null
+                    : state.lastMove
+                      ? {
+                          from: { row: state.lastMove.r, col: state.lastMove.c },
+                          to: { row: state.lastMove.r, col: state.lastMove.c },
+                        }
+                      : null
                 }
                 onCellClick={(r, c) => void handlePlace(r, c)}
               />
@@ -397,6 +454,8 @@ export function OthelloGame({
                   const isValid = isMyTurn && validMoveSet.has(key);
                   const isFlipped = flippedSet.has(key);
                   const isLastPlaced = state.lastMove?.r === r && state.lastMove?.c === c;
+                  const isHintCell = hintMove?.r === r && hintMove?.c === c;
+                  const isHintFlipPreview = Boolean(hintMove?.flipKeys.has(key));
 
                   return (
                     <button
@@ -407,17 +466,23 @@ export function OthelloGame({
                       onMouseLeave={() => setHoveredCell(null)}
                       aria-label={`Ô ${r + 1}-${c + 1}`}
                       className={`relative flex items-center justify-center rounded-[4px] transition ${
-                        isValid
-                          ? 'bg-[#15803D] hover:bg-[#16A34A] cursor-pointer'
-                          : (r + c) % 2 === 0
-                            ? 'bg-[#0F766E]/80 cursor-default'
-                            : 'bg-[#0D9488]/55 cursor-default'
-                      } ${isLastPlaced ? 'ring-2 ring-inset ring-amber-300/95 anim-cell-ripple' : ''}`}
+                        isHintCell
+                          ? 'bg-emerald-500/60 ring-2 ring-inset ring-emerald-200 cursor-pointer'
+                          : isValid
+                            ? 'bg-[#15803D] hover:bg-[#16A34A] cursor-pointer'
+                            : (r + c) % 2 === 0
+                              ? 'bg-[#0F766E]/80 cursor-default'
+                              : 'bg-[#0D9488]/55 cursor-default'
+                      } ${isLastPlaced && !isHintCell ? 'ring-2 ring-inset ring-amber-300/95 anim-cell-ripple' : ''}`}
                     >
-                      {/* Valid move glowing ring */}
-                      {isValid && cell === 0 && (
+                      {/* Valid move glowing ring / Hint optimal badge */}
+                      {isHintCell && cell === 0 ? (
+                        <span className="w-[74%] h-[74%] rounded-full border-2 border-emerald-200 bg-emerald-400/45 shadow-[0_0_14px_rgba(52,211,153,0.95)] flex items-center justify-center text-[10px] font-black text-white animate-pulse">
+                          +{hintMove.flipCount}
+                        </span>
+                      ) : isValid && cell === 0 ? (
                         <span className="w-[42%] h-[42%] rounded-full border-2 border-amber-300/90 bg-amber-300/20 shadow-[0_0_10px_rgba(251,191,36,0.6)] animate-pulse" />
-                      )}
+                      ) : null}
 
                       {/* Othello Disc */}
                       {cell !== 0 && (
@@ -436,6 +501,10 @@ export function OthelloGame({
                                 ? 'othello-disc-flip'
                                 : ''
                           } ${
+                            isHintFlipPreview
+                              ? 'ring-2 ring-emerald-300 shadow-[0_0_12px_rgba(52,211,153,0.9)]'
+                              : ''
+                          } ${
                             cell === 1
                               ? 'bg-[radial-gradient(circle_at_30%_28%,#475569_0%,#0F172A_55%,#020617_100%)] border border-slate-500/60 shadow-[0_3px_8px_rgba(0,0,0,0.65)]'
                               : 'bg-[radial-gradient(circle_at_30%_28%,#FFFFFF_0%,#F8FAFC_55%,#CBD5E1_100%)] border border-amber-200/80 shadow-[0_3px_8px_rgba(0,0,0,0.45)]'
@@ -452,6 +521,12 @@ export function OthelloGame({
           {toastError && (
             <div className="absolute bottom-2 z-30 px-3 py-1 rounded-full bg-rose-600/95 text-white text-xs font-extrabold shadow-lg">
               ⚠️ {toastError}
+            </div>
+          )}
+
+          {hintMove && !toastError && (
+            <div className="pointer-events-none absolute bottom-2 z-30 px-3 py-1 rounded-full bg-emerald-950/95 border border-emerald-400/75 text-emerald-100 text-[11px] font-extrabold shadow-lg">
+              {hintMove.label}
             </div>
           )}
 
@@ -547,29 +622,41 @@ export function OthelloGame({
             )}
           </div>
 
-          {/* Quick Reactions + Reset */}
-          <div className="flex items-center justify-between gap-1">
-            <div className="flex items-center gap-1">
-              {REACTION_EMOJIS.slice(0, 4).map((emoji) => (
-                <button
-                  key={emoji}
-                  type="button"
-                  onClick={() => void onSendReaction(emoji)}
-                  className="w-6 h-6 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center text-xs cursor-pointer"
-                >
-                  {emoji}
-                </button>
-              ))}
+          {/* On-Demand Hint + Quick Reactions + Reset */}
+          <div className="space-y-1.5">
+            {isMyTurn && !isGameOver && (
+              <button
+                type="button"
+                onClick={handleRequestHint}
+                disabled={busy}
+                className="w-full h-7 px-2.5 rounded-lg bg-emerald-500/25 hover:bg-emerald-500/40 border border-emerald-300/60 text-emerald-100 inline-flex items-center justify-center gap-1 text-[11px] font-black transition active:scale-95 disabled:opacity-45 cursor-pointer"
+              >
+                <span>💡 Gợi ý</span>
+              </button>
+            )}
+            <div className="flex items-center justify-between gap-1">
+              <div className="flex items-center gap-1">
+                {REACTION_EMOJIS.slice(0, 4).map((emoji) => (
+                  <button
+                    key={emoji}
+                    type="button"
+                    onClick={() => void onSendReaction(emoji)}
+                    className="w-6 h-6 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center text-xs cursor-pointer"
+                  >
+                    {emoji}
+                  </button>
+                ))}
+              </div>
+              <button
+                type="button"
+                onClick={() => void handleResetGame()}
+                disabled={busy}
+                className="h-7 px-2 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 inline-flex items-center gap-1 text-[10px] font-bold cursor-pointer"
+              >
+                <RotateCcw className="w-3 h-3" />
+                <span>Chơi lại</span>
+              </button>
             </div>
-            <button
-              type="button"
-              onClick={() => void handleResetGame()}
-              disabled={busy}
-              className="h-7 px-2 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 inline-flex items-center gap-1 text-[10px] font-bold cursor-pointer"
-            >
-              <RotateCcw className="w-3 h-3" />
-              <span>Chơi lại</span>
-            </button>
           </div>
         </aside>
       </div>

@@ -3,6 +3,7 @@ import confetti from 'canvas-confetti';
 import {
   REACTION_EMOJIS,
   getAvatarById,
+  getNextMinesweeperBotAction,
   type MinesweeperAction,
   type MinesweeperState,
   type ReactionEmoji,
@@ -71,6 +72,12 @@ export function MinesweeperGame({
   onLeave,
 }: MinesweeperGameProps) {
   const [toolMode, setToolMode] = useState<'reveal' | 'flag'>('reveal');
+  const [hintCell, setHintCell] = useState<{
+    r: number;
+    c: number;
+    actionType: 'reveal_cell' | 'toggle_flag';
+    label: string;
+  } | null>(null);
   const [busy, setBusy] = useState(false);
   const [mineFlash, setMineFlash] = useState(false);
   const [toastError, setToastError] = useState<string | null>(null);
@@ -162,6 +169,16 @@ export function MinesweeperGame({
   }, [snapshot.chat.length, showChat]);
 
   useEffect(() => {
+    setHintCell(null);
+  }, [state.turnCount, state.phase, isMyTurn]);
+
+  useEffect(() => {
+    if (!hintCell) return;
+    const t = window.setTimeout(() => setHintCell(null), 3500);
+    return () => window.clearTimeout(t);
+  }, [hintCell]);
+
+  useEffect(() => {
     if (!toastError) return;
     const t = window.setTimeout(() => setToastError(null), 2400);
     return () => window.clearTimeout(t);
@@ -181,8 +198,36 @@ export function MinesweeperGame({
     }
   }, []);
 
+  const handleRequestHint = () => {
+    if (!isMyTurn || isGameOver || busy) return;
+    const botState: MinesweeperState = {
+      ...state,
+      players: state.players.map((p, idx) =>
+        idx === state.currentPlayerIndex ? { ...p, isBot: true } : p
+      ),
+    };
+    const rec = getNextMinesweeperBotAction(botState);
+    if (!rec || (rec.type !== 'reveal_cell' && rec.type !== 'toggle_flag')) {
+      setToastError('Không tìm thấy ô gợi ý lúc này.');
+      soundManager.playAlert();
+      return;
+    }
+    const isFlag = rec.type === 'toggle_flag';
+    setToolMode(isFlag ? 'flag' : 'reveal');
+    setHintCell({
+      r: rec.r,
+      c: rec.c,
+      actionType: rec.type,
+      label: isFlag
+        ? `💡 Gợi ý: Cắm cờ 🚩 ô (${rec.r + 1},${rec.c + 1}) — có mìn!`
+        : `💡 Gợi ý: Mở ô (${rec.r + 1},${rec.c + 1}) — an toàn nhất!`,
+    });
+    soundManager.playCard();
+  };
+
   const triggerCellAction = async (r: number, c: number, forceFlag = false) => {
     if (!isMyTurn || busy) return;
+    setHintCell(null);
     const modeToUse = forceFlag ? 'flag' : toolMode;
     setBusy(true);
     try {
@@ -370,6 +415,7 @@ export function MinesweeperGame({
                   isLastClicked && state.lastAction?.type === 'place_flag';
                 const flagColor = cell.flaggedBy ? playerColorMap.get(cell.flaggedBy) : undefined;
                 const showUnexplodedMine = isGameOver && cell.hasMine && !cell.revealed && !cell.flaggedBy;
+                const isHintTarget = hintCell?.r === cell.r && hintCell?.c === cell.c;
 
                 return (
                   <button
@@ -389,17 +435,24 @@ export function MinesweeperGame({
                           ? isRecent
                             ? `bg-cyan-950/90 border border-cyan-300/80 anim-tile-pop ${isLastClicked ? 'anim-cell-ripple ring-1 ring-amber-300' : ''}`
                             : 'bg-slate-900/90 border border-slate-700/60'
-                          : cell.flaggedBy
-                            ? isGameOver
-                              ? cell.hasMine
-                                ? 'bg-emerald-700/75 border border-emerald-300'
-                                : 'bg-rose-900/75 border border-rose-400'
-                              : `bg-slate-700/90 border border-amber-300/80 cursor-pointer hover:bg-slate-600 ${isJustFlagged ? 'anim-tile-pop anim-cell-ripple' : ''}`
-                            : isMyTurn
-                              ? 'bg-gradient-to-br from-slate-600 to-slate-700 hover:from-cyan-700 hover:to-slate-700 border border-white/20 cursor-pointer active:scale-95'
-                              : 'bg-gradient-to-br from-slate-700 to-slate-800 border border-white/10 cursor-default'
+                          : isHintTarget
+                            ? 'bg-emerald-600/75 border-2 border-emerald-200 ring-2 ring-emerald-300 shadow-[0_0_16px_rgba(52,211,153,0.95)] cursor-pointer animate-pulse'
+                            : cell.flaggedBy
+                              ? isGameOver
+                                ? cell.hasMine
+                                  ? 'bg-emerald-700/75 border border-emerald-300'
+                                  : 'bg-rose-900/75 border border-rose-400'
+                                : `bg-slate-700/90 border border-amber-300/80 cursor-pointer hover:bg-slate-600 ${isJustFlagged ? 'anim-tile-pop anim-cell-ripple' : ''}`
+                              : isMyTurn
+                                ? 'bg-gradient-to-br from-slate-600 to-slate-700 hover:from-cyan-700 hover:to-slate-700 border border-white/20 cursor-pointer active:scale-95'
+                                : 'bg-gradient-to-br from-slate-700 to-slate-800 border border-white/10 cursor-default'
                     }`}
                   >
+                    {isHintTarget && !cell.revealed && (
+                      <span className="pointer-events-none absolute inset-0.5 rounded-[3px] border border-emerald-200/90 flex items-center justify-center text-[11px] leading-none">
+                        {hintCell.actionType === 'toggle_flag' ? '🚩' : '🎯'}
+                      </span>
+                    )}
                     {cell.exploded ? (
                       <span className="leading-none">💥</span>
                     ) : cell.revealed ? (
@@ -427,6 +480,12 @@ export function MinesweeperGame({
           {toastError && (
             <div className="absolute bottom-2 z-30 px-3 py-1 rounded-full bg-rose-600/95 text-white text-xs font-extrabold shadow-lg">
               ⚠️ {toastError}
+            </div>
+          )}
+
+          {hintCell && !toastError && (
+            <div className="pointer-events-none absolute bottom-2 z-30 px-3 py-1 rounded-full bg-emerald-950/95 border border-emerald-400/75 text-emerald-100 text-[11px] font-extrabold shadow-lg">
+              {hintCell.label}
             </div>
           )}
 
@@ -533,29 +592,41 @@ export function MinesweeperGame({
             {state.lastEvent}
           </div>
 
-          {/* Quick Reactions & Reset */}
-          <div className="flex items-center justify-between gap-1">
-            <div className="flex items-center gap-0.5">
-              {REACTION_EMOJIS.slice(0, 4).map((emoji) => (
-                <button
-                  key={emoji}
-                  type="button"
-                  onClick={() => void onSendReaction(emoji)}
-                  className="w-6 h-6 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center text-xs cursor-pointer"
-                >
-                  {emoji}
-                </button>
-              ))}
+          {/* On-Demand Hint + Quick Reactions & Reset */}
+          <div className="space-y-1">
+            {isMyTurn && !isGameOver && (
+              <button
+                type="button"
+                onClick={handleRequestHint}
+                disabled={busy}
+                className="w-full h-7 px-2 rounded-lg bg-emerald-500/25 hover:bg-emerald-500/40 border border-emerald-300/60 text-emerald-100 inline-flex items-center justify-center gap-1 text-[11px] font-black transition active:scale-95 disabled:opacity-45 cursor-pointer"
+              >
+                <span>💡 Gợi ý</span>
+              </button>
+            )}
+            <div className="flex items-center justify-between gap-1">
+              <div className="flex items-center gap-0.5">
+                {REACTION_EMOJIS.slice(0, 4).map((emoji) => (
+                  <button
+                    key={emoji}
+                    type="button"
+                    onClick={() => void onSendReaction(emoji)}
+                    className="w-6 h-6 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center text-xs cursor-pointer"
+                  >
+                    {emoji}
+                  </button>
+                ))}
+              </div>
+              <button
+                type="button"
+                onClick={() => void handleResetGame()}
+                disabled={busy}
+                className="h-7 px-2 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 inline-flex items-center gap-1 text-[10px] font-bold cursor-pointer"
+              >
+                <RotateCcw className="w-3 h-3" />
+                <span>Mới</span>
+              </button>
             </div>
-            <button
-              type="button"
-              onClick={() => void handleResetGame()}
-              disabled={busy}
-              className="h-7 px-2 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 inline-flex items-center gap-1 text-[10px] font-bold cursor-pointer"
-            >
-              <RotateCcw className="w-3 h-3" />
-              <span>Mới</span>
-            </button>
           </div>
         </aside>
       </div>

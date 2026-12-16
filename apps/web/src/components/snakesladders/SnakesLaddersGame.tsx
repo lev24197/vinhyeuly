@@ -254,6 +254,12 @@ export function SnakesLaddersGame({
     currentPlayer.id === actingPlayerId;
 
   const [isRolling, setIsRolling] = useState(false);
+  const [jumpRibbon, setJumpRibbon] = useState<{
+    text: string;
+    subtext: string;
+    kind: 'ladder' | 'snake';
+    key: number;
+  } | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   const [showRulesModal, setShowRulesModal] = useState(false);
   const [showChatDrawer, setShowChatDrawer] = useState(false);
@@ -270,6 +276,7 @@ export function SnakesLaddersGame({
   const prevRollFingerprintRef = useRef<string>(rollFingerprint);
   const prevRoundNumberRef = useRef<number>(state.roundNumber);
   const rollTimerRef = useRef<number | null>(null);
+  const ribbonTimerRef = useRef<number | null>(null);
   const prevWinnerIdRef = useRef<string | null>(state.winnerId);
   const prevChatCountRef = useRef<number>(snapshot.chat.length);
   const seenReactionIdsRef = useRef<Set<string>>(
@@ -284,29 +291,43 @@ export function SnakesLaddersGame({
     }
   };
 
-  useEffect(() => () => clearRollTimer(), []);
+  const clearRibbonTimer = () => {
+    if (ribbonTimerRef.current !== null) {
+      window.clearTimeout(ribbonTimerRef.current);
+      ribbonTimerRef.current = null;
+    }
+  };
 
-  // Immediately clear any roll animation on phase exit or rematch/reset
+  useEffect(() => () => {
+    clearRollTimer();
+    clearRibbonTimer();
+  }, []);
+
+  // Immediately clear any roll animation or callout ribbon on phase exit or rematch/reset
   useEffect(() => {
     if (state.phase !== 'playing' || state.roundNumber !== prevRoundNumberRef.current) {
       prevRoundNumberRef.current = state.roundNumber;
       clearRollTimer();
+      clearRibbonTimer();
       setIsRolling(false);
+      setJumpRibbon(null);
     }
   }, [state.phase, state.roundNumber]);
 
-  // Trigger 3D dice spin + jump SFX on EVERY roll (including bonus 6 rolls & winning roll)
+  // Trigger 3D dice spin + jump SFX + dramatic 1.4s Ladder/Snake callout ribbon on EVERY roll
   useEffect(() => {
     if (rollFingerprint === prevRollFingerprintRef.current) return;
     prevRollFingerprintRef.current = rollFingerprint;
 
     if (!state.lastMove) {
       clearRollTimer();
+      clearRibbonTimer();
       setIsRolling(false);
+      setJumpRibbon(null);
       return;
     }
 
-    const jumpKind = state.lastMove.jumpKind;
+    const { jumpKind, landedPos, finalPos } = state.lastMove;
     setIsRolling(true);
     soundManager.playDice();
     clearRollTimer();
@@ -314,9 +335,34 @@ export function SnakesLaddersGame({
       rollTimerRef.current = null;
       setIsRolling(false);
       if (jumpKind === 'ladder') {
-        soundManager.playCorrect();
+        const delta = Math.max(0, finalPos - landedPos);
+        if (delta >= 20) soundManager.playBigHit();
+        else soundManager.playCorrect();
+        clearRibbonTimer();
+        setJumpRibbon({
+          text: '🚀 LEO THANG VỌT LÊN!',
+          subtext: `Ô ${landedPos} → Ô ${finalPos} (+${delta} ô)`,
+          kind: 'ladder',
+          key: Date.now(),
+        });
+        ribbonTimerRef.current = window.setTimeout(() => {
+          ribbonTimerRef.current = null;
+          setJumpRibbon(null);
+        }, 1400);
       } else if (jumpKind === 'snake') {
+        const delta = Math.max(0, landedPos - finalPos);
         soundManager.playAlert();
+        clearRibbonTimer();
+        setJumpRibbon({
+          text: '🐍 TRƯỢT RẮN RỒI!',
+          subtext: `Ô ${landedPos} → Ô ${finalPos} (-${delta} ô)`,
+          kind: 'snake',
+          key: Date.now(),
+        });
+        ribbonTimerRef.current = window.setTimeout(() => {
+          ribbonTimerRef.current = null;
+          setJumpRibbon(null);
+        }, 1400);
       }
     }, 920);
   }, [rollFingerprint, state.lastMove]);
@@ -693,6 +739,29 @@ export function SnakesLaddersGame({
                 );
               })}
             </div>
+
+            {/* Dramatic 1.4s Ladder / Snake Callout Ribbon (zero backdrop-blur) */}
+            {jumpRibbon && (
+              <div
+                key={jumpRibbon.key}
+                className={`pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-40 rounded-2xl border-2 border-white/85 px-4 sm:px-5 py-2 text-center shadow-2xl anim-tile-pop ${
+                  jumpRibbon.kind === 'ladder'
+                    ? 'bg-gradient-to-r from-emerald-500 via-teal-500 to-amber-400 text-slate-950'
+                    : 'bg-gradient-to-r from-rose-600 via-pink-600 to-purple-600 text-white'
+                }`}
+              >
+                <div className="text-sm sm:text-base font-black whitespace-nowrap leading-tight">
+                  {jumpRibbon.text}
+                </div>
+                <div
+                  className={`text-[10px] sm:text-xs font-extrabold whitespace-nowrap mt-0.5 ${
+                    jumpRibbon.kind === 'ladder' ? 'text-emerald-950/90' : 'text-rose-100'
+                  }`}
+                >
+                  {jumpRibbon.subtext}
+                </div>
+              </div>
+            )}
           </div>
         </section>
 
@@ -710,11 +779,18 @@ export function SnakesLaddersGame({
                   ? `🏆 ${winnerPlayer.name} chiến thắng!`
                   : `${currentAvatar.emoji} ${currentPlayer.name}`}
               </span>
-              {state.mustRollAgain && state.phase === 'playing' && (
-                <span className="shrink-0 rounded-full bg-amber-400 px-1.5 py-0.5 text-[9px] font-black text-amber-950">
-                  🔥 Tung thêm!
-                </span>
-              )}
+              <div className="flex items-center gap-1 shrink-0">
+                {!isRolling && state.lastMove && state.phase === 'playing' && (
+                  <span className="rounded-full bg-white/15 border border-white/20 px-1.5 py-0.5 text-[9px] font-black text-pink-100 tabular-nums">
+                    🎲 Ra {state.lastMove.dice}
+                  </span>
+                )}
+                {state.mustRollAgain && state.phase === 'playing' && (
+                  <span className="rounded-full bg-amber-400 px-1.5 py-0.5 text-[9px] font-black text-amber-950">
+                    🔥 Tung thêm!
+                  </span>
+                )}
+              </div>
             </div>
 
             <DiceRoller3D

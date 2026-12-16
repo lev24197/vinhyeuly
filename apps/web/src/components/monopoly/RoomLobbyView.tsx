@@ -73,7 +73,7 @@ import { soundManager } from '../../utils/sound';
 import { buildInviteUrl } from '../../utils/storage';
 import { FullscreenButton } from '../LandscapeGuard';
 import { UiEditorToggleButton } from '../editor';
-import { GamePaceToggle } from '../shared';
+import { BotDifficultyToggle, GamePaceToggle, useBotDifficulty, type BotDifficulty } from '../shared';
 
 function normalizeSearchText(raw: string): string {
   return raw
@@ -127,7 +127,9 @@ export function RoomLobbyView({
   const [gameSearch, setGameSearch] = useState('');
   const [lobbyCategory, setLobbyCategory] = useState<LobbyCategoryFilter>('all');
   const [gamePace] = useGamePace();
+  const [botDifficulty] = useBotDifficulty();
   const lastSyncedPaceKeyRef = useRef<string>('');
+  const lastSyncedDifficultyKeyRef = useRef<string>('');
   const [floatingReactions, setFloatingReactions] = useState<
     Array<ReactionEvent & { leftPct: number }>
   >([]);
@@ -170,6 +172,16 @@ export function RoomLobbyView({
     lastSyncedPaceKeyRef.current = syncKey;
     void onUpdateSettings({ gamePace });
   }, [isHost, gamePace, snapshot.roomCode, snapshot.gameId, snapshot.settings?.gamePace, onUpdateSettings]);
+
+  // Sync host's chosen Bot difficulty into room settings so Socket.IO & P2P rooms honor it
+  useEffect(() => {
+    if (!isHost) return;
+    if (snapshot.settings?.botDifficulty === botDifficulty) return;
+    const syncKey = `${snapshot.roomCode}:${snapshot.gameId}:${botDifficulty}`;
+    if (lastSyncedDifficultyKeyRef.current === syncKey) return;
+    lastSyncedDifficultyKeyRef.current = syncKey;
+    void onUpdateSettings({ botDifficulty });
+  }, [isHost, botDifficulty, snapshot.roomCode, snapshot.gameId, snapshot.settings?.botDifficulty, onUpdateSettings]);
   const availableGames = useMemo(
     () => COUPLE_GAMES.filter((g) => g.status === 'available'),
     []
@@ -436,6 +448,21 @@ export function RoomLobbyView({
 
         <div className="flex flex-wrap items-center gap-2">
           <GamePaceToggle />
+          <BotDifficultyToggle
+            compact
+            value={
+              snapshot.settings?.botDifficulty === 'easy' ||
+              snapshot.settings?.botDifficulty === 'normal' ||
+              snapshot.settings?.botDifficulty === 'hard'
+                ? (snapshot.settings.botDifficulty as BotDifficulty)
+                : botDifficulty
+            }
+            onChange={(nextDiff) => {
+              if (isHost) {
+                void onUpdateSettings({ botDifficulty: nextDiff });
+              }
+            }}
+          />
           <UiEditorToggleButton compact />
           <span
             className={`text-[11px] sm:text-xs font-extrabold px-3 py-1.5 rounded-full flex items-center gap-1.5 ${modeBadge.cls}`}

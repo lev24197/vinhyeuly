@@ -10,6 +10,7 @@ import {
   calculateYahtzeeCategoryScore,
   getAvatarById,
   getCurrentYahtzeePlayer,
+  getNextYahtzeeBotAction,
   type ReactionEmoji,
   type ReactionEvent,
   type RoomSnapshot,
@@ -100,6 +101,11 @@ export function YahtzeeGame({
     key: number;
   } | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
+  const [hintAdvice, setHintAdvice] = useState<{
+    text: string;
+    category?: YahtzeeCategory;
+    key: number;
+  } | null>(null);
   const [showRulesModal, setShowRulesModal] = useState(false);
   const [showChatDrawer, setShowChatDrawer] = useState(false);
   const [drawerTab, setDrawerTab] = useState<'chat' | 'logs'>('chat');
@@ -114,6 +120,7 @@ export function YahtzeeGame({
   const rollSig = `${state.roundNumber}_${state.turnNumber}_${state.rollsLeft}_${state.hasRolledThisTurn}_${state.logs[0]?.id ?? ''}`;
   const prevRollSigRef = useRef<string>(rollSig);
   const rollTimerRef = useRef<number | null>(null);
+  const hintTimerRef = useRef<number | null>(null);
   const prevScorecardsRef = useRef<Map<string, Record<YahtzeeCategory, number | null>>>(
     new Map(state.players.map((p) => [p.id, { ...p.scorecard }]))
   );
@@ -131,7 +138,19 @@ export function YahtzeeGame({
     }
   };
 
-  useEffect(() => () => clearRollTimer(), []);
+  useEffect(() => () => {
+    clearRollTimer();
+    if (hintTimerRef.current !== null) window.clearTimeout(hintTimerRef.current);
+  }, []);
+
+  // Clear on-demand hint whenever dice/turn/phase updates
+  useEffect(() => {
+    if (hintTimerRef.current !== null) {
+      window.clearTimeout(hintTimerRef.current);
+      hintTimerRef.current = null;
+    }
+    setHintAdvice(null);
+  }, [state.phase, state.turnNumber, state.rollsLeft, state.hasRolledThisTurn]);
 
   // Follow active turn's player scorecard automatically when turn changes
   useEffect(() => {
@@ -301,6 +320,65 @@ export function YahtzeeGame({
     await dispatchAction({ type: 'score_category', playerId: actingPlayerId, category });
   };
 
+  const handleRequestHint = () => {
+    if (!isMyTurn || state.phase !== 'playing') return;
+    if (hintTimerRef.current !== null) {
+      window.clearTimeout(hintTimerRef.current);
+      hintTimerRef.current = null;
+    }
+    soundManager.playReaction();
+
+    if (!state.hasRolledThisTurn) {
+      setHintAdvice({
+        text: '💡 Gợi ý: Nhấn "Tung 5 Xúc Xắc!" để bắt đầu lượt nhé!',
+        key: Date.now(),
+      });
+      hintTimerRef.current = window.setTimeout(() => setHintAdvice(null), 3200);
+      return;
+    }
+
+    // Run Yahtzee Bot EV solver strictly on-demand using a shallow proxy state
+    const simHeld = [...state.held] as [boolean, boolean, boolean, boolean, boolean];
+    const simState: YahtzeeState = {
+      ...state,
+      held: simHeld,
+      players: state.players.map((p) =>
+        p.id === currentPlayer.id ? { ...p, isBot: true } : p
+      ),
+    };
+
+    let finalAction = getNextYahtzeeBotAction(simState);
+    let steps = 0;
+    while (finalAction?.type === 'toggle_hold' && steps < 6) {
+      simHeld[finalAction.dieIndex] = !simHeld[finalAction.dieIndex];
+      finalAction = getNextYahtzeeBotAction(simState);
+      steps += 1;
+    }
+
+    if (finalAction?.type === 'score_category') {
+      const meta = META_BY_ID[finalAction.category];
+      const pts = calculateYahtzeeCategoryScore(state.dice, finalAction.category);
+      setViewingPlayerId(currentPlayer.id);
+      setHintAdvice({
+        text: `💡 Gợi ý: Ghi vào ${meta.name} (+${pts}đ)!`,
+        category: finalAction.category,
+        key: Date.now(),
+      });
+    } else {
+      const keepFaces = state.dice.filter((_, idx) => simHeld[idx]);
+      const text =
+        keepFaces.length > 0
+          ? `💡 Gợi ý: Giữ xúc xắc [${keepFaces.join(', ')}] rồi tung lại!`
+          : '💡 Gợi ý: Không giữ viên nào — tung lại cả 5 xúc xắc!';
+      setHintAdvice({ text, key: Date.now() });
+    }
+
+    hintTimerRef.current = window.setTimeout(() => {
+      hintTimerRef.current = null;
+      setHintAdvice(null);
+    }, 3800);
+  };
+
   const handleNextRound = async () => {
     soundManager.playCardDeal();
     await dispatchAction({ type: 'next_round', playerId: actingPlayerId });
@@ -353,6 +431,7 @@ export function YahtzeeGame({
     const preview = previewMap[cat];
     const canPick = isViewingScorable && !isFilled;
     const isBestHint = canPick && bestOpenScore > 0 && preview === bestOpenScore;
+    const isAiHinted = canPick && hintAdvice?.category === cat;
     const isJustScored =
       justScored !== null &&
       justScored.playerId === viewingPlayer.id &&
@@ -368,13 +447,15 @@ export function YahtzeeGame({
         className={`flex-1 min-h-0 w-full flex items-center justify-between gap-1.5 rounded-lg border px-2 py-0.5 text-left transition ${
           isJustScored
             ? 'anim-tile-pop anim-cell-ripple bg-amber-400/25 border-amber-300 text-amber-100 shadow-[0_0_16px_rgba(251,191,36,0.5)]'
-            : isFilled
-              ? 'bg-white/5 border-white/10 text-white/75'
-              : canPick
-                ? isBestHint
-                  ? 'bg-amber-400/20 border-amber-300/80 hover:bg-amber-400/30 text-white cursor-pointer shadow-[0_0_12px_rgba(251,191,36,0.28)]'
-                  : 'bg-sky-500/15 border-sky-300/35 hover:bg-sky-400/25 hover:border-sky-200 text-white cursor-pointer'
-                : 'bg-white/[0.03] border-white/10 text-white/50'
+            : isAiHinted
+              ? 'bg-emerald-500/30 border-emerald-300 ring-2 ring-emerald-300/90 text-white cursor-pointer shadow-[0_0_14px_rgba(52,211,153,0.45)] animate-pulse'
+              : isFilled
+                ? 'bg-white/5 border-white/10 text-white/75'
+                : canPick
+                  ? isBestHint
+                    ? 'bg-amber-400/20 border-amber-300/80 hover:bg-amber-400/30 text-white cursor-pointer shadow-[0_0_12px_rgba(251,191,36,0.28)]'
+                    : 'bg-sky-500/15 border-sky-300/35 hover:bg-sky-400/25 hover:border-sky-200 text-white cursor-pointer'
+                  : 'bg-white/[0.03] border-white/10 text-white/50'
         }`}
       >
         <div className="min-w-0 flex flex-col justify-center">
@@ -382,7 +463,13 @@ export function YahtzeeGame({
             <span className="text-[11px] [@media(min-height:520px)]:text-xs font-extrabold truncate leading-tight">
               {meta.name}
             </span>
-            {isBestHint && <span className="text-[10px]">✨</span>}
+            {isAiHinted ? (
+              <span className="rounded bg-emerald-400 px-1 py-0.2 text-[9px] font-black text-emerald-950 shrink-0">
+                💡 Chọn!
+              </span>
+            ) : (
+              isBestHint && <span className="text-[10px]">✨</span>
+            )}
           </div>
           <span className="hidden [@media(min-height:560px)]:block text-[9px] text-white/55 truncate leading-tight">
             {meta.hint}
@@ -531,6 +618,15 @@ export function YahtzeeGame({
         </div>
       )}
 
+      {hintAdvice && (
+        <div
+          key={hintAdvice.key}
+          className="pointer-events-none fixed top-11 left-1/2 -translate-x-1/2 z-50 max-w-[92vw] rounded-full bg-emerald-600 border border-emerald-200/80 px-3.5 py-1 text-xs font-black text-white shadow-xl anim-tile-pop truncate"
+        >
+          {hintAdvice.text}
+        </div>
+      )}
+
       {/* Main Landscape Zero-Scroll Layout */}
       <div className="flex-1 min-h-0 flex flex-row gap-2 p-1.5 [@media(min-height:520px)]:gap-3 [@media(min-height:520px)]:p-3 overflow-hidden">
         {/* LEFT COLUMN: 5-Dice 3D Stage + Roll CTA + Player Standings + Reactions */}
@@ -541,15 +637,27 @@ export function YahtzeeGame({
             data-ui-label="Khay Xúc Xắc 3D"
             className="shrink-0 rounded-2xl bg-gradient-to-b from-blue-950/90 to-slate-950/90 border border-sky-300/35 p-2 flex flex-col items-center gap-1.5 shadow-xl"
           >
-            <div className="w-full flex items-center justify-between text-[10px] [@media(min-height:520px)]:text-xs font-extrabold">
+            <div className="w-full flex items-center justify-between gap-1 text-[10px] [@media(min-height:520px)]:text-xs font-extrabold">
               <span className="text-sky-200 truncate">
                 {currentAvatar.emoji} {currentPlayer.name}
               </span>
-              <span className="rounded-full bg-sky-400/20 border border-sky-300/35 px-2 py-0.5 text-[10px] font-black text-sky-100">
-                {state.phase === 'game_over'
-                  ? 'Kết thúc'
-                  : `Còn ${state.rollsLeft}/${state.settings.maxRollsPerTurn} lần`}
-              </span>
+              <div className="flex items-center gap-1 shrink-0">
+                {isMyTurn && state.phase === 'playing' && (
+                  <button
+                    type="button"
+                    onClick={handleRequestHint}
+                    title="Gợi ý nước đi tối ưu"
+                    className="rounded-full bg-emerald-400/25 hover:bg-emerald-400/40 border border-emerald-300/60 px-2 py-0.5 text-[10px] font-black text-emerald-100 transition cursor-pointer active:scale-95"
+                  >
+                    💡 Gợi ý
+                  </button>
+                )}
+                <span className="rounded-full bg-sky-400/20 border border-sky-300/35 px-2 py-0.5 text-[10px] font-black text-sky-100">
+                  {state.phase === 'game_over'
+                    ? 'Kết thúc'
+                    : `Còn ${state.rollsLeft}/${state.settings.maxRollsPerTurn} lần`}
+                </span>
+              </div>
             </div>
 
             <DiceRoller3D

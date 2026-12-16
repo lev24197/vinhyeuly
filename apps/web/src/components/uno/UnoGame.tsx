@@ -618,13 +618,6 @@ export function UnoGame({
         </div>
       )}
 
-      {/* Smart Hint Toast */}
-      {hintToast && !toastError && (
-        <div className="pointer-events-none fixed top-12 left-1/2 -translate-x-1/2 z-40 px-3.5 py-1.5 rounded-2xl bg-slate-950/95 border border-amber-300/80 text-amber-100 font-black text-xs shadow-xl anim-tile-pop max-w-[90vw] truncate">
-          {hintToast}
-        </div>
-      )}
-
       {/* Vibrant 3D Casino-Purple Tabletop with Live Active-Color Aura */}
       <main className="flex-1 min-h-0 flex flex-col justify-between p-1.5 sm:p-3 relative overflow-hidden transition-all duration-500">
         <GameTable3DBackdrop
@@ -864,8 +857,14 @@ export function UnoGame({
         <div
           data-ui-slot="hand"
           data-ui-label="Bài Trên Tay"
-          className="shrink-0 z-20 flex flex-col items-center gap-1 sm:gap-1.5"
+          className="relative shrink-0 z-20 flex flex-col items-center gap-1 sm:gap-1.5"
         >
+          {/* Smart Hint Toast — docked cleanly just above hand strip, clear of top opponent badges */}
+          {hintToast && !toastError && (
+            <div className="pointer-events-none absolute -top-8 left-1/2 -translate-x-1/2 z-30 px-3.5 py-1 rounded-2xl bg-slate-950/95 border border-amber-300/85 text-amber-100 font-black text-[11px] sm:text-xs shadow-xl anim-tile-pop max-w-[90vw] truncate">
+              {hintToast}
+            </div>
+          )}
           {/* Status Strip + Mobile Reactions */}
           <div className="w-full max-w-3xl flex items-center justify-between gap-2 px-1">
             <div className="flex items-center gap-1.5 min-w-0">

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import confetti from 'canvas-confetti';
 import {
   REACTION_EMOJIS,
@@ -6,6 +6,7 @@ import {
   canSplitBlackjackHand,
   evaluateBlackjackHand,
   getAvatarById,
+  getNextBlackjackBotAction,
   parseBlackjackCard,
   type BlackjackAction,
   type BlackjackHandOutcome,
@@ -21,6 +22,7 @@ import {
   Coins,
   HelpCircle,
   Home,
+  Lightbulb,
   Link2,
   Maximize2,
   MessageCircleHeart,
@@ -104,6 +106,13 @@ export function BlackjackGame({
   );
   const [busy, setBusy] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
+  const [hintToast, setHintToast] = useState<string | null>(null);
+  const [hintAction, setHintAction] = useState<BlackjackAction['type'] | null>(null);
+  const [calloutRibbon, setCalloutRibbon] = useState<{
+    id: number;
+    text: string;
+    tone: 'gold' | 'rose' | 'indigo';
+  } | null>(null);
   const [showRules, setShowRules] = useState(false);
   const [showChat, setShowChat] = useState(false);
   const [chatText, setChatText] = useState('');
@@ -118,6 +127,9 @@ export function BlackjackGame({
   const prevPhaseRef = useRef(state.phase);
   const prevDealerCountRef = useRef(state.dealerCards.length);
   const prevChatCountRef = useRef(snapshot.chat.length);
+  const hintTimerRef = useRef<number | null>(null);
+  const ribbonTimerRef = useRef<number | null>(null);
+  const lastRibbonKeyRef = useRef<string>('');
 
   const isHost = snapshot.hostId === myPlayerId;
   const isHandOver = state.phase === 'hand_over';
@@ -195,6 +207,89 @@ export function BlackjackGame({
     myPlayer?.hands.some((h) => h.outcome === 'win' || h.outcome === 'blackjack'),
   );
 
+  const showCallout = useCallback((text: string, tone: 'gold' | 'rose' | 'indigo') => {
+    if (ribbonTimerRef.current !== null) window.clearTimeout(ribbonTimerRef.current);
+    setCalloutRibbon({ id: Date.now(), text, tone });
+    ribbonTimerRef.current = window.setTimeout(() => {
+      setCalloutRibbon(null);
+      ribbonTimerRef.current = null;
+    }, 1400);
+  }, []);
+
+  // Celebratory 1.4s Callout Ribbon for BLACKJACK 21!, DOUBLE DOWN!, BUST!
+  useEffect(() => {
+    const myCardCount = myPlayer?.hands.reduce((sum, h) => sum + h.cards.length, 0) ?? 0;
+    const key = `${state.roundNumber}_${state.phase}_${state.activeHandIndex}_${myCardCount}_${state.lastEvent}`;
+    if (key === lastRibbonKeyRef.current) return;
+    lastRibbonKeyRef.current = key;
+
+    const upperEv = state.lastEvent.toUpperCase();
+    const hasMyBj = Boolean(
+      myPlayer?.hands.some((h) => h.outcome === 'blackjack' || evaluateBlackjackHand(h.cards, h.fromSplit).isBlackjack),
+    );
+    const hasMyBust = Boolean(
+      myPlayer?.hands.some((h) => h.outcome === 'bust' || evaluateBlackjackHand(h.cards, h.fromSplit).isBust),
+    );
+    const hasMyDouble = Boolean(myPlayer?.hands.some((h) => h.doubled));
+
+    if (upperEv.includes('BLACKJACK') || hasMyBj) {
+      showCallout('💎 BLACKJACK 21!', 'gold');
+    } else if (upperEv.includes('NHÂN ĐÔI') || upperEv.includes('DOUBLE') || (hasMyDouble && state.phase === 'player_turns')) {
+      showCallout('⚡ DOUBLE DOWN!', 'indigo');
+    } else if (upperEv.includes('QUẮC') || upperEv.includes('BUST') || hasMyBust) {
+      showCallout('💥 BUST!', 'rose');
+    }
+  }, [myPlayer?.hands, showCallout, state.activeHandIndex, state.lastEvent, state.phase, state.roundNumber]);
+
+  // Auto-clear hint toast on turn/hand/round change & cleanup timers on unmount
+  useEffect(() => {
+    setHintToast(null);
+    setHintAction(null);
+  }, [state.roundNumber, state.phase, state.activePlayerIndex, state.activeHandIndex, myPlayer?.hands.length]);
+
+  useEffect(() => {
+    return () => {
+      if (hintTimerRef.current !== null) window.clearTimeout(hintTimerRef.current);
+      if (ribbonTimerRef.current !== null) window.clearTimeout(ribbonTimerRef.current);
+    };
+  }, []);
+
+  // On-Demand Basic Strategy Advice — runs getNextBlackjackBotAction STRICTLY on tap (0 render-time AI!)
+  const handleSmartHint = useCallback(() => {
+    if (!myPlayer || (!isMyTurn && !needsMyInsurance)) return;
+    const simulatedState: BlackjackState = {
+      ...state,
+      players: state.players.map((p) => (p.id === myPlayer.id ? { ...p, isBot: true } : p)),
+    };
+    const suggested = getNextBlackjackBotAction(simulatedState);
+    const ev = activeHand ? evaluateBlackjackHand(activeHand.cards, activeHand.fromSplit) : null;
+    const ptsLabel = ev ? `${ev.isSoft ? 'Mềm ' : ''}${ev.total} điểm` : '';
+
+    let msg = '💡 Chiến thuật cơ bản: Cân nhắc kỹ lá ngửa của Nhà Cái!';
+    if (suggested?.type === 'hit') {
+      msg = `💡 Chiến thuật chuẩn: Nên Rút bài (Hit)${ptsLabel ? ` — đang ${ptsLabel}` : ''}!`;
+    } else if (suggested?.type === 'stand') {
+      msg = `💡 Chiến thuật chuẩn: Nên Dừng (Stand)${ptsLabel ? ` ở ${ptsLabel}` : ''}!`;
+    } else if (suggested?.type === 'double') {
+      msg = `💡 Chiến thuật chuẩn: Nhân Đôi (Double ×2)${ptsLabel ? ` với ${ptsLabel}` : ''}!`;
+    } else if (suggested?.type === 'split') {
+      msg = '💡 Chiến thuật chuẩn: Nên Tách Bài (Split) để tối ưu cơ hội thắng!';
+    } else if (suggested?.type === 'decline_insurance') {
+      msg = '💡 Chiến thuật chuẩn: Không nên mua Bảo Hiểm!';
+    } else if (suggested?.type === 'take_insurance') {
+      msg = '💡 Gợi ý: Có thể mua Bảo Hiểm để bảo vệ cược!';
+    }
+
+    setHintToast(msg);
+    setHintAction(suggested?.type ?? null);
+    if (hintTimerRef.current !== null) window.clearTimeout(hintTimerRef.current);
+    hintTimerRef.current = window.setTimeout(() => {
+      setHintToast(null);
+      setHintAction(null);
+      hintTimerRef.current = null;
+    }, 3600);
+  }, [activeHand, isMyTurn, myPlayer, needsMyInsurance, state]);
+
   // Sound cues & confetti
   useEffect(() => {
     if (state.dealerCards.length > prevDealerCountRef.current) {
@@ -268,6 +363,9 @@ export function BlackjackGame({
     try {
       if (action.type === 'place_bet' || action.type === 'double' || action.type === 'take_insurance') {
         soundManager.playCoin();
+        if (action.type === 'double') {
+          showCallout('⚡ DOUBLE DOWN!', 'indigo');
+        }
       } else if (action.type === 'hit' || action.type === 'split') {
         soundManager.playCardDeal();
       } else {
@@ -534,6 +632,29 @@ export function BlackjackGame({
             {actionError ?? state.lastEvent}
           </div>
 
+          {/* Dramatic 1.4s Callout Ribbon (pointer-events-none, zero backdrop-filter!) */}
+          {calloutRibbon && (
+            <div
+              key={calloutRibbon.id}
+              className={`pointer-events-none absolute bottom-2 left-1/2 -translate-x-1/2 z-30 anim-tile-pop px-4 py-1 rounded-full font-black text-xs sm:text-sm tracking-wide border shadow-xl whitespace-nowrap ${
+                calloutRibbon.tone === 'rose'
+                  ? 'bg-gradient-to-r from-rose-600 to-red-600 text-white border-rose-200'
+                  : calloutRibbon.tone === 'indigo'
+                    ? 'bg-gradient-to-r from-indigo-500 via-purple-500 to-sky-500 text-white border-indigo-200'
+                    : 'bg-gradient-to-r from-amber-400 via-yellow-500 to-orange-500 text-slate-950 border-amber-100'
+              }`}
+            >
+              {calloutRibbon.text}
+            </div>
+          )}
+
+          {/* On-Demand Basic Strategy Toast (pointer-events-none, zero backdrop-filter!) */}
+          {hintToast && (
+            <div className="pointer-events-none absolute bottom-1 right-2 lg:left-1/2 lg:right-auto lg:-translate-x-1/2 z-30 px-3.5 py-1 rounded-2xl bg-slate-950/95 border border-amber-300/85 text-amber-100 font-black text-[11px] sm:text-xs shadow-xl anim-tile-pop max-w-[90%] truncate">
+              {hintToast}
+            </div>
+          )}
+
           {state.phase === 'betting' ? (
             <div className="glass-panel-dark bg-slate-950/82 rounded-2xl px-4 py-2.5 [@media(min-height:520px)]:p-5 border border-amber-300/45 max-w-lg w-full flex flex-col items-center gap-2 [@media(min-height:520px)]:gap-3">
               <div className="flex items-center gap-2 text-xs [@media(min-height:520px)]:text-sm font-black text-amber-200">
@@ -618,6 +739,14 @@ export function BlackjackGame({
                   </span>
                   <button
                     type="button"
+                    onClick={handleSmartHint}
+                    className="px-2.5 py-1 rounded-lg bg-amber-300 hover:bg-amber-200 text-slate-950 font-black text-xs inline-flex items-center gap-1 cursor-pointer"
+                  >
+                    <Lightbulb className="w-3.5 h-3.5 text-amber-800" />
+                    Gợi ý
+                  </button>
+                  <button
+                    type="button"
                     disabled={busy || (myPlayer?.chips ?? 0) < insuranceCost}
                     onClick={() =>
                       void dispatchAction({
@@ -625,7 +754,9 @@ export function BlackjackGame({
                         playerId: actingPlayerId,
                       })
                     }
-                    className="px-3 py-1 rounded-lg bg-amber-400 hover:bg-amber-300 disabled:opacity-45 text-slate-950 font-black text-xs cursor-pointer"
+                    className={`px-3 py-1 rounded-lg bg-amber-400 hover:bg-amber-300 disabled:opacity-45 text-slate-950 font-black text-xs cursor-pointer ${
+                      hintAction === 'take_insurance' ? 'ring-2 ring-white animate-pulse' : ''
+                    }`}
                   >
                     Mua ({insuranceCost})
                   </button>
@@ -638,7 +769,9 @@ export function BlackjackGame({
                         playerId: actingPlayerId,
                       })
                     }
-                    className="px-3 py-1 rounded-lg bg-white/15 hover:bg-white/25 border border-white/25 text-white font-bold text-xs cursor-pointer"
+                    className={`px-3 py-1 rounded-lg bg-white/15 hover:bg-white/25 border border-white/25 text-white font-bold text-xs cursor-pointer ${
+                      hintAction === 'decline_insurance' ? 'ring-2 ring-amber-300 animate-pulse' : ''
+                    }`}
                   >
                     Không mua
                   </button>
@@ -778,9 +911,20 @@ export function BlackjackGame({
               <>
                 <button
                   type="button"
+                  onClick={handleSmartHint}
+                  title="Gợi ý Basic Strategy Blackjack"
+                  className="px-2.5 py-1.5 [@media(min-height:520px)]:px-3 [@media(min-height:520px)]:py-2 rounded-xl bg-amber-300 hover:bg-amber-200 border border-amber-100 text-slate-950 font-black text-xs inline-flex items-center gap-1 cursor-pointer transition active:scale-95"
+                >
+                  <Lightbulb className="w-3.5 h-3.5 text-amber-800 shrink-0" />
+                  <span>Gợi ý</span>
+                </button>
+                <button
+                  type="button"
                   disabled={busy}
                   onClick={() => void dispatchAction({ type: 'hit', playerId: actingPlayerId })}
-                  className="arcade-btn-3d px-3.5 py-1.5 [@media(min-height:520px)]:px-5 [@media(min-height:520px)]:py-2 rounded-xl bg-gradient-to-r from-emerald-400 to-teal-500 text-slate-950 font-black text-xs cursor-pointer"
+                  className={`arcade-btn-3d px-3.5 py-1.5 [@media(min-height:520px)]:px-5 [@media(min-height:520px)]:py-2 rounded-xl bg-gradient-to-r from-emerald-400 to-teal-500 text-slate-950 font-black text-xs cursor-pointer ${
+                    hintAction === 'hit' ? 'ring-2 ring-white animate-pulse' : ''
+                  }`}
                 >
                   🃏 Rút Bài (Hit)
                 </button>
@@ -788,7 +932,9 @@ export function BlackjackGame({
                   type="button"
                   disabled={busy}
                   onClick={() => void dispatchAction({ type: 'stand', playerId: actingPlayerId })}
-                  className="arcade-btn-3d px-3.5 py-1.5 [@media(min-height:520px)]:px-5 [@media(min-height:520px)]:py-2 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 font-black text-xs cursor-pointer"
+                  className={`arcade-btn-3d px-3.5 py-1.5 [@media(min-height:520px)]:px-5 [@media(min-height:520px)]:py-2 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 font-black text-xs cursor-pointer ${
+                    hintAction === 'stand' ? 'ring-2 ring-white animate-pulse' : ''
+                  }`}
                 >
                   ✋ Dừng (Stand)
                 </button>
@@ -799,7 +945,9 @@ export function BlackjackGame({
                     onClick={() =>
                       void dispatchAction({ type: 'double', playerId: actingPlayerId })
                     }
-                    className="px-3 py-1.5 [@media(min-height:520px)]:py-2 rounded-xl bg-indigo-500/85 hover:bg-indigo-400 border border-indigo-200/60 text-white font-black text-xs cursor-pointer"
+                    className={`px-3 py-1.5 [@media(min-height:520px)]:py-2 rounded-xl bg-indigo-500/85 hover:bg-indigo-400 border border-indigo-200/60 text-white font-black text-xs cursor-pointer ${
+                      hintAction === 'double' ? 'ring-2 ring-amber-300 animate-pulse' : ''
+                    }`}
                   >
                     ×2 Nhân Đôi
                   </button>
@@ -811,7 +959,9 @@ export function BlackjackGame({
                     onClick={() =>
                       void dispatchAction({ type: 'split', playerId: actingPlayerId })
                     }
-                    className="px-3 py-1.5 [@media(min-height:520px)]:py-2 rounded-xl bg-rose-500/85 hover:bg-rose-400 border border-rose-200/60 text-white font-black text-xs inline-flex items-center gap-1 cursor-pointer"
+                    className={`px-3 py-1.5 [@media(min-height:520px)]:py-2 rounded-xl bg-rose-500/85 hover:bg-rose-400 border border-rose-200/60 text-white font-black text-xs inline-flex items-center gap-1 cursor-pointer ${
+                      hintAction === 'split' ? 'ring-2 ring-amber-300 animate-pulse' : ''
+                    }`}
                   >
                     <Scissors className="w-3.5 h-3.5" />
                     Tách Bài

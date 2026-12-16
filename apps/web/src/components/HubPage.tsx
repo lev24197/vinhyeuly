@@ -63,6 +63,8 @@ export interface HubPageProps {
   petHasTreats?: boolean;
   onOpenScrapbook?: () => void;
   scrapbookMatchesCount?: number;
+  onOpenLoveNotes?: () => void;
+  loveNotesCount?: number;
 }
 
 type CategoryFilter =
@@ -107,6 +109,23 @@ function normalizeVietnameseSearch(input: string): string {
     .trim();
 }
 
+function getTimeOfDayGreeting(): { emoji: string; label: string } {
+  const hour = new Date().getHours();
+  if (hour >= 5 && hour < 11) {
+    return { emoji: '☀️', label: 'Chào buổi sáng ngọt ngào!' };
+  }
+  if (hour >= 11 && hour < 14) {
+    return { emoji: '🌤️', label: 'Trưa vui vẻ, làm ván thư giãn nhé!' };
+  }
+  if (hour >= 14 && hour < 18) {
+    return { emoji: '🌅', label: 'Chiều nhẹ nhàng cùng chơi nhé!' };
+  }
+  if (hour >= 18 && hour < 22) {
+    return { emoji: '🌙', label: 'Tối lãng mạn hai đứa!' };
+  }
+  return { emoji: '🌌', label: 'Đêm muộn dịu êm bên nhau!' };
+}
+
 const HERO_STAGE_BG: Record<CoupleThemeId, string> = {
   peach:
     'linear-gradient(135deg, #9F1239 0%, #E11D48 42%, #EA580C 100%)',
@@ -116,6 +135,10 @@ const HERO_STAGE_BG: Record<CoupleThemeId, string> = {
     'linear-gradient(135deg, #0C4A6E 0%, #0369A1 48%, #0F766E 100%)',
   matcha:
     'linear-gradient(135deg, #064E3B 0%, #047857 48%, #3F6212 100%)',
+  sunset:
+    'linear-gradient(135deg, #7C2D12 0%, #EA580C 48%, #BE123C 100%)',
+  aurora:
+    'linear-gradient(135deg, #081B26 0%, #0E7490 48%, #047857 100%)',
 };
 
 const ACTIVE_PILL_CLASS: Record<CoupleThemeId, string> = {
@@ -123,6 +146,8 @@ const ACTIVE_PILL_CLASS: Record<CoupleThemeId, string> = {
   midnight: 'bg-gradient-to-r from-[#7C3AED] to-[#DB2777] text-white border-transparent shadow-md shadow-fuchsia-500/30',
   ocean: 'bg-gradient-to-r from-[#0369A1] to-[#0F766E] text-white border-transparent shadow-md shadow-sky-500/25',
   matcha: 'bg-gradient-to-r from-[#047857] to-[#15803D] text-white border-transparent shadow-md shadow-emerald-500/25',
+  sunset: 'bg-gradient-to-r from-[#EA580C] to-[#E11D48] text-white border-transparent shadow-md shadow-orange-500/25',
+  aurora: 'bg-gradient-to-r from-[#0891B2] to-[#059669] text-white border-transparent shadow-md shadow-cyan-500/30',
 };
 
 export function HubPage({
@@ -151,12 +176,15 @@ export function HubPage({
   petHasTreats = false,
   onOpenScrapbook,
   scrapbookMatchesCount = 0,
+  onOpenLoveNotes,
+  loveNotesCount = 0,
 }: HubPageProps) {
   const [nameInput, setNameInput] = useState(profile.name);
   const [categoryFilter, setCategoryFilter] = useState<CategoryFilter>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [favoriteIds, setFavoriteIds] = useState<string[]>(() => loadFavoriteGameIds());
   const [showRandomPicker, setShowRandomPicker] = useState(false);
+  const [greeting] = useState(getTimeOfDayGreeting);
   const recentGameIds = useRecentGameIds();
 
   const currentAvatar = getAvatarById(profile.avatarId);
@@ -427,11 +455,20 @@ export function HubPage({
             {/* Welcome Hero Column */}
             <div className="md:col-span-7 flex flex-col justify-between gap-4 p-2 sm:p-3 text-white">
               <div className="space-y-2.5 sm:space-y-3.5">
-                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-950/45 backdrop-blur-md border border-white/25 text-[11px] sm:text-xs font-extrabold tracking-wide text-amber-200">
-                  <Sparkles className="w-3.5 h-3.5 text-amber-300 shrink-0" />
-                  <span>
-                    GÓC GAME HAI ĐỨA 3.6 • {availableGames.length} TRÒ CHƠI 3D &amp; ONLINE
-                  </span>
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-950/45 backdrop-blur-md border border-white/25 text-[11px] sm:text-xs font-extrabold tracking-wide text-amber-200">
+                    <Sparkles className="w-3.5 h-3.5 text-amber-300 shrink-0" />
+                    <span>
+                      GÓC GAME HAI ĐỨA 3.7 • {availableGames.length} TRÒ CHƠI 3D &amp; ONLINE
+                    </span>
+                  </div>
+                  <div
+                    data-hub-greeting="true"
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/15 border border-white/25 text-[11px] font-bold text-white"
+                  >
+                    <span aria-hidden="true">{greeting.emoji}</span>
+                    <span>{greeting.label}</span>
+                  </div>
                 </div>
 
                 <h1 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold leading-[1.14] tracking-tight drop-shadow-sm">
@@ -554,6 +591,22 @@ export function HubPage({
                     {scrapbookMatchesCount > 0 && (
                       <span className="ml-0.5 px-1.5 py-0.5 rounded-full bg-slate-950/35 text-violet-100 text-[10px] font-black leading-none">
                         {scrapbookMatchesCount}
+                      </span>
+                    )}
+                  </button>
+                )}
+                {onOpenLoveNotes && (
+                  <button
+                    type="button"
+                    onClick={onOpenLoveNotes}
+                    data-hub-cta="lovenotes"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-2xl bg-rose-600/45 hover:bg-rose-600/60 text-rose-50 border border-rose-200/55 font-extrabold text-xs sm:text-sm transition cursor-pointer"
+                  >
+                    <span aria-hidden="true">💌</span>
+                    <span>Thư Tình</span>
+                    {loveNotesCount > 0 && (
+                      <span className="ml-0.5 px-1.5 py-0.5 rounded-full bg-slate-950/35 text-rose-100 text-[10px] font-black leading-none">
+                        {loveNotesCount}
                       </span>
                     )}
                   </button>

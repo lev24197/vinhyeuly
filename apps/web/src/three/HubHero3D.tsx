@@ -92,6 +92,28 @@ const THEME_HERO_PALETTES: Record<CoupleThemeId, HeroPalette> = {
     cssFallback:
       'radial-gradient(circle at 20% 25%, rgba(16, 185, 129, 0.26), transparent 46%), radial-gradient(circle at 82% 28%, rgba(132, 204, 22, 0.24), transparent 46%), radial-gradient(circle at 50% 85%, rgba(187, 247, 208, 0.24), transparent 50%)',
   },
+  sunset: {
+    heart: 0xf97316,
+    emissive: 0x9a3412,
+    keyLight: 0xffedd5,
+    rimLight: 0xfb7185,
+    particle: 0xfdba74,
+    accentHexCss: '#FDBA74',
+    secondaryHexCss: '#FDA4AF',
+    cssFallback:
+      'radial-gradient(circle at 20% 25%, rgba(234, 88, 12, 0.3), transparent 46%), radial-gradient(circle at 82% 28%, rgba(225, 29, 72, 0.26), transparent 46%), radial-gradient(circle at 50% 85%, rgba(253, 224, 71, 0.2), transparent 52%)',
+  },
+  aurora: {
+    heart: 0x06b6d4,
+    emissive: 0x065f46,
+    keyLight: 0xccfbf1,
+    rimLight: 0x34d399,
+    particle: 0x67e8f9,
+    accentHexCss: '#67E8F9',
+    secondaryHexCss: '#6EE7B7',
+    cssFallback:
+      'radial-gradient(circle at 22% 24%, rgba(6, 182, 212, 0.32), transparent 46%), radial-gradient(circle at 78% 28%, rgba(16, 185, 129, 0.28), transparent 46%), radial-gradient(circle at 50% 82%, rgba(139, 92, 246, 0.22), transparent 52%)',
+  },
 };
 
 function createHeartGeometry(): ExtrudeGeometry {

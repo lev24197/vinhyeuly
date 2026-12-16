@@ -215,8 +215,16 @@ describe('Couple Scoreboard & Themes', () => {
     expect(afterReset.unlockedAchievementCount).toBe(0);
   });
 
-  it('exposes all 4 romantic themes and defaults safely without browser storage', () => {
-    expect(COUPLE_THEMES.map((t) => t.id)).toEqual(['peach', 'midnight', 'ocean', 'matcha']);
+  it('exposes all 6 romantic themes and defaults safely without browser storage', () => {
+    expect(COUPLE_THEMES.map((t) => t.id)).toEqual([
+      'peach',
+      'midnight',
+      'ocean',
+      'matcha',
+      'sunset',
+      'aurora',
+    ]);
+    expect(COUPLE_THEMES.filter((t) => t.isDark).map((t) => t.id)).toEqual(['midnight', 'aurora']);
     expect(loadThemeId()).toBe('peach');
   });
 });

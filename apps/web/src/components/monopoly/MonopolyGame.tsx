@@ -1,6 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
+  BOARD_TILES,
   getCurrentPlayer,
+  getGroupTiles,
+  getNextBotAction,
   getPlayer,
   type MonopolyAction,
   type MonopolyState,
@@ -28,6 +31,7 @@ import { soundManager } from '../../utils/sound';
 import { buildInviteUrl } from '../../utils/storage';
 import { FullscreenButton, LandscapeGuard } from '../LandscapeGuard';
 import { DiceRoller3D, GameTable3DBackdrop } from '../../three';
+import { CoupleEmoteWheel } from '../shared';
 import { GraphicsQualityToggle } from '../shared/GraphicsQualityToggle';
 import { AuctionModal } from './AuctionModal';
 import { CardPopup } from './CardPopup';
@@ -79,6 +83,7 @@ export function MonopolyGame({
   const [unreadChatCount, setUnreadChatCount] = useState(0);
   const [musicEnabled, setMusicEnabled] = useState(() => soundManager.isMusicEnabled());
   const [toastError, setToastError] = useState<string | null>(null);
+  const [hintTip, setHintTip] = useState<{ text: string; key: number } | null>(null);
   const [copiedInvite, setCopiedInvite] = useState(false);
   const [isRollingVisual, setIsRollingVisual] = useState(false);
   const [animatedPositions, setAnimatedPositions] = useState<Record<string, number>>({});
@@ -96,6 +101,7 @@ export function MonopolyGame({
   const prevCardTs = useRef<number | null>(null);
   const diceRollTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const pawnAnimTimersRef = useRef<Array<ReturnType<typeof setTimeout>>>([]);
+  const hintTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // Track unread chat messages for compact landscape tab badge
   useEffect(() => {
@@ -141,13 +147,23 @@ export function MonopolyGame({
   );
   const lastMovePathKey = state.lastMovePath.join(',');
 
-  // Clear pending dice/pawn animation timers on unmount
+  // Clear pending dice/pawn/hint animation timers on unmount
   useEffect(() => {
     return () => {
       if (diceRollTimerRef.current) clearTimeout(diceRollTimerRef.current);
+      if (hintTimerRef.current) clearTimeout(hintTimerRef.current);
       pawnAnimTimersRef.current.forEach(clearTimeout);
     };
   }, []);
+
+  // Auto-clear on-demand hint when phase or turn changes
+  useEffect(() => {
+    if (hintTimerRef.current) {
+      clearTimeout(hintTimerRef.current);
+      hintTimerRef.current = null;
+    }
+    setHintTip(null);
+  }, [state.phase, state.turnCount, state.currentPlayerIndex]);
 
   // Ensure rolling visual resets cleanly on game over or fresh round state
   useEffect(() => {
@@ -279,6 +295,120 @@ export function MonopolyGame({
     const next = !musicEnabled;
     setMusicEnabled(next);
     soundManager.setMusicEnabled(next);
+  };
+
+  const canAskHint =
+    state.phase !== 'game_over' &&
+    !actingPlayer?.isBot &&
+    (isMyTurn ||
+      (state.phase === 'auction' && state.auction?.activeBidderId === actingPlayerId) ||
+      (state.phase === 'resolving_debt' && state.debt?.debtorId === actingPlayerId) ||
+      state.pendingTrade?.toPlayerId === actingPlayerId);
+
+  const handleRequestHint = () => {
+    if (!canAskHint || !actingPlayer) return;
+    if (hintTimerRef.current) {
+      clearTimeout(hintTimerRef.current);
+      hintTimerRef.current = null;
+    }
+    soundManager.playReaction();
+
+    // Run Monopoly strategic advisor strictly on-demand via a shallow proxy state
+    const proxyState: MonopolyState = {
+      ...state,
+      players: state.players.map((p) =>
+        p.id === actingPlayerId ? { ...p, isBot: true } : p
+      ),
+    };
+    const rec = getNextBotAction(proxyState);
+    if (!rec) return;
+
+    let text = '💡 Hãy tung xúc xắc hoặc kết thúc lượt hợp lý nhé!';
+    switch (rec.type) {
+      case 'BUY_PROPERTY': {
+        const tileIdx = state.pendingTileIndex ?? actingPlayer.position;
+        const tile = BOARD_TILES[tileIdx];
+        const tileName = tile?.name ?? 'ô đất này';
+        const completesSet =
+          Boolean(tile?.group) &&
+          getGroupTiles(tile.group!).filter(
+            (idx) => idx === tileIdx || state.properties[idx]?.ownerId === actingPlayerId
+          ).length === getGroupTiles(tile.group!).length;
+        const blocksOpponent =
+          Boolean(tile?.group) &&
+          getGroupTiles(tile.group!).filter(
+            (idx) =>
+              state.properties[idx]?.ownerId &&
+              state.properties[idx]?.ownerId !== actingPlayerId
+          ).length ===
+            getGroupTiles(tile.group!).length - 1;
+        text = completesSet
+          ? `💡 Nên mua ngay ${tileName} để hoàn thiện bộ màu!`
+          : blocksOpponent
+            ? `💡 Nên mua ngay ${tileName} để chặn bộ màu đối thủ!`
+            : `💡 Nên mua ngay ${tileName} (${tile?.price ?? 0} Xu) — vốn vẫn an toàn!`;
+        break;
+      }
+      case 'START_AUCTION': {
+        const tile =
+          state.pendingTileIndex !== null ? BOARD_TILES[state.pendingTileIndex] : undefined;
+        text = `💡 Nên giữ tiền mặt phòng tiền thuê — đưa ${tile?.name ?? 'ô đất này'} ra đấu giá!`;
+        break;
+      }
+      case 'BUILD_HOUSE': {
+        const tile = BOARD_TILES[rec.tileIndex];
+        text = `💡 Nên xây thêm nhà tại ${tile?.name ?? 'bộ đất'} để tăng mạnh tiền thuê!`;
+        break;
+      }
+      case 'UNMORTGAGE_PROPERTY': {
+        const tile = BOARD_TILES[rec.tileIndex];
+        text = `💡 Vốn dư dả — nên chuộc lại ${tile?.name ?? 'ô đất'} để thu tiền thuê!`;
+        break;
+      }
+      case 'USE_JAIL_CARD':
+        text = '💡 Nên dùng Thẻ Ra Đảo miễn phí ngay để không mất 50 Xu!';
+        break;
+      case 'PAY_BAIL':
+        text = '💡 Nên trả 50 Xu rời Đảo Hoang sớm để tiếp tục gom đất!';
+        break;
+      case 'ROLL_DICE':
+        text = actingPlayer.inJail
+          ? '💡 Nên thử tung đôi thoát Đảo Hoang để tiết kiệm 50 Xu!'
+          : '💡 Hãy tung xúc xắc 3D để đi tiếp lượt của bạn!';
+        break;
+      case 'BID_AUCTION':
+        text = `💡 Ô đất đáng giá — nên trả ${rec.amount} Xu trong phiên đấu giá!`;
+        break;
+      case 'PASS_AUCTION':
+        text = '💡 Giá đấu đã cao — nên bỏ qua để bảo toàn tiền mặt!';
+        break;
+      case 'PAY_DEBT':
+        text = '💡 Bạn đủ tiền mặt — nhấn Trả nợ ngay để tiếp tục!';
+        break;
+      case 'SELL_HOUSE':
+      case 'MORTGAGE_PROPERTY': {
+        const tile = BOARD_TILES[rec.tileIndex];
+        text = `💡 Cần xoay vốn — nên bán nhà / thế chấp ${tile?.name ?? 'đất'} để trả nợ!`;
+        break;
+      }
+      case 'ACCEPT_TRADE':
+        text = '💡 Kèo giao dịch này có lợi — nên Đồng ý ngay!';
+        break;
+      case 'REJECT_TRADE':
+        text = '💡 Kèo giao dịch này hơi thiệt — nên Từ chối để giữ lợi thế!';
+        break;
+      case 'END_TURN':
+        text = '💡 Nên giữ tiền mặt phòng tiền thuê — nhấn Kết thúc lượt nhé!';
+        break;
+      default:
+        break;
+    }
+
+    setHintTip({ text, key: Date.now() });
+    hintTimerRef.current = setTimeout(() => {
+      hintTimerRef.current = null;
+      setHintTip(null);
+    }, 3800);
   };
 
   const showActiveCard =
@@ -417,6 +547,16 @@ export function MonopolyGame({
         </div>
       )}
 
+      {/* On-Demand Strategic Hint Toast (zero backdrop-blur) */}
+      {hintTip && (
+        <div
+          key={hintTip.key}
+          className="pointer-events-none fixed top-12 left-1/2 -translate-x-1/2 z-50 max-w-[92vw] px-4 py-1.5 rounded-full bg-emerald-600 border border-emerald-200 text-white font-black text-xs shadow-xl truncate anim-tile-pop"
+        >
+          {hintTip.text}
+        </div>
+      )}
+
       {/* Main Zero-Scroll Responsive Stage (Landscape Phone & Desktop) */}
       <main className="relative z-10 flex-1 min-h-0 max-w-[1440px] w-full mx-auto safe-px safe-pb py-1.5 lg:py-3 flex flex-col sm:flex-row gap-1.5 sm:gap-2.5 lg:gap-4 overflow-hidden">
         {/* Left/Center: 40-Tile Square Monopoly Board */}
@@ -453,11 +593,11 @@ export function MonopolyGame({
         <aside
           data-ui-slot="sidebar"
           data-ui-label="Bảng Điểm & Thao Tác"
-          className="w-full sm:w-[270px] md:w-[340px] lg:w-[380px] xl:w-[420px] shrink-0 h-[40%] sm:h-full min-h-0 flex flex-col gap-1.5 overflow-hidden"
+          className="w-full sm:w-[270px] md:w-[340px] lg:w-[380px] xl:w-[420px] shrink-0 h-[40%] sm:h-full min-h-0 flex flex-col gap-1.5"
         >
-          {/* Compact 3D Dice Showcase Strip */}
+          {/* Compact 3D Dice Showcase Strip + On-Demand Hint + CoupleEmoteWheel */}
           <div
-            className={`shrink-0 glass-panel-v3 rounded-2xl bg-white/88 px-2.5 py-1 flex items-center justify-between gap-2 text-[#2D1B2E] ${
+            className={`relative z-20 shrink-0 glass-panel-v3 rounded-2xl bg-white/88 px-2 py-1 flex items-center justify-between gap-1.5 text-[#2D1B2E] ${
               landingFlashKey ? 'anim-cell-ripple ring-2 ring-amber-400/80' : ''
             }`}
           >
@@ -465,7 +605,7 @@ export function MonopolyGame({
               values={state.lastDice ? [state.lastDice[0], state.lastDice[1]] : [1, 1]}
               size="sm"
               rolling={isRollingVisual}
-              className="!h-10 !min-w-[92px] w-[96px] shrink-0"
+              className="!h-10 !min-w-[82px] w-[84px] shrink-0"
             />
             <div
               key={landingFlashKey ?? 'idle'}
@@ -474,11 +614,34 @@ export function MonopolyGame({
               <div className="text-[10px] font-black uppercase tracking-wide text-rose-600 truncate">
                 Lượt: {currentPlayer.name}
               </div>
-              <div className="text-xs font-extrabold text-[#2D1B2E] truncate">
+              <div className="text-[11px] font-extrabold text-[#2D1B2E] truncate">
                 {state.lastDice
-                  ? `Xúc xắc: ${state.lastDice[0]} + ${state.lastDice[1]} = ${state.lastDice[0] + state.lastDice[1]}`
-                  : 'Sẵn sàng tung xúc xắc 3D'}
+                  ? `${state.lastDice[0]} + ${state.lastDice[1]} = ${state.lastDice[0] + state.lastDice[1]}`
+                  : 'Sẵn sàng tung 3D'}
               </div>
+            </div>
+            <div className="flex items-center gap-1 shrink-0">
+              {canAskHint && (
+                <button
+                  type="button"
+                  onClick={handleRequestHint}
+                  title="Gợi ý chiến thuật"
+                  className="rounded-full bg-emerald-500 hover:bg-emerald-600 text-white px-2 py-0.5 text-[10px] font-black transition cursor-pointer active:scale-95 whitespace-nowrap"
+                >
+                  💡 Gợi ý
+                </button>
+              )}
+              <CoupleEmoteWheel
+                compact
+                align="right"
+                direction="down"
+                onSendChat={(text) => {
+                  void onSendChat(text);
+                }}
+                onSendReaction={(emoji) => {
+                  void onSendReaction(emoji);
+                }}
+              />
             </div>
           </div>
 

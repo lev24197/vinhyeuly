@@ -4,6 +4,7 @@ import {
   REACTION_EMOJIS,
   getAvatarById,
   getCheckersOwner,
+  getNextCheckersBotAction,
   isCheckersDarkSquare,
   isCheckersKing,
   type CheckersAction,
@@ -67,6 +68,14 @@ export function CheckersGame({
 }: CheckersGameProps) {
   const [viewMode, setViewMode] = useState<'3d' | '2d'>('3d');
   const [selected, setSelected] = useState<CheckersCoord | null>(null);
+  const [hintMove, setHintMove] = useState<{
+    fromR: number;
+    fromC: number;
+    toR: number;
+    toC: number;
+    isCapture: boolean;
+    label: string;
+  } | null>(null);
   const [busy, setBusy] = useState(false);
   const [toastError, setToastError] = useState<string | null>(null);
   const [showRules, setShowRules] = useState(false);
@@ -189,6 +198,16 @@ export function CheckersGame({
   }, [snapshot.chat.length, showChat]);
 
   useEffect(() => {
+    setHintMove(null);
+  }, [state.turnCount, state.phase, isMyTurn]);
+
+  useEffect(() => {
+    if (!hintMove) return;
+    const t = window.setTimeout(() => setHintMove(null), 3500);
+    return () => window.clearTimeout(t);
+  }, [hintMove]);
+
+  useEffect(() => {
     if (!toastError) return;
     const t = window.setTimeout(() => setToastError(null), 2400);
     return () => window.clearTimeout(t);
@@ -208,11 +227,49 @@ export function CheckersGame({
     }
   }, []);
 
+  const handleRequestHint = () => {
+    if (!isMyTurn || isGameOver || busy) return;
+    const botState: CheckersState = {
+      ...state,
+      players: state.players.map((p, idx) =>
+        idx === state.currentPlayerIndex ? { ...p, isBot: true } : p
+      ),
+    };
+    const rec = getNextCheckersBotAction(botState);
+    if (!rec || rec.type !== 'move_piece') {
+      setToastError('Không tìm thấy nước đi gợi ý.');
+      soundManager.playAlert();
+      return;
+    }
+    const matchingMove = state.validMoves.find(
+      (m) =>
+        m.fromR === rec.fromR &&
+        m.fromC === rec.fromC &&
+        m.toR === rec.toR &&
+        m.toC === rec.toC
+    );
+    const isCapture =
+      Boolean(matchingMove?.captured) || Math.abs(rec.toR - rec.fromR) >= 2;
+    setSelected({ r: rec.fromR, c: rec.fromC });
+    setHintMove({
+      fromR: rec.fromR,
+      fromC: rec.fromC,
+      toR: rec.toR,
+      toC: rec.toC,
+      isCapture,
+      label: isCapture
+        ? `💡 Gợi ý: Ăn quân (${rec.fromR + 1},${rec.fromC + 1}) → (${rec.toR + 1},${rec.toC + 1})`
+        : `💡 Gợi ý: Đi (${rec.fromR + 1},${rec.fromC + 1}) → (${rec.toR + 1},${rec.toC + 1})`,
+    });
+    soundManager.playCard();
+  };
+
   const handleCellClick = async (r: number, c: number) => {
     if (!isMyTurn || busy) return;
 
     // If clicking a valid destination for the selected piece -> execute move!
     if (selected && activeTargetSet.has(`${r}:${c}`)) {
+      setHintMove(null);
       setBusy(true);
       try {
         const res = await onAction({
@@ -416,12 +473,17 @@ export function CheckersGame({
                 selectedCell={selected ? { row: selected.r, col: selected.c } : null}
                 validTargets={activeTargets.map((m) => ({ row: m.toR, col: m.toC }))}
                 lastMove={
-                  state.lastMove
+                  hintMove
                     ? {
-                        from: { row: state.lastMove.fromR, col: state.lastMove.fromC },
-                        to: { row: state.lastMove.toR, col: state.lastMove.toC },
+                        from: { row: hintMove.fromR, col: hintMove.fromC },
+                        to: { row: hintMove.toR, col: hintMove.toC },
                       }
-                    : null
+                    : state.lastMove
+                      ? {
+                          from: { row: state.lastMove.fromR, col: state.lastMove.fromC },
+                          to: { row: state.lastMove.toR, col: state.lastMove.toC },
+                        }
+                      : null
                 }
                 onCellClick={(r, c) => void handleCellClick(r, c)}
               />
@@ -449,6 +511,10 @@ export function CheckersGame({
                     state.lastMove?.fromR === r && state.lastMove?.fromC === c;
                   const isLastTo =
                     state.lastMove?.toR === r && state.lastMove?.toC === c;
+                  const isHintFrom =
+                    hintMove?.fromR === r && hintMove?.fromC === c;
+                  const isHintTo =
+                    hintMove?.toR === r && hintMove?.toC === c;
 
                   return (
                     <button
@@ -459,18 +525,30 @@ export function CheckersGame({
                       className={`relative flex items-center justify-center transition ${
                         dark ? 'bg-[#6B3A1E]' : 'bg-[#F3E5AB]'
                       } ${isTarget || isMovable ? 'cursor-pointer' : 'cursor-default'} ${
-                        isSelected
-                          ? 'ring-2 ring-inset ring-amber-300 bg-[#8C4A22]'
-                          : isLastTo
-                            ? 'ring-2 ring-inset ring-amber-300/90 anim-cell-ripple'
-                            : isLastFrom
-                              ? 'anim-origin-marker'
-                              : ''
+                        isHintTo
+                          ? 'ring-2 ring-inset ring-emerald-300 bg-emerald-600/45'
+                          : isHintFrom
+                            ? 'ring-2 ring-inset ring-emerald-300 bg-emerald-700/45'
+                            : isSelected
+                              ? 'ring-2 ring-inset ring-amber-300 bg-[#8C4A22]'
+                              : isLastTo
+                                ? 'ring-2 ring-inset ring-amber-300/90 anim-cell-ripple'
+                                : isLastFrom
+                                  ? 'anim-origin-marker'
+                                  : ''
                       }`}
                     >
                       {/* Target destination ring */}
                       {isTarget && (
-                        <span className="w-[46%] h-[46%] rounded-full border-2 border-emerald-300 bg-emerald-400/35 shadow-[0_0_12px_rgba(52,211,153,0.75)] animate-pulse" />
+                        <span
+                          className={`rounded-full border-2 flex items-center justify-center animate-pulse ${
+                            isHintTo
+                              ? 'w-[66%] h-[66%] border-emerald-200 bg-emerald-400/50 shadow-[0_0_14px_rgba(52,211,153,0.95)] text-[10px]'
+                              : 'w-[46%] h-[46%] border-emerald-300 bg-emerald-400/35 shadow-[0_0_12px_rgba(52,211,153,0.75)]'
+                          }`}
+                        >
+                          {isHintTo ? '💡' : null}
+                        </span>
                       )}
 
                       {/* Checker Piece */}
@@ -517,6 +595,12 @@ export function CheckersGame({
             </div>
           )}
 
+          {hintMove && !toastError && (
+            <div className="pointer-events-none absolute bottom-2 z-30 px-3 py-1 rounded-full bg-emerald-950/95 border border-emerald-400/75 text-emerald-100 text-[11px] font-extrabold shadow-lg">
+              {hintMove.label}
+            </div>
+          )}
+
           {floatingReactions.map((r) => (
             <div
               key={r.id}
@@ -549,11 +633,16 @@ export function CheckersGame({
             </div>
           )}
 
-          {/* Players & Piece/King Counters */}
+          {/* Players & Piece/King/Capture Balance Counters */}
           <div className="space-y-1.5">
             {state.players.map((pl, idx) => {
               const avatar = getAvatarById(pl.avatarId);
               const active = state.phase === 'playing' && state.currentPlayerIndex === idx;
+              const oppIdx = idx === 0 ? 1 : 0;
+              const remaining = state.pieceCounts[idx] ?? 0;
+              const oppRemaining = state.pieceCounts[oppIdx] ?? 0;
+              const captured = Math.max(0, 12 - oppRemaining);
+              const materialDiff = remaining - oppRemaining;
               return (
                 <div
                   key={pl.id}
@@ -569,15 +658,24 @@ export function CheckersGame({
                       <div className="text-[11px] font-extrabold truncate">
                         {pl.name} {pl.id === myPlayerId ? '(Bạn)' : ''}
                       </div>
-                      <div className="text-[10px] text-amber-200/85 font-bold">
-                        {pl.side === 0 ? '🔴 Quân Đỏ' : '⚪ Quân Kem'} · ★ {state.scores[pl.id] ?? 0}
+                      <div className="text-[10px] text-amber-200/85 font-bold flex items-center gap-1">
+                        <span>{pl.side === 0 ? '🔴 Đỏ' : '⚪ Kem'}</span>
+                        <span>·</span>
+                        <span>★ {state.scores[pl.id] ?? 0}</span>
+                        {materialDiff > 0 && (
+                          <span className="px-1 rounded bg-emerald-500/25 border border-emerald-400/50 text-emerald-200 text-[9px] font-black">
+                            +{materialDiff}
+                          </span>
+                        )}
                       </div>
                     </div>
                   </div>
                   <div className="text-right shrink-0 leading-tight">
-                    <div className="text-sm font-black text-white">{state.pieceCounts[idx]}</div>
-                    <div className="text-[10px] font-bold text-amber-300">
-                      👑 {state.kingCounts[idx]}
+                    <div className="text-xs font-black text-white tabular-nums">
+                      {remaining}/12
+                    </div>
+                    <div className="text-[10px] font-bold text-amber-300 tabular-nums">
+                      ⚔️{captured} · 👑{state.kingCounts[idx]}
                     </div>
                   </div>
                 </div>
@@ -596,29 +694,41 @@ export function CheckersGame({
             <div className="text-white/85 leading-snug line-clamp-2">{state.lastEvent}</div>
           </div>
 
-          {/* Bottom Controls */}
-          <div className="flex items-center justify-between gap-1">
-            <div className="flex items-center gap-1">
-              {REACTION_EMOJIS.slice(0, 4).map((emoji) => (
-                <button
-                  key={emoji}
-                  type="button"
-                  onClick={() => void onSendReaction(emoji)}
-                  className="w-6 h-6 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center text-xs cursor-pointer"
-                >
-                  {emoji}
-                </button>
-              ))}
+          {/* On-Demand Tactical Hint + Bottom Controls */}
+          <div className="space-y-1.5">
+            {isMyTurn && !isGameOver && (
+              <button
+                type="button"
+                onClick={handleRequestHint}
+                disabled={busy}
+                className="w-full h-7 px-2.5 rounded-lg bg-emerald-500/25 hover:bg-emerald-500/40 border border-emerald-300/60 text-emerald-100 inline-flex items-center justify-center gap-1 text-[11px] font-black transition active:scale-95 disabled:opacity-45 cursor-pointer"
+              >
+                <span>💡 Gợi ý</span>
+              </button>
+            )}
+            <div className="flex items-center justify-between gap-1">
+              <div className="flex items-center gap-1">
+                {REACTION_EMOJIS.slice(0, 4).map((emoji) => (
+                  <button
+                    key={emoji}
+                    type="button"
+                    onClick={() => void onSendReaction(emoji)}
+                    className="w-6 h-6 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center text-xs cursor-pointer"
+                  >
+                    {emoji}
+                  </button>
+                ))}
+              </div>
+              <button
+                type="button"
+                onClick={() => void handleResetGame()}
+                disabled={busy}
+                className="h-7 px-2 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 inline-flex items-center gap-1 text-[10px] font-bold cursor-pointer"
+              >
+                <RotateCcw className="w-3 h-3" />
+                <span>Chơi lại</span>
+              </button>
             </div>
-            <button
-              type="button"
-              onClick={() => void handleResetGame()}
-              disabled={busy}
-              className="h-7 px-2 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 inline-flex items-center gap-1 text-[10px] font-bold cursor-pointer"
-            >
-              <RotateCcw className="w-3 h-3" />
-              <span>Chơi lại</span>
-            </button>
           </div>
         </aside>
       </div>

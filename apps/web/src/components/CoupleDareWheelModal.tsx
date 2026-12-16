@@ -4,18 +4,23 @@ import { Plus, RotateCcw, Sparkles, Trash2, X } from 'lucide-react';
 import {
   CUSTOM_EMOJI_CHOICES,
   DARE_PACKS,
-  MAX_CUSTOM_DARES,
-  MIN_CUSTOM_DARES,
-  addCustomDare,
-  getPackSlices,
-  loadCustomDares,
+  PRESET_DARE_SLICES,
   pickSpinOutcome,
-  removeCustomDare,
-  resetCustomDares,
   type DarePackId,
   type DareSlice,
 } from '../utils/dares';
-import { soundManager } from '../utils/sound';
+import {
+  CUSTOM_DARE_CATEGORIES,
+  MAX_CUSTOM_DARE_ITEMS,
+  addCustomDare,
+  getCustomDareCategoryEmoji,
+  removeCustomDare,
+  resetCustomDares,
+  toCustomDareSlices,
+  useCustomDares,
+  type CustomDareCategory,
+} from '../utils/customDareStore';
+import { soundManager, triggerHaptic } from '../utils/sound';
 
 export interface CoupleDareWheelModalProps {
   open: boolean;
@@ -79,16 +84,20 @@ export function CoupleDareWheelModal({
   winnerName,
   loserName,
 }: CoupleDareWheelModalProps) {
+  const customDares = useCustomDares();
   const [activePack, setActivePack] = useState<DarePackId>('romantic');
-  const [customSlices, setCustomSlices] = useState<DareSlice[]>(() => loadCustomDares());
+  const [onlyCustomMode, setOnlyCustomMode] = useState(false);
   const [rotationDeg, setRotationDeg] = useState(0);
   const [isSpinning, setIsSpinning] = useState(false);
   const [resultSlice, setResultSlice] = useState<DareSlice | null>(null);
   const [newDareText, setNewDareText] = useState('');
+  const [newDareCategory, setNewDareCategory] = useState<CustomDareCategory>('funny');
   const [newDareEmoji, setNewDareEmoji] = useState<string>(CUSTOM_EMOJI_CHOICES[0]);
   const [customError, setCustomError] = useState<string | null>(null);
 
   const timersRef = useRef<Array<ReturnType<typeof setTimeout>>>([]);
+  const customSlices = useMemo(() => toCustomDareSlices(customDares), [customDares]);
+  const canUseOnlyCustom = customDares.length >= 2;
 
   const clearSpinTimers = () => {
     for (const id of timersRef.current) {
@@ -98,9 +107,13 @@ export function CoupleDareWheelModal({
   };
 
   useEffect(() => {
-    if (open) {
-      setCustomSlices(loadCustomDares());
-    } else {
+    if (!canUseOnlyCustom && onlyCustomMode) {
+      setOnlyCustomMode(false);
+    }
+  }, [canUseOnlyCustom, onlyCustomMode]);
+
+  useEffect(() => {
+    if (!open) {
       clearSpinTimers();
       setIsSpinning(false);
     }
@@ -116,10 +129,24 @@ export function CoupleDareWheelModal({
     return () => document.removeEventListener('keydown', onKeyDown);
   }, [open, isSpinning, onClose]);
 
-  const slices = useMemo(
-    () => getPackSlices(activePack, customSlices),
-    [activePack, customSlices]
-  );
+  // Active wheel slices:
+  // - If "Chỉ quay kèo tự tạo" is ON (requires >=2 custom dares), or on Custom tab with >=2 dares -> pure custom!
+  // - Otherwise blends curated pack dares + custom dares (up to 12 wedges) so custom dares join every spin!
+  const slices = useMemo<DareSlice[]>(() => {
+    if ((onlyCustomMode || activePack === 'custom') && customSlices.length >= 2) {
+      return customSlices.slice(0, 12);
+    }
+    const basePack: Exclude<DarePackId, 'custom'> =
+      activePack === 'custom' ? 'romantic' : activePack;
+    const curated = PRESET_DARE_SLICES[basePack];
+    if (customSlices.length === 0) {
+      return [...curated];
+    }
+    // Keep all custom dares (up to 6) + curated dares to fill a balanced <= 12-wedge wheel
+    const customPart = customSlices.slice(0, 6);
+    const curatedBudget = Math.max(4, 12 - customPart.length);
+    return [...curated.slice(0, curatedBudget), ...customPart];
+  }, [activePack, customSlices, onlyCustomMode]);
 
   if (!open) return null;
 
@@ -130,6 +157,9 @@ export function CoupleDareWheelModal({
   const handleSelectPack = (packId: DarePackId) => {
     if (isSpinning) return;
     setActivePack(packId);
+    if (packId !== 'custom') {
+      setOnlyCustomMode(false);
+    }
     setResultSlice(null);
     setCustomError(null);
   };
@@ -161,6 +191,7 @@ export function CoupleDareWheelModal({
       setIsSpinning(false);
       setResultSlice(winningSlice);
       soundManager.playWin();
+      triggerHaptic('success');
       try {
         confetti({
           particleCount: 85,
@@ -175,15 +206,22 @@ export function CoupleDareWheelModal({
     timersRef.current.push(doneTimer);
   };
 
+  const handleCategoryChange = (cat: CustomDareCategory) => {
+    setNewDareCategory(cat);
+    setNewDareEmoji(getCustomDareCategoryEmoji(cat));
+  };
+
   const handleAddCustom = (e: React.FormEvent) => {
     e.preventDefault();
     if (isSpinning) return;
-    const res = addCustomDare(newDareText, newDareEmoji);
+    const res = addCustomDare(newDareText, newDareCategory, newDareEmoji);
     if (!res.ok) {
-      setCustomError(res.error ?? 'Không thể thêm ô mới.');
+      soundManager.playAlert();
+      setCustomError(res.error ?? 'Không thể thêm kèo mới.');
       return;
     }
-    setCustomSlices(res.slices);
+    soundManager.playCorrect();
+    triggerHaptic('light');
     setNewDareText('');
     setCustomError(null);
     setResultSlice(null);
@@ -193,26 +231,32 @@ export function CoupleDareWheelModal({
     if (isSpinning) return;
     const res = removeCustomDare(id);
     if (!res.ok) {
-      setCustomError(res.error ?? 'Không thể xóa ô này.');
+      setCustomError(res.error ?? 'Không thể xóa kèo này.');
       return;
     }
-    setCustomSlices(res.slices);
+    soundManager.playReaction();
     setCustomError(null);
     if (resultSlice?.id === id) setResultSlice(null);
   };
 
   const handleResetCustom = () => {
     if (isSpinning) return;
-    setCustomSlices(resetCustomDares());
+    resetCustomDares();
+    setOnlyCustomMode(false);
     setCustomError(null);
     setResultSlice(null);
+    soundManager.playReaction();
   };
 
   const activePackMeta = DARE_PACKS.find((p) => p.id === activePack) ?? DARE_PACKS[0];
+  const customIdSet = new Set(customDares.map((c) => c.id));
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-[#2D1B2E]/60 backdrop-blur-xs flex items-center justify-center p-2 sm:p-4"
+      className="fixed inset-0 z-50 bg-slate-950/75 flex items-center justify-center p-2 sm:p-4"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Vòng Quay Hẹn Hò và Hình Phạt Vui"
       onClick={() => {
         if (!isSpinning) onClose();
       }}
@@ -224,7 +268,7 @@ export function CoupleDareWheelModal({
           color: 'var(--theme-ink, #2D1B2E)',
           borderColor: 'var(--theme-border, #FECDD3)',
         }}
-        className="glass-panel-v3 rounded-3xl max-w-3xl w-full max-h-[94dvh] flex flex-col overflow-hidden shadow-2xl border-2 animate-pop-in"
+        className="rounded-3xl max-w-3xl w-full max-h-[90dvh] flex flex-col overflow-hidden shadow-2xl border-2 animate-pop-in"
       >
         {/* Compact Modal Header */}
         <div
@@ -295,7 +339,7 @@ export function CoupleDareWheelModal({
             </div>
 
             {/* Luxury Glowing Wheel Bezel & Rotating SVG */}
-            <div className="w-[220px] h-[220px] sm:w-[270px] sm:h-[270px] [@media(max-height:500px)]:w-[228px] [@media(max-height:500px)]:h-[228px] relative rounded-full p-2 bg-gradient-to-br from-[#FF6B8B] via-[#FBBF24] to-[#C084FC] ring-2 ring-amber-300/75 shadow-[0_0_32px_rgba(255,107,139,0.42),0_12px_28px_rgba(245,158,11,0.3)]">
+            <div className="w-[216px] h-[216px] sm:w-[266px] sm:h-[266px] [@media(max-height:500px)]:w-[224px] [@media(max-height:500px)]:h-[224px] relative rounded-full p-2 bg-gradient-to-br from-[#FF6B8B] via-[#FBBF24] to-[#C084FC] ring-2 ring-amber-300/75 shadow-[0_0_28px_rgba(255,107,139,0.38),0_10px_24px_rgba(245,158,11,0.28)]">
               <div className="w-full h-full rounded-full overflow-hidden bg-white relative">
                 <svg
                   viewBox="0 0 300 300"
@@ -314,7 +358,6 @@ export function CoupleDareWheelModal({
                     const palette = WHEEL_PALETTE[idx % WHEEL_PALETTE.length];
                     const path = buildWedgePath(150, 150, 146, startDeg, endDeg);
 
-                    // Radial label placement: rotate text along wedge centerline pointing outward
                     const textAngle = midDeg - 90;
                     const labelShort = truncateWheelLabel(slice.text, maxLabelChars);
 
@@ -383,44 +426,83 @@ export function CoupleDareWheelModal({
             </div>
           </div>
 
-          {/* RIGHT: Pack Selector Tabs, Result Card / Custom Editor, Spin CTA */}
+          {/* RIGHT: Pack Selector Tabs, Custom Mode Toggle, Result / Editor, Spin CTA */}
           <div className="flex-1 min-w-0 flex flex-col justify-between gap-2 min-h-0 overflow-hidden">
-            {/* 4 Preset Pack Tabs */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-1 shrink-0">
-              {DARE_PACKS.map((pack) => {
-                const isActive = activePack === pack.id;
-                return (
-                  <button
-                    key={pack.id}
-                    type="button"
-                    disabled={isSpinning}
-                    onClick={() => handleSelectPack(pack.id)}
-                    style={
-                      isActive
-                        ? {
-                            background:
-                              'linear-gradient(90deg, var(--theme-accent-from, #FF6B8B), var(--theme-accent-to, #FF9A76))',
-                            color: '#FFFFFF',
-                            borderColor: 'transparent',
-                          }
-                        : {
-                            backgroundColor: 'var(--theme-bg, #FFF8F3)',
-                            color: 'var(--theme-ink, #2D1B2E)',
-                            borderColor: 'var(--theme-border, #FECDD3)',
-                          }
-                    }
-                    className={`px-1.5 py-1.5 rounded-xl text-[11px] font-black flex items-center justify-center gap-1 border transition cursor-pointer whitespace-nowrap disabled:opacity-50 ${
-                      isActive ? 'shadow-sm' : 'hover:opacity-90'
-                    }`}
+            {/* 4 Pack Tabs (3 Curated + "✏️ Tự thêm hình phạt") */}
+            <div className="space-y-1 shrink-0">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-1">
+                {DARE_PACKS.map((pack) => {
+                  const isActive = activePack === pack.id;
+                  const label =
+                    pack.id === 'custom'
+                      ? customDares.length > 0
+                        ? `Tự tạo (${customDares.length})`
+                        : 'Tự thêm'
+                      : pack.shortLabel;
+                  return (
+                    <button
+                      key={pack.id}
+                      type="button"
+                      disabled={isSpinning}
+                      onClick={() => handleSelectPack(pack.id)}
+                      style={
+                        isActive
+                          ? {
+                              background:
+                                'linear-gradient(90deg, var(--theme-accent-from, #FF6B8B), var(--theme-accent-to, #FF9A76))',
+                              color: '#FFFFFF',
+                              borderColor: 'transparent',
+                            }
+                          : {
+                              backgroundColor: 'var(--theme-bg, #FFF8F3)',
+                              color: 'var(--theme-ink, #2D1B2E)',
+                              borderColor: 'var(--theme-border, #FECDD3)',
+                            }
+                      }
+                      className={`px-1.5 py-1.5 rounded-xl text-[11px] font-black flex items-center justify-center gap-1 border transition cursor-pointer whitespace-nowrap disabled:opacity-50 ${
+                        isActive ? 'shadow-sm' : 'hover:opacity-90'
+                      }`}
+                    >
+                      <span>{pack.emoji}</span>
+                      <span className="truncate">{label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* Blended / Only-Custom Toggle Strip when custom dares exist */}
+              {customDares.length > 0 && (
+                <div className="flex items-center justify-between gap-1.5 px-1">
+                  <span
+                    style={{ color: 'var(--theme-muted-ink, #64748B)' }}
+                    className="text-[10px] font-extrabold truncate"
                   >
-                    <span>{pack.emoji}</span>
-                    <span className="truncate">{pack.shortLabel}</span>
-                  </button>
-                );
-              })}
+                    {onlyCustomMode || (activePack === 'custom' && canUseOnlyCustom)
+                      ? `🎯 Đang quay ${slices.length} kèo tự tạo`
+                      : `✨ Đang gộp thêm ${Math.min(6, customDares.length)} kèo tự tạo vào vòng quay`}
+                  </span>
+                  {canUseOnlyCustom && activePack !== 'custom' && (
+                    <button
+                      type="button"
+                      disabled={isSpinning}
+                      onClick={() => {
+                        setOnlyCustomMode((v) => !v);
+                        setResultSlice(null);
+                      }}
+                      className={`px-2 py-0.5 rounded-full text-[10px] font-black border cursor-pointer shrink-0 transition-colors ${
+                        onlyCustomMode
+                          ? 'bg-rose-500 border-rose-500 text-white'
+                          : 'bg-rose-50 border-rose-200 text-rose-700 hover:bg-rose-100'
+                      }`}
+                    >
+                      {onlyCustomMode ? '✓ Chỉ quay kèo tự tạo' : 'Chỉ quay kèo tự tạo'}
+                    </button>
+                  )}
+                </div>
+              )}
             </div>
 
-            {/* Dynamic Middle Panel: Result Card + Pack Preview OR Custom Editor */}
+            {/* Dynamic Middle Panel: Result Card + Pack Preview OR Custom Dare Editor */}
             <div className="flex-1 min-h-0 overflow-y-auto pr-0.5 space-y-2">
               {/* Bold Celebratory Result Card */}
               {resultSlice && (
@@ -429,7 +511,7 @@ export function CoupleDareWheelModal({
                     backgroundColor: 'var(--theme-bg, #FFFBEB)',
                     borderColor: '#F59E0B',
                   }}
-                  className="shimmer-foil rounded-2xl border-2 p-2.5 sm:p-3.5 shadow-sm animate-pop-in"
+                  className="shimmer-foil rounded-2xl border-2 p-2.5 sm:p-3 shadow-sm animate-pop-in"
                 >
                   <div className="flex items-center gap-1.5 text-[10px] sm:text-xs font-black uppercase tracking-wider text-amber-500">
                     <Sparkles className="w-3.5 h-3.5 shrink-0" />
@@ -458,13 +540,40 @@ export function CoupleDareWheelModal({
 
               {activePack === 'custom' ? (
                 <div className="space-y-1.5">
+                  {/* Category Quick Pills */}
+                  <div className="flex flex-wrap gap-1">
+                    {CUSTOM_DARE_CATEGORIES.map((cat) => {
+                      const active = newDareCategory === cat.id;
+                      return (
+                        <button
+                          key={cat.id}
+                          type="button"
+                          onClick={() => handleCategoryChange(cat.id)}
+                          className={`px-2 py-0.5 rounded-full text-[10px] font-black border cursor-pointer transition-colors ${
+                            active
+                              ? 'bg-rose-500 border-rose-500 text-white'
+                              : 'border-rose-200/80 opacity-85 hover:opacity-100'
+                          }`}
+                        >
+                          {cat.emoji} {cat.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  {/* Add Custom Dare Form */}
                   <form onSubmit={handleAddCustom} className="flex items-center gap-1">
                     <select
                       aria-label="Chọn biểu tượng"
                       value={newDareEmoji}
                       onChange={(e) => setNewDareEmoji(e.target.value)}
                       disabled={isSpinning}
-                      className="px-1.5 py-1.5 rounded-xl bg-[#FFF8F3] border border-rose-200 text-xs font-bold focus:outline-none focus:border-rose-400 shrink-0"
+                      style={{
+                        backgroundColor: 'var(--theme-bg, #FFF8F3)',
+                        color: 'var(--theme-ink, #2D1B2E)',
+                        borderColor: 'var(--theme-border, #FECDD3)',
+                      }}
+                      className="px-1.5 py-1.5 rounded-xl border text-xs font-bold focus:outline-none shrink-0"
                     >
                       {CUSTOM_EMOJI_CHOICES.map((em) => (
                         <option key={em} value={em}>
@@ -480,13 +589,18 @@ export function CoupleDareWheelModal({
                         if (customError) setCustomError(null);
                       }}
                       disabled={isSpinning}
-                      placeholder="Thêm kèo / thử thách mới..."
-                      maxLength={50}
-                      className="flex-1 min-w-0 px-2.5 py-1.5 rounded-xl bg-[#FFF8F3] border border-rose-200 text-xs font-bold focus:outline-none focus:border-rose-400"
+                      placeholder="✏️ Tự thêm hình phạt / kèo riêng..."
+                      maxLength={60}
+                      style={{
+                        backgroundColor: 'var(--theme-bg, #FFF8F3)',
+                        color: 'var(--theme-ink, #2D1B2E)',
+                        borderColor: 'var(--theme-border, #FECDD3)',
+                      }}
+                      className="flex-1 min-w-0 px-2.5 py-1.5 rounded-xl border text-xs font-bold focus:outline-none"
                     />
                     <button
                       type="submit"
-                      disabled={isSpinning || customSlices.length >= MAX_CUSTOM_DARES}
+                      disabled={isSpinning || customDares.length >= MAX_CUSTOM_DARE_ITEMS}
                       className="px-2.5 py-1.5 rounded-xl bg-rose-500 hover:bg-rose-600 disabled:opacity-40 text-white text-xs font-black inline-flex items-center gap-0.5 cursor-pointer shrink-0"
                     >
                       <Plus className="w-3.5 h-3.5" />
@@ -495,55 +609,77 @@ export function CoupleDareWheelModal({
                   </form>
 
                   {customError && (
-                    <div className="text-[11px] font-extrabold text-rose-600 bg-rose-50 border border-rose-200 rounded-xl px-2.5 py-1">
+                    <div className="text-[11px] font-extrabold text-rose-500 px-1">
                       {customError}
                     </div>
                   )}
 
-                  <div className="flex items-center justify-between text-[10px] font-extrabold text-slate-400 px-0.5">
+                  <div className="flex items-center justify-between text-[10px] font-extrabold opacity-75 px-0.5">
                     <span>
-                      Đang có {customSlices.length}/{MAX_CUSTOM_DARES} ô (tối thiểu{' '}
-                      {MIN_CUSTOM_DARES})
+                      Kèo tự tạo: {customDares.length}/{MAX_CUSTOM_DARE_ITEMS}
+                      {customDares.length < 2
+                        ? ' (thêm >=2 để quay riêng)'
+                        : ' (đã sẵn sàng quay riêng!)'}
                     </span>
-                    <button
-                      type="button"
-                      disabled={isSpinning}
-                      onClick={handleResetCustom}
-                      className="inline-flex items-center gap-0.5 text-rose-500 hover:text-rose-700 cursor-pointer disabled:opacity-40"
-                    >
-                      <RotateCcw className="w-3 h-3" />
-                      Mặc định
-                    </button>
+                    {customDares.length > 0 && (
+                      <button
+                        type="button"
+                        disabled={isSpinning}
+                        onClick={handleResetCustom}
+                        className="inline-flex items-center gap-0.5 text-rose-500 hover:text-rose-600 cursor-pointer disabled:opacity-40"
+                      >
+                        <RotateCcw className="w-3 h-3" />
+                        Xóa hết
+                      </button>
+                    )}
                   </div>
 
-                  <div className="space-y-1">
-                    {customSlices.map((slice) => (
-                      <div
-                        key={slice.id}
-                        className="flex items-center justify-between gap-2 px-2.5 py-1 rounded-xl bg-[#FFFDFB] border border-rose-100 text-xs font-bold"
-                      >
-                        <div className="flex items-center gap-1.5 min-w-0">
-                          <span className="shrink-0">{slice.emoji}</span>
-                          <span className="truncate text-[#2D1B2E]">{slice.text}</span>
-                        </div>
-                        <button
-                          type="button"
-                          disabled={isSpinning || customSlices.length <= MIN_CUSTOM_DARES}
-                          onClick={() => handleRemoveCustom(slice.id)}
-                          aria-label={`Xóa ${slice.text}`}
-                          className="p-1 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 disabled:opacity-30 cursor-pointer shrink-0"
+                  {customDares.length === 0 ? (
+                    <div
+                      style={{
+                        backgroundColor: 'var(--theme-bg, #FFFDFB)',
+                        borderColor: 'var(--theme-border, #FECDD3)',
+                      }}
+                      className="rounded-xl border border-dashed p-3 text-center text-[11px] font-bold opacity-85"
+                    >
+                      ✏️ Hãy thêm kèo riêng của hai bạn (VD: &ldquo;Bao trà đào&rdquo;, &ldquo;Hát 1 bài&rdquo;) — kèo mới sẽ tự động góp mặt trên vòng quay!
+                    </div>
+                  ) : (
+                    <div className="space-y-1">
+                      {customDares.map((item) => (
+                        <div
+                          key={item.id}
+                          style={{
+                            backgroundColor: 'var(--theme-bg, #FFFDFB)',
+                            borderColor: 'var(--theme-border, #FECDD3)',
+                            color: 'var(--theme-ink, #2D1B2E)',
+                          }}
+                          className="flex items-center justify-between gap-2 px-2.5 py-1 rounded-xl border text-xs font-bold"
                         >
-                          <Trash2 className="w-3.5 h-3.5" />
-                        </button>
-                      </div>
-                    ))}
-                  </div>
+                          <div className="flex items-center gap-1.5 min-w-0">
+                            <span className="shrink-0">{item.emoji}</span>
+                            <span className="truncate">{item.text}</span>
+                          </div>
+                          <button
+                            type="button"
+                            disabled={isSpinning}
+                            onClick={() => handleRemoveCustom(item.id)}
+                            aria-label={`Xóa ${item.text}`}
+                            className="p-1 rounded-lg opacity-70 hover:opacity-100 hover:text-rose-500 disabled:opacity-30 cursor-pointer shrink-0"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  )}
                 </div>
               ) : (
-                /* Preset Pack Slice Preview Grid */
+                /* Curated (+ Custom Blended) Slice Preview Grid */
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-1">
                   {slices.map((slice) => {
                     const isHit = resultSlice?.id === slice.id;
+                    const isCustom = customIdSet.has(slice.id);
                     return (
                       <div
                         key={slice.id}
@@ -556,7 +692,9 @@ export function CoupleDareWheelModal({
                               }
                             : {
                                 backgroundColor: 'var(--theme-bg, #FFFDFB)',
-                                borderColor: 'var(--theme-border, #FCE7F3)',
+                                borderColor: isCustom
+                                  ? '#FB7185'
+                                  : 'var(--theme-border, #FCE7F3)',
                                 color: 'var(--theme-ink, #475569)',
                               }
                         }
@@ -565,7 +703,12 @@ export function CoupleDareWheelModal({
                         }`}
                       >
                         <span className="shrink-0 text-xs">{slice.emoji}</span>
-                        <span className="truncate">{slice.text}</span>
+                        <span className="truncate flex-1">{slice.text}</span>
+                        {isCustom && (
+                          <span className="text-[9px] px-1 rounded bg-rose-500/15 text-rose-500 font-black shrink-0">
+                            Tự tạo
+                          </span>
+                        )}
                       </div>
                     );
                   })}

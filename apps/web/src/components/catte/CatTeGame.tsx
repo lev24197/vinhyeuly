@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import confetti from 'canvas-confetti';
 import {
   REACTION_EMOJIS,
@@ -15,6 +15,7 @@ import {
   formatCatTeCard,
   getCatTePlayer,
   getCurrentCatTePlayer,
+  getNextCatTeBotAction,
   isCatTeRedSuit,
   type CatTeAction,
   type CatTeCard,
@@ -27,6 +28,7 @@ import {
   Eye,
   HelpCircle,
   History,
+  Lightbulb,
   Link2,
   Maximize2,
   MessageCircleHeart,
@@ -64,6 +66,7 @@ function CatTeCardFace({
   faceDown = false,
   size = 'hand',
   selected = false,
+  hinted = false,
   canBeat = false,
   isWinning = false,
   dimmed = false,
@@ -73,6 +76,7 @@ function CatTeCardFace({
   faceDown?: boolean;
   size?: 'table' | 'hand';
   selected?: boolean;
+  hinted?: boolean;
   canBeat?: boolean;
   isWinning?: boolean;
   dimmed?: boolean;
@@ -106,7 +110,9 @@ function CatTeCardFace({
       className={`relative shrink-0 select-none ${dims} bg-white border-2 shadow-lg flex flex-col items-center justify-center transition-all duration-150 ${
         isRed ? 'text-rose-600' : 'text-slate-900'
       } ${
-        selected
+        hinted
+          ? '-translate-y-3 [@media(min-height:520px)]:-translate-y-4 border-amber-300 ring-4 ring-amber-300/90 shadow-amber-400/50 z-30 animate-pulse'
+          : selected
           ? '-translate-y-2.5 [@media(min-height:520px)]:-translate-y-3.5 border-amber-400 ring-2 ring-amber-400 shadow-amber-400/40 z-20'
           : isWinning
           ? 'border-amber-400 ring-2 ring-amber-300 shadow-amber-400/35'
@@ -140,7 +146,12 @@ function CatTeCardFace({
           {rankStr}
         </span>
       )}
-      {canBeat && size === 'hand' && !selected && (
+      {hinted && size === 'hand' && (
+        <span className="absolute -top-2.5 left-1/2 -translate-x-1/2 text-[9px] font-black px-1.5 py-0.2 rounded-full bg-amber-300 text-slate-950 shadow-sm whitespace-nowrap">
+          💡 Gợi ý
+        </span>
+      )}
+      {canBeat && size === 'hand' && !selected && !hinted && (
         <span className="absolute -top-2 right-0.5 text-[8px] font-black px-1 py-0.2 rounded-full bg-emerald-500 text-white shadow-xs">
           Ăn
         </span>
@@ -174,6 +185,14 @@ export function CatTeGame({
   const [copiedInvite, setCopiedInvite] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [toastError, setToastError] = useState<string | null>(null);
+  const [hintToast, setHintToast] = useState<string | null>(null);
+  const [hintCardId, setHintCardId] = useState<string | null>(null);
+  const [hintAction, setHintAction] = useState<'PLAY_CARD' | 'FOLD_CARD' | null>(null);
+  const [calloutRibbon, setCalloutRibbon] = useState<{
+    id: number;
+    text: string;
+    tone: 'gold' | 'emerald' | 'purple';
+  } | null>(null);
   const [revealedLocalPlayerId, setRevealedLocalPlayerId] = useState<string | null>(null);
   const [floatingReactions, setFloatingReactions] = useState<
     Array<ReactionEvent & { leftPct: number }>
@@ -185,6 +204,9 @@ export function CatTeGame({
     new Set(snapshot.recentReactions.map((r) => r.id))
   );
   const prevRoundOverKey = useRef<string>('');
+  const hintTimerRef = useRef<number | null>(null);
+  const ribbonTimerRef = useRef<number | null>(null);
+  const lastRibbonKeyRef = useRef<string>('');
 
   const humanPlayers = useMemo(() => state.players.filter((p) => !p.isBot), [state.players]);
   const isMultiHumanLocal = mode === 'local' && humanPlayers.length >= 2;
@@ -213,10 +235,85 @@ export function CatTeGame({
     isMyTurn &&
     revealedLocalPlayerId !== `${state.round}_${state.trickNumber}_${actingPlayer.id}`;
 
-  // Clear selection whenever turn or hand changes
+  // Clear selection & smart hint whenever turn or hand changes
   useEffect(() => {
     setSelectedCardId(null);
+    setHintToast(null);
+    setHintCardId(null);
+    setHintAction(null);
   }, [state.round, state.trickNumber, state.currentPlayerIndex, actingPlayer.id]);
+
+  // Dramatic 1.4s Callout Ribbon for THẮNG TÙNG!, GIỮ TÙNG!, CHƯNG BÀI!
+  useEffect(() => {
+    const tonTotal = state.players.reduce((s, p) => s + (p.hasTon ? 1 : 0), 0);
+    const key = `${state.round}_${state.phase}_${state.trickNumber}_${tonTotal}_${state.lastBanner ?? ''}_${state.winReason ?? ''}`;
+    if (key === lastRibbonKeyRef.current) return;
+    lastRibbonKeyRef.current = key;
+
+    const upperBanner = `${state.lastBanner ?? ''} ${state.winReason ?? ''}`.toUpperCase();
+    let next: { text: string; tone: 'gold' | 'emerald' | 'purple' } | null = null;
+    if (upperBanner.includes('THẮNG TÙNG') || upperBanner.includes('THẮNG TRẮNG')) {
+      next = {
+        text: upperBanner.includes('THẮNG TRẮNG') ? '👑 THẮNG TRẮNG!' : '👑 THẮNG TÙNG!',
+        tone: 'gold',
+      };
+    } else if (state.phase === 'chung_round' && state.trickPlays.length === 0) {
+      next = { text: '⚡ CHƯNG BÀI!', tone: 'purple' };
+    } else if (upperBanner.includes('GIỮ TÙNG') || upperBanner.includes('CÓ TỒN') || upperBanner.includes('CHẾT TÙNG')) {
+      next = { text: '🔥 GIỮ TÙNG!', tone: 'emerald' };
+    }
+
+    if (!next) return;
+    if (ribbonTimerRef.current !== null) window.clearTimeout(ribbonTimerRef.current);
+    setCalloutRibbon({ id: Date.now(), ...next });
+    ribbonTimerRef.current = window.setTimeout(() => {
+      setCalloutRibbon(null);
+      ribbonTimerRef.current = null;
+    }, 1400);
+  }, [state.lastBanner, state.phase, state.players, state.round, state.trickNumber, state.trickPlays.length, state.winReason]);
+
+  useEffect(() => {
+    return () => {
+      if (hintTimerRef.current !== null) window.clearTimeout(hintTimerRef.current);
+      if (ribbonTimerRef.current !== null) window.clearTimeout(ribbonTimerRef.current);
+    };
+  }, []);
+
+  // On-Demand Smart Advice — runs getNextCatTeBotAction STRICTLY on tap (0 render-time AI!)
+  const handleSmartHint = useCallback(() => {
+    if (!isMyTurn || needsPrivacyShield || state.phase === 'round_over') return;
+    const simulatedState: CatTeState = {
+      ...state,
+      players: state.players.map((p) => (p.id === actingPlayer.id ? { ...p, isBot: true } : p)),
+    };
+    const suggested = getNextCatTeBotAction(simulatedState);
+    if (!suggested || (suggested.type !== 'PLAY_CARD' && suggested.type !== 'FOLD_CARD')) return;
+
+    const card = actingPlayer.hand.find((c) => c.id === suggested.cardId);
+    const label = card ? formatCatTeCard(card) : '';
+    setSelectedCardId(suggested.cardId);
+    setHintCardId(suggested.cardId);
+    setHintAction(suggested.type);
+
+    const msg =
+      suggested.type === 'PLAY_CARD'
+        ? state.phase === 'chung_round'
+          ? `💡 Gợi ý: Chưng lá ${label} để giữ thế bài!`
+          : isLeading
+            ? `💡 Gợi ý: Mở vòng với lá ${label}!`
+            : `💡 Gợi ý: Đánh ${label} để Ăn vòng giữ Tồn!`
+        : `💡 Gợi ý: Nên Úp lá ${label} để giữ bài mạnh cho vòng sau!`;
+
+    setHintToast(msg);
+    soundManager.playCard();
+    if (hintTimerRef.current !== null) window.clearTimeout(hintTimerRef.current);
+    hintTimerRef.current = window.setTimeout(() => {
+      setHintToast(null);
+      setHintCardId(null);
+      setHintAction(null);
+      hintTimerRef.current = null;
+    }, 3600);
+  }, [actingPlayer.hand, actingPlayer.id, isLeading, isMyTurn, needsPrivacyShield, state]);
 
   // Fullscreen sync
   useEffect(() => {
@@ -531,10 +628,33 @@ export function CatTeGame({
         <div
           data-ui-slot="table"
           data-ui-label="Sân Bài Giữa"
-          className="flex-1 min-h-0 z-10 flex flex-col items-center justify-center gap-1 [@media(min-height:520px)]:gap-2 overflow-hidden px-2"
+          className="relative flex-1 min-h-0 z-10 flex flex-col items-center justify-center gap-1 [@media(min-height:520px)]:gap-2 overflow-hidden px-2"
         >
+          {/* Dramatic 1.4s Callout Ribbon (pointer-events-none, zero backdrop-filter!) */}
+          {calloutRibbon && (
+            <div
+              key={calloutRibbon.id}
+              className={`pointer-events-none absolute bottom-2 left-1/2 -translate-x-1/2 z-30 anim-tile-pop px-4 py-1 rounded-full font-black text-xs sm:text-sm tracking-wide border shadow-xl whitespace-nowrap ${
+                calloutRibbon.tone === 'emerald'
+                  ? 'bg-gradient-to-r from-emerald-500 to-teal-500 text-white border-emerald-200'
+                  : calloutRibbon.tone === 'purple'
+                    ? 'bg-gradient-to-r from-fuchsia-500 via-purple-500 to-amber-400 text-white border-amber-200'
+                    : 'bg-gradient-to-r from-amber-400 via-orange-500 to-rose-500 text-white border-amber-200'
+              }`}
+            >
+              {calloutRibbon.text}
+            </div>
+          )}
+
+          {/* On-Demand Smart Hint Toast (pointer-events-none, zero backdrop-filter!) */}
+          {hintToast && (
+            <div className="pointer-events-none absolute bottom-1 right-2 lg:left-1/2 lg:right-auto lg:-translate-x-1/2 z-30 px-3.5 py-1 rounded-2xl bg-slate-950/95 border border-amber-300/85 text-amber-100 font-black text-[11px] sm:text-xs shadow-xl anim-tile-pop max-w-[90%] truncate">
+              {hintToast}
+            </div>
+          )}
+
           {/* Inline Banner / Status */}
-          {state.lastBanner && (
+          {state.lastBanner && !calloutRibbon && (
             <div className="shrink-0 px-3 py-0.5 rounded-full bg-gradient-to-r from-amber-500/30 via-yellow-400/30 to-amber-500/30 border border-amber-300/50 text-amber-100 font-black text-[10px] [@media(min-height:520px)]:text-xs whitespace-nowrap shadow-sm">
               {state.lastBanner}
             </div>
@@ -746,6 +866,7 @@ export function CatTeGame({
                     card={card}
                     size="hand"
                     selected={isSelected}
+                    hinted={hintCardId === card.id}
                     canBeat={beats}
                     onClick={
                       isMyTurn
@@ -769,6 +890,16 @@ export function CatTeGame({
                 <>
                   <button
                     type="button"
+                    onClick={handleSmartHint}
+                    title="Gợi ý lá nên đánh hoặc úp"
+                    className="px-3 py-1.5 [@media(min-height:520px)]:py-2 rounded-xl bg-amber-300 hover:bg-amber-200 border border-amber-100 text-slate-950 font-black text-xs sm:text-sm inline-flex items-center gap-1 shadow-md active:scale-95 transition cursor-pointer"
+                  >
+                    <Lightbulb className="w-3.5 h-3.5 text-amber-800 shrink-0" />
+                    <span>Gợi ý</span>
+                  </button>
+
+                  <button
+                    type="button"
                     disabled={!canSelectedBeat}
                     onClick={() => {
                       if (selectedCard) {
@@ -779,7 +910,9 @@ export function CatTeGame({
                         });
                       }
                     }}
-                    className="arcade-btn-3d px-4 py-1.5 [@media(min-height:520px)]:py-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 text-white font-black text-xs sm:text-sm disabled:opacity-40 cursor-pointer"
+                    className={`arcade-btn-3d px-4 py-1.5 [@media(min-height:520px)]:py-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 text-white font-black text-xs sm:text-sm disabled:opacity-40 cursor-pointer ${
+                      hintAction === 'PLAY_CARD' ? 'ring-2 ring-amber-200 animate-pulse' : ''
+                    }`}
                   >
                     {isLeading
                       ? state.phase === 'chung_round'
@@ -801,7 +934,9 @@ export function CatTeGame({
                           });
                         }
                       }}
-                      className="px-4 py-1.5 [@media(min-height:520px)]:py-2 rounded-xl bg-white/15 hover:bg-white/25 border border-amber-200/40 text-amber-50 font-black text-xs sm:text-sm disabled:opacity-40 transition cursor-pointer"
+                      className={`px-4 py-1.5 [@media(min-height:520px)]:py-2 rounded-xl bg-white/15 hover:bg-white/25 border border-amber-200/40 text-amber-50 font-black text-xs sm:text-sm disabled:opacity-40 transition cursor-pointer ${
+                        hintAction === 'FOLD_CARD' ? 'ring-2 ring-amber-300 animate-pulse' : ''
+                      }`}
                     >
                       🙈 Úp Lá Đã Chọn
                     </button>

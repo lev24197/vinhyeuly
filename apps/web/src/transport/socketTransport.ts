@@ -25,6 +25,7 @@ export class SocketIOTransport implements GameTransport {
   private serverUrl: string;
   private lastRoomCode: string | null = null;
   private lastProfile: PlayerProfile | null = null;
+  private visibilityHandler: (() => void) | null = null;
   private snapshotListeners = new Set<(snapshot: RoomSnapshot) => void>();
   private statusListeners = new Set<(status: ConnectionStatus, message?: string) => void>();
 
@@ -35,6 +36,34 @@ export class SocketIOTransport implements GameTransport {
 
   private emitStatus(status: ConnectionStatus, message?: string): void {
     for (const cb of this.statusListeners) cb(status, message);
+  }
+
+  private detachVisibilityRecovery(): void {
+    if (this.visibilityHandler && typeof document !== 'undefined') {
+      document.removeEventListener('visibilitychange', this.visibilityHandler);
+    }
+    this.visibilityHandler = null;
+  }
+
+  private attachVisibilityRecovery(): void {
+    this.detachVisibilityRecovery();
+    if (typeof document === 'undefined') return;
+    const handleVisibility = () => {
+      if (document.visibilityState !== 'visible') return;
+      if (!this.lastRoomCode || !this.socket) return;
+      if (!this.socket.connected) {
+        this.emitStatus('reconnecting', 'Đang khôi phục kết nối server sau khi quay lại...');
+        this.socket.connect();
+      } else if (this.lastProfile) {
+        this.socket.emit('room:join', {
+          roomCode: this.lastRoomCode,
+          playerToken: this.playerToken,
+          profile: this.lastProfile,
+        });
+      }
+    };
+    this.visibilityHandler = handleVisibility;
+    document.addEventListener('visibilitychange', handleVisibility);
   }
 
   private ensureSocket(): Promise<Socket> {
@@ -118,6 +147,7 @@ export class SocketIOTransport implements GameTransport {
 
     this.lastRoomCode = res.snapshot.roomCode;
     this.lastProfile = profile;
+    this.attachVisibilityRecovery();
     return {
       roomCode: res.snapshot.roomCode,
       playerId: res.playerId,
@@ -144,6 +174,7 @@ export class SocketIOTransport implements GameTransport {
 
     this.lastRoomCode = res.snapshot.roomCode;
     this.lastProfile = profile;
+    this.attachVisibilityRecovery();
     return {
       roomCode: res.snapshot.roomCode,
       playerId: res.playerId,
@@ -199,7 +230,9 @@ export class SocketIOTransport implements GameTransport {
   }
 
   leaveRoom(): void {
+    this.detachVisibilityRecovery();
     this.lastRoomCode = null;
+    this.lastProfile = null;
     this.socket?.emit('room:leave');
     this.socket?.disconnect();
     this.socket = null;

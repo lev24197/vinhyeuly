@@ -143,6 +143,7 @@ import {
   getCouplePetSummary,
   useCouplePet,
 } from './utils/couplePetStore';
+import { useLoveNotes } from './utils/loveNotesStore';
 import { recordRecentGame } from './utils/recentGames';
 import {
   loadScoreboard,
@@ -164,6 +165,7 @@ import {
 } from './utils/storage';
 import {
   applyThemeToDocument,
+  getCoupleThemeById,
   loadThemeId,
   saveThemeId,
   type CoupleThemeId,
@@ -189,6 +191,9 @@ const CouplePetModal = lazy(() =>
 );
 const MatchScrapbookModal = lazy(() =>
   import('./components/MatchScrapbookModal').then((m) => ({ default: m.MatchScrapbookModal }))
+);
+const CoupleLoveNotesModal = lazy(() =>
+  import('./components/CoupleLoveNotesModal').then((m) => ({ default: m.CoupleLoveNotesModal }))
 );
 
 const MonopolyGame = lazy(() =>
@@ -382,6 +387,7 @@ export function App() {
   const [showQuests, setShowQuests] = useState(false);
   const [showPetModal, setShowPetModal] = useState(false);
   const [showScrapbook, setShowScrapbook] = useState(false);
+  const [showLoveNotes, setShowLoveNotes] = useState(false);
   const [showVictoryConfetti, setShowVictoryConfetti] = useState(false);
   const [dareWheelState, setDareWheelState] = useState<{
     open: boolean;
@@ -404,7 +410,8 @@ export function App() {
   const couplePet = useCouplePet();
   const petSummary = useMemo(() => getCouplePetSummary(couplePet), [couplePet]);
   const petHasTreats = couplePet.treats > 0;
-  const isDarkTheme = themeId === 'midnight';
+  const loveNotes = useLoveNotes();
+  const isDarkTheme = getCoupleThemeById(themeId).isDark;
 
   const [modalState, setModalState] = useState<{
     open: boolean;
@@ -1259,6 +1266,14 @@ export function App() {
           isDark={isDarkTheme}
         />
       )}
+      {showLoveNotes && (
+        <CoupleLoveNotesModal
+          isOpen={showLoveNotes}
+          onClose={() => setShowLoveNotes(false)}
+          playerName={profile.name}
+          isDark={isDarkTheme}
+        />
+      )}
     </Suspense>
   );
 
@@ -1380,6 +1395,8 @@ export function App() {
         petHasTreats={petHasTreats}
         onOpenScrapbook={() => setShowScrapbook(true)}
         scrapbookMatchesCount={scoreboardData.matches.length}
+        onOpenLoveNotes={() => setShowLoveNotes(true)}
+        loveNotesCount={loveNotes.length}
       />
 
       {modalState.open && (

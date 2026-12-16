@@ -13,6 +13,7 @@ import {
   getAvatarById,
   getCurrentLudoPlayer,
   getLudoPlayer,
+  getNextLudoBotAction,
   getTokenBoardCoord,
   getTrackIndexForToken,
   isSafeTrackIndex,
@@ -208,6 +209,16 @@ export function LudoGame({
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [isRollingVisual, setIsRollingVisual] = useState(false);
   const [hoveredTokenIndex, setHoveredTokenIndex] = useState<number | null>(null);
+  const [hintToken, setHintToken] = useState<{
+    tokenIndex: number;
+    text: string;
+    key: number;
+  } | null>(null);
+  const [calloutRibbon, setCalloutRibbon] = useState<{
+    text: string;
+    tone: 'kick' | 'finish';
+    key: number;
+  } | null>(null);
   const [activeBanner, setActiveBanner] = useState<string | null>(null);
   const [animatedHop, setAnimatedHop] = useState<{
     playerId: string;
@@ -232,6 +243,8 @@ export function LudoGame({
   const prevWinnerId = useRef<string | null>(null);
   const diceRollTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const hopTimersRef = useRef<Array<ReturnType<typeof setTimeout>>>([]);
+  const hintTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const ribbonTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // Follow active human automatically in local pass-and-play mode
   const actingPlayerId = useMemo(() => {
@@ -256,10 +269,15 @@ export function LudoGame({
     return map;
   }, [state.players]);
 
-  // Clear hover preview whenever phase changes
+  // Clear hover preview & on-demand hint whenever phase changes
   useEffect(() => {
     if (!canChooseToken) {
       setHoveredTokenIndex(null);
+      if (hintTimerRef.current) {
+        clearTimeout(hintTimerRef.current);
+        hintTimerRef.current = null;
+      }
+      setHintToken(null);
     }
   }, [canChooseToken]);
 
@@ -277,10 +295,12 @@ export function LudoGame({
     [state.logs]
   );
 
-  // Clear dice roll & hop timers on unmount
+  // Clear dice roll, hop, hint & callout timers on unmount
   useEffect(() => {
     return () => {
       if (diceRollTimerRef.current) clearTimeout(diceRollTimerRef.current);
+      if (hintTimerRef.current) clearTimeout(hintTimerRef.current);
+      if (ribbonTimerRef.current) clearTimeout(ribbonTimerRef.current);
       hopTimersRef.current.forEach(clearTimeout);
     };
   }, []);
@@ -335,9 +355,29 @@ export function LudoGame({
     const mover = getLudoPlayer(state, move.playerId);
 
     if (move.kicked.length > 0) {
-      soundManager.playAlert();
+      soundManager.playBigHit();
+      if (ribbonTimerRef.current) clearTimeout(ribbonTimerRef.current);
+      setCalloutRibbon({
+        text: '💥 ĐÁ QUÂN ĐỐI THỦ!',
+        tone: 'kick',
+        key: move.timestamp,
+      });
+      ribbonTimerRef.current = setTimeout(() => {
+        ribbonTimerRef.current = null;
+        setCalloutRibbon(null);
+      }, 1400);
     } else if (move.finished) {
-      soundManager.playCoin();
+      soundManager.playBigHit();
+      if (ribbonTimerRef.current) clearTimeout(ribbonTimerRef.current);
+      setCalloutRibbon({
+        text: '🏆 VỀ CHUỒNG!',
+        tone: 'finish',
+        key: move.timestamp,
+      });
+      ribbonTimerRef.current = setTimeout(() => {
+        ribbonTimerRef.current = null;
+        setCalloutRibbon(null);
+      }, 1400);
     } else if (move.fromProgress === -1) {
       soundManager.playBuild();
     } else {
@@ -449,6 +489,49 @@ export function LudoGame({
       setToastError(res.error);
       setTimeout(() => setToastError(null), 2800);
     }
+  };
+
+  const handleRequestHint = () => {
+    if (!canChooseToken || state.validTokenIndices.length === 0) return;
+    if (hintTimerRef.current) {
+      clearTimeout(hintTimerRef.current);
+      hintTimerRef.current = null;
+    }
+
+    // Run Ludo Bot tactical scorer strictly on-demand using a shallow proxy state
+    const proxyState: LudoState = {
+      ...state,
+      players: state.players.map((p) =>
+        p.id === currentPlayer.id ? { ...p, isBot: true } : p
+      ),
+    };
+    const rec = getNextLudoBotAction(proxyState);
+    if (!rec || rec.type !== 'MOVE_TOKEN') return;
+
+    soundManager.playReaction();
+    const tokenIdx = rec.tokenIndex;
+    const token = currentPlayer.tokens[tokenIdx];
+    const hint = getMoveHint(state, currentPlayer, tokenIdx);
+    const reason = hint.willFinish
+      ? 'Về chuồng ghi điểm!'
+      : hint.willKick
+        ? 'Đá quân đối thủ về chuồng!'
+        : token?.progress === -1
+          ? 'Xuất chuồng ra đường đua!'
+          : hint.isSafe
+            ? 'Vào ô sao an toàn!'
+            : hint.label;
+
+    setHoveredTokenIndex(tokenIdx);
+    setHintToken({
+      tokenIndex: tokenIdx,
+      text: `💡 Gợi ý: Ngựa #${tokenIdx + 1} — ${reason}`,
+      key: Date.now(),
+    });
+    hintTimerRef.current = setTimeout(() => {
+      hintTimerRef.current = null;
+      setHintToken(null);
+    }, 3500);
   };
 
   const handleToggleFullscreen = async () => {
@@ -1050,6 +1133,8 @@ export function LudoGame({
                 const avatar = getAvatarById(item.player.avatarId);
                 const isHovered =
                   item.isMovable && hoveredTokenIndex === item.tokenIndex;
+                const isAiHinted =
+                  item.isMovable && hintToken?.tokenIndex === item.tokenIndex;
                 const sizeClass = item.stacked
                   ? 'w-[5.2%] h-[5.2%]'
                   : 'w-[6.3%] h-[6.3%]';
@@ -1088,16 +1173,24 @@ export function LudoGame({
                     title={`${item.player.name} — Ngựa #${item.tokenIndex + 1}`}
                     aria-label={`${item.player.name} Ngựa ${item.tokenIndex + 1}`}
                     className={`absolute -translate-x-1/2 -translate-y-1/2 rounded-full flex items-center justify-center transition-all duration-200 ease-out border-2 border-white shadow-md ${sizeClass} ${
-                      item.isMovable
-                        ? 'pointer-events-auto cursor-pointer z-25 ring-2 sm:ring-3 ring-amber-400 scale-110 hover:scale-125'
-                        : item.isLastMoved
-                        ? 'z-15 ring-2 ring-amber-300/90 anim-piece-drop animate-token-hop'
-                        : 'z-10'
+                      isAiHinted
+                        ? 'pointer-events-auto cursor-pointer z-30 ring-4 ring-emerald-400 scale-125'
+                        : item.isMovable
+                          ? 'pointer-events-auto cursor-pointer z-25 ring-2 sm:ring-3 ring-amber-400 scale-110 hover:scale-125'
+                          : item.isLastMoved
+                            ? 'z-15 ring-2 ring-amber-300/90 anim-piece-drop animate-token-hop'
+                            : 'z-10'
                     } ${isHovered ? 'scale-125 ring-amber-300' : ''}`}
                   >
-                    {/* Pulsing Golden Highlight Halo for Movable Tokens */}
+                    {/* Pulsing Highlight Halo for Movable / Hinted Tokens */}
                     {item.isMovable && (
-                      <span className="absolute -inset-1 rounded-full border-2 border-amber-400 bg-amber-300/35 animate-ping pointer-events-none" />
+                      <span
+                        className={`absolute -inset-1 rounded-full border-2 animate-ping pointer-events-none ${
+                          isAiHinted
+                            ? 'border-emerald-400 bg-emerald-300/45'
+                            : 'border-amber-400 bg-amber-300/35'
+                        }`}
+                      />
                     )}
 
                     <span className="relative text-[10px] sm:text-sm leading-none drop-shadow-xs">
@@ -1116,8 +1209,32 @@ export function LudoGame({
               })}
             </div>
 
+            {/* Dramatic 1.4s Kick / Finish Callout Ribbon (zero backdrop-blur) */}
+            {calloutRibbon && (
+              <div
+                key={calloutRibbon.key}
+                className={`pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-40 px-4 sm:px-6 py-2 sm:py-2.5 rounded-2xl border-2 border-white font-black text-sm sm:text-lg text-white shadow-2xl whitespace-nowrap anim-tile-pop ${
+                  calloutRibbon.tone === 'kick'
+                    ? 'bg-gradient-to-r from-rose-600 via-red-500 to-amber-500'
+                    : 'bg-gradient-to-r from-amber-500 via-yellow-500 to-emerald-500'
+                }`}
+              >
+                {calloutRibbon.text}
+              </div>
+            )}
+
+            {/* On-Demand Hint Toast (zero backdrop-blur) */}
+            {hintToken && (
+              <div
+                key={hintToken.key}
+                className="pointer-events-none absolute bottom-2 left-1/2 -translate-x-1/2 z-35 max-w-[92%] px-3 py-1 rounded-full bg-emerald-600 border border-emerald-200 text-white font-black text-[10px] sm:text-xs shadow-xl truncate anim-tile-pop"
+              >
+                {hintToken.text}
+              </div>
+            )}
+
             {/* Dramatic Event Banner Overlay */}
-            {activeBanner && (
+            {activeBanner && !calloutRibbon && (
               <div className="absolute top-2 left-1/2 -translate-x-1/2 z-30 pointer-events-none px-3 sm:px-4 py-1 sm:py-1.5 rounded-full bg-gradient-to-r from-amber-500 via-rose-500 to-pink-500 text-white font-black text-[11px] sm:text-xs shadow-lg whitespace-nowrap animate-pop-in border border-white/60">
                 {activeBanner}
               </div>
@@ -1292,13 +1409,18 @@ export function LudoGame({
                 )}
 
                 {canChooseToken && (
-                  <div className="text-[10px] sm:text-xs font-extrabold text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-2 py-1 [@media(max-height:500px)]:py-0.5 [@media(max-height:500px)]:truncate leading-tight">
-                    <span className="[@media(min-height:501px)]:hidden">
-                      ✨ Ra <strong>{state.lastDice}</strong>! Chọn ngựa bên dưới:
+                  <div className="flex items-center justify-between gap-1 text-[10px] sm:text-xs font-extrabold text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-2 py-1 [@media(max-height:500px)]:py-0.5 leading-tight">
+                    <span className="truncate">
+                      ✨ Ra <strong>{state.lastDice}</strong>! Chọn ngựa:
                     </span>
-                    <span className="hidden [@media(min-height:501px)]:inline">
-                      ✨ Ra <strong>{state.lastDice}</strong>! Bấm ngựa phát sáng hoặc chọn bên dưới:
-                    </span>
+                    <button
+                      type="button"
+                      onClick={handleRequestHint}
+                      title="Gợi ý chọn ngựa tối ưu"
+                      className="shrink-0 rounded-md bg-emerald-500 hover:bg-emerald-600 text-white px-1.5 py-0.5 text-[9px] sm:text-[10px] font-black transition cursor-pointer active:scale-95"
+                    >
+                      💡 Gợi ý
+                    </button>
                   </div>
                 )}
 
@@ -1331,6 +1453,7 @@ export function LudoGame({
                 {state.validTokenIndices.map((tokenIdx) => {
                   const hint = getMoveHint(state, currentPlayer, tokenIdx);
                   const slotMeta = LUDO_SLOT_META[currentPlayer.slot];
+                  const isHintBtn = hintToken?.tokenIndex === tokenIdx;
                   return (
                     <button
                       key={tokenIdx}
@@ -1345,15 +1468,24 @@ export function LudoGame({
                         })
                       }
                       style={{
-                        borderColor:
-                          hint.willKick || hint.willFinish ? '#F59E0B' : slotMeta.borderHex,
-                        backgroundColor:
-                          hint.willKick || hint.willFinish ? '#FFFBEB' : slotMeta.pastelBg,
+                        borderColor: isHintBtn
+                          ? '#10B981'
+                          : hint.willKick || hint.willFinish
+                            ? '#F59E0B'
+                            : slotMeta.borderHex,
+                        backgroundColor: isHintBtn
+                          ? '#ECFDF5'
+                          : hint.willKick || hint.willFinish
+                            ? '#FFFBEB'
+                            : slotMeta.pastelBg,
                       }}
                       title={`Ngựa #${tokenIdx + 1} (${hint.label})`}
-                      className="px-1 py-1 [@media(min-height:501px)]:px-2 [@media(min-height:501px)]:py-1.5 rounded-lg [@media(min-height:501px)]:rounded-xl border-2 text-center [@media(min-height:501px)]:text-left hover:brightness-98 active:scale-[0.97] transition cursor-pointer flex items-center justify-center [@media(min-height:501px)]:justify-between gap-0.5 [@media(min-height:501px)]:gap-1"
+                      className={`px-1 py-1 [@media(min-height:501px)]:px-2 [@media(min-height:501px)]:py-1.5 rounded-lg [@media(min-height:501px)]:rounded-xl border-2 text-center [@media(min-height:501px)]:text-left hover:brightness-98 active:scale-[0.97] transition cursor-pointer flex items-center justify-center [@media(min-height:501px)]:justify-between gap-0.5 [@media(min-height:501px)]:gap-1 ${
+                        isHintBtn ? 'ring-2 ring-emerald-400 animate-pulse' : ''
+                      }`}
                     >
                       <span className="font-black text-[10px] sm:text-xs text-[#2D1B2E] whitespace-nowrap">
+                        {isHintBtn && <span className="mr-0.5">💡</span>}
                         <span className="hidden [@media(min-height:501px)]:inline">Ngựa </span>#{tokenIdx + 1}
                       </span>
                       <span className="hidden [@media(min-height:501px)]:inline text-[9px] sm:text-[10px] font-extrabold text-rose-600 truncate">

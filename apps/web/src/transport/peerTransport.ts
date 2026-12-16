@@ -30,6 +30,7 @@ import type { ConnectionStatus, GameTransport, RoomSession } from './types';
 import { getBotDelayMs } from '../utils/gamePace';
 
 const PEER_PREFIX = 'gg2d-vinhly-r3-';
+const BROKER_RECONNECT_BACKOFF_MS = [1200, 2400, 4800] as const;
 
 const ICE_CONFIG = {
   iceServers: [
@@ -62,6 +63,16 @@ export class PeerJSTransport implements GameTransport {
   // Guest-only state
   private hostConn: DataConnection | null = null;
   private heartbeatTimer: ReturnType<typeof setInterval> | null = null;
+  private roomCode: string | null = null;
+  private guestProfile: PlayerProfile | null = null;
+
+  // Mobile Safari background/sleep & broker recovery state
+  private isLeaving = false;
+  private brokerReconnectTimer: ReturnType<typeof setTimeout> | null = null;
+  private brokerReconnectAttempts = 0;
+  private guestReconnectTimer: ReturnType<typeof setTimeout> | null = null;
+  private guestReconnectAttempts = 0;
+  private visibilityHandler: (() => void) | null = null;
 
   private snapshotListeners = new Set<(snapshot: RoomSnapshot) => void>();
   private statusListeners = new Set<(status: ConnectionStatus, message?: string) => void>();
@@ -160,6 +171,240 @@ export class PeerJSTransport implements GameTransport {
     }
   }
 
+  private clearRecoveryTimers(): void {
+    if (this.brokerReconnectTimer) {
+      clearTimeout(this.brokerReconnectTimer);
+      this.brokerReconnectTimer = null;
+    }
+    if (this.guestReconnectTimer) {
+      clearTimeout(this.guestReconnectTimer);
+      this.guestReconnectTimer = null;
+    }
+    this.brokerReconnectAttempts = 0;
+    this.guestReconnectAttempts = 0;
+  }
+
+  private detachVisibilityRecovery(): void {
+    if (this.visibilityHandler && typeof document !== 'undefined') {
+      document.removeEventListener('visibilitychange', this.visibilityHandler);
+    }
+    this.visibilityHandler = null;
+  }
+
+  private attachBrokerRecovery(peer: Peer): void {
+    peer.on('disconnected', () => {
+      if (this.isLeaving || this.peer !== peer || peer.destroyed) return;
+      if (this.brokerReconnectTimer) return;
+
+      const attemptIdx = this.brokerReconnectAttempts;
+      if (attemptIdx >= BROKER_RECONNECT_BACKOFF_MS.length) {
+        this.emitStatus(
+          'error',
+          'Mất kết nối máy chủ P2P sau 3 lần thử. Bạn hãy vào lại phòng nhé!'
+        );
+        return;
+      }
+
+      const delayMs = BROKER_RECONNECT_BACKOFF_MS[attemptIdx];
+      this.brokerReconnectAttempts = attemptIdx + 1;
+      this.emitStatus(
+        'reconnecting',
+        `Đang tự nối lại máy chủ P2P (lần ${this.brokerReconnectAttempts}/${BROKER_RECONNECT_BACKOFF_MS.length})...`
+      );
+
+      this.brokerReconnectTimer = setTimeout(() => {
+        this.brokerReconnectTimer = null;
+        if (this.isLeaving || this.peer !== peer || peer.destroyed) return;
+        if (peer.disconnected) {
+          try {
+            peer.reconnect();
+          } catch {
+            // PeerJS may throw if already reconnecting or destroyed
+          }
+        }
+      }, delayMs);
+    });
+
+    peer.on('open', () => {
+      if (this.isLeaving || this.peer !== peer) return;
+      const wasRecovering = this.brokerReconnectAttempts > 0;
+      if (this.brokerReconnectTimer) {
+        clearTimeout(this.brokerReconnectTimer);
+        this.brokerReconnectTimer = null;
+      }
+      this.brokerReconnectAttempts = 0;
+
+      if (wasRecovering) {
+        if (this.isHost) {
+          this.emitStatus('connected', 'Đã khôi phục kết nối phòng P2P!');
+          this.broadcastHostSnapshotIfOpen();
+        } else if (this.hostConn?.open) {
+          this.emitStatus('connected', 'Đã khôi phục kết nối tới chủ phòng!');
+          this.hostConn.send({ type: 'PING', timestamp: Date.now() } satisfies P2PClientMessage);
+        } else {
+          this.scheduleGuestHostReconnect(true);
+        }
+      }
+    });
+  }
+
+  private broadcastHostSnapshotIfOpen(): void {
+    if (!this.isHost || !this.snapshot) return;
+    const msg: P2PHostMessage = { type: 'SNAPSHOT', snapshot: this.snapshot };
+    for (const conn of this.connections.values()) {
+      if (conn.open) {
+        conn.send(msg);
+      }
+    }
+  }
+
+  private bindGuestConnection(
+    conn: DataConnection,
+    profile: PlayerProfile,
+    onInitialWelcome?: (msg: Extract<P2PHostMessage, { type: 'WELCOME' }>) => void,
+    onInitialError?: (message: string) => void
+  ): void {
+    if (this.heartbeatTimer) {
+      clearInterval(this.heartbeatTimer);
+      this.heartbeatTimer = null;
+    }
+
+    conn.once('open', () => {
+      if (this.isLeaving || this.hostConn !== conn) return;
+      this.guestReconnectAttempts = 0;
+      conn.send({
+        type: 'JOIN',
+        playerToken: this.playerToken,
+        profile,
+      } satisfies P2PClientMessage);
+
+      this.heartbeatTimer = setInterval(() => {
+        if (this.isLeaving) return;
+        if (conn.open) {
+          conn.send({ type: 'PING', timestamp: Date.now() } satisfies P2PClientMessage);
+        } else if (this.hostConn === conn) {
+          this.scheduleGuestHostReconnect(false);
+        }
+      }, 8000);
+    });
+
+    conn.on('data', (raw) => {
+      const msg = raw as P2PHostMessage;
+      if (msg.type === 'WELCOME') {
+        this.myPlayerId = msg.playerId;
+        this.snapshot = msg.snapshot;
+        this.guestReconnectAttempts = 0;
+        this.emitStatus('connected');
+        this.emitSnapshotLocal(msg.snapshot);
+        onInitialWelcome?.(msg);
+      } else if (msg.type === 'SNAPSHOT') {
+        this.snapshot = msg.snapshot;
+        this.emitSnapshotLocal(msg.snapshot);
+      } else if (msg.type === 'ERROR') {
+        onInitialError?.(msg.message);
+      }
+    });
+
+    conn.on('close', () => {
+      if (this.isLeaving || this.hostConn !== conn) return;
+      if (this.snapshot) {
+        this.scheduleGuestHostReconnect(false);
+      }
+    });
+  }
+
+  private scheduleGuestHostReconnect(immediate: boolean): void {
+    if (
+      this.isLeaving ||
+      this.isHost ||
+      !this.peer ||
+      this.peer.destroyed ||
+      !this.roomCode ||
+      !this.guestProfile
+    ) {
+      return;
+    }
+    if (this.hostConn?.open || this.guestReconnectTimer) return;
+
+    const attemptIdx = this.guestReconnectAttempts;
+    if (attemptIdx >= BROKER_RECONNECT_BACKOFF_MS.length) {
+      this.emitStatus(
+        'reconnecting',
+        'Chủ phòng đang tạm ngắt kết nối. Hãy đợi chủ phòng mở lại hoặc vào lại phòng nhé!'
+      );
+      return;
+    }
+
+    const delayMs = immediate ? 150 : BROKER_RECONNECT_BACKOFF_MS[attemptIdx];
+    this.guestReconnectAttempts = attemptIdx + 1;
+    this.emitStatus(
+      'reconnecting',
+      `Đang tự nối lại tới chủ phòng (lần ${this.guestReconnectAttempts}/${BROKER_RECONNECT_BACKOFF_MS.length})...`
+    );
+
+    const targetCode = this.roomCode;
+    const profile = this.guestProfile;
+    this.guestReconnectTimer = setTimeout(() => {
+      this.guestReconnectTimer = null;
+      if (this.isLeaving || this.isHost || !this.peer || this.peer.destroyed) return;
+      if (this.peer.disconnected) {
+        try {
+          this.peer.reconnect();
+        } catch {
+          // Broker recovery will re-trigger once open
+        }
+        return;
+      }
+      if (this.hostConn?.open) return;
+
+      const nextConn = this.peer.connect(`${PEER_PREFIX}${targetCode}`, { reliable: true });
+      this.hostConn = nextConn;
+      this.bindGuestConnection(nextConn, profile);
+    }, delayMs);
+  }
+
+  private attachVisibilityRecovery(): void {
+    this.detachVisibilityRecovery();
+    if (typeof document === 'undefined') return;
+
+    const handleVisibility = () => {
+      if (document.visibilityState !== 'visible' || this.isLeaving) return;
+
+      if (this.peer && !this.peer.destroyed && this.peer.disconnected) {
+        if (this.brokerReconnectTimer) {
+          clearTimeout(this.brokerReconnectTimer);
+          this.brokerReconnectTimer = null;
+        }
+        this.brokerReconnectAttempts = 0;
+        this.emitStatus('reconnecting', 'Đang khôi phục kết nối sau khi quay lại...');
+        try {
+          this.peer.reconnect();
+        } catch {
+          // Ignore transient reconnect error
+        }
+      }
+
+      if (this.isHost) {
+        this.broadcastHostSnapshotIfOpen();
+      } else if (this.hostConn?.open) {
+        this.hostConn.send({ type: 'PING', timestamp: Date.now() } satisfies P2PClientMessage);
+        if (this.guestProfile) {
+          this.hostConn.send({
+            type: 'JOIN',
+            playerToken: this.playerToken,
+            profile: this.guestProfile,
+          } satisfies P2PClientMessage);
+        }
+      } else if (this.snapshot) {
+        this.guestReconnectAttempts = 0;
+        this.scheduleGuestHostReconnect(true);
+      }
+    };
+
+    this.visibilityHandler = handleVisibility;
+    document.addEventListener('visibilitychange', handleVisibility);
+  }
+
   private resolveBotDifficultyMultiplier(): number {
     let diff: unknown = this.snapshot?.settings?.botDifficulty;
     if (diff !== 'easy' && diff !== 'normal' && diff !== 'hard') {
@@ -238,6 +483,7 @@ export class PeerJSTransport implements GameTransport {
     gameId?: GameId
   ): Promise<RoomSession> {
     this.leaveRoom();
+    this.isLeaving = false;
     this.isHost = true;
     const resolvedGameId: GameId = isGameId(gameId) ? gameId : 'monopoly';
     const meta = getGameMeta(resolvedGameId);
@@ -297,6 +543,11 @@ export class PeerJSTransport implements GameTransport {
     }
 
     const avatar = getAvatarById(profile.avatarId);
+    this.roomCode = roomCode;
+    if (this.peer) {
+      this.attachBrokerRecovery(this.peer);
+    }
+    this.attachVisibilityRecovery();
     const hostId = `p_${Math.random().toString(36).slice(2, 10)}`;
     this.myPlayerId = hostId;
     this.hostPlayers = [
@@ -509,11 +760,14 @@ export class PeerJSTransport implements GameTransport {
 
   async joinRoom(rawCode: string, profile: PlayerProfile): Promise<RoomSession> {
     this.leaveRoom();
+    this.isLeaving = false;
     this.isHost = false;
     const roomCode = normalizeRoomCode(rawCode);
     if (roomCode.length !== 3) {
       throw new Error('Hãy nhập đúng mã phòng 3 chữ số (VD: 428)!');
     }
+    this.roomCode = roomCode;
+    this.guestProfile = profile;
 
     this.emitStatus('connecting', `Đang kết nối vào phòng ${roomCode}...`);
 
@@ -545,33 +799,18 @@ export class PeerJSTransport implements GameTransport {
       });
 
       peer.once('open', () => {
+        this.attachBrokerRecovery(peer);
+        this.attachVisibilityRecovery();
         const conn = peer.connect(`${PEER_PREFIX}${roomCode}`, { reliable: true });
         this.hostConn = conn;
 
-        conn.once('open', () => {
-          conn.send({
-            type: 'JOIN',
-            playerToken: this.playerToken,
-            profile,
-          } satisfies P2PClientMessage);
-
-          this.heartbeatTimer = setInterval(() => {
-            if (conn.open) {
-              conn.send({ type: 'PING', timestamp: Date.now() } satisfies P2PClientMessage);
-            }
-          }, 8000);
-        });
-
-        conn.on('data', (raw) => {
-          const msg = raw as P2PHostMessage;
-          if (msg.type === 'WELCOME') {
+        this.bindGuestConnection(
+          conn,
+          profile,
+          (msg) => {
             if (!settled) {
               settled = true;
               clearTimeout(timeout);
-              this.myPlayerId = msg.playerId;
-              this.snapshot = msg.snapshot;
-              this.emitStatus('connected');
-              this.emitSnapshotLocal(msg.snapshot);
               resolve({
                 roomCode: msg.snapshot.roomCode,
                 playerId: msg.playerId,
@@ -579,21 +818,13 @@ export class PeerJSTransport implements GameTransport {
                 snapshot: msg.snapshot,
               });
             }
-          } else if (msg.type === 'SNAPSHOT') {
-            this.snapshot = msg.snapshot;
-            this.emitSnapshotLocal(msg.snapshot);
-          } else if (msg.type === 'ERROR') {
+          },
+          (message) => {
             if (!settled) {
-              fail(msg.message);
+              fail(message);
             }
           }
-        });
-
-        conn.on('close', () => {
-          if (settled) {
-            this.emitStatus('reconnecting', 'Chủ phòng đã tạm ngắt kết nối.');
-          }
-        });
+        );
       });
     });
   }
@@ -798,7 +1029,10 @@ export class PeerJSTransport implements GameTransport {
   }
 
   leaveRoom(): void {
+    this.isLeaving = true;
     this.clearBotTimer();
+    this.clearRecoveryTimers();
+    this.detachVisibilityRecovery();
     this.flushHostSnapshotPersistence();
     if (this.heartbeatTimer) {
       clearInterval(this.heartbeatTimer);
@@ -813,6 +1047,8 @@ export class PeerJSTransport implements GameTransport {
     this.connections.clear();
     this.peer?.destroy();
     this.peer = null;
+    this.roomCode = null;
+    this.guestProfile = null;
     this.snapshot = null;
     this.hostPlayers = [];
     this.emitStatus('idle');

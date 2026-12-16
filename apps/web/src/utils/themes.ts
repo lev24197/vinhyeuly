@@ -1,4 +1,4 @@
-export type CoupleThemeId = 'peach' | 'midnight' | 'ocean' | 'matcha';
+export type CoupleThemeId = 'peach' | 'midnight' | 'ocean' | 'matcha' | 'sunset' | 'aurora';
 
 export interface CoupleThemeDefinition {
   id: CoupleThemeId;
@@ -27,8 +27,8 @@ export const COUPLE_THEMES: readonly CoupleThemeDefinition[] = [
   {
     id: 'peach',
     name: 'Hồng Đào Lãng Mạn',
-    shortName: 'Hồng Đào',
-    emoji: '🌸',
+    shortName: 'Đào',
+    emoji: '🍑',
     description: 'Kem ấm áp & hồng san hô ngọt ngào',
     isDark: false,
     bg: '#FFF8F3',
@@ -108,10 +108,59 @@ export const COUPLE_THEMES: readonly CoupleThemeDefinition[] = [
     bodyGradient:
       'radial-gradient(circle at 12% 10%, rgba(52, 211, 153, 0.2), transparent 38%), radial-gradient(circle at 88% 12%, rgba(163, 230, 53, 0.2), transparent 40%), radial-gradient(circle at 50% 100%, rgba(187, 247, 208, 0.35), transparent 52%), #F4FAF5',
   },
+  {
+    id: 'sunset',
+    name: 'Hoàng Hôn Đà Lạt',
+    shortName: 'Hoàng Hôn',
+    emoji: '🌅',
+    description: 'Nắng chiều mơ mộng & cam san hô ấm áp',
+    isDark: false,
+    bg: '#FFF7ED',
+    surface: '#FFFFFF',
+    ink: '#2E1610',
+    mutedInk: '#6B3E2E',
+    accentFrom: '#EA580C',
+    accentTo: '#E11D48',
+    border: '#FED7AA',
+    glassBg: 'rgba(255, 247, 237, 0.78)',
+    glassBorder: 'rgba(253, 186, 116, 0.8)',
+    accentGlow: 'rgba(234, 88, 12, 0.36)',
+    cardSurface: 'rgba(255, 255, 255, 0.94)',
+    bodyGradient:
+      'radial-gradient(circle at 12% 10%, rgba(251, 146, 60, 0.24), transparent 38%), radial-gradient(circle at 88% 12%, rgba(244, 63, 94, 0.2), transparent 40%), radial-gradient(circle at 50% 100%, rgba(254, 215, 170, 0.42), transparent 52%), #FFF7ED',
+  },
+  {
+    id: 'aurora',
+    name: 'Cực Quang Bắc Cực',
+    shortName: 'Cực Quang',
+    emoji: '🌌',
+    description: 'Đêm xanh băng giá & dải sáng ngọc lục bảo',
+    isDark: true,
+    bg: '#081B26',
+    surface: '#0F2A3A',
+    ink: '#F0FDFA',
+    mutedInk: '#99F6E4',
+    accentFrom: '#06B6D4',
+    accentTo: '#10B981',
+    border: '#1E4E63',
+    glassBg: 'rgba(15, 42, 58, 0.8)',
+    glassBorder: 'rgba(56, 189, 248, 0.36)',
+    accentGlow: 'rgba(6, 182, 212, 0.42)',
+    cardSurface: 'rgba(15, 42, 58, 0.94)',
+    bodyGradient:
+      'radial-gradient(circle at 14% 12%, rgba(6, 182, 212, 0.24), transparent 40%), radial-gradient(circle at 86% 16%, rgba(16, 185, 129, 0.22), transparent 42%), radial-gradient(circle at 50% 100%, rgba(139, 92, 246, 0.2), transparent 55%), #081B26',
+  },
 ] as const;
 
 export function isValidCoupleThemeId(value: unknown): value is CoupleThemeId {
-  return value === 'peach' || value === 'midnight' || value === 'ocean' || value === 'matcha';
+  return (
+    value === 'peach' ||
+    value === 'midnight' ||
+    value === 'ocean' ||
+    value === 'matcha' ||
+    value === 'sunset' ||
+    value === 'aurora'
+  );
 }
 
 export function getCoupleThemeById(id: CoupleThemeId): CoupleThemeDefinition {
@@ -183,6 +232,52 @@ function ensureThemeOverrideStyles(): void {
     html[data-theme="midnight"] header [role="listbox"] button[role="option"] .text-slate-500 {
       color: #C4B5FD !important;
     }
+
+    /* Aurora Dark Theme — WCAG AAA Contrast Parity */
+    html[data-theme="aurora"] body {
+      color: #F0FDFA;
+    }
+    html[data-theme="aurora"] header {
+      background-color: rgba(8, 27, 38, 0.9) !important;
+      border-color: rgba(56, 189, 248, 0.3) !important;
+      color: #F0FDFA;
+    }
+    html[data-theme="aurora"] header .text-\\[\\#2D1B2E\\]:not(.bg-white):not([role="listbox"] *) {
+      color: #F0FDFA !important;
+    }
+    html[data-theme="aurora"] header button.bg-white:not([role="option"]),
+    html[data-theme="aurora"] header button.bg-white:not([role="option"]) .text-\\[\\#2D1B2E\\] {
+      color: #081B26 !important;
+    }
+    html[data-theme="aurora"] header [role="listbox"] {
+      background-color: #0F2A3A !important;
+      border-color: rgba(56, 189, 248, 0.45) !important;
+      color: #F0FDFA !important;
+    }
+    html[data-theme="aurora"] header [role="listbox"] button[role="option"] {
+      background-color: transparent !important;
+      color: #F0FDFA !important;
+    }
+    html[data-theme="aurora"] header [role="listbox"] button[role="option"][aria-selected="true"] {
+      background-color: rgba(6, 182, 212, 0.24) !important;
+      border-color: rgba(16, 185, 129, 0.72) !important;
+    }
+    html[data-theme="aurora"] header [role="listbox"] button[role="option"]:hover {
+      background-color: rgba(255, 255, 255, 0.08) !important;
+    }
+    html[data-theme="aurora"] header [role="listbox"] button[role="option"] .text-\\[\\#2D1B2E\\] {
+      color: #F0FDFA !important;
+    }
+    html[data-theme="aurora"] header [role="listbox"] button[role="option"] .text-slate-500 {
+      color: #99F6E4 !important;
+    }
+    html[data-perf-mode="smooth"][data-theme="aurora"] .glass-panel-v3 {
+      background: rgba(15, 42, 58, 0.95);
+      box-shadow:
+        inset 0 1px 0 rgba(153, 246, 228, 0.16),
+        0 10px 24px rgba(0, 0, 0, 0.36);
+    }
+
     html[data-theme="ocean"] header {
       background-color: rgba(240, 249, 255, 0.88) !important;
       border-color: rgba(14, 165, 233, 0.25) !important;
@@ -191,12 +286,16 @@ function ensureThemeOverrideStyles(): void {
       background-color: rgba(244, 250, 245, 0.88) !important;
       border-color: rgba(16, 185, 129, 0.25) !important;
     }
+    html[data-theme="sunset"] header {
+      background-color: rgba(255, 247, 237, 0.9) !important;
+      border-color: rgba(234, 88, 12, 0.26) !important;
+    }
   `;
   document.head.appendChild(style);
 }
 
 /**
- * Applies the selected CoupleTheme to `document.documentElement` (`data-theme` + CSS custom properties)
+ * Applies the selected CoupleTheme to `document.documentElement` (`data-theme`, `data-theme-mode` + CSS custom properties)
  * and gently updates `document.body` background without breaking existing Tailwind game components.
  */
 export function applyThemeToDocument(id: CoupleThemeId): CoupleThemeDefinition {
@@ -208,7 +307,8 @@ export function applyThemeToDocument(id: CoupleThemeId): CoupleThemeDefinition {
   ensureThemeOverrideStyles();
 
   const root = document.documentElement;
-  root.setAttribute('data-theme', theme.id);
+  root.dataset.theme = theme.id;
+  root.dataset.themeMode = theme.isDark ? 'dark' : 'light';
   root.style.setProperty('--theme-bg', theme.bg);
   root.style.setProperty('--theme-surface', theme.surface);
   root.style.setProperty('--theme-ink', theme.ink);
@@ -216,6 +316,10 @@ export function applyThemeToDocument(id: CoupleThemeId): CoupleThemeDefinition {
   root.style.setProperty('--theme-accent-from', theme.accentFrom);
   root.style.setProperty('--theme-accent-to', theme.accentTo);
   root.style.setProperty('--theme-border', theme.border);
+  root.style.setProperty('--bg-main', theme.bg);
+  root.style.setProperty('--bg-card', theme.surface);
+  root.style.setProperty('--text-main', theme.ink);
+  root.style.setProperty('--text-muted', theme.mutedInk);
   root.style.setProperty('--glass-bg', theme.glassBg);
   root.style.setProperty('--glass-border', theme.glassBorder);
   root.style.setProperty('--accent-glow', theme.accentGlow);

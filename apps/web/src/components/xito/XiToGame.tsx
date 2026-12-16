@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import confetti from 'canvas-confetti';
 import {
   REACTION_EMOJIS,
@@ -18,6 +18,7 @@ import {
   HelpCircle,
   History,
   Home,
+  Lightbulb,
   Link2,
   Lock,
   Maximize2,
@@ -32,11 +33,13 @@ import {
 } from 'lucide-react';
 import {
   evaluateVisibleStudHand,
+  getNextXiToBotAction,
   getXiToCallAmount,
   getXiToCurrentPlayer,
   getXiToPlayer,
   parseXiToCard,
   type XiToAction,
+  type XiToHandCategory,
   type XiToPhase,
   type XiToState,
 } from '@couple-games/shared';
@@ -71,6 +74,18 @@ const STREET_STEPS: ReadonlyArray<{ phase: XiToPhase; label: string }> = [
 ];
 
 const QUICK_REACTIONS: ReactionEmoji[] = ['❤️', '😂', '😱', '🔥', '💸', '🎉'];
+
+const XITO_CATEGORY_LABELS: Record<XiToHandCategory, string> = {
+  straight_flush: '👑 Thùng Phá Sảnh',
+  four_of_a_kind: '⚡ Tứ Quý',
+  full_house: '💎 Cù Lũ',
+  flush: '🌊 Thùng',
+  straight: '✨ Sảnh',
+  three_of_a_kind: '🔥 Sám',
+  two_pair: '✨ Thú',
+  one_pair: '✨ Đôi',
+  high_card: '🃏 Mậu Thầu',
+};
 
 interface StudCardProps {
   cardId?: string;
@@ -193,6 +208,8 @@ export function XiToGame({
   const [unreadChat, setUnreadChat] = useState(0);
   const [showRulesModal, setShowRulesModal] = useState(false);
   const [toastError, setToastError] = useState<string | null>(null);
+  const [hintToast, setHintToast] = useState<string | null>(null);
+  const [hintAction, setHintAction] = useState<XiToAction['type'] | null>(null);
   const [copiedInvite, setCopiedInvite] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [confirmRematch, setConfirmRematch] = useState(false);
@@ -207,6 +224,7 @@ export function XiToGame({
   const prevPhaseRef = useRef<XiToPhase>(state.phase);
   const prevHandNumberRef = useRef<number>(state.handNumber);
   const celebratedShowdownRef = useRef<string>('');
+  const hintTimerRef = useRef<number | null>(null);
   const seenReactionIds = useRef<Set<string>>(
     new Set(snapshot.recentReactions.map((r) => r.id))
   );
@@ -261,6 +279,48 @@ export function XiToGame({
       return null;
     }
   }, [myPlayer.cards, showMyHoleFaceUp]);
+
+  // Clear hint toast on turn/hand/phase change & cleanup on unmount
+  useEffect(() => {
+    setHintToast(null);
+    setHintAction(null);
+  }, [state.turnCount, state.handNumber, state.phase]);
+
+  useEffect(() => {
+    return () => {
+      if (hintTimerRef.current !== null) window.clearTimeout(hintTimerRef.current);
+    };
+  }, []);
+
+  // On-Demand Smart Advice — runs getNextXiToBotAction STRICTLY on tap (0 render-time AI!)
+  const handleSmartHint = useCallback(() => {
+    if (!isMyTurn || state.phase === 'showdown') return;
+    const simulatedState: XiToState = {
+      ...state,
+      players: state.players.map((p) => (p.id === myPlayer.id ? { ...p, isBot: true } : p)),
+    };
+    const suggested = getNextXiToBotAction(simulatedState);
+    let msg = '💡 Gợi ý: Quan sát lá bài ngửa đối thủ trước khi quyết định!';
+    if (suggested?.type === 'CHECK') {
+      msg = '💡 Gợi ý: Xem bài (Check) — Miễn phí sang vòng tiếp!';
+    } else if (suggested?.type === 'CALL') {
+      msg = `💡 Gợi ý: Theo (Call ${Math.min(myPlayer.chips, toCall)} xu)!`;
+    } else if (suggested?.type === 'RAISE') {
+      msg = `💡 Gợi ý: Tố thêm (Raise +${suggested.amount} xu)!`;
+    } else if (suggested?.type === 'ALL_IN') {
+      msg = '💡 Gợi ý: Tất tay (All-In) — Tay bài cực mạnh!';
+    } else if (suggested?.type === 'FOLD') {
+      msg = '💡 Gợi ý: Úp bài (Fold) — Bảo toàn xu cho ván sau!';
+    }
+    setHintToast(msg);
+    setHintAction(suggested?.type ?? null);
+    if (hintTimerRef.current !== null) window.clearTimeout(hintTimerRef.current);
+    hintTimerRef.current = window.setTimeout(() => {
+      setHintToast(null);
+      setHintAction(null);
+      hintTimerRef.current = null;
+    }, 3600);
+  }, [isMyTurn, myPlayer.chips, myPlayer.id, state, toCall]);
 
   // Fullscreen sync
   useEffect(() => {
@@ -759,15 +819,21 @@ export function XiToGame({
               <div className="flex flex-col gap-1 min-w-0 pb-0.5">
                 {myHandEval && (
                   <div
-                    className={`inline-flex items-center self-start px-2 [@media(min-height:520px)]:px-2.5 py-0.5 rounded-lg border text-[10px] [@media(min-height:520px)]:text-xs font-black whitespace-nowrap ${
+                    title={myHandEval.label}
+                    className={`inline-flex items-center gap-1 self-start px-2 [@media(min-height:520px)]:px-2.5 py-0.5 rounded-full border text-[10px] [@media(min-height:520px)]:text-xs font-black whitespace-nowrap shadow-sm ${
                       myHandEval.categoryRank >= 5
-                        ? 'bg-gradient-to-r from-amber-400 via-orange-500 to-rose-500 text-white border-amber-200 shadow-sm'
+                        ? 'bg-gradient-to-r from-amber-400 via-orange-500 to-rose-500 text-white border-amber-200'
                         : myHandEval.categoryRank >= 2
                           ? 'bg-gradient-to-r from-sky-500 to-indigo-500 text-white border-sky-200'
-                          : 'bg-black/40 text-amber-100 border-amber-300/35'
+                          : 'bg-slate-950/75 text-amber-100 border-amber-300/45'
                     }`}
                   >
-                    {myHandEval.shortBadge}
+                    <span>{XITO_CATEGORY_LABELS[myHandEval.category]}</span>
+                    {myHandEval.shortBadge && (
+                      <span className="hidden sm:inline opacity-85 text-[9px] [@media(min-height:520px)]:text-[11px]">
+                        · {myHandEval.label}
+                      </span>
+                    )}
                   </div>
                 )}
 
@@ -814,10 +880,22 @@ export function XiToGame({
                 <div className="flex items-center gap-1 flex-wrap justify-end">
                   <button
                     type="button"
+                    onClick={handleSmartHint}
+                    title="Gợi ý quyết định Xì Tố thông minh"
+                    className="px-2 sm:px-2.5 py-1.5 [@media(min-height:520px)]:py-2 rounded-xl bg-amber-300 hover:bg-amber-200 border border-amber-100 text-slate-950 font-black text-[11px] [@media(min-height:520px)]:text-xs shadow-sm inline-flex items-center gap-1 cursor-pointer transition active:scale-95 whitespace-nowrap"
+                  >
+                    <Lightbulb className="w-3.5 h-3.5 text-amber-800 shrink-0" />
+                    <span>Gợi ý</span>
+                  </button>
+
+                  <button
+                    type="button"
                     onClick={() =>
                       void dispatchAction({ type: 'FOLD', playerId: myPlayer.id })
                     }
-                    className="px-2 sm:px-3 py-1.5 [@media(min-height:520px)]:py-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-500/60 text-slate-100 font-black text-[11px] [@media(min-height:520px)]:text-xs shadow-sm cursor-pointer transition active:scale-95 whitespace-nowrap"
+                    className={`px-2 sm:px-3 py-1.5 [@media(min-height:520px)]:py-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-500/60 text-slate-100 font-black text-[11px] [@media(min-height:520px)]:text-xs shadow-sm cursor-pointer transition active:scale-95 whitespace-nowrap ${
+                      hintAction === 'FOLD' ? 'ring-2 ring-amber-300 animate-pulse' : ''
+                    }`}
                   >
                     🙈 Úp bài
                   </button>
@@ -831,7 +909,11 @@ export function XiToGame({
                           : { type: 'CALL', playerId: myPlayer.id }
                       )
                     }
-                    className="arcade-btn-3d px-2.5 sm:px-4 py-1.5 [@media(min-height:520px)]:py-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 text-white font-black text-[11px] [@media(min-height:520px)]:text-xs inline-flex items-center gap-1 cursor-pointer whitespace-nowrap"
+                    className={`arcade-btn-3d px-2.5 sm:px-4 py-1.5 [@media(min-height:520px)]:py-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 text-white font-black text-[11px] [@media(min-height:520px)]:text-xs inline-flex items-center gap-1 cursor-pointer whitespace-nowrap ${
+                      hintAction === 'CHECK' || hintAction === 'CALL'
+                        ? 'ring-2 ring-amber-300 animate-pulse'
+                        : ''
+                    }`}
                   >
                     {toCall === 0 ? (
                       <span>👀 Xem</span>
@@ -859,7 +941,9 @@ export function XiToGame({
                         }
                         className={`px-2 py-1.5 [@media(min-height:520px)]:py-2 rounded-xl border font-black text-[10px] [@media(min-height:520px)]:text-xs transition whitespace-nowrap ${
                           canAfford
-                            ? 'bg-amber-400/20 hover:bg-amber-400/35 border-amber-300/70 text-amber-100 cursor-pointer active:scale-95'
+                            ? `bg-amber-400/20 hover:bg-amber-400/35 border-amber-300/70 text-amber-100 cursor-pointer active:scale-95 ${
+                                hintAction === 'RAISE' ? 'ring-2 ring-amber-300' : ''
+                              }`
                             : 'bg-black/25 border-white/10 text-white/30 cursor-not-allowed'
                         }`}
                       >
@@ -874,7 +958,9 @@ export function XiToGame({
                     onClick={() =>
                       void dispatchAction({ type: 'ALL_IN', playerId: myPlayer.id })
                     }
-                    className="px-2.5 sm:px-3.5 py-1.5 [@media(min-height:520px)]:py-2 rounded-xl bg-gradient-to-r from-amber-500 via-orange-500 to-rose-600 hover:brightness-110 disabled:opacity-40 text-white font-black text-[11px] [@media(min-height:520px)]:text-xs shadow-md inline-flex items-center gap-1 cursor-pointer transition active:scale-95 whitespace-nowrap"
+                    className={`px-2.5 sm:px-3.5 py-1.5 [@media(min-height:520px)]:py-2 rounded-xl bg-gradient-to-r from-amber-500 via-orange-500 to-rose-600 hover:brightness-110 disabled:opacity-40 text-white font-black text-[11px] [@media(min-height:520px)]:text-xs shadow-md inline-flex items-center gap-1 cursor-pointer transition active:scale-95 whitespace-nowrap ${
+                      hintAction === 'ALL_IN' ? 'ring-2 ring-amber-200 animate-pulse' : ''
+                    }`}
                   >
                     <Flame className="w-3.5 h-3.5 shrink-0" />
                     Tất tay
@@ -922,6 +1008,13 @@ export function XiToGame({
               </div>
             ))}
           </div>
+
+          {/* On-Demand Smart Hint Toast (pointer-events-none, zero backdrop-filter!) */}
+          {hintToast && (
+            <div className="pointer-events-none absolute bottom-20 right-3 lg:left-1/2 lg:right-auto lg:-translate-x-1/2 z-30 px-3.5 py-1 rounded-2xl bg-slate-950/95 border border-amber-300/85 text-amber-100 text-[11px] sm:text-xs font-black shadow-xl anim-tile-pop max-w-[90%] truncate">
+              {hintToast}
+            </div>
+          )}
 
           {/* Toast Error */}
           {toastError && (

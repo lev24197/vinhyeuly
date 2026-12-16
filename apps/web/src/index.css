@@ -160,11 +160,25 @@
       0 8px 20px rgba(15, 23, 42, 0.14);
   }
 
-  html[data-perf-mode="smooth"][data-theme="midnight"] .glass-panel-v3 {
-    background: rgba(32, 24, 56, 0.94);
+  html[data-perf-mode="smooth"][data-theme="midnight"] .glass-panel-v3,
+  html[data-perf-mode="smooth"][data-theme-mode="dark"] .glass-panel-v3 {
+    background: var(--card-surface, rgba(32, 24, 56, 0.94));
     box-shadow:
       inset 0 1px 0 rgba(255, 255, 255, 0.14),
       0 10px 24px rgba(0, 0, 0, 0.34);
+  }
+
+  html[data-perf-mode="smooth"][data-theme="aurora"] .glass-panel-v3 {
+    background: var(--card-surface, rgba(15, 42, 58, 0.94));
+    border-color: var(--glass-border, rgba(56, 189, 248, 0.28));
+    box-shadow:
+      inset 0 1px 0 rgba(165, 243, 252, 0.16),
+      0 10px 24px rgba(2, 12, 20, 0.42);
+  }
+
+  html[data-theme="aurora"] .glass-panel-dark {
+    background: rgba(8, 27, 38, 0.88);
+    border-color: rgba(56, 189, 248, 0.24);
   }
 
   html[data-perf-mode="smooth"] .glass-panel-dark {
@@ -172,6 +186,11 @@
     box-shadow:
       inset 0 1px 0 rgba(255, 255, 255, 0.18),
       0 10px 24px rgba(0, 0, 0, 0.36);
+  }
+
+  html[data-perf-mode="smooth"][data-theme="aurora"] .glass-panel-dark {
+    background: rgba(8, 27, 38, 0.95);
+    border-color: rgba(56, 189, 248, 0.28);
   }
 }
 
