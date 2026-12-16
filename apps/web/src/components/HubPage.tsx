@@ -31,7 +31,7 @@ import {
   type AvatarFrameId,
 } from '../utils/avatarFrames';
 import { useRecentGameIds } from '../utils/recentGames';
-import { HubHero3D } from '../three/HubHero3D';
+import { useEffectiveGraphicsProfile } from '../three/quality';
 import { BgmTrackPicker } from './shared/BgmTrackPicker';
 import { BotDifficultyToggle } from './shared/BotDifficultyToggle';
 import { GameCoverArt } from './shared/GameCoverArt';
@@ -44,6 +44,9 @@ import { LoveCounterCard } from './LoveCounterCard';
 import { PwaInstallButton } from './PwaInstallHint';
 import { ThemePicker } from './ThemePicker';
 
+const LazyHubHero3D = lazy(() =>
+  import('../three/HubHero3D').then((m) => ({ default: m.HubHero3D })),
+);
 const RandomGameModal = lazy(() =>
   import('./RandomGameModal').then((m) => ({ default: m.RandomGameModal })),
 );
@@ -304,6 +307,7 @@ export function HubPage({
   const [selectedFrameId, setSelectedFrameId] = useSelectedAvatarFrame();
   const [previewLockedFrame, setPreviewLockedFrame] = useState<AvatarFrameId | null>(null);
   const searchInputRef = useRef<HTMLInputElement | null>(null);
+  const graphicsProfile = useEffectiveGraphicsProfile();
   const recentGameIds = useRecentGameIds();
 
   // Keyboard shortcut: press "/" on Hub to focus the 100-game search box cleanly
@@ -562,7 +566,7 @@ export function HubPage({
                     : 'bg-gradient-to-r from-amber-100 to-rose-100 text-rose-800 border border-amber-300/80'
                 }`}
               >
-                5.9.8 • 3D 👑
+                6.0 • 3D 👑
               </span>
             </div>
           </div>
@@ -678,8 +682,73 @@ export function HubPage({
           className="relative rounded-3xl overflow-hidden shadow-2xl border border-white/20 p-3.5 sm:p-6"
           style={{ background: HERO_STAGE_BG[themeId] ?? HERO_STAGE_BG.peach }}
         >
-          {/* Real-time Three.js 3D Diorama Backdrop */}
-          <HubHero3D themeId={themeId} />
+          {/* Real-time Three.js 3D Diorama Backdrop (Desktop / 3D Cao lazy-loaded; instant zero-WebGL SVG on Mobile) */}
+          {graphicsProfile.enableAmbient3D ? (
+            <Suspense fallback={null}>
+              <LazyHubHero3D themeId={themeId} />
+            </Suspense>
+          ) : (
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 overflow-hidden"
+            >
+              <svg
+                viewBox="0 0 960 380"
+                preserveAspectRatio="xMidYMid slice"
+                className="h-full w-full opacity-40"
+              >
+                <ellipse
+                  cx="490"
+                  cy="195"
+                  rx="310"
+                  ry="120"
+                  fill="none"
+                  stroke="#FDE68A"
+                  strokeOpacity="0.24"
+                  strokeWidth="1.5"
+                  strokeDasharray="6 8"
+                />
+                <g transform="translate(115 62) rotate(-14)">
+                  <rect x="0" y="0" width="68" height="96" rx="10" fill="#FFFDF9" fillOpacity="0.2" stroke="#FDE68A" strokeOpacity="0.55" strokeWidth="2" />
+                  <text x="12" y="26" fill="#FDE68A" fontSize="18" fontWeight="900">A♥</text>
+                  <text x="23" y="68" fill="#FDA4AF" fontSize="34" fontWeight="900">♥</text>
+                </g>
+                <g transform="translate(175 186) rotate(11)">
+                  <rect x="0" y="0" width="64" height="90" rx="10" fill="#FFFDF9" fillOpacity="0.14" stroke="#FFFFFF" strokeOpacity="0.4" strokeWidth="1.8" />
+                  <text x="11" y="24" fill="#FFFFFF" fontSize="16" fontWeight="900">K♠</text>
+                  <text x="22" y="64" fill="#FFFFFF" fillOpacity="0.82" fontSize="30" fontWeight="900">♠</text>
+                </g>
+                <path
+                  d="M490 258 C432 212 424 156 458 140 C476 132 486 146 490 156 C494 146 504 132 522 140 C556 156 548 212 490 258 Z"
+                  fill="#FDA4AF"
+                  fillOpacity="0.28"
+                  stroke="#FFF7ED"
+                  strokeOpacity="0.5"
+                  strokeWidth="2.5"
+                />
+                <g transform="translate(765 56) rotate(10)">
+                  <path
+                    d="M10 46 L18 16 L34 32 L46 10 L58 32 L74 16 L82 46 Z"
+                    fill="#FBBF24"
+                    fillOpacity="0.42"
+                    stroke="#FEF08A"
+                    strokeOpacity="0.65"
+                    strokeWidth="2"
+                    strokeLinejoin="round"
+                  />
+                  <rect x="12" y="48" width="68" height="8" rx="4" fill="#FDE68A" fillOpacity="0.55" />
+                </g>
+                <g transform="translate(790 228) rotate(-12)">
+                  <rect x="0" y="0" width="54" height="54" rx="12" fill="#FFFDF9" fillOpacity="0.2" stroke="#FDE68A" strokeOpacity="0.55" strokeWidth="2" />
+                  <circle cx="16" cy="16" r="4" fill="#FEF08A" />
+                  <circle cx="38" cy="16" r="4" fill="#FEF08A" />
+                  <circle cx="27" cy="27" r="4.5" fill="#FDA4AF" />
+                  <circle cx="16" cy="38" r="4" fill="#FEF08A" />
+                  <circle cx="38" cy="38" r="4" fill="#FEF08A" />
+                </g>
+              </svg>
+            </div>
+          )}
 
           {/* Subtle legibility gradient scrim so typography pops with AAA contrast */}
           <div
@@ -695,7 +764,7 @@ export function HubPage({
                   <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gradient-to-r from-amber-950/85 via-rose-950/80 to-amber-900/85 border border-amber-300/80 text-[11px] sm:text-xs font-black tracking-wide text-amber-200 shadow-sm">
                     <Sparkles className="w-3.5 h-3.5 text-amber-300 shrink-0" />
                     <span>
-                      👑 GÓC GAME HAI ĐỨA 5.9.8 · {availableGames.length} GAMES
+                      👑 GÓC GAME HAI ĐỨA 6.0 · {availableGames.length} GAMES
                     </span>
                   </div>
                   <div
@@ -1742,7 +1811,7 @@ export function HubPage({
           isDark ? 'text-violet-200/85' : 'text-slate-600'
         }`}
       >
-        Làm bằng tất cả sự yêu thương cho Góc Game Hai Đứa 3.0 💕 • {availableGames.length} Trò
+        Làm bằng tất cả sự yêu thương cho Góc Game Hai Đứa 6.0 💕 • {availableGames.length} Trò
         Chơi 3D Online Miễn Phí trên GitHub Pages &amp; Socket.IO
       </footer>
 

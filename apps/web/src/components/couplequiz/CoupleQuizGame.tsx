@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import confetti from 'canvas-confetti';
 import {
+  COUPLE_QUIZ_QUESTIONS,
   REACTION_EMOJIS,
   getAvatarById,
   getCoupleSyncRank,
@@ -146,13 +147,38 @@ export function CoupleQuizGame({
   );
   const prevPhaseRef = useRef<string>(state.phase);
   const chatEndRef = useRef<HTMLDivElement | null>(null);
+  const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!showCustomModal) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        setShowCustomModal(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [showCustomModal]);
 
   const dispatchAction = useCallback(
     async (action: CoupleQuizAction) => {
       const res = await onAction(action);
       if (!res.ok && res.error) {
         setToastError(res.error);
-        setTimeout(() => setToastError((cur) => (cur === res.error ? null : cur)), 2800);
+        if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+        toastTimerRef.current = setTimeout(() => {
+          toastTimerRef.current = null;
+          setToastError((cur) => (cur === res.error ? null : cur));
+        }, 2800);
       }
       return res;
     },
@@ -251,7 +277,11 @@ export function CoupleQuizGame({
       // ignore
     }
     setCopiedInvite(true);
-    setTimeout(() => setCopiedInvite(false), 1800);
+    if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+    copyTimerRef.current = setTimeout(() => {
+      copyTimerRef.current = null;
+      setCopiedInvite(false);
+    }, 1800);
   };
 
   const handleSendChatSubmit = async (e: FormEvent) => {
@@ -311,7 +341,10 @@ export function CoupleQuizGame({
 
       {/* Toast Error */}
       {toastError && (
-        <div className="fixed top-12 left-1/2 -translate-x-1/2 z-50 px-3.5 py-1.5 rounded-xl bg-rose-600 text-white text-xs font-extrabold shadow-lg animate-pop-in">
+        <div
+          role="status"
+          className="fixed top-12 left-1/2 -translate-x-1/2 z-50 px-3.5 py-1.5 rounded-xl bg-rose-600 text-white text-xs font-extrabold shadow-lg animate-pop-in"
+        >
           {toastError}
         </div>
       )}
@@ -328,6 +361,7 @@ export function CoupleQuizGame({
             onClick={onLeave}
             className="p-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200/80 text-rose-600 transition cursor-pointer"
             title="Rời phòng"
+            aria-label="Rời phòng Hiểu Nhau Bao Nhiêu Phần Trăm"
           >
             <ArrowLeft className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
           </button>
@@ -340,6 +374,7 @@ export function CoupleQuizGame({
               onClick={handleCopyInvite}
               className="hidden md:inline-flex items-center gap-1 text-[11px] font-extrabold px-2 py-0.5 rounded-lg bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-600 transition cursor-pointer"
               title="Sao chép link mời"
+              aria-label={`Sao chép link mời phòng ${snapshot.roomCode}`}
             >
               {copiedInvite ? (
                 <Check className="w-3 h-3 text-emerald-600" />
@@ -376,6 +411,7 @@ export function CoupleQuizGame({
               onClick={() => setShowCustomModal(true)}
               className="inline-flex items-center gap-1 px-2 py-1 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-600 font-extrabold text-[11px] transition cursor-pointer"
               title="Thêm câu hỏi riêng của hai đứa"
+              aria-label="Thêm câu hỏi riêng của hai đứa"
             >
               <PlusCircle className="w-3.5 h-3.5" />
               <span className="hidden sm:inline">Câu riêng</span>
@@ -389,6 +425,7 @@ export function CoupleQuizGame({
             onClick={toggleFullscreen}
             className="p-1.5 rounded-xl bg-white hover:bg-rose-50 border border-rose-200/80 text-slate-600 transition cursor-pointer"
             title={isFullscreen ? 'Thoát toàn màn hình' : 'Toàn màn hình'}
+            aria-label={isFullscreen ? 'Thoát toàn màn hình' : 'Bật toàn màn hình'}
           >
             {isFullscreen ? (
               <Minimize2 className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
@@ -402,6 +439,7 @@ export function CoupleQuizGame({
             onClick={onToggleSound}
             className="p-1.5 rounded-xl bg-white hover:bg-rose-50 border border-rose-200/80 text-slate-600 transition cursor-pointer"
             title={soundEnabled ? 'Tắt âm thanh' : 'Bật âm thanh'}
+            aria-label={soundEnabled ? 'Tắt âm thanh' : 'Bật âm thanh'}
           >
             {soundEnabled ? (
               <Volume2 className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-rose-500" />
@@ -498,6 +536,8 @@ export function CoupleQuizGame({
                   key={`${currentQuestion.id}_${idx}_${state.phase === 'reveal' && votersForOption.length > 0 ? 'rev' : 'pick'}`}
                   type="button"
                   disabled={!canPickOption}
+                  aria-pressed={isMyLockedPick}
+                  aria-label={`Chọn đáp án ${theme.letter}: ${optText}`}
                   onClick={() => {
                     if (!canPickOption || !activeVoter) return;
                     soundManager.playCard();
@@ -577,6 +617,7 @@ export function CoupleQuizGame({
               </div>
               <button
                 type="button"
+                aria-label={isLastQuestion ? 'Xem Chứng Nhận Đồng Điệu' : 'Chuyển sang câu hỏi tiếp theo'}
                 onClick={() =>
                   void dispatchAction({ type: 'NEXT_QUESTION', playerId: myPlayerId })
                 }
@@ -691,6 +732,7 @@ export function CoupleQuizGame({
                 onClick={() => void onSendReaction(emoji)}
                 className="flex-1 py-0.5 rounded-lg hover:bg-rose-50 active:scale-90 text-sm sm:text-base transition cursor-pointer text-center"
                 title={`Thả ${emoji}`}
+                aria-label={`Thả cảm xúc ${emoji}`}
               >
                 {emoji}
               </button>
@@ -734,11 +776,13 @@ export function CoupleQuizGame({
                 onChange={(e) => setChatText(e.target.value)}
                 maxLength={100}
                 placeholder="Trêu nửa kia..."
+                aria-label="Nhập tin nhắn bình luận"
                 className="flex-1 min-w-0 h-8 px-2 rounded-lg bg-white border border-rose-200 focus:border-rose-400 focus:outline-none text-xs font-bold"
               />
               <button
                 type="submit"
                 disabled={!chatText.trim()}
+                aria-label="Gửi tin nhắn"
                 className="h-8 px-2.5 rounded-lg bg-gradient-to-r from-[#FF6B8B] to-[#FF8E72] disabled:opacity-45 text-white flex items-center justify-center cursor-pointer shrink-0"
               >
                 <Send className="w-3.5 h-3.5" />
@@ -750,19 +794,33 @@ export function CoupleQuizGame({
 
       {/* Custom Inside-Joke Question Modal */}
       {showCustomModal && (
-        <div className="fixed inset-0 z-50 bg-[#2D1B2E]/65 flex items-center justify-center p-2 sm:p-4">
+        <div
+          className="fixed inset-0 z-50 bg-[#2D1B2E]/65 flex items-center justify-center p-2 sm:p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Thêm Câu Hỏi Riêng Của Hai Đứa"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setShowCustomModal(false);
+          }}
+        >
           <form
             onSubmit={handleCustomQuestionSubmit}
             className="w-full max-w-md max-h-[92dvh] overflow-y-auto bg-white rounded-2xl sm:rounded-3xl border-2 border-rose-200 shadow-2xl p-3.5 sm:p-5 space-y-2.5 animate-pop-in"
           >
-            <div className="flex items-center justify-between">
-              <h3 className="font-black text-sm sm:text-base text-rose-600">
-                💌 Thêm Câu Hỏi Riêng Của Hai Đứa
-              </h3>
+            <div className="flex items-center justify-between gap-2">
+              <div className="min-w-0">
+                <h3 className="font-black text-sm sm:text-base text-rose-600 truncate">
+                  💌 Thêm Câu Hỏi Riêng Của Hai Đứa
+                </h3>
+                <p className="text-[11px] font-semibold text-slate-500 truncate">
+                  Bên cạnh {COUPLE_QUIZ_QUESTIONS.length} câu sẵn có, chèn thêm kỷ niệm riêng!
+                </p>
+              </div>
               <button
                 type="button"
                 onClick={() => setShowCustomModal(false)}
-                className="p-1 rounded-lg hover:bg-rose-50 text-slate-400 cursor-pointer"
+                aria-label="Đóng cửa sổ thêm câu hỏi riêng"
+                className="p-1 rounded-lg hover:bg-rose-50 text-slate-400 cursor-pointer shrink-0"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -774,6 +832,7 @@ export function CoupleQuizGame({
               onChange={(e) => setCustomPrompt(e.target.value)}
               maxLength={140}
               required
+              aria-label="Nhập câu hỏi riêng của hai đứa"
               placeholder="VD: Quán ăn kỷ niệm lần đầu hẹn hò ở đâu?"
               className="w-full px-3 py-2 rounded-xl border border-rose-200 focus:border-rose-400 focus:outline-none text-xs sm:text-sm font-bold"
             />
@@ -796,6 +855,7 @@ export function CoupleQuizGame({
                   }}
                   maxLength={60}
                   required
+                  aria-label={`Nhập phương án ${OPTION_THEMES[idx].letter}`}
                   placeholder={`Phương án ${OPTION_THEMES[idx].letter}`}
                   className="px-2.5 py-1.5 rounded-xl border border-rose-200 focus:border-rose-400 focus:outline-none text-xs font-bold"
                 />
@@ -806,12 +866,14 @@ export function CoupleQuizGame({
               <button
                 type="button"
                 onClick={() => setShowCustomModal(false)}
+                aria-label="Hủy thêm câu hỏi riêng"
                 className="flex-1 py-2 rounded-xl bg-slate-100 text-slate-600 font-black text-xs cursor-pointer"
               >
                 Hủy
               </button>
               <button
                 type="submit"
+                aria-label="Chèn câu hỏi riêng vào câu tiếp theo"
                 className="flex-1 py-2 rounded-xl bg-gradient-to-r from-[#FF6B8B] to-[#FF8E72] text-white font-black text-xs shadow-sm cursor-pointer"
               >
                 Chèn Vào Câu Tiếp Theo ✨
@@ -910,6 +972,7 @@ export function CoupleQuizGame({
             <div className="flex flex-wrap gap-2 pt-1">
               <button
                 type="button"
+                aria-label="Chơi bộ câu hỏi cặp đôi mới"
                 onClick={() =>
                   void dispatchAction({ type: 'REMATCH', playerId: myPlayerId })
                 }
@@ -921,6 +984,7 @@ export function CoupleQuizGame({
               {isHost && (
                 <button
                   type="button"
+                  aria-label="Quay lại phòng chờ"
                   onClick={() => void onBackToLobby()}
                   className="px-3.5 py-2.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 font-black text-xs sm:text-sm cursor-pointer"
                 >
@@ -929,6 +993,7 @@ export function CoupleQuizGame({
               )}
               <button
                 type="button"
+                aria-label="Thoát về trang chủ"
                 onClick={onLeave}
                 className="px-3.5 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 font-black text-xs sm:text-sm inline-flex items-center justify-center gap-1 cursor-pointer"
               >

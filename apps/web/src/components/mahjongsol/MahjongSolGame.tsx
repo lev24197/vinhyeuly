@@ -156,6 +156,18 @@ export function MahjongSolGame({
   const burstSeqRef = useRef<number>(1);
   const seenReactionIdsRef = useRef<Set<string>>(new Set());
   const confettiRoundRef = useRef<number>(0);
+  const ribbonTimerRef = useRef<number | null>(null);
+  const copiedTimerRef = useRef<number | null>(null);
+  const transientTimersRef = useRef<Set<number>>(new Set());
+
+  const scheduleTransientTimeout = useCallback((fn: () => void, delayMs: number) => {
+    const id = window.setTimeout(() => {
+      transientTimersRef.current.delete(id);
+      fn();
+    }, delayMs);
+    transientTimersRef.current.add(id);
+    return id;
+  }, []);
 
   boardRef.current = board;
 
@@ -177,29 +189,51 @@ export function MahjongSolGame({
   const showRibbon = useCallback((text: string, tone: 'emerald' | 'amber' | 'rose' = 'emerald') => {
     const id = calloutSeqRef.current++;
     setCallout({ id, text, tone });
-    window.setTimeout(() => {
+    if (ribbonTimerRef.current !== null) {
+      window.clearTimeout(ribbonTimerRef.current);
+    }
+    ribbonTimerRef.current = window.setTimeout(() => {
+      ribbonTimerRef.current = null;
       setCallout((prev) => (prev && prev.id === id ? null : prev));
     }, 1450);
   }, []);
 
-  const spawnMatchBursts = useCallback((tileA: MahjongTile, tileB: MahjongTile, pointsDelta: number) => {
-    const idA = burstSeqRef.current++;
-    const idB = burstSeqRef.current++;
-    const added: MatchBurst[] = [
-      { id: idA, row: tileA.row, col: tileA.col, layer: tileA.layer, label: `+${pointsDelta}` },
-      { id: idB, row: tileB.row, col: tileB.col, layer: tileB.layer, label: '✨' },
-    ];
-    setBursts((prev) => [...prev.slice(-4), ...added]);
-    window.setTimeout(() => {
-      setBursts((prev) => prev.filter((b) => b.id !== idA && b.id !== idB));
-    }, 420);
-  }, []);
+  const spawnMatchBursts = useCallback(
+    (tileA: MahjongTile, tileB: MahjongTile, pointsDelta: number) => {
+      const idA = burstSeqRef.current++;
+      const idB = burstSeqRef.current++;
+      const added: MatchBurst[] = [
+        { id: idA, row: tileA.row, col: tileA.col, layer: tileA.layer, label: `+${pointsDelta}` },
+        { id: idB, row: tileB.row, col: tileB.col, layer: tileB.layer, label: '✨' },
+      ];
+      setBursts((prev) => [...prev.slice(-4), ...added]);
+      scheduleTransientTimeout(() => {
+        setBursts((prev) => prev.filter((b) => b.id !== idA && b.id !== idB));
+      }, 420);
+    },
+    [scheduleTransientTimeout]
+  );
 
-  // Track fullscreen changes
+  // Track fullscreen changes & clear all pending timeouts cleanly on unmount
   useEffect(() => {
     const onFs = () => setIsFullscreen(Boolean(document.fullscreenElement));
     document.addEventListener('fullscreenchange', onFs);
-    return () => document.removeEventListener('fullscreenchange', onFs);
+    const timers = transientTimersRef.current;
+    return () => {
+      document.removeEventListener('fullscreenchange', onFs);
+      if (ribbonTimerRef.current !== null) {
+        window.clearTimeout(ribbonTimerRef.current);
+        ribbonTimerRef.current = null;
+      }
+      if (copiedTimerRef.current !== null) {
+        window.clearTimeout(copiedTimerRef.current);
+        copiedTimerRef.current = null;
+      }
+      for (const id of timers) {
+        window.clearTimeout(id);
+      }
+      timers.clear();
+    };
   }, []);
 
   // Reset local boards cleanly on new round / rematch
@@ -337,11 +371,11 @@ export function MahjongSolGame({
       const id = r.id;
       const leftPercent = 18 + Math.random() * 64;
       setFloatingReactions((prev) => [...prev.slice(-6), { id, emoji: r.emoji, leftPercent }]);
-      window.setTimeout(() => {
+      scheduleTransientTimeout(() => {
         setFloatingReactions((prev) => prev.filter((item) => item.id !== id));
       }, 2200);
     }
-  }, [snapshot.recentReactions]);
+  }, [snapshot.recentReactions, scheduleTransientTimeout]);
 
   const handleTileClick = useCallback(
     (tile: MahjongTile) => {
@@ -488,7 +522,13 @@ export function MahjongSolGame({
     try {
       await navigator.clipboard.writeText(url);
       setCopiedInvite(true);
-      window.setTimeout(() => setCopiedInvite(false), 1800);
+      if (copiedTimerRef.current !== null) {
+        window.clearTimeout(copiedTimerRef.current);
+      }
+      copiedTimerRef.current = window.setTimeout(() => {
+        copiedTimerRef.current = null;
+        setCopiedInvite(false);
+      }, 1800);
     } catch {
       // Clipboard blocked on non-HTTPS context
     }

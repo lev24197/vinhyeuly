@@ -197,15 +197,27 @@ export function LanternSkyGame({
     prevPhaseRef.current = state.phase;
   }, [state.phase, state.lastRoundSummary]);
 
+  const errorToastTimerRef = useRef<number | null>(null);
+
   useEffect(() => {
     const onFs = () => setIsFullscreen(Boolean(document.fullscreenElement));
     document.addEventListener('fullscreenchange', onFs);
-    return () => document.removeEventListener('fullscreenchange', onFs);
+    return () => {
+      document.removeEventListener('fullscreenchange', onFs);
+      if (errorToastTimerRef.current !== null) {
+        window.clearTimeout(errorToastTimerRef.current);
+        errorToastTimerRef.current = null;
+      }
+    };
   }, []);
 
   const showTempError = useCallback((msg: string) => {
     setErrorToast(msg);
-    window.setTimeout(() => {
+    if (errorToastTimerRef.current !== null) {
+      window.clearTimeout(errorToastTimerRef.current);
+    }
+    errorToastTimerRef.current = window.setTimeout(() => {
+      errorToastTimerRef.current = null;
       setErrorToast((curr) => (curr === msg ? null : curr));
     }, 2400);
   }, []);

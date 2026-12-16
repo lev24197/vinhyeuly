@@ -134,6 +134,21 @@ export function TruthOrDareGame({
     return () => document.removeEventListener('fullscreenchange', onFsChange);
   }, []);
 
+  // Dismiss open modal or chat drawer cleanly on Escape
+  useEffect(() => {
+    if (!showCustomModal && !showRules && !showChat) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        if (showCustomModal) setShowCustomModal(false);
+        else if (showRules) setShowRules(false);
+        else if (showChat) setShowChat(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [showCustomModal, showRules, showChat]);
+
   const toggleFullscreen = () => {
     if (!document.fullscreenElement) {
       void document.documentElement.requestFullscreen?.().catch(() => undefined);
@@ -270,6 +285,7 @@ export function TruthOrDareGame({
             onClick={() => setShowCustomModal(true)}
             className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-rose-500/35 hover:bg-rose-500/55 border border-rose-200/45 text-[10px] font-black text-white cursor-pointer"
             title="Thêm câu hỏi/thử thách riêng"
+            aria-label="Thêm thẻ Thật Lòng hoặc Thử Thách riêng"
           >
             <Plus className="w-3 h-3" />
             <span className="hidden sm:inline">Thẻ Riêng</span>
@@ -279,6 +295,7 @@ export function TruthOrDareGame({
             onClick={() => setShowRules(true)}
             className="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white cursor-pointer"
             title="Luật chơi"
+            aria-label="Xem luật chơi Thật Hay Thách 3D"
           >
             <HelpCircle className="w-3.5 h-3.5" />
           </button>
@@ -288,6 +305,8 @@ export function TruthOrDareGame({
               onClick={() => setShowChat((v) => !v)}
               className="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white cursor-pointer"
               title="Trò chuyện"
+              aria-label={showChat ? 'Đóng bảng trò chuyện' : 'Mở bảng trò chuyện'}
+              aria-expanded={showChat}
             >
               <MessageCircle className="w-3.5 h-3.5" />
             </button>
@@ -298,6 +317,7 @@ export function TruthOrDareGame({
               onClick={onToggleSound}
               className="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white cursor-pointer"
               title={soundEnabled ? 'Tắt âm thanh' : 'Bật âm thanh'}
+              aria-label={soundEnabled ? 'Tắt âm thanh' : 'Bật âm thanh'}
             >
               {soundEnabled ? <Volume2 className="w-3.5 h-3.5" /> : <VolumeX className="w-3.5 h-3.5" />}
             </button>
@@ -306,7 +326,8 @@ export function TruthOrDareGame({
             type="button"
             onClick={toggleFullscreen}
             className="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white cursor-pointer"
-            title="Toàn màn hình"
+            title={isFullscreen ? 'Thoát toàn màn hình' : 'Toàn màn hình'}
+            aria-label={isFullscreen ? 'Thoát toàn màn hình' : 'Bật toàn màn hình'}
           >
             {isFullscreen ? <Minimize2 className="w-3.5 h-3.5" /> : <Maximize2 className="w-3.5 h-3.5" />}
           </button>
@@ -417,6 +438,7 @@ export function TruthOrDareGame({
                   type="button"
                   disabled={!canSpin}
                   onClick={handleSpin}
+                  aria-label="Quay chai thủy tinh 3D chọn người chơi"
                   className="arcade-btn-3d w-full py-2.5 [@media(min-height:520px)]:py-3.5 rounded-2xl bg-gradient-to-b from-rose-400 via-pink-500 to-rose-600 text-white font-black text-sm [@media(min-height:520px)]:text-lg shadow-xl disabled:opacity-45 cursor-pointer"
                 >
                   🍾 Quay Chai 3D!
@@ -440,6 +462,7 @@ export function TruthOrDareGame({
                     type="button"
                     disabled={!canChoose}
                     onClick={() => handleChoose('truth')}
+                    aria-label="Chọn chế độ Thật Lòng"
                     className="arcade-btn-3d py-3 [@media(min-height:520px)]:py-5 px-2 rounded-2xl bg-gradient-to-b from-pink-400 to-rose-600 border border-pink-200/70 text-white font-black flex flex-col items-center gap-1 disabled:opacity-45 cursor-pointer"
                   >
                     <Heart className="w-5 h-5 [@media(min-height:520px)]:w-7 [@media(min-height:520px)]:h-7 fill-white/30" />
@@ -449,6 +472,7 @@ export function TruthOrDareGame({
                     type="button"
                     disabled={!canChoose}
                     onClick={() => handleChoose('dare')}
+                    aria-label="Chọn chế độ Thử Thách"
                     className="arcade-btn-3d py-3 [@media(min-height:520px)]:py-5 px-2 rounded-2xl bg-gradient-to-b from-amber-400 to-orange-600 border border-amber-200/70 text-white font-black flex flex-col items-center gap-1 disabled:opacity-45 cursor-pointer"
                   >
                     <Flame className="w-5 h-5 [@media(min-height:520px)]:w-7 [@media(min-height:520px)]:h-7 fill-white/30" />
@@ -494,6 +518,7 @@ export function TruthOrDareGame({
                       type="button"
                       disabled={!canRate}
                       onClick={() => handleRate('completed')}
+                      aria-label={`Xác nhận hoàn thành, cộng ${state.settings.completedPoints} điểm`}
                       className="arcade-btn-3d inline-flex items-center justify-center gap-1 py-2 [@media(min-height:520px)]:py-2.5 px-2 rounded-xl bg-gradient-to-b from-emerald-400 to-teal-600 text-white font-black text-xs [@media(min-height:520px)]:text-sm disabled:opacity-45 cursor-pointer"
                     >
                       <CheckCircle2 className="w-4 h-4 shrink-0" />
@@ -503,6 +528,7 @@ export function TruthOrDareGame({
                       type="button"
                       disabled={!canRate}
                       onClick={() => handleRate('skip')}
+                      aria-label={`Chọn bỏ qua, ${state.settings.skipPenalty} điểm`}
                       className="arcade-btn-3d inline-flex items-center justify-center gap-1 py-2 [@media(min-height:520px)]:py-2.5 px-2 rounded-xl bg-gradient-to-b from-slate-600 to-rose-800 text-white font-black text-xs [@media(min-height:520px)]:text-sm disabled:opacity-45 cursor-pointer"
                     >
                       <SkipForward className="w-4 h-4 shrink-0" />
@@ -527,6 +553,7 @@ export function TruthOrDareGame({
                 <button
                   type="button"
                   onClick={() => void dispatchAction({ type: 'next_round', playerId: myPlayerId })}
+                  aria-label="Chuyển sang vòng Thật Hay Thách tiếp theo"
                   className="arcade-btn-3d w-full py-2.5 [@media(min-height:520px)]:py-3 rounded-2xl bg-gradient-to-b from-amber-300 to-orange-500 text-amber-950 font-black text-xs sm:text-sm cursor-pointer"
                 >
                   🍾 Vòng Tiếp Theo →
@@ -553,10 +580,18 @@ export function TruthOrDareGame({
 
       {/* Add Custom Couple Prompt Modal */}
       {showCustomModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-3">
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-3"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Thêm Thẻ Thật Lòng hoặc Thử Thách Riêng"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setShowCustomModal(false);
+          }}
+        >
           <form
             onSubmit={handleAddCustomSubmit}
-            className="w-full max-w-md rounded-3xl bg-slate-950/95 border border-rose-300/50 p-4 space-y-3 shadow-2xl"
+            className="w-full max-w-md max-h-[92dvh] overflow-y-auto rounded-3xl bg-slate-950/95 border border-rose-300/50 p-4 space-y-3 shadow-2xl"
           >
             <div className="flex items-center justify-between">
               <h3 className="font-black text-sm sm:text-base text-rose-100">
@@ -565,15 +600,18 @@ export function TruthOrDareGame({
               <button
                 type="button"
                 onClick={() => setShowCustomModal(false)}
+                aria-label="Đóng cửa sổ thêm thẻ riêng"
                 className="p-1 rounded-lg bg-white/10 hover:bg-white/20 cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-2 gap-2" role="group" aria-label="Chọn loại thẻ">
               <button
                 type="button"
+                aria-pressed={customKind === 'truth'}
+                aria-label="Chọn loại thẻ Thật Lòng"
                 onClick={() => setCustomKind('truth')}
                 className={`py-1.5 rounded-xl font-black text-xs border cursor-pointer ${
                   customKind === 'truth'
@@ -585,6 +623,8 @@ export function TruthOrDareGame({
               </button>
               <button
                 type="button"
+                aria-pressed={customKind === 'dare'}
+                aria-label="Chọn loại thẻ Thử Thách"
                 onClick={() => setCustomKind('dare')}
                 className={`py-1.5 rounded-xl font-black text-xs border cursor-pointer ${
                   customKind === 'dare'
@@ -596,11 +636,13 @@ export function TruthOrDareGame({
               </button>
             </div>
 
-            <div className="grid grid-cols-3 gap-1.5">
+            <div className="grid grid-cols-3 gap-1.5" role="group" aria-label="Chọn chủ đề thẻ">
               {TRUTH_OR_DARE_MOODS.map((m) => (
                 <button
                   key={m}
                   type="button"
+                  aria-pressed={customMood === m}
+                  aria-label={`Chọn chủ đề ${m}`}
                   onClick={() => setCustomMood(m)}
                   className={`py-1 px-1.5 rounded-xl text-[11px] font-extrabold border cursor-pointer truncate ${
                     customMood === m
@@ -618,6 +660,7 @@ export function TruthOrDareGame({
               onChange={(e) => setCustomText(e.target.value)}
               rows={3}
               maxLength={200}
+              aria-label="Nhập nội dung thẻ Thật Lòng hoặc Thử Thách riêng"
               placeholder="Nhập câu hỏi thật lòng hoặc thử thách dễ thương của riêng hai bạn..."
               className="w-full px-3 py-2 rounded-xl bg-slate-950/70 border border-white/20 text-xs sm:text-sm text-white placeholder:text-white/45 focus:outline-none focus:border-amber-300 resize-none"
             />
@@ -625,6 +668,7 @@ export function TruthOrDareGame({
             <button
               type="submit"
               disabled={customText.trim().length < 4}
+              aria-label="Lưu thẻ riêng vào bộ bài hai đứa"
               className="arcade-btn-3d w-full py-2.5 rounded-xl bg-gradient-to-b from-amber-300 to-orange-500 text-amber-950 font-black text-xs sm:text-sm disabled:opacity-45 cursor-pointer"
             >
               Lưu Vào Bộ Bài Hai Đứa ✨
@@ -636,7 +680,7 @@ export function TruthOrDareGame({
       {/* Centered Game Over Modal */}
       {state.phase === 'game_over' && (
         <div className="fixed inset-0 z-40 flex items-center justify-center bg-slate-950/75 p-3">
-          <div className="w-full max-w-md rounded-3xl bg-slate-950/95 border border-rose-300/50 p-4 [@media(min-height:520px)]:p-6 text-center shadow-2xl space-y-3">
+          <div className="w-full max-w-md max-h-[92dvh] overflow-y-auto rounded-3xl bg-slate-950/95 border border-rose-300/50 p-4 [@media(min-height:520px)]:p-6 text-center shadow-2xl space-y-3">
             <div className="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-rose-400/25 border border-rose-200/60 text-amber-200 mx-auto">
               <Trophy className="w-6 h-6" />
             </div>
@@ -667,6 +711,7 @@ export function TruthOrDareGame({
             <div className="flex items-center justify-center gap-2 pt-1">
               <button
                 type="button"
+                aria-label="Chơi ván Thật Hay Thách mới"
                 onClick={() => void dispatchAction({ type: 'next_round', playerId: myPlayerId })}
                 className="arcade-btn-3d inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-b from-amber-300 to-orange-500 text-amber-950 font-black text-xs sm:text-sm cursor-pointer"
               >
@@ -675,6 +720,7 @@ export function TruthOrDareGame({
               {isHost && onBackToLobby && (
                 <button
                   type="button"
+                  aria-label="Quay lại sảnh đổi trò chơi"
                   onClick={() => void onBackToLobby()}
                   className="px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white font-bold text-xs sm:text-sm cursor-pointer"
                 >
@@ -688,20 +734,32 @@ export function TruthOrDareGame({
 
       {/* Error Toast */}
       {errorToast && (
-        <div className="fixed top-12 left-1/2 -translate-x-1/2 z-50 px-4 py-1.5 rounded-full bg-rose-600 text-white text-xs font-extrabold shadow-lg">
+        <div
+          role="status"
+          className="fixed top-12 left-1/2 -translate-x-1/2 z-50 px-4 py-1.5 rounded-full bg-rose-600 text-white text-xs font-extrabold shadow-lg"
+        >
           {errorToast}
         </div>
       )}
 
       {/* Rules Modal */}
       {showRules && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-3">
-          <div className="w-full max-w-md rounded-3xl bg-slate-950/95 border border-white/25 p-4 space-y-2.5 text-left shadow-2xl">
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-3"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Luật Thật Lòng Hay Thử Thách 3D"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setShowRules(false);
+          }}
+        >
+          <div className="w-full max-w-md max-h-[92dvh] overflow-y-auto rounded-3xl bg-slate-950/95 border border-white/25 p-4 space-y-2.5 text-left shadow-2xl">
             <div className="flex items-center justify-between">
               <h3 className="font-black text-base text-rose-200">🍾 Luật Thật Lòng Hay Thử Thách 3D</h3>
               <button
                 type="button"
                 onClick={() => setShowRules(false)}
+                aria-label="Đóng luật chơi Thật Hay Thách"
                 className="p-1 rounded-lg bg-white/10 hover:bg-white/20 cursor-pointer"
               >
                 <X className="w-4 h-4" />
@@ -719,12 +777,17 @@ export function TruthOrDareGame({
 
       {/* Chat Drawer */}
       {showChat && onSendChat && (
-        <div className="fixed right-2 top-11 bottom-2 w-64 sm:w-72 z-40 rounded-2xl bg-slate-950/95 border border-white/25 flex flex-col overflow-hidden shadow-2xl">
+        <div
+          role="dialog"
+          aria-label="Bảng trò chuyện Thật Hay Thách"
+          className="fixed right-2 top-11 bottom-2 w-64 sm:w-72 z-40 rounded-2xl bg-slate-950/95 border border-white/25 flex flex-col overflow-hidden shadow-2xl"
+        >
           <div className="flex items-center justify-between px-3 py-2 border-b border-white/15">
             <span className="text-xs font-black text-rose-100">💬 Trò chuyện</span>
             <button
               type="button"
               onClick={() => setShowChat(false)}
+              aria-label="Đóng bảng trò chuyện"
               className="p-1 rounded-lg hover:bg-white/15 cursor-pointer"
             >
               <X className="w-3.5 h-3.5" />
@@ -736,6 +799,7 @@ export function TruthOrDareGame({
                 <button
                   key={emoji}
                   type="button"
+                  aria-label={`Thả cảm xúc ${emoji}`}
                   onClick={() => {
                     soundManager.playReaction();
                     void onSendReaction(emoji);
@@ -747,7 +811,7 @@ export function TruthOrDareGame({
               ))}
             </div>
           )}
-          <div className="flex-1 overflow-y-auto p-2 space-y-1.5 text-xs">
+          <div className="flex-1 min-h-0 overflow-y-auto p-2 space-y-1.5 text-xs">
             {chatMessages.length === 0 ? (
               <p className="text-white/55 text-center py-4">Chưa có tin nhắn nào</p>
             ) : (
@@ -764,10 +828,12 @@ export function TruthOrDareGame({
               value={chatInput}
               onChange={(e) => setChatInput(e.target.value)}
               placeholder="Nhắn gì đó..."
+              aria-label="Nhập tin nhắn trò chuyện"
               className="flex-1 min-w-0 px-2.5 py-1.5 rounded-xl bg-slate-900/70 border border-white/15 text-xs text-white placeholder:text-white/45 focus:outline-none focus:border-rose-300"
             />
             <button
               type="submit"
+              aria-label="Gửi tin nhắn"
               className="p-1.5 rounded-xl bg-rose-400 text-slate-950 font-black cursor-pointer"
             >
               <Send className="w-3.5 h-3.5" />

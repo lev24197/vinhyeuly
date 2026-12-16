@@ -283,6 +283,8 @@ export function XiDachGame({
   const chatEndRef = useRef<HTMLDivElement>(null);
   const hintTimerRef = useRef<number | null>(null);
   const ribbonTimerRef = useRef<number | null>(null);
+  const toastTimerRef = useRef<number | null>(null);
+  const copyTimerRef = useRef<number | null>(null);
   const lastRibbonKeyRef = useRef<string>('');
 
   // Clamp selectedBet whenever chips or round change
@@ -446,8 +448,22 @@ export function XiDachGame({
     return () => {
       if (hintTimerRef.current !== null) window.clearTimeout(hintTimerRef.current);
       if (ribbonTimerRef.current !== null) window.clearTimeout(ribbonTimerRef.current);
+      if (toastTimerRef.current !== null) window.clearTimeout(toastTimerRef.current);
+      if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
     };
   }, []);
+
+  // Escape closes Rules modal or Chat drawer cleanly
+  useEffect(() => {
+    if (!showRulesModal && !showChatDrawer) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      if (showRulesModal) setShowRulesModal(false);
+      else if (showChatDrawer) setShowChatDrawer(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [showRulesModal, showChatDrawer]);
 
   const canStandNow = useMemo(
     () => canXiDachPlayerStand(actingPlayer.hand, amIDealer),
@@ -465,7 +481,11 @@ export function XiDachGame({
 
   const showToast = useCallback((msg: string) => {
     setToastError(msg);
-    setTimeout(() => setToastError(null), 3000);
+    if (toastTimerRef.current !== null) window.clearTimeout(toastTimerRef.current);
+    toastTimerRef.current = window.setTimeout(() => {
+      setToastError(null);
+      toastTimerRef.current = null;
+    }, 3000);
   }, []);
 
   const dispatchAction = useCallback(
@@ -507,7 +527,11 @@ export function XiDachGame({
       // ignore
     }
     setCopiedInvite(true);
-    setTimeout(() => setCopiedInvite(false), 1800);
+    if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
+    copyTimerRef.current = window.setTimeout(() => {
+      setCopiedInvite(false);
+      copyTimerRef.current = null;
+    }, 1800);
   };
 
   const handleChatSubmit = (e: React.FormEvent) => {
@@ -729,6 +753,7 @@ export function XiDachGame({
             type="button"
             onClick={onLeave}
             title="Rời phòng"
+            aria-label="Rời phòng Xì Dách"
             className="p-1.5 rounded-lg bg-white border border-rose-200 text-rose-600 hover:bg-rose-50 transition cursor-pointer shrink-0"
           >
             <ArrowLeft className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
@@ -765,6 +790,7 @@ export function XiDachGame({
               type="button"
               onClick={() => void handleCopyInvite()}
               title="Sao chép link mời"
+              aria-label="Sao chép link mời phòng chơi"
               className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-white border border-rose-200 text-rose-600 hover:bg-rose-50 font-extrabold text-[11px] transition cursor-pointer"
             >
               {copiedInvite ? (
@@ -782,6 +808,8 @@ export function XiDachGame({
             type="button"
             onClick={() => void handleToggleFullscreen()}
             title={isFullscreen ? 'Thoát toàn màn hình' : 'Toàn màn hình'}
+            aria-label={isFullscreen ? 'Thoát toàn màn hình' : 'Bật toàn màn hình'}
+            aria-pressed={isFullscreen}
             className="p-1.5 rounded-lg bg-white border border-rose-200 text-slate-600 hover:bg-rose-50 transition cursor-pointer"
           >
             {isFullscreen ? (
@@ -795,6 +823,7 @@ export function XiDachGame({
             type="button"
             onClick={() => setShowRulesModal(true)}
             title="Luật Xì Dách"
+            aria-label="Mở luật chơi Xì Dách Việt Nam"
             className="p-1.5 rounded-lg bg-white border border-rose-200 text-slate-600 hover:bg-rose-50 transition cursor-pointer"
           >
             <HelpCircle className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
@@ -804,6 +833,8 @@ export function XiDachGame({
             type="button"
             onClick={() => setShowChatDrawer((v) => !v)}
             title="Chat & Nhật ký"
+            aria-label="Mở khung chat và nhật ký ván bài"
+            aria-expanded={showChatDrawer}
             className="relative p-1.5 rounded-lg bg-white border border-rose-200 text-rose-600 hover:bg-rose-50 transition cursor-pointer"
           >
             <MessageCircleHeart className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
@@ -818,6 +849,8 @@ export function XiDachGame({
             type="button"
             onClick={onToggleSound}
             title={soundEnabled ? 'Tắt âm thanh' : 'Bật âm thanh'}
+            aria-label={soundEnabled ? 'Tắt âm thanh trò chơi' : 'Bật âm thanh trò chơi'}
+            aria-pressed={soundEnabled}
             className="p-1.5 rounded-lg bg-white border border-rose-200 text-rose-600 hover:bg-rose-50 transition cursor-pointer"
           >
             {soundEnabled ? (
@@ -1121,6 +1154,8 @@ export function XiDachGame({
                           key={preset}
                           type="button"
                           disabled={disabled}
+                          aria-pressed={active}
+                          aria-label={`Chọn mức cược ${preset} Xu`}
                           onClick={() => setSelectedBet(preset)}
                           className={`px-2.5 sm:px-3 py-1 rounded-lg font-black text-[11px] sm:text-xs transition cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed ${
                             active
@@ -1137,6 +1172,7 @@ export function XiDachGame({
                   <button
                     type="button"
                     disabled={isSubmitting}
+                    aria-label={`Xác nhận đặt cược ${selectedBet} Xu`}
                     onClick={() =>
                       void dispatchAction({
                         type: 'PLACE_BET',
@@ -1160,6 +1196,7 @@ export function XiDachGame({
                       type="button"
                       onClick={handleSmartHint}
                       title="Gợi ý Rút hoặc Dằn bài thông minh"
+                      aria-label="Gợi ý Rút hoặc Dằn bài thông minh"
                       className="inline-flex items-center gap-1 px-2.5 min-[740px]:px-3 py-1.5 sm:py-2 [@media(max-height:500px)]:py-1 rounded-xl bg-amber-300 hover:bg-amber-200 border border-amber-100 text-slate-950 font-black text-[11px] min-[740px]:text-xs sm:text-sm shadow-md active:scale-95 transition cursor-pointer whitespace-nowrap"
                     >
                       <Lightbulb className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-amber-800 shrink-0" />
@@ -1168,6 +1205,7 @@ export function XiDachGame({
 
                     <button
                       type="button"
+                      aria-label="Rút thêm 1 lá bài"
                       disabled={
                         isSubmitting ||
                         actingPlayer.hand.length >= XIDACH_MAX_CARDS ||
@@ -1189,6 +1227,7 @@ export function XiDachGame({
 
                     <button
                       type="button"
+                      aria-label={amIDealer ? 'Nhà Cái xét bài tất cả' : 'Dằn bài giữ nguyên điểm'}
                       disabled={isSubmitting || !canStandNow}
                       onClick={() =>
                         void dispatchAction({
@@ -1227,6 +1266,7 @@ export function XiDachGame({
                 <>
                   <button
                     type="button"
+                    aria-label="Chơi ván Xì Dách tiếp theo và đổi Nhà Cái"
                     disabled={isSubmitting}
                     onClick={() =>
                       void dispatchAction({
@@ -1242,6 +1282,7 @@ export function XiDachGame({
 
                   <button
                     type="button"
+                    aria-label="Chơi lại với 1000 Xu mới"
                     disabled={isSubmitting}
                     onClick={() =>
                       void dispatchAction({
@@ -1258,6 +1299,7 @@ export function XiDachGame({
                   {isHost && (
                     <button
                       type="button"
+                      aria-label="Quay về sảnh chờ phòng chơi"
                       onClick={() => void onBackToLobby()}
                       className="inline-flex items-center gap-1 px-3 py-1.5 sm:py-2 [@media(max-height:500px)]:py-1 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 font-extrabold text-xs shadow-sm cursor-pointer"
                     >
@@ -1279,6 +1321,9 @@ export function XiDachGame({
           onClick={() => setShowChatDrawer(false)}
         >
           <aside
+            role="dialog"
+            aria-modal="true"
+            aria-label="Khung chat và nhật ký Xì Dách"
             onClick={(e) => e.stopPropagation()}
             className="w-[295px] sm:w-[340px] max-w-[88vw] h-full bg-white shadow-2xl border-l border-rose-200 flex flex-col animate-pop-in"
           >
@@ -1289,6 +1334,7 @@ export function XiDachGame({
               </span>
               <button
                 type="button"
+                aria-label="Đóng khung chat và nhật ký"
                 onClick={() => setShowChatDrawer(false)}
                 className="p-1 rounded-lg hover:bg-rose-100 text-slate-500 cursor-pointer"
               >
@@ -1377,6 +1423,7 @@ export function XiDachGame({
                 >
                   <input
                     type="text"
+                    aria-label="Nhập tin nhắn trò chuyện"
                     value={chatInput}
                     onChange={(e) => setChatInput(e.target.value)}
                     placeholder="Nhắn trêu Nhà Cái..."
@@ -1385,6 +1432,7 @@ export function XiDachGame({
                   />
                   <button
                     type="submit"
+                    aria-label="Gửi tin nhắn"
                     className="px-3 py-1.5 rounded-xl bg-rose-500 hover:bg-rose-600 text-white transition cursor-pointer"
                   >
                     <Send className="w-3.5 h-3.5" />
@@ -1415,6 +1463,9 @@ export function XiDachGame({
           onClick={() => setShowRulesModal(false)}
         >
           <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Luật Xì Dách Việt Nam Chuẩn"
             onClick={(e) => e.stopPropagation()}
             className="bg-white rounded-3xl max-w-lg w-full max-h-[88dvh] overflow-y-auto p-5 shadow-2xl border-2 border-rose-200 space-y-3 animate-pop-in"
           >
@@ -1424,6 +1475,7 @@ export function XiDachGame({
               </h3>
               <button
                 type="button"
+                aria-label="Đóng luật chơi Xì Dách"
                 onClick={() => setShowRulesModal(false)}
                 className="p-1.5 rounded-xl hover:bg-rose-50 cursor-pointer"
               >

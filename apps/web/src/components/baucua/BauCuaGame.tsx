@@ -126,6 +126,7 @@ export function BauCuaGame({
   const prevHistoryRoundRef = useRef<number>(latestHistoryRound);
   const rollTimerRef = useRef<number | null>(null);
   const ribbonTimerRef = useRef<number | null>(null);
+  const copyTimerRef = useRef<number | null>(null);
   const lastBetsByPlayerRef = useRef<Map<string, Partial<Record<BauCuaSymbol, number>>>>(new Map());
   const prevChatCountRef = useRef<number>(snapshot.chat.length);
   const seenReactionIdsRef = useRef<Set<string>>(
@@ -147,10 +148,32 @@ export function BauCuaGame({
     }
   };
 
+  const clearCopyTimer = () => {
+    if (copyTimerRef.current !== null) {
+      window.clearTimeout(copyTimerRef.current);
+      copyTimerRef.current = null;
+    }
+  };
+
   useEffect(() => () => {
     clearRollTimer();
     clearRibbonTimer();
+    clearCopyTimer();
   }, []);
+
+  // Dismiss rules modal or chat drawer cleanly on Escape
+  useEffect(() => {
+    if (!showRulesModal && !showChatDrawer) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        if (showRulesModal) setShowRulesModal(false);
+        else if (showChatDrawer) setShowChatDrawer(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [showRulesModal, showChatDrawer]);
 
   // Ensure spinning & callout ribbons stop cleanly whenever a fresh betting round begins
   useEffect(() => {
@@ -309,7 +332,11 @@ export function BauCuaGame({
     const url = buildInviteUrl(snapshot.roomCode, mode, customServerUrl);
     navigator.clipboard?.writeText(url).catch(() => {});
     setCopiedInvite(true);
-    window.setTimeout(() => setCopiedInvite(false), 1800);
+    clearCopyTimer();
+    copyTimerRef.current = window.setTimeout(() => {
+      copyTimerRef.current = null;
+      setCopiedInvite(false);
+    }, 1800);
   };
 
   const dispatchAction = async (action: BauCuaAction) => {
@@ -470,6 +497,7 @@ export function BauCuaGame({
             onClick={onLeave}
             className="flex items-center gap-1 rounded-lg bg-white/10 hover:bg-white/20 px-2 py-1 text-xs font-bold transition cursor-pointer"
             title="Rời phòng"
+            aria-label="Rời phòng Bầu Cua 3D"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
             <span className="hidden sm:inline">Thoát</span>
@@ -485,6 +513,7 @@ export function BauCuaGame({
             <button
               type="button"
               onClick={handleCopyInvite}
+              aria-label={`Sao chép link mời phòng ${snapshot.roomCode}`}
               className="hidden sm:flex items-center gap-1 rounded-lg bg-amber-400/20 hover:bg-amber-400/30 border border-amber-300/30 px-2 py-1 text-[11px] font-bold text-amber-100 transition cursor-pointer"
             >
               {copiedInvite ? <Check className="w-3 h-3" /> : <Link2 className="w-3 h-3" />}
@@ -542,7 +571,7 @@ export function BauCuaGame({
             type="button"
             onClick={handleToggleFullscreen}
             className="hidden sm:flex items-center justify-center rounded-lg bg-white/10 hover:bg-white/20 p-1.5 transition cursor-pointer"
-            aria-label="Toàn màn hình"
+            aria-label={isFullscreen ? 'Thoát toàn màn hình' : 'Bật toàn màn hình'}
           >
             {isFullscreen ? <Minimize2 className="w-3.5 h-3.5" /> : <Maximize2 className="w-3.5 h-3.5" />}
           </button>
@@ -576,7 +605,10 @@ export function BauCuaGame({
 
       {/* Transient error toast */}
       {actionError && (
-        <div className="fixed top-11 left-1/2 -translate-x-1/2 z-50 rounded-full bg-rose-600/95 border border-rose-300/40 px-3.5 py-1 text-xs font-extrabold text-white shadow-lg">
+        <div
+          role="status"
+          className="fixed top-11 left-1/2 -translate-x-1/2 z-50 rounded-full bg-rose-600/95 border border-rose-300/40 px-3.5 py-1 text-xs font-extrabold text-white shadow-lg"
+        >
           ⚠️ {actionError}
         </div>
       )}
@@ -652,6 +684,7 @@ export function BauCuaGame({
                   type="button"
                   disabled={!canBet}
                   onClick={() => void handlePlaceBet(sym.id)}
+                  aria-label={`Đặt ${Math.min(selectedChip, activePlayer?.chips ?? 0)} Xu vào cửa ${sym.name}${myDoorBet > 0 ? `, hiện đã đặt ${myDoorBet} Xu` : ''}`}
                   className={`group relative flex flex-col items-center justify-center rounded-2xl border-2 px-1.5 py-1 transition-all duration-150 overflow-hidden ${
                     isHit
                       ? 'anim-tile-pop anim-cell-ripple border-amber-300 bg-gradient-to-b from-amber-500/40 via-rose-900/65 to-slate-950/85 shadow-[0_0_22px_rgba(251,191,36,0.55)] scale-[1.01]'
@@ -711,7 +744,7 @@ export function BauCuaGame({
             className="shrink-0 flex flex-wrap sm:flex-nowrap items-center justify-between gap-1.5 rounded-xl bg-slate-950/65 border border-white/15 px-2 py-1.5"
           >
             {/* Chip Denomination Pills */}
-            <div className="flex items-center gap-1">
+            <div role="group" aria-label="Chọn mức xu đặt cược" className="flex items-center gap-1">
               <span className="hidden md:inline-flex items-center gap-1 text-[10px] font-bold text-amber-200/80 mr-0.5">
                 <Coins className="w-3.5 h-3.5 text-amber-300" />
                 Mức:
@@ -723,6 +756,8 @@ export function BauCuaGame({
                     key={chip}
                     type="button"
                     disabled={state.phase !== 'betting'}
+                    aria-pressed={isSelected}
+                    aria-label={`Chọn mức cược ${chip} Xu`}
                     onClick={() => {
                       soundManager.playStone();
                       setSelectedChip(chip);
@@ -750,6 +785,7 @@ export function BauCuaGame({
                       disabled={isRebetting || (activePlayer?.chips ?? 0) <= 0}
                       onClick={() => void handleRebet()}
                       title="Đặt lại đúng các cửa ván trước"
+                      aria-label="Cược lại đúng các cửa ván trước"
                       className="inline-flex items-center gap-1 rounded-xl bg-violet-500/35 hover:bg-violet-500/50 border border-violet-300/60 disabled:opacity-40 px-2.5 py-1.5 text-[11px] font-black text-violet-100 transition cursor-pointer active:scale-95 whitespace-nowrap"
                     >
                       <span>⚡</span>
@@ -760,6 +796,7 @@ export function BauCuaGame({
                     type="button"
                     disabled={myTotalBet <= 0 || Boolean(activePlayer?.ready)}
                     onClick={() => void handleClearBets()}
+                    aria-label="Xóa toàn bộ xu đã đặt cược"
                     className="inline-flex items-center gap-1 rounded-xl bg-white/10 hover:bg-white/20 disabled:opacity-40 px-2.5 py-1.5 text-[11px] font-extrabold text-white transition cursor-pointer"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
@@ -769,6 +806,11 @@ export function BauCuaGame({
                     type="button"
                     disabled={Boolean(activePlayer?.ready)}
                     onClick={() => void handleReadyRoll()}
+                    aria-label={
+                      activePlayer?.ready
+                        ? `Đang chờ người chơi khác sẵn sàng (${readyCount}/${state.players.length})`
+                        : 'Lắc bát Bầu Cua 3D'
+                    }
                     className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-amber-400 via-orange-400 to-rose-500 hover:brightness-110 disabled:opacity-55 px-3.5 py-1.5 text-xs font-black text-slate-950 shadow-lg transition cursor-pointer active:scale-95"
                   >
                     <Dices className="w-4 h-4" />
@@ -784,6 +826,7 @@ export function BauCuaGame({
                     onClick={() => void handleResetGame()}
                     className="inline-flex items-center gap-1 rounded-xl bg-white/10 hover:bg-white/20 px-2.5 py-1.5 text-[11px] font-bold text-white transition cursor-pointer"
                     title="Chơi lại từ đầu"
+                    aria-label="Chơi lại Bầu Cua từ đầu"
                   >
                     <RotateCcw className="w-3.5 h-3.5" />
                     <span className="hidden sm:inline">Reset</span>
@@ -791,6 +834,7 @@ export function BauCuaGame({
                   <button
                     type="button"
                     onClick={() => void handleNextRound()}
+                    aria-label="Chuyển sang ván Bầu Cua tiếp theo"
                     className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-emerald-400 to-teal-500 hover:brightness-110 px-3.5 py-1.5 text-xs font-black text-emerald-950 shadow-lg transition cursor-pointer active:scale-95"
                   >
                     <Sparkles className="w-4 h-4" />
@@ -964,15 +1008,23 @@ export function BauCuaGame({
 
       {/* Rules Modal (fixed z-50 so never clipped at 390px height) */}
       {showRulesModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/82 p-3">
-          <div className="w-full max-w-md max-h-[90dvh] overflow-y-auto rounded-2xl bg-slate-900 border border-amber-300/30 p-4 text-white shadow-2xl">
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/82 p-3"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Luật Chơi Bầu Cua Tôm Cá 3D"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setShowRulesModal(false);
+          }}
+        >
+          <div className="w-full max-w-md max-h-[92dvh] overflow-y-auto rounded-2xl bg-slate-900 border border-amber-300/30 p-4 text-white shadow-2xl">
             <div className="flex items-center justify-between mb-2">
               <h3 className="text-base font-black text-amber-300">🦀 Luật Chơi Bầu Cua Tôm Cá 3D</h3>
               <button
                 type="button"
                 onClick={() => setShowRulesModal(false)}
                 className="rounded-lg bg-white/10 hover:bg-white/20 p-1 cursor-pointer"
-                aria-label="Đóng"
+                aria-label="Đóng luật chơi Bầu Cua"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -989,12 +1041,23 @@ export function BauCuaGame({
 
       {/* Chat & Log Slide-Over Drawer */}
       {showChatDrawer && (
-        <div className="fixed inset-0 z-50 flex justify-end bg-slate-950/72">
+        <div
+          className="fixed inset-0 z-50 flex justify-end bg-slate-950/72"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Bảng Chat và Nhật Ký Bầu Cua"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setShowChatDrawer(false);
+          }}
+        >
           <div className="w-full max-w-xs h-full bg-slate-900 border-l border-white/15 flex flex-col p-3 text-white shadow-2xl">
             <div className="flex items-center justify-between pb-2 border-b border-white/10">
-              <div className="flex items-center gap-1">
+              <div className="flex items-center gap-1" role="tablist" aria-label="Chọn mục Chat hoặc Nhật ký">
                 <button
                   type="button"
+                  role="tab"
+                  aria-selected={drawerTab === 'chat'}
+                  aria-label="Xem tin nhắn trò chuyện"
                   onClick={() => setDrawerTab('chat')}
                   className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-extrabold cursor-pointer ${
                     drawerTab === 'chat' ? 'bg-amber-400 text-amber-950' : 'bg-white/10 text-white/75'
@@ -1005,6 +1068,9 @@ export function BauCuaGame({
                 </button>
                 <button
                   type="button"
+                  role="tab"
+                  aria-selected={drawerTab === 'logs'}
+                  aria-label="Xem nhật ký ván đấu"
                   onClick={() => setDrawerTab('logs')}
                   className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-extrabold cursor-pointer ${
                     drawerTab === 'logs' ? 'bg-amber-400 text-amber-950' : 'bg-white/10 text-white/75'
@@ -1018,7 +1084,7 @@ export function BauCuaGame({
                 type="button"
                 onClick={() => setShowChatDrawer(false)}
                 className="rounded-lg bg-white/10 hover:bg-white/20 p-1 cursor-pointer"
-                aria-label="Đóng"
+                aria-label="Đóng bảng chat và nhật ký"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -1046,12 +1112,13 @@ export function BauCuaGame({
                     onChange={(e) => setChatText(e.target.value)}
                     placeholder="Nhắn gì đó..."
                     maxLength={140}
+                    aria-label="Nhập tin nhắn trò chuyện"
                     className="flex-1 rounded-xl bg-white/10 border border-white/15 px-2.5 py-1.5 text-xs text-white placeholder:text-white/45 focus:outline-none focus:border-amber-300"
                   />
                   <button
                     type="submit"
                     className="rounded-xl bg-amber-400 hover:bg-amber-300 text-amber-950 px-2.5 py-1.5 cursor-pointer"
-                    aria-label="Gửi"
+                    aria-label="Gửi tin nhắn"
                   >
                     <Send className="w-3.5 h-3.5" />
                   </button>

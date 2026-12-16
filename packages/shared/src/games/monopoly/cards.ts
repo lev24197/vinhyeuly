@@ -161,7 +161,7 @@ export const COMMUNITY_CARDS: CardDefinition[] = [
     deck: 'community',
     title: 'Lì Xì Đầu Xuân May Mắn',
     description: 'Nhận bao lì xì đỏ chói trị giá 100 Xu!',
-    emoji: '🧧',
+    emoji: '🎊',
     effect: { kind: 'money', amount: 100 },
   },
   {
@@ -193,7 +193,7 @@ export const COMMUNITY_CARDS: CardDefinition[] = [
     deck: 'community',
     title: 'Gắp Thú Bông Trúng Đậm',
     description: 'Gắp trúng gấu bông siêu to ở siêu thị, nhận 10 Xu thưởng vui.',
-    emoji: '🧸',
+    emoji: '🐻',
     effect: { kind: 'money', amount: 10 },
   },
   {
@@ -217,7 +217,7 @@ export const COMMUNITY_CARDS: CardDefinition[] = [
     deck: 'community',
     title: 'Mải Ngắm Hoàng Hôn — Trễ Phà!',
     description: 'Đi thẳng ra Đảo Hoang chờ chuyến phà hôm sau (không qua Khởi Hành).',
-    emoji: '🌅',
+    emoji: '🌇',
     effect: { kind: 'go_to_jail' },
   },
   {
@@ -233,7 +233,7 @@ export const COMMUNITY_CARDS: CardDefinition[] = [
     deck: 'community',
     title: 'Thư Giãn Spa Thảo Dược',
     description: 'Tận hưởng buổi massage ấm áp sau chuyến đi dài: trả 50 Xu.',
-    emoji: '🧖',
+    emoji: '🌿',
     effect: { kind: 'money', amount: -50 },
   },
   {

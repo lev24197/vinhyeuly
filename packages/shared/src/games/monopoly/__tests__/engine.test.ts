@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import {
+  ALL_CARDS_BY_ID,
+  BAIL_AMOUNT,
   BOARD_TILES,
+  CHANCE_CARDS,
+  COMMUNITY_CARDS,
   applyMonopolyAction,
   calculatePlayerNetWorth,
   calculateRent,
@@ -10,12 +14,17 @@ import {
   canUnmortgageProperty,
   createInitialMonopolyState,
   getNextBotAction,
+  type MonopolyState,
   type RngProvider,
 } from '../../../index.js';
 
-function createSeededRng(diceQueue: number[], startTime = 1700000000000): RngProvider {
+function createSeededRng(
+  diceQueue: number[],
+  startTime = 1700000000000,
+  initialSeed = 42
+): RngProvider {
   let idx = 0;
-  let floatSeed = 42;
+  let floatSeed = initialSeed;
   let tick = startTime;
   return {
     rollDie: () => {
@@ -34,6 +43,40 @@ function createSeededRng(diceQueue: number[], startTime = 1700000000000): RngPro
       return tick;
     },
   };
+}
+
+function findStrictTofuCodepoints(text: string): string[] {
+  const hits: string[] = [];
+  for (const ch of text) {
+    const cp = ch.codePointAt(0)!;
+    if ((cp >= 0x1f000 && cp <= 0x1f0ce) || (cp >= 0x1f9c0 && cp <= 0x1f9ff) || cp >= 0x1fa00) {
+      hits.push(`${ch} (U+${cp.toString(16).toUpperCase()})`);
+    }
+  }
+  return hits;
+}
+
+function assertFiniteMonopolyInvariants(state: MonopolyState): void {
+  expect(Number.isFinite(state.freeParkingPot)).toBe(true);
+  expect(Number.isInteger(state.freeParkingPot)).toBe(true);
+  expect(state.freeParkingPot).toBeGreaterThanOrEqual(0);
+  expect(state.chanceDeck).toHaveLength(CHANCE_CARDS.length);
+  expect(state.communityDeck).toHaveLength(COMMUNITY_CARDS.length);
+
+  for (const p of state.players) {
+    expect(Number.isFinite(p.money)).toBe(true);
+    expect(Number.isInteger(p.money)).toBe(true);
+    expect(p.money).toBeGreaterThanOrEqual(0);
+    expect(Number.isInteger(p.position)).toBe(true);
+    expect(p.position).toBeGreaterThanOrEqual(0);
+    expect(p.position).toBeLessThan(BOARD_TILES.length);
+    expect(p.jailTurns).toBeGreaterThanOrEqual(0);
+    expect(p.jailTurns).toBeLessThanOrEqual(3);
+    expect(p.jailFreeCards).toBeGreaterThanOrEqual(0);
+    const worth = calculatePlayerNetWorth(state, p.id);
+    expect(Number.isFinite(worth)).toBe(true);
+    expect(worth).toBeGreaterThanOrEqual(0);
+  }
 }
 
 const twoPlayers = [
@@ -307,5 +350,252 @@ describe('Monopoly Engine — Hành Trình Yêu Thương', () => {
     expect(state.players[1].inJail).toBe(false);
     expect(state.players[1].position).toBe(18); // Đà Nẵng
     expect(state.mustRollAgain).toBe(false); // escaping jail on doubles does not grant extra turn
+  });
+
+  it('Gold-Master card deck audit: unique titles/descriptions/emojis, valid effects, balanced economy & strict zero-tofu', () => {
+    const allCards = [...CHANCE_CARDS, ...COMMUNITY_CARDS];
+    expect(CHANCE_CARDS).toHaveLength(16);
+    expect(COMMUNITY_CARDS).toHaveLength(16);
+    expect(Object.keys(ALL_CARDS_BY_ID)).toHaveLength(32);
+
+    const ids = new Set<string>();
+    const titles = new Set<string>();
+    const descriptions = new Set<string>();
+    const emojis = new Set<string>();
+    const placeholderRe = /\b(todo|fixme|tbd|placeholder|lorem)\b/i;
+
+    for (const card of allCards) {
+      expect(ALL_CARDS_BY_ID[card.id]).toBe(card);
+      expect(card.deck).toBe(CHANCE_CARDS.includes(card) ? 'chance' : 'community');
+
+      const normTitle = card.title.normalize('NFC').trim().toLowerCase();
+      const normDesc = card.description.normalize('NFC').trim().toLowerCase();
+      expect(card.title.trim().length).toBeGreaterThanOrEqual(6);
+      expect(card.description.trim().length).toBeGreaterThanOrEqual(16);
+      expect(card.emoji.trim().length).toBeGreaterThan(0);
+
+      expect(ids.has(card.id), `Duplicate card id: ${card.id}`).toBe(false);
+      expect(titles.has(normTitle), `Duplicate card title: ${card.title}`).toBe(false);
+      expect(descriptions.has(normDesc), `Duplicate card desc: ${card.description}`).toBe(false);
+      expect(emojis.has(card.emoji), `Duplicate card emoji: ${card.emoji}`).toBe(false);
+      ids.add(card.id);
+      titles.add(normTitle);
+      descriptions.add(normDesc);
+      emojis.add(card.emoji);
+
+      expect(placeholderRe.test(card.title)).toBe(false);
+      expect(placeholderRe.test(card.description)).toBe(false);
+
+      expect(findStrictTofuCodepoints(card.title), `Tofu in title of ${card.id}`).toEqual([]);
+      expect(findStrictTofuCodepoints(card.description), `Tofu in desc of ${card.id}`).toEqual([]);
+      expect(findStrictTofuCodepoints(card.emoji), `Tofu in emoji of ${card.id}`).toEqual([]);
+
+      // Validate effect integrity against BOARD_TILES
+      switch (card.effect.kind) {
+        case 'money':
+          expect(Number.isInteger(card.effect.amount)).toBe(true);
+          expect(card.effect.amount).not.toBe(0);
+          expect(Math.abs(card.effect.amount)).toBeGreaterThanOrEqual(10);
+          expect(Math.abs(card.effect.amount)).toBeLessThanOrEqual(500);
+          break;
+        case 'move_to':
+          expect(Number.isInteger(card.effect.tileIndex)).toBe(true);
+          expect(card.effect.tileIndex).toBeGreaterThanOrEqual(0);
+          expect(card.effect.tileIndex).toBeLessThan(BOARD_TILES.length);
+          expect(BOARD_TILES[card.effect.tileIndex]).toBeDefined();
+          break;
+        case 'move_relative':
+          expect(Number.isInteger(card.effect.steps)).toBe(true);
+          expect(card.effect.steps).not.toBe(0);
+          break;
+        case 'move_nearest':
+          expect(['railroad', 'utility']).toContain(card.effect.tileType);
+          break;
+        case 'each_player_pays_you':
+        case 'pay_each_player':
+          expect(Number.isInteger(card.effect.amount)).toBe(true);
+          expect(card.effect.amount).toBeGreaterThan(0);
+          break;
+        case 'repairs':
+          expect(card.effect.perHouse).toBeGreaterThan(0);
+          expect(card.effect.perHotel).toBeGreaterThan(card.effect.perHouse);
+          break;
+        case 'go_to_jail':
+        case 'jail_free':
+          break;
+      }
+    }
+
+    // Balanced deck composition across both Cơ Hội & Khí Vận
+    for (const deck of [CHANCE_CARDS, COMMUNITY_CARDS]) {
+      expect(deck.some((c) => c.effect.kind === 'money' && c.effect.amount > 0)).toBe(true);
+      expect(deck.some((c) => c.effect.kind === 'money' && c.effect.amount < 0)).toBe(true);
+      expect(deck.some((c) => c.effect.kind === 'go_to_jail')).toBe(true);
+      expect(deck.some((c) => c.effect.kind === 'jail_free')).toBe(true);
+      expect(deck.some((c) => c.effect.kind === 'repairs')).toBe(true);
+    }
+
+    // Also guard all 40 board tiles against strict tofu
+    for (const tile of BOARD_TILES) {
+      expect(findStrictTofuCodepoints(`${tile.name} ${tile.subtitle ?? ''} ${tile.emoji}`)).toEqual(
+        []
+      );
+    }
+  });
+
+  it('executes every single Chance & Community Chest card cleanly with finite balances', () => {
+    for (const card of [...CHANCE_CARDS, ...COMMUNITY_CARDS]) {
+      const rng = createSeededRng([1, 2]); // sum = 3
+      let state = createInitialMonopolyState(twoPlayers, { freeParkingBonus: true }, rng);
+
+      // Give Vinh a brown monopoly with 2 houses + a hotel on tile 3 so repair cards charge real Xu,
+      // and give Ly Ga Đà Nẵng (15) & Điện Mặt Trời (12) so move_nearest tests real rent multipliers.
+      state.properties[1].ownerId = 'vinh';
+      state.properties[1].houses = 2;
+      state.properties[3].ownerId = 'vinh';
+      state.properties[3].houses = 5;
+      state.properties[12].ownerId = 'ly';
+      state.properties[15].ownerId = 'ly';
+
+      if (card.deck === 'chance') {
+        state.players[0].position = 4; // +3 -> tile 7 (Cơ Hội)
+        state.chanceDeck = [card.id, ...state.chanceDeck.filter((id) => id !== card.id)];
+      } else {
+        state.players[0].position = 39; // +3 -> tile 2 (Khí Vận), crossing Go
+        state.communityDeck = [card.id, ...state.communityDeck.filter((id) => id !== card.id)];
+      }
+
+      const rollRes = applyMonopolyAction(state, { type: 'ROLL_DICE', playerId: 'vinh' }, rng);
+      expect(rollRes.ok, `Card ${card.id} failed on draw`).toBe(true);
+      state = rollRes.state;
+      expect(state.activeCard?.card.id).toBe(card.id);
+      assertFiniteMonopolyInvariants(state);
+
+      // Dismiss card cleanly
+      const dismissRes = applyMonopolyAction(state, { type: 'DISMISS_CARD', playerId: 'vinh' }, rng);
+      expect(dismissRes.ok).toBe(true);
+      expect(dismissRes.state.activeCard).toBeNull();
+    }
+  });
+
+  it('handles 3-turn forced jail bail, all-pass auction, invalid bids, mortgaged rent-free landing & debt liquidation', () => {
+    // 1. All-pass auction leaves property unowned and rejects invalid bids
+    const rngAuction = createSeededRng([1, 2]); // tile 3 Bến Tre
+    let s1 = createInitialMonopolyState(twoPlayers, undefined, rngAuction);
+    s1 = applyMonopolyAction(s1, { type: 'ROLL_DICE', playerId: 'vinh' }, rngAuction).state;
+    s1 = applyMonopolyAction(s1, { type: 'START_AUCTION', playerId: 'vinh' }, rngAuction).state;
+    expect(s1.phase).toBe('auction');
+
+    // Bid below minIncrement rejected
+    const badLow = applyMonopolyAction(s1, { type: 'BID_AUCTION', playerId: 'ly', amount: 5 }, rngAuction);
+    expect(badLow.ok).toBe(false);
+    // Bid above player's cash rejected
+    const badHigh = applyMonopolyAction(
+      s1,
+      { type: 'BID_AUCTION', playerId: 'ly', amount: 99999 },
+      rngAuction
+    );
+    expect(badHigh.ok).toBe(false);
+
+    // Both players pass -> unowned & turn_end
+    s1 = applyMonopolyAction(s1, { type: 'PASS_AUCTION', playerId: 'ly' }, rngAuction).state;
+    s1 = applyMonopolyAction(s1, { type: 'PASS_AUCTION', playerId: 'vinh' }, rngAuction).state;
+    expect(s1.phase).toBe('turn_end');
+    expect(s1.auction).toBeNull();
+    expect(s1.properties[3].ownerId).toBeNull();
+
+    // 2. Jail 3 consecutive failed non-double rolls -> forced 50 Xu bail + movement on turn 3
+    const rngJail = createSeededRng([1, 2, 1, 3, 2, 4]);
+    let s2 = createInitialMonopolyState(twoPlayers, { freeParkingBonus: true }, rngJail);
+    s2.players[0].inJail = true;
+    s2.players[0].position = 10;
+
+    // Turn 1 fail
+    s2 = applyMonopolyAction(s2, { type: 'ROLL_DICE', playerId: 'vinh' }, rngJail).state;
+    expect(s2.players[0].inJail).toBe(true);
+    expect(s2.players[0].jailTurns).toBe(1);
+    s2.phase = 'rolling'; // jump back to Vinh's next turn
+
+    // Turn 2 fail
+    s2 = applyMonopolyAction(s2, { type: 'ROLL_DICE', playerId: 'vinh' }, rngJail).state;
+    expect(s2.players[0].inJail).toBe(true);
+    expect(s2.players[0].jailTurns).toBe(2);
+    s2.phase = 'rolling';
+
+    // Turn 3 fail -> auto-bail 50 Xu to Free Parking pot & advance 2+4=6 steps to tile 16 (Huế)
+    s2 = applyMonopolyAction(s2, { type: 'ROLL_DICE', playerId: 'vinh' }, rngJail).state;
+    expect(s2.players[0].inJail).toBe(false);
+    expect(s2.players[0].jailTurns).toBe(0);
+    expect(s2.players[0].position).toBe(16);
+    expect(s2.players[0].money).toBe(1500 - BAIL_AMOUNT);
+    expect(s2.freeParkingPot).toBe(BAIL_AMOUNT);
+
+    // 3. Debt recovery via mortgage + PAY_DEBT (and mortgaged property charges 0 rent)
+    const rngDebt = createSeededRng([1, 2]); // Ly moves 36 -> 39 (TP.HCM)
+    let s3 = createInitialMonopolyState(twoPlayers, undefined, rngDebt);
+    s3.currentPlayerIndex = 1;
+    s3.players[1].position = 36;
+    s3.players[1].money = 20;
+    s3.properties[34].ownerId = 'ly'; // Đà Lạt mortgageValue = 160
+    s3.properties[39].ownerId = 'vinh'; // TP.HCM rent = 50
+
+    s3 = applyMonopolyAction(s3, { type: 'ROLL_DICE', playerId: 'ly' }, rngDebt).state;
+    expect(s3.phase).toBe('resolving_debt');
+    expect(s3.debt?.amount).toBe(50);
+
+    // Raise 160 Xu by mortgaging Đà Lạt, then pay debt cleanly
+    s3 = applyMonopolyAction(s3, { type: 'MORTGAGE_PROPERTY', playerId: 'ly', tileIndex: 34 }, rngDebt).state;
+    expect(s3.players[1].money).toBe(180);
+    const payRes = applyMonopolyAction(s3, { type: 'PAY_DEBT', playerId: 'ly' }, rngDebt);
+    expect(payRes.ok).toBe(true);
+    expect(payRes.state.phase).toBe('turn_end');
+    expect(payRes.state.debt).toBeNull();
+    expect(payRes.state.players[1].money).toBe(130);
+    expect(payRes.state.players[0].money).toBe(1550);
+    assertFiniteMonopolyInvariants(payRes.state);
+  });
+
+  it('maintains zero NaN/Infinity balances and zero stalls across 6 multi-seed 2-Bot & 4-Bot simulations', () => {
+    const scenarios = [
+      { seed: 101, count: 2, maxRounds: 14 },
+      { seed: 202, count: 2, maxRounds: 14 },
+      { seed: 303, count: 2, maxRounds: 14 },
+      { seed: 404, count: 4, maxRounds: 10 },
+      { seed: 505, count: 4, maxRounds: 10 },
+      { seed: 606, count: 4, maxRounds: 10 },
+    ];
+
+    const roster = [
+      { id: 'b1', name: 'Bot Gấu', avatarId: 'bear', color: '#E11D48', isBot: true },
+      { id: 'b2', name: 'Bot Thỏ', avatarId: 'bunny', color: '#EA580C', isBot: true },
+      { id: 'b3', name: 'Bot Mèo', avatarId: 'cat', color: '#2563EB', isBot: true },
+      { id: 'b4', name: 'Bot Cáo', avatarId: 'fox', color: '#059669', isBot: true },
+    ];
+
+    for (const { seed, count, maxRounds } of scenarios) {
+      const rng = createSeededRng([], 1700000000000 + seed * 10000, seed);
+      let state = createInitialMonopolyState(
+        roster.slice(0, count),
+        { mode: 'quick', maxRounds, freeParkingBonus: true, auctionEnabled: true },
+        rng
+      );
+
+      let steps = 0;
+      while (state.phase !== 'game_over' && steps < 900) {
+        const action = getNextBotAction(state);
+        expect(action, `Bot stalled on seed=${seed} step=${steps} phase=${state.phase}`).not.toBeNull();
+        const res = applyMonopolyAction(state, action!, rng);
+        expect(res.ok, `Action ${action?.type} rejected on seed=${seed}: ${res.error}`).toBe(true);
+        state = res.state;
+        assertFiniteMonopolyInvariants(state);
+        steps++;
+      }
+
+      expect(state.phase, `Seed ${seed} did not finish within 900 steps`).toBe('game_over');
+      expect(state.winnerId).not.toBeNull();
+      const winner = state.players.find((p) => p.id === state.winnerId);
+      expect(winner?.bankrupt).toBe(false);
+      expect(calculatePlayerNetWorth(state, state.winnerId!)).toBeGreaterThan(0);
+    }
   });
 });

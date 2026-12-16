@@ -485,6 +485,17 @@ export function RhythmTapGame({
     ];
   }, []);
 
+  const activePadTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (activePadTimerRef.current !== null) {
+        window.clearTimeout(activePadTimerRef.current);
+        activePadTimerRef.current = null;
+      }
+    };
+  }, []);
+
   const handleLaneTap = useCallback(
     (lane: RhythmLane) => {
       if (state.phase !== 'playing' || finishedDispatchedRef.current) return;
@@ -492,7 +503,13 @@ export function RhythmTapGame({
       const elapsedMs = now - runStartMsRef.current;
       laneFlashAtRef.current[lane] = now;
       setActivePad(lane);
-      window.setTimeout(() => setActivePad((cur) => (cur === lane ? null : cur)), 110);
+      if (activePadTimerRef.current !== null) {
+        window.clearTimeout(activePadTimerRef.current);
+      }
+      activePadTimerRef.current = window.setTimeout(() => {
+        activePadTimerRef.current = null;
+        setActivePad((cur) => (cur === lane ? null : cur));
+      }, 110);
 
       // Find closest unresolved note in this lane within hit window
       let bestNote: RhythmNote | null = null;

@@ -254,4 +254,40 @@ describe('Web 60fps Safari iOS Performance Budget CI Guards', () => {
 
     expect(hits).toEqual([]);
   });
+
+  it('has ZERO uncleaned requestAnimationFrame, setInterval, or setTimeout leaks across ALL 150+ Web Component TSX files', () => {
+    const tsxFiles = collectFiles(COMPONENTS_DIR, /\.tsx$/).filter(
+      (f) => !f.replace(/\\/g, '/').includes('/__tests__/')
+    );
+    expect(tsxFiles.length).toBeGreaterThanOrEqual(150);
+
+    const violations: string[] = [];
+    for (const file of tsxFiles) {
+      const activeCode = readFileSync(file, 'utf8')
+        .split(/\r?\n/)
+        .filter((line) => {
+          const trimmed = line.trim();
+          return (
+            !trimmed.startsWith('//') &&
+            !trimmed.startsWith('*') &&
+            !trimmed.startsWith('/*') &&
+            !trimmed.startsWith('{/*')
+          );
+        })
+        .join('\n');
+
+      const rel = relative(WEB_SRC_DIR, file).replace(/\\/g, '/');
+      if (/\brequestAnimationFrame\s*\(/.test(activeCode) && !/\bcancelAnimationFrame\s*\(/.test(activeCode)) {
+        violations.push(`${rel}: calls requestAnimationFrame() without cancelAnimationFrame()`);
+      }
+      if (/\bsetInterval\s*\(/.test(activeCode) && !/\bclearInterval\s*\(/.test(activeCode)) {
+        violations.push(`${rel}: calls setInterval() without clearInterval()`);
+      }
+      if (/\bsetTimeout\s*\(/.test(activeCode) && !/\bclearTimeout\s*\(/.test(activeCode)) {
+        violations.push(`${rel}: calls setTimeout() without clearTimeout()`);
+      }
+    }
+
+    expect(violations).toEqual([]);
+  });
 });

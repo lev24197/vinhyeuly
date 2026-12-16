@@ -1,7 +1,38 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Activity } from 'lucide-react';
-import { getThreePerfStats, type ThreePerfStats } from '../../three/ThreeStageManager';
 import { useEffectiveGraphicsProfile } from '../../three/quality';
+
+interface ThreePerfStats {
+  activeWebGLContexts: number;
+  webglFramesRendered: number;
+  activeWebGLLoops: number;
+}
+
+/**
+ * Reads live Three.js telemetry from window.__GG2D_PERF__ published by ThreeStageManager
+ * without statically importing Three.js into the Hub entry bundle.
+ */
+function readThreePerfStats(): ThreePerfStats {
+  try {
+    if (typeof window !== 'undefined') {
+      const stats = (window as unknown as { __GG2D_PERF__?: ThreePerfStats }).__GG2D_PERF__;
+      if (stats) {
+        return {
+          activeWebGLContexts: stats.activeWebGLContexts ?? 0,
+          webglFramesRendered: stats.webglFramesRendered ?? 0,
+          activeWebGLLoops: stats.activeWebGLLoops ?? 0,
+        };
+      }
+    }
+  } catch {
+    // Ignore restricted runtimes
+  }
+  return {
+    activeWebGLContexts: 0,
+    webglFramesRendered: 0,
+    activeWebGLLoops: 0,
+  };
+}
 
 export const FPS_HUD_STORAGE_KEY = 'gg2d_fps_hud_v1';
 const FPS_HUD_CHANGE_EVENT = 'gg2d:fps-hud-change';
@@ -109,7 +140,7 @@ function PerfMonitorPillActive() {
   const [sample, setSample] = useState<LivePerfSample>(() => ({
     fps: 60,
     avgFrameMs: 16.7,
-    three: getThreePerfStats(),
+    three: readThreePerfStats(),
   }));
 
   useEffect(() => {
@@ -138,7 +169,7 @@ function PerfMonitorPillActive() {
         setSample({
           fps,
           avgFrameMs,
-          three: getThreePerfStats(),
+          three: readThreePerfStats(),
         });
         frameCount = 0;
         frameTimeSum = 0;

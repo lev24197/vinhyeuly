@@ -221,15 +221,35 @@ export function PhomGame({
   const chatEndRef = useRef<HTMLDivElement | null>(null);
   const hintTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const ribbonTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const ribbonIdRef = useRef(0);
 
-  // Clean up timers on unmount
+  // Clean up all timers on unmount
   useEffect(() => {
     return () => {
       if (hintTimerRef.current) clearTimeout(hintTimerRef.current);
       if (ribbonTimerRef.current) clearTimeout(ribbonTimerRef.current);
+      if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
     };
   }, []);
+
+  // Escape closes chat drawer or clears selected card
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      if (chatOpen) {
+        setChatOpen(false);
+        return;
+      }
+      if (selectedCardId) {
+        setSelectedCardId(null);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [chatOpen, selectedCardId]);
 
   // Clear hint highlights & trigger dramatic 1.4s combo ribbons when event changes
   useEffect(() => {
@@ -316,7 +336,11 @@ export function PhomGame({
       const res = await onAction(action);
       if (!res.ok && res.error) {
         setToastError(res.error);
-        setTimeout(() => setToastError((cur) => (cur === res.error ? null : cur)), 2800);
+        if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+        toastTimerRef.current = setTimeout(() => {
+          setToastError((cur) => (cur === res.error ? null : cur));
+          toastTimerRef.current = null;
+        }, 2800);
       }
       return res;
     },
@@ -482,7 +506,11 @@ export function PhomGame({
       // ignore
     }
     setCopiedInvite(true);
-    setTimeout(() => setCopiedInvite(false), 1800);
+    if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+    copyTimerRef.current = setTimeout(() => {
+      setCopiedInvite(false);
+      copyTimerRef.current = null;
+    }, 1800);
   };
 
   const handleChatSubmit = async (e: FormEvent) => {
@@ -563,6 +591,7 @@ export function PhomGame({
             onClick={onLeave}
             className="p-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-emerald-100 transition cursor-pointer"
             title="Rời phòng"
+            aria-label="Rời phòng Phỏm Tá Lả"
           >
             <ArrowLeft className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
           </button>
@@ -582,6 +611,7 @@ export function PhomGame({
               onClick={handleCopyInvite}
               className="hidden md:inline-flex items-center gap-1 text-[11px] font-extrabold px-2 py-0.5 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 text-emerald-100 transition cursor-pointer"
               title="Sao chép link mời"
+              aria-label="Sao chép link mời phòng chơi"
             >
               {copiedInvite ? (
                 <Check className="w-3 h-3 text-emerald-300" />
@@ -626,6 +656,8 @@ export function PhomGame({
             }}
             className="relative p-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-emerald-100 transition cursor-pointer"
             title="Mở chat & cảm xúc"
+            aria-label="Mở khung trò chuyện và cảm xúc"
+            aria-expanded={chatOpen}
           >
             <MessageCircle className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
             {unreadChat > 0 && (
@@ -640,6 +672,8 @@ export function PhomGame({
             onClick={toggleFullscreen}
             className="p-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-emerald-100 transition cursor-pointer"
             title={isFullscreen ? 'Thoát toàn màn hình' : 'Toàn màn hình'}
+            aria-label={isFullscreen ? 'Thoát toàn màn hình' : 'Bật toàn màn hình'}
+            aria-pressed={isFullscreen}
           >
             {isFullscreen ? (
               <Minimize2 className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
@@ -653,6 +687,8 @@ export function PhomGame({
             onClick={onToggleSound}
             className="p-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-emerald-100 transition cursor-pointer"
             title={soundEnabled ? 'Tắt âm thanh' : 'Bật âm thanh'}
+            aria-label={soundEnabled ? 'Tắt âm thanh trò chơi' : 'Bật âm thanh trò chơi'}
+            aria-pressed={soundEnabled}
           >
             {soundEnabled ? (
               <Volume2 className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-amber-300" />
@@ -783,6 +819,7 @@ export function PhomGame({
                   : 'bg-gradient-to-br from-teal-800 to-emerald-950 border-emerald-400/35 opacity-90 cursor-default'
               }`}
               title="Bốc 1 lá từ Nọc"
+              aria-label={`Bốc 1 lá bài từ Nọc (còn ${state.deck.length} lá)`}
             >
               <div className="absolute inset-1 rounded-lg border border-amber-200/30 pointer-events-none" />
               <Layers className="w-4 h-4 sm:w-5 sm:h-5 [@media(max-height:500px)]:w-4 [@media(max-height:500px)]:h-4 text-amber-200/90 mb-0.5" />
@@ -816,6 +853,11 @@ export function PhomGame({
                       : 'anim-cell-ripple border-amber-300/80 cursor-default'
                   }`}
                   title={canEatNow ? 'Nhấn để Ăn Bài tạo Phỏm!' : 'Lá bài rác mới đánh'}
+                  aria-label={
+                    canEatNow
+                      ? `Ăn lá ${PHOM_RANK_LABELS[state.lastDiscard.card.rank]}${PHOM_SUIT_SYMBOLS[state.lastDiscard.card.suit]} để tạo Phỏm`
+                      : `Lá bài rác mới đánh ${PHOM_RANK_LABELS[state.lastDiscard.card.rank]}${PHOM_SUIT_SYMBOLS[state.lastDiscard.card.suit]}`
+                  }
                 >
                   <div
                     className={`text-left font-black text-xs sm:text-base [@media(max-height:500px)]:text-xs leading-none ${
@@ -928,6 +970,7 @@ export function PhomGame({
                 onClick={() => setSortBy((prev) => (prev === 'rank' ? 'suit' : 'rank'))}
                 className="inline-flex items-center gap-1 px-2 py-1 rounded-xl bg-white/10 hover:bg-white/20 text-[10px] sm:text-xs font-extrabold text-emerald-100 transition cursor-pointer shrink-0"
                 title="Đổi kiểu xếp bài (Số / Chất)"
+                aria-label="Đổi kiểu xếp bài trên tay"
               >
                 <ArrowUpDown className="w-3 h-3" />
                 <span>{sortBy === 'rank' ? '🔢 Số' : '♠️ Chất'}</span>
@@ -938,6 +981,7 @@ export function PhomGame({
                   onClick={handleSmartHint}
                   className="inline-flex items-center gap-1 px-2 py-1 rounded-xl bg-amber-300 hover:bg-amber-200 text-slate-950 text-[10px] sm:text-xs font-black transition cursor-pointer shrink-0"
                   title="Gợi ý nước đi thông minh"
+                  aria-label="Gợi ý nước đi thông minh"
                 >
                   <Lightbulb className="w-3 h-3 text-amber-800" />
                   <span>Gợi ý</span>
@@ -952,6 +996,7 @@ export function PhomGame({
                   <button
                     type="button"
                     disabled={state.deck.length === 0}
+                    aria-label={`Rút bài từ Nọc (còn ${state.deck.length} lá)`}
                     onClick={() =>
                       void dispatchAction({ type: 'DRAW_CARD', playerId: myPlayer.id })
                     }
@@ -964,6 +1009,7 @@ export function PhomGame({
                   <button
                     type="button"
                     disabled={!canEatNow}
+                    aria-label="Ăn lá bài rác để tạo Phỏm"
                     onClick={() =>
                       void dispatchAction({ type: 'EAT_CARD', playerId: myPlayer.id })
                     }
@@ -986,6 +1032,7 @@ export function PhomGame({
                   {!myPlayer.hasLaidMelds && (
                     <button
                       type="button"
+                      aria-label="Hạ Phỏm và gửi bài"
                       onClick={() =>
                         void dispatchAction({ type: 'AUTO_LAY_MELDS', playerId: myPlayer.id })
                       }
@@ -1001,6 +1048,7 @@ export function PhomGame({
                   {myPlayer.hasLaidMelds && sendableTargets.length > 0 && (
                     <button
                       type="button"
+                      aria-label="Gửi bài vào Phỏm đã hạ"
                       onClick={() => {
                         const target = selectedCardSendTarget ?? sendableTargets[0];
                         if (target) {
@@ -1016,6 +1064,7 @@ export function PhomGame({
                   <button
                     type="button"
                     disabled={!canDiscardSelected}
+                    aria-label="Đánh lá bài đã chọn"
                     onClick={() => void handleDiscardSelected()}
                     className="px-2.5 sm:px-4 py-1.5 rounded-xl bg-gradient-to-r from-[#FF6B8B] to-[#FF8E72] hover:brightness-110 disabled:opacity-40 text-white font-black text-xs sm:text-sm shadow-md transition cursor-pointer whitespace-nowrap"
                   >
@@ -1031,6 +1080,7 @@ export function PhomGame({
                   {myPlayer.hasLaidMelds && sendableTargets.length > 0 && (
                     <button
                       type="button"
+                      aria-label="Gửi bài vào Phỏm"
                       onClick={() => {
                         const target = selectedCardSendTarget ?? sendableTargets[0];
                         if (target) {
@@ -1045,6 +1095,7 @@ export function PhomGame({
                   <button
                     type="button"
                     disabled={!canDiscardSelected}
+                    aria-label="Đánh lá bài đã chọn"
                     onClick={() => void handleDiscardSelected()}
                     className="px-3 sm:px-5 py-1.5 rounded-xl bg-gradient-to-r from-[#FF6B8B] to-[#FF8E72] hover:brightness-110 disabled:opacity-40 text-white font-black text-xs sm:text-sm shadow-md transition cursor-pointer whitespace-nowrap"
                   >
@@ -1108,6 +1159,8 @@ export function PhomGame({
                   <button
                     key={card.id}
                     type="button"
+                    aria-pressed={isSelected}
+                    aria-label={`Lá ${PHOM_RANK_LABELS[card.rank]}${PHOM_SUIT_SYMBOLS[card.suit]}`}
                     onClick={() =>
                       setSelectedCardId((cur) => (cur === card.id ? null : card.id))
                     }
@@ -1189,7 +1242,12 @@ export function PhomGame({
         {/* ROUND OVER / Ù SUMMARY OVERLAY */}
         {state.phase === 'round_over' && (
           <div className="fixed inset-0 z-40 bg-black/75 flex items-center justify-center p-2 sm:p-4">
-            <div className="w-full max-w-lg max-h-[94dvh] overflow-y-auto bg-[#FFFDF9] text-[#2D1B2E] rounded-2xl sm:rounded-3xl border-4 border-amber-300 shadow-2xl p-3 sm:p-5 space-y-2.5 sm:space-y-3.5 animate-pop-in">
+            <div
+              role="dialog"
+              aria-modal="true"
+              aria-label={`Tổng kết ván Phỏm #${state.round}`}
+              className="w-full max-w-lg max-h-[94dvh] overflow-y-auto bg-[#FFFDF9] text-[#2D1B2E] rounded-2xl sm:rounded-3xl border-4 border-amber-300 shadow-2xl p-3 sm:p-5 space-y-2.5 sm:space-y-3.5 animate-pop-in"
+            >
               <div className="flex items-center justify-center gap-2.5">
                 <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-gradient-to-br from-amber-300 to-rose-400 flex items-center justify-center text-white shadow-md shrink-0">
                   <Trophy className="w-5 h-5 sm:w-7 sm:h-7" />
@@ -1279,6 +1337,7 @@ export function PhomGame({
               <div className="flex flex-wrap gap-1.5 sm:gap-2 pt-1">
                 <button
                   type="button"
+                  aria-label="Chơi ván Phỏm tiếp theo"
                   onClick={() =>
                     void dispatchAction({ type: 'NEXT_ROUND', playerId: myPlayer.id })
                   }
@@ -1288,6 +1347,7 @@ export function PhomGame({
                 </button>
                 <button
                   type="button"
+                  aria-label="Chơi lại Phỏm từ đầu"
                   onClick={() =>
                     void dispatchAction({ type: 'REMATCH', playerId: myPlayer.id })
                   }
@@ -1299,6 +1359,7 @@ export function PhomGame({
                 {isHost && (
                   <button
                     type="button"
+                    aria-label="Quay về phòng chờ"
                     onClick={() => void onBackToLobby()}
                     className="px-3 py-2 sm:py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-black text-xs sm:text-sm cursor-pointer"
                   >
@@ -1307,6 +1368,7 @@ export function PhomGame({
                 )}
                 <button
                   type="button"
+                  aria-label="Rời phòng Phỏm Tá Lả"
                   onClick={onLeave}
                   className="px-3 py-2 sm:py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 font-black text-xs sm:text-sm inline-flex items-center gap-1 cursor-pointer"
                 >
@@ -1327,12 +1389,18 @@ export function PhomGame({
             onClick={() => setChatOpen(false)}
             aria-hidden="true"
           />
-          <aside className="w-[280px] sm:w-[320px] h-full bg-[#FFFDFB] text-[#2D1B2E] shadow-2xl border-l border-emerald-200 flex flex-col">
+          <aside
+            role="dialog"
+            aria-modal="true"
+            aria-label="Khung trò chuyện và cảm xúc Phỏm"
+            className="w-[280px] sm:w-[320px] h-full bg-[#FFFDFB] text-[#2D1B2E] shadow-2xl border-l border-emerald-200 flex flex-col"
+          >
             <div className="h-11 shrink-0 px-3 border-b border-rose-100 flex items-center justify-between">
               <span className="font-black text-sm">💬 Trò chuyện &amp; Cảm xúc</span>
               <button
                 type="button"
                 onClick={() => setChatOpen(false)}
+                aria-label="Đóng khung trò chuyện"
                 className="p-1.5 rounded-lg hover:bg-rose-50 text-slate-500 cursor-pointer"
               >
                 <X className="w-4 h-4" />
@@ -1390,6 +1458,7 @@ export function PhomGame({
             >
               <input
                 type="text"
+                aria-label="Nhập tin nhắn trò chuyện"
                 value={chatInput}
                 onChange={(e) => setChatInput(e.target.value)}
                 maxLength={120}
@@ -1398,6 +1467,7 @@ export function PhomGame({
               />
               <button
                 type="submit"
+                aria-label="Gửi tin nhắn"
                 disabled={!chatInput.trim()}
                 className="h-9 px-3 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 disabled:opacity-40 text-white font-black text-xs flex items-center justify-center cursor-pointer"
               >

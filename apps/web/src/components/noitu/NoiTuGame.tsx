@@ -29,6 +29,7 @@ import {
   X,
 } from 'lucide-react';
 import {
+  NOITU_DICTIONARY,
   type NoiTuAction,
   type NoiTuState,
 } from '@couple-games/shared';
@@ -123,6 +124,8 @@ export function NoiTuGame({
   const prevChainLenRef = useRef<number>(state.chain.length);
   const prevPhaseRef = useRef<string>(state.phase);
   const ribbonTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const autoTimeoutKeyRef = useRef<string>('');
   const turnKey = `${state.turnCount}_${state.turnStartedAt}`;
 
@@ -132,7 +135,11 @@ export function NoiTuGame({
       if (!res.ok && res.error) {
         soundManager.playAlert();
         setToastError(res.error);
-        setTimeout(() => setToastError((cur) => (cur === res.error ? null : cur)), 2800);
+        if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+        toastTimerRef.current = setTimeout(() => {
+          toastTimerRef.current = null;
+          setToastError((cur) => (cur === res.error ? null : cur));
+        }, 2800);
       }
       return res;
     },
@@ -185,12 +192,27 @@ export function NoiTuGame({
     }
   }, [isMyTurn, state.phase, turnKey]);
 
-  // Clear streak ribbon timer on unmount or game_over
+  // Clear streak ribbon, toast, and copy timers on unmount
   useEffect(() => {
     return () => {
       if (ribbonTimerRef.current) clearTimeout(ribbonTimerRef.current);
+      if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
     };
   }, []);
+
+  // Dismiss rules modal cleanly on Escape
+  useEffect(() => {
+    if (!showRulesModal) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        setShowRulesModal(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [showRulesModal]);
 
   useEffect(() => {
     if (state.phase !== 'playing') {
@@ -324,7 +346,11 @@ export function NoiTuGame({
       // ignore
     }
     setCopiedInvite(true);
-    setTimeout(() => setCopiedInvite(false), 1800);
+    if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+    copyTimerRef.current = setTimeout(() => {
+      copyTimerRef.current = null;
+      setCopiedInvite(false);
+    }, 1800);
   };
 
   const handleSubmitWord = async (e: FormEvent) => {
@@ -390,7 +416,10 @@ export function NoiTuGame({
 
       {/* Toast Error */}
       {toastError && (
-        <div className="fixed top-12 left-1/2 -translate-x-1/2 z-50 px-3.5 py-1.5 rounded-xl bg-rose-600 text-white text-xs font-extrabold shadow-lg animate-pop-in max-w-[90%] text-center">
+        <div
+          role="status"
+          className="fixed top-12 left-1/2 -translate-x-1/2 z-50 px-3.5 py-1.5 rounded-xl bg-rose-600 text-white text-xs font-extrabold shadow-lg animate-pop-in max-w-[90%] text-center"
+        >
           {toastError}
         </div>
       )}
@@ -407,6 +436,7 @@ export function NoiTuGame({
             onClick={onLeave}
             className="p-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200/80 text-rose-600 transition cursor-pointer shrink-0"
             title="Rời phòng"
+            aria-label="Rời phòng Nối Từ"
           >
             <ArrowLeft className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
           </button>
@@ -419,6 +449,7 @@ export function NoiTuGame({
               onClick={handleCopyInvite}
               className="hidden md:inline-flex items-center gap-1 text-[11px] font-extrabold px-2 py-0.5 rounded-lg bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-600 transition cursor-pointer shrink-0"
               title="Sao chép link mời"
+              aria-label={`Sao chép link mời phòng ${snapshot.roomCode}`}
             >
               {copiedInvite ? (
                 <Check className="w-3 h-3 text-emerald-600" />
@@ -462,7 +493,7 @@ export function NoiTuGame({
             onClick={() => setShowRulesModal(true)}
             className="p-1.5 rounded-xl bg-white hover:bg-rose-50 border border-rose-200/80 text-slate-600 transition cursor-pointer"
             title="Luật chơi Nối Từ"
-            aria-label="Luật chơi"
+            aria-label="Xem luật chơi Nối Từ"
           >
             <HelpCircle className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
           </button>
@@ -472,6 +503,7 @@ export function NoiTuGame({
             onClick={toggleFullscreen}
             className="p-1.5 rounded-xl bg-white hover:bg-rose-50 border border-rose-200/80 text-slate-600 transition cursor-pointer"
             title={isFullscreen ? 'Thoát toàn màn hình' : 'Toàn màn hình'}
+            aria-label={isFullscreen ? 'Thoát toàn màn hình' : 'Bật toàn màn hình'}
           >
             {isFullscreen ? (
               <Minimize2 className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
@@ -485,6 +517,7 @@ export function NoiTuGame({
             onClick={onToggleSound}
             className="p-1.5 rounded-xl bg-white hover:bg-rose-50 border border-rose-200/80 text-slate-600 transition cursor-pointer"
             title={soundEnabled ? 'Tắt âm thanh' : 'Bật âm thanh'}
+            aria-label={soundEnabled ? 'Tắt âm thanh' : 'Bật âm thanh'}
           >
             {soundEnabled ? (
               <Volume2 className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-rose-500" />
@@ -591,6 +624,7 @@ export function NoiTuGame({
                     setWordInput(state.currentHint ?? '');
                     wordInputRef.current?.focus();
                   }}
+                  aria-label={`Điền từ gợi ý ${state.currentHint}`}
                   className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-100 hover:bg-amber-200 border border-amber-300 text-amber-900 text-xs sm:text-sm font-black shadow-2xs animate-pop-in cursor-pointer"
                 >
                   <Sparkles className="w-3.5 h-3.5 text-amber-600" />
@@ -668,6 +702,7 @@ export function NoiTuGame({
               disabled={!isMyTurn}
               maxLength={40}
               autoComplete="off"
+              aria-label={`Nhập từ tiếng Việt bắt đầu bằng ${state.requiredStart}`}
               placeholder={
                 isMyTurn
                   ? `Gõ từ bắt đầu bằng '${state.requiredStart}'...`
@@ -679,6 +714,7 @@ export function NoiTuGame({
             <button
               type="submit"
               disabled={!isMyTurn || !wordInput.trim()}
+              aria-label="Gửi từ nối"
               className="arcade-btn-3d h-9 sm:h-11 [@media(max-height:500px)]:h-9 px-3 sm:px-4 rounded-xl bg-gradient-to-r from-[#FF6B8B] to-[#FF8E72] disabled:opacity-45 text-white font-black text-xs sm:text-sm inline-flex items-center gap-1 cursor-pointer shrink-0 whitespace-nowrap"
             >
               <span>Gửi 🚀</span>
@@ -699,6 +735,7 @@ export function NoiTuGame({
               }}
               className="arcade-btn-3d h-9 sm:h-11 [@media(max-height:500px)]:h-9 px-2.5 sm:px-3 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-800 disabled:opacity-40 font-black text-xs inline-flex items-center gap-1 cursor-pointer shrink-0 whitespace-nowrap"
               title="Mở 1 từ gợi ý hợp lệ"
+              aria-label={`Mở 1 từ gợi ý hợp lệ, còn ${actingPlayer?.hintsLeft ?? 0} lượt`}
             >
               <Lightbulb className="w-3.5 h-3.5 text-amber-500 shrink-0" />
               <span className="hidden md:inline">Gợi ý</span>
@@ -715,6 +752,7 @@ export function NoiTuGame({
               }}
               className="h-9 sm:h-11 [@media(max-height:500px)]:h-9 px-2.5 sm:px-3 rounded-xl bg-slate-100 hover:bg-rose-50 border border-slate-200 hover:border-rose-200 text-slate-600 hover:text-rose-600 disabled:opacity-40 font-black text-xs inline-flex items-center gap-1 transition cursor-pointer shrink-0 whitespace-nowrap"
               title="Bỏ qua lượt (-1 ❤️)"
+              aria-label="Bỏ qua lượt và mất 1 trái tim"
             >
               <Flag className="w-3.5 h-3.5 shrink-0" />
               <span className="hidden lg:inline">Bỏ qua</span>
@@ -781,6 +819,7 @@ export function NoiTuGame({
                 onClick={() => void onSendReaction(emoji)}
                 className="flex-1 py-0.5 rounded-lg hover:bg-rose-50 active:scale-90 text-sm sm:text-base transition cursor-pointer text-center"
                 title={`Thả ${emoji}`}
+                aria-label={`Thả cảm xúc ${emoji}`}
               >
                 {emoji}
               </button>
@@ -824,11 +863,13 @@ export function NoiTuGame({
                 onChange={(e) => setChatText(e.target.value)}
                 maxLength={100}
                 placeholder="Nhắn tin..."
+                aria-label="Nhập tin nhắn trò chuyện"
                 className="flex-1 min-w-0 h-8 px-2 rounded-lg bg-white border border-rose-200 focus:border-rose-400 focus:outline-none text-xs font-bold"
               />
               <button
                 type="submit"
                 disabled={!chatText.trim()}
+                aria-label="Gửi tin nhắn"
                 className="h-8 px-2.5 rounded-lg bg-gradient-to-r from-[#FF6B8B] to-[#FF8E72] disabled:opacity-45 text-white flex items-center justify-center cursor-pointer shrink-0"
               >
                 <Send className="w-3.5 h-3.5" />
@@ -840,15 +881,23 @@ export function NoiTuGame({
 
       {/* Rules Modal */}
       {showRulesModal && (
-        <div className="fixed inset-0 z-50 bg-[#2D1B2E]/72 flex items-center justify-center p-2 sm:p-4">
-          <div className="w-full max-w-md max-h-[90dvh] overflow-y-auto bg-white rounded-2xl sm:rounded-3xl border-2 border-rose-200 shadow-2xl p-4 sm:p-5 space-y-2.5 animate-pop-in">
+        <div
+          className="fixed inset-0 z-50 bg-[#2D1B2E]/72 flex items-center justify-center p-2 sm:p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Luật Chơi Nối Từ Tiếng Việt"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setShowRulesModal(false);
+          }}
+        >
+          <div className="w-full max-w-md max-h-[92dvh] overflow-y-auto bg-white rounded-2xl sm:rounded-3xl border-2 border-rose-200 shadow-2xl p-4 sm:p-5 space-y-2.5 animate-pop-in">
             <div className="flex items-center justify-between">
               <h3 className="font-black text-base text-rose-600">🔤 Luật Chơi Nối Từ Tiếng Việt</h3>
               <button
                 type="button"
                 onClick={() => setShowRulesModal(false)}
                 className="p-1 rounded-lg hover:bg-rose-50 text-slate-400 cursor-pointer"
-                aria-label="Đóng"
+                aria-label="Đóng luật chơi Nối Từ"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -859,8 +908,8 @@ export function NoiTuGame({
                 <em>Hạnh phúc → Phúc hậu → Hậu đậu → Đậu xanh</em>).
               </li>
               <li>
-                Hỗ trợ gõ <strong>không dấu</strong> trên điện thoại — hệ thống tự nhận diện từ tiếng
-                Việt chuẩn!
+                Từ điển chuẩn <strong>{NOITU_DICTIONARY.length.toLocaleString('vi-VN')} từ</strong> hỗ trợ gõ{' '}
+                <strong>không dấu</strong> trên điện thoại — hệ thống tự nhận diện từ tiếng Việt chuẩn!
               </li>
               <li>
                 Không được lặp lại từ đã dùng. Chuỗi càng dài điểm mỗi từ càng cao (+10 đến +30đ).
@@ -932,6 +981,7 @@ export function NoiTuGame({
                 onClick={() =>
                   void dispatchAction({ type: 'REMATCH', playerId: myPlayerId })
                 }
+                aria-label="Chơi ván Nối Từ mới"
                 className="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-[#FF6B8B] to-[#FF8E72] text-white font-black text-xs sm:text-sm shadow-md inline-flex items-center justify-center gap-1.5 cursor-pointer"
               >
                 <RotateCcw className="w-4 h-4" />
@@ -941,6 +991,7 @@ export function NoiTuGame({
                 <button
                   type="button"
                   onClick={() => void onBackToLobby()}
+                  aria-label="Quay lại phòng chờ"
                   className="px-3.5 py-2.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 font-black text-xs sm:text-sm cursor-pointer"
                 >
                   Phòng chờ
@@ -949,6 +1000,7 @@ export function NoiTuGame({
               <button
                 type="button"
                 onClick={onLeave}
+                aria-label="Thoát về trang chủ"
                 className="px-3.5 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 font-black text-xs sm:text-sm inline-flex items-center justify-center gap-1 cursor-pointer"
               >
                 <Home className="w-4 h-4" />

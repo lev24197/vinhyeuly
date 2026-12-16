@@ -61,16 +61,16 @@ export interface DrawGuessGameProps {
 }
 
 const PALETTE_COLORS = [
-  '#1E293B', // Ink Slate
-  '#E11D48', // Rose Red
-  '#F97316', // Orange
-  '#EAB308', // Amber Yellow
-  '#10B981', // Emerald
-  '#0EA5E9', // Sky Blue
-  '#6366F1', // Indigo
-  '#A855F7', // Purple
-  '#92400E', // Warm Brown
-  '#F472B6', // Sweet Pink
+  { hex: '#1E293B', label: 'Đen mực' },
+  { hex: '#E11D48', label: 'Đỏ hồng' },
+  { hex: '#F97316', label: 'Cam tươi' },
+  { hex: '#EAB308', label: 'Vàng nắng' },
+  { hex: '#10B981', label: 'Xanh ngọc' },
+  { hex: '#0EA5E9', label: 'Xanh dương' },
+  { hex: '#6366F1', label: 'Chàm' },
+  { hex: '#A855F7', label: 'Tím mộng' },
+  { hex: '#92400E', label: 'Nâu ấm' },
+  { hex: '#F472B6', label: 'Hồng phấn' },
 ] as const;
 
 const BRUSH_SIZES = [
@@ -164,7 +164,7 @@ export function DrawGuessGame({
   const canSubmitGuess = state.phase === 'drawing' && Boolean(activeGuesserId) && !hasGuessed;
 
   // Drawing tool state
-  const [selectedColor, setSelectedColor] = useState<string>(PALETTE_COLORS[0]);
+  const [selectedColor, setSelectedColor] = useState<string>(PALETTE_COLORS[0].hex);
   const [brushSize, setBrushSize] = useState<number>(BRUSH_SIZES[1].value);
   const [isEraser, setIsEraser] = useState(false);
 
@@ -200,14 +200,27 @@ export function DrawGuessGame({
   const prevGuessCountRef = useRef<number>(state.guesses.length);
   const prevPhaseRef = useRef<string>(state.phase);
   const autoEndedTurnKeyRef = useRef<string>('');
+  const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const turnKey = `${state.round}_${state.turnInRound}_${state.roundStartedAt}`;
+
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+    };
+  }, []);
 
   const dispatchAction = useCallback(
     async (action: DrawGuessAction) => {
       const res = await onAction(action);
       if (!res.ok && res.error) {
         setToastError(res.error);
-        setTimeout(() => setToastError((cur) => (cur === res.error ? null : cur)), 2800);
+        if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+        toastTimerRef.current = setTimeout(() => {
+          toastTimerRef.current = null;
+          setToastError((cur) => (cur === res.error ? null : cur));
+        }, 2800);
       }
       return res;
     },
@@ -452,7 +465,11 @@ export function DrawGuessGame({
       // ignore
     }
     setCopiedInvite(true);
-    setTimeout(() => setCopiedInvite(false), 1800);
+    if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+    copyTimerRef.current = setTimeout(() => {
+      copyTimerRef.current = null;
+      setCopiedInvite(false);
+    }, 1800);
   };
 
   // Pointer drawing handlers
@@ -588,7 +605,10 @@ export function DrawGuessGame({
 
       {/* Toast Error */}
       {toastError && (
-        <div className="fixed top-12 left-1/2 -translate-x-1/2 z-50 px-3.5 py-1.5 rounded-xl bg-rose-600 text-white text-xs font-extrabold shadow-lg animate-pop-in">
+        <div
+          role="status"
+          className="fixed top-12 left-1/2 -translate-x-1/2 z-50 px-3.5 py-1.5 rounded-xl bg-rose-600 text-white text-xs font-extrabold shadow-lg animate-pop-in"
+        >
           {toastError}
         </div>
       )}
@@ -606,6 +626,7 @@ export function DrawGuessGame({
             onClick={onLeave}
             className="p-1.5 sm:p-2 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200/80 text-rose-600 transition cursor-pointer"
             title="Rời phòng"
+            aria-label="Rời phòng Vẽ và Đoán"
           >
             <ArrowLeft className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
           </button>
@@ -622,6 +643,7 @@ export function DrawGuessGame({
                 onClick={handleCopyInvite}
                 className="hidden md:inline-flex items-center gap-1 text-[11px] font-extrabold px-2 py-0.5 rounded-lg bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-600 transition cursor-pointer"
                 title="Sao chép link mời"
+                aria-label={`Sao chép link mời phòng ${snapshot.roomCode}`}
               >
                 {copiedInvite ? (
                   <Check className="w-3 h-3 text-emerald-600" />
@@ -676,6 +698,8 @@ export function DrawGuessGame({
                   onClick={() => setPeekLocalWord((v) => !v)}
                   className="p-1 sm:p-1.5 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-800 transition cursor-pointer shrink-0"
                   title={peekLocalWord ? 'Ẩn từ khóa' : 'Xem từ khóa (chỉ người vẽ)'}
+                  aria-label={peekLocalWord ? 'Ẩn từ khóa bí mật' : 'Xem từ khóa bí mật'}
+                  aria-pressed={peekLocalWord}
                 >
                   {peekLocalWord ? (
                     <EyeOff className="w-3.5 h-3.5" />
@@ -727,6 +751,7 @@ export function DrawGuessGame({
             onClick={toggleFullscreen}
             className="p-1.5 sm:p-2 rounded-xl bg-white hover:bg-rose-50 border border-rose-200/80 text-slate-600 transition cursor-pointer"
             title={isFullscreen ? 'Thoát toàn màn hình' : 'Toàn màn hình'}
+            aria-label={isFullscreen ? 'Thoát toàn màn hình' : 'Bật toàn màn hình'}
           >
             {isFullscreen ? (
               <Minimize2 className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
@@ -740,6 +765,7 @@ export function DrawGuessGame({
             onClick={onToggleSound}
             className="p-1.5 sm:p-2 rounded-xl bg-white hover:bg-rose-50 border border-rose-200/80 text-slate-600 transition cursor-pointer"
             title={soundEnabled ? 'Tắt âm thanh' : 'Bật âm thanh'}
+            aria-label={soundEnabled ? 'Tắt âm thanh' : 'Bật âm thanh'}
           >
             {soundEnabled ? (
               <Volume2 className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-rose-500" />
@@ -812,6 +838,7 @@ export function DrawGuessGame({
                         <button
                           key={`${entry.word}_${idx}`}
                           type="button"
+                          aria-label={`Chọn từ khóa ${entry.word}, chủ đề ${entry.category}`}
                           onClick={() =>
                             void dispatchAction({
                               type: 'CHOOSE_WORD',
@@ -903,6 +930,7 @@ export function DrawGuessGame({
 
                   <button
                     type="button"
+                    aria-label={isFinalTurn ? 'Xem kết quả chung cuộc' : 'Chuyển sang lượt vẽ tiếp theo'}
                     onClick={() =>
                       void dispatchAction({
                         type: 'NEXT_DRAW_TURN',
@@ -960,6 +988,7 @@ export function DrawGuessGame({
                   <div className="flex gap-1.5 sm:gap-2 pt-1">
                     <button
                       type="button"
+                      aria-label="Chơi lại ván Vẽ và Đoán mới"
                       onClick={() =>
                         void dispatchAction({ type: 'REMATCH', playerId: myPlayerId })
                       }
@@ -971,6 +1000,7 @@ export function DrawGuessGame({
                     {isHost && (
                       <button
                         type="button"
+                        aria-label="Quay lại phòng chờ"
                         onClick={() => void onBackToLobby()}
                         className="px-3 py-2 sm:py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-800 font-black text-xs sm:text-sm cursor-pointer"
                       >
@@ -979,6 +1009,7 @@ export function DrawGuessGame({
                     )}
                     <button
                       type="button"
+                      aria-label="Thoát về trang chủ"
                       onClick={onLeave}
                       className="px-3 py-2 sm:py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 font-black text-xs sm:text-sm flex items-center justify-center gap-1 cursor-pointer"
                     >
@@ -999,25 +1030,30 @@ export function DrawGuessGame({
               className="h-9 sm:h-10 lg:h-11 [@media(max-height:500px)]:h-9 shrink-0 px-1.5 md:px-2 rounded-xl bg-white/95 border border-rose-200/80 shadow-xs flex items-center justify-between gap-1 md:gap-1.5 overflow-hidden"
             >
               {/* 10 Color Dots */}
-              <div className="flex items-center gap-[2.5px] md:gap-1 lg:gap-1.5 shrink-0">
-                {PALETTE_COLORS.map((hex) => {
-                  const active = !isEraser && selectedColor === hex;
+              <div
+                role="group"
+                aria-label="Bảng màu vẽ"
+                className="flex items-center gap-[2.5px] md:gap-1 lg:gap-1.5 shrink-0"
+              >
+                {PALETTE_COLORS.map((swatch) => {
+                  const active = !isEraser && selectedColor === swatch.hex;
                   return (
                     <button
-                      key={hex}
+                      key={swatch.hex}
                       type="button"
+                      aria-pressed={active}
                       onClick={() => {
-                        setSelectedColor(hex);
+                        setSelectedColor(swatch.hex);
                         setIsEraser(false);
                       }}
-                      style={{ backgroundColor: hex }}
+                      style={{ backgroundColor: swatch.hex }}
                       className={`w-4 h-4 md:w-5 md:h-5 lg:w-6 lg:h-6 rounded-full transition cursor-pointer shrink-0 ${
                         active
                           ? 'ring-2 ring-offset-1 ring-rose-500 scale-110'
                           : 'border border-black/15 hover:scale-105'
                       }`}
-                      title={`Màu ${hex}`}
-                      aria-label={`Chọn màu ${hex}`}
+                      title={`Màu ${swatch.label}`}
+                      aria-label={`Chọn màu ${swatch.label}`}
                     />
                   );
                 })}
@@ -1026,13 +1062,18 @@ export function DrawGuessGame({
               <div className="w-px h-4 lg:h-5 bg-rose-200/80 shrink-0" />
 
               {/* 3 Brush Sizes */}
-              <div className="flex items-center gap-[2.5px] md:gap-1 shrink-0">
+              <div
+                role="group"
+                aria-label="Chọn cỡ bút vẽ"
+                className="flex items-center gap-[2.5px] md:gap-1 shrink-0"
+              >
                 {BRUSH_SIZES.map((b) => {
                   const active = brushSize === b.value;
                   return (
                     <button
                       key={b.value}
                       type="button"
+                      aria-pressed={active}
                       onClick={() => setBrushSize(b.value)}
                       className={`w-[22px] h-[22px] md:w-6 md:h-6 lg:w-7 lg:h-7 rounded-lg flex items-center justify-center border transition cursor-pointer ${
                         active
@@ -1040,6 +1081,7 @@ export function DrawGuessGame({
                           : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-rose-50'
                       }`}
                       title={`Cỡ cọ ${b.label}`}
+                      aria-label={`Chọn cỡ bút vẽ ${b.label}`}
                     >
                       <span
                         className={`${b.dotClass} rounded-full`}
@@ -1056,14 +1098,15 @@ export function DrawGuessGame({
               <div className="flex items-center gap-[3px] md:gap-1 shrink-0">
                 <button
                   type="button"
+                  aria-pressed={isEraser}
                   onClick={() => setIsEraser((v) => !v)}
                   className={`w-6 h-6 lg:w-8 lg:h-8 rounded-lg border flex items-center justify-center transition cursor-pointer ${
                     isEraser
                       ? 'bg-rose-500 border-rose-600 text-white'
                       : 'bg-white border-rose-200 text-slate-600 hover:bg-rose-50'
                   }`}
-                  title="Tẩy"
-                  aria-label="Tẩy"
+                  title={isEraser ? 'Tắt cục tẩy' : 'Bật cục tẩy'}
+                  aria-label={isEraser ? 'Tắt cục tẩy, quay lại bút vẽ' : 'Bật cục tẩy'}
                 >
                   <Eraser className="w-3.5 h-3.5 lg:w-4 lg:h-4" />
                 </button>
@@ -1239,6 +1282,7 @@ export function DrawGuessGame({
                 onClick={() => void onSendReaction(emoji)}
                 className="flex-1 py-0.5 rounded-lg hover:bg-rose-50 active:scale-90 text-sm sm:text-base transition cursor-pointer text-center"
                 title={`Thả cảm xúc ${emoji}`}
+                aria-label={`Thả cảm xúc ${emoji}`}
               >
                 {emoji}
               </button>
@@ -1253,6 +1297,7 @@ export function DrawGuessGame({
               onChange={(e) => setGuessText(e.target.value)}
               disabled={!canSubmitGuess}
               maxLength={60}
+              aria-label="Nhập đáp án tiếng Việt để đoán hình"
               placeholder={
                 hasGuessed
                   ? 'Đã đoán trúng! 🎉'
@@ -1269,6 +1314,7 @@ export function DrawGuessGame({
               disabled={!canSubmitGuess || !guessText.trim()}
               className="h-9 px-2.5 sm:px-3 rounded-xl bg-gradient-to-r from-[#FF6B8B] to-[#FF8E72] hover:brightness-105 disabled:opacity-45 text-white font-black text-xs flex items-center justify-center gap-1 shadow-xs transition cursor-pointer shrink-0"
               title="Gửi đáp án"
+              aria-label="Gửi đáp án đoán chữ"
             >
               <Send className="w-3.5 h-3.5" />
             </button>

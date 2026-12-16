@@ -87,6 +87,15 @@ export default defineConfig({
           if (normalized.includes('/apps/web/src/components/editor/')) {
             return 'hud-editor';
           }
+          if (normalized.includes('/apps/web/src/three/quality')) {
+            return 'three-quality';
+          }
+          if (
+            normalized.includes('/apps/web/src/three/ThreeStageManager') ||
+            normalized.includes('/apps/web/src/three/ProceduralTextures')
+          ) {
+            return 'three-stage';
+          }
           if (!normalized.includes('/node_modules/')) return undefined;
           if (normalized.includes('/node_modules/three/build/three.core')) {
             return 'vendor-three-core';

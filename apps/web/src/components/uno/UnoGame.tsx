@@ -89,6 +89,7 @@ function UnoCardFace({
 }) {
   const symbol = formatUnoCardSymbol(card.value);
   const isWild = card.color === 'wild';
+  const colorLabel = card.color === 'wild' ? 'Đổi màu' : UNO_COLOR_META[card.color].name;
   const sizeClasses =
     size === 'pile'
       ? 'w-[62px] h-[90px] [@media(min-height:520px)]:w-[86px] [@media(min-height:520px)]:h-[126px] rounded-xl [@media(min-height:520px)]:rounded-2xl'
@@ -99,6 +100,7 @@ function UnoCardFace({
       type="button"
       disabled={!onClick || !playable}
       onClick={playable ? onClick : undefined}
+      aria-label={`Lá UNO ${colorLabel} ${symbol}`}
       style={{ background: getCardBackground(card) }}
       className={`relative shrink-0 select-none border-[2.5px] sm:border-[3px] border-white shadow-lg flex items-center justify-center overflow-hidden transition-all duration-200 ${sizeClasses} ${
         playable && onClick
@@ -196,6 +198,8 @@ export function UnoGame({
   const prevTurnCount = useRef<number>(state.turnCount);
   const prevWinnerId = useRef<string | null>(null);
   const hintTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const humanPlayers = useMemo(
     () => state.players.filter((p) => !p.isBot),
@@ -237,8 +241,23 @@ export function UnoGame({
   useEffect(() => {
     return () => {
       if (hintTimerRef.current) clearTimeout(hintTimerRef.current);
+      if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
     };
   }, []);
+
+  // Escape closes Wild Picker, Rules modal, or Chat drawer cleanly
+  useEffect(() => {
+    if (!pendingWildCard && !showRulesModal && !showChatDrawer) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      if (pendingWildCard) setPendingWildCard(null);
+      else if (showRulesModal) setShowRulesModal(false);
+      else if (showChatDrawer) setShowChatDrawer(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [pendingWildCard, showRulesModal, showChatDrawer]);
 
   // Fullscreen status sync
   useEffect(() => {
@@ -337,7 +356,11 @@ export function UnoGame({
     const res = await onAction(action);
     if (!res.ok && res.error) {
       setToastError(res.error);
-      setTimeout(() => setToastError(null), 2800);
+      if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+      toastTimerRef.current = setTimeout(() => {
+        setToastError(null);
+        toastTimerRef.current = null;
+      }, 2800);
     }
   };
 
@@ -388,7 +411,11 @@ export function UnoGame({
       // ignore
     }
     setCopiedInvite(true);
-    setTimeout(() => setCopiedInvite(false), 2000);
+    if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+    copyTimerRef.current = setTimeout(() => {
+      setCopiedInvite(false);
+      copyTimerRef.current = null;
+    }, 2000);
   };
 
   const handleChatSubmit = (e: FormEvent) => {
@@ -519,6 +546,7 @@ export function UnoGame({
             onClick={onLeave}
             className="p-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white transition cursor-pointer shrink-0"
             title="Rời phòng"
+            aria-label="Rời phòng Uno Tình Yêu"
           >
             <ArrowLeft className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
           </button>
@@ -547,6 +575,7 @@ export function UnoGame({
               onClick={handleCopyInvite}
               className="inline-flex items-center gap-1 px-2 py-1 rounded-xl bg-white/10 hover:bg-white/20 text-white font-extrabold text-[11px] transition cursor-pointer"
               title="Chép link mời"
+              aria-label="Sao chép link mời phòng UNO"
             >
               {copiedInvite ? (
                 <Check className="w-3.5 h-3.5 text-emerald-400" />
@@ -563,6 +592,8 @@ export function UnoGame({
             type="button"
             onClick={() => setShowChatDrawer(true)}
             title="Mở Chat & Nhật ký"
+            aria-label="Mở khung chat và nhật ký UNO"
+            aria-expanded={showChatDrawer}
             className="relative inline-flex items-center gap-1 px-2 py-1 rounded-xl bg-white/10 hover:bg-white/20 text-white font-extrabold text-[11px] transition cursor-pointer"
           >
             <MessageCircleHeart className="w-3.5 h-3.5 text-rose-300" />
@@ -578,6 +609,8 @@ export function UnoGame({
             type="button"
             onClick={handleToggleFullscreen}
             title={isFullscreen ? 'Thoát toàn màn hình' : 'Toàn màn hình'}
+            aria-label={isFullscreen ? 'Thoát toàn màn hình' : 'Bật toàn màn hình'}
+            aria-pressed={isFullscreen}
             className="p-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white transition cursor-pointer"
           >
             {isFullscreen ? (
@@ -591,6 +624,7 @@ export function UnoGame({
             type="button"
             onClick={() => setShowRulesModal(true)}
             title="Luật Uno Tình Yêu"
+            aria-label="Mở luật chơi Uno Tình Yêu"
             className="p-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white transition cursor-pointer"
           >
             <HelpCircle className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
@@ -600,6 +634,8 @@ export function UnoGame({
             type="button"
             onClick={onToggleSound}
             title={soundEnabled ? 'Tắt âm thanh' : 'Bật âm thanh'}
+            aria-label={soundEnabled ? 'Tắt âm thanh trò chơi' : 'Bật âm thanh trò chơi'}
+            aria-pressed={soundEnabled}
             className="p-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-rose-200 transition cursor-pointer"
           >
             {soundEnabled ? (
@@ -672,6 +708,7 @@ export function UnoGame({
                 {canCatch && (
                   <button
                     type="button"
+                    aria-label={`Bắt lỗi quên hô UNO của ${opp.name}`}
                     onClick={() =>
                       void dispatchAction({
                         type: 'CATCH_UNO',
@@ -754,6 +791,11 @@ export function UnoGame({
                   ? `Rút phạt +${state.pendingDrawCount} lá`
                   : 'Bốc 1 lá từ nọc'
               }
+              aria-label={
+                state.pendingDrawCount > 0
+                  ? `Rút phạt cộng ${state.pendingDrawCount} lá từ nọc`
+                  : `Rút 1 lá bài từ nọc UNO (còn ${state.drawPile.length} lá)`
+              }
               className={`relative w-[62px] h-[90px] [@media(min-height:520px)]:w-[86px] [@media(min-height:520px)]:h-[126px] rounded-xl [@media(min-height:520px)]:rounded-2xl border-[2.5px] [@media(min-height:520px)]:border-[3px] border-white bg-gradient-to-br from-[#2D1B2E] via-[#4C1D3D] to-[#1F1228] shadow-xl flex flex-col items-center justify-center transition-all ${
                 canDrawFromPile
                   ? hintDraw || mustDrawNow || state.pendingDrawCount > 0
@@ -804,6 +846,7 @@ export function UnoGame({
               {canPressUnoButton && (
                 <button
                   type="button"
+                  aria-label="Hô UNO báo sắp hết bài"
                   onClick={() =>
                     void dispatchAction({ type: 'CALL_UNO', playerId: actingPlayer.id })
                   }
@@ -823,6 +866,7 @@ export function UnoGame({
               {isMyTurn && state.drawnPlayableCardId !== null && (
                 <button
                   type="button"
+                  aria-label="Giữ lá vừa rút và bỏ qua lượt"
                   onClick={() =>
                     void dispatchAction({
                       type: 'PASS_AFTER_DRAW',
@@ -885,6 +929,7 @@ export function UnoGame({
                   type="button"
                   onClick={handleSmartHint}
                   title="Gợi ý lá bài tối ưu"
+                  aria-label="Gợi ý lá bài UNO tối ưu"
                   className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-300 hover:bg-amber-200 text-[#2D1B2E] font-black text-[10px] sm:text-xs shadow-xs active:scale-95 transition cursor-pointer shrink-0"
                 >
                   <Lightbulb className="w-3 h-3 text-amber-800" />
@@ -973,6 +1018,9 @@ export function UnoGame({
           onClick={() => setShowChatDrawer(false)}
         >
           <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Khung chat và nhật ký UNO"
             onClick={(e) => e.stopPropagation()}
             className="w-[290px] sm:w-[340px] max-w-[90vw] h-full bg-white shadow-2xl flex flex-col animate-pop-in text-[#2D1B2E]"
           >
@@ -980,6 +1028,7 @@ export function UnoGame({
               <span className="font-black text-sm">💬 Chat & Nhật Ký UNO</span>
               <button
                 type="button"
+                aria-label="Đóng khung chat UNO"
                 onClick={() => setShowChatDrawer(false)}
                 className="p-1.5 rounded-xl hover:bg-rose-50 cursor-pointer"
               >
@@ -1068,6 +1117,7 @@ export function UnoGame({
                 >
                   <input
                     type="text"
+                    aria-label="Nhập tin nhắn trò chuyện"
                     value={chatText}
                     onChange={(e) => setChatText(e.target.value)}
                     placeholder="Nhắn trêu đối thủ..."
@@ -1076,6 +1126,7 @@ export function UnoGame({
                   />
                   <button
                     type="submit"
+                    aria-label="Gửi tin nhắn"
                     className="px-3 py-1.5 rounded-xl bg-rose-500 hover:bg-rose-600 text-white transition cursor-pointer"
                   >
                     <Send className="w-3.5 h-3.5" />
@@ -1102,7 +1153,12 @@ export function UnoGame({
       {/* Round / Match Over Celebration Modal */}
       {state.phase === 'game_over' && (
         <div className="fixed inset-0 z-50 bg-[#2D1B2E]/75 flex items-center justify-center p-3 sm:p-4">
-          <div className="bg-white rounded-3xl max-w-md w-full p-4 sm:p-6 text-center shadow-2xl border-4 border-amber-200 animate-pop-in space-y-3 sm:space-y-4 max-h-[92dvh] overflow-y-auto text-[#2D1B2E]">
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label={`Tổng kết ván ${state.round} Uno Tình Yêu`}
+            className="bg-white rounded-3xl max-w-md w-full p-4 sm:p-6 text-center shadow-2xl border-4 border-amber-200 animate-pop-in space-y-3 sm:space-y-4 max-h-[92dvh] overflow-y-auto text-[#2D1B2E]"
+          >
             <div className="w-12 h-12 sm:w-14 sm:h-14 mx-auto rounded-2xl bg-gradient-to-br from-amber-300 to-rose-400 flex items-center justify-center text-white shadow-lg">
               <Trophy className="w-7 h-7 sm:w-8 sm:h-8" />
             </div>
@@ -1152,6 +1208,7 @@ export function UnoGame({
             <div className="flex gap-2 pt-1 flex-wrap">
               <button
                 type="button"
+                aria-label="Chơi ván Uno Tình Yêu tiếp theo"
                 onClick={() =>
                   void dispatchAction({ type: 'NEXT_ROUND', playerId: actingPlayer.id })
                 }
@@ -1163,6 +1220,7 @@ export function UnoGame({
               {isHost && (
                 <button
                   type="button"
+                  aria-label="Quay về phòng chờ"
                   onClick={() => void onBackToLobby()}
                   className="px-3.5 py-2.5 rounded-2xl bg-amber-50 hover:bg-amber-100 text-amber-800 font-black text-xs sm:text-sm cursor-pointer"
                 >
@@ -1171,6 +1229,7 @@ export function UnoGame({
               )}
               <button
                 type="button"
+                aria-label="Rời phòng Uno Tình Yêu"
                 onClick={onLeave}
                 className="px-3.5 py-2.5 rounded-2xl bg-rose-50 hover:bg-rose-100 text-rose-600 font-black text-xs sm:text-sm flex items-center justify-center gap-1 cursor-pointer"
               >
@@ -1189,6 +1248,9 @@ export function UnoGame({
           onClick={() => setPendingWildCard(null)}
         >
           <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Chọn màu cho lá bài Đổi Màu"
             onClick={(e) => e.stopPropagation()}
             className="bg-white rounded-3xl p-3.5 sm:p-5 shadow-2xl border-2 border-rose-200 text-center space-y-2.5 sm:space-y-3.5 animate-pop-in max-w-xs sm:max-w-sm w-full max-h-[92dvh] overflow-y-auto text-[#2D1B2E]"
           >
@@ -1203,6 +1265,7 @@ export function UnoGame({
                   <button
                     key={color}
                     type="button"
+                    aria-label={`Chọn màu ${meta.name}`}
                     onClick={() => handleChooseWildColor(color)}
                     style={{
                       background: `linear-gradient(145deg, ${meta.hex}, ${meta.darkHex})`,
@@ -1218,6 +1281,7 @@ export function UnoGame({
 
             <button
               type="button"
+              aria-label="Hủy chọn màu lá Đổi Màu"
               onClick={() => setPendingWildCard(null)}
               className="px-4 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 font-extrabold text-xs cursor-pointer"
             >
@@ -1234,6 +1298,9 @@ export function UnoGame({
           onClick={() => setShowRulesModal(false)}
         >
           <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Luật chơi Uno Tình Yêu"
             onClick={(e) => e.stopPropagation()}
             className="bg-white rounded-3xl max-w-lg w-full p-5 sm:p-6 shadow-2xl border-2 border-rose-200 space-y-3 animate-pop-in max-h-[90dvh] overflow-y-auto text-[#2D1B2E]"
           >
@@ -1241,6 +1308,7 @@ export function UnoGame({
               <h3 className="font-black text-base sm:text-lg">🃏 Luật Uno Tình Yêu</h3>
               <button
                 type="button"
+                aria-label="Đóng luật chơi Uno Tình Yêu"
                 onClick={() => setShowRulesModal(false)}
                 className="p-1.5 rounded-xl hover:bg-rose-50 cursor-pointer"
               >

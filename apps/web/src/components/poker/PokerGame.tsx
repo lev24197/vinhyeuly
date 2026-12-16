@@ -202,6 +202,9 @@ export function PokerGame({
   const prevHandNumberRef = useRef<number>(state.handNumber);
   const celebratedShowdownRef = useRef<string>('');
   const hintTimerRef = useRef<number | null>(null);
+  const toastTimerRef = useRef<number | null>(null);
+  const copyTimerRef = useRef<number | null>(null);
+  const rematchTimerRef = useRef<number | null>(null);
   const seenReactionIds = useRef<Set<string>>(
     new Set(snapshot.recentReactions.map((r) => r.id))
   );
@@ -288,8 +291,23 @@ export function PokerGame({
   useEffect(() => {
     return () => {
       if (hintTimerRef.current !== null) window.clearTimeout(hintTimerRef.current);
+      if (toastTimerRef.current !== null) window.clearTimeout(toastTimerRef.current);
+      if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
+      if (rematchTimerRef.current !== null) window.clearTimeout(rematchTimerRef.current);
     };
   }, []);
+
+  // Escape closes Rules modal or Chat drawer cleanly
+  useEffect(() => {
+    if (!showRulesModal && !showChatDrawer) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      if (showRulesModal) setShowRulesModal(false);
+      else if (showChatDrawer) setShowChatDrawer(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [showRulesModal, showChatDrawer]);
 
   // On-demand Smart Advice — runs getNextPokerBotAction STRICTLY on button click (0 render-time AI!)
   const handleSmartHint = useCallback(() => {
@@ -415,7 +433,11 @@ export function PokerGame({
     const res = await onAction(action);
     if (!res.ok && res.error) {
       setToastError(res.error);
-      setTimeout(() => setToastError(null), 2800);
+      if (toastTimerRef.current !== null) window.clearTimeout(toastTimerRef.current);
+      toastTimerRef.current = window.setTimeout(() => {
+        setToastError(null);
+        toastTimerRef.current = null;
+      }, 2800);
     }
   };
 
@@ -439,7 +461,11 @@ export function PokerGame({
       // ignore
     }
     setCopiedInvite(true);
-    setTimeout(() => setCopiedInvite(false), 2000);
+    if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
+    copyTimerRef.current = window.setTimeout(() => {
+      setCopiedInvite(false);
+      copyTimerRef.current = null;
+    }, 2000);
   };
 
   const handleSendChatSubmit = (e: React.FormEvent) => {
@@ -452,10 +478,18 @@ export function PokerGame({
   const handleRematchClick = () => {
     if (confirmRematch) {
       setConfirmRematch(false);
+      if (rematchTimerRef.current !== null) {
+        window.clearTimeout(rematchTimerRef.current);
+        rematchTimerRef.current = null;
+      }
       void dispatchAction({ type: 'REMATCH', playerId: myPlayer.id });
     } else {
       setConfirmRematch(true);
-      setTimeout(() => setConfirmRematch(false), 3500);
+      if (rematchTimerRef.current !== null) window.clearTimeout(rematchTimerRef.current);
+      rematchTimerRef.current = window.setTimeout(() => {
+        setConfirmRematch(false);
+        rematchTimerRef.current = null;
+      }, 3500);
     }
   };
 
@@ -513,6 +547,7 @@ export function PokerGame({
             onClick={onLeave}
             className="p-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-emerald-100 transition cursor-pointer shrink-0"
             title="Rời bàn"
+            aria-label="Rời phòng Poker Texas Hold'em"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
           </button>
@@ -547,6 +582,7 @@ export function PokerGame({
               onClick={handleCopyInvite}
               className="inline-flex items-center gap-1 p-1.5 lg:px-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-amber-100 font-extrabold text-[11px] transition cursor-pointer"
               title="Copy link mời"
+              aria-label="Sao chép link mời phòng Poker"
             >
               {copiedInvite ? (
                 <Check className="w-3.5 h-3.5 text-emerald-400" />
@@ -563,6 +599,7 @@ export function PokerGame({
               onClick={() => void onBackToLobby()}
               className="p-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-emerald-100 transition cursor-pointer"
               title="Về phòng chờ"
+              aria-label="Quay về phòng chờ"
             >
               <Home className="w-3.5 h-3.5" />
             </button>
@@ -573,6 +610,8 @@ export function PokerGame({
             onClick={() => setShowChatDrawer((v) => !v)}
             className="relative inline-flex items-center gap-1 p-1.5 lg:px-2 rounded-xl bg-amber-400/20 hover:bg-amber-400/35 border border-amber-300/35 text-amber-100 font-extrabold text-[11px] transition cursor-pointer"
             title="Mở Chat & Nhật ký"
+            aria-label="Mở khung chat và nhật ký Poker"
+            aria-expanded={showChatDrawer}
           >
             <MessageCircleHeart className="w-3.5 h-3.5" />
             <span className="hidden lg:inline">Chat</span>
@@ -588,6 +627,8 @@ export function PokerGame({
             onClick={() => void handleToggleFullscreen()}
             className="p-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-emerald-100 transition cursor-pointer"
             title={isFullscreen ? 'Thoát toàn màn hình' : 'Toàn màn hình'}
+            aria-label={isFullscreen ? 'Thoát toàn màn hình' : 'Bật toàn màn hình'}
+            aria-pressed={isFullscreen}
           >
             {isFullscreen ? (
               <Minimize2 className="w-3.5 h-3.5" />
@@ -601,6 +642,7 @@ export function PokerGame({
             onClick={() => setShowRulesModal(true)}
             className="p-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-emerald-100 transition cursor-pointer"
             title="Luật chơi Texas Hold'em"
+            aria-label="Mở luật chơi Poker Texas Hold'em"
           >
             <HelpCircle className="w-3.5 h-3.5" />
           </button>
@@ -610,6 +652,8 @@ export function PokerGame({
             onClick={onToggleSound}
             className="p-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-emerald-100 transition cursor-pointer"
             title={soundEnabled ? 'Tắt âm thanh' : 'Bật âm thanh'}
+            aria-label={soundEnabled ? 'Tắt âm thanh trò chơi' : 'Bật âm thanh trò chơi'}
+            aria-pressed={soundEnabled}
           >
             {soundEnabled ? (
               <Volume2 className="w-3.5 h-3.5 text-amber-300" />
@@ -792,6 +836,7 @@ export function PokerGame({
                 </div>
                 <button
                   type="button"
+                  aria-label="Chia ván Poker tiếp theo"
                   onClick={() =>
                     void dispatchAction({ type: 'NEXT_HAND', playerId: myPlayer.id })
                   }
@@ -801,6 +846,7 @@ export function PokerGame({
                 </button>
                 <button
                   type="button"
+                  aria-label="Chơi lại Poker và đặt lại xu ban đầu"
                   onClick={handleRematchClick}
                   className="px-2 py-1 [@media(min-height:520px)]:py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-emerald-100 font-extrabold text-[10px] [@media(min-height:520px)]:text-xs flex items-center gap-1 cursor-pointer transition whitespace-nowrap"
                   title="Đặt lại xu và tỉ số"
@@ -926,6 +972,7 @@ export function PokerGame({
                       type="button"
                       onClick={handleSmartHint}
                       title="Gợi ý quyết định Poker thông minh"
+                      aria-label="Gợi ý quyết định Poker thông minh"
                       className="px-1.5 min-[740px]:px-2.5 py-1.5 [@media(min-height:520px)]:py-2 rounded-xl bg-amber-300 hover:bg-amber-200 border border-amber-100 text-slate-950 font-black text-[10.5px] min-[740px]:text-[11px] [@media(min-height:520px)]:text-xs shadow-sm inline-flex items-center gap-1 cursor-pointer transition active:scale-95 whitespace-nowrap"
                     >
                       <Lightbulb className="w-3.5 h-3.5 text-amber-800 shrink-0" />
@@ -934,6 +981,7 @@ export function PokerGame({
 
                     <button
                       type="button"
+                      aria-label="Bỏ bài (Úp bài)"
                       onClick={() =>
                         void dispatchAction({ type: 'FOLD', playerId: myPlayer.id })
                       }
@@ -946,6 +994,11 @@ export function PokerGame({
 
                     <button
                       type="button"
+                      aria-label={
+                        toCall === 0
+                          ? 'Xem bài (Check)'
+                          : `Theo cược ${Math.min(myPlayer.chips, toCall)} xu`
+                      }
                       onClick={() =>
                         void dispatchAction(
                           toCall === 0
@@ -976,6 +1029,7 @@ export function PokerGame({
                           key={amt}
                           type="button"
                           disabled={!canAfford}
+                          aria-label={`Tố thêm ${amt} xu`}
                           onClick={() =>
                             void dispatchAction({
                               type: 'RAISE',
@@ -999,6 +1053,7 @@ export function PokerGame({
                     <button
                       type="button"
                       disabled={myPlayer.chips <= 0}
+                      aria-label="Tất tay toàn bộ số xu (All-In)"
                       onClick={() =>
                         void dispatchAction({ type: 'ALL_IN', playerId: myPlayer.id })
                       }
@@ -1077,6 +1132,9 @@ export function PokerGame({
           onClick={() => setShowChatDrawer(false)}
         >
           <aside
+            role="dialog"
+            aria-modal="true"
+            aria-label="Khung chat và nhật ký Poker"
             className="w-[280px] sm:w-[330px] h-full bg-[#082219] border-l border-amber-300/25 shadow-2xl flex flex-col text-white"
             onClick={(e) => e.stopPropagation()}
           >
@@ -1084,6 +1142,7 @@ export function PokerGame({
               <span className="font-black text-sm text-amber-100">💬 Chat & Nhật Ký Poker</span>
               <button
                 type="button"
+                aria-label="Đóng khung chat Poker"
                 onClick={() => setShowChatDrawer(false)}
                 className="p-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-emerald-100 cursor-pointer"
               >
@@ -1178,6 +1237,7 @@ export function PokerGame({
                 >
                   <input
                     type="text"
+                    aria-label="Nhập tin nhắn trò chuyện"
                     value={chatText}
                     onChange={(e) => setChatText(e.target.value)}
                     placeholder="Nhắn tin..."
@@ -1186,6 +1246,7 @@ export function PokerGame({
                   />
                   <button
                     type="submit"
+                    aria-label="Gửi tin nhắn"
                     className="px-3 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-amber-950 font-black cursor-pointer shrink-0"
                   >
                     <Send className="w-3.5 h-3.5" />
@@ -1216,6 +1277,9 @@ export function PokerGame({
           onClick={() => setShowRulesModal(false)}
         >
           <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Luật chơi Poker Texas Hold'em"
             className="bg-[#08251B] text-white rounded-3xl max-w-md w-full max-h-[90dvh] overflow-y-auto p-4 sm:p-5 shadow-2xl border-2 border-amber-400/45 animate-pop-in space-y-2.5"
             onClick={(e) => e.stopPropagation()}
           >
@@ -1225,6 +1289,7 @@ export function PokerGame({
               </h2>
               <button
                 type="button"
+                aria-label="Đóng luật chơi Poker"
                 onClick={() => setShowRulesModal(false)}
                 className="p-1.5 rounded-xl bg-white/10 text-emerald-100 hover:bg-white/20 cursor-pointer"
               >

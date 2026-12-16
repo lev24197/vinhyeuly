@@ -280,6 +280,8 @@ export function TienLenGame({
   const chatEndRef = useRef<HTMLDivElement>(null);
   const hintTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const ribbonTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // Track fullscreen changes
   useEffect(() => {
@@ -399,11 +401,13 @@ export function TienLenGame({
     return () => clearTimeout(timer);
   }, [snapshot.recentReactions]);
 
-  // Clean up hint/ribbon timers on unmount
+  // Clean up all timers on unmount
   useEffect(() => {
     return () => {
       if (hintTimerRef.current) clearTimeout(hintTimerRef.current);
       if (ribbonTimerRef.current) clearTimeout(ribbonTimerRef.current);
+      if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
     };
   }, []);
 
@@ -502,7 +506,11 @@ export function TienLenGame({
 
   const showToast = useCallback((msg: string) => {
     setToastError(msg);
-    setTimeout(() => setToastError(null), 3000);
+    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    toastTimerRef.current = setTimeout(() => {
+      setToastError(null);
+      toastTimerRef.current = null;
+    }, 3000);
   }, []);
 
   const dispatchAction = useCallback(
@@ -579,9 +587,19 @@ export function TienLenGame({
     void dispatchAction({ type: 'NEXT_ROUND', playerId: actingPlayerId });
   };
 
-  // Keyboard shortcuts on desktop (Enter = play, Escape = clear selection)
+  // Keyboard shortcuts on desktop (Escape closes modals/drawer or clears selection; Enter plays)
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        if (showRulesModal) {
+          setShowRulesModal(false);
+          return;
+        }
+        if (showChatDrawer) {
+          setShowChatDrawer(false);
+          return;
+        }
+      }
       const target = e.target as HTMLElement | null;
       if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA')) return;
       if (e.key === 'Escape' && selectedIds.length > 0) {
@@ -592,7 +610,7 @@ export function TienLenGame({
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [selectedIds.length, selectionStatus.canPlay, handlePlaySelected]);
+  }, [showRulesModal, showChatDrawer, selectedIds.length, selectionStatus.canPlay, handlePlaySelected]);
 
   const handleToggleFullscreen = async () => {
     try {
@@ -614,7 +632,11 @@ export function TienLenGame({
       // ignore
     }
     setCopiedInvite(true);
-    setTimeout(() => setCopiedInvite(false), 1800);
+    if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+    copyTimerRef.current = setTimeout(() => {
+      setCopiedInvite(false);
+      copyTimerRef.current = null;
+    }, 1800);
   };
 
   const handleChatSubmit = (e: React.FormEvent) => {
@@ -644,6 +666,7 @@ export function TienLenGame({
             type="button"
             onClick={onLeave}
             title="Rời phòng"
+            aria-label="Rời phòng Tiến Lên Miền Nam"
             className="p-1.5 rounded-lg bg-white border border-rose-200 text-rose-600 hover:bg-rose-50 transition cursor-pointer shrink-0"
           >
             <ArrowLeft className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
@@ -681,6 +704,7 @@ export function TienLenGame({
               type="button"
               onClick={handleCopyInvite}
               title="Sao chép link mời"
+              aria-label="Sao chép link mời phòng chơi"
               className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-white border border-rose-200 text-rose-600 hover:bg-rose-50 font-extrabold text-[11px] transition cursor-pointer"
             >
               {copiedInvite ? (
@@ -698,6 +722,8 @@ export function TienLenGame({
             type="button"
             onClick={() => void handleToggleFullscreen()}
             title={isFullscreen ? 'Thoát toàn màn hình' : 'Toàn màn hình'}
+            aria-label={isFullscreen ? 'Thoát toàn màn hình' : 'Bật toàn màn hình'}
+            aria-pressed={isFullscreen}
             className="p-1.5 rounded-lg bg-white border border-rose-200 text-slate-600 hover:bg-rose-50 transition cursor-pointer"
           >
             {isFullscreen ? (
@@ -711,6 +737,7 @@ export function TienLenGame({
             type="button"
             onClick={() => setShowRulesModal(true)}
             title="Luật Tiến Lên Miền Nam"
+            aria-label="Mở luật chơi Tiến Lên Miền Nam"
             className="p-1.5 rounded-lg bg-white border border-rose-200 text-slate-600 hover:bg-rose-50 transition cursor-pointer"
           >
             <HelpCircle className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
@@ -720,6 +747,8 @@ export function TienLenGame({
             type="button"
             onClick={() => setShowChatDrawer((v) => !v)}
             title="Chat & Nhật ký"
+            aria-label="Mở khung chat và nhật ký ván bài"
+            aria-expanded={showChatDrawer}
             className="relative p-1.5 rounded-lg bg-white border border-rose-200 text-rose-600 hover:bg-rose-50 transition cursor-pointer"
           >
             <MessageCircleHeart className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
@@ -734,6 +763,8 @@ export function TienLenGame({
             type="button"
             onClick={onToggleSound}
             title={soundEnabled ? 'Tắt âm thanh' : 'Bật âm thanh'}
+            aria-label={soundEnabled ? 'Tắt âm thanh trò chơi' : 'Bật âm thanh trò chơi'}
+            aria-pressed={soundEnabled}
             className="p-1.5 rounded-lg bg-white border border-rose-200 text-rose-600 hover:bg-rose-50 transition cursor-pointer"
           >
             {soundEnabled ? (
@@ -1073,6 +1104,7 @@ export function TienLenGame({
                   )
                 }
                 title="Đổi kiểu xếp bài (Số / Chất / Bộ)"
+                aria-label="Đổi kiểu xếp bài trên tay"
                 className="inline-flex items-center gap-1 px-2 min-[740px]:px-3 py-1 [@media(min-height:520px)]:py-2 rounded-xl bg-white/95 hover:bg-white text-[#2D1B2E] font-extrabold text-[11px] [@media(min-height:520px)]:text-xs shadow-sm border border-rose-100 active:scale-95 transition cursor-pointer whitespace-nowrap"
               >
                 <ArrowUpDown className="w-3.5 h-3.5 text-emerald-700" />
@@ -1090,6 +1122,7 @@ export function TienLenGame({
                   type="button"
                   onClick={handleSmartHint}
                   title="Gợi ý nước đi tối ưu"
+                  aria-label="Gợi ý nước đi tối ưu"
                   className="inline-flex items-center gap-1 px-2 min-[740px]:px-3 py-1 [@media(min-height:520px)]:py-2 rounded-xl bg-amber-300 hover:bg-amber-200 text-[#2D1B2E] font-black text-[11px] [@media(min-height:520px)]:text-xs shadow-sm border border-amber-100 active:scale-95 transition cursor-pointer whitespace-nowrap"
                 >
                   <Lightbulb className="w-3.5 h-3.5 text-amber-800" />
@@ -1101,6 +1134,7 @@ export function TienLenGame({
                 type="button"
                 disabled={selectedIds.length === 0}
                 onClick={() => setSelectedIds([])}
+                aria-label="Bỏ chọn các lá bài đang chọn"
                 className="inline-flex items-center gap-1 px-2 min-[740px]:px-3.5 py-1 [@media(min-height:520px)]:py-2 rounded-xl bg-white/90 hover:bg-white disabled:opacity-45 disabled:cursor-not-allowed text-slate-700 font-extrabold text-[11px] [@media(min-height:520px)]:text-xs shadow-sm active:scale-95 transition cursor-pointer whitespace-nowrap"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
@@ -1111,6 +1145,7 @@ export function TienLenGame({
                 type="button"
                 disabled={!isMyTurn || !state.tableCombo || isSubmitting}
                 onClick={handlePass}
+                aria-label="Bỏ lượt đánh"
                 className="inline-flex items-center gap-1 px-2.5 min-[740px]:px-4 py-1 [@media(min-height:520px)]:py-2 rounded-xl bg-rose-100 hover:bg-rose-200 disabled:opacity-40 disabled:cursor-not-allowed text-rose-700 font-black text-[11px] [@media(min-height:520px)]:text-xs shadow-sm active:scale-95 transition cursor-pointer whitespace-nowrap"
               >
                 <SkipForward className="w-3.5 h-3.5" />
@@ -1121,6 +1156,7 @@ export function TienLenGame({
                 type="button"
                 disabled={!selectionStatus.canPlay || selectedIds.length === 0 || isSubmitting}
                 onClick={handlePlaySelected}
+                aria-label="Đánh bộ bài đã chọn"
                 className="inline-flex items-center gap-1 px-3 min-[740px]:px-6 py-1 [@media(min-height:520px)]:py-2 rounded-xl bg-gradient-to-r from-[#FF6B8B] via-[#FF856D] to-[#F59E0B] hover:brightness-105 disabled:opacity-40 disabled:grayscale disabled:cursor-not-allowed text-white font-black text-[11px] min-[740px]:text-xs [@media(min-height:520px)]:text-sm shadow-lg active:scale-95 transition cursor-pointer arcade-btn-3d whitespace-nowrap"
               >
                 <Play className="w-3.5 h-3.5 sm:w-4 sm:h-4 fill-current" />
@@ -1138,6 +1174,9 @@ export function TienLenGame({
           onClick={() => setShowChatDrawer(false)}
         >
           <aside
+            role="dialog"
+            aria-modal="true"
+            aria-label="Khung chat và nhật ký Tiến Lên Miền Nam"
             onClick={(e) => e.stopPropagation()}
             className="w-[295px] sm:w-[340px] max-w-[88vw] h-full bg-white shadow-2xl border-l border-rose-200 flex flex-col animate-pop-in"
           >
@@ -1150,6 +1189,7 @@ export function TienLenGame({
               <button
                 type="button"
                 onClick={() => setShowChatDrawer(false)}
+                aria-label="Đóng khung chat và nhật ký"
                 className="p-1 rounded-lg hover:bg-rose-100 text-slate-500 cursor-pointer"
               >
                 <X className="w-4 h-4" />
@@ -1239,6 +1279,7 @@ export function TienLenGame({
                 >
                   <input
                     type="text"
+                    aria-label="Nhập tin nhắn trò chuyện"
                     value={chatInput}
                     onChange={(e) => setChatInput(e.target.value)}
                     placeholder="Nhắn trêu người yêu..."
@@ -1247,6 +1288,7 @@ export function TienLenGame({
                   />
                   <button
                     type="submit"
+                    aria-label="Gửi tin nhắn"
                     className="px-3 py-1.5 rounded-xl bg-rose-500 hover:bg-rose-600 text-white transition cursor-pointer"
                   >
                     <Send className="w-3.5 h-3.5" />
@@ -1273,7 +1315,12 @@ export function TienLenGame({
       {/* ROUND OVER CELEBRATION MODAL */}
       {state.phase === 'round_over' && (
         <div className="fixed inset-0 z-50 bg-[#2D1B2E]/70 flex items-center justify-center p-2.5 sm:p-4">
-          <div className="bg-white rounded-3xl max-w-md w-full max-h-[92dvh] overflow-y-auto p-4 sm:p-6 text-center shadow-2xl border-4 border-amber-200 animate-pop-in space-y-3 sm:space-y-4">
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label={`Tổng kết vòng ${state.round} Tiến Lên Miền Nam`}
+            className="bg-white rounded-3xl max-w-md w-full max-h-[92dvh] overflow-y-auto p-4 sm:p-6 text-center shadow-2xl border-4 border-amber-200 animate-pop-in space-y-3 sm:space-y-4"
+          >
             <div className="flex items-center justify-center gap-3">
               <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-amber-300 to-rose-400 flex items-center justify-center text-white shadow-lg shrink-0">
                 {state.instantWin ? (
@@ -1345,6 +1392,7 @@ export function TienLenGame({
                 type="button"
                 disabled={isSubmitting}
                 onClick={handleNextRound}
+                aria-label={`Chơi ván tiếp theo vòng ${state.round + 1}`}
                 className="flex-1 min-w-[140px] py-2.5 rounded-2xl bg-gradient-to-r from-[#FF6B8B] to-[#FF8E72] hover:brightness-105 text-white font-black text-xs sm:text-sm shadow-md flex items-center justify-center gap-1.5 cursor-pointer"
               >
                 <Play className="w-4 h-4 fill-current" />
@@ -1355,6 +1403,7 @@ export function TienLenGame({
                 <button
                   type="button"
                   onClick={() => void onBackToLobby()}
+                  aria-label="Quay về sảnh chờ phòng chơi"
                   className="px-3.5 py-2.5 rounded-2xl bg-amber-50 hover:bg-amber-100 text-amber-800 font-black text-xs sm:text-sm flex items-center justify-center gap-1 cursor-pointer"
                 >
                   <RotateCcw className="w-3.5 h-3.5" />
@@ -1365,6 +1414,7 @@ export function TienLenGame({
               <button
                 type="button"
                 onClick={onLeave}
+                aria-label="Rời phòng Tiến Lên Miền Nam"
                 className="px-3.5 py-2.5 rounded-2xl bg-rose-50 hover:bg-rose-100 text-rose-600 font-black text-xs sm:text-sm flex items-center justify-center gap-1 cursor-pointer"
               >
                 <Home className="w-3.5 h-3.5" />
@@ -1382,6 +1432,9 @@ export function TienLenGame({
           onClick={() => setShowRulesModal(false)}
         >
           <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Luật Tiến Lên Miền Nam Chuẩn"
             onClick={(e) => e.stopPropagation()}
             className="bg-white rounded-3xl max-w-lg w-full max-h-[88dvh] overflow-y-auto p-5 shadow-2xl border-2 border-rose-200 space-y-3 animate-pop-in"
           >
@@ -1392,6 +1445,7 @@ export function TienLenGame({
               <button
                 type="button"
                 onClick={() => setShowRulesModal(false)}
+                aria-label="Đóng luật chơi Tiến Lên Miền Nam"
                 className="p-1.5 rounded-xl hover:bg-rose-50 cursor-pointer"
               >
                 <X className="w-4 h-4" />
