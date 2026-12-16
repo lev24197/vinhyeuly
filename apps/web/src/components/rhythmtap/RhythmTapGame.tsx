@@ -260,6 +260,28 @@ function buildHighwayBackdropCanvas(
   return off;
 }
 
+function drawRoundedRectPath(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  r: number
+): void {
+  const rad = Math.min(r, w * 0.5, h * 0.5);
+  ctx.beginPath();
+  ctx.moveTo(x + rad, y);
+  ctx.lineTo(x + w - rad, y);
+  ctx.quadraticCurveTo(x + w, y, x + w, y + rad);
+  ctx.lineTo(x + w, y + h - rad);
+  ctx.quadraticCurveTo(x + w, y + h, x + w - rad, y + h);
+  ctx.lineTo(x + rad, y + h);
+  ctx.quadraticCurveTo(x, y + h, x, y + h - rad);
+  ctx.lineTo(x, y + rad);
+  ctx.quadraticCurveTo(x, y, x + rad, y);
+  ctx.closePath();
+}
+
 function drawHeartNote(
   ctx: CanvasRenderingContext2D,
   cx: number,
@@ -268,20 +290,17 @@ function drawHeartNote(
   highlight: string
 ): void {
   // Capsule glow halo (pure solid translucent fill)
-  ctx.beginPath();
-  ctx.roundRect(cx - 34, cy - 15, 68, 30, 15);
+  drawRoundedRectPath(ctx, cx - 34, cy - 15, 68, 30, 15);
   ctx.fillStyle = 'rgba(255,255,255,0.16)';
   ctx.fill();
 
   // Main glossy note pill
-  ctx.beginPath();
-  ctx.roundRect(cx - 30, cy - 12, 60, 24, 12);
+  drawRoundedRectPath(ctx, cx - 30, cy - 12, 60, 24, 12);
   ctx.fillStyle = color;
   ctx.fill();
 
   // Crisp top specular shine
-  ctx.beginPath();
-  ctx.roundRect(cx - 22, cy - 9, 44, 7, 4);
+  drawRoundedRectPath(ctx, cx - 22, cy - 9, 44, 7, 4);
   ctx.fillStyle = highlight;
   ctx.fill();
 
@@ -564,7 +583,7 @@ export function RhythmTapGame({
     const syncCanvasSize = () => {
       const rect = canvas.getBoundingClientRect();
       if (rect.width < 10 || rect.height < 10) return;
-      const dpr = Math.min(window.devicePixelRatio || 1, getCanvas2DMaxDpr());
+      const dpr = getCanvas2DMaxDpr();
       const targetW = Math.max(1, Math.round(rect.width * dpr));
       const targetH = Math.max(1, Math.round(rect.height * dpr));
       if (canvas.width !== targetW || canvas.height !== targetH || !backdropRef.current) {
@@ -764,8 +783,7 @@ export function RhythmTapGame({
       if (state.phase === 'playing' && elapsedMs < 1150) {
         const label = elapsedMs < 380 ? '3' : elapsedMs < 760 ? '2' : '1 · GÕ NHỊP!';
         ctx.fillStyle = 'rgba(13, 11, 30, 0.72)';
-        ctx.beginPath();
-        ctx.roundRect(STAGE_W / 2 - 72, STAGE_H / 2 - 26, 144, 52, 18);
+        drawRoundedRectPath(ctx, STAGE_W / 2 - 72, STAGE_H / 2 - 26, 144, 52, 18);
         ctx.fill();
         ctx.fillStyle = '#FDE047';
         ctx.font = '900 22px system-ui, -apple-system, sans-serif';
@@ -777,8 +795,7 @@ export function RhythmTapGame({
       // 8. Live Combo badge inside top-center of highway
       if (statsRef.current.combo >= 2 && state.phase === 'playing') {
         ctx.fillStyle = 'rgba(244, 63, 94, 0.88)';
-        ctx.beginPath();
-        ctx.roundRect(STAGE_W / 2 - 58, 12, 116, 26, 13);
+        drawRoundedRectPath(ctx, STAGE_W / 2 - 58, 12, 116, 26, 13);
         ctx.fill();
         ctx.fillStyle = '#FFFFFF';
         ctx.font = '900 13px system-ui, -apple-system, sans-serif';
@@ -879,7 +896,7 @@ export function RhythmTapGame({
                 title="Về Sảnh Chính"
               >
                 <Home className="w-3.5 h-3.5" />
-                <span>Sảnh</span>
+                <span className="hidden md:inline">Sảnh</span>
               </button>
             )}
             <div className="flex items-center gap-1.5 min-w-0 ml-1">

@@ -447,7 +447,7 @@ export const COUPLE_GAMES: CoupleGameMeta[] = [
     subtitle: 'Đấu Trí Ghi Nhớ 6×4',
     description:
       'Lật mở từng cặp thẻ ký ức dễ thương, giữ lượt khi lật trúng và tích chuỗi Combo liên hoàn để vượt mặt người thương!',
-    emoji: '🧠',
+    emoji: '💡',
     status: 'available',
     playersLabel: '2 – 4 người (có Bot AI)',
     durationLabel: '5 – 10 phút',
@@ -532,7 +532,7 @@ export const COUPLE_GAMES: CoupleGameMeta[] = [
     subtitle: 'Binh Xập Xám 13 Lá • 3 Chi',
     description:
       'Xếp 13 lá thành 3 chi Đầu – Giữa – Cuối tránh Binh Lủng, săn Mậu Binh Tới Trắng, Sập 3 Chi ăn gấp đôi và nút ✨ Xếp Gợi Ý thông minh 1 chạm!',
-    emoji: '🀄',
+    emoji: '🎴',
     status: 'available',
     playersLabel: '2 – 4 người (có Bot AI)',
     durationLabel: '8 – 15 phút',
@@ -991,7 +991,7 @@ export const COUPLE_GAMES: CoupleGameMeta[] = [
     subtitle: '7-Bag • Combo Gửi Gạch Tim',
     description:
       'Xếp gạch 10×20 tốc độ 60fps có ô Giữ (Hold), xem trước 3 khối và bóng rơi chuẩn! Ăn 2–4 hàng cùng lúc để gửi gạch tim hồng sang bàn đối thủ — thắng BO3 siêu kịch tính!',
-    emoji: '🧱',
+    emoji: '💠',
     status: 'available',
     playersLabel: '2 người (đấu Bot hoặc Online)',
     durationLabel: '3 – 6 phút',
@@ -1195,7 +1195,7 @@ export const COUPLE_GAMES: CoupleGameMeta[] = [
     subtitle: 'Arkanoid • Bóng Nhân 3 & Thanh Dài',
     description:
       'Đỡ bóng phá tường gạch neon 6×8 siêu mượt 60fps! Hứng vật phẩm ×3 Bóng, Thanh Dài và Tim +50đ để càn quét cả bàn gạch và vượt điểm người thương thắng BO3!',
-    emoji: '🧱',
+    emoji: '💥',
     status: 'available',
     playersLabel: '2 người (đấu Bot hoặc Online)',
     durationLabel: '2 – 5 phút',
@@ -1212,7 +1212,7 @@ export const COUPLE_GAMES: CoupleGameMeta[] = [
     subtitle: '45 Giây Đua Não • Combo Thần Đồng ×5',
     description:
       'Thử thách tính nhẩm cộng trừ nhân chia 45 giây cực cuốn với 3 cấp độ Dễ – Vừa – Thần Đồng! Giữ chuỗi trả lời đúng nhân ×5 điểm và bứt tốc bỏ xa đối thủ!',
-    emoji: '🧮',
+    emoji: '🔢',
     status: 'available',
     playersLabel: '2 người (đấu Bot hoặc Online)',
     durationLabel: '1 – 2 phút',
@@ -1297,7 +1297,7 @@ export const COUPLE_GAMES: CoupleGameMeta[] = [
     subtitle: '3×3 Nhanh & 4×4 Cổ Điển • Đua Giải Đố',
     description:
       'Trò xếp số trượt kinh điển với bảng màu cầu vồng pastel rực rỡ! Chạm trượt cả hàng hoặc cột cực mượt, có nút Gợi Ý bước tối ưu và thanh % tiến độ đua cùng người thương!',
-    emoji: '🧩',
+    emoji: '🎯',
     status: 'available',
     playersLabel: '2 người (đấu Bot hoặc Online)',
     durationLabel: '1 – 4 phút',

@@ -1,6 +1,6 @@
 import { loadSoundEnabled, saveSoundEnabled } from './storage';
 
-export type BgmTrackId = 'sakura' | 'piano' | 'cafe' | 'dalat';
+export type BgmTrackId = 'sakura' | 'piano' | 'cafe' | 'dalat' | 'phuquoc';
 
 const MUSIC_KEY = 'gg2d_music_enabled_v1';
 const BGM_VOLUME_KEY = 'gg2d_bgm_vol_v1';
@@ -66,7 +66,13 @@ function saveHapticsSetting(enabled: boolean): void {
 }
 
 function isValidBgmTrack(value: unknown): value is BgmTrackId {
-  return value === 'sakura' || value === 'piano' || value === 'cafe' || value === 'dalat';
+  return (
+    value === 'sakura' ||
+    value === 'piano' ||
+    value === 'cafe' ||
+    value === 'dalat' ||
+    value === 'phuquoc'
+  );
 }
 
 function loadMusicEnabled(): boolean {
@@ -176,6 +182,21 @@ const BGM_TRACKS: Record<BgmTrackId, BgmTrackDefinition> = {
     ],
     melodyNotes: [739.99, 659.25, 587.33, 493.88, 659.25, 783.99, 739.99, 622.25],
   },
+  // Dreamy Phu Quoc ocean-night Rhodes progression: Fmaj9 -> Em7 -> Dm9 -> Cmaj7 + gentle surf swell
+  phuquoc: {
+    intervalMs: 4100,
+    cutoffHz: 820,
+    staggerSec: 0.08,
+    decaySec: 3.7,
+    wave: 'sine',
+    chords: [
+      [174.61, 220.0, 261.63, 329.63, 392.0], // Fmaj9
+      [164.81, 196.0, 246.94, 293.66, 392.0], // Em7
+      [146.83, 174.61, 220.0, 261.63, 329.63], // Dm9
+      [130.81, 164.81, 196.0, 246.94, 329.63], // Cmaj7
+    ],
+    melodyNotes: [659.25, 783.99, 587.33, 523.25, 659.25, 587.33, 440.0, 523.25],
+  },
 };
 
 export function triggerHaptic(kind: 'light' | 'medium' | 'success'): void {
@@ -204,6 +225,7 @@ class SoundManager {
   private hapticsEnabled = loadHapticsSetting();
   private musicTimer: ReturnType<typeof setInterval> | null = null;
   private musicMasterGain: GainNode | null = null;
+  private surfNoiseBuffer: AudioBuffer | null = null;
   private musicChordIndex = 0;
 
   isEnabled(): boolean {
@@ -405,6 +427,44 @@ class SoundManager {
         echo.start(now + 1.45);
         echo.stop(now + 3.2);
       }
+    }
+
+    // Subtle filtered ocean surf swell for Phu Quoc beach-night ambience (100% procedural WebAudio)
+    if (this.bgmTrack === 'phuquoc') {
+      const surfDuration = 3.9;
+      if (!this.surfNoiseBuffer || this.surfNoiseBuffer.sampleRate !== ctx.sampleRate) {
+        const length = Math.floor(ctx.sampleRate * surfDuration);
+        const buf = ctx.createBuffer(1, length, ctx.sampleRate);
+        const ch = buf.getChannelData(0);
+        let smooth = 0;
+        for (let i = 0; i < length; i++) {
+          const white = Math.random() * 2 - 1;
+          smooth = smooth * 0.96 + white * 0.04;
+          ch[i] = smooth * 2.4;
+        }
+        this.surfNoiseBuffer = buf;
+      }
+
+      const surfSrc = ctx.createBufferSource();
+      surfSrc.buffer = this.surfNoiseBuffer;
+
+      const surfFilter = ctx.createBiquadFilter();
+      surfFilter.type = 'lowpass';
+      surfFilter.Q.setValueAtTime(0.8, now);
+      surfFilter.frequency.setValueAtTime(220, now);
+      surfFilter.frequency.linearRampToValueAtTime(580, now + 1.65);
+      surfFilter.frequency.linearRampToValueAtTime(210, now + surfDuration);
+
+      const surfGain = ctx.createGain();
+      surfGain.gain.setValueAtTime(0.0001, now);
+      surfGain.gain.linearRampToValueAtTime(0.0065, now + 1.6);
+      surfGain.gain.exponentialRampToValueAtTime(0.0001, now + surfDuration);
+
+      surfSrc.connect(surfFilter);
+      surfFilter.connect(surfGain);
+      surfGain.connect(this.musicMasterGain);
+      surfSrc.start(now);
+      surfSrc.stop(now + surfDuration + 0.05);
     }
   }
 

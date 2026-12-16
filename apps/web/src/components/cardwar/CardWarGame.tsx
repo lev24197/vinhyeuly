@@ -416,7 +416,7 @@ export function CardWarGame({
             return (
               <div
                 key={opp.id}
-                className={`flex items-center gap-2 px-2.5 py-1 rounded-xl border backdrop-blur-md transition ${
+                className={`flex items-center gap-2 px-2.5 py-1 rounded-xl border transition ${
                   isRoundWin
                     ? 'bg-amber-400/25 border-amber-300 shadow-[0_0_14px_rgba(251,191,36,0.4)]'
                     : 'bg-slate-950/50 border-white/15'
@@ -455,7 +455,7 @@ export function CardWarGame({
         <div
           data-ui-slot="table"
           data-ui-label="Sân Bài Giữa"
-          className="relative flex-1 min-h-0 flex flex-col items-center justify-center gap-1.5 [@media(min-height:520px)]:gap-2.5 rounded-2xl border border-amber-300/25 bg-slate-950/35 backdrop-blur-sm px-2 py-1.5 overflow-hidden"
+          className="relative flex-1 min-h-0 flex flex-col items-center justify-center gap-1.5 [@media(min-height:520px)]:gap-2.5 rounded-2xl border border-amber-300/25 bg-slate-950/60 px-2 py-1.5 overflow-hidden"
         >
           {/* Dramatic 1.4s zero-blur Callout Ribbon */}
           {calloutRibbon && (
@@ -637,10 +637,10 @@ export function CardWarGame({
           <div
             data-ui-slot="hand"
             data-ui-label="Bài Trên Tay"
-            className="shrink-0 flex items-center justify-between gap-2 px-2.5 py-1.5 [@media(min-height:520px)]:px-4 [@media(min-height:520px)]:py-2 rounded-2xl bg-slate-950/55 border border-white/15 backdrop-blur-md"
+            className="shrink-0 flex items-center justify-between gap-2 px-2 min-[740px]:px-2.5 py-1.5 [@media(min-height:520px)]:px-4 [@media(min-height:520px)]:py-2 rounded-2xl bg-slate-950/80 border border-white/15"
           >
             {/* Left My Stats */}
-            <div className="flex flex-col gap-0.5 min-w-[96px] sm:min-w-[130px] leading-tight">
+            <div className="flex flex-col gap-0.5 min-w-[84px] min-[740px]:min-w-[130px] leading-tight">
               <div className="text-[11px] font-black text-amber-200 flex items-center gap-1 flex-wrap">
                 <span>{getAvatarById(me.avatarId).emoji}</span>
                 <span className="truncate max-w-[90px]">{me.name}</span>
@@ -690,17 +690,17 @@ export function CardWarGame({
             </div>
 
             {/* Right Deploy CTA */}
-            <div className="flex flex-col items-end gap-1 min-w-[96px] sm:min-w-[135px]">
+            <div className="flex flex-col items-end gap-1 min-w-[88px] min-[740px]:min-w-[135px]">
               <button
                 type="button"
                 disabled={!canPickNow || pickedCardId === null || busy}
                 onClick={() => void handleDeploy()}
-                className="h-8 [@media(min-height:520px)]:h-9 px-3 sm:px-4 rounded-xl bg-gradient-to-r from-rose-500 to-amber-500 hover:from-rose-400 hover:to-amber-400 disabled:opacity-40 text-white text-xs font-black inline-flex items-center gap-1.5 shadow-lg cursor-pointer disabled:cursor-not-allowed arcade-btn-3d"
+                className="h-8 [@media(min-height:520px)]:h-9 px-2.5 min-[740px]:px-4 rounded-xl bg-gradient-to-r from-rose-500 to-amber-500 hover:from-rose-400 hover:to-amber-400 disabled:opacity-40 text-white text-[11px] min-[740px]:text-xs font-black inline-flex items-center gap-1.5 shadow-lg cursor-pointer disabled:cursor-not-allowed arcade-btn-3d whitespace-nowrap"
               >
                 <Swords className="w-3.5 h-3.5" />
                 <span>{isWar ? 'Quyết chiến!' : 'Xuất trận!'}</span>
               </button>
-              <div className="hidden sm:flex items-center gap-1">
+              <div className="hidden min-[740px]:flex items-center gap-1">
                 {REACTION_EMOJIS.slice(0, 4).map((emoji) => (
                   <button
                     key={emoji}
@@ -719,8 +719,8 @@ export function CardWarGame({
 
       {/* Centered Game Over Modal */}
       {isGameOver && (
-        <div className="fixed inset-0 z-30 flex items-center justify-center bg-slate-950/65 backdrop-blur-sm p-3 pb-16">
-          <div className="w-full max-w-md rounded-2xl glass-panel-dark bg-slate-950/92 border border-amber-300/45 p-4 text-white shadow-2xl">
+        <div className="fixed inset-0 z-30 flex items-center justify-center bg-slate-950/80 p-3 pb-16">
+          <div className="w-full max-w-md rounded-2xl bg-slate-950/96 border border-amber-300/45 p-4 text-white shadow-2xl">
             <div className="flex items-center justify-center gap-2 mb-2">
               <Trophy className="w-6 h-6 text-amber-300" />
               <h2 className="text-base font-black text-amber-200">
@@ -783,7 +783,7 @@ export function CardWarGame({
 
       {/* Rules Modal */}
       {showRules && (
-        <div className="fixed inset-0 z-40 flex items-center justify-center bg-slate-950/70 backdrop-blur-sm p-3">
+        <div className="fixed inset-0 z-40 flex items-center justify-center bg-slate-950/82 p-3">
           <div className="w-full max-w-md max-h-[85dvh] overflow-y-auto rounded-2xl bg-slate-900 border border-rose-400/35 p-4 text-white">
             <div className="flex items-center justify-between mb-2">
               <h3 className="text-sm font-black text-amber-200">⚔️ Luật Chiến Trận Bài 3 Làn</h3>
@@ -807,7 +807,7 @@ export function CardWarGame({
 
       {/* Chat Drawer */}
       {showChat && (
-        <div className="fixed inset-y-0 right-0 z-40 w-72 max-w-[84vw] bg-slate-950/92 backdrop-blur-xl border-l border-white/15 flex flex-col p-3 shadow-2xl">
+        <div className="fixed inset-y-0 right-0 z-40 w-72 max-w-[84vw] bg-slate-950/96 border-l border-white/15 flex flex-col p-3 shadow-2xl">
           <div className="flex items-center justify-between pb-2 border-b border-white/10">
             <span className="text-xs font-black text-amber-200">💬 Trò chuyện</span>
             <button

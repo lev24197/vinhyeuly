@@ -418,7 +418,7 @@ export function BattleshipGame({
       <header
         data-ui-slot="header"
         data-ui-label="Thanh Tiêu Đề"
-        className="relative h-10 sm:h-11 shrink-0 bg-[#051423]/82 backdrop-blur-md border-b border-sky-400/25 px-2 sm:px-3 lg:px-4 flex items-center justify-between gap-1.5 sm:gap-2 z-30 overflow-hidden"
+        className="relative h-10 sm:h-11 [@media(max-height:460px)]:h-9 shrink-0 bg-[#051423] border-b border-sky-400/25 px-2 sm:px-3 lg:px-4 flex items-center justify-between gap-1.5 sm:gap-2 z-30 overflow-hidden"
       >
         <div className="flex items-center gap-1.5 min-w-0 shrink-0">
           <button
@@ -735,10 +735,10 @@ export function BattleshipGame({
         <aside
           data-ui-slot="sidebar"
           data-ui-label="Bảng Điểm & Thao Tác"
-          className="w-[88px] sm:w-[118px] lg:w-[144px] shrink-0 h-full flex flex-col items-center justify-between py-1 gap-1.5 z-10"
+          className="w-[84px] min-[740px]:w-[116px] lg:w-[144px] shrink-0 h-full flex flex-col items-center justify-between py-1 gap-1.5 z-10"
         >
           {/* Score Card */}
-          <div className="w-full glass-panel-v3 rounded-2xl !bg-[#05182B]/78 !border-sky-400/30 p-1.5 sm:p-2 text-center space-y-1">
+          <div className="w-full rounded-2xl bg-[#05182B]/95 border border-sky-400/35 shadow-md p-1.5 sm:p-2 text-center space-y-1">
             <div className="text-[9px] sm:text-[10px] font-extrabold uppercase tracking-wider text-sky-300/80">
               Tỉ Số
             </div>
@@ -753,7 +753,7 @@ export function BattleshipGame({
           </div>
 
           {/* Turn / Battle Status Pill */}
-          <div className="w-full glass-panel-v3 rounded-2xl !bg-[#041424]/75 !border-sky-300/25 p-1.5 sm:p-2 text-center">
+          <div className="w-full rounded-2xl bg-[#041424]/95 border border-sky-300/30 shadow-md p-1.5 sm:p-2 text-center">
             {state.phase === 'setup' ? (
               <div className="space-y-0.5">
                 <Anchor className="w-4 h-4 mx-auto text-amber-300" />
@@ -809,7 +809,7 @@ export function BattleshipGame({
           </div>
 
           {/* Quick Emoji Reactions Grid */}
-          <div className="w-full glass-panel-v3 rounded-2xl !bg-[#05182B]/78 !border-sky-400/25 p-1.5">
+          <div className="w-full rounded-2xl bg-[#05182B]/95 border border-sky-400/30 shadow-md p-1.5">
             <div className="grid grid-cols-3 gap-0.5">
               {QUICK_REACTIONS.map((em) => (
                 <button
@@ -844,7 +844,7 @@ export function BattleshipGame({
                 ref={rightWrapRef}
                 className="flex-1 min-h-0 w-full flex items-center justify-center"
               >
-                <div className="w-full max-w-[360px] h-full max-h-[380px] glass-panel-v3 rounded-2xl !bg-[#071F36]/86 !border-2 !border-sky-400/40 p-2 sm:p-3 flex flex-col justify-between gap-1.5 overflow-hidden shadow-xl">
+                <div className="w-full max-w-[360px] h-full max-h-[380px] rounded-2xl bg-[#071F36]/96 border-2 border-sky-400/45 p-2 sm:p-3 flex flex-col justify-between gap-1.5 overflow-hidden shadow-xl">
                   {/* 5 Ship Pills */}
                   <div className="space-y-1 flex-1 min-h-0 overflow-y-auto pr-0.5">
                     {BATTLESHIP_FLEET.map((spec) => {
@@ -1084,7 +1084,7 @@ export function BattleshipGame({
 
                   {/* Setup waiting overlay when myPlayer is ready and opponent is still placing */}
                   {state.phase === 'setup' && myPlayer.ready && (
-                    <div className="absolute inset-0 rounded-2xl bg-[#041B20]/80 backdrop-blur-[2px] flex flex-col items-center justify-center p-4 text-center gap-2">
+                    <div className="absolute inset-0 rounded-2xl bg-[#041B20]/90 flex flex-col items-center justify-center p-4 text-center gap-2">
                       <Skull className="w-7 h-7 text-teal-300 animate-pulse" />
                       <div className="text-xs sm:text-sm font-black text-teal-100">
                         Hạm đội của bạn đã sẵn sàng!
@@ -1100,7 +1100,7 @@ export function BattleshipGame({
           )}
         </section>
 
-        {/* Dramatic 1.4s Callout Ribbon or Sink/Hit Banner (zero backdrop-blur) */}
+        {/* Dramatic 1.4s Callout Ribbon or Sink/Hit Banner (opaque, zero blur) */}
         {calloutRibbon && state.phase === 'battle' ? (
           <div
             key={`bs-callout-${calloutRibbon.key}`}
@@ -1121,7 +1121,7 @@ export function BattleshipGame({
           )
         )}
 
-        {/* Radar Hint Toast (zero backdrop-blur) */}
+        {/* Radar Hint Toast (opaque, zero blur) */}
         {hintTarget && !toastError && (
           <div className="pointer-events-none absolute bottom-3 left-1/2 -translate-x-1/2 z-30 bg-emerald-950/95 text-emerald-100 text-xs font-extrabold px-3.5 py-1.5 rounded-full shadow-xl border border-emerald-400/75 whitespace-nowrap">
             {hintTarget.label}
@@ -1155,7 +1155,7 @@ export function BattleshipGame({
       {/* Slide-Over Chat & Battle Log Drawer */}
       {showChatDrawer && (
         <div
-          className="fixed inset-0 z-40 bg-black/45 backdrop-blur-[1px] flex justify-end"
+          className="fixed inset-0 z-40 bg-black/60 flex justify-end"
           onClick={() => setShowChatDrawer(false)}
         >
           <aside
@@ -1294,7 +1294,7 @@ export function BattleshipGame({
       {/* Confetti Victory Modal */}
       {showWinModal && (
         <div
-          className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4"
           onClick={() => setDismissedWinRound(state.round)}
         >
           <div
@@ -1373,7 +1373,7 @@ export function BattleshipGame({
       {/* Rules Modal */}
       {showRulesModal && (
         <div
-          className="fixed inset-0 z-50 bg-black/65 backdrop-blur-xs flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4"
           onClick={() => setShowRulesModal(false)}
         >
           <div

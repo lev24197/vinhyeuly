@@ -1762,7 +1762,7 @@ export function TetrisDuelGame({
             )}
 
             <div className="rounded-xl bg-slate-900/80 border border-rose-400/25 px-2 py-1 text-[10px] sm:text-[11px] font-bold text-rose-100 truncate">
-              {state.lastBanner ?? state.statusText}
+              {(state.lastBanner ?? state.statusText).replace(/\u{1F9F1}/gu, '💠')}
             </div>
           </div>
 
@@ -2091,7 +2091,7 @@ export function TetrisDuelGame({
                     key={entry.id}
                     className="rounded-lg bg-slate-800/70 border border-white/10 px-2.5 py-1.5 text-xs text-slate-200 flex items-start gap-1.5"
                   >
-                    <span>{entry.emoji}</span>
+                    <span>{entry.emoji.replace(/\u{1F9F1}/gu, '💠')}</span>
                     <span>{entry.message}</span>
                   </div>
                 ))}

@@ -132,7 +132,7 @@ export function LobbyModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-black/55 backdrop-blur-xs flex items-center justify-center p-2 sm:p-4"
+      className="fixed inset-0 z-50 bg-slate-950/70 flex items-center justify-center p-2 sm:p-4"
       onClick={onClose}
     >
       <div
@@ -142,7 +142,7 @@ export function LobbyModal({
           color: 'var(--theme-ink, #2D1B2E)',
           borderColor: 'var(--theme-border, #FECDD3)',
         }}
-        className="glass-panel-v3 rounded-3xl max-w-xl w-full max-h-[94dvh] flex flex-col shadow-2xl border-2 overflow-hidden animate-pop-in"
+        className="rounded-3xl max-w-xl w-full max-h-[94dvh] flex flex-col shadow-2xl border-2 overflow-hidden animate-pop-in"
       >
         <div
           className="relative px-4 py-3 sm:px-6 sm:py-4 text-white flex items-center justify-between shrink-0 overflow-hidden"

@@ -740,7 +740,7 @@ export function SnakesLaddersGame({
               })}
             </div>
 
-            {/* Dramatic 1.4s Ladder / Snake Callout Ribbon (zero backdrop-blur) */}
+            {/* Dramatic 1.4s Ladder / Snake Callout Ribbon (opaque, zero blur) */}
             {jumpRibbon && (
               <div
                 key={jumpRibbon.key}
@@ -766,7 +766,7 @@ export function SnakesLaddersGame({
         </section>
 
         {/* RIGHT CONTROL PANEL: 3D Die + Roll Button + Event Banner + Player Progress */}
-        <aside className="w-[225px] sm:w-[260px] [@media(min-height:520px)]:w-[320px] shrink-0 h-full flex flex-col gap-1 [@media(min-height:520px)]:gap-2 min-h-0">
+        <aside className="w-[210px] min-[740px]:w-[258px] [@media(min-height:520px)]:w-[320px] shrink-0 h-full flex flex-col gap-1 [@media(min-height:520px)]:gap-2 min-h-0">
           {/* 3D Dice & Primary Action Card (at top so always clear of bottom-right Dare Wheel!) */}
           <div
             data-ui-slot="dice"
@@ -940,7 +940,7 @@ export function SnakesLaddersGame({
 
       {/* Rules Modal */}
       {showRulesModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/75 backdrop-blur-sm p-3">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-3">
           <div className="w-full max-w-md max-h-[90dvh] overflow-y-auto rounded-2xl bg-slate-900 border border-pink-300/35 p-4 text-white shadow-2xl">
             <div className="flex items-center justify-between mb-2">
               <h3 className="text-base font-black text-pink-300">🐍 Luật Chơi Rắn Leo Thang Tình Yêu</h3>
@@ -966,7 +966,7 @@ export function SnakesLaddersGame({
 
       {/* Chat & Logs Drawer */}
       {showChatDrawer && (
-        <div className="fixed inset-0 z-50 flex justify-end bg-slate-950/60 backdrop-blur-xs">
+        <div className="fixed inset-0 z-50 flex justify-end bg-slate-950/72">
           <div className="w-full max-w-xs h-full bg-slate-900 border-l border-white/15 flex flex-col p-3 text-white shadow-2xl">
             <div className="flex items-center justify-between pb-2 border-b border-white/10">
               <div className="flex items-center gap-1">

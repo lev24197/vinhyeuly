@@ -860,7 +860,7 @@ export function YahtzeeGame({
 
       {/* Rules Modal */}
       {showRulesModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/75 backdrop-blur-sm p-3">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/82 p-3">
           <div className="w-full max-w-md max-h-[90dvh] overflow-y-auto rounded-2xl bg-slate-900 border border-sky-300/35 p-4 text-white shadow-2xl">
             <div className="flex items-center justify-between mb-2">
               <h3 className="text-base font-black text-sky-300">🎯 Luật Chơi Yahtzee 5 Viên 3D</h3>
@@ -886,7 +886,7 @@ export function YahtzeeGame({
 
       {/* Chat & Logs Drawer */}
       {showChatDrawer && (
-        <div className="fixed inset-0 z-50 flex justify-end bg-slate-950/60 backdrop-blur-xs">
+        <div className="fixed inset-0 z-50 flex justify-end bg-slate-950/72">
           <div className="w-full max-w-xs h-full bg-slate-900 border-l border-white/15 flex flex-col p-3 text-white shadow-2xl">
             <div className="flex items-center justify-between pb-2 border-b border-white/10">
               <div className="flex items-center gap-1">

@@ -31,14 +31,14 @@ const couplePlayers = [
 ];
 
 describe('Couple Sync Quiz — Question Bank & Ranks', () => {
-  it('has at least 108 unique Vietnamese couple questions across all 4 categories with zero tofu emojis', () => {
+  it('has 140 unique Vietnamese couple questions across all 4 categories (35 each) with strict zero tofu emojis', () => {
     expect(COUPLE_QUIZ_CATEGORIES).toEqual([
       'Ăn uống & Hẹn hò',
       'Thói quen & Tính cách',
       'Du lịch & Ước mơ',
       'Tình huống vui nhộn',
     ]);
-    expect(COUPLE_QUIZ_QUESTIONS.length).toBeGreaterThanOrEqual(108);
+    expect(COUPLE_QUIZ_QUESTIONS.length).toBe(140);
 
     const idSet = new Set<string>();
     const promptSet = new Set<string>();
@@ -51,8 +51,9 @@ describe('Couple Sync Quiz — Question Bank & Ranks', () => {
       const allText = `${q.emoji} ${q.prompt} ${q.options.join(' ')}`;
       for (const ch of allText) {
         const cp = ch.codePointAt(0) ?? 0;
+        expect(cp >= 0x1f000 && cp <= 0x1f09f).toBe(false);
         expect(cp >= 0x1f9c0 && cp <= 0x1f9ff).toBe(false);
-        expect(cp >= 0x1fa70).toBe(false);
+        expect(cp >= 0x1fa00).toBe(false);
       }
       idSet.add(q.id);
       promptSet.add(q.prompt.trim().toLowerCase());
@@ -62,7 +63,7 @@ describe('Couple Sync Quiz — Question Bank & Ranks', () => {
     expect(idSet.size).toBe(COUPLE_QUIZ_QUESTIONS.length);
     expect(promptSet.size).toBe(COUPLE_QUIZ_QUESTIONS.length);
     for (const cat of COUPLE_QUIZ_CATEGORIES) {
-      expect(perCategory.get(cat) ?? 0).toBeGreaterThanOrEqual(27);
+      expect(perCategory.get(cat) ?? 0).toBe(35);
     }
   });
 

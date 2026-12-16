@@ -469,7 +469,7 @@ export function LiengGame({
       <header
         data-ui-slot="header"
         data-ui-label="Thanh Tiêu Đề"
-        className="relative h-10 sm:h-12 shrink-0 bg-[#260F1E]/78 backdrop-blur-md border-b border-amber-300/25 px-2 sm:px-4 flex items-center justify-between gap-1.5 sm:gap-2 z-30"
+        className="relative h-9 [@media(min-height:520px)]:h-11 shrink-0 bg-[#260F1E]/95 border-b border-amber-300/25 px-2 sm:px-4 flex items-center justify-between gap-1.5 sm:gap-2 z-30"
       >
         <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
           <button
@@ -488,7 +488,7 @@ export function LiengGame({
             <span className="text-[10px] sm:text-xs font-black px-1.5 sm:px-2 py-0.5 rounded-lg bg-rose-500/25 border border-rose-300/30 text-rose-200 shrink-0">
               #{snapshot.roomCode}
             </span>
-            <span className="hidden sm:inline-flex items-center text-[11px] font-extrabold px-2 py-0.5 rounded-lg bg-amber-400/20 border border-amber-300/30 text-amber-200 shrink-0">
+            <span className="hidden md:inline-flex items-center text-[11px] font-extrabold px-2 py-0.5 rounded-lg bg-amber-400/20 border border-amber-300/30 text-amber-200 shrink-0">
               Ván {state.handNumber} · Gà {state.settings.ante}
             </span>
           </div>
@@ -700,7 +700,7 @@ export function LiengGame({
             className="flex-1 min-h-0 flex flex-col items-center justify-center gap-1.5 sm:gap-2 z-10"
           >
             {/* Glowing Pot Pill */}
-            <div className="glass-panel-v3 !bg-black/45 !border-2 !border-amber-400/75 inline-flex items-center gap-2 sm:gap-3 px-4 py-1 sm:px-6 sm:py-2 rounded-full shadow-[0_0_28px_rgba(251,191,36,0.35)]">
+            <div className="bg-black/70 border-2 border-amber-400/75 inline-flex items-center gap-2 sm:gap-3 px-4 py-1 sm:px-6 sm:py-2 rounded-full shadow-[0_0_28px_rgba(251,191,36,0.35)]">
               <div className="flex items-center gap-1.5">
                 <Coins className="w-4 h-4 sm:w-5 sm:h-5 text-amber-300" />
                 <span className="text-[11px] sm:text-xs font-extrabold uppercase tracking-wider text-amber-200/90">
@@ -722,7 +722,7 @@ export function LiengGame({
 
             {/* Showdown Result Strip */}
             {state.phase === 'showdown' && (
-              <div className="glass-panel-v3 !bg-black/60 !border-amber-300/65 flex flex-wrap items-center justify-center gap-2 rounded-2xl px-3 py-1.5 sm:px-4 sm:py-2 shadow-xl animate-pop-in max-w-[96%]">
+              <div className="bg-black/80 border border-amber-300/65 flex flex-wrap items-center justify-center gap-2 rounded-2xl px-3 py-1.5 sm:px-4 sm:py-2 shadow-xl animate-pop-in max-w-[96%]">
                 <div className="flex items-center gap-1.5 text-xs sm:text-sm font-black text-amber-200">
                   <Sparkles className="w-4 h-4 text-amber-300 shrink-0" />
                   <span className="truncate">{state.winReason}</span>
@@ -844,7 +844,7 @@ export function LiengGame({
             <div
               data-ui-slot="controls"
               data-ui-label="Thanh Thao Tác"
-              className="flex flex-col items-end gap-1 sm:gap-1.5 shrink-0 max-w-[54%] sm:max-w-[430px]"
+              className="flex flex-col items-end gap-1 sm:gap-1.5 shrink-0 max-w-[60%] min-[740px]:max-w-[430px]"
             >
               {isMyTurn ? (
                 <>
@@ -865,7 +865,7 @@ export function LiengGame({
                       onClick={() =>
                         void dispatchAction({ type: 'FOLD', playerId: myPlayer.id })
                       }
-                      className={`px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-500/60 text-slate-100 font-black text-[11px] sm:text-sm shadow-sm cursor-pointer transition active:scale-95 ${
+                      className={`px-2 min-[740px]:px-4 py-1.5 sm:py-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-500/60 text-slate-100 font-black text-[11px] min-[740px]:text-sm shadow-sm cursor-pointer transition active:scale-95 whitespace-nowrap ${
                         hintAction === 'FOLD' ? 'ring-2 ring-amber-300 animate-pulse' : ''
                       }`}
                     >
@@ -877,7 +877,7 @@ export function LiengGame({
                       onClick={() =>
                         void dispatchAction({ type: 'CALL', playerId: myPlayer.id })
                       }
-                      className={`arcade-btn-3d px-3 sm:px-5 py-1.5 sm:py-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 text-white font-black text-[11px] sm:text-sm inline-flex items-center gap-1 cursor-pointer ${
+                      className={`arcade-btn-3d px-2.5 min-[740px]:px-5 py-1.5 sm:py-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 text-white font-black text-[11px] min-[740px]:text-sm inline-flex items-center gap-1 cursor-pointer whitespace-nowrap ${
                         hintAction === 'CALL' ? 'ring-2 ring-amber-300 animate-pulse' : ''
                       }`}
                     >
@@ -897,7 +897,7 @@ export function LiengGame({
                       onClick={() =>
                         void dispatchAction({ type: 'ALL_IN', playerId: myPlayer.id })
                       }
-                      className={`arcade-btn-3d px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-xl bg-gradient-to-r from-amber-500 via-orange-500 to-rose-600 disabled:opacity-40 text-white font-black text-[11px] sm:text-sm inline-flex items-center gap-1 cursor-pointer ${
+                      className={`arcade-btn-3d px-2 min-[740px]:px-4 py-1.5 sm:py-2 rounded-xl bg-gradient-to-r from-amber-500 via-orange-500 to-rose-600 disabled:opacity-40 text-white font-black text-[11px] min-[740px]:text-sm inline-flex items-center gap-1 cursor-pointer whitespace-nowrap ${
                         hintAction === 'ALL_IN' ? 'ring-2 ring-amber-200 animate-pulse' : ''
                       }`}
                     >
@@ -922,7 +922,7 @@ export function LiengGame({
                               amount: amt,
                             })
                           }
-                          className={`px-2 sm:px-3 py-1 sm:py-1.5 rounded-xl border font-black text-[10px] sm:text-xs transition ${
+                          className={`px-2 sm:px-3 py-1 sm:py-1.5 rounded-xl border font-black text-[10px] sm:text-xs transition whitespace-nowrap ${
                             canAfford
                               ? `bg-amber-400/20 hover:bg-amber-400/35 border-amber-300/70 text-amber-100 cursor-pointer active:scale-95 ${
                                   hintAction === 'RAISE' ? 'ring-2 ring-amber-300' : ''
@@ -1000,7 +1000,7 @@ export function LiengGame({
       {/* Slide-Over Chat & Log Drawer */}
       {showChatDrawer && (
         <div
-          className="fixed inset-0 z-40 bg-black/45 backdrop-blur-[1px] flex justify-end"
+          className="fixed inset-0 z-40 bg-black/60 flex justify-end"
           onClick={() => setShowChatDrawer(false)}
         >
           <aside
@@ -1143,7 +1143,7 @@ export function LiengGame({
       {/* Rules Modal */}
       {showRulesModal && (
         <div
-          className="fixed inset-0 z-50 bg-black/65 backdrop-blur-xs flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4"
           onClick={() => setShowRulesModal(false)}
         >
           <div

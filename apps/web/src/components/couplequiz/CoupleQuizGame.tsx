@@ -320,7 +320,7 @@ export function CoupleQuizGame({
       <header
         data-ui-slot="header"
         data-ui-label="Thanh Tiêu Đề"
-        className="relative h-10 sm:h-11 [@media(max-height:500px)]:h-9 shrink-0 px-2 sm:px-4 bg-white/88 backdrop-blur-md border-b border-rose-200/75 flex items-center justify-between gap-2 z-20"
+        className="relative h-10 sm:h-11 [@media(max-height:500px)]:h-9 shrink-0 px-2 sm:px-4 bg-white/95 border-b border-rose-200/85 flex items-center justify-between gap-2 z-20"
       >
         <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
           <button
@@ -420,7 +420,7 @@ export function CoupleQuizGame({
           <div
             data-ui-slot="board"
             data-ui-label="Câu Hỏi Cặp Đôi"
-            className="shrink-0 glass-panel-v3 rounded-2xl bg-white/95 border-2 border-rose-200/85 px-3 py-2 sm:px-5 sm:py-3.5 [@media(max-height:500px)]:px-3 [@media(max-height:500px)]:py-1.5 flex flex-col gap-1 [@media(max-height:500px)]:gap-0.5"
+            className="shrink-0 rounded-2xl bg-white/95 border-2 border-rose-200/85 shadow-sm px-3 py-2 sm:px-5 sm:py-3.5 [@media(max-height:500px)]:px-3 [@media(max-height:500px)]:py-1.5 flex flex-col gap-1 [@media(max-height:500px)]:gap-0.5"
           >
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-1.5 min-w-0">
@@ -598,7 +598,7 @@ export function CoupleQuizGame({
           className="w-[225px] sm:w-[275px] shrink-0 h-full flex flex-col gap-1.5 sm:gap-2 min-h-0"
         >
           {/* Live Compatibility Heart Gauge */}
-          <div className="shrink-0 glass-panel-v3 rounded-2xl bg-gradient-to-r from-white/95 via-[#FFF7FA]/95 to-[#FFF4EC]/95 p-2 sm:p-2.5 flex items-center gap-2.5">
+          <div className="shrink-0 rounded-2xl border border-rose-200/80 shadow-xs bg-gradient-to-r from-white via-[#FFF7FA] to-[#FFF4EC] p-2 sm:p-2.5 flex items-center gap-2.5">
             <div className="relative w-12 h-12 sm:w-14 sm:h-14 shrink-0 flex items-center justify-center">
               <svg className="w-full h-full -rotate-90" viewBox="0 0 52 52">
                 <circle
@@ -655,7 +655,7 @@ export function CoupleQuizGame({
           </div>
 
           {/* Lock-in Status Chips */}
-          <div className="shrink-0 glass-panel-v3 rounded-xl bg-white/92 p-1.5">
+          <div className="shrink-0 rounded-xl border border-rose-200/75 shadow-xs bg-white/95 p-1.5">
             <div className="grid grid-cols-2 gap-1">
               {state.players.map((p) => {
                 const locked = state.lockedPlayerIds.includes(p.id);
@@ -683,7 +683,7 @@ export function CoupleQuizGame({
           </div>
 
           {/* Quick Emoji Reactions */}
-          <div className="shrink-0 glass-panel-v3 flex items-center justify-between gap-1 px-1.5 py-1 rounded-xl bg-white/92">
+          <div className="shrink-0 flex items-center justify-between gap-1 px-1.5 py-1 rounded-xl border border-rose-200/75 shadow-xs bg-white/95">
             {QUICK_REACTIONS.map((emoji) => (
               <button
                 key={emoji}
@@ -698,7 +698,7 @@ export function CoupleQuizGame({
           </div>
 
           {/* Compact Chat Box */}
-          <div className="flex-1 min-h-0 glass-panel-v3 rounded-xl bg-white/92 p-2 flex flex-col gap-1.5 overflow-hidden">
+          <div className="flex-1 min-h-0 rounded-xl border border-rose-200/75 shadow-xs bg-white/95 p-2 flex flex-col gap-1.5 overflow-hidden">
             <div className="flex-1 min-h-0 overflow-y-auto space-y-1 pr-0.5">
               {snapshot.chat.length === 0 ? (
                 <div className="h-full flex flex-col items-center justify-center text-center px-2 text-slate-400">
@@ -750,7 +750,7 @@ export function CoupleQuizGame({
 
       {/* Custom Inside-Joke Question Modal */}
       {showCustomModal && (
-        <div className="fixed inset-0 z-50 bg-[#2D1B2E]/50 backdrop-blur-xs flex items-center justify-center p-2 sm:p-4">
+        <div className="fixed inset-0 z-50 bg-[#2D1B2E]/65 flex items-center justify-center p-2 sm:p-4">
           <form
             onSubmit={handleCustomQuestionSubmit}
             className="w-full max-w-md max-h-[92dvh] overflow-y-auto bg-white rounded-2xl sm:rounded-3xl border-2 border-rose-200 shadow-2xl p-3.5 sm:p-5 space-y-2.5 animate-pop-in"
@@ -823,7 +823,7 @@ export function CoupleQuizGame({
 
       {/* GAME OVER: Romantic Compatibility Certificate Overlay */}
       {state.phase === 'game_over' && (
-        <div className="fixed inset-0 z-40 bg-[#2D1B2E]/55 backdrop-blur-xs flex items-center justify-center p-2 sm:p-4">
+        <div className="fixed inset-0 z-40 bg-[#2D1B2E]/70 flex items-center justify-center p-2 sm:p-4">
           <div className="w-full max-w-lg max-h-[94dvh] overflow-y-auto bg-gradient-to-b from-[#FFFDFB] via-[#FFF6F8] to-[#FFFDFB] rounded-3xl border-4 border-rose-300 shadow-2xl p-4 sm:p-6 text-center space-y-3 sm:space-y-4 animate-pop-in">
             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-100 border border-amber-300 text-amber-800 text-[10px] sm:text-xs font-black uppercase tracking-widest">
               <Award className="w-3.5 h-3.5" />

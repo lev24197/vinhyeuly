@@ -686,7 +686,7 @@ export function TienLenMBGame({
             return (
               <div
                 key={opp.id}
-                className={`flex items-center gap-1.5 px-2 py-1 [@media(min-height:520px)]:px-3 [@media(min-height:520px)]:py-1.5 rounded-xl border backdrop-blur-md transition ${
+                className={`flex items-center gap-1.5 px-2 py-1 [@media(min-height:520px)]:px-3 [@media(min-height:520px)]:py-1.5 rounded-xl border transition ${
                   active
                     ? 'bg-amber-400/20 border-amber-300 shadow-[0_0_16px_rgba(251,191,36,0.35)]'
                     : passed
@@ -729,7 +729,7 @@ export function TienLenMBGame({
         >
           {/* Đồng Chất / Đồng Màu Rule Indicator Pill */}
           <div
-            className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 [@media(min-height:520px)]:py-1 rounded-full border text-[10px] [@media(min-height:520px)]:text-xs font-extrabold backdrop-blur-md shadow-sm ${reqToneClasses}`}
+            className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 [@media(min-height:520px)]:py-1 rounded-full border text-[10px] [@media(min-height:520px)]:text-xs font-extrabold shadow-sm ${reqToneClasses}`}
           >
             <Sparkles className="w-3 h-3 shrink-0" />
             <span className="truncate max-w-[86vw]">{requirement.badge}</span>
@@ -820,7 +820,7 @@ export function TienLenMBGame({
           )}
 
           {/* Quick Reactions Bar (left side, compact) */}
-          <div className="hidden sm:flex absolute left-2 bottom-1 items-center gap-1 bg-slate-950/45 backdrop-blur-md px-1.5 py-1 rounded-full border border-white/15">
+          <div className="hidden md:flex absolute left-2 bottom-1 items-center gap-1 bg-slate-950/70 px-1.5 py-1 rounded-full border border-white/15">
             {REACTION_EMOJIS.slice(0, 5).map((emoji) => (
               <button
                 key={emoji}
@@ -854,11 +854,11 @@ export function TienLenMBGame({
           <div
             data-ui-slot="controls"
             data-ui-label="Thanh Thao Tác"
-            className="w-full max-w-3xl flex items-center justify-between gap-1.5 px-2 py-1 rounded-xl bg-slate-950/55 border border-white/15 backdrop-blur-md"
+            className="w-full max-w-3xl flex items-center justify-between gap-1.5 px-2 py-1 rounded-xl bg-slate-950/80 border border-white/15"
           >
             <div className="flex items-center gap-1.5 min-w-0">
               {me && (
-                <span className="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-white/10 text-[11px] font-extrabold shrink-0">
+                <span className="hidden min-[740px]:inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-white/10 text-[11px] font-extrabold shrink-0">
                   <span>{getAvatarById(me.avatarId).emoji}</span>
                   <span>★ {state.scores[me.id] ?? 0}</span>
                 </span>
@@ -903,7 +903,7 @@ export function TienLenMBGame({
                 type="button"
                 disabled={selectedIds.length === 0}
                 onClick={() => setSelectedIds([])}
-                className="h-7 [@media(min-height:520px)]:h-8 px-2 rounded-lg bg-white/10 hover:bg-white/20 disabled:opacity-40 border border-white/15 text-[11px] font-bold cursor-pointer disabled:cursor-not-allowed"
+                className="h-7 [@media(min-height:520px)]:h-8 px-1.5 min-[740px]:px-2 rounded-lg bg-white/10 hover:bg-white/20 disabled:opacity-40 border border-white/15 text-[10.5px] min-[740px]:text-[11px] font-bold cursor-pointer disabled:cursor-not-allowed whitespace-nowrap"
               >
                 Bỏ chọn
               </button>
@@ -911,7 +911,7 @@ export function TienLenMBGame({
                 type="button"
                 disabled={!isMyTurn || !state.tableCombo || busy}
                 onClick={() => void handlePass()}
-                className="h-7 [@media(min-height:520px)]:h-8 px-2.5 rounded-lg bg-slate-700/80 hover:bg-slate-600 disabled:opacity-40 border border-white/15 inline-flex items-center gap-1 text-[11px] font-extrabold cursor-pointer disabled:cursor-not-allowed"
+                className="h-7 [@media(min-height:520px)]:h-8 px-2 min-[740px]:px-2.5 rounded-lg bg-slate-700/80 hover:bg-slate-600 disabled:opacity-40 border border-white/15 inline-flex items-center gap-1 text-[10.5px] min-[740px]:text-[11px] font-extrabold cursor-pointer disabled:cursor-not-allowed whitespace-nowrap"
               >
                 <SkipForward className="w-3.5 h-3.5" />
                 <span>Bỏ lượt</span>
@@ -920,7 +920,7 @@ export function TienLenMBGame({
                 type="button"
                 disabled={!isMyTurn || !selectionEvaluation.valid || busy}
                 onClick={() => void handlePlay()}
-                className="h-7 [@media(min-height:520px)]:h-8 px-3 sm:px-4 rounded-lg bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 disabled:opacity-40 text-white shadow-md shadow-emerald-950/50 inline-flex items-center gap-1 text-[11px] [@media(min-height:520px)]:text-xs font-black cursor-pointer disabled:cursor-not-allowed arcade-btn-3d"
+                className="h-7 [@media(min-height:520px)]:h-8 px-2.5 min-[740px]:px-4 rounded-lg bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 disabled:opacity-40 text-white shadow-md shadow-emerald-950/50 inline-flex items-center gap-1 text-[10.5px] min-[740px]:text-[11px] [@media(min-height:520px)]:text-xs font-black cursor-pointer disabled:cursor-not-allowed arcade-btn-3d whitespace-nowrap"
               >
                 <Play className="w-3.5 h-3.5 fill-current" />
                 <span>Đánh bài</span>
@@ -971,8 +971,8 @@ export function TienLenMBGame({
 
       {/* Round Over Centered Summary Modal (clear of bottom-right Dare Wheel pill) */}
       {isRoundOver && (
-        <div className="fixed inset-0 z-30 flex items-center justify-center bg-slate-950/60 backdrop-blur-sm p-3 pb-16">
-          <div className="w-full max-w-md rounded-2xl glass-panel-dark bg-slate-950/92 border border-amber-300/40 p-3.5 [@media(min-height:520px)]:p-5 shadow-2xl text-white">
+        <div className="fixed inset-0 z-30 flex items-center justify-center bg-slate-950/80 p-3 pb-16">
+          <div className="w-full max-w-md rounded-2xl bg-slate-950/96 border border-amber-300/40 p-3.5 [@media(min-height:520px)]:p-5 shadow-2xl text-white">
             <div className="flex items-center justify-between gap-2 mb-2">
               <div className="flex items-center gap-2">
                 <Trophy className="w-5 h-5 text-amber-300" />
@@ -1058,7 +1058,7 @@ export function TienLenMBGame({
 
       {/* Rules Modal */}
       {showRules && (
-        <div className="fixed inset-0 z-40 flex items-center justify-center bg-slate-950/70 backdrop-blur-sm p-3">
+        <div className="fixed inset-0 z-40 flex items-center justify-center bg-slate-950/82 p-3">
           <div className="w-full max-w-md max-h-[85dvh] overflow-y-auto rounded-2xl bg-slate-900 border border-emerald-400/30 p-4 text-white shadow-2xl">
             <div className="flex items-center justify-between mb-2">
               <h3 className="text-sm font-black text-emerald-200">
@@ -1086,7 +1086,7 @@ export function TienLenMBGame({
 
       {/* Slide-over Chat Drawer */}
       {showChat && (
-        <div className="fixed inset-y-0 right-0 z-40 w-72 max-w-[84vw] bg-slate-950/92 backdrop-blur-xl border-l border-white/15 flex flex-col p-3 shadow-2xl">
+        <div className="fixed inset-y-0 right-0 z-40 w-72 max-w-[84vw] bg-slate-950/96 border-l border-white/15 flex flex-col p-3 shadow-2xl">
           <div className="flex items-center justify-between pb-2 border-b border-white/10">
             <span className="text-xs font-black text-emerald-200">💬 Trò chuyện bàn bài</span>
             <button

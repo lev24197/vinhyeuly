@@ -9,6 +9,7 @@ import {
   History,
   Lock,
   RotateCcw,
+  Search,
   Trash2,
   Trophy,
   X,
@@ -37,7 +38,7 @@ const GAME_EMOJI_MAP: Record<string, string> = {
   'air-hockey': '🏒',
   'sam-loc': '⚡',
   'noi-tu': '🔤',
-  'mau-binh': '🀄',
+  'mau-binh': '🎴',
   'bai-cao': '🎴',
   'cat-te': '🃏',
   'xi-to': '♥️',
@@ -52,6 +53,15 @@ const GAME_EMOJI_MAP: Record<string, string> = {
   'dots-boxes': '🟦',
   'truth-or-dare': '🍾',
 };
+
+function normalizeVietnameseSearch(raw: string): string {
+  return raw
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/đ/g, 'd')
+    .trim();
+}
 
 function formatMatchTime(timestamp: number): string {
   try {
@@ -75,6 +85,7 @@ export function ScoreboardModal({
   const [localData, setLocalData] = useState<ScoreboardData>(() => data ?? loadScoreboard());
   const [tab, setTab] = useState<'achievements' | 'history' | 'ranking'>('achievements');
   const [badgeFilter, setBadgeFilter] = useState<'all' | 'unlocked' | 'locked'>('all');
+  const [badgeQuery, setBadgeQuery] = useState('');
   const [confirmingReset, setConfirmingReset] = useState(false);
 
   useEffect(() => {
@@ -95,6 +106,28 @@ export function ScoreboardModal({
   }, [open, onClose]);
 
   const summary = useMemo(() => getScoreboardSummary(localData), [localData]);
+  const totalAvailableGames = useMemo(
+    () => COUPLE_GAMES.filter((g) => g.status === 'available').length,
+    [],
+  );
+  const top5Games = useMemo(() => {
+    const counts = new Map<string, { gameId: string; gameName: string; count: number }>();
+    for (const m of localData.matches) {
+      const existing = counts.get(m.gameId);
+      if (existing) {
+        existing.count += 1;
+      } else {
+        counts.set(m.gameId, {
+          gameId: m.gameId,
+          gameName: m.gameName || m.gameId,
+          count: 1,
+        });
+      }
+    }
+    return Array.from(counts.values())
+      .sort((a, b) => b.count - a.count)
+      .slice(0, 5);
+  }, [localData.matches]);
 
   if (!open) return null;
 
@@ -108,15 +141,28 @@ export function ScoreboardModal({
   const h2h = summary.headToHead;
   const h2hTotal = h2h ? Math.max(1, h2h.winsA + h2h.winsB) : 1;
   const h2hPctA = h2h ? Math.round((h2h.winsA / h2hTotal) * 100) : 50;
+  const leaderWinRate = h2h
+    ? Math.max(h2h.playerA.winRate, h2h.playerB.winRate)
+    : summary.players[0]?.winRate ?? 0;
+  const normalizedBadgeQuery = normalizeVietnameseSearch(badgeQuery);
   const filteredBadges = summary.achievements.filter((b) => {
-    if (badgeFilter === 'unlocked') return b.unlocked;
-    if (badgeFilter === 'locked') return !b.unlocked;
-    return true;
+    if (badgeFilter === 'unlocked' && !b.unlocked) return false;
+    if (badgeFilter === 'locked' && b.unlocked) return false;
+    if (!normalizedBadgeQuery) return true;
+    return normalizeVietnameseSearch(`${b.title} ${b.description} ${b.id}`).includes(
+      normalizedBadgeQuery,
+    );
   });
+  const topGameMaxCount = top5Games[0]?.count ?? 1;
+  const distinctGamesCount = summary.uniqueGamesPlayed.length;
+  const distinctGamesPct = Math.min(
+    100,
+    Math.round((distinctGamesCount / Math.max(1, totalAvailableGames)) * 100),
+  );
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-2 sm:p-4"
+      className="fixed inset-0 z-50 bg-slate-950/70 flex items-center justify-center p-2 sm:p-4"
       onClick={onClose}
     >
       <div
@@ -126,7 +172,7 @@ export function ScoreboardModal({
           color: 'var(--theme-ink, #2D1B2E)',
           borderColor: 'var(--theme-border, #FECDD3)',
         }}
-        className="glass-panel-v3 rounded-3xl max-w-2xl w-full max-h-[92dvh] flex flex-col overflow-hidden shadow-2xl border-2 animate-pop-in"
+        className="rounded-3xl max-w-2xl w-full max-h-[92dvh] flex flex-col overflow-hidden shadow-2xl border-2 animate-pop-in"
       >
         {/* Pinned Modal Header */}
         <div
@@ -372,11 +418,11 @@ export function ScoreboardModal({
             })}
           </div>
 
-          {/* Tab 1: 45 Couple Achievements Grid */}
+          {/* Tab 1: 100 Couple Achievements Grid + Fast Search */}
           {tab === 'achievements' && (
             <div className="space-y-2.5">
               <div className="flex items-center justify-between gap-2 flex-wrap">
-                <div className="flex items-center gap-1">
+                <div className="flex items-center gap-1 flex-wrap">
                   {(
                     [
                       { id: 'all', label: `Tất cả (${summary.achievements.length})` },
@@ -414,58 +460,113 @@ export function ScoreboardModal({
                     );
                   })}
                 </div>
+
+                {/* Compact 100-Badge Instant Search */}
+                <div className="relative flex-1 min-w-[165px] max-w-[240px]">
+                  <Search
+                    style={{ color: 'var(--theme-muted-ink, #64748B)' }}
+                    className="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none"
+                  />
+                  <input
+                    type="search"
+                    value={badgeQuery}
+                    onChange={(e) => setBadgeQuery(e.target.value)}
+                    placeholder={`Tìm trong ${summary.achievements.length} huy hiệu...`}
+                    aria-label="Tìm kiếm huy hiệu"
+                    data-badge-search="true"
+                    style={{
+                      backgroundColor: 'var(--theme-bg, #FFF8F3)',
+                      color: 'var(--theme-ink, #2D1B2E)',
+                      borderColor: 'var(--theme-border, #FECDD3)',
+                    }}
+                    className="w-full pl-7 pr-6 py-1 rounded-xl border text-[11px] font-bold focus:outline-none focus:ring-2 focus:ring-rose-400/50"
+                  />
+                  {badgeQuery && (
+                    <button
+                      type="button"
+                      onClick={() => setBadgeQuery('')}
+                      aria-label="Xóa tìm kiếm huy hiệu"
+                      className="absolute right-1.5 top-1/2 -translate-y-1/2 p-0.5 rounded-md opacity-70 hover:opacity-100 cursor-pointer"
+                    >
+                      <X className="w-3 h-3" />
+                    </button>
+                  )}
+                </div>
               </div>
 
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-                {filteredBadges.map((badge) => (
-                  <div
-                    key={badge.id}
-                    style={
-                      badge.unlocked
-                        ? {
-                            backgroundColor: 'var(--theme-bg, #FFFBEB)',
-                            borderColor: '#F59E0B',
-                            color: 'var(--theme-ink, #2D1B2E)',
-                          }
-                        : {
-                            backgroundColor: 'var(--theme-bg, #F8FAFC)',
-                            borderColor: 'var(--theme-border, #E2E8F0)',
-                            color: 'var(--theme-ink, #2D1B2E)',
-                          }
-                    }
-                    className={`rounded-2xl p-2.5 border-2 transition ${
-                      badge.unlocked ? 'shadow-xs shimmer-foil' : 'opacity-75'
-                    }`}
-                  >
-                    <div className="flex items-start justify-between gap-1">
-                      <span
-                        className={`text-xl sm:text-2xl leading-none ${
-                          badge.unlocked ? '' : 'grayscale opacity-70'
-                        }`}
-                      >
-                        {badge.emoji}
-                      </span>
-                      {badge.unlocked ? (
-                        <span className="text-[9px] font-black px-1.5 py-0.5 rounded-full bg-emerald-500 text-white">
-                          Mở khóa ✓
-                        </span>
-                      ) : (
-                        <Lock
-                          style={{ color: 'var(--theme-muted-ink, #94A3B8)' }}
-                          className="w-3.5 h-3.5"
-                        />
-                      )}
-                    </div>
-                    <div className="font-black text-xs mt-1.5 leading-snug">{badge.title}</div>
-                    <div
-                      style={{ color: 'var(--theme-muted-ink, #64748B)' }}
-                      className="text-[10px] font-semibold mt-0.5 leading-snug"
+              {filteredBadges.length === 0 ? (
+                <div
+                  style={{
+                    backgroundColor: 'var(--theme-bg, #FFF8F3)',
+                    borderColor: 'var(--theme-border, #FECDD3)',
+                    color: 'var(--theme-muted-ink, #64748B)',
+                  }}
+                  className="rounded-2xl border border-dashed py-6 px-4 text-center text-xs font-bold space-y-1.5"
+                >
+                  <div>Không tìm thấy huy hiệu khớp “{badgeQuery}”.</div>
+                  {badgeQuery && (
+                    <button
+                      type="button"
+                      onClick={() => setBadgeQuery('')}
+                      style={{ color: 'var(--theme-accent-from, #E11D48)' }}
+                      className="underline font-black cursor-pointer"
                     >
-                      {badge.description}
+                      Hiện lại tất cả huy hiệu
+                    </button>
+                  )}
+                </div>
+              ) : (
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                  {filteredBadges.map((badge) => (
+                    <div
+                      key={badge.id}
+                      style={
+                        badge.unlocked
+                          ? {
+                              backgroundColor: 'var(--theme-bg, #FFFBEB)',
+                              borderColor: '#F59E0B',
+                              color: 'var(--theme-ink, #2D1B2E)',
+                            }
+                          : {
+                              backgroundColor: 'var(--theme-bg, #F8FAFC)',
+                              borderColor: 'var(--theme-border, #E2E8F0)',
+                              color: 'var(--theme-ink, #2D1B2E)',
+                            }
+                      }
+                      className={`rounded-2xl p-2.5 border-2 transition ${
+                        badge.unlocked ? 'shadow-xs shimmer-foil' : 'opacity-75'
+                      }`}
+                    >
+                      <div className="flex items-start justify-between gap-1">
+                        <span
+                          className={`text-xl sm:text-2xl leading-none ${
+                            badge.unlocked ? '' : 'grayscale opacity-70'
+                          }`}
+                        >
+                          {badge.emoji}
+                        </span>
+                        {badge.unlocked ? (
+                          <span className="text-[9px] font-black px-1.5 py-0.5 rounded-full bg-emerald-500 text-white">
+                            Mở khóa ✓
+                          </span>
+                        ) : (
+                          <Lock
+                            style={{ color: 'var(--theme-muted-ink, #94A3B8)' }}
+                            className="w-3.5 h-3.5"
+                          />
+                        )}
+                      </div>
+                      <div className="font-black text-xs mt-1.5 leading-snug">{badge.title}</div>
+                      <div
+                        style={{ color: 'var(--theme-muted-ink, #64748B)' }}
+                        className="text-[10px] font-semibold mt-0.5 leading-snug"
+                      >
+                        {badge.description}
+                      </div>
                     </div>
-                  </div>
-                ))}
-              </div>
+                  ))}
+                </div>
+              )}
             </div>
           )}
 
@@ -528,70 +629,207 @@ export function ScoreboardModal({
             </div>
           )}
 
-          {/* Tab 3: Player Ranking Table */}
+          {/* Tab 3: Head-to-Head Summary Banner + Player Ranking Table */}
           {tab === 'ranking' && (
-            <div className="space-y-1.5">
-              {summary.players.length === 0 ? (
-                <div
-                  style={{ color: 'var(--theme-muted-ink, #94A3B8)' }}
-                  className="text-center py-6 text-xs font-bold"
-                >
-                  Chưa có dữ liệu xếp hạng người chơi.
-                </div>
-              ) : (
-                summary.players.map((p, idx) => (
+            <div className="space-y-3">
+              {/* Head-to-Head Analytics Summary Banner */}
+              <div
+                data-scoreboard-h2h="true"
+                style={{
+                  backgroundColor: 'var(--theme-bg, #FFF8F3)',
+                  borderColor: 'var(--theme-border, #FECDD3)',
+                }}
+                className="rounded-2xl border-2 p-3 sm:p-3.5 space-y-2.5"
+              >
+                <div className="flex items-center justify-between gap-2">
                   <div
-                    key={p.key}
-                    style={{
-                      backgroundColor: 'var(--theme-bg, #FFFDFB)',
-                      borderColor: idx === 0 ? '#F59E0B' : 'var(--theme-border, #FCE7F3)',
-                    }}
-                    className="rounded-2xl px-3 py-2 border flex items-center justify-between gap-2"
+                    style={{ color: 'var(--theme-accent-from, #E11D48)' }}
+                    className="text-[11px] font-black uppercase tracking-wider"
                   >
-                    <div className="flex items-center gap-2 min-w-0">
-                      <span className="w-6 text-center font-black text-xs shrink-0">
-                        {idx === 0 ? '👑' : `#${idx + 1}`}
-                      </span>
-                      <span className="text-lg leading-none">
-                        {getAvatarById(p.avatarId).emoji}
-                      </span>
-                      <div className="min-w-0">
-                        <div className="text-xs font-black truncate flex items-center gap-1">
-                          {p.name}
-                          {p.isBot && (
-                            <span
-                              style={{
-                                backgroundColor: 'var(--theme-surface, #F1F5F9)',
-                                color: 'var(--theme-muted-ink, #64748B)',
-                              }}
-                              className="text-[9px] font-extrabold px-1.5 py-0.2 rounded-md"
-                            >
-                              BOT
-                            </span>
-                          )}
-                        </div>
-                        <div
-                          style={{ color: 'var(--theme-muted-ink, #64748B)' }}
-                          className="text-[10px] font-semibold"
-                        >
-                          {p.wins}/{p.gamesPlayed} trận thắng ({p.winRate}%)
-                        </div>
-                      </div>
-                    </div>
+                    ⚔️ Thống Kê Đối Đầu Hai Đứa
+                  </div>
+                  <span
+                    style={{ color: 'var(--theme-muted-ink, #64748B)' }}
+                    className="text-[10.5px] font-extrabold"
+                  >
+                    {summary.totalMatches} trận tổng cộng
+                  </span>
+                </div>
 
-                    <div className="shrink-0 flex items-center gap-1.5 text-[11px] font-black">
-                      {p.currentStreak >= 2 && (
-                        <span className="px-2 py-0.5 rounded-lg bg-orange-500/20 text-orange-500">
-                          🔥 {p.currentStreak}
-                        </span>
-                      )}
-                      <span className="px-2 py-0.5 rounded-lg bg-rose-500/15 text-rose-500">
-                        🏆 {p.wins}
-                      </span>
+                {/* 3 Key Head-to-Head Stat Tiles */}
+                <div className="grid grid-cols-3 gap-2">
+                  <div
+                    style={{
+                      backgroundColor: 'var(--theme-surface, #FFFFFF)',
+                      borderColor: 'var(--theme-border, #FECDD3)',
+                    }}
+                    className="rounded-xl border p-2 text-center"
+                  >
+                    <div
+                      style={{ color: 'var(--theme-muted-ink, #64748B)' }}
+                      className="text-[9.5px] font-black uppercase"
+                    >
+                      🏆 Tỉ Lệ Thắng
+                    </div>
+                    <div className="font-black text-sm sm:text-base text-rose-500 mt-0.5">
+                      {leaderWinRate}%
                     </div>
                   </div>
-                ))
-              )}
+                  <div
+                    style={{
+                      backgroundColor: 'var(--theme-surface, #FFFFFF)',
+                      borderColor: 'var(--theme-border, #FECDD3)',
+                    }}
+                    className="rounded-xl border p-2 text-center"
+                  >
+                    <div
+                      style={{ color: 'var(--theme-muted-ink, #64748B)' }}
+                      className="text-[9.5px] font-black uppercase"
+                    >
+                      🔥 Chuỗi Dài Nhất
+                    </div>
+                    <div className="font-black text-sm sm:text-base text-amber-500 mt-0.5">
+                      {summary.bestStreakOverall} trận
+                    </div>
+                  </div>
+                  <div
+                    style={{
+                      backgroundColor: 'var(--theme-surface, #FFFFFF)',
+                      borderColor: 'var(--theme-border, #FECDD3)',
+                    }}
+                    className="rounded-xl border p-2 text-center"
+                  >
+                    <div
+                      style={{ color: 'var(--theme-muted-ink, #64748B)' }}
+                      className="text-[9.5px] font-black uppercase"
+                    >
+                      🎯 Đã Trải Nghiệm
+                    </div>
+                    <div className="font-black text-sm sm:text-base text-emerald-500 mt-0.5">
+                      {distinctGamesCount}/{totalAvailableGames}
+                    </div>
+                    <div className="h-1.5 w-full rounded-full bg-black/10 overflow-hidden mt-1">
+                      <div
+                        style={{ width: `${distinctGamesPct}%` }}
+                        className="h-full bg-gradient-to-r from-emerald-500 to-teal-400 transition-all"
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                {/* Top 5 Most-Played Games with Visual Progress Bars */}
+                <div className="space-y-1.5 pt-0.5">
+                  <div
+                    style={{ color: 'var(--theme-muted-ink, #64748B)' }}
+                    className="text-[10px] font-black uppercase tracking-wider"
+                  >
+                    🌟 Top 5 Trò Chơi Yêu Thích Nhất
+                  </div>
+                  {top5Games.length === 0 ? (
+                    <div
+                      style={{ color: 'var(--theme-muted-ink, #94A3B8)' }}
+                      className="text-[11px] font-semibold italic py-1"
+                    >
+                      Hoàn thành các trận đấu để mở khóa Top 5 trò chơi yêu thích của hai đứa!
+                    </div>
+                  ) : (
+                    <div className="space-y-1.5">
+                      {top5Games.map((g, i) => {
+                        const pct = Math.max(12, Math.round((g.count / topGameMaxCount) * 100));
+                        return (
+                          <div key={g.gameId} className="space-y-0.5">
+                            <div className="flex items-center justify-between gap-2 text-[11px] font-extrabold">
+                              <span className="truncate">
+                                #{i + 1} {GAME_EMOJI_MAP[g.gameId] ?? '🎮'} {g.gameName}
+                              </span>
+                              <span
+                                style={{ color: 'var(--theme-accent-from, #E11D48)' }}
+                                className="shrink-0 font-black"
+                              >
+                                {g.count} trận
+                              </span>
+                            </div>
+                            <div className="h-2 w-full rounded-full bg-black/10 overflow-hidden">
+                              <div
+                                style={{
+                                  width: `${pct}%`,
+                                  background:
+                                    'linear-gradient(90deg, var(--theme-accent-from, #FF6B8B), var(--theme-accent-to, #F59E0B))',
+                                }}
+                                className="h-full rounded-full transition-all duration-300"
+                              />
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              <div className="space-y-1.5">
+                {summary.players.length === 0 ? (
+                  <div
+                    style={{ color: 'var(--theme-muted-ink, #94A3B8)' }}
+                    className="text-center py-4 text-xs font-bold"
+                  >
+                    Chưa có dữ liệu xếp hạng người chơi.
+                  </div>
+                ) : (
+                  summary.players.map((p, idx) => (
+                    <div
+                      key={p.key}
+                      style={{
+                        backgroundColor: 'var(--theme-bg, #FFFDFB)',
+                        borderColor: idx === 0 ? '#F59E0B' : 'var(--theme-border, #FCE7F3)',
+                      }}
+                      className="rounded-2xl px-3 py-2 border flex items-center justify-between gap-2"
+                    >
+                      <div className="flex items-center gap-2 min-w-0">
+                        <span className="w-6 text-center font-black text-xs shrink-0">
+                          {idx === 0 ? '👑' : `#${idx + 1}`}
+                        </span>
+                        <span className="text-lg leading-none">
+                          {getAvatarById(p.avatarId).emoji}
+                        </span>
+                        <div className="min-w-0">
+                          <div className="text-xs font-black truncate flex items-center gap-1">
+                            {p.name}
+                            {p.isBot && (
+                              <span
+                                style={{
+                                  backgroundColor: 'var(--theme-surface, #F1F5F9)',
+                                  color: 'var(--theme-muted-ink, #64748B)',
+                                }}
+                                className="text-[9px] font-extrabold px-1.5 py-0.2 rounded-md"
+                              >
+                                BOT
+                              </span>
+                            )}
+                          </div>
+                          <div
+                            style={{ color: 'var(--theme-muted-ink, #64748B)' }}
+                            className="text-[10px] font-semibold"
+                          >
+                            {p.wins}/{p.gamesPlayed} trận thắng ({p.winRate}%)
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="shrink-0 flex items-center gap-1.5 text-[11px] font-black">
+                        {p.currentStreak >= 2 && (
+                          <span className="px-2 py-0.5 rounded-lg bg-orange-500/20 text-orange-500">
+                            🔥 {p.currentStreak}
+                          </span>
+                        )}
+                        <span className="px-2 py-0.5 rounded-lg bg-rose-500/15 text-rose-500">
+                          🏆 {p.wins}
+                        </span>
+                      </div>
+                    </div>
+                  ))
+                )}
+              </div>
             </div>
           )}
         </div>

@@ -438,9 +438,10 @@ export function SlidingPuzzleGame({
       }
       centerSlot={
         <div className="flex items-center gap-1.5 min-w-0">
-          <span className="text-sm">🧩</span>
+          <span className="text-sm">🎯</span>
           <span className="font-extrabold text-[11px] sm:text-xs tracking-tight text-pink-100 truncate">
-            Ghép Hình Trượt {state.size}×{state.size}
+            <span className="hidden md:inline">Ghép Hình Trượt {state.size}×{state.size}</span>
+            <span className="md:hidden">Ghép Hình {state.size}×{state.size}</span>
           </span>
           <span className="rounded-full bg-pink-500/35 border border-pink-200/45 px-1.5 py-0.5 text-[10px] font-bold text-pink-50 shrink-0">
             Ván {state.roundNumber} · {myPct}%
@@ -797,7 +798,7 @@ export function SlidingPuzzleGame({
           {/* Tall-screen Goal Preview (only on height >= 520px so 844x390 & 667x375 stay roomy) */}
           <div className="hidden [@media(min-height:520px)]:flex flex-col gap-1 rounded-xl bg-[#2B0F20]/90 border border-pink-300/25 p-2 shrink-0">
             <div className="flex items-center justify-between text-[10px] font-bold text-pink-200/85">
-              <span>🧩 Bảng đích {state.size}×{state.size}</span>
+              <span>🎯 Bảng đích {state.size}×{state.size}</span>
               <span className="text-emerald-200/90">Phím mũi tên / WASD</span>
             </div>
             <div
@@ -891,7 +892,7 @@ export function SlidingPuzzleGame({
             <div className="flex-1 overflow-y-auto py-2 space-y-1.5 text-xs">
               {snapshot.chat.length === 0 ? (
                 <div className="text-center text-pink-200/65 py-6">
-                  Ai trượt ghép hình về đích nhanh nhất nào! 🧩
+                  Ai trượt ghép hình về đích nhanh nhất nào! 🎯
                 </div>
               ) : (
                 snapshot.chat.slice(-20).map((msg) => (
@@ -927,7 +928,7 @@ export function SlidingPuzzleGame({
           <div className="w-full max-w-md max-h-[90dvh] overflow-y-auto rounded-2xl bg-[#2B0F20] border border-pink-300/45 p-4 shadow-2xl">
             <div className="flex items-center justify-between pb-2 border-b border-pink-300/20">
               <h3 className="text-sm font-black text-pink-100">
-                🧩 Luật Chơi Ghép Hình Trượt 3×3 / 4×4
+                🎯 Luật Chơi Ghép Hình Trượt 3×3 / 4×4
               </h3>
               <button
                 type="button"

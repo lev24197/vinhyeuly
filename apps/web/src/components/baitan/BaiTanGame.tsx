@@ -605,7 +605,7 @@ export function BaiTanGame({
       <header
         data-ui-slot="header"
         data-ui-label="Thanh Tiêu Đề"
-        className="h-9 [@media(min-height:520px)]:h-11 shrink-0 backdrop-blur-md bg-[#FFF8F3]/95 border-b border-rose-200/80 px-2 sm:px-4 flex items-center justify-between gap-1.5 z-30"
+        className="h-9 [@media(min-height:520px)]:h-11 shrink-0 bg-[#FFF8F3] border-b border-rose-200/80 px-2 sm:px-4 flex items-center justify-between gap-1.5 z-30"
       >
         <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
           <button
@@ -770,7 +770,7 @@ export function BaiTanGame({
               return (
                 <div
                   key={opp.id}
-                  className={`flex items-center gap-1.5 [@media(min-height:520px)]:gap-2.5 px-2 [@media(min-height:520px)]:px-3 py-0.5 [@media(min-height:520px)]:py-1.5 rounded-xl [@media(min-height:520px)]:rounded-2xl backdrop-blur-xs border transition-all ${
+                  className={`flex items-center gap-1.5 [@media(min-height:520px)]:gap-2.5 px-2 [@media(min-height:520px)]:px-3 py-0.5 [@media(min-height:520px)]:py-1.5 rounded-xl [@media(min-height:520px)]:rounded-2xl border transition-all ${
                     isTurn
                       ? 'bg-amber-950/75 border-amber-400 ring-2 ring-amber-400/75 shadow-[0_0_16px_rgba(251,191,36,0.45)]'
                       : 'bg-black/30 border-white/15'
@@ -819,7 +819,7 @@ export function BaiTanGame({
             className="relative z-10 flex-1 min-h-0 flex flex-row items-center justify-between gap-2 px-1 sm:px-3 overflow-hidden"
           >
             {/* LEFT: Prominent Chất Chưởng Deck Badge */}
-            <div className="shrink-0 flex flex-col items-center gap-1 bg-black/35 backdrop-blur-xs border border-amber-300/35 rounded-2xl px-2 py-1.5 [@media(min-height:520px)]:px-3 [@media(min-height:520px)]:py-2.5">
+            <div className="shrink-0 flex flex-col items-center gap-1 bg-black/55 border border-amber-300/35 rounded-2xl px-2 py-1.5 [@media(min-height:520px)]:px-3 [@media(min-height:520px)]:py-2.5">
               <div className="text-[9px] [@media(min-height:520px)]:text-[11px] font-black text-amber-200 uppercase tracking-wide">
                 Chưởng{' '}
                 <span className={trumpIsRed ? 'text-rose-400 text-xs sm:text-sm' : 'text-white text-xs sm:text-sm'}>
@@ -1044,14 +1044,14 @@ export function BaiTanGame({
             <div
               data-ui-slot="controls"
               data-ui-label="Thanh Thao Tác"
-              className="flex items-center justify-center gap-1.5 sm:gap-2.5 w-full max-w-2xl"
+              className="flex items-center justify-center gap-1.5 min-[740px]:gap-2.5 w-full max-w-2xl"
             >
               {isMyTurnNow && (
                 <button
                   type="button"
                   onClick={handleSmartHint}
                   title="Gợi ý lá tấn/đỡ thông minh"
-                  className="inline-flex items-center gap-1 px-2.5 sm:px-3 py-1 [@media(min-height:520px)]:py-2 rounded-xl bg-amber-300 hover:bg-amber-200 border border-amber-100 text-slate-950 font-black text-xs [@media(min-height:520px)]:text-sm shadow-md active:scale-95 transition cursor-pointer"
+                  className="inline-flex items-center gap-1 px-2 min-[740px]:px-3 py-1 [@media(min-height:520px)]:py-2 rounded-xl bg-amber-300 hover:bg-amber-200 border border-amber-100 text-slate-950 font-black text-[11px] min-[740px]:text-xs [@media(min-height:520px)]:text-sm shadow-md active:scale-95 transition cursor-pointer whitespace-nowrap"
                 >
                   <Lightbulb className="w-3.5 h-3.5 text-amber-800 shrink-0" />
                   <span>Gợi ý</span>
@@ -1068,7 +1068,7 @@ export function BaiTanGame({
                 onClick={() => {
                   if (selectedCardId !== null) handlePlayCard(selectedCardId);
                 }}
-                className={`inline-flex items-center gap-1.5 px-4 sm:px-6 py-1 [@media(min-height:520px)]:py-2 rounded-xl bg-gradient-to-r from-[#FF6B8B] via-[#FF856D] to-[#F59E0B] hover:brightness-105 disabled:opacity-40 disabled:grayscale disabled:cursor-not-allowed text-white font-black text-xs [@media(min-height:520px)]:text-sm shadow-lg active:scale-95 transition cursor-pointer arcade-btn-3d ${
+                className={`inline-flex items-center gap-1.5 px-3 min-[740px]:px-6 py-1 [@media(min-height:520px)]:py-2 rounded-xl bg-gradient-to-r from-[#FF6B8B] via-[#FF856D] to-[#F59E0B] hover:brightness-105 disabled:opacity-40 disabled:grayscale disabled:cursor-not-allowed text-white font-black text-[11px] min-[740px]:text-xs [@media(min-height:520px)]:text-sm shadow-lg active:scale-95 transition cursor-pointer arcade-btn-3d whitespace-nowrap ${
                   hintAction === 'ATTACK_CARD' || hintAction === 'DEFEND_CARD'
                     ? 'ring-2 ring-amber-200 animate-pulse'
                     : ''
@@ -1096,7 +1096,7 @@ export function BaiTanGame({
                     playerId: actingPlayer.id,
                   })
                 }
-                className={`inline-flex items-center gap-1 px-3.5 sm:px-5 py-1 [@media(min-height:520px)]:py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 disabled:opacity-40 disabled:cursor-not-allowed text-white font-black text-xs [@media(min-height:520px)]:text-sm shadow-md active:scale-95 transition cursor-pointer arcade-btn-3d ${
+                className={`inline-flex items-center gap-1 px-2.5 min-[740px]:px-5 py-1 [@media(min-height:520px)]:py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 disabled:opacity-40 disabled:cursor-not-allowed text-white font-black text-[11px] min-[740px]:text-xs [@media(min-height:520px)]:text-sm shadow-md active:scale-95 transition cursor-pointer arcade-btn-3d whitespace-nowrap ${
                   hintAction === 'END_BOUT' ? 'ring-2 ring-amber-200 animate-pulse' : ''
                 }`}
               >
@@ -1113,7 +1113,7 @@ export function BaiTanGame({
                     playerId: actingPlayer.id,
                   })
                 }
-                className={`inline-flex items-center gap-1 px-3.5 sm:px-5 py-1 [@media(min-height:520px)]:py-2 rounded-xl bg-rose-100 hover:bg-rose-200 disabled:opacity-40 disabled:cursor-not-allowed text-rose-700 font-black text-xs [@media(min-height:520px)]:text-sm shadow-sm active:scale-95 transition cursor-pointer ${
+                className={`inline-flex items-center gap-1 px-2.5 min-[740px]:px-5 py-1 [@media(min-height:520px)]:py-2 rounded-xl bg-rose-100 hover:bg-rose-200 disabled:opacity-40 disabled:cursor-not-allowed text-rose-700 font-black text-[11px] min-[740px]:text-xs [@media(min-height:520px)]:text-sm shadow-sm active:scale-95 transition cursor-pointer whitespace-nowrap ${
                   hintAction === 'TAKE_CARDS' ? 'ring-2 ring-amber-300 animate-pulse' : ''
                 }`}
               >
@@ -1128,7 +1128,7 @@ export function BaiTanGame({
       {/* SLIDE-OVER CHAT & LOG DRAWER */}
       {showChatDrawer && (
         <div
-          className="fixed inset-0 z-40 bg-[#2D1B2E]/35 backdrop-blur-[1px] flex justify-end"
+          className="fixed inset-0 z-40 bg-[#2D1B2E]/55 flex justify-end"
           onClick={() => setShowChatDrawer(false)}
         >
           <aside
@@ -1264,7 +1264,7 @@ export function BaiTanGame({
 
       {/* ROUND OVER CELEBRATION MODAL */}
       {state.phase === 'round_over' && (
-        <div className="fixed inset-0 z-50 bg-[#2D1B2E]/55 backdrop-blur-xs flex items-center justify-center p-2.5 sm:p-4">
+        <div className="fixed inset-0 z-50 bg-[#2D1B2E]/70 flex items-center justify-center p-2.5 sm:p-4">
           <div className="bg-white rounded-3xl max-w-md w-full max-h-[92dvh] overflow-y-auto p-4 sm:p-6 text-center shadow-2xl border-4 border-amber-200 animate-pop-in space-y-3 sm:space-y-4">
             <div className="flex items-center justify-center gap-3">
               <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-amber-400 to-emerald-500 flex items-center justify-center text-white shadow-lg shrink-0">
@@ -1352,7 +1352,7 @@ export function BaiTanGame({
       {/* QUICK RULES MODAL */}
       {showRulesModal && (
         <div
-          className="fixed inset-0 z-50 bg-[#2D1B2E]/45 backdrop-blur-xs flex items-center justify-center p-3"
+          className="fixed inset-0 z-50 bg-[#2D1B2E]/65 flex items-center justify-center p-3"
           onClick={() => setShowRulesModal(false)}
         >
           <div

@@ -426,7 +426,7 @@ export function MonopolyGame({
       <header
         data-ui-slot="header"
         data-ui-label="Thanh Tiêu Đề"
-        className="relative shrink-0 z-30 backdrop-blur-md bg-[#FFF8F3]/90 border-b border-rose-200/70"
+        className="relative shrink-0 z-30 bg-[#FFF8F3] border-b border-rose-200/80"
       >
         <div className="max-w-[1440px] mx-auto safe-px h-10 sm:h-12 [@media(max-height:500px)]:h-10 flex items-center justify-between gap-1.5 sm:gap-2">
           <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
@@ -547,7 +547,7 @@ export function MonopolyGame({
         </div>
       )}
 
-      {/* On-Demand Strategic Hint Toast (zero backdrop-blur) */}
+      {/* On-Demand Strategic Hint Toast (opaque, zero blur) */}
       {hintTip && (
         <div
           key={hintTip.key}
@@ -593,11 +593,11 @@ export function MonopolyGame({
         <aside
           data-ui-slot="sidebar"
           data-ui-label="Bảng Điểm & Thao Tác"
-          className="w-full sm:w-[270px] md:w-[340px] lg:w-[380px] xl:w-[420px] shrink-0 h-[40%] sm:h-full min-h-0 flex flex-col gap-1.5"
+          className="w-full sm:w-[248px] min-[740px]:w-[285px] md:w-[340px] lg:w-[380px] xl:w-[420px] shrink-0 h-[40%] sm:h-full min-h-0 flex flex-col gap-1.5"
         >
           {/* Compact 3D Dice Showcase Strip + On-Demand Hint + CoupleEmoteWheel */}
           <div
-            className={`relative z-20 shrink-0 glass-panel-v3 rounded-2xl bg-white/88 px-2 py-1 flex items-center justify-between gap-1.5 text-[#2D1B2E] ${
+            className={`relative z-20 shrink-0 rounded-2xl bg-white/95 border border-rose-200/75 shadow-sm px-2 py-1 flex items-center justify-between gap-1.5 text-[#2D1B2E] ${
               landingFlashKey ? 'anim-cell-ripple ring-2 ring-amber-400/80' : ''
             }`}
           >
@@ -647,7 +647,7 @@ export function MonopolyGame({
 
           {/* Compact Tabbed Rail (Mobile Landscape 844x390 / 667x375 & short viewports) */}
           <div className="flex flex-col flex-1 min-h-0 gap-1.5 lg:hidden [@media(max-height:620px)]:flex">
-            <div className="shrink-0 grid grid-cols-2 gap-1 p-0.5 rounded-xl glass-panel-v3 bg-white/90 text-[11px] font-extrabold">
+            <div className="shrink-0 grid grid-cols-2 gap-1 p-0.5 rounded-xl bg-white/95 border border-rose-200/75 shadow-xs text-[11px] font-extrabold">
               <button
                 type="button"
                 onClick={() => setMobileRailTab('players')}
@@ -793,7 +793,7 @@ export function MonopolyGame({
       {/* Quick Rules Modal */}
       {showRulesModal && (
         <div
-          className="fixed inset-0 z-50 bg-[#2D1B2E]/45 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4"
+          className="fixed inset-0 z-50 bg-[#2D1B2E]/70 flex items-center justify-center p-3 sm:p-4"
           onClick={() => setShowRulesModal(false)}
         >
           <div

@@ -417,8 +417,8 @@ export function OAnQuanGame({
       <div
         className={`flex items-center justify-between gap-2 px-2.5 py-1 [@media(min-height:520px)]:px-3.5 [@media(min-height:520px)]:py-1.5 rounded-xl border transition-all ${
           isActive
-            ? 'glass-panel-dark bg-amber-950/85 border-amber-300/75 shadow-[0_0_16px_rgba(251,191,36,0.3)]'
-            : 'bg-amber-950/70 border-amber-300/20'
+            ? 'bg-amber-950/95 border-amber-300/75 shadow-[0_0_16px_rgba(251,191,36,0.3)]'
+            : 'bg-amber-950/75 border-amber-300/20'
         }`}
       >
         <div className="flex items-center gap-2 min-w-0">
@@ -595,7 +595,7 @@ export function OAnQuanGame({
             </div>
           )}
 
-          {/* Floating Hint Toast (zero backdrop-blur) */}
+          {/* Floating Hint Toast (opaque, zero blur) */}
           {hintMove && (
             <div className="pointer-events-none absolute top-1 left-1/2 -translate-x-1/2 z-30 px-3 py-1 rounded-full bg-emerald-950/95 border border-emerald-400/80 text-emerald-100 text-[11px] font-extrabold shadow-lg whitespace-nowrap">
               {hintMove.label}
@@ -604,7 +604,7 @@ export function OAnQuanGame({
 
           {/* Floating Direction Action Pills when a pit is selected */}
           {selectedCell !== null && isMyTurn && (
-            <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-30 flex items-center gap-2.5 px-3 py-2 rounded-2xl glass-panel-dark bg-amber-950/90 border border-amber-300/80 shadow-2xl">
+            <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-30 flex items-center gap-2.5 px-3 py-2 rounded-2xl bg-amber-950/95 border border-amber-300/80 shadow-2xl">
               <button
                 type="button"
                 onClick={() => handleSow('left')}
@@ -680,8 +680,8 @@ export function OAnQuanGame({
 
       {/* Game Over Modal (centered, clear of bottom-right Dare Wheel pill) */}
       {state.phase === 'game_over' && (
-        <div className="fixed inset-0 z-40 flex items-center justify-center bg-slate-950/65 backdrop-blur-sm p-3">
-          <div className="w-full max-w-md rounded-3xl glass-panel-dark bg-slate-950/90 border border-amber-300/50 p-4 [@media(min-height:520px)]:p-6 text-center shadow-2xl space-y-3">
+        <div className="fixed inset-0 z-40 flex items-center justify-center bg-slate-950/78 p-3">
+          <div className="w-full max-w-md rounded-3xl bg-slate-950/96 border border-amber-300/50 p-4 [@media(min-height:520px)]:p-6 text-center shadow-2xl space-y-3">
             <div className="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-amber-400/25 border border-amber-300/60 text-amber-200 mx-auto">
               <Trophy className="w-6 h-6" />
             </div>
@@ -731,8 +731,8 @@ export function OAnQuanGame({
 
       {/* Rules Modal */}
       {showRules && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 backdrop-blur-sm p-3">
-          <div className="w-full max-w-md rounded-3xl glass-panel-dark bg-slate-950/90 border border-white/20 p-4 space-y-2.5 text-left">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-3">
+          <div className="w-full max-w-md rounded-3xl bg-slate-950/96 border border-white/20 p-4 space-y-2.5 text-left shadow-2xl">
             <div className="flex items-center justify-between">
               <h3 className="font-black text-base text-amber-200">💎 Luật Chơi Ô Ăn Quan</h3>
               <button
@@ -756,7 +756,7 @@ export function OAnQuanGame({
 
       {/* Slide-over Chat Drawer */}
       {showChat && onSendChat && (
-        <div className="fixed right-2 top-11 bottom-2 w-64 sm:w-72 z-40 rounded-2xl glass-panel-dark bg-slate-950/90 border border-white/20 flex flex-col overflow-hidden shadow-2xl">
+        <div className="fixed right-2 top-11 bottom-2 w-64 sm:w-72 z-40 rounded-2xl bg-slate-950/96 border border-white/20 flex flex-col overflow-hidden shadow-2xl">
           <div className="flex items-center justify-between px-3 py-2 border-b border-white/15">
             <span className="text-xs font-black text-amber-100">💬 Trò chuyện</span>
             <button

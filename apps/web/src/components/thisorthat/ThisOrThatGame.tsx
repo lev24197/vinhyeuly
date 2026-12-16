@@ -10,6 +10,7 @@ import {
 import {
   THIS_OR_THAT_PACK_META,
   THIS_OR_THAT_PACK_ORDER,
+  THIS_OR_THAT_PROMPTS,
   type ThisOrThatAction,
   type ThisOrThatPack,
   type ThisOrThatSide,
@@ -774,7 +775,7 @@ export function ThisOrThatGame({
           <div className="shrink-0 rounded-xl bg-white/95 border border-rose-200/90 px-1.5 py-1 shadow-xs">
             <div className="text-[9px] sm:text-[10px] font-extrabold text-slate-500 px-0.5 mb-0.5 flex items-center justify-between">
               <span>Đổi chủ đề</span>
-              <span className="text-rose-500">104 kèo</span>
+              <span className="text-rose-500">{THIS_OR_THAT_PROMPTS.length} kèo</span>
             </div>
             <div className="grid grid-cols-2 gap-1">
               {THIS_OR_THAT_PACK_ORDER.map((packId) => {
@@ -923,7 +924,7 @@ export function ThisOrThatGame({
                 liên tiếp!
               </li>
               <li>Khác nhau vẫn vui với <strong>😄 TRÁI NGƯỢC DỄ THƯƠNG (+20đ)</strong>.</li>
-              <li>Tự do đổi giữa 4 gói chủ đề (Tình Yêu, Ăn Uống, Du Lịch, Siêu Hài) với 104 kèo!</li>
+              <li>Tự do đổi giữa 4 gói chủ đề (Tình Yêu, Ăn Uống, Du Lịch, Siêu Hài) với {THIS_OR_THAT_PROMPTS.length} kèo!</li>
             </ul>
             <button
               type="button"

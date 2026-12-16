@@ -7,7 +7,7 @@ export const TRUTH_OR_DARE_MOODS: readonly TruthOrDareMood[] = [
 ] as const;
 
 const RAW_PROMPTS: ReadonlyArray<Omit<TruthOrDarePrompt, 'id'>> = [
-  // ======================== 1. NGỌT NGÀO 🌸 — TRUTH (29) ========================
+  // ======================== 1. NGỌT NGÀO 🌸 — TRUTH (35) ========================
   { kind: 'truth', mood: 'Ngọt Ngào 🌸', text: 'Ấn tượng đầu tiên khiến bạn nhớ mãi về đối phương là gì?' },
   { kind: 'truth', mood: 'Ngọt Ngào 🌸', text: 'Khoảnh khắc nhỏ bé nào bên nhau gần đây làm bạn mỉm cười cả ngày?' },
   { kind: 'truth', mood: 'Ngọt Ngào 🌸', text: 'Thói quen dễ thương nào của người kia khiến bạn thấy tan chảy nhất?' },
@@ -37,8 +37,14 @@ const RAW_PROMPTS: ReadonlyArray<Omit<TruthOrDarePrompt, 'id'>> = [
   { kind: 'truth', mood: 'Ngọt Ngào 🌸', text: 'Nếu cùng nhau mở một cuốn sổ kỷ niệm, trang đầu tiên bạn muốn viết điều gì?' },
   { kind: 'truth', mood: 'Ngọt Ngào 🌸', text: 'Lúc đi dạo phố tối, bạn thích nắm tay, khoác tay hay đi sát vai đối phương hơn?' },
   { kind: 'truth', mood: 'Ngọt Ngào 🌸', text: 'Màu sắc trang phục nào bạn thấy đối phương mặc lên trông rạng rỡ và cuốn hút nhất?' },
+  { kind: 'truth', mood: 'Ngọt Ngào 🌸', text: 'Điều dịu dàng nhỏ bé nào bạn muốn làm cho đối phương ngay cuối tuần này?' },
+  { kind: 'truth', mood: 'Ngọt Ngào 🌸', text: 'Khi nghe giọng nói của đối phương qua điện thoại, cảm xúc đầu tiên của bạn là gì?' },
+  { kind: 'truth', mood: 'Ngọt Ngào 🌸', text: 'Có một góc quán quen hay con đường nào cứ đi qua là bạn nhớ ngay tới người kia không?' },
+  { kind: 'truth', mood: 'Ngọt Ngào 🌸', text: 'Trong ngày bận rộn nhất, một dòng tin nhắn kiểu nào của đối phương sẽ làm bạn vui ngay?' },
+  { kind: 'truth', mood: 'Ngọt Ngào 🌸', text: 'Bạn thích cùng đối phương tự làm đồ thủ công, nấu ăn hay trồng một chậu cây nhỏ chung?' },
+  { kind: 'truth', mood: 'Ngọt Ngào 🌸', text: 'Khoảnh khắc đối phương cười tươi hết cỡ gần đây nhất mà bạn nhớ là lúc nào?' },
 
-  // ======================== 2. NGỌT NGÀO 🌸 — DARE (29) ========================
+  // ======================== 2. NGỌT NGÀO 🌸 — DARE (35) ========================
   { kind: 'dare', mood: 'Ngọt Ngào 🌸', text: 'Nói liền 5 lời khen thật lòng dành cho đối phương trong vòng 15 giây!' },
   { kind: 'dare', mood: 'Ngọt Ngào 🌸', text: 'Tạo dáng trái tim thật dễ thương và giữ nguyên để người kia chụp ảnh kỷ niệm!' },
   { kind: 'dare', mood: 'Ngọt Ngào 🌸', text: 'Gửi ngay một tin nhắn ngọt ngào nhất có thể vào hộp chat cho đối phương!' },
@@ -68,8 +74,14 @@ const RAW_PROMPTS: ReadonlyArray<Omit<TruthOrDarePrompt, 'id'>> = [
   { kind: 'dare', mood: 'Ngọt Ngào 🌸', text: 'Chọn một bài hát vui tươi rồi ngân nga giai điệu để người kia đoán tên bài!' },
   { kind: 'dare', mood: 'Ngọt Ngào 🌸', text: 'Đặt biệt danh ngọt ngào theo tên một loại trái cây cho cả hai đứa ngay lúc này!' },
   { kind: 'dare', mood: 'Ngọt Ngào 🌸', text: 'Nhìn đối phương thật dịu dàng và gửi một lời chúc tràn đầy năng lượng cho ngày mai!' },
+  { kind: 'dare', mood: 'Ngọt Ngào 🌸', text: 'Gửi ngay vào khung chat 3 điều nhỏ bé khiến bạn thấy may mắn vì quen được đối phương!' },
+  { kind: 'dare', mood: 'Ngọt Ngào 🌸', text: 'Kể tên một món quà tinh thần bạn muốn tặng đối phương vào cuối tuần này!' },
+  { kind: 'dare', mood: 'Ngọt Ngào 🌸', text: 'Đặt tay lên má tạo dáng bông hoa thật xinh và mỉm cười 5 giây cho đối phương ngắm!' },
+  { kind: 'dare', mood: 'Ngọt Ngào 🌸', text: 'Đọc thật truyền cảm câu: "Có bạn ở cạnh, ngày bình thường cũng thành ngày hội!"' },
+  { kind: 'dare', mood: 'Ngọt Ngào 🌸', text: 'Chọn 1 địa điểm hẹn hò gần đây và mô tả lý do bạn muốn dắt đối phương tới đó!' },
+  { kind: 'dare', mood: 'Ngọt Ngào 🌸', text: 'Gửi một tràng pháo tay cổ vũ thật nhiệt tình cho sự cố gắng của đối phương suốt tuần qua!' },
 
-  // ======================== 3. HÀI HƯỚC 😂 — TRUTH (29) ========================
+  // ======================== 3. HÀI HƯỚC 😂 — TRUTH (35) ========================
   { kind: 'truth', mood: 'Hài Hước 😂', text: 'Pha quê độ buồn cười nhất bạn từng gặp trước mặt đối phương là gì?' },
   { kind: 'truth', mood: 'Hài Hước 😂', text: 'Thói quen kỳ quặc nào của bạn khi ở một mình mà chưa ai từng thấy?' },
   { kind: 'truth', mood: 'Hài Hước 😂', text: 'Nếu hai đứa cùng lạc vào hoang đảo, ai sẽ là người sống sót lâu hơn và tại sao?' },
@@ -99,8 +111,14 @@ const RAW_PROMPTS: ReadonlyArray<Omit<TruthOrDarePrompt, 'id'>> = [
   { kind: 'truth', mood: 'Hài Hước 😂', text: 'Câu nói dối dễ thương nào bạn hay dùng khi muốn lén mua đồ ăn vặt?' },
   { kind: 'truth', mood: 'Hài Hước 😂', text: 'Nếu đối phương tham gia gameshow truyền hình, bạn nghĩ họ sẽ thắng ở vòng nào?' },
   { kind: 'truth', mood: 'Hài Hước 😂', text: 'Pha gõ nhầm chính tả khi nhắn tin hài hước nhất mà bạn vẫn nhớ tới giờ là gì?' },
+  { kind: 'truth', mood: 'Hài Hước 😂', text: 'Món ăn vặt nào khiến bạn sẵn sàng phá vỡ lời hứa giảm cân chỉ trong 3 giây?' },
+  { kind: 'truth', mood: 'Hài Hước 😂', text: 'Nếu hai đứa cùng đi thi MasterChef, bạn nghĩ giám khảo sẽ khen hay cười xỉu trước?' },
+  { kind: 'truth', mood: 'Hài Hước 😂', text: 'Lần gần nhất bạn tự tin chỉ đường nhưng cuối cùng lại dẫn đối phương đi vòng quanh là khi nào?' },
+  { kind: 'truth', mood: 'Hài Hước 😂', text: 'Bộ phim hoạt hình hay truyện tranh tuổi thơ nào bạn vẫn mê xem lại tới tận bây giờ?' },
+  { kind: 'truth', mood: 'Hài Hước 😂', text: 'Nếu có một nút bấm làm biến mất 1 việc nhà mãi mãi, bạn chọn xóa việc nào?' },
+  { kind: 'truth', mood: 'Hài Hước 😂', text: 'Câu cửa miệng nào của đối phương mà bạn thấy dễ thương pha chút lầy lội nhất?' },
 
-  // ======================== 4. HÀI HƯỚC 😂 — DARE (29) ========================
+  // ======================== 4. HÀI HƯỚC 😂 — DARE (35) ========================
   { kind: 'dare', mood: 'Hài Hước 😂', text: 'Làm 3 biểu cảm khuôn mặt hài hước liên tiếp trong 5 giây!' },
   { kind: 'dare', mood: 'Hài Hước 😂', text: 'Bắt chước dáng đi hoặc câu cửa miệng quen thuộc của đối phương thật giống!' },
   { kind: 'dare', mood: 'Hài Hước 😂', text: 'Đọc nhanh câu líu lưỡi "Nồi đồng nấu ốc, nồi đất nấu ếch" 3 lần liên tiếp không vấp!' },
@@ -130,8 +148,14 @@ const RAW_PROMPTS: ReadonlyArray<Omit<TruthOrDarePrompt, 'id'>> = [
   { kind: 'dare', mood: 'Hài Hước 😂', text: 'Nói một câu khen đối phương nhưng kết thúc bằng tiếng "meo meo" thật dễ thương!' },
   { kind: 'dare', mood: 'Hài Hước 😂', text: 'Kể 3 sự thật về bản thân trong đó có 1 câu nói xạo để đối phương đoán xem câu nào!' },
   { kind: 'dare', mood: 'Hài Hước 😂', text: 'Giả giọng MC trao giải Oscar phát biểu cảm ơn vì đã quen được người thương siêu xịn!' },
+  { kind: 'dare', mood: 'Hài Hước 😂', text: 'Đọc nhanh 5 tên trái cây Việt Nam trong 5 giây mà không được ngập ngừng!' },
+  { kind: 'dare', mood: 'Hài Hước 😂', text: 'Diễn lại cảnh vừa trúng độc đắc 10 tỷ bằng biểu cảm sung sướng cực lố trong 6 giây!' },
+  { kind: 'dare', mood: 'Hài Hước 😂', text: 'Kể tên 4 lý do siêu hài vì sao đối phương nhất định phải bao bạn ăn món ngon tuần này!' },
+  { kind: 'dare', mood: 'Hài Hước 😂', text: 'Giả làm robot hết pin đang nói lời yêu thương thật chậm rãi trong 8 giây!' },
+  { kind: 'dare', mood: 'Hài Hước 😂', text: 'Tự sáng tác một câu slogan quảng cáo cực bắt tai cho cặp đôi của hai đứa!' },
+  { kind: 'dare', mood: 'Hài Hước 😂', text: 'Nói một lời khen thật oách cho đối phương theo phong cách kiếm hiệp cổ trang!' },
 
-  // ======================== 5. LÃNG MẠN 💘 — TRUTH (28) ========================
+  // ======================== 5. LÃNG MẠN 💘 — TRUTH (35) ========================
   { kind: 'truth', mood: 'Lãng Mạn 💘', text: 'Khoảnh khắc chính xác nào bạn nhận ra trái tim mình đã rung động vì đối phương?' },
   { kind: 'truth', mood: 'Lãng Mạn 💘', text: 'Chuyến du lịch trong mơ mà bạn muốn nắm tay người kia cùng đi nhất là ở đâu?' },
   { kind: 'truth', mood: 'Lãng Mạn 💘', text: 'Buổi hẹn hò lý tưởng dưới ánh hoàng hôn trong tưởng tượng của bạn diễn ra thế nào?' },
@@ -160,8 +184,15 @@ const RAW_PROMPTS: ReadonlyArray<Omit<TruthOrDarePrompt, 'id'>> = [
   { kind: 'truth', mood: 'Lãng Mạn 💘', text: 'Khi hai đứa cùng nấu một bữa tối lãng mạn, bạn muốn trên bàn có món gì và ánh đèn ra sao?' },
   { kind: 'truth', mood: 'Lãng Mạn 💘', text: 'Điều dịu dàng nhất đối phương từng làm khi bạn bị ốm hoặc mệt mỏi là gì?' },
   { kind: 'truth', mood: 'Lãng Mạn 💘', text: 'Nếu được tặng nhau một ngày sống chậm hoàn toàn, hai đứa sẽ bắt đầu buổi sáng thế nào?' },
+  { kind: 'truth', mood: 'Lãng Mạn 💘', text: 'Bạn thích cảm giác hai đứa cùng thả đèn trời ước nguyện ở Hội An hay ngắm cực quang hơn?' },
+  { kind: 'truth', mood: 'Lãng Mạn 💘', text: 'Có thói quen nhỏ nào của hai đứa mà chỉ cần nghĩ tới thôi bạn đã thấy ấm lòng?' },
+  { kind: 'truth', mood: 'Lãng Mạn 💘', text: 'Nếu đặt tên cho chương tiếp theo trong hành trình của hai đứa, bạn sẽ đặt tên gì?' },
+  { kind: 'truth', mood: 'Lãng Mạn 💘', text: 'Khoảnh khắc bình yên nào buổi tối khiến bạn muốn ở cạnh đối phương mãi không rời?' },
+  { kind: 'truth', mood: 'Lãng Mạn 💘', text: 'Một giấc mơ nhỏ bạn muốn cùng đối phương hoàn thành trước sinh nhật năm tới là gì?' },
+  { kind: 'truth', mood: 'Lãng Mạn 💘', text: 'Nếu đối phương viết cho bạn một bức thư tay, bạn mong đọc thấy dòng nào nhất?' },
+  { kind: 'truth', mood: 'Lãng Mạn 💘', text: 'Điều gì ở sự đồng hành của hai đứa khiến bạn thấy mình mạnh mẽ và hạnh phúc hơn mỗi ngày?' },
 
-  // ======================== 6. LÃNG MẠN 💘 — DARE (28) ========================
+  // ======================== 6. LÃNG MẠN 💘 — DARE (35) ========================
   { kind: 'dare', mood: 'Lãng Mạn 💘', text: 'Nói một lời tỏ tình lại từ đầu thật chân thành như thể hôm nay là ngày đầu tiên!' },
   { kind: 'dare', mood: 'Lãng Mạn 💘', text: 'Nhìn vào mắt đối phương và nói 3 điều khiến bạn yêu họ hơn mỗi ngày!' },
   { kind: 'dare', mood: 'Lãng Mạn 💘', text: 'Gửi ngay một bức thư tình mini dài 3 câu vào khung chat cho đối phương!' },
@@ -190,6 +221,13 @@ const RAW_PROMPTS: ReadonlyArray<Omit<TruthOrDarePrompt, 'id'>> = [
   { kind: 'dare', mood: 'Lãng Mạn 💘', text: 'Khen một điểm tinh tế của đối phương mà ít người ngoài nhận ra nhưng bạn luôn yêu quý!' },
   { kind: 'dare', mood: 'Lãng Mạn 💘', text: 'Viết ngay một dòng nhắn nhỏ vào chat bắt đầu bằng: "Cảm ơn người thương vì..."!' },
   { kind: 'dare', mood: 'Lãng Mạn 💘', text: 'Chia sẻ 1 địa điểm bí mật bạn đang ấp ủ muốn đưa đối phương đi bất ngờ trong thời gian tới!' },
+  { kind: 'dare', mood: 'Lãng Mạn 💘', text: 'Nói một điều ước thật ngọt ngào mà bạn muốn thả lên bầu trời đêm cùng đối phương!' },
+  { kind: 'dare', mood: 'Lãng Mạn 💘', text: 'Nhìn đối phương và kể 2 khoảnh khắc khiến tim bạn thấy bình yên nhất từ trước đến nay!' },
+  { kind: 'dare', mood: 'Lãng Mạn 💘', text: 'Gửi vào hộp chat một câu thơ ngắn 2 dòng tự sáng tác tặng riêng người thương!' },
+  { kind: 'dare', mood: 'Lãng Mạn 💘', text: 'Nắm tay đối phương (hoặc thả tim đôi) và cùng đếm 3-2-1 rồi cười thật rạng rỡ!' },
+  { kind: 'dare', mood: 'Lãng Mạn 💘', text: 'Đọc thật dịu dàng câu: "Cảm ơn vì đã luôn kiên nhẫn, ấm áp và ở ngay bên mình!"' },
+  { kind: 'dare', mood: 'Lãng Mạn 💘', text: 'Hứa sẽ lưu giữ thêm một tấm ảnh đôi thật đẹp vào album kỷ niệm ngay cuối tuần này!' },
+  { kind: 'dare', mood: 'Lãng Mạn 💘', text: 'Thì thầm (hoặc nhắn) một lời nhắn gửi cho chính hai đứa của 1 năm sau thật ngọt ngào!' },
 ];
 
 export const TRUTH_OR_DARE_PROMPTS: readonly TruthOrDarePrompt[] = RAW_PROMPTS.map((item, idx) => ({

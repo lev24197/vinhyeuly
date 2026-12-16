@@ -36,8 +36,8 @@ function makePlayers(count: number, isBot = false): TruthOrDarePlayerInput[] {
 }
 
 describe('Truth or Dare 3D (truthordare) engine', () => {
-  it('provides 172+ unique Vietnamese prompts across 3 moods for both truth & dare with zero tofu emojis', () => {
-    expect(TRUTH_OR_DARE_PROMPTS.length).toBeGreaterThanOrEqual(172);
+  it('provides 210 unique Vietnamese prompts across 3 moods (105 truth + 105 dare, 70 per mood) with strict zero tofu emojis', () => {
+    expect(TRUTH_OR_DARE_PROMPTS.length).toBe(210);
     expect(TRUTH_OR_DARE_MOODS).toHaveLength(3);
 
     const seen = new Set<string>();
@@ -50,8 +50,9 @@ describe('Truth or Dare 3D (truthordare) engine', () => {
       expect(p.text.trim().length).toBeGreaterThanOrEqual(12);
       for (const ch of `${p.mood} ${p.text}`) {
         const cp = ch.codePointAt(0) ?? 0;
+        expect(cp >= 0x1f000 && cp <= 0x1f09f).toBe(false);
         expect(cp >= 0x1f9c0 && cp <= 0x1f9ff).toBe(false);
-        expect(cp >= 0x1fa70).toBe(false);
+        expect(cp >= 0x1fa00).toBe(false);
       }
       expect(idSet.has(p.id)).toBe(false);
       idSet.add(p.id);
@@ -62,10 +63,10 @@ describe('Truth or Dare 3D (truthordare) engine', () => {
       perMood[p.mood] = (perMood[p.mood] ?? 0) + 1;
     }
 
-    expect(truthCount).toBeGreaterThanOrEqual(86);
-    expect(dareCount).toBeGreaterThanOrEqual(86);
+    expect(truthCount).toBe(105);
+    expect(dareCount).toBe(105);
     for (const mood of TRUTH_OR_DARE_MOODS) {
-      expect(perMood[mood]).toBeGreaterThanOrEqual(56);
+      expect(perMood[mood]).toBe(70);
     }
   });
 

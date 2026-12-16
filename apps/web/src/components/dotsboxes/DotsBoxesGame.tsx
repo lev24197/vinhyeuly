@@ -454,7 +454,8 @@ export function DotsBoxesGame({
           <button
             type="button"
             onClick={toggleFullscreen}
-            className="h-7 w-7 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 hidden sm:flex items-center justify-center transition cursor-pointer"
+            title="Toàn màn hình"
+            className="h-7 w-7 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 hidden md:flex items-center justify-center transition cursor-pointer"
           >
             {isFullscreen ? <Minimize2 className="w-3.5 h-3.5" /> : <Maximize2 className="w-3.5 h-3.5" />}
           </button>
@@ -477,7 +478,7 @@ export function DotsBoxesGame({
         >
           <div
             style={{ aspectRatio: `${vbW} / ${vbH}` }}
-            className="h-full max-h-full max-w-full rounded-2xl glass-panel-dark bg-slate-950/80 border border-white/15 shadow-[0_14px_40px_rgba(15,23,42,0.5)] p-1.5 [@media(min-height:520px)]:p-3 flex items-center justify-center"
+            className="h-full max-h-full max-w-full rounded-2xl bg-slate-950/88 border border-white/15 shadow-[0_14px_40px_rgba(15,23,42,0.5)] p-1.5 [@media(min-height:520px)]:p-3 flex items-center justify-center"
           >
             <svg
               viewBox={`0 0 ${vbW} ${vbH}`}
@@ -815,7 +816,7 @@ export function DotsBoxesGame({
             </svg>
           </div>
 
-          {/* 1.4s Box Capture Callout Ribbon (zero backdrop-blur) */}
+          {/* 1.4s Box Capture Callout Ribbon (opaque, zero blur) */}
           {calloutRibbon && !isGameOver && (
             <div
               key={`db-callout-${calloutRibbon.key}`}
@@ -829,7 +830,7 @@ export function DotsBoxesGame({
             </div>
           )}
 
-          {/* Edge Hint Toast (zero backdrop-blur) */}
+          {/* Edge Hint Toast (opaque, zero blur) */}
           {hintEdge && !isGameOver && (
             <div className="pointer-events-none absolute bottom-2 left-1/2 -translate-x-1/2 z-30 px-3 py-1 rounded-full bg-emerald-950/95 border border-emerald-400/75 text-emerald-100 text-[11px] font-extrabold shadow-lg whitespace-nowrap">
               {hintEdge.label}
@@ -854,8 +855,8 @@ export function DotsBoxesGame({
 
           {/* Terminal Winner Overlay (centered over board, clear of bottom-right Dare Wheel!) */}
           {isGameOver && (
-            <div className="absolute inset-0 z-30 flex items-center justify-center bg-slate-950/55 backdrop-blur-[2px] p-3">
-              <div className="glass-panel-dark bg-slate-950/88 rounded-2xl p-4 [@media(min-height:520px)]:p-5 max-w-xs w-full text-center border border-pink-300/55 shadow-2xl space-y-2.5 animate-pop-in">
+            <div className="absolute inset-0 z-30 flex items-center justify-center bg-slate-950/75 p-3">
+              <div className="bg-slate-950/96 rounded-2xl p-4 [@media(min-height:520px)]:p-5 max-w-xs w-full text-center border border-pink-300/55 shadow-2xl space-y-2.5 animate-pop-in">
                 <div className="text-3xl leading-none">{winnerPlayer ? '👑' : '🤝'}</div>
                 <div className="text-base [@media(min-height:520px)]:text-lg font-black text-amber-200">
                   {winnerPlayer ? `${winnerPlayer.name} chiến thắng!` : 'Hòa lãnh thổ!'}
@@ -892,7 +893,7 @@ export function DotsBoxesGame({
         <aside
           data-ui-slot="sidebar"
           data-ui-label="Bảng Điểm & Thao Tác"
-          className={`w-[205px] sm:w-[235px] [@media(min-height:520px)]:w-[270px] shrink-0 h-full flex flex-col gap-1.5 [@media(min-height:520px)]:gap-2 min-h-0 ${
+          className={`w-[180px] min-[740px]:w-[228px] [@media(min-height:520px)]:w-[270px] shrink-0 h-full flex flex-col gap-1.5 [@media(min-height:520px)]:gap-2 min-h-0 ${
             isGameOver ? 'pb-11' : ''
           }`}
         >
@@ -1006,7 +1007,7 @@ export function DotsBoxesGame({
 
       {/* Chat Drawer */}
       {showChat && (
-        <div className="absolute top-9 right-0 bottom-0 w-72 max-w-[85vw] z-40 bg-slate-950/92 backdrop-blur-xl border-l border-white/15 flex flex-col p-3 gap-2 shadow-2xl">
+        <div className="absolute top-9 right-0 bottom-0 w-72 max-w-[85vw] z-40 bg-slate-950/96 border-l border-white/15 flex flex-col p-3 gap-2 shadow-2xl">
           <div className="flex items-center justify-between">
             <span className="text-xs font-black text-pink-200">💬 Trò chuyện cặp đôi</span>
             <button
@@ -1063,11 +1064,11 @@ export function DotsBoxesGame({
       {/* Rules Modal */}
       {showRules && (
         <div
-          className="fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-slate-950/80 flex items-center justify-center p-4"
           onClick={() => setShowRules(false)}
         >
           <div
-            className="glass-panel-dark bg-slate-950/90 rounded-2xl max-w-md w-full p-4 border border-pink-300/40 space-y-2.5 text-xs text-white/90"
+            className="bg-slate-950/96 rounded-2xl max-w-md w-full p-4 border border-pink-300/40 shadow-2xl space-y-2.5 text-xs text-white/90"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between">

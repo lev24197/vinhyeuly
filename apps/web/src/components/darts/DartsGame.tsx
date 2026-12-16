@@ -708,8 +708,7 @@ export function DartsGame({
     const syncSize = () => {
       const rect = wrap.getBoundingClientRect();
       const nextCss = Math.max(180, Math.floor(Math.min(rect.width, rect.height)));
-      const maxDpr = getCanvas2DMaxDpr();
-      const nextDpr = Math.min(window.devicePixelRatio || 1, maxDpr);
+      const nextDpr = getCanvas2DMaxDpr();
       const pixelSize = Math.max(180, Math.round(nextCss * nextDpr));
 
       cssSize = nextCss;

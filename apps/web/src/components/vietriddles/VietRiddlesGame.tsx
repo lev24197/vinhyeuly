@@ -8,6 +8,7 @@ import {
   type TransportMode,
 } from '@couple-games/shared';
 import {
+  VIET_RIDDLES_BANK,
   VIET_RIDDLES_FIFTY_FIFTY_COST,
   VIET_RIDDLES_PACK_META,
   VIET_RIDDLES_PACK_ORDER,
@@ -606,7 +607,7 @@ export function VietRiddlesGame({
           <div className="shrink-0 rounded-xl bg-white/95 border border-amber-300/90 px-1.5 py-1 shadow-xs">
             <div className="text-[9px] sm:text-[10px] font-extrabold text-slate-500 px-0.5 mb-0.5 flex items-center justify-between">
               <span>Chủ đề đố</span>
-              <span className="text-red-600">80 câu</span>
+              <span className="text-red-600">{VIET_RIDDLES_BANK.length} câu</span>
             </div>
             <div className="grid grid-cols-2 gap-1">
               {VIET_RIDDLES_PACK_ORDER.map((packId) => {
@@ -744,7 +745,7 @@ export function VietRiddlesGame({
                 Phân vân? Dùng trợ giúp <strong>💡 50/50 (-20đ)</strong> để loại ngay 2 phương án
                 sai!
               </li>
-              <li>Tự do chuyển đổi giữa 4 kho câu đố (80 câu chọn lọc không lặp lại).</li>
+              <li>Tự do chuyển đổi giữa 4 kho câu đố ({VIET_RIDDLES_BANK.length} câu chọn lọc không lặp lại).</li>
             </ul>
             <button
               type="button"

@@ -3,6 +3,7 @@ import confetti from 'canvas-confetti';
 import {
   REACTION_EMOJIS,
   TRUTH_OR_DARE_MOODS,
+  TRUTH_OR_DARE_PROMPTS,
   getAvatarById,
   type ReactionEmoji,
   type RoomSnapshot,
@@ -317,7 +318,7 @@ export function TruthOrDareGame({
         <div
           data-ui-slot="board"
           data-ui-label="Bàn Quay Chai 3D"
-          className="relative flex-1 min-w-0 h-full rounded-3xl glass-panel-dark bg-slate-950/82 border border-rose-200/25 flex items-center justify-center overflow-hidden p-2"
+          className="relative flex-1 min-w-0 h-full rounded-3xl bg-slate-950/90 border border-rose-200/30 shadow-lg flex items-center justify-center overflow-hidden p-2"
         >
           {/* Decorative compass ring */}
           <div className="pointer-events-none absolute w-[220px] h-[220px] [@media(min-height:520px)]:w-[320px] [@media(min-height:520px)]:h-[320px] rounded-full border border-dashed border-rose-200/30" />
@@ -347,7 +348,7 @@ export function TruthOrDareGame({
                   isTarget
                     ? 'bg-gradient-to-b from-rose-500/95 to-pink-700/95 border-amber-200 scale-105 shadow-[0_0_24px_rgba(251,113,133,0.75)]'
                     : isSpinner
-                      ? 'glass-panel-dark bg-slate-950/82 border-amber-300/80 shadow-[0_0_16px_rgba(251,191,36,0.35)]'
+                      ? 'bg-slate-950/92 border-amber-300/80 shadow-[0_0_16px_rgba(251,191,36,0.35)]'
                       : 'bg-slate-950/80 border-white/20'
                 }`}
               >
@@ -388,7 +389,7 @@ export function TruthOrDareGame({
           </div>
 
           {/* Main Phase Action Panel */}
-          <div className="flex-1 min-h-0 rounded-3xl glass-panel-dark bg-slate-950/82 border border-rose-200/35 p-3 [@media(min-height:520px)]:p-5 flex flex-col items-center justify-center text-center gap-2.5 [@media(min-height:520px)]:gap-4 overflow-hidden">
+          <div className="flex-1 min-h-0 rounded-3xl bg-slate-950/90 border border-rose-200/35 shadow-lg p-3 [@media(min-height:520px)]:p-5 flex flex-col items-center justify-center text-center gap-2.5 [@media(min-height:520px)]:gap-4 overflow-hidden">
             {isSpinning ? (
               <div className="space-y-2 animate-pulse">
                 <div className="text-3xl [@media(min-height:520px)]:text-5xl">🍾</div>
@@ -552,10 +553,10 @@ export function TruthOrDareGame({
 
       {/* Add Custom Couple Prompt Modal */}
       {showCustomModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/75 backdrop-blur-sm p-3">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-3">
           <form
             onSubmit={handleAddCustomSubmit}
-            className="w-full max-w-md rounded-3xl glass-panel-dark bg-slate-950/90 border border-rose-300/50 p-4 space-y-3 shadow-2xl"
+            className="w-full max-w-md rounded-3xl bg-slate-950/95 border border-rose-300/50 p-4 space-y-3 shadow-2xl"
           >
             <div className="flex items-center justify-between">
               <h3 className="font-black text-sm sm:text-base text-rose-100">
@@ -634,8 +635,8 @@ export function TruthOrDareGame({
 
       {/* Centered Game Over Modal */}
       {state.phase === 'game_over' && (
-        <div className="fixed inset-0 z-40 flex items-center justify-center bg-slate-950/65 backdrop-blur-sm p-3">
-          <div className="w-full max-w-md rounded-3xl glass-panel-dark bg-slate-950/90 border border-rose-300/50 p-4 [@media(min-height:520px)]:p-6 text-center shadow-2xl space-y-3">
+        <div className="fixed inset-0 z-40 flex items-center justify-center bg-slate-950/75 p-3">
+          <div className="w-full max-w-md rounded-3xl bg-slate-950/95 border border-rose-300/50 p-4 [@media(min-height:520px)]:p-6 text-center shadow-2xl space-y-3">
             <div className="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-rose-400/25 border border-rose-200/60 text-amber-200 mx-auto">
               <Trophy className="w-6 h-6" />
             </div>
@@ -694,8 +695,8 @@ export function TruthOrDareGame({
 
       {/* Rules Modal */}
       {showRules && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 backdrop-blur-sm p-3">
-          <div className="w-full max-w-md rounded-3xl glass-panel-dark bg-slate-950/90 border border-white/20 p-4 space-y-2.5 text-left">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-3">
+          <div className="w-full max-w-md rounded-3xl bg-slate-950/95 border border-white/25 p-4 space-y-2.5 text-left shadow-2xl">
             <div className="flex items-center justify-between">
               <h3 className="font-black text-base text-rose-200">🍾 Luật Thật Lòng Hay Thử Thách 3D</h3>
               <button
@@ -708,7 +709,7 @@ export function TruthOrDareGame({
             </div>
             <ul className="text-xs text-white/90 space-y-1.5 list-disc pl-4 leading-relaxed">
               <li>Bấm <strong>Quay Chai 3D</strong> — chai thủy tinh xoay ngẫu nhiên và chỉ vào một người chơi.</li>
-              <li>Người được chọn bấm <strong>💗 Thật Lòng</strong> hoặc <strong>🔥 Thử Thách</strong> từ bộ 132 thẻ Việt hóa.</li>
+              <li>Người được chọn bấm <strong>💗 Thật Lòng</strong> hoặc <strong>🔥 Thử Thách</strong> từ bộ {TRUTH_OR_DARE_PROMPTS.length} thẻ Việt hóa.</li>
               <li>Người bên cạnh chấm điểm: <strong>Hoàn Thành (+10đ)</strong> hoặc <strong>Bỏ Qua (-2đ)</strong>.</li>
               <li>Bấm nút <strong>➕ Thẻ Riêng</strong> bất kỳ lúc nào để thêm câu hỏi bí mật của riêng hai bạn!</li>
             </ul>
@@ -718,7 +719,7 @@ export function TruthOrDareGame({
 
       {/* Chat Drawer */}
       {showChat && onSendChat && (
-        <div className="fixed right-2 top-11 bottom-2 w-64 sm:w-72 z-40 rounded-2xl glass-panel-dark bg-slate-950/90 border border-white/20 flex flex-col overflow-hidden shadow-2xl">
+        <div className="fixed right-2 top-11 bottom-2 w-64 sm:w-72 z-40 rounded-2xl bg-slate-950/95 border border-white/25 flex flex-col overflow-hidden shadow-2xl">
           <div className="flex items-center justify-between px-3 py-2 border-b border-white/15">
             <span className="text-xs font-black text-rose-100">💬 Trò chuyện</span>
             <button

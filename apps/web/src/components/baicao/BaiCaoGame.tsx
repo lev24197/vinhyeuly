@@ -390,7 +390,7 @@ export function BaiCaoGame({
       <header
         data-ui-slot="header"
         data-ui-label="Thanh Tiêu Đề"
-        className="relative h-9 [@media(min-height:520px)]:h-11 shrink-0 z-30 backdrop-blur-md bg-[#3B0B14]/78 border-b border-amber-300/25 px-2 sm:px-4 flex items-center justify-between gap-1.5 text-amber-50"
+        className="relative h-9 [@media(min-height:520px)]:h-11 shrink-0 z-30 bg-[#3B0B14]/95 border-b border-amber-300/25 px-2 sm:px-4 flex items-center justify-between gap-1.5 text-amber-50"
       >
         <div className="flex items-center gap-1.5 min-w-0">
           <button
@@ -403,7 +403,10 @@ export function BaiCaoGame({
           </button>
 
           <div className="font-black text-xs sm:text-sm truncate flex items-center gap-1.5">
-            <span className="truncate">🎴 Bài Cào / Ba Cây</span>
+            <span className="truncate">
+              <span className="min-[740px]:hidden">🎴 Bài Cào</span>
+              <span className="hidden min-[740px]:inline">🎴 Bài Cào / Ba Cây</span>
+            </span>
             <span className="text-[10px] font-black px-1.5 py-0.5 rounded-lg bg-amber-400/20 text-amber-200 border border-amber-300/30 shrink-0">
               #{snapshot.roomCode}
             </span>
@@ -533,7 +536,7 @@ export function BaiCaoGame({
             return (
               <div
                 key={opp.id}
-                className={`flex items-center gap-2 px-2 [@media(min-height:520px)]:px-3 py-1 [@media(min-height:520px)]:py-1.5 rounded-2xl backdrop-blur-md border transition-all ${
+                className={`flex items-center gap-2 px-2 [@media(min-height:520px)]:px-3 py-1 [@media(min-height:520px)]:py-1.5 rounded-2xl border transition-all ${
                   oppSettlement?.isWinner
                     ? 'bg-amber-400/20 border-amber-300 shadow-lg shadow-amber-400/20'
                     : 'bg-black/28 border-amber-200/20'
@@ -630,7 +633,7 @@ export function BaiCaoGame({
             </div>
           )}
           {/* Pot / Mode Pill */}
-          <div className="glass-panel-v3 !bg-black/40 !border-amber-300/55 shrink-0 inline-flex items-center gap-2 px-3 [@media(min-height:520px)]:px-4 py-1 [@media(min-height:520px)]:py-1.5 rounded-full shadow-lg text-amber-100">
+          <div className="bg-black/65 border border-amber-300/55 shrink-0 inline-flex items-center gap-2 px-3 [@media(min-height:520px)]:px-4 py-1 [@media(min-height:520px)]:py-1.5 rounded-full shadow-lg text-amber-100">
             <Coins className="w-4 h-4 text-amber-300 shrink-0" />
             <span className="text-xs [@media(min-height:520px)]:text-sm font-black whitespace-nowrap">
               {state.settings.mode === 'rua'
@@ -641,7 +644,7 @@ export function BaiCaoGame({
 
           {/* Dramatic Showdown Summary Card or Live Banner */}
           {state.phase === 'showdown' ? (
-            <div className="glass-panel-v3 !bg-black/48 !border-amber-300/50 shrink-0 max-w-xl w-full rounded-2xl px-3 py-1.5 [@media(min-height:520px)]:py-2.5 text-center space-y-1 animate-pop-in">
+            <div className="bg-black/75 border border-amber-300/50 shadow-xl shrink-0 max-w-xl w-full rounded-2xl px-3 py-1.5 [@media(min-height:520px)]:py-2.5 text-center space-y-1 animate-pop-in">
               <div className="font-black text-xs [@media(min-height:520px)]:text-base text-amber-200 truncate">
                 {state.lastBanner || state.winReason}
               </div>
@@ -751,7 +754,7 @@ export function BaiCaoGame({
             <div
               data-ui-slot="hand"
               data-ui-label="Bài Trên Tay"
-              className="h-[82px] [@media(min-height:520px)]:h-[124px] w-full max-w-md rounded-2xl bg-black/35 backdrop-blur-md border border-amber-300/35 flex items-center justify-center gap-3 px-4"
+              className="h-[82px] [@media(min-height:520px)]:h-[124px] w-full max-w-md rounded-2xl bg-black/70 border border-amber-300/35 flex items-center justify-center gap-3 px-4"
             >
               <span className="text-2xl">{getAvatarById(actingPlayer.avatarId).emoji}</span>
               <div className="text-left text-amber-50">
@@ -834,7 +837,7 @@ export function BaiCaoGame({
                       amount: Math.min(actingPlayer.chips, selectedBet),
                     })
                   }
-                  className="arcade-btn-3d px-3.5 py-1 [@media(min-height:520px)]:py-1.5 rounded-xl bg-gradient-to-r from-amber-400 to-yellow-300 text-[#450A0A] font-black text-xs sm:text-sm inline-flex items-center gap-1 cursor-pointer"
+                  className="arcade-btn-3d px-3 min-[740px]:px-3.5 py-1 [@media(min-height:520px)]:py-1.5 rounded-xl bg-gradient-to-r from-amber-400 to-yellow-300 text-[#450A0A] font-black text-xs sm:text-sm inline-flex items-center gap-1 cursor-pointer whitespace-nowrap"
                 >
                   <Coins className="w-3.5 h-3.5" />
                   Đặt Cược ({Math.min(actingPlayer.chips, selectedBet)} Xu)
@@ -852,7 +855,7 @@ export function BaiCaoGame({
                       playerId: actingPlayer.id,
                     })
                   }
-                  className="px-3.5 py-1 [@media(min-height:520px)]:py-2 rounded-xl bg-white/15 hover:bg-white/25 border border-amber-200/40 text-amber-50 font-black text-xs sm:text-sm transition cursor-pointer"
+                  className="px-3 min-[740px]:px-3.5 py-1 [@media(min-height:520px)]:py-2 rounded-xl bg-white/15 hover:bg-white/25 border border-amber-200/40 text-amber-50 font-black text-xs sm:text-sm transition cursor-pointer whitespace-nowrap"
                 >
                   👆 Lật 1 Lá ({actingPlayer.revealedCount}/3)
                 </button>
@@ -864,7 +867,7 @@ export function BaiCaoGame({
                       playerId: actingPlayer.id,
                     })
                   }
-                  className="arcade-btn-3d px-4 py-1 [@media(min-height:520px)]:py-2 rounded-xl bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-400 text-[#450A0A] font-black text-xs sm:text-sm inline-flex items-center gap-1.5 cursor-pointer"
+                  className="arcade-btn-3d px-3.5 min-[740px]:px-4 py-1 [@media(min-height:520px)]:py-2 rounded-xl bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-400 text-[#450A0A] font-black text-xs sm:text-sm inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
                 >
                   <Zap className="w-3.5 h-3.5 fill-current shrink-0" />
                   <span>Lật Hết 3 Lá!</span>
@@ -917,7 +920,7 @@ export function BaiCaoGame({
       {/* Slide-Over Chat & Logs Drawer */}
       {showChatDrawer && (
         <div
-          className="fixed inset-0 z-50 bg-black/45 backdrop-blur-xs flex justify-end"
+          className="fixed inset-0 z-50 bg-black/65 flex justify-end"
           onClick={() => setShowChatDrawer(false)}
         >
           <div
@@ -1049,7 +1052,7 @@ export function BaiCaoGame({
       {/* Rules Modal */}
       {showRulesModal && (
         <div
-          className="fixed inset-0 z-50 bg-[#2A0810]/65 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4"
+          className="fixed inset-0 z-50 bg-[#2A0810]/80 flex items-center justify-center p-3 sm:p-4"
           onClick={() => setShowRulesModal(false)}
         >
           <div

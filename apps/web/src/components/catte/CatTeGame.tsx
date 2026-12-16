@@ -437,7 +437,7 @@ export function CatTeGame({
       <header
         data-ui-slot="header"
         data-ui-label="Thanh Tiêu Đề"
-        className="relative h-9 [@media(min-height:520px)]:h-11 shrink-0 z-30 backdrop-blur-md bg-[#260840]/78 border-b border-amber-300/25 px-2 sm:px-4 flex items-center justify-between gap-1.5 text-amber-50"
+        className="relative h-9 [@media(min-height:520px)]:h-11 shrink-0 z-30 bg-[#260840]/95 border-b border-amber-300/25 px-2 sm:px-4 flex items-center justify-between gap-1.5 text-amber-50"
       >
         <div className="flex items-center gap-1.5 min-w-0">
           <button
@@ -450,7 +450,10 @@ export function CatTeGame({
           </button>
 
           <div className="font-black text-xs sm:text-sm truncate flex items-center gap-1.5">
-            <span className="truncate">🃏 Cát Tê 6 Lá</span>
+            <span className="truncate">
+              <span className="min-[740px]:hidden">🃏 Cát Tê</span>
+              <span className="hidden min-[740px]:inline">🃏 Cát Tê 6 Lá</span>
+            </span>
             <span className="text-[10px] font-black px-1.5 py-0.5 rounded-lg bg-amber-400/20 text-amber-200 border border-amber-300/30 shrink-0">
               #{snapshot.roomCode}
             </span>
@@ -584,7 +587,7 @@ export function CatTeGame({
             return (
               <div
                 key={opp.id}
-                className={`flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-1 [@media(min-height:520px)]:py-1.5 rounded-2xl backdrop-blur-md border transition-all ${
+                className={`flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-1 [@media(min-height:520px)]:py-1.5 rounded-2xl border transition-all ${
                   opp.eliminated
                     ? 'bg-black/35 border-rose-500/35 opacity-70'
                     : isOppTurn
@@ -661,7 +664,7 @@ export function CatTeGame({
           )}
 
           {state.phase === 'round_over' ? (
-            <div className="glass-panel-v3 !bg-black/48 !border-amber-300/50 shrink-0 max-w-xl w-full rounded-2xl px-3 py-2 text-center space-y-1.5 animate-pop-in">
+            <div className="bg-black/75 border border-amber-300/50 shadow-xl shrink-0 max-w-xl w-full rounded-2xl px-3 py-2 text-center space-y-1.5 animate-pop-in">
               <div className="font-black text-xs [@media(min-height:520px)]:text-base text-amber-200">
                 🏆 {state.winReason}
               </div>
@@ -826,7 +829,7 @@ export function CatTeGame({
             <div
               data-ui-slot="hand"
               data-ui-label="Bài Trên Tay"
-              className="h-[78px] [@media(min-height:520px)]:h-[114px] w-full max-w-md rounded-2xl bg-black/35 backdrop-blur-md border border-amber-300/35 flex items-center justify-center gap-3 px-4"
+              className="h-[78px] [@media(min-height:520px)]:h-[114px] w-full max-w-md rounded-2xl bg-black/70 border border-amber-300/35 flex items-center justify-center gap-3 px-4"
             >
               <span className="text-2xl">{getAvatarById(actingPlayer.avatarId).emoji}</span>
               <div className="text-left text-amber-50">
@@ -892,7 +895,7 @@ export function CatTeGame({
                     type="button"
                     onClick={handleSmartHint}
                     title="Gợi ý lá nên đánh hoặc úp"
-                    className="px-3 py-1.5 [@media(min-height:520px)]:py-2 rounded-xl bg-amber-300 hover:bg-amber-200 border border-amber-100 text-slate-950 font-black text-xs sm:text-sm inline-flex items-center gap-1 shadow-md active:scale-95 transition cursor-pointer"
+                    className="px-2.5 min-[740px]:px-3 py-1.5 [@media(min-height:520px)]:py-2 rounded-xl bg-amber-300 hover:bg-amber-200 border border-amber-100 text-slate-950 font-black text-[11px] min-[740px]:text-xs sm:text-sm inline-flex items-center gap-1 shadow-md active:scale-95 transition cursor-pointer whitespace-nowrap"
                   >
                     <Lightbulb className="w-3.5 h-3.5 text-amber-800 shrink-0" />
                     <span>Gợi ý</span>
@@ -910,7 +913,7 @@ export function CatTeGame({
                         });
                       }
                     }}
-                    className={`arcade-btn-3d px-4 py-1.5 [@media(min-height:520px)]:py-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 text-white font-black text-xs sm:text-sm disabled:opacity-40 cursor-pointer ${
+                    className={`arcade-btn-3d px-3 min-[740px]:px-4 py-1.5 [@media(min-height:520px)]:py-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 text-white font-black text-[11px] min-[740px]:text-xs sm:text-sm disabled:opacity-40 cursor-pointer whitespace-nowrap ${
                       hintAction === 'PLAY_CARD' ? 'ring-2 ring-amber-200 animate-pulse' : ''
                     }`}
                   >
@@ -988,7 +991,7 @@ export function CatTeGame({
       {/* Slide-Over Chat & Logs Drawer */}
       {showChatDrawer && (
         <div
-          className="fixed inset-0 z-50 bg-black/45 backdrop-blur-xs flex justify-end"
+          className="fixed inset-0 z-50 bg-black/65 flex justify-end"
           onClick={() => setShowChatDrawer(false)}
         >
           <div
@@ -1120,7 +1123,7 @@ export function CatTeGame({
       {/* Rules Modal */}
       {showRulesModal && (
         <div
-          className="fixed inset-0 z-50 bg-[#160526]/65 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4"
+          className="fixed inset-0 z-50 bg-[#160526]/80 flex items-center justify-center p-3 sm:p-4"
           onClick={() => setShowRulesModal(false)}
         >
           <div

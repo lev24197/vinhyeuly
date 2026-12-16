@@ -691,20 +691,23 @@ export function LudoGame({
       <header
         data-ui-slot="header"
         data-ui-label="Thanh Tiêu Đề"
-        className="relative h-10 sm:h-12 shrink-0 z-30 backdrop-blur-md bg-[#FFF8F3]/90 border-b border-rose-200/70 px-2 sm:px-4 flex items-center justify-between gap-2"
+        className="relative h-10 sm:h-12 [@media(max-height:460px)]:h-9 shrink-0 z-30 bg-[#FFF8F3] border-b border-rose-200/80 px-2 sm:px-4 flex items-center justify-between gap-1.5 sm:gap-2"
       >
         <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
           <button
             type="button"
             onClick={onLeave}
-            className="p-1.5 sm:p-2 rounded-xl bg-white border border-rose-200 text-rose-600 hover:bg-rose-50 transition cursor-pointer shrink-0"
+            className="p-1.5 sm:p-2 [@media(max-height:460px)]:p-1.5 rounded-xl bg-white border border-rose-200 text-rose-600 hover:bg-rose-50 transition cursor-pointer shrink-0"
             title="Rời phòng"
           >
             <ArrowLeft className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
           </button>
 
-          <div className="font-black text-xs sm:text-base text-[#2D1B2E] truncate flex items-center gap-1.5">
-            <span>🦄 Cờ Cá Ngựa Hẹn Hò</span>
+          <div className="font-black text-xs sm:text-base [@media(max-height:460px)]:text-xs text-[#2D1B2E] truncate flex items-center gap-1.5">
+            <span>
+              🦄 <span className="min-[740px]:hidden">Cờ Cá Ngựa</span>
+              <span className="hidden min-[740px]:inline">Cờ Cá Ngựa Hẹn Hò</span>
+            </span>
             <span className="text-[10px] sm:text-xs font-black px-1.5 sm:px-2 py-0.5 rounded-lg bg-rose-100 text-rose-600 shrink-0">
               #{snapshot.roomCode}
             </span>
@@ -716,7 +719,7 @@ export function LudoGame({
 
         <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
           {mode === 'local' && actingPlayer && (
-            <span className="hidden sm:inline-flex items-center gap-1 text-[11px] font-extrabold px-2 py-0.5 rounded-lg bg-amber-100 text-amber-800">
+            <span className="hidden md:inline-flex items-center gap-1 text-[11px] font-extrabold px-2 py-0.5 rounded-lg bg-amber-100 text-amber-800">
               {getAvatarById(actingPlayer.avatarId).emoji} {actingPlayer.name}
             </span>
           )}
@@ -739,7 +742,7 @@ export function LudoGame({
               ) : (
                 <Link2 className="w-3.5 h-3.5" />
               )}
-              <span className="hidden sm:inline">{copiedInvite ? 'Đã chép' : 'Link mời'}</span>
+              <span className="hidden md:inline">{copiedInvite ? 'Đã chép' : 'Link mời'}</span>
             </button>
           )}
 
@@ -749,7 +752,7 @@ export function LudoGame({
             type="button"
             onClick={handleToggleFullscreen}
             title={isFullscreen ? 'Thoát toàn màn hình' : 'Toàn màn hình'}
-            className="p-1.5 sm:p-2 rounded-xl bg-white border border-rose-200 text-slate-600 hover:bg-rose-50 transition cursor-pointer"
+            className="hidden md:inline-flex p-1.5 sm:p-2 rounded-xl bg-white border border-rose-200 text-slate-600 hover:bg-rose-50 transition cursor-pointer"
           >
             {isFullscreen ? (
               <Minimize2 className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
@@ -1209,7 +1212,7 @@ export function LudoGame({
               })}
             </div>
 
-            {/* Dramatic 1.4s Kick / Finish Callout Ribbon (zero backdrop-blur) */}
+            {/* Dramatic 1.4s Kick / Finish Callout Ribbon (opaque, zero blur) */}
             {calloutRibbon && (
               <div
                 key={calloutRibbon.key}
@@ -1223,7 +1226,7 @@ export function LudoGame({
               </div>
             )}
 
-            {/* On-Demand Hint Toast (zero backdrop-blur) */}
+            {/* On-Demand Hint Toast (opaque, zero blur) */}
             {hintToken && (
               <div
                 key={hintToken.key}
@@ -1259,7 +1262,7 @@ export function LudoGame({
         </div>
 
         {/* Right Panel: Compact Players + Tactile 3D Die & Moves + Tabbed Chat/Logs */}
-        <aside className="w-[235px] sm:w-[300px] lg:w-[340px] shrink-0 h-full flex flex-col gap-1.5 sm:gap-2 [@media(max-height:500px)]:gap-1 min-h-0">
+        <aside className="w-[228px] min-[740px]:w-[290px] lg:w-[340px] shrink-0 h-full flex flex-col gap-1.5 sm:gap-2 [@media(max-height:500px)]:gap-1 min-h-0">
           {/* Compact Player Cards Grid */}
           <div
             data-ui-slot="players"
@@ -1349,7 +1352,7 @@ export function LudoGame({
           <div
             data-ui-slot="dice"
             data-ui-label="Khay Xúc Xắc 3D"
-            className="shrink-0 glass-panel-v3 bg-white/92 rounded-2xl p-2 sm:p-2.5 [@media(max-height:500px)]:p-1.5 space-y-1.5 sm:space-y-2 [@media(max-height:500px)]:space-y-1"
+            className="shrink-0 bg-white/95 border border-rose-200/75 shadow-sm rounded-2xl p-2 sm:p-2.5 [@media(max-height:500px)]:p-1.5 space-y-1.5 sm:space-y-2 [@media(max-height:500px)]:space-y-1"
           >
             <div className="flex items-center gap-2 sm:gap-2.5 [@media(max-height:500px)]:gap-1.5">
               <button
@@ -1502,7 +1505,7 @@ export function LudoGame({
           <div
             data-ui-slot="sidebar"
             data-ui-label="Bảng Điểm & Thao Tác"
-            className="flex-1 min-h-0 flex flex-col glass-panel-v3 bg-white/92 rounded-2xl overflow-hidden"
+            className="flex-1 min-h-0 flex flex-col bg-white/95 border border-rose-200/75 shadow-sm rounded-2xl overflow-hidden"
           >
             {/* Emoji Reaction Strip */}
             <div className="shrink-0 px-2 py-1 bg-gradient-to-r from-rose-50 to-amber-50 border-b border-rose-100 flex items-center justify-between gap-0.5">
@@ -1627,7 +1630,7 @@ export function LudoGame({
 
       {/* Winner Celebration Modal */}
       {state.phase === 'game_over' && (
-        <div className="fixed inset-0 z-50 bg-[#2D1B2E]/55 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4">
+        <div className="fixed inset-0 z-50 bg-[#2D1B2E]/72 flex items-center justify-center p-3 sm:p-4">
           <div className="bg-white rounded-3xl max-w-md w-full p-4 sm:p-6 text-center shadow-2xl border-4 border-amber-200 animate-pop-in space-y-3 sm:space-y-4 max-h-[92dvh] overflow-y-auto">
             <div className="w-12 h-12 sm:w-14 sm:h-14 mx-auto rounded-2xl bg-gradient-to-br from-amber-300 to-rose-400 flex items-center justify-center text-white shadow-lg">
               <Trophy className="w-7 h-7 sm:w-8 sm:h-8" />
@@ -1714,7 +1717,7 @@ export function LudoGame({
       {/* Rules Modal */}
       {showRulesModal && (
         <div
-          className="fixed inset-0 z-50 bg-[#2D1B2E]/45 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4"
+          className="fixed inset-0 z-50 bg-[#2D1B2E]/70 flex items-center justify-center p-3 sm:p-4"
           onClick={() => setShowRulesModal(false)}
         >
           <div

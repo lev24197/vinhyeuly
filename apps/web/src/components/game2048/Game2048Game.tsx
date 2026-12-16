@@ -196,9 +196,9 @@ function NeonGridBoard({
       )}
 
       {player.finished && (
-        <div className="absolute inset-0 rounded-2xl bg-slate-950/60 backdrop-blur-[2px] flex flex-col items-center justify-center text-center p-2">
+        <div className="absolute inset-0 rounded-2xl bg-slate-950/82 flex flex-col items-center justify-center text-center p-2">
           <span className="text-lg [@media(min-height:520px)]:text-2xl">
-            {player.reachedTarget ? '🏆' : player.stuck ? '🧱' : '🏁'}
+            {player.reachedTarget ? '🏆' : player.stuck ? '🔒' : '🏁'}
           </span>
           <span className="text-xs [@media(min-height:520px)]:text-sm font-black text-amber-200">
             {player.reachedTarget
@@ -573,7 +573,7 @@ export function Game2048Game({
               className="flex flex-col items-center justify-center gap-1.5 h-full min-h-0"
             >
               {/* My Header & Moves Bar */}
-              <div className="w-full max-w-[240px] [@media(min-height:520px)]:max-w-[330px] rounded-xl glass-panel-dark bg-slate-950/82 border border-cyan-300/45 px-2.5 py-1 space-y-1">
+              <div className="w-full max-w-[240px] [@media(min-height:520px)]:max-w-[330px] rounded-xl bg-slate-950/92 border border-cyan-300/45 shadow-lg px-2.5 py-1 space-y-1">
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-1.5 min-w-0">
                     <span
@@ -622,7 +622,7 @@ export function Game2048Game({
               data-ui-label="Phím Điều Hướng"
               className="flex flex-col items-center justify-center gap-1.5 shrink-0"
             >
-              <div className="grid grid-cols-3 gap-1 p-1.5 rounded-2xl glass-panel-dark bg-slate-950/82 border border-cyan-300/35">
+              <div className="grid grid-cols-3 gap-1 p-1.5 rounded-2xl bg-slate-950/92 border border-cyan-300/35 shadow-lg">
                 <div />
                 <button
                   type="button"
@@ -726,7 +726,7 @@ export function Game2048Game({
               </div>
             )}
 
-            <div className="w-full max-w-[205px] [@media(min-height:520px)]:max-w-[280px] rounded-xl glass-panel-dark bg-slate-950/82 border border-fuchsia-300/45 px-2.5 py-1 space-y-1">
+            <div className="w-full max-w-[205px] [@media(min-height:520px)]:max-w-[280px] rounded-xl bg-slate-950/92 border border-fuchsia-300/45 shadow-lg px-2.5 py-1 space-y-1">
               <div className="flex items-center justify-between gap-1.5">
                 <div className="flex items-center gap-1.5 min-w-0">
                   <span
@@ -780,8 +780,8 @@ export function Game2048Game({
 
       {/* Centered Game Over Modal */}
       {state.phase === 'game_over' && (
-        <div className="fixed inset-0 z-40 flex items-center justify-center bg-slate-950/70 backdrop-blur-sm p-3">
-          <div className="w-full max-w-md rounded-3xl glass-panel-dark bg-slate-950/90 border border-cyan-300/50 p-4 [@media(min-height:520px)]:p-6 text-center shadow-2xl space-y-3">
+        <div className="fixed inset-0 z-40 flex items-center justify-center bg-slate-950/80 p-3">
+          <div className="w-full max-w-md rounded-3xl bg-slate-950/96 border border-cyan-300/50 p-4 [@media(min-height:520px)]:p-6 text-center shadow-2xl space-y-3">
             <div className="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-cyan-400/25 border border-cyan-200/60 text-amber-200 mx-auto">
               <Trophy className="w-6 h-6" />
             </div>
@@ -833,7 +833,7 @@ export function Game2048Game({
         </div>
       )}
 
-      {/* 1.4s Milestone Callout Ribbon (zero backdrop-blur) */}
+      {/* 1.4s Milestone Callout Ribbon (opaque, zero blur) */}
       {milestoneRibbon && (
         <div
           key={`g2048-ms-${milestoneRibbon.key}-${milestoneRibbon.tier}`}
@@ -849,7 +849,7 @@ export function Game2048Game({
         </div>
       )}
 
-      {/* Direction Hint Toast (zero backdrop-blur) */}
+      {/* Direction Hint Toast (opaque, zero blur) */}
       {hintDir && !errorToast && (
         <div className="pointer-events-none fixed bottom-2.5 left-1/2 -translate-x-1/2 z-50 px-3.5 py-1.5 rounded-full bg-emerald-950/95 border border-emerald-400/75 text-emerald-100 text-xs font-extrabold shadow-xl whitespace-nowrap">
           {hintDir.label}
@@ -865,8 +865,8 @@ export function Game2048Game({
 
       {/* Rules Modal */}
       {showRules && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 backdrop-blur-sm p-3">
-          <div className="w-full max-w-md rounded-3xl glass-panel-dark bg-slate-950/90 border border-white/20 p-4 space-y-2.5 text-left">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-3">
+          <div className="w-full max-w-md rounded-3xl bg-slate-950/96 border border-white/20 p-4 shadow-2xl space-y-2.5 text-left">
             <div className="flex items-center justify-between">
               <h3 className="font-black text-base text-cyan-200">🔢 Luật Đấu Trường 2048 Song Song</h3>
               <button
@@ -889,7 +889,7 @@ export function Game2048Game({
 
       {/* Chat Drawer */}
       {showChat && onSendChat && (
-        <div className="fixed right-2 top-11 bottom-2 w-64 sm:w-72 z-40 rounded-2xl glass-panel-dark bg-slate-950/90 border border-white/20 flex flex-col overflow-hidden shadow-2xl">
+        <div className="fixed right-2 top-11 bottom-2 w-64 sm:w-72 z-40 rounded-2xl bg-slate-950/96 border border-white/20 flex flex-col overflow-hidden shadow-2xl">
           <div className="flex items-center justify-between px-3 py-2 border-b border-white/15">
             <span className="text-xs font-black text-cyan-100">💬 Trò chuyện</span>
             <button

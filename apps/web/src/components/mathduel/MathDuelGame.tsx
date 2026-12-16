@@ -476,9 +476,10 @@ export function MathDuelGame({
       }
       centerSlot={
         <div className="flex items-center gap-1.5 min-w-0">
-          <span className="text-sm">🧮</span>
+          <span className="text-sm">🔢</span>
           <span className="font-extrabold text-[11px] sm:text-xs tracking-tight text-cyan-100 truncate">
-            Tính Nhanh Siêu Tốc
+            <span className="hidden md:inline">Tính Nhanh Siêu Tốc</span>
+            <span className="md:hidden">Tính Nhanh</span>
           </span>
           <span className="rounded-full bg-cyan-500/25 border border-cyan-300/40 px-1.5 py-0.5 text-[10px] font-bold text-cyan-100 shrink-0">
             Ván {state.roundNumber}
@@ -916,7 +917,7 @@ export function MathDuelGame({
             <div className="flex-1 overflow-y-auto py-2 space-y-1.5 text-xs">
               {snapshot.chat.length === 0 ? (
                 <div className="text-center text-cyan-200/60 py-6">
-                  Xem ai tính nhẩm siêu tốc hơn nào! 🧮
+                  Xem ai tính nhẩm siêu tốc hơn nào! 🔢
                 </div>
               ) : (
                 snapshot.chat.slice(-20).map((msg) => (
@@ -951,7 +952,7 @@ export function MathDuelGame({
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/75 p-3">
           <div className="w-full max-w-md max-h-[90dvh] overflow-y-auto rounded-2xl bg-[#101630] border border-cyan-300/40 p-4 shadow-2xl">
             <div className="flex items-center justify-between pb-2 border-b border-cyan-300/20">
-              <h3 className="text-sm font-black text-cyan-100">🧮 Luật Chơi Tính Nhanh Siêu Tốc</h3>
+              <h3 className="text-sm font-black text-cyan-100">🔢 Luật Chơi Tính Nhanh Siêu Tốc</h3>
               <button
                 type="button"
                 onClick={() => setShowRules(false)}

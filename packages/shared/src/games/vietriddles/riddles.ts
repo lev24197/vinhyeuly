@@ -15,38 +15,38 @@ export interface VietRiddlesPackMeta {
 export const VIET_RIDDLES_PACK_META: Record<VietRiddlesPack, VietRiddlesPackMeta> = {
   mix: {
     id: 'mix',
-    label: 'Trộn Đủ 80 Câu Đố',
+    label: 'Trộn Đủ 100 Câu Đố',
     shortLabel: 'Tất Cả',
     emoji: '✨',
-    description: 'Trộn ngẫu nhiên toàn bộ 80 câu đố dân gian, trái cây, con vật & đố mẹo!',
+    description: 'Trộn ngẫu nhiên toàn bộ 100 câu đố dân gian, trái cây, con vật & đố mẹo!',
   },
   folk: {
     id: 'folk',
     label: 'Dân Gian',
     shortLabel: 'Dân Gian',
     emoji: '🎋',
-    description: '20 câu đố thơ dân gian Việt Nam quen thuộc về đồ vật & thiên nhiên.',
+    description: '25 câu đố thơ dân gian Việt Nam quen thuộc về đồ vật & thiên nhiên.',
   },
   food: {
     id: 'food',
     label: 'Trái Cây & Đồ Ăn',
     shortLabel: 'Trái Cây',
     emoji: '🍜',
-    description: '20 câu đố siêu ngon về trái cây nhiệt đới & món ăn truyền thống Việt.',
+    description: '25 câu đố siêu ngon về trái cây nhiệt đới & món ăn truyền thống Việt.',
   },
   animals: {
     id: 'animals',
     label: 'Con Vật',
     shortLabel: 'Con Vật',
     emoji: '🐾',
-    description: '20 câu đố vui tinh nghịch về thế giới các loài động vật đáng yêu.',
+    description: '25 câu đố vui tinh nghịch về thế giới các loài động vật đáng yêu.',
   },
   trick: {
     id: 'trick',
     label: 'Đố Mẹo Cười Xỉu',
     shortLabel: 'Đố Mẹo',
     emoji: '😂',
-    description: '20 câu đố mẹo xoắn não cười nghiêng ngả thử tài nhanh trí đôi ta!',
+    description: '25 câu đố mẹo xoắn não cười nghiêng ngả thử tài nhanh trí đôi ta!',
   },
 };
 
@@ -66,7 +66,7 @@ export const VIET_RIDDLES_PACK_ORDER: readonly VietRiddlesPack[] = [
 ];
 
 export const VIET_RIDDLES_BANK: readonly VietRiddleEntry[] = [
-  // ======================== FOLK (20) ========================
+  // ======================== FOLK (25) ========================
   {
     id: 'vr_folk_01',
     pack: 'folk',
@@ -247,8 +247,53 @@ export const VIET_RIDDLES_BANK: readonly VietRiddleEntry[] = [
     explanation: 'Con đường dẫn lối đôi ta đi khắp mọi nẻo quê hương!',
     emoji: '🗺️',
   },
+  {
+    id: 'vr_folk_21',
+    pack: 'folk',
+    question: 'Bụng phình mặt trống tròn xoe, đánh vào thùng thình rộn rã mùa lễ hội là gì?',
+    options: ['Cái trống', 'Cái chiêng', 'Cái chuông', 'Cây đàn'],
+    answerIndex: 0,
+    explanation: 'Tiếng trống hội vang rộn ràng trong đêm múa lân Trung Thu và lễ Tết!',
+    emoji: '🥁',
+  },
+  {
+    id: 'vr_folk_22',
+    pack: 'folk',
+    question: 'Cánh mỏng bay cao theo gió, có sợi dây dài buộc níu tuổi thơ trên cánh đồng là gì?',
+    options: ['Cánh diều', 'Máy bay', 'Đèn trời', 'Chiếc lá'],
+    answerIndex: 0,
+    explanation: 'Cánh diều giấy no gió bay cao gắn liền với ký ức mùa hè tuổi thơ!',
+    emoji: '🎈',
+  },
+  {
+    id: 'vr_folk_23',
+    pack: 'folk',
+    question: 'Chẳng cần chân bước vẫn trôi, chở người sang bến sớm chiều trên sông quê là gì?',
+    options: ['Con thuyền', 'Cây cầu', 'Đám mây', 'Chiếc phao'],
+    answerIndex: 0,
+    explanation: 'Con thuyền nhẹ lướt trên mặt sông đưa khách sang đôi bờ!',
+    emoji: '⛵',
+  },
+  {
+    id: 'vr_folk_24',
+    pack: 'folk',
+    question: 'Mùa hè quạt gió mát rượi, xoay tít ba cánh trên cao xua tan oi bức là gì?',
+    options: ['Cái quạt', 'Điều hòa', 'Cối xay gió', 'Chong chóng'],
+    answerIndex: 0,
+    explanation: 'Chiếc quạt quay vù vù mang làn gió mát quen thuộc trong mỗi gia đình!',
+    emoji: '💨',
+  },
+  {
+    id: 'vr_folk_25',
+    pack: 'folk',
+    question: 'Đêm về lung linh muôn sắc, treo dọc phố cổ Hội An chiếu sáng lối đi là gì?',
+    options: ['Đèn lồng', 'Ngọn nến', 'Pháo hoa', 'Đèn pin'],
+    answerIndex: 0,
+    explanation: 'Đèn lồng lụa rực rỡ sắc màu là nét đẹp biểu tượng của phố cổ Hội An!',
+    emoji: '🏮',
+  },
 
-  // ======================== FOOD (20) ========================
+  // ======================== FOOD (25) ========================
   {
     id: 'vr_food_01',
     pack: 'food',
@@ -429,8 +474,53 @@ export const VIET_RIDDLES_BANK: readonly VietRiddleEntry[] = [
     explanation: 'Dâu tây Đà Lạt đỏ mọng hình trái tim chua ngọt cực dễ thương!',
     emoji: '🍓',
   },
+  {
+    id: 'vr_food_21',
+    pack: 'food',
+    question: 'Quả gì áo đỏ gai mềm tua tủa như mái tóc bù xù, cùi trắng ngọt thanh mùa hè?',
+    options: ['Chôm chôm', 'Quả vải', 'Quả nhãn', 'Thanh long'],
+    answerIndex: 0,
+    explanation: 'Chôm chôm có lớp râu mềm đỏ rực bao quanh vỏ và cùi trắng giòn ngọt!',
+    emoji: '🍒',
+  },
+  {
+    id: 'vr_food_22',
+    pack: 'food',
+    question: 'Quả gì vỏ nâu tròn bé xíu, cùi trong mọng nước ôm hạt đen tròn như mắt rồng?',
+    options: ['Quả nhãn', 'Quả vải', 'Quả mận', 'Quả táo'],
+    answerIndex: 0,
+    explanation: 'Long nhãn nghĩa là mắt rồng — đặc sản Hưng Yên ngọt lịm thơm lừng!',
+    emoji: '🍯',
+  },
+  {
+    id: 'vr_food_23',
+    pack: 'food',
+    question: 'Bánh gì đổ trên chảo nóng nghe tiếng kêu "xèo" vui tai, vàng rụm nhân tôm thịt giá đỗ?',
+    options: ['Bánh xèo', 'Bánh cuốn', 'Bánh khọt', 'Bánh bột lọc'],
+    answerIndex: 0,
+    explanation: 'Tên bánh xèo bắt nguồn chính từ âm thanh xèo xèo hấp dẫn khi đổ bột vào chảo!',
+    emoji: '🥞',
+  },
+  {
+    id: 'vr_food_24',
+    pack: 'food',
+    question: 'Quả gì xanh ngoài vàng trong, vị béo bùi mềm mịn xay sinh tố hoặc ăn kèm kem Đà Lạt?',
+    options: ['Quả bơ', 'Quả xoài', 'Quả chuối', 'Quả lê'],
+    answerIndex: 0,
+    explanation: 'Quả bơ sáp Tây Nguyên béo mịn, làm kem bơ Đà Lạt ngon hết sẩy!',
+    emoji: '🥑',
+  },
+  {
+    id: 'vr_food_25',
+    pack: 'food',
+    question: 'Món gì gói trong bánh tráng mỏng, cuốn tôm thịt rau thơm bún tươi chấm tương đậu béo?',
+    options: ['Gỏi cuốn', 'Chả giò', 'Bánh ướt', 'Nem nướng'],
+    answerIndex: 0,
+    explanation: 'Gỏi cuốn thanh mát, hài hòa sắc màu là món khai vị Việt Nam nổi tiếng toàn cầu!',
+    emoji: '🥗',
+  },
 
-  // ======================== ANIMALS (20) ========================
+  // ======================== ANIMALS (25) ========================
   {
     id: 'vr_ani_01',
     pack: 'animals',
@@ -611,8 +701,53 @@ export const VIET_RIDDLES_BANK: readonly VietRiddleEntry[] = [
     explanation: 'Sâu nhỏ hóa nhộng rồi nở thành nàng bướm rực rỡ tung bay!',
     emoji: '🦋',
   },
+  {
+    id: 'vr_ani_21',
+    pack: 'animals',
+    question: 'Đeo kính râm hai quầng mắt đen tròn, mê gặm măng tre trúc mũm mĩm dễ thương là con gì?',
+    options: ['Gấu trúc', 'Gấu trắng', 'Gấu nâu', 'Chồn hương'],
+    answerIndex: 0,
+    explanation: 'Gấu trúc có hai vòng lông đen quanh mắt siêu cưng và thức ăn tủ là tre trúc!',
+    emoji: '🐼',
+  },
+  {
+    id: 'vr_ani_22',
+    pack: 'animals',
+    question: 'Mặc áo vest đen trắng gọn gàng, không biết bay nhưng bơi lội siêu đỉnh giữa băng tuyết?',
+    options: ['Chim cánh cụt', 'Hải âu', 'Hải cẩu', 'Gấu Bắc Cực'],
+    answerIndex: 0,
+    explanation: 'Chim cánh cụt đi lạch bạch đáng yêu trên băng nhưng lặn bơi nhanh như tên lửa!',
+    emoji: '🐧',
+  },
+  {
+    id: 'vr_ani_23',
+    pack: 'animals',
+    question: 'Con gì có chiếc túi ấm trước bụng để địu con nhỏ, nhảy tưng tưng trên thảo nguyên nước Úc?',
+    options: ['Chuột túi', 'Con thỏ', 'Con nai', 'Con sóc'],
+    answerIndex: 0,
+    explanation: 'Chuột túi (Kangaroo) có đôi chân sau khỏe bật nhảy xa và chiếc túi giữ con siêu ấm!',
+    emoji: '🐾',
+  },
+  {
+    id: 'vr_ani_24',
+    pack: 'animals',
+    question: 'Đuôi xù cong như dấu hỏi, leo trèo cành cao cực nhanh và thích giấu hạt dẻ ăn dần?',
+    options: ['Con sóc', 'Con khỉ', 'Con mèo', 'Con chồn'],
+    answerIndex: 0,
+    explanation: 'Chú sóc nâu đuôi bông xù nổi tiếng với thói quen gom cất hạt dẻ dự trữ!',
+    emoji: '🐿️',
+  },
+  {
+    id: 'vr_ani_25',
+    pack: 'animals',
+    question: 'Loài cá thông minh thân thiện ngoài đại dương, thích nhảy vọt qua sóng và bơi cạnh tàu thuyền?',
+    options: ['Cá heo', 'Cá mập', 'Cá ngựa', 'Cá chuồn'],
+    answerIndex: 0,
+    explanation: 'Cá heo cực kỳ thông minh, vui vẻ và hay nhảy nhào lộn chào đón du khách trên biển!',
+    emoji: '🐬',
+  },
 
-  // ======================== TRICK (20) ========================
+  // ======================== TRICK (25) ========================
   {
     id: 'vr_trick_01',
     pack: 'trick',
@@ -792,6 +927,51 @@ export const VIET_RIDDLES_BANK: readonly VietRiddleEntry[] = [
     answerIndex: 0,
     explanation: 'Trao đi nụ cười và yêu thương mỗi ngày sẽ nhân đôi niềm vui cho cả hai đứa!',
     emoji: '💖',
+  },
+  {
+    id: 'vr_trick_21',
+    pack: 'trick',
+    question: 'Cái gì có nhiều thành phố, sông ngòi, núi non nhưng lại không có lấy một ngôi nhà nào?',
+    options: ['Tấm bản đồ', 'Quả địa cầu', 'Bức tranh', 'Cuốn lịch'],
+    answerIndex: 0,
+    explanation: 'Trên tấm bản đồ có vẽ tên sông núi, thành phố nhưng không có căn nhà thật nào cả!',
+    emoji: '🗺️',
+  },
+  {
+    id: 'vr_trick_22',
+    pack: 'trick',
+    question: 'Con gì đập thì sống, không đập thì lại chết ngay tức khắc?',
+    options: ['Con tim', 'Con muỗi', 'Con trống', 'Con cá'],
+    answerIndex: 0,
+    explanation: 'Con tim (trái tim) phải luôn đập rộn ràng mỗi giây để duy trì sự sống và tình yêu!',
+    emoji: '❤️',
+  },
+  {
+    id: 'vr_trick_23',
+    pack: 'trick',
+    question: 'Cái gì càng lấy bớt đi khỏi nó thì nó lại càng trở nên to rộng hơn?',
+    options: ['Cái hố', 'Cái túi', 'Bánh kem', 'Cuốn sổ'],
+    answerIndex: 0,
+    explanation: 'Càng đào xúc bớt đất đi thì cái hố lại càng to và sâu hơn nữa!',
+    emoji: '😄',
+  },
+  {
+    id: 'vr_trick_24',
+    pack: 'trick',
+    question: 'Bánh gì không thể ăn được nhưng đi đâu cũng phải mang theo trên xe?',
+    options: ['Bánh xe', 'Bánh chưng', 'Bánh mì', 'Bánh tráng'],
+    answerIndex: 0,
+    explanation: 'Bánh xe tròn quay giúp xe lăn bánh đưa hai đứa vi vu khắp phố!',
+    emoji: '🚲',
+  },
+  {
+    id: 'vr_trick_25',
+    pack: 'trick',
+    question: 'Cái gì có nhiều chìa khóa nhất trên đời nhưng lại chẳng mở nổi một ổ khóa nào?',
+    options: ['Đàn piano', 'Chùm chìa khóa', 'Cánh cửa', 'Chiếc tủ'],
+    answerIndex: 0,
+    explanation: 'Chơi chữ vui: đàn piano có hàng chục phím ("keys") nhưng chỉ dùng mở giai điệu thôi!',
+    emoji: '🎹',
   },
 ];
 
