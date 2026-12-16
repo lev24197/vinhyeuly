@@ -48,7 +48,11 @@ export type GameId =
   | 'snakebattle'
   | 'suikaduel'
   | 'darts'
-  | 'rhythmtap';
+  | 'rhythmtap'
+  | 'whackamole'
+  | 'flappyduel'
+  | 'wordle'
+  | 'simonsays';
 
 export const ALL_GAME_IDS: readonly GameId[] = [
   'monopoly',
@@ -101,6 +105,10 @@ export const ALL_GAME_IDS: readonly GameId[] = [
   'suikaduel',
   'darts',
   'rhythmtap',
+  'whackamole',
+  'flappyduel',
+  'wordle',
+  'simonsays',
 ] as const;
 
 export type GameCategory = 'card' | 'board' | 'folk' | 'arcade' | 'couple';
@@ -1003,6 +1011,74 @@ export const COUPLE_GAMES: CoupleGameMeta[] = [
     accentFrom: '#EC4899',
     accentTo: '#8B5CF6',
     tags: ['3 bản nhạc hay', 'Âm thanh nốt thật', 'Đua combo 60fps'],
+  },
+  {
+    id: 'whackamole',
+    name: 'Đập Chuột Chũi 60fps',
+    subtitle: '9 Hang Xanh • Chuột Vàng & Fever ×2',
+    description:
+      'Đập chuột chũi siêu nhanh 60fps trong đồng cỏ 9 hang! Săn Chuột Vương Miện Vàng +30 điểm nhân chuỗi combo, né Chuột Bom và bùng nổ Fever ×2 trong 12 giây cuối!',
+    emoji: '🔨',
+    status: 'available',
+    playersLabel: '2 người (đấu Bot hoặc Online)',
+    durationLabel: '1 – 2 phút',
+    minPlayers: 2,
+    maxPlayers: 2,
+    category: 'arcade',
+    accentFrom: '#F59E0B',
+    accentTo: '#EC4899',
+    tags: ['60fps siêu nhạy', 'Chuột Vàng ×Combo', 'Fever ×2 cuối giờ'],
+  },
+  {
+    id: 'flappyduel',
+    name: 'Chim Vỗ Cánh 60fps',
+    subtitle: 'Đua Chung Ống • Săn Tim Vàng +2',
+    description:
+      'Hai chú chim Hồng – Xanh cùng bay song song vượt hàng ống kẹo 60fps! Chạm nhịp nhàng vỗ cánh, ăn Xu Tim Vàng +2 điểm và đua về đích 20 ống thắng BO3 siêu kịch tính!',
+    emoji: '🐥',
+    status: 'available',
+    playersLabel: '2 người (đấu Bot hoặc Online)',
+    durationLabel: '2 – 4 phút',
+    minPlayers: 2,
+    maxPlayers: 2,
+    category: 'arcade',
+    accentFrom: '#FB7185',
+    accentTo: '#14B8A6',
+    tags: ['Đua 2 chim 60fps', 'Xu Tim Vàng +2', 'Thắng BO3'],
+  },
+  {
+    id: 'wordle',
+    name: 'Đoán Từ 5 Chữ',
+    subtitle: 'Wordle Đôi • 164+ Từ Tiếng Việt',
+    description:
+      'Thử thách Wordle tiếng Việt 5 chữ cái cực cuốn với 164+ từ quen thuộc! Lật ô Xanh/Vàng suy luận nhanh hơn người thương, có gợi ý nghĩa dễ thương và theo dõi tiến độ đối thủ trực tiếp!',
+    emoji: '🔤',
+    status: 'available',
+    playersLabel: '2 người (đấu Bot hoặc Online)',
+    durationLabel: '3 – 6 phút',
+    minPlayers: 2,
+    maxPlayers: 2,
+    category: 'couple',
+    accentFrom: '#10B981',
+    accentTo: '#F59E0B',
+    tags: ['164+ từ 5 chữ', 'Đua song song', 'Gợi ý thông minh'],
+  },
+  {
+    id: 'simonsays',
+    name: 'Ghi Nhớ Sắc Màu',
+    subtitle: '4 Phím Âm Nhạc • Tăng Tốc Liên Hoàn',
+    description:
+      'Thử thách trí nhớ âm thanh & ánh sáng 4 phím neon Hồng – Vàng – Xanh – Tím! Quan sát chuỗi giai điệu nối dài qua từng vòng, giữ bình tĩnh khi nhịp tăng tốc và bật quyền Xem Lại khi cần!',
+    emoji: '🎨',
+    status: 'available',
+    playersLabel: '2 người (đấu Bot hoặc Online)',
+    durationLabel: '2 – 5 phút',
+    minPlayers: 2,
+    maxPlayers: 2,
+    category: 'arcade',
+    accentFrom: '#8B5CF6',
+    accentTo: '#F43F5E',
+    tags: ['Âm nhạc 4 phím', 'Trí nhớ tăng tốc', 'Quyền Xem Lại'],
   },
 ];
 

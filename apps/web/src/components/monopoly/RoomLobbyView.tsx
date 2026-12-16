@@ -73,7 +73,7 @@ import { soundManager } from '../../utils/sound';
 import { buildInviteUrl } from '../../utils/storage';
 import { FullscreenButton } from '../LandscapeGuard';
 import { UiEditorToggleButton } from '../editor';
-import { BotDifficultyToggle, GamePaceToggle, useBotDifficulty, type BotDifficulty } from '../shared';
+import { BotDifficultyToggle, GamePaceToggle, QrInviteCard, useBotDifficulty, type BotDifficulty } from '../shared';
 
 function normalizeSearchText(raw: string): string {
   return raw
@@ -119,6 +119,7 @@ export function RoomLobbyView({
 }: RoomLobbyViewProps) {
   const [copiedLink, setCopiedLink] = useState(false);
   const [copiedCode, setCopiedCode] = useState(false);
+  const [showQrModal, setShowQrModal] = useState(false);
   const [chatText, setChatText] = useState('');
   const [partnerName, setPartnerName] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -161,7 +162,11 @@ export function RoomLobbyView({
   }, [snapshot.recentReactions]);
 
   const isHost = snapshot.hostId === myPlayerId;
-  const inviteUrl = buildInviteUrl(snapshot.roomCode, mode, customServerUrl);
+  const inviteUrl = buildInviteUrl(
+    snapshot.roomCode,
+    mode === 'local' ? 'p2p' : mode,
+    customServerUrl
+  );
 
   // Sync host's chosen Bot pace into room settings so Socket.IO rooms honor it
   useEffect(() => {
@@ -498,31 +503,94 @@ export function RoomLobbyView({
           )}
         </div>
 
-        {mode !== 'local' && (
-          <div className="flex flex-wrap items-center justify-center gap-2">
-            <button
-              type="button"
-              onClick={() => copyText(inviteUrl, 'link')}
-              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-2xl bg-white text-rose-600 font-extrabold text-xs sm:text-sm shadow-lg hover:scale-[1.02] active:scale-[0.98] transition cursor-pointer"
-            >
-              {copiedLink ? (
-                <Check className="w-4 h-4 text-emerald-600" />
-              ) : (
-                <Link2 className="w-4 h-4" />
-              )}
-              {copiedLink ? 'Đã sao chép Link!' : 'Sao chép Link Mời 💕'}
-            </button>
-            <button
-              type="button"
-              onClick={() => copyText(snapshot.roomCode, 'code')}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-2xl bg-white/20 hover:bg-white/30 text-white border border-white/30 font-extrabold text-xs sm:text-sm transition cursor-pointer"
-            >
-              {copiedCode ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
-              {copiedCode ? 'Đã chép mã' : 'Chép mã'}
-            </button>
-          </div>
-        )}
+        <div className="flex flex-wrap items-center justify-center gap-2">
+          {mode !== 'local' && (
+            <>
+              <button
+                type="button"
+                onClick={() => copyText(inviteUrl, 'link')}
+                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-2xl bg-white text-rose-600 font-extrabold text-xs sm:text-sm shadow-lg hover:scale-[1.02] active:scale-[0.98] transition cursor-pointer"
+              >
+                {copiedLink ? (
+                  <Check className="w-4 h-4 text-emerald-600" />
+                ) : (
+                  <Link2 className="w-4 h-4" />
+                )}
+                {copiedLink ? 'Đã sao chép Link!' : 'Sao chép Link Mời 💕'}
+              </button>
+              <button
+                type="button"
+                onClick={() => copyText(snapshot.roomCode, 'code')}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-2xl bg-white/20 hover:bg-white/30 text-white border border-white/30 font-extrabold text-xs sm:text-sm transition cursor-pointer"
+              >
+                {copiedCode ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
+                {copiedCode ? 'Đã chép mã' : 'Chép mã'}
+              </button>
+            </>
+          )}
+          <button
+            type="button"
+            data-lobby-qr-btn="true"
+            onClick={() => setShowQrModal(true)}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-2xl bg-white/25 hover:bg-white/35 text-white border border-white/40 font-extrabold text-xs sm:text-sm transition cursor-pointer shadow-sm"
+          >
+            <span className="leading-none">📱</span>
+            <span>Mã QR</span>
+          </button>
+        </div>
       </div>
+
+      {/* Offline Pure-SVG QR Code Invite Modal */}
+      {showQrModal && (
+        <div
+          className="fixed inset-0 z-50 bg-slate-950/75 flex items-center justify-center p-3"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Mã QR mời vào phòng"
+          onClick={() => setShowQrModal(false)}
+        >
+          <div
+            className="relative max-w-xs w-full max-h-[90dvh] overflow-y-auto rounded-3xl bg-[var(--card-surface)] border border-[var(--theme-border)] p-3.5 shadow-2xl space-y-2.5 text-center"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between gap-2">
+              <div className="font-black text-xs sm:text-sm text-[var(--theme-ink)] flex items-center gap-1.5">
+                <span>📱</span>
+                <span>Mã QR Phòng #{snapshot.roomCode}</span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowQrModal(false)}
+                aria-label="Đóng mã QR"
+                className="p-1.5 rounded-xl bg-[var(--theme-bg)] border border-[var(--theme-border)] text-[var(--theme-ink)] hover:border-rose-400 transition cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <div className="flex justify-center">
+              <QrInviteCard compact url={inviteUrl} roomCode={snapshot.roomCode} />
+            </div>
+            <div className="flex items-center justify-center gap-2 pt-0.5">
+              <button
+                type="button"
+                onClick={() => copyText(inviteUrl, 'link')}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-rose-500 hover:bg-rose-600 text-white font-extrabold text-xs transition cursor-pointer"
+              >
+                {copiedLink ? <Check className="w-3.5 h-3.5" /> : <Link2 className="w-3.5 h-3.5" />}
+                {copiedLink ? 'Đã chép Link!' : 'Chép Link Mời'}
+              </button>
+              <button
+                type="button"
+                onClick={() => copyText(snapshot.roomCode, 'code')}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[var(--theme-bg)] border border-[var(--theme-border)] text-[var(--theme-ink)] font-extrabold text-xs transition cursor-pointer"
+              >
+                {copiedCode ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+                {copiedCode ? 'Đã chép mã' : `Mã ${snapshot.roomCode}`}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Interactive In-Room Game Switcher (42 Games — Search + Category Pills + Grid) */}
       <div className="glass-panel-v3 rounded-3xl p-3 sm:p-4 border border-[var(--glass-border)] text-[var(--theme-ink)] shadow-sm space-y-2.5">

@@ -87,6 +87,10 @@ const NEW_RELEASE_GAME_IDS = new Set<string>([
   'suikaduel',
   'darts',
   'rhythmtap',
+  'whackamole',
+  'flappyduel',
+  'wordle',
+  'simonsays',
 ]);
 
 const FAVORITES_STORAGE_KEY = 'gg2d_favorite_games_v1';
@@ -480,7 +484,7 @@ export function HubPage({
                   <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-950/45 backdrop-blur-md border border-white/25 text-[11px] sm:text-xs font-extrabold tracking-wide text-amber-200">
                     <Sparkles className="w-3.5 h-3.5 text-amber-300 shrink-0" />
                     <span>
-                      GÓC GAME HAI ĐỨA 3.8 • {availableGames.length} TRÒ CHƠI 3D &amp; ONLINE
+                      GÓC GAME HAI ĐỨA 3.9 • {availableGames.length} TRÒ CHƠI 3D &amp; ONLINE
                     </span>
                   </div>
                   <div

@@ -54,4 +54,8 @@ export * from './games/snakebattle/index.js';
 export * from './games/suikaduel/index.js';
 export * from './games/darts/index.js';
 export * from './games/rhythmtap/index.js';
+export * from './games/whackamole/index.js';
+export * from './games/flappyduel/index.js';
+export * from './games/wordle/index.js';
+export * from './games/simonsays/index.js';
 export * from './protocol/room.js';

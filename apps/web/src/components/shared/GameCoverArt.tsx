@@ -70,6 +70,11 @@ const COVER_PALETTES: Record<string, CoverPalette> = {
   suikaduel: { from: '#78350F', via: '#D97706', to: '#15803D', glow: '#FEF08A' },
   darts: { from: '#1C1917', via: '#7F1D1D', to: '#065F46', glow: '#FDE047' },
   rhythmtap: { from: '#3B0764', via: '#9D174D', to: '#0369A1', glow: '#F9A8D4' },
+  // Sprint 6 (v3.9) Games #51-#54
+  whackamole: { from: '#15803D', via: '#16A34A', to: '#D97706', glow: '#FEF08A' },
+  flappyduel: { from: '#0284C7', via: '#EC4899', to: '#F59E0B', glow: '#FEF9C3' },
+  wordle: { from: '#0F172A', via: '#1E293B', to: '#065F46', glow: '#34D399' },
+  simonsays: { from: '#1E1B4B', via: '#4C1D95', to: '#9D174D', glow: '#38BDF8' },
 };
 
 function MiniCardSvg({
@@ -1368,6 +1373,204 @@ function renderGameArtwork(gameId: string): ReactNode {
           </g>
           <circle cx="44" cy="86" r="2.8" fill="#67E8F9" />
           <circle cx="278" cy="82" r="3" fill="#F9A8D4" />
+        </g>
+      );
+
+    case 'whackamole':
+      return (
+        <g>
+          {/* Sunny rolling meadow hill */}
+          <path d="M0 96 Q80 68 160 88 Q240 104 320 82 L320 140 L0 140 Z" fill="#14532D" fillOpacity="0.45" />
+          <path d="M0 108 Q110 88 210 106 Q270 116 320 100 L320 140 L0 140 Z" fill="#166534" fillOpacity="0.55" />
+
+          {/* Left Burrow + Cute Brown Mole */}
+          <g transform="translate(82 96)">
+            <ellipse cx="0" cy="14" rx="34" ry="11" fill="#451A03" stroke="#92400E" strokeWidth="2.4" />
+            <path d="M-20 12 C-20 -18 20 -18 20 12 Z" fill="#92400E" stroke="#FDE68A" strokeWidth="1.8" />
+            <ellipse cx="0" cy="3" rx="11" ry="7.5" fill="#FED7AA" />
+            <ellipse cx="0" cy="-1" rx="4.5" ry="3.2" fill="#FB7185" />
+            <circle cx="-7.5" cy="-6" r="2.4" fill="#0F172A" />
+            <circle cx="7.5" cy="-6" r="2.4" fill="#0F172A" />
+            <circle cx="-13" cy="1" r="2.8" fill="#FDA4AF" fillOpacity="0.75" />
+            <circle cx="13" cy="1" r="2.8" fill="#FDA4AF" fillOpacity="0.75" />
+            <ellipse cx="0" cy="15" rx="34" ry="6" fill="#78350F" />
+          </g>
+
+          {/* Center Burrow + Radiant Golden Crown Mole */}
+          <g transform="translate(166 86)">
+            <circle cx="0" cy="-6" r="34" fill="#FEF08A" fillOpacity="0.2" />
+            <ellipse cx="0" cy="20" rx="40" ry="13" fill="#451A03" stroke="#F59E0B" strokeWidth="2.6" />
+            <path d="M-24 18 C-24 -22 24 -22 24 18 Z" fill="#F59E0B" stroke="#FEF9C3" strokeWidth="2" />
+            {/* Tiny golden crown */}
+            <polygon points="-12,-14 -14,-28 -5,-21 0,-30 5,-21 14,-28 12,-14" fill="#FDE047" stroke="#92400E" strokeWidth="1.4" />
+            <ellipse cx="0" cy="5" rx="13" ry="8.5" fill="#FEF3C7" />
+            <ellipse cx="0" cy="1" rx="5" ry="3.5" fill="#E11D48" />
+            <circle cx="-9" cy="-5" r="2.8" fill="#0F172A" />
+            <circle cx="9" cy="-5" r="2.8" fill="#0F172A" />
+            <circle cx="-15" cy="3" r="3.4" fill="#FB7185" fillOpacity="0.8" />
+            <circle cx="15" cy="3" r="3.4" fill="#FB7185" fillOpacity="0.8" />
+            <ellipse cx="0" cy="21" rx="40" ry="7" fill="#78350F" />
+          </g>
+
+          {/* Right Burrow (empty ready burrow) */}
+          <g transform="translate(248 106)">
+            <ellipse cx="0" cy="8" rx="30" ry="10" fill="#451A03" stroke="#92400E" strokeWidth="2" />
+            <ellipse cx="0" cy="11" rx="30" ry="5" fill="#78350F" />
+          </g>
+
+          {/* Toy Mallet + Star-Pow Burst */}
+          <g transform="translate(226 42) rotate(-28)">
+            <rect x="-4" y="10" width="8" height="44" rx="4" fill="#FDE68A" stroke="#92400E" strokeWidth="1.6" />
+            <rect x="-24" y="-12" width="48" height="24" rx="9" fill="#E11D48" stroke="#FFE4E6" strokeWidth="2.2" />
+            <rect x="-20" y="-8" width="12" height="16" rx="4" fill="#FACC15" />
+            <rect x="8" y="-8" width="12" height="16" rx="4" fill="#FACC15" />
+          </g>
+          <polygon points="196,42 200,50 209,50 202,55 205,64 196,59 187,64 190,55 183,50 192,50" fill="#FEF08A" stroke="#F59E0B" strokeWidth="1.2" />
+        </g>
+      );
+
+    case 'flappyduel':
+      return (
+        <g>
+          {/* Soft floating clouds */}
+          <g fill="#FFFFFF" fillOpacity="0.28">
+            <ellipse cx="64" cy="34" rx="22" ry="9" />
+            <ellipse cx="78" cy="30" rx="14" ry="8" />
+            <ellipse cx="258" cy="28" rx="24" ry="9" />
+            <ellipse cx="244" cy="24" rx="14" ry="7" />
+          </g>
+
+          {/* Glossy Emerald Pipes (left-center & right) */}
+          <g>
+            {/* Pipe Pair 1 */}
+            <rect x="116" y="0" width="32" height="32" fill="#10B981" stroke="#D1FAE5" strokeWidth="2" />
+            <rect x="111" y="26" width="42" height="12" rx="4" fill="#059669" stroke="#D1FAE5" strokeWidth="2" />
+            <rect x="116" y="106" width="32" height="34" fill="#10B981" stroke="#D1FAE5" strokeWidth="2" />
+            <rect x="111" y="96" width="42" height="12" rx="4" fill="#059669" stroke="#D1FAE5" strokeWidth="2" />
+
+            {/* Pipe Pair 2 (Sakura Rose-Emerald Accent) */}
+            <rect x="218" y="0" width="32" height="44" fill="#10B981" stroke="#D1FAE5" strokeWidth="2" />
+            <rect x="213" y="38" width="42" height="12" rx="4" fill="#059669" stroke="#D1FAE5" strokeWidth="2" />
+            <rect x="218" y="114" width="32" height="26" fill="#10B981" stroke="#D1FAE5" strokeWidth="2" />
+            <rect x="213" y="104" width="42" height="12" rx="4" fill="#059669" stroke="#D1FAE5" strokeWidth="2" />
+          </g>
+
+          {/* Golden Star Coin inside pipe gap */}
+          <g transform="translate(234 77)">
+            <circle cx="0" cy="0" r="13" fill="#FACC15" stroke="#FEF9C3" strokeWidth="2.2" />
+            <polygon points="0,-7 2,-2 7,-2 3,1.2 4.5,6.5 0,3.4 -4.5,6.5 -3,1.2 -7,-2 -2,-2" fill="#FFFBEB" />
+          </g>
+
+          {/* Rival Cyan Flappy Bird (racing slightly ahead) */}
+          <g transform="translate(174 82) rotate(-8)">
+            <ellipse cx="0" cy="0" rx="16" ry="12.5" fill="#22D3EE" fillOpacity="0.88" stroke="#ECFEFF" strokeWidth="2" />
+            <ellipse cx="-5" cy="1" rx="8" ry="5" transform="rotate(-18 -5 1)" fill="#67E8F9" />
+            <circle cx="6" cy="-3.5" r="4.2" fill="#FFFFFF" />
+            <circle cx="7.4" cy="-3.5" r="2" fill="#0F172A" />
+            <polygon points="14,-2 22,1 14,5" fill="#F59E0B" />
+          </g>
+
+          {/* Player Pastel Pink Flappy Bird */}
+          <g transform="translate(88 64) rotate(-14)">
+            <path d="M-26 6 Q-18 4 -12 8" fill="none" stroke="#FFFFFF" strokeOpacity="0.7" strokeWidth="2" strokeLinecap="round" />
+            <ellipse cx="0" cy="0" rx="18" ry="14" fill="#FB7185" stroke="#FFF1F2" strokeWidth="2.4" />
+            <ellipse cx="-5" cy="2" rx="9" ry="5.5" transform="rotate(-22 -5 2)" fill="#FFE4E6" />
+            <circle cx="7" cy="-4" r="4.8" fill="#FFFFFF" />
+            <circle cx="8.5" cy="-4" r="2.2" fill="#0F172A" />
+            <circle cx="3" cy="3" r="3" fill="#F43F5E" fillOpacity="0.65" />
+            <polygon points="16,-2 25,1.5 16,6" fill="#FACC15" stroke="#92400E" strokeWidth="1" />
+          </g>
+        </g>
+      );
+
+    case 'wordle':
+      return (
+        <g>
+          {/* Crisp 5x3 Vietnamese Wordle Tile Board */}
+          <rect x="64" y="14" width="192" height="112" rx="14" fill="#0F172A" fillOpacity="0.72" stroke="#6EE7B7" strokeOpacity="0.5" strokeWidth="2" />
+
+          {/* Row 1: C H U O I (slate / amber / slate / slate / emerald) */}
+          {[
+            { ch: 'C', bg: '#334155', rim: '#64748B' },
+            { ch: 'H', bg: '#334155', rim: '#64748B' },
+            { ch: 'U', bg: '#334155', rim: '#64748B' },
+            { ch: 'O', bg: '#D97706', rim: '#FDE68A' },
+            { ch: 'I', bg: '#334155', rim: '#64748B' },
+          ].map((tile, idx) => (
+            <g key={`r1-${idx}`} transform={`translate(${76 + idx * 34} 24)`}>
+              <rect x="0" y="0" width="28" height="26" rx="6" fill={tile.bg} stroke={tile.rim} strokeWidth="1.5" />
+              <text x="14" y="18" textAnchor="middle" fontSize="13.5" fontWeight="900" fill="#FFFFFF">{tile.ch}</text>
+            </g>
+          ))}
+
+          {/* Row 2: T H A N H (emerald / slate / emerald / emerald / slate) */}
+          {[
+            { ch: 'T', bg: '#10B981', rim: '#A7F3D0' },
+            { ch: 'H', bg: '#334155', rim: '#64748B' },
+            { ch: 'A', bg: '#10B981', rim: '#A7F3D0' },
+            { ch: 'N', bg: '#10B981', rim: '#A7F3D0' },
+            { ch: 'H', bg: '#D97706', rim: '#FDE68A' },
+          ].map((tile, idx) => (
+            <g key={`r2-${idx}`} transform={`translate(${76 + idx * 34} 57)`}>
+              <rect x="0" y="0" width="28" height="26" rx="6" fill={tile.bg} stroke={tile.rim} strokeWidth="1.5" />
+              <text x="14" y="18" textAnchor="middle" fontSize="13.5" fontWeight="900" fill="#FFFFFF">{tile.ch}</text>
+            </g>
+          ))}
+
+          {/* Row 3: T R A N G (All 5 glowing emerald!) */}
+          {['T', 'R', 'A', 'N', 'G'].map((ch, idx) => (
+            <g key={`r3-${idx}`} transform={`translate(${76 + idx * 34} 90)`}>
+              <rect x="0" y="0" width="28" height="26" rx="6" fill="#10B981" stroke="#FEF08A" strokeWidth="2" />
+              <text x="14" y="18" textAnchor="middle" fontSize="13.5" fontWeight="900" fill="#FFFFFF">{ch}</text>
+            </g>
+          ))}
+
+          {/* Sparkle star highlight */}
+          <polygon points="266,94 269,101 276,101 270.5,105.5 272.5,112 266,108 259.5,112 261.5,105.5 256,101 263,101" fill="#FEF08A" />
+          <circle cx="50" cy="40" r="3" fill="#6EE7B7" />
+        </g>
+      );
+
+    case 'simonsays':
+      return (
+        <g>
+          {/* Radiant neon ambient halo behind Simon disc */}
+          <circle cx="160" cy="70" r="60" fill="#38BDF8" fillOpacity="0.14" />
+          <circle cx="160" cy="70" r="56" fill="#0F172A" stroke="#E2E8F0" strokeOpacity="0.45" strokeWidth="2.5" />
+
+          {/* 4 Glowing Musical Quadrant Pads */}
+          {/* Top-Left: Rose Pad (pulsing lit!) */}
+          <path d="M156 66 L156 19 A47 47 0 0 0 109 66 Z" fill="#FB7185" stroke="#FFF1F2" strokeWidth="2.4" />
+          {/* Top-Right: Gold Pad */}
+          <path d="M164 66 L211 66 A47 47 0 0 0 164 19 Z" fill="#FACC15" stroke="#FEF9C3" strokeWidth="2" />
+          {/* Bottom-Left: Cyan Pad */}
+          <path d="M156 74 L109 74 A47 47 0 0 0 156 121 Z" fill="#22D3EE" stroke="#ECFEFF" strokeWidth="2" />
+          {/* Bottom-Right: Violet Pad */}
+          <path d="M164 74 L164 121 A47 47 0 0 0 211 74 Z" fill="#A855F7" stroke="#F3E8FF" strokeWidth="2" />
+
+          {/* Active pulse ripple ring over top-left Rose pad */}
+          <path d="M104 64 A56 56 0 0 1 154 14" fill="none" stroke="#FDA4AF" strokeWidth="3" strokeLinecap="round" strokeDasharray="7 5" />
+
+          {/* Center Dark Hub with Heart Note */}
+          <circle cx="160" cy="70" r="19" fill="#1E1B4B" stroke="#FEF08A" strokeWidth="2.6" />
+          <path
+            d="M160 77.5 C151 71 151 63.5 155.8 63 C158 62.7 159.4 64.2 160 65.5 C160.6 64.2 162 62.7 164.2 63 C169 63.5 169 71 160 77.5 Z"
+            fill="#FEF08A"
+          />
+
+          {/* Floating Musical Eighth-Notes */}
+          <g transform="translate(72 48)" fill="#FDA4AF">
+            <ellipse cx="0" cy="8" rx="5.5" ry="4" transform="rotate(-20 0 8)" />
+            <rect x="4" y="-12" width="2.6" height="20" rx="1" />
+            <path d="M6 -12 Q16 -10 15 -2 Q11 -6 6 -6 Z" />
+          </g>
+          <g transform="translate(244 86)" fill="#67E8F9">
+            <ellipse cx="0" cy="8" rx="5.5" ry="4" transform="rotate(-20 0 8)" />
+            <rect x="4" y="-12" width="2.6" height="20" rx="1" />
+            <path d="M6 -12 Q16 -10 15 -2 Q11 -6 6 -6 Z" />
+          </g>
+          <circle cx="80" cy="96" r="3" fill="#FDE047" />
+          <circle cx="242" cy="40" r="3" fill="#E879F9" />
         </g>
       );
 

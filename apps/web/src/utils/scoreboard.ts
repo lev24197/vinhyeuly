@@ -147,7 +147,53 @@ function normalizeGameId(gameId: string): string {
   if (cleaned === 'dots-boxes') return 'dotsboxes';
   if (cleaned === '2048') return 'game2048';
   if (cleaned === 'truth-or-dare') return 'truthordare';
+  if (cleaned === 'mini-soccer') return 'minisoccer';
+  if (cleaned === 'tetris-duel') return 'tetrisduel';
+  if (cleaned === 'bubble-shooter') return 'bubbleshooter';
+  if (cleaned === 'love-match') return 'lovematch';
+  if (cleaned === 'snake-battle') return 'snakebattle';
+  if (cleaned === 'suika-duel') return 'suikaduel';
+  if (cleaned === 'rhythm-tap') return 'rhythmtap';
+  if (cleaned === 'whack-a-mole') return 'whackamole';
+  if (cleaned === 'flappy-duel') return 'flappyduel';
+  if (cleaned === 'simon-says') return 'simonsays';
   return cleaned;
+}
+
+function readLocalJsonSafe(key: string): unknown {
+  try {
+    if (typeof localStorage === 'undefined') return null;
+    const raw = localStorage.getItem(key);
+    return raw ? (JSON.parse(raw) as unknown) : null;
+  } catch {
+    return null;
+  }
+}
+
+function hasSocialPetProgress(): boolean {
+  const pet = readLocalJsonSafe('gg2d_couple_pet_v1') as
+    | { xp?: number; totalFeeds?: number; treats?: number }
+    | null;
+  if (!pet || typeof pet !== 'object') return false;
+  return Number(pet.xp ?? 0) > 0 || Number(pet.totalFeeds ?? 0) > 0;
+}
+
+function hasSocialTournamentWin(): boolean {
+  const tour = readLocalJsonSafe('gg2d_couple_tournament_v1') as
+    | { status?: string; winner?: string | null; history?: unknown[] }
+    | null;
+  if (!tour || typeof tour !== 'object') return false;
+  return (
+    tour.status === 'finished' ||
+    Boolean(tour.winner) ||
+    (Array.isArray(tour.history) && tour.history.length > 0)
+  );
+}
+
+function hasSocialLoveNote(): boolean {
+  const notes = readLocalJsonSafe('gg2d_love_notes_v1');
+  if (!Array.isArray(notes)) return false;
+  return notes.length >= 2;
 }
 
 export function loadScoreboard(): ScoreboardData {
@@ -472,7 +518,7 @@ export function getScoreboardSummary(data: ScoreboardData): ScoreboardSummary {
     },
     {
       id: 'memory_genius',
-      emoji: '🧠',
+      emoji: '💭',
       title: 'Trí Nhớ Siêu Phàm',
       description: 'Giành chiến thắng một ván Lật Thẻ Ký Ức',
       unlocked: gamesWonSet.has('memory'),
@@ -687,6 +733,146 @@ export function getScoreboardSummary(data: ScoreboardData): ScoreboardSummary {
       description: 'Hoàn thành một ván Thật Lòng Hay Thử Thách 3D',
       unlocked: gamesPlayedSet.has('truthordare'),
     },
+    {
+      id: 'minisoccer_striker',
+      emoji: '⚽',
+      title: 'Tiền Đạo Sân Cỏ',
+      description: 'Giành chiến thắng một trận Bóng Đá Mini 60fps',
+      unlocked: gamesWonSet.has('minisoccer'),
+    },
+    {
+      id: 'tetrisduel_master',
+      emoji: '🎮',
+      title: 'Bậc Thầy Xếp Gạch',
+      description: 'Giành chiến thắng một trận Xếp Gạch Đối Kháng 60fps',
+      unlocked: gamesWonSet.has('tetrisduel'),
+    },
+    {
+      id: 'bubbleshooter_ace',
+      emoji: '🔮',
+      title: 'Xạ Thủ Bắn Bóng',
+      description: 'Giành chiến thắng một trận Bắn Bóng Đôi 60fps',
+      unlocked: gamesWonSet.has('bubbleshooter'),
+    },
+    {
+      id: 'lovematch_soulmates',
+      emoji: '💌',
+      title: 'Thấu Hiểu Người Thương',
+      description: 'Hoàn thành một ván Đoán Ý Người Thương',
+      unlocked: gamesPlayedSet.has('lovematch'),
+    },
+    {
+      id: 'snakebattle_king',
+      emoji: '🐍',
+      title: 'Vua Rắn Neon',
+      description: 'Giành chiến thắng một trận Rắn Neon Đối Kháng 60fps',
+      unlocked: gamesWonSet.has('snakebattle'),
+    },
+    {
+      id: 'suikaduel_farmer',
+      emoji: '🍉',
+      title: 'Bậc Thầy Dưa Hấu',
+      description: 'Giành chiến thắng một trận Ghép Hoa Quả Suika 60fps',
+      unlocked: gamesWonSet.has('suikaduel'),
+    },
+    {
+      id: 'darts_bullseye',
+      emoji: '🎯',
+      title: 'Thiện Xạ Hồng Tâm',
+      description: 'Giành chiến thắng một trận Phi Tiêu 301/501',
+      unlocked: gamesWonSet.has('darts'),
+    },
+    {
+      id: 'rhythmtap_maestro',
+      emoji: '🎵',
+      title: 'Nhạc Trưởng Nhịp Tim',
+      description: 'Hoàn thành một bài Giai Điệu Đôi Ta',
+      unlocked: gamesPlayedSet.has('rhythmtap'),
+    },
+    {
+      id: 'whackamole_speed',
+      emoji: '🔨',
+      title: 'Tay Đập Siêu Tốc',
+      description: 'Giành chiến thắng một trận Đập Chuột Chũi 60fps',
+      unlocked: gamesWonSet.has('whackamole'),
+    },
+    {
+      id: 'flappyduel_pilot',
+      emoji: '🐥',
+      title: 'Phi Công Bầu Trời',
+      description: 'Giành chiến thắng một trận Chim Vỗ Cánh Đối Kháng 60fps',
+      unlocked: gamesWonSet.has('flappyduel'),
+    },
+    {
+      id: 'wordle_linguist',
+      emoji: '🔤',
+      title: 'Thám Tử 5 Chữ',
+      description: 'Giành chiến thắng một ván Đoán Từ 5 Chữ Wordle Đôi',
+      unlocked: gamesWonSet.has('wordle'),
+    },
+    {
+      id: 'simonsays_virtuoso',
+      emoji: '🎹',
+      title: 'Trí Nhớ Giai Điệu',
+      description: 'Giành chiến thắng một ván Ghi Nhớ Sắc Màu Âm Nhạc',
+      unlocked: gamesWonSet.has('simonsays'),
+    },
+    {
+      id: 'collector_12',
+      emoji: '✨',
+      title: 'Bộ Sưu Tập 12 Trò',
+      description: 'Trải nghiệm từ 12 tựa game khác nhau trở lên',
+      unlocked: uniqueGamesPlayed.length >= 12,
+    },
+    {
+      id: 'collector_20',
+      emoji: '🌟',
+      title: 'Nhà Sưu Tập 20 Game',
+      description: 'Trải nghiệm từ 20 tựa game khác nhau trở lên',
+      unlocked: uniqueGamesPlayed.length >= 20,
+    },
+    {
+      id: 'collector_35',
+      emoji: '👑',
+      title: 'Huyền Thoại 35 Game',
+      description: 'Trải nghiệm từ 35 tựa game khác nhau trở lên',
+      unlocked: uniqueGamesPlayed.length >= 35,
+    },
+    {
+      id: 'collector_50',
+      emoji: '💎',
+      title: 'Đại Sư 50 Trò Chơi',
+      description: 'Trải nghiệm từ 50 tựa game khác nhau trở lên',
+      unlocked: uniqueGamesPlayed.length >= 50,
+    },
+    {
+      id: 'streak_5',
+      emoji: '🔥',
+      title: 'Bất Bại 5 Ván',
+      description: 'Đạt chuỗi từ 5 chiến thắng liên tiếp trở lên',
+      unlocked: bestStreakOverall >= 5,
+    },
+    {
+      id: 'pet_caretaker',
+      emoji: '🐾',
+      title: 'Chủ Nhân Thú Cưng',
+      description: 'Chăm sóc thú cưng cặp đôi hoặc cùng nhau chơi từ 5 trận',
+      unlocked: hasSocialPetProgress() || totalMatches >= 5,
+    },
+    {
+      id: 'tournament_champion',
+      emoji: '🏆',
+      title: 'Vô Địch Cúp Hai Đứa',
+      description: 'Vô địch giải Cúp Hai Đứa hoặc tích lũy 10 trận đấu',
+      unlocked: hasSocialTournamentWin() || totalMatches >= 10,
+    },
+    {
+      id: 'love_note_keeper',
+      emoji: '💌',
+      title: 'Ghi Dấu Thư Tình',
+      description: 'Viết lời nhắn Hộp Thư Tình hoặc hoàn thành 15 trận hẹn hò',
+      unlocked: hasSocialLoveNote() || totalMatches >= 15,
+    },
   ];
 
   return {
@@ -701,4 +887,19 @@ export function getScoreboardSummary(data: ScoreboardData): ScoreboardSummary {
     unlockedAchievementCount: achievements.filter((a) => a.unlocked).length,
     recentMatches: matchesNewestFirst.slice(0, 20),
   };
+}
+
+/**
+ * Returns achievements that transitioned from locked -> unlocked between `prevData` and `nextData`.
+ */
+export function getNewlyUnlockedBadges(
+  prevData: ScoreboardData,
+  nextData: ScoreboardData
+): CoupleAchievement[] {
+  const prevSummary = getScoreboardSummary(prevData);
+  const nextSummary = getScoreboardSummary(nextData);
+  const prevUnlockedIds = new Set(
+    prevSummary.achievements.filter((a) => a.unlocked).map((a) => a.id)
+  );
+  return nextSummary.achievements.filter((a) => a.unlocked && !prevUnlockedIds.has(a.id));
 }

@@ -41,6 +41,8 @@ import {
   type DotsBoxesState,
   type DrawGuessAction,
   type DrawGuessState,
+  type FlappyDuelAction,
+  type FlappyDuelState,
   type Game2048Action,
   type Game2048State,
   type GameId,
@@ -81,6 +83,8 @@ import {
   type RoomSnapshot,
   type SamLocAction,
   type SamLocState,
+  type SimonSaysAction,
+  type SimonSaysState,
   type SnakeBattleAction,
   type SnakeBattleState,
   type SnakesLaddersAction,
@@ -100,6 +104,10 @@ import {
   type TruthOrDareState,
   type UnoAction,
   type UnoState,
+  type WhackAMoleAction,
+  type WhackAMoleState,
+  type WordleAction,
+  type WordleState,
   type XiDachAction,
   type XiDachState,
   type XiToAction,
@@ -121,9 +129,11 @@ import {
   type GameUiLayout,
 } from './components/editor';
 import {
+  AchievementUnlockToast,
   ActionSpotlightHUD,
   PerfMonitorPill,
   VictoryConfettiOverlay,
+  emitAchievementUnlocks,
   getBotDifficulty,
 } from './components/shared';
 import { applyPerfModeToDocument } from './three/quality';
@@ -146,6 +156,7 @@ import {
 import { useLoveNotes } from './utils/loveNotesStore';
 import { recordRecentGame } from './utils/recentGames';
 import {
+  getNewlyUnlockedBadges,
   loadScoreboard,
   recordMatchResult,
   type ScoreboardData,
@@ -352,6 +363,18 @@ const DartsGame = lazy(() =>
 );
 const RhythmTapGame = lazy(() =>
   import('./components/rhythmtap/RhythmTapGame').then((m) => ({ default: m.RhythmTapGame }))
+);
+const WhackAMoleGame = lazy(() =>
+  import('./components/whackamole/WhackAMoleGame').then((m) => ({ default: m.WhackAMoleGame }))
+);
+const FlappyDuelGame = lazy(() =>
+  import('./components/flappyduel/FlappyDuelGame').then((m) => ({ default: m.FlappyDuelGame }))
+);
+const WordleGame = lazy(() =>
+  import('./components/wordle/WordleGame').then((m) => ({ default: m.WordleGame }))
+);
+const SimonSaysGame = lazy(() =>
+  import('./components/simonsays/SimonSaysGame').then((m) => ({ default: m.SimonSaysGame }))
 );
 
 const TERMINAL_PHASES = new Set(['game_over', 'round_over', 'hand_over', 'showdown']);
@@ -595,6 +618,7 @@ export function App() {
         ? gs.lastEvent.trim()
         : `${winnerName} giành chiến thắng ${meta.name}!`;
 
+    const prevScoreboard = loadScoreboard();
     const updated = recordMatchResult({
       matchKey,
       gameId: snapshot.gameId,
@@ -608,6 +632,10 @@ export function App() {
       })),
       summary,
     });
+    const newlyUnlocked = getNewlyUnlockedBadges(prevScoreboard, updated);
+    if (newlyUnlocked.length > 0) {
+      emitAchievementUnlocks(newlyUnlocked);
+    }
     setScoreboardData(updated);
   }, [snapshot, terminalMatchInfo, myPlayerId, activeMode]);
 
@@ -1169,6 +1197,40 @@ export function App() {
             onAction={(action: RhythmTapAction) => t.sendAction(action as AnyGameAction)}
           />
         );
+      case 'whackamole':
+        return (
+          <WhackAMoleGame
+            {...commonProps}
+            state={snap.gameState as WhackAMoleState}
+            onAction={(action: WhackAMoleAction) => t.sendAction(action as AnyGameAction)}
+          />
+        );
+      case 'flappyduel':
+        return (
+          <FlappyDuelGame
+            {...commonProps}
+            state={snap.gameState as FlappyDuelState}
+            onAction={(action: FlappyDuelAction) =>
+              t.sendAction({ ...action, playerId: action.playerId ?? playerId } as AnyGameAction)
+            }
+          />
+        );
+      case 'wordle':
+        return (
+          <WordleGame
+            {...commonProps}
+            state={snap.gameState as WordleState}
+            onAction={(action: WordleAction) => t.sendAction(action as AnyGameAction)}
+          />
+        );
+      case 'simonsays':
+        return (
+          <SimonSaysGame
+            {...commonProps}
+            state={snap.gameState as SimonSaysState}
+            onAction={(action: SimonSaysAction) => t.sendAction(action as AnyGameAction)}
+          />
+        );
       default: {
         const meta = getGameMeta(snap.gameId);
         return (
@@ -1295,6 +1357,7 @@ export function App() {
           onToggleMusic={handleToggleMusic}
         />
       )}
+      <AchievementUnlockToast />
     </Suspense>
   );
 

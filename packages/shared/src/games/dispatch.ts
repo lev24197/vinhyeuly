@@ -458,6 +458,45 @@ import {
   type RhythmTapSettings,
   type RhythmTapState,
 } from './rhythmtap/index.js';
+import {
+  DEFAULT_WHACK_A_MOLE_SETTINGS,
+  applyWhackAMoleAction,
+  createInitialWhackAMoleState,
+  getNextWhackAMoleBotAction,
+  getPendingWhackAMoleBotPlayerId,
+  type WhackAMoleAction,
+  type WhackAMoleSettings,
+  type WhackAMoleState,
+} from './whackamole/index.js';
+import {
+  DEFAULT_FLAPPY_DUEL_SETTINGS,
+  applyFlappyDuelAction,
+  createInitialFlappyDuelState,
+  getNextFlappyDuelBotAction,
+  type FlappyDuelAction,
+  type FlappyDuelSettings,
+  type FlappyDuelState,
+} from './flappyduel/index.js';
+import {
+  DEFAULT_WORDLE_SETTINGS,
+  applyWordleAction,
+  createInitialWordleState,
+  getNextWordleBotAction,
+  getPendingWordleBotPlayerId,
+  type WordleAction,
+  type WordleSettings,
+  type WordleState,
+} from './wordle/index.js';
+import {
+  DEFAULT_SIMON_SAYS_SETTINGS,
+  applySimonSaysAction,
+  createInitialSimonSaysState,
+  getNextSimonSaysBotAction,
+  getPendingSimonSaysBotPlayerId,
+  type SimonSaysAction,
+  type SimonSaysSettings,
+  type SimonSaysState,
+} from './simonsays/index.js';
 
 export interface GameActionResult<TState = unknown> {
   state: TState;
@@ -1764,5 +1803,82 @@ registerGameEngine<RhythmTapState, RhythmTapAction, RhythmTapSettings>({
   },
   getNextBotAction: (state) => getNextRhythmTapBotAction(state),
   getPendingBotPlayerId: (state) => getPendingRhythmTapBotPlayerId(state),
+  isGameOver: (state) => state.phase === 'game_over',
+});
+
+// 51. Đập Chuột Chũi 60fps (9-Burrow Whack-a-Mole Arcade Duel)
+registerGameEngine<WhackAMoleState, WhackAMoleAction, WhackAMoleSettings>({
+  id: 'whackamole',
+  minPlayers: 2,
+  maxPlayers: 2,
+  getDefaultSettings: () => ({ ...DEFAULT_WHACK_A_MOLE_SETTINGS }),
+  createInitialState: (players, settings, rng = defaultRng) =>
+    createInitialWhackAMoleState(players, settings, rng),
+  applyAction: (state, action, rng = defaultRng) =>
+    applyWhackAMoleAction(state, action, rng),
+  getNextBotAction: (state) => getNextWhackAMoleBotAction(state),
+  getPendingBotPlayerId: (state) => getPendingWhackAMoleBotPlayerId(state),
+  isGameOver: (state) => state.phase === 'game_over',
+});
+
+// 52. Chim Vỗ Cánh Đối Kháng 60fps (Shared-Pipe Flappy Bird Race)
+registerGameEngine<FlappyDuelState, AnyGameAction, FlappyDuelSettings>({
+  id: 'flappyduel',
+  minPlayers: 2,
+  maxPlayers: 2,
+  getDefaultSettings: () => ({ ...DEFAULT_FLAPPY_DUEL_SETTINGS }),
+  createInitialState: (players, settings, rng = defaultRng) =>
+    createInitialFlappyDuelState(players, settings, rng),
+  applyAction: (state, action, rng = defaultRng) =>
+    applyFlappyDuelAction(state, action as unknown as FlappyDuelAction, rng),
+  getNextBotAction: (state) =>
+    getNextFlappyDuelBotAction(state) as unknown as AnyGameAction | null,
+  getPendingBotPlayerId: (state) => {
+    if (state.phase === 'round_over') {
+      return state.players.find((p) => p.isBot)?.id ?? null;
+    }
+    if (
+      state.phase === 'playing' &&
+      state.players.length > 0 &&
+      state.players.every((p) => p.isBot)
+    ) {
+      const totalPipes = state.players.reduce((acc, p) => acc + p.pipesCleared, 0);
+      const actor = state.players[totalPipes % state.players.length];
+      return actor && actor.alive ? actor.id : null;
+    }
+    return null;
+  },
+  isGameOver: (state) => state.phase === 'game_over',
+});
+
+// 53. Đoán Từ 5 Chữ Wordle Đôi (164+ Vietnamese 5-Letter Wordle Duel)
+registerGameEngine<WordleState, WordleAction, WordleSettings>({
+  id: 'wordle',
+  minPlayers: 2,
+  maxPlayers: 2,
+  getDefaultSettings: () => ({ ...DEFAULT_WORDLE_SETTINGS }),
+  createInitialState: (players, settings, rng = defaultRng) =>
+    createInitialWordleState(players, settings, rng),
+  applyAction: (state, action, rng = defaultRng) => {
+    const res = applyWordleAction(state, action, rng);
+    return res.ok ? { ok: true, state: res.state } : { ok: false, state, error: res.error };
+  },
+  getNextBotAction: (state) => getNextWordleBotAction(state),
+  getPendingBotPlayerId: (state) => getPendingWordleBotPlayerId(state),
+  isGameOver: (state) => state.phase === 'game_over',
+});
+
+// 54. Ghi Nhớ Sắc Màu Âm Nhạc (4-Pad Musical Simon Says Showdown)
+registerGameEngine<SimonSaysState, SimonSaysAction, SimonSaysSettings>({
+  id: 'simonsays',
+  minPlayers: 2,
+  maxPlayers: 2,
+  getDefaultSettings: () => ({ ...DEFAULT_SIMON_SAYS_SETTINGS }),
+  createInitialState: (players, settings, rng = defaultRng) =>
+    createInitialSimonSaysState(players, settings, rng),
+  applyAction: (state, action, rng = defaultRng) =>
+    applySimonSaysAction(state, action, rng),
+  getNextBotAction: (state) => getNextSimonSaysBotAction(state),
+  getPendingBotPlayerId: (state) => getPendingSimonSaysBotPlayerId(state),
   isGameOver: (state) => state.phase === 'game_over',
 });

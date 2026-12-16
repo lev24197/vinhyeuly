@@ -38,14 +38,14 @@ export default defineConfig({
               return 'shared-boards';
             }
             if (
-              /\/packages\/shared\/src\/games\/(baucua|taixiu|snakesladders|yahtzee|airhockey|billiards|pong|minesweeper|dotsboxes|minisoccer|tetrisduel|bubbleshooter|snakebattle|suikaduel|darts)\//.test(
+              /\/packages\/shared\/src\/games\/(baucua|taixiu|snakesladders|yahtzee|airhockey|billiards|pong|minesweeper|dotsboxes|minisoccer|tetrisduel|bubbleshooter|snakebattle|suikaduel|darts|whackamole|flappyduel|simonsays)\//.test(
                 normalized
               )
             ) {
               return 'shared-folk-arcade';
             }
             if (
-              /\/packages\/shared\/src\/games\/(drawguess|couplequiz|memory|hangman|noitu|game2048|truthordare|lovematch|rhythmtap)\//.test(
+              /\/packages\/shared\/src\/games\/(drawguess|couplequiz|memory|hangman|noitu|game2048|truthordare|lovematch|rhythmtap|wordle)\//.test(
                 normalized
               )
             ) {

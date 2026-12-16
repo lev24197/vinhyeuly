@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import {
+  getNewlyUnlockedBadges,
   getScoreboardSummary,
   loadScoreboard,
   recordMatchResult,
@@ -116,18 +117,28 @@ describe('Couple Scoreboard & Themes', () => {
     expect(summary.headToHead!.winsA + summary.headToHead!.winsB).toBe(6); // 4 Vinh + 2 Ly (1 bot win excluded)
   });
 
-  it('auto-unlocks all 45 couple achievements celebrating all 42 games and milestones', () => {
-    const initial = getScoreboardSummary(loadScoreboard());
-    expect(initial.achievements).toHaveLength(45);
+  it('auto-unlocks all 65 couple achievements celebrating all 54 games, milestones & social trophies', () => {
+    const initialData = loadScoreboard();
+    const initial = getScoreboardSummary(initialData);
+    expect(initial.achievements).toHaveLength(65);
     expect(initial.unlockedAchievementCount).toBe(0);
+
+    // Ensure zero Unicode 12+/13+ tofu emojis across all 65 badges
+    for (const badge of initial.achievements) {
+      const high = [...badge.emoji].filter((ch) => {
+        const cp = ch.codePointAt(0) ?? 0;
+        return cp >= 0x1fa70 || (cp >= 0x1f9c0 && cp <= 0x1f9ff);
+      });
+      expect(high, `Tofu emoji in badge ${badge.id}`).toHaveLength(0);
+    }
 
     const sequence = [
       { key: 'a1', gameId: 'monopoly', gameName: 'Cờ Tỷ Phú', winner: 'Vinh', ts: 100 },
       { key: 'a2', gameId: 'caro', gameName: 'Cờ Caro Tim Đôi', winner: 'Vinh', ts: 200 },
       { key: 'a3', gameId: 'tienlen', gameName: 'Tiến Lên Miền Nam', winner: 'Vinh', ts: 300 },
-      { key: 'a4', gameId: 'ludo', gameName: 'Cờ Cá Ngựa Hẹn Hò', winner: 'Ly', ts: 400 },
-      { key: 'a5', gameId: 'drawguess', gameName: 'Vẽ & Đoán Ý Nhau', winner: 'Ly', ts: 500 },
-      { key: 'a6', gameId: 'lieng', gameName: 'Liêng 3 Lá', winner: 'Vinh', ts: 600 },
+      { key: 'a4', gameId: 'ludo', gameName: 'Cờ Cá Ngựa Hẹn Hò', winner: 'Vinh', ts: 400 },
+      { key: 'a5', gameId: 'drawguess', gameName: 'Vẽ & Đoán Ý Nhau', winner: 'Vinh', ts: 500 },
+      { key: 'a6', gameId: 'lieng', gameName: 'Liêng 3 Lá', winner: 'Ly', ts: 600 },
       { key: 'a7', gameId: 'phom', gameName: 'Phỏm Tá Lả', winner: 'Ly', ts: 700 },
       { key: 'a8', gameId: 'xidach', gameName: 'Xì Dách', winner: 'Vinh', ts: 800 },
       { key: 'a9', gameId: 'uno', gameName: 'Uno Tình Yêu', winner: 'Ly', ts: 900 },
@@ -164,10 +175,24 @@ describe('Couple Scoreboard & Themes', () => {
       { key: 'a40', gameId: 'hangman', gameName: 'Đuổi Chữ Tiếng Việt', winner: 'Ly', ts: 4000 },
       { key: 'a41', gameId: '2048', gameName: 'Đấu Trường 2048', winner: 'Vinh', ts: 4100 },
       { key: 'a42', gameId: 'truth-or-dare', gameName: 'Thật Lòng Hay Thử Thách 3D', winner: 'Ly', ts: 4200 },
+      { key: 'a43', gameId: 'mini-soccer', gameName: 'Bóng Đá Mini 60fps', winner: 'Vinh', ts: 4300 },
+      { key: 'a44', gameId: 'tetris-duel', gameName: 'Xếp Gạch Đối Kháng 60fps', winner: 'Ly', ts: 4400 },
+      { key: 'a45', gameId: 'bubble-shooter', gameName: 'Bắn Bóng Đôi 60fps', winner: 'Vinh', ts: 4500 },
+      { key: 'a46', gameId: 'love-match', gameName: 'Đoán Ý Người Thương', winner: 'Ly', ts: 4600 },
+      { key: 'a47', gameId: 'snake-battle', gameName: 'Rắn Neon Đối Kháng 60fps', winner: 'Vinh', ts: 4700 },
+      { key: 'a48', gameId: 'suika-duel', gameName: 'Ghép Hoa Quả Suika 60fps', winner: 'Ly', ts: 4800 },
+      { key: 'a49', gameId: 'darts', gameName: 'Phi Tiêu 301/501', winner: 'Vinh', ts: 4900 },
+      { key: 'a50', gameId: 'rhythm-tap', gameName: 'Giai Điệu Đôi Ta', winner: 'Ly', ts: 5000 },
+      { key: 'a51', gameId: 'whack-a-mole', gameName: 'Đập Chuột Chũi 60fps', winner: 'Vinh', ts: 5100 },
+      { key: 'a52', gameId: 'flappy-duel', gameName: 'Chim Vỗ Cánh Đối Kháng 60fps', winner: 'Ly', ts: 5200 },
+      { key: 'a53', gameId: 'wordle', gameName: 'Đoán Từ 5 Chữ Wordle Đôi', winner: 'Vinh', ts: 5300 },
+      { key: 'a54', gameId: 'simon-says', gameName: 'Ghi Nhớ Sắc Màu Âm Nhạc', winner: 'Ly', ts: 5400 },
     ];
 
+    let prev = initialData;
+    let totalNewlyUnlocked = 0;
     for (const s of sequence) {
-      recordMatchResult({
+      const next = recordMatchResult({
         matchKey: s.key,
         gameId: s.gameId,
         gameName: s.gameName,
@@ -177,11 +202,14 @@ describe('Couple Scoreboard & Themes', () => {
         summary: 'Match complete',
         timestamp: s.ts,
       });
+      totalNewlyUnlocked += getNewlyUnlockedBadges(prev, next).length;
+      prev = next;
     }
 
     const summary = getScoreboardSummary(loadScoreboard());
-    expect(summary.uniqueGamesPlayed).toHaveLength(42);
-    expect(summary.unlockedAchievementCount).toBe(45);
+    expect(summary.uniqueGamesPlayed).toHaveLength(54);
+    expect(summary.unlockedAchievementCount).toBe(65);
+    expect(totalNewlyUnlocked).toBe(65);
     for (const badge of summary.achievements) {
       expect(badge.unlocked, `Badge ${badge.id} should unlock`).toBe(true);
     }
