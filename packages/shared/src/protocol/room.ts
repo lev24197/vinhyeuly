@@ -6,6 +6,7 @@ import {
 } from '../games/monopoly/types.js';
 
 export type TransportMode = 'p2p' | 'socket' | 'local';
+export type BotDifficulty = 'easy' | 'normal' | 'hard';
 
 export type AnyGameAction = {
   type: string;
@@ -17,8 +18,12 @@ export type AnyGameAction = {
 export type AnyGameState = Record<string, any>;
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-export type RoomSettings = Record<string, any>;
-export type PartialGameSettings = Partial<MonopolySettings> | Record<string, unknown>;
+export type RoomSettings = Record<string, any> & {
+  botDifficulty?: BotDifficulty;
+};
+export type PartialGameSettings =
+  | (Partial<MonopolySettings> & { botDifficulty?: BotDifficulty })
+  | (Record<string, unknown> & { botDifficulty?: BotDifficulty });
 
 export function asMonopolySettings(settings: RoomSettings | undefined): MonopolySettings {
   return {

@@ -3,8 +3,10 @@ import confetti from 'canvas-confetti';
 import {
   REACTION_EMOJIS,
   findChessKing,
+  formatChessSquare,
   getAvatarById,
   getLegalChessMoves,
+  getNextChessBotAction,
   type ChessAction,
   type ChessColor,
   type ChessLegalMove,
@@ -25,6 +27,7 @@ import {
   Grid2X2,
   HelpCircle,
   Home,
+  Lightbulb,
   Link2,
   Maximize2,
   MessageCircleHeart,
@@ -71,6 +74,25 @@ const PIECE_VALUE: Record<ChessPieceType, number> = {
   q: 9,
   k: 0,
 };
+
+const PIECE_VIET_NAME: Record<ChessPieceType, string> = {
+  k: 'Vua',
+  q: 'Hậu',
+  r: 'Xe',
+  b: 'Tượng',
+  n: 'Mã',
+  p: 'Tốt',
+};
+
+const CHESS_INITIAL_COUNTS: Record<Exclude<ChessPieceType, 'k'>, number> = {
+  q: 1,
+  r: 2,
+  b: 2,
+  n: 2,
+  p: 8,
+};
+
+const CHESS_CAPTURE_ORDER: Array<Exclude<ChessPieceType, 'k'>> = ['q', 'r', 'b', 'n', 'p'];
 
 const PROMOTION_META: Array<{ piece: ChessPromotionPiece; label: string }> = [
   { piece: 'q', label: 'Hậu' },
@@ -160,6 +182,14 @@ export function ChessGame({
     toCol: number;
     color: ChessColor;
   } | null>(null);
+  const [tacticalHint, setTacticalHint] = useState<{
+    fromRow: number;
+    fromCol: number;
+    toRow: number;
+    toCol: number;
+    promotion?: ChessPromotionPiece;
+    label: string;
+  } | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [showRules, setShowRules] = useState(false);
@@ -171,6 +201,8 @@ export function ChessGame({
     Array<ReactionEvent & { leftPct: number }>
   >([]);
   const [unreadChat, setUnreadChat] = useState(0);
+
+  const hintTimerRef = useRef<number | null>(null);
 
   const lastReactionIdRef = useRef<string | null>(null);
   const lastMoveCountRef = useRef(state.moveHistory.length);
@@ -228,17 +260,60 @@ export function ChessGame({
 
   const pieces3D = useMemo(() => buildStable3DPieces(state, flipped), [state, flipped]);
 
-  const materialBalance = useMemo(() => {
-    const wScore = whitePlayer?.captured.reduce((acc, p) => acc + PIECE_VALUE[p], 0) ?? 0;
-    const bScore = blackPlayer?.captured.reduce((acc, p) => acc + PIECE_VALUE[p], 0) ?? 0;
-    return wScore - bScore;
-  }, [whitePlayer, blackPlayer]);
+  // O(64) captured pieces & real-time material balance derived directly from the board
+  const materialStats = useMemo(() => {
+    const remW: Record<Exclude<ChessPieceType, 'k'>, number> = { q: 0, r: 0, b: 0, n: 0, p: 0 };
+    const remB: Record<Exclude<ChessPieceType, 'k'>, number> = { q: 0, r: 0, b: 0, n: 0, p: 0 };
+    let wMat = 0;
+    let bMat = 0;
+    for (let i = 0; i < state.board.length; i++) {
+      const sq = state.board[i];
+      if (!sq || sq.type === 'k') continue;
+      if (sq.color === 'w') {
+        remW[sq.type] += 1;
+        wMat += PIECE_VALUE[sq.type];
+      } else {
+        remB[sq.type] += 1;
+        bMat += PIECE_VALUE[sq.type];
+      }
+    }
+    const capturedByWhite: ChessPieceType[] = [];
+    const capturedByBlack: ChessPieceType[] = [];
+    for (const pt of CHESS_CAPTURE_ORDER) {
+      const missB = Math.max(0, CHESS_INITIAL_COUNTS[pt] - remB[pt]);
+      for (let k = 0; k < missB; k++) capturedByWhite.push(pt);
+      const missW = Math.max(0, CHESS_INITIAL_COUNTS[pt] - remW[pt]);
+      for (let k = 0; k < missW; k++) capturedByBlack.push(pt);
+    }
+    return {
+      capturedByWhite,
+      capturedByBlack,
+      balance: wMat - bMat,
+    };
+  }, [state.board]);
 
-  // Reset local selection when turn or round changes
+  const clearHint = () => {
+    if (hintTimerRef.current !== null) {
+      window.clearTimeout(hintTimerRef.current);
+      hintTimerRef.current = null;
+    }
+    setTacticalHint(null);
+  };
+
+  useEffect(() => {
+    return () => {
+      if (hintTimerRef.current !== null) {
+        window.clearTimeout(hintTimerRef.current);
+      }
+    };
+  }, []);
+
+  // Reset local selection & tactical hint when turn or round changes
   useEffect(() => {
     setSelectedCell(null);
     setPendingPromotion(null);
-  }, [state.currentPlayerIndex, state.roundNumber, state.phase]);
+    clearHint();
+  }, [state.currentPlayerIndex, state.roundNumber, state.phase, state.moveHistory.length]);
 
   // Sound cues on move / capture / check / game over
   useEffect(() => {
@@ -316,6 +391,7 @@ export function ChessGame({
 
   const dispatchAction = async (action: ChessAction) => {
     if (busy) return;
+    clearHint();
     setBusy(true);
     setActionError(null);
     try {
@@ -326,6 +402,42 @@ export function ChessGame({
     } finally {
       setBusy(false);
     }
+  };
+
+  // On-demand tactical hint — NEVER runs during render, computed strictly on tap!
+  const handleRequestHint = () => {
+    if (!isMyTurn || isGameOver || busy) return;
+    const simulatedState: ChessState = {
+      ...state,
+      players: state.players.map((p, idx) =>
+        idx === state.currentPlayerIndex ? { ...p, isBot: true } : p,
+      ),
+    };
+    const suggestion = getNextChessBotAction(simulatedState);
+    if (!suggestion || suggestion.type !== 'move') return;
+
+    const movingPiece = state.board[suggestion.fromRow * 8 + suggestion.fromCol];
+    const targetPiece = state.board[suggestion.toRow * 8 + suggestion.toCol];
+    const pieceName = movingPiece ? PIECE_VIET_NAME[movingPiece.type] : 'Quân';
+    const fromSq = formatChessSquare(suggestion.fromRow, suggestion.fromCol);
+    const toSq = formatChessSquare(suggestion.toRow, suggestion.toCol);
+    const captureTag = targetPiece ? ` ăn ${PIECE_VIET_NAME[targetPiece.type]}` : '';
+
+    clearHint();
+    setSelectedCell({ row: suggestion.fromRow, col: suggestion.fromCol });
+    setTacticalHint({
+      fromRow: suggestion.fromRow,
+      fromCol: suggestion.fromCol,
+      toRow: suggestion.toRow,
+      toCol: suggestion.toCol,
+      promotion: suggestion.promotion,
+      label: `${pieceName} ${fromSq} → ${toSq}${captureTag}`,
+    });
+    soundManager.playCorrect();
+    hintTimerRef.current = window.setTimeout(() => {
+      hintTimerRef.current = null;
+      setTacticalHint(null);
+    }, 3500);
   };
 
   const handleSquareClick = (dispRow: number, dispCol: number) => {
@@ -407,6 +519,18 @@ export function ChessGame({
     : null;
 
   const board3DTargets = useMemo(() => {
+    if (
+      tacticalHint &&
+      selectedCell?.row === tacticalHint.fromRow &&
+      selectedCell?.col === tacticalHint.fromCol
+    ) {
+      return [
+        {
+          row: flipped ? 7 - tacticalHint.toRow : tacticalHint.toRow,
+          col: flipped ? 7 - tacticalHint.toCol : tacticalHint.toCol,
+        },
+      ];
+    }
     const uniq = new Map<string, { row: number; col: number }>();
     for (const m of selectedLegalMoves) {
       const dr = flipped ? 7 - m.toRow : m.toRow;
@@ -414,7 +538,7 @@ export function ChessGame({
       uniq.set(`${dr},${dc}`, { row: dr, col: dc });
     }
     return Array.from(uniq.values());
-  }, [selectedLegalMoves, flipped]);
+  }, [selectedLegalMoves, flipped, tacticalHint, selectedCell]);
 
   const board3DLastMove = state.lastMove
     ? {
@@ -598,6 +722,10 @@ export function ChessGame({
                   const isLastTo =
                     state.lastMove?.toRow === r && state.lastMove?.toCol === c;
                   const isLast = isLastFrom || isLastTo;
+                  const isHintFrom =
+                    tacticalHint?.fromRow === r && tacticalHint?.fromCol === c;
+                  const isHintTo =
+                    tacticalHint?.toRow === r && tacticalHint?.toCol === c;
                   const isCheckedKing = checkedKingPos?.row === r && checkedKingPos?.col === c;
                   const moveSeq = state.moveHistory.length;
 
@@ -612,6 +740,12 @@ export function ChessGame({
                         isSelected ? 'ring-inset ring-3 ring-yellow-300 bg-amber-300/45' : ''
                       } ${isCheckedKing ? 'bg-rose-500/85 animate-pulse' : ''}`}
                     >
+                      {isHintFrom && (
+                        <span className="pointer-events-none absolute inset-0.5 rounded-md border-2 border-dashed border-emerald-300 bg-emerald-400/25 animate-pulse z-10" />
+                      )}
+                      {isHintTo && (
+                        <span className="pointer-events-none absolute inset-0.5 rounded-md ring-2 ring-emerald-300 bg-emerald-400/35 anim-cell-ripple z-10" />
+                      )}
                       {isLastFrom && (
                         <span
                           key={`chess-from-${moveSeq}`}
@@ -668,6 +802,13 @@ export function ChessGame({
                   );
                 })}
               </div>
+            </div>
+          )}
+
+          {/* Tactical Hint Toast Pill */}
+          {tacticalHint && !isGameOver && (
+            <div className="pointer-events-none absolute top-2 left-1/2 -translate-x-1/2 z-30 px-3 py-1 rounded-full bg-emerald-600/95 border border-emerald-200/80 text-white text-[11px] font-black shadow-xl whitespace-nowrap animate-pop-in">
+              💡 Gợi ý: {tacticalHint.label}
             </div>
           )}
 
@@ -770,7 +911,9 @@ export function ChessGame({
             if (!p) return null;
             const avatar = getAvatarById(p.avatarId);
             const active = state.phase === 'playing' && currentPlayer?.id === p.id;
-            const advantage = p.side === 'w' ? materialBalance : -materialBalance;
+            const advantage = p.side === 'w' ? materialStats.balance : -materialStats.balance;
+            const capturedList =
+              p.side === 'w' ? materialStats.capturedByWhite : materialStats.capturedByBlack;
             return (
               <div
                 key={p.id}
@@ -788,9 +931,13 @@ export function ChessGame({
                         <span>{p.side === 'w' ? '♔' : '♚'}</span>
                         <span className="truncate">{p.name}</span>
                       </div>
-                      <div className="text-[9px] text-amber-200/80 font-bold">
-                        {p.side === 'w' ? 'Quân Trắng' : 'Quân Đen'}
-                        {advantage > 0 ? ` · +${advantage}` : ''}
+                      <div className="text-[9px] text-amber-200/80 font-bold flex items-center gap-1">
+                        <span>{p.side === 'w' ? 'Quân Trắng' : 'Quân Đen'}</span>
+                        {advantage > 0 && (
+                          <span className="px-1 py-0.2 rounded-full bg-emerald-500/25 border border-emerald-300/45 text-emerald-200 font-black">
+                            +{advantage}
+                          </span>
+                        )}
                       </div>
                     </div>
                   </div>
@@ -798,9 +945,9 @@ export function ChessGame({
                     {state.scores[p.id] ?? 0}
                   </div>
                 </div>
-                {p.captured.length > 0 && (
-                  <div className="mt-1 flex flex-wrap gap-0.5 text-[11px] leading-none text-white/85">
-                    {p.captured.slice(-10).map((cap, i) => (
+                {capturedList.length > 0 && (
+                  <div className="mt-1 flex items-center flex-wrap gap-0.5 text-[11px] leading-none text-white/90">
+                    {capturedList.slice(0, 12).map((cap, i) => (
                       <span key={`${cap}-${i}`}>
                         {PIECE_UNICODE[p.side === 'w' ? 'b' : 'w'][cap]}
                       </span>
@@ -852,6 +999,18 @@ export function ChessGame({
           <div className="flex items-center gap-1.5">
             {state.phase === 'playing' ? (
               <>
+                {isMyTurn && (
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={handleRequestHint}
+                    className="px-2.5 py-1.5 rounded-xl bg-emerald-500/25 hover:bg-emerald-500/40 border border-emerald-300/50 text-emerald-100 font-extrabold text-[11px] inline-flex items-center justify-center gap-1 transition cursor-pointer shrink-0"
+                    title="Gợi ý nước đi chiến thuật tốt nhất"
+                  >
+                    <Lightbulb className="w-3.5 h-3.5 text-amber-300" />
+                    Gợi ý
+                  </button>
+                )}
                 <button
                   type="button"
                   disabled={busy}

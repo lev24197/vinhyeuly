@@ -11,6 +11,7 @@ import {
   findBestMelds,
   findSendableTargets,
   getAvatarById,
+  getNextPhomBotAction,
   isRedSuit,
   sortPhomCards,
   sumCardPoints,
@@ -30,6 +31,7 @@ import {
   Flame,
   Home,
   Layers,
+  Lightbulb,
   Link2,
   Lock,
   Maximize2,
@@ -197,6 +199,10 @@ export function PhomGame({
   const [selectedCardId, setSelectedCardId] = useState<string | null>(null);
   const [sortBy, setSortBy] = useState<'rank' | 'suit'>('rank');
   const [toastError, setToastError] = useState<string | null>(null);
+  const [hintToast, setHintToast] = useState<string | null>(null);
+  const [hintTarget, setHintTarget] = useState<'draw' | 'eat' | 'lay' | null>(null);
+  const [hintCardId, setHintCardId] = useState<string | null>(null);
+  const [comboRibbon, setComboRibbon] = useState<{ id: number; text: string } | null>(null);
   const [copiedInvite, setCopiedInvite] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [chatOpen, setChatOpen] = useState(false);
@@ -213,6 +219,97 @@ export function PhomGame({
   const prevPhaseRef = useRef<string>(state.phase);
   const prevEventRef = useRef<string | null>(state.lastEvent);
   const chatEndRef = useRef<HTMLDivElement | null>(null);
+  const hintTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const ribbonTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const ribbonIdRef = useRef(0);
+
+  // Clean up timers on unmount
+  useEffect(() => {
+    return () => {
+      if (hintTimerRef.current) clearTimeout(hintTimerRef.current);
+      if (ribbonTimerRef.current) clearTimeout(ribbonTimerRef.current);
+    };
+  }, []);
+
+  // Clear hint highlights & trigger dramatic 1.4s combo ribbons when event changes
+  useEffect(() => {
+    if (state.lastEvent === prevEventRef.current) return;
+    prevEventRef.current = state.lastEvent;
+    setHintToast(null);
+    setHintTarget(null);
+    setHintCardId(null);
+
+    const ev = (state.lastEvent ?? '').toLowerCase();
+    let ribbonText: string | null = null;
+    if (state.winType === 'u' || ev.includes('ù tròn') || ev.includes(' ù ')) {
+      ribbonText = '👑 Ù TRÒN PHỎM!';
+    } else if (ev.includes('ăn ') || ev.includes('ăn bài')) {
+      ribbonText = '🔥 ĂN BÀI TẠO PHỎM!';
+    } else if (ev.includes('hạ phỏm') || ev.includes('hạ ')) {
+      ribbonText = '✨ HẠ PHỎM!';
+    }
+    if (ribbonText) {
+      ribbonIdRef.current += 1;
+      setComboRibbon({ id: ribbonIdRef.current, text: ribbonText });
+      if (ribbonTimerRef.current) clearTimeout(ribbonTimerRef.current);
+      ribbonTimerRef.current = setTimeout(() => setComboRibbon(null), 1450);
+    }
+  }, [state.lastEvent, state.winType]);
+
+  // On-demand 1-tap Smart Hint (computed ONLY on click — zero render overhead!)
+  const handleSmartHint = useCallback(() => {
+    if (!isMyTurn || state.phase === 'round_over') return;
+    const simulatedState: PhomState = {
+      ...state,
+      players: state.players.map((p) =>
+        p.id === myPlayer.id ? { ...p, isBot: true } : p
+      ),
+    };
+    const suggested = getNextPhomBotAction(simulatedState);
+    if (hintTimerRef.current) clearTimeout(hintTimerRef.current);
+    setHintTarget(null);
+    setHintCardId(null);
+
+    if (suggested?.type === 'EAT_CARD' && state.lastDiscard) {
+      const c = state.lastDiscard.card;
+      setHintTarget('eat');
+      setHintToast(
+        `💡 Gợi ý: Ăn lá ${PHOM_RANK_LABELS[c.rank]}${PHOM_SUIT_SYMBOLS[c.suit]} tạo Phỏm ngay!`
+      );
+    } else if (suggested?.type === 'DRAW_CARD') {
+      setHintTarget('draw');
+      setHintToast('💡 Gợi ý: Bốc 1 lá mới từ Nọc!');
+    } else if (suggested?.type === 'AUTO_LAY_MELDS') {
+      setHintTarget('lay');
+      setHintToast('💡 Gợi ý: Bấm Hạ Phỏm & Gửi ngay!');
+    } else if (suggested?.type === 'SEND_CARD') {
+      const c = myPlayer.hand.find((x) => x.id === suggested.cardId);
+      setSelectedCardId(suggested.cardId);
+      setHintCardId(suggested.cardId);
+      setHintToast(
+        c
+          ? `💡 Gợi ý: Gửi lá ${PHOM_RANK_LABELS[c.rank]}${PHOM_SUIT_SYMBOLS[c.suit]} vào Phỏm để giảm điểm rác!`
+          : '💡 Gợi ý: Gửi bài vào Phỏm để giảm điểm rác!'
+      );
+    } else if (suggested?.type === 'DISCARD_CARD') {
+      const c = myPlayer.hand.find((x) => x.id === suggested.cardId);
+      setSelectedCardId(suggested.cardId);
+      setHintCardId(suggested.cardId);
+      setHintToast(
+        c
+          ? `💡 Gợi ý: Đánh lá ${PHOM_RANK_LABELS[c.rank]}${PHOM_SUIT_SYMBOLS[c.suit]} để giữ Phỏm & giảm điểm rác!`
+          : '💡 Gợi ý: Đánh lá rác cao nhất!'
+      );
+    } else {
+      setHintToast('💡 Gợi ý: Chọn lá rác cao nhất không nằm trong Phỏm để đánh!');
+    }
+
+    hintTimerRef.current = setTimeout(() => {
+      setHintToast(null);
+      setHintTarget(null);
+      setHintCardId(null);
+    }, 3600);
+  }, [isMyTurn, state, myPlayer]);
 
   const dispatchAction = useCallback(
     async (action: PhomAction) => {
@@ -648,6 +745,22 @@ export function PhomGame({
           data-ui-label="Sân Bài Giữa"
           className="relative z-10 flex-1 min-h-0 flex flex-col items-center justify-center gap-1 sm:gap-2 [@media(max-height:500px)]:gap-1"
         >
+          {/* Dramatic 1.4s Combo Callout Ribbon (zero backdrop-filter!) */}
+          {comboRibbon && (
+            <div
+              key={comboRibbon.id}
+              className="pointer-events-none absolute top-1 left-1/2 -translate-x-1/2 z-30 anim-tile-pop px-4 py-1 rounded-full bg-gradient-to-r from-amber-500 via-rose-500 to-purple-500 text-white font-black text-xs [@media(min-height:520px)]:text-sm tracking-wide shadow-[0_0_24px_rgba(245,158,11,0.75)] border border-amber-200 whitespace-nowrap"
+            >
+              {comboRibbon.text}
+            </div>
+          )}
+
+          {/* Smart Hint Toast */}
+          {hintToast && (
+            <div className="pointer-events-none absolute bottom-1 left-1/2 -translate-x-1/2 z-30 px-3.5 py-1 rounded-2xl bg-slate-950/95 border border-amber-300/80 text-amber-100 font-black text-[11px] sm:text-xs shadow-xl anim-tile-pop max-w-[92vw] truncate">
+              {hintToast}
+            </div>
+          )}
           {/* Mobile Event Banner */}
           {state.lastEvent && (
             <div className="lg:hidden shrink-0 px-2.5 py-0.5 rounded-full bg-black/35 border border-amber-300/30 text-[10px] sm:text-xs [@media(max-height:500px)]:text-[11px] leading-tight font-bold text-amber-100 truncate max-w-[92%]">
@@ -662,7 +775,9 @@ export function PhomGame({
               disabled={!isMyTurn || state.phase !== 'draw_or_eat' || state.deck.length === 0}
               onClick={() => void dispatchAction({ type: 'DRAW_CARD', playerId: myPlayer.id })}
               className={`group relative w-[56px] h-[78px] sm:w-[74px] sm:h-[104px] [@media(max-height:500px)]:w-[58px] [@media(max-height:500px)]:h-[78px] rounded-xl border-2 flex flex-col items-center justify-center shadow-lg transition ${
-                isMyTurn && state.phase === 'draw_or_eat' && state.deck.length > 0
+                hintTarget === 'draw'
+                  ? 'bg-gradient-to-br from-emerald-500 to-teal-700 border-amber-300 ring-4 ring-amber-300/85 scale-105 cursor-pointer animate-pulse'
+                  : isMyTurn && state.phase === 'draw_or_eat' && state.deck.length > 0
                   ? 'bg-gradient-to-br from-emerald-600 to-teal-800 border-amber-300 ring-2 ring-amber-300/60 hover:scale-105 cursor-pointer'
                   : 'bg-gradient-to-br from-teal-800 to-emerald-950 border-emerald-400/35 opacity-90 cursor-default'
               }`}
@@ -693,7 +808,9 @@ export function PhomGame({
                       ? 'anim-card-from-bottom'
                       : 'anim-card-from-top'
                   } ${
-                    canEatNow
+                    hintTarget === 'eat'
+                      ? 'anim-cell-ripple border-amber-300 ring-4 ring-amber-300/90 scale-105 cursor-pointer animate-pulse'
+                      : canEatNow
                       ? 'anim-cell-ripple border-amber-400 ring-4 ring-amber-400/60 hover:scale-105 cursor-pointer animate-pulse'
                       : 'anim-cell-ripple border-amber-300/80 cursor-default'
                   }`}
@@ -809,11 +926,22 @@ export function PhomGame({
                 type="button"
                 onClick={() => setSortBy((prev) => (prev === 'rank' ? 'suit' : 'rank'))}
                 className="inline-flex items-center gap-1 px-2 py-1 rounded-xl bg-white/10 hover:bg-white/20 text-[10px] sm:text-xs font-extrabold text-emerald-100 transition cursor-pointer shrink-0"
-                title="Đổi kiểu xếp bài"
+                title="Đổi kiểu xếp bài (Số / Chất)"
               >
                 <ArrowUpDown className="w-3 h-3" />
-                <span>{sortBy === 'rank' ? 'Số' : 'Chất'}</span>
+                <span>{sortBy === 'rank' ? '🔢 Số' : '♠️ Chất'}</span>
               </button>
+              {isMyTurn && state.phase !== 'round_over' && (
+                <button
+                  type="button"
+                  onClick={handleSmartHint}
+                  className="inline-flex items-center gap-1 px-2 py-1 rounded-xl bg-amber-300 hover:bg-amber-200 text-slate-950 text-[10px] sm:text-xs font-black transition cursor-pointer shrink-0"
+                  title="Gợi ý nước đi thông minh"
+                >
+                  <Lightbulb className="w-3 h-3 text-amber-800" />
+                  <span>Gợi ý</span>
+                </button>
+              )}
             </div>
 
             {/* Center: Context-Aware Thumb-Friendly Primary Controls */}
@@ -826,7 +954,9 @@ export function PhomGame({
                     onClick={() =>
                       void dispatchAction({ type: 'DRAW_CARD', playerId: myPlayer.id })
                     }
-                    className="arcade-btn-3d px-3 sm:px-4 py-1.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 disabled:opacity-40 text-white font-black text-xs sm:text-sm cursor-pointer whitespace-nowrap"
+                    className={`arcade-btn-3d px-3 sm:px-4 py-1.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 disabled:opacity-40 text-white font-black text-xs sm:text-sm cursor-pointer whitespace-nowrap ${
+                      hintTarget === 'draw' ? 'ring-2 ring-amber-300 animate-pulse' : ''
+                    }`}
                   >
                     Bốc Nọc ({state.deck.length})
                   </button>
@@ -837,7 +967,9 @@ export function PhomGame({
                       void dispatchAction({ type: 'EAT_CARD', playerId: myPlayer.id })
                     }
                     className={`inline-flex items-center gap-1 px-3 sm:px-4 py-1.5 rounded-xl font-black text-xs sm:text-sm transition whitespace-nowrap ${
-                      canEatNow
+                      hintTarget === 'eat'
+                        ? 'bg-gradient-to-r from-amber-500 to-rose-500 text-white shadow-md ring-2 ring-amber-200 scale-105 animate-pulse cursor-pointer'
+                        : canEatNow
                         ? 'bg-gradient-to-r from-amber-500 to-rose-500 hover:brightness-110 text-white shadow-md animate-pulse cursor-pointer'
                         : 'bg-white/10 text-white/40 cursor-not-allowed'
                     }`}
@@ -856,7 +988,9 @@ export function PhomGame({
                       onClick={() =>
                         void dispatchAction({ type: 'AUTO_LAY_MELDS', playerId: myPlayer.id })
                       }
-                      className="inline-flex items-center gap-1 px-2.5 sm:px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 hover:brightness-110 text-slate-950 font-black text-xs sm:text-sm shadow-md transition cursor-pointer whitespace-nowrap"
+                      className={`inline-flex items-center gap-1 px-2.5 sm:px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 hover:brightness-110 text-slate-950 font-black text-xs sm:text-sm shadow-md transition cursor-pointer whitespace-nowrap ${
+                        hintTarget === 'lay' ? 'ring-2 ring-white animate-pulse' : ''
+                      }`}
                     >
                       <Sparkles className="w-3.5 h-3.5" />
                       Hạ Phỏm &amp; Gửi
@@ -983,7 +1117,9 @@ export function PhomGame({
                       zIndex: isSelected ? 30 : index + 1,
                     }}
                     className={`relative w-[50px] h-[72px] sm:w-[68px] sm:h-[98px] lg:w-[78px] lg:h-[112px] [@media(max-height:500px)]:w-[54px] [@media(max-height:500px)]:h-[74px] rounded-xl bg-[#FFFDF9] border-2 shadow-lg flex flex-col justify-between p-1 sm:p-1.5 [@media(max-height:500px)]:p-1 transition-transform duration-150 cursor-pointer shrink-0 ${
-                      isSelected
+                      hintCardId === card.id
+                        ? 'border-amber-400 ring-4 ring-amber-300 anim-cell-ripple'
+                        : isSelected
                         ? 'border-amber-400 ring-2 ring-amber-300'
                         : meldStyle
                           ? `border-white ring-2 ${meldStyle.ring}`

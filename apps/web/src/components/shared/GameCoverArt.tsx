@@ -59,6 +59,8 @@ const COVER_PALETTES: Record<string, CoverPalette> = {
   hangman: { from: '#134E4A', via: '#0F766E', to: '#B45309', glow: '#FEF3C7' },
   game2048: { from: '#92400E', via: '#D97706', to: '#EA580C', glow: '#FEF08A' },
   truthordare: { from: '#4C0519', via: '#9D174D', to: '#0F766E', glow: '#F9A8D4' },
+  // Sprint 1 (v3.4) Game #43
+  minisoccer: { from: '#065F46', via: '#059669', to: '#0284C7', glow: '#6EE7B7' },
 };
 
 function MiniCardSvg({
@@ -822,6 +824,68 @@ function renderGameArtwork(gameId: string): ReactNode {
           </g>
           <circle cx="94" cy="40" r="6" fill="#F9A8D4" />
           <circle cx="228" cy="100" r="6" fill="#FDE047" />
+        </g>
+      );
+
+    case 'minisoccer':
+      return (
+        <g>
+          {/* Striped emerald stadium turf */}
+          <rect x="26" y="16" width="268" height="108" rx="14" fill="#047857" stroke="#E2FBE8" strokeWidth="2.5" />
+          <rect x="52" y="18" width="26" height="104" fill="#10B981" fillOpacity="0.22" />
+          <rect x="104" y="18" width="26" height="104" fill="#10B981" fillOpacity="0.22" />
+          <rect x="156" y="18" width="26" height="104" fill="#10B981" fillOpacity="0.22" />
+          <rect x="208" y="18" width="26" height="104" fill="#10B981" fillOpacity="0.22" />
+          <rect x="260" y="18" width="26" height="104" fill="#10B981" fillOpacity="0.22" />
+
+          {/* Pitch markings: midfield line, penalty boxes, heart center circle */}
+          <line x1="160" y1="16" x2="160" y2="124" stroke="#FFFFFF" strokeOpacity="0.72" strokeWidth="2" />
+          <rect x="26" y="38" width="34" height="64" rx="4" fill="none" stroke="#FFFFFF" strokeOpacity="0.65" strokeWidth="1.8" />
+          <rect x="260" y="38" width="34" height="64" rx="4" fill="none" stroke="#FFFFFF" strokeOpacity="0.65" strokeWidth="1.8" />
+          <circle cx="160" cy="70" r="24" fill="#065F46" fillOpacity="0.35" stroke="#A7F3D0" strokeWidth="2" />
+          <path
+            d="M160 80 C148 71 148 61 154.5 60 C157.5 59.5 159.2 61.5 160 63.2 C160.8 61.5 162.5 59.5 165.5 60 C172 61 172 71 160 80 Z"
+            fill="#FDE047"
+            fillOpacity="0.38"
+          />
+
+          {/* Left Rose Goal & Right Cyan Goal */}
+          <rect x="14" y="45" width="12" height="50" rx="4" fill="#FB7185" fillOpacity="0.35" stroke="#FDA4AF" strokeWidth="2.4" />
+          <line x1="14" y1="57" x2="26" y2="57" stroke="#FFE4E6" strokeOpacity="0.55" strokeWidth="1" />
+          <line x1="14" y1="70" x2="26" y2="70" stroke="#FFE4E6" strokeOpacity="0.55" strokeWidth="1" />
+          <line x1="14" y1="83" x2="26" y2="83" stroke="#FFE4E6" strokeOpacity="0.55" strokeWidth="1" />
+
+          <rect x="294" y="45" width="12" height="50" rx="4" fill="#38BDF8" fillOpacity="0.35" stroke="#7DD3FC" strokeWidth="2.4" />
+          <line x1="294" y1="57" x2="306" y2="57" stroke="#E0F2FE" strokeOpacity="0.55" strokeWidth="1" />
+          <line x1="294" y1="70" x2="306" y2="70" stroke="#E0F2FE" strokeOpacity="0.55" strokeWidth="1" />
+          <line x1="294" y1="83" x2="306" y2="83" stroke="#E0F2FE" strokeOpacity="0.55" strokeWidth="1" />
+
+          {/* Two opposing strikers (Rose P1 vs Cyan P2) */}
+          <g transform="translate(98 78)">
+            <circle cx="0" cy="0" r="16" fill="#F43F5E" fillOpacity="0.28" />
+            <circle cx="0" cy="0" r="11.5" fill="#E11D48" stroke="#FFF1F2" strokeWidth="2.4" />
+            <circle cx="0" cy="0" r="4.5" fill="#FFE4E6" />
+          </g>
+          <g transform="translate(222 62)">
+            <circle cx="0" cy="0" r="16" fill="#38BDF8" fillOpacity="0.28" />
+            <circle cx="0" cy="0" r="11.5" fill="#0284C7" stroke="#E0F2FE" strokeWidth="2.4" />
+            <circle cx="0" cy="0" r="4.5" fill="#BAE6FD" />
+          </g>
+
+          {/* Speed trail + Crisp soccer ball */}
+          <path d="M116 74 Q138 66 156 64" fill="none" stroke="#FEF08A" strokeWidth="3.2" strokeLinecap="round" strokeOpacity="0.82" />
+          <path d="M122 82 Q142 75 158 72" fill="none" stroke="#FFFFFF" strokeWidth="1.8" strokeLinecap="round" strokeOpacity="0.65" />
+          <g transform="translate(170 64)">
+            <circle cx="0" cy="0" r="13.5" fill="#FFFFFF" stroke="#0F172A" strokeWidth="2" />
+            <polygon points="0,-6 5.5,-2 3.5,4.8 -3.5,4.8 -5.5,-2" fill="#0F172A" />
+            <line x1="0" y1="-6" x2="0" y2="-13" stroke="#0F172A" strokeWidth="1.4" />
+            <line x1="5.5" y1="-2" x2="12.2" y2="-4.5" stroke="#0F172A" strokeWidth="1.4" />
+            <line x1="-5.5" y1="-2" x2="-12.2" y2="-4.5" stroke="#0F172A" strokeWidth="1.4" />
+            <line x1="3.5" y1="4.8" x2="8.2" y2="10.8" stroke="#0F172A" strokeWidth="1.4" />
+            <line x1="-3.5" y1="4.8" x2="-8.2" y2="10.8" stroke="#0F172A" strokeWidth="1.4" />
+          </g>
+          <circle cx="192" cy="44" r="3" fill="#FEF08A" />
+          <circle cx="136" cy="46" r="2.2" fill="#FFFFFF" fillOpacity="0.8" />
         </g>
       );
 

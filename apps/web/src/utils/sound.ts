@@ -1,6 +1,14 @@
 import { loadSoundEnabled, saveSoundEnabled } from './storage';
 
+export type BgmTrackId = 'sakura' | 'piano' | 'cafe';
+
 const MUSIC_KEY = 'gg2d_music_enabled_v1';
+export const BGM_TRACK_STORAGE_KEY = 'gg2d_bgm_track_v1';
+export const BGM_TRACK_CHANGE_EVENT = 'gg2d:bgm-track-change';
+
+function isValidBgmTrack(value: unknown): value is BgmTrackId {
+  return value === 'sakura' || value === 'piano' || value === 'cafe';
+}
 
 function loadMusicEnabled(): boolean {
   try {
@@ -20,18 +28,102 @@ function saveMusicEnabled(enabled: boolean): void {
   }
 }
 
-// Cozy warm Lo-Fi progression: Fmaj7 -> Em7 -> Dm7 -> Cmaj7
-const LOFI_CHORDS: number[][] = [
-  [174.61, 220.0, 261.63, 329.63], // Fmaj7
-  [164.81, 196.0, 246.94, 293.66], // Em7
-  [146.83, 174.61, 220.0, 261.63], // Dm7
-  [130.81, 164.81, 196.0, 246.94], // Cmaj7
-];
+function loadBgmTrack(): BgmTrackId {
+  try {
+    if (typeof localStorage === 'undefined') return 'sakura';
+    const raw = localStorage.getItem(BGM_TRACK_STORAGE_KEY);
+    return isValidBgmTrack(raw) ? raw : 'sakura';
+  } catch {
+    return 'sakura';
+  }
+}
+
+function saveBgmTrack(track: BgmTrackId): void {
+  try {
+    if (typeof localStorage === 'undefined') return;
+    localStorage.setItem(BGM_TRACK_STORAGE_KEY, track);
+  } catch {
+    // ignore
+  }
+}
+
+interface BgmTrackDefinition {
+  intervalMs: number;
+  cutoffHz: number;
+  staggerSec: number;
+  decaySec: number;
+  chords: number[][];
+  melodyNotes?: number[];
+  wave: OscillatorType;
+}
+
+const BGM_TRACKS: Record<BgmTrackId, BgmTrackDefinition> = {
+  // Warm Japanese Lo-Fi pentatonic chime progression: Fmaj7 -> Em7 -> Dm7 -> Cmaj7
+  sakura: {
+    intervalMs: 3400,
+    cutoffHz: 840,
+    staggerSec: 0.05,
+    decaySec: 3.15,
+    wave: 'triangle',
+    chords: [
+      [174.61, 220.0, 261.63, 329.63], // Fmaj7
+      [164.81, 196.0, 246.94, 293.66], // Em7
+      [146.83, 174.61, 220.0, 261.63], // Dm7
+      [130.81, 164.81, 196.0, 246.94], // Cmaj7
+    ],
+    melodyNotes: [659.25, 587.33, 523.25, 783.99, 880.0, 659.25, 523.25, 587.33],
+  },
+  // Soft midnight electric-piano arpeggio chords: Am9 -> Fmaj9 -> Cmaj7 -> G6
+  piano: {
+    intervalMs: 3100,
+    cutoffHz: 1120,
+    staggerSec: 0.24,
+    decaySec: 2.7,
+    wave: 'sine',
+    chords: [
+      [220.0, 261.63, 329.63, 392.0, 493.88], // Am9
+      [174.61, 220.0, 261.63, 329.63, 392.0], // Fmaj9
+      [130.81, 196.0, 246.94, 329.63, 392.0], // Cmaj7
+      [196.0, 246.94, 293.66, 329.63, 440.0], // G6
+    ],
+  },
+  // Relaxed jazzy Rhodes 7th chords: Dm9 -> G13 -> Cmaj9 -> A7b13
+  cafe: {
+    intervalMs: 3600,
+    cutoffHz: 700,
+    staggerSec: 0.035,
+    decaySec: 3.35,
+    wave: 'triangle',
+    chords: [
+      [146.83, 220.0, 261.63, 329.63, 349.23], // Dm9
+      [196.0, 246.94, 293.66, 329.63, 349.23], // G13
+      [130.81, 196.0, 246.94, 293.66, 329.63], // Cmaj9
+      [110.0, 196.0, 277.18, 311.13, 329.63], // A7alt
+    ],
+    melodyNotes: [523.25, 493.88, 440.0, 392.0],
+  },
+};
+
+export function triggerHaptic(kind: 'light' | 'medium' | 'success'): void {
+  try {
+    if (typeof navigator === 'undefined' || typeof navigator.vibrate !== 'function') return;
+    if (kind === 'light') {
+      navigator.vibrate(12);
+    } else if (kind === 'medium') {
+      navigator.vibrate(25);
+    } else {
+      navigator.vibrate([18, 45, 28]);
+    }
+  } catch {
+    // Safe no-op on Safari iOS or restricted runtimes
+  }
+}
 
 class SoundManager {
   private ctx: AudioContext | null = null;
   private enabled = loadSoundEnabled();
   private musicEnabled = loadMusicEnabled();
+  private bgmTrack: BgmTrackId = loadBgmTrack();
   private musicTimer: ReturnType<typeof setInterval> | null = null;
   private musicMasterGain: GainNode | null = null;
   private musicChordIndex = 0;
@@ -61,6 +153,27 @@ class SoundManager {
       this.startMusicLoop();
     } else {
       this.stopMusicLoop();
+    }
+  }
+
+  getBgmTrack(): BgmTrackId {
+    return this.bgmTrack;
+  }
+
+  setBgmTrack(track: BgmTrackId): void {
+    const safe: BgmTrackId = isValidBgmTrack(track) ? track : 'sakura';
+    this.bgmTrack = safe;
+    saveBgmTrack(safe);
+    if (this.musicTimer) {
+      clearInterval(this.musicTimer);
+      this.musicTimer = null;
+      this.musicChordIndex = 0;
+      if (this.enabled && this.musicEnabled) {
+        this.startMusicLoop();
+      }
+    }
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(new CustomEvent<BgmTrackId>(BGM_TRACK_CHANGE_EVENT, { detail: safe }));
     }
   }
 
@@ -108,34 +221,53 @@ class SoundManager {
     const ctx = this.getCtx();
     if (!ctx || !this.musicMasterGain) return;
 
-    const chord = LOFI_CHORDS[this.musicChordIndex % LOFI_CHORDS.length];
-    this.musicChordIndex = (this.musicChordIndex + 1) % LOFI_CHORDS.length;
+    const trackDef = BGM_TRACKS[this.bgmTrack] ?? BGM_TRACKS.sakura;
+    const step = this.musicChordIndex;
+    const chord = trackDef.chords[step % trackDef.chords.length];
+    this.musicChordIndex = step + 1;
 
     const now = ctx.currentTime;
     const filter = ctx.createBiquadFilter();
     filter.type = 'lowpass';
-    filter.frequency.setValueAtTime(760, now);
-    filter.Q.setValueAtTime(0.7, now);
+    filter.frequency.setValueAtTime(trackDef.cutoffHz, now);
+    filter.Q.setValueAtTime(this.bgmTrack === 'cafe' ? 1.1 : 0.7, now);
     filter.connect(this.musicMasterGain);
 
     chord.forEach((freq, idx) => {
       const osc = ctx.createOscillator();
       const noteGain = ctx.createGain();
-      osc.type = idx === 0 ? 'sine' : 'triangle';
+      osc.type = idx === 0 ? 'sine' : trackDef.wave;
       // Subtle gentle lo-fi detune warmth
       osc.frequency.setValueAtTime(freq, now);
-      osc.detune.setValueAtTime((idx % 2 === 0 ? 1 : -1) * 3.5, now);
+      osc.detune.setValueAtTime((idx % 2 === 0 ? 1 : -1) * (this.bgmTrack === 'piano' ? 1.8 : 3.5), now);
 
-      const start = now + idx * 0.045;
+      const start = now + idx * trackDef.staggerSec;
+      const peak = idx === 0 ? 0.017 : this.bgmTrack === 'piano' ? 0.013 : 0.01;
       noteGain.gain.setValueAtTime(0.0001, start);
-      noteGain.gain.linearRampToValueAtTime(idx === 0 ? 0.018 : 0.011, start + 0.28);
-      noteGain.gain.exponentialRampToValueAtTime(0.0001, start + 3.2);
+      noteGain.gain.linearRampToValueAtTime(peak, start + (this.bgmTrack === 'piano' ? 0.06 : 0.24));
+      noteGain.gain.exponentialRampToValueAtTime(0.0001, start + trackDef.decaySec);
 
       osc.connect(noteGain);
       noteGain.connect(filter);
       osc.start(start);
-      osc.stop(start + 3.3);
+      osc.stop(start + trackDef.decaySec + 0.08);
     });
+
+    // Delicate top chime/tine melody note for sakura & cafe tracks
+    if (trackDef.melodyNotes && trackDef.melodyNotes.length > 0) {
+      const melodyFreq = trackDef.melodyNotes[step % trackDef.melodyNotes.length];
+      const chime = ctx.createOscillator();
+      const chimeGain = ctx.createGain();
+      chime.type = 'sine';
+      chime.frequency.setValueAtTime(melodyFreq, now + 0.55);
+      chimeGain.gain.setValueAtTime(0.0001, now + 0.55);
+      chimeGain.gain.linearRampToValueAtTime(this.bgmTrack === 'sakura' ? 0.009 : 0.007, now + 0.62);
+      chimeGain.gain.exponentialRampToValueAtTime(0.0001, now + 2.1);
+      chime.connect(chimeGain);
+      chimeGain.connect(filter);
+      chime.start(now + 0.55);
+      chime.stop(now + 2.15);
+    }
   }
 
   private startMusicLoop(): void {
@@ -152,10 +284,11 @@ class SoundManager {
       this.musicMasterGain.gain.setTargetAtTime(0.9, ctx.currentTime, 0.15);
     }
 
+    const trackDef = BGM_TRACKS[this.bgmTrack] ?? BGM_TRACKS.sakura;
     this.playLofiChord();
     this.musicTimer = setInterval(() => {
       this.playLofiChord();
-    }, 3400);
+    }, trackDef.intervalMs);
   }
 
   private stopMusicLoop(): void {
@@ -300,3 +433,11 @@ class SoundManager {
 }
 
 export const soundManager = new SoundManager();
+
+export function getBgmTrack(): BgmTrackId {
+  return soundManager.getBgmTrack();
+}
+
+export function setBgmTrack(track: BgmTrackId): void {
+  soundManager.setBgmTrack(track);
+}

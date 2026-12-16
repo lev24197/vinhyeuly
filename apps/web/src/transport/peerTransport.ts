@@ -160,6 +160,23 @@ export class PeerJSTransport implements GameTransport {
     }
   }
 
+  private resolveBotDifficultyMultiplier(): number {
+    let diff: unknown = this.snapshot?.settings?.botDifficulty;
+    if (diff !== 'easy' && diff !== 'normal' && diff !== 'hard') {
+      try {
+        diff =
+          typeof localStorage !== 'undefined'
+            ? localStorage.getItem('gg2d_bot_difficulty_v1')
+            : 'normal';
+      } catch {
+        diff = 'normal';
+      }
+    }
+    if (diff === 'easy') return 1.25;
+    if (diff === 'hard') return 0.85;
+    return 1;
+  }
+
   private scheduleBotIfNeeded(): void {
     this.clearBotTimer();
     if (!this.isHost || !this.snapshot || this.snapshot.status !== 'playing' || !this.snapshot.gameState) {
@@ -167,7 +184,8 @@ export class PeerJSTransport implements GameTransport {
     }
     if (!hasPendingBotTurn(this.snapshot.gameId, this.snapshot.gameState)) return;
 
-    const delayMs = getBotDelayMs(this.snapshot.gameId, this.snapshot.gameState);
+    const baseDelayMs = getBotDelayMs(this.snapshot.gameId, this.snapshot.gameState);
+    const delayMs = Math.max(400, Math.round(baseDelayMs * this.resolveBotDifficultyMultiplier()));
     this.botTimer = setTimeout(() => {
       this.botTimer = null;
       if (!this.snapshot || this.snapshot.status !== 'playing' || !this.snapshot.gameState) return;
@@ -195,6 +213,7 @@ export class PeerJSTransport implements GameTransport {
     }
 
     const preservedPace = this.snapshot.settings?.gamePace;
+    const preservedDifficulty = this.snapshot.settings?.botDifficulty;
     const preservedUiLayouts = this.snapshot.settings?.uiLayouts;
     this.clearBotTimer();
     this.snapshot.gameId = gameId;
@@ -203,6 +222,7 @@ export class PeerJSTransport implements GameTransport {
     this.snapshot.settings = {
       ...getDefaultSettingsForGame(gameId),
       ...(preservedPace ? { gamePace: preservedPace } : {}),
+      ...(preservedDifficulty ? { botDifficulty: preservedDifficulty } : {}),
       ...(preservedUiLayouts ? { uiLayouts: preservedUiLayouts } : {}),
     };
 

@@ -50,6 +50,8 @@ import {
   type MauBinhState,
   type MemoryAction,
   type MemoryState,
+  type MiniSoccerAction,
+  type MiniSoccerState,
   type MinesweeperAction,
   type MinesweeperState,
   type MonopolyAction,
@@ -95,10 +97,12 @@ import {
 } from '@couple-games/shared';
 import { Loader2 } from 'lucide-react';
 import { CoupleDareWheelModal } from './components/CoupleDareWheelModal';
+import { CoupleQuestModal } from './components/CoupleQuestModal';
 import { HubPage } from './components/HubPage';
 import { LandscapeGuard } from './components/LandscapeGuard';
 import { LobbyModal } from './components/LobbyModal';
 import { ScoreboardModal } from './components/ScoreboardModal';
+import { TournamentModal } from './components/TournamentModal';
 import { RoomLobbyView } from './components/monopoly/RoomLobbyView';
 import {
   LandscapeStudioFrame,
@@ -107,18 +111,36 @@ import {
   hydrateFromServerLayouts,
   type GameUiLayout,
 } from './components/editor';
-import { ActionSpotlightHUD, PerfMonitorPill } from './components/shared';
+import {
+  ActionSpotlightHUD,
+  PerfMonitorPill,
+  VictoryConfettiOverlay,
+  getBotDifficulty,
+} from './components/shared';
 import { applyPerfModeToDocument } from './three/quality';
 import { LocalTransport } from './transport/localTransport';
 import { PeerJSTransport } from './transport/peerTransport';
 import { SocketIOTransport } from './transport/socketTransport';
 import type { ConnectionStatus, GameTransport } from './transport/types';
 import {
+  getCoupleRankInfo,
+  getUnclaimedQuestCount,
+  recordGamePlayed,
+  recordReactionSent,
+  useCoupleProgress,
+} from './utils/coupleProgress';
+import { recordRecentGame } from './utils/recentGames';
+import {
   loadScoreboard,
   recordMatchResult,
   type ScoreboardData,
 } from './utils/scoreboard';
-import { soundManager } from './utils/sound';
+import { soundManager, triggerHaptic } from './utils/sound';
+import {
+  getTournamentSummaryLabel,
+  recordTournamentRoundResult,
+  useTournament,
+} from './utils/tournamentStore';
 import {
   clearInviteQueryFromUrl,
   getOrCreatePlayerToken,
@@ -261,6 +283,9 @@ const Game2048Game = lazy(() =>
 const TruthOrDareGame = lazy(() =>
   import('./components/truthordare/TruthOrDareGame').then((m) => ({ default: m.TruthOrDareGame }))
 );
+const MiniSoccerGame = lazy(() =>
+  import('./components/minisoccer/MiniSoccerGame').then((m) => ({ default: m.MiniSoccerGame }))
+);
 
 const TERMINAL_PHASES = new Set(['game_over', 'round_over', 'hand_over', 'showdown']);
 
@@ -294,12 +319,28 @@ export function App() {
   const [themeId, setThemeId] = useState<CoupleThemeId>(() => loadThemeId());
   const [scoreboardData, setScoreboardData] = useState<ScoreboardData>(() => loadScoreboard());
   const [showScoreboard, setShowScoreboard] = useState(false);
+  const [showTournament, setShowTournament] = useState(false);
+  const [showQuests, setShowQuests] = useState(false);
+  const [showVictoryConfetti, setShowVictoryConfetti] = useState(false);
   const [dareWheelState, setDareWheelState] = useState<{
     open: boolean;
     winnerName?: string;
     loserName?: string;
   }>({ open: false });
   const [serverAvailable, setServerAvailable] = useState(false);
+
+  const coupleProgress = useCoupleProgress();
+  const coupleRank = useMemo(() => getCoupleRankInfo(coupleProgress.xp), [coupleProgress.xp]);
+  const unclaimedQuestsCount = useMemo(
+    () => getUnclaimedQuestCount(coupleProgress),
+    [coupleProgress]
+  );
+  const activeTournament = useTournament();
+  const activeTournamentSummary = useMemo(
+    () => getTournamentSummaryLabel(activeTournament),
+    [activeTournament]
+  );
+  const isDarkTheme = themeId === 'midnight';
 
   const [modalState, setModalState] = useState<{
     open: boolean;
@@ -318,6 +359,7 @@ export function App() {
   const transportRef = useRef<GameTransport | null>(null);
   const unsubsRef = useRef<Array<() => void>>([]);
   const recordedMatchKeysRef = useRef<Set<string>>(new Set());
+  const confettiTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const snapshotRef = useRef<RoomSnapshot | null>(null);
   const [activeMode, setActiveMode] = useState<TransportMode>('p2p');
   const [activeServerUrl, setActiveServerUrl] = useState<string | undefined>(undefined);
@@ -416,9 +458,15 @@ export function App() {
     };
   }, [snapshot]);
 
-  // Automatically record finished games/hands into the Couple Scoreboard (deduplicated by matchKey)
+  // Record recently played games cleanly whenever entering an active match
   useEffect(() => {
-    if (!snapshot || !snapshot.gameState || !terminalMatchInfo?.winnerId) return;
+    if (!snapshot || !snapshot.gameState || snapshot.status !== 'playing') return;
+    recordRecentGame(snapshot.gameId);
+  }, [snapshot?.roomCode, snapshot?.gameId, snapshot?.status]);
+
+  // Automatically record finished games/hands into Scoreboard, Couple Progress, Tournament Cup & Victory Confetti
+  useEffect(() => {
+    if (!snapshot || !snapshot.gameState || !terminalMatchInfo) return;
     const gs = snapshot.gameState as Record<string, unknown>;
     const winnerId = terminalMatchInfo.winnerId;
 
@@ -432,9 +480,28 @@ export function App() {
         : Array.isArray(gs.usedQuestionIds)
         ? gs.usedQuestionIds.length
         : 1;
-    const matchKey = `${snapshot.roomCode}:${snapshot.gameId}:${seqNum}:${winnerId}`;
+    const matchKey = `${snapshot.roomCode}:${snapshot.gameId}:${seqNum}:${winnerId ?? 'draw'}`;
     if (recordedMatchKeysRef.current.has(matchKey)) return;
     recordedMatchKeysRef.current.add(matchKey);
+
+    const didIWin = Boolean(myPlayerId && winnerId && winnerId === myPlayerId);
+    recordGamePlayed(snapshot.gameId, didIWin);
+    recordTournamentRoundResult(
+      snapshot.gameId,
+      winnerId ? (didIWin ? 'p1' : 'p2') : 'draw'
+    );
+
+    if (winnerId && (didIWin || activeMode === 'local')) {
+      triggerHaptic('success');
+      if (confettiTimerRef.current) clearTimeout(confettiTimerRef.current);
+      setShowVictoryConfetti(true);
+      confettiTimerRef.current = setTimeout(() => {
+        confettiTimerRef.current = null;
+        setShowVictoryConfetti(false);
+      }, 2700);
+    }
+
+    if (!winnerId) return;
 
     const winnerName = terminalMatchInfo.winnerName ?? 'Người chiến thắng';
     const winnerAvatarId = terminalMatchInfo.winnerAvatarId;
@@ -460,7 +527,7 @@ export function App() {
       summary,
     });
     setScoreboardData(updated);
-  }, [snapshot, terminalMatchInfo]);
+  }, [snapshot, terminalMatchInfo, myPlayerId, activeMode]);
 
   const cleanupTransport = () => {
     unsubsRef.current.forEach((u) => u());
@@ -470,7 +537,10 @@ export function App() {
   };
 
   useEffect(() => {
-    return () => cleanupTransport();
+    return () => {
+      if (confettiTimerRef.current) clearTimeout(confettiTimerRef.current);
+      cleanupTransport();
+    };
   }, []);
 
   const handleUpdateProfile = (next: PlayerProfile) => {
@@ -524,7 +594,11 @@ export function App() {
     const transport = buildTransport(mode, customServerUrl);
     attachTransport(transport);
     try {
-      const session = await transport.createRoom(overrideProfile ?? profile, undefined, gameId);
+      const session = await transport.createRoom(
+        overrideProfile ?? profile,
+        { botDifficulty: getBotDifficulty() },
+        gameId
+      );
       setActiveMode(mode);
       setActiveServerUrl(customServerUrl);
       setMyPlayerId(session.playerId);
@@ -561,11 +635,33 @@ export function App() {
   };
 
   const handleLeaveRoom = () => {
+    if (confettiTimerRef.current) {
+      clearTimeout(confettiTimerRef.current);
+      confettiTimerRef.current = null;
+    }
+    setShowVictoryConfetti(false);
     cleanupTransport();
     setSnapshot(null);
     setMyPlayerId(null);
     setConnectionStatus('idle');
     clearInviteQueryFromUrl();
+  };
+
+  const handleLaunchTournamentGame = (gameId: GameId) => {
+    setShowTournament(false);
+    const t = transportRef.current;
+    const snap = snapshotRef.current;
+    if (
+      t &&
+      snap &&
+      myPlayerId &&
+      snap.hostId === myPlayerId &&
+      (snap.status === 'lobby' || snap.status === 'finished')
+    ) {
+      void t.switchGame(gameId);
+      return;
+    }
+    void handleCreateRoom('local', undefined, undefined, gameId);
   };
 
   const defaultMode: TransportMode = serverAvailable ? 'socket' : 'p2p';
@@ -580,7 +676,11 @@ export function App() {
       soundEnabled,
       onToggleSound: handleToggleSound,
       onSendChat: (text: string) => t.sendChat(text),
-      onSendReaction: (emoji: ReactionEmoji) => t.sendReaction(emoji),
+      onSendReaction: (emoji: ReactionEmoji) => {
+        recordReactionSent();
+        triggerHaptic('light');
+        return t.sendReaction(emoji);
+      },
       onBackToLobby: () => t.backToLobby(),
       onLeave: handleLeaveRoom,
     };
@@ -921,6 +1021,14 @@ export function App() {
             onAction={(action: TruthOrDareAction) => t.sendAction(action as AnyGameAction)}
           />
         );
+      case 'minisoccer':
+        return (
+          <MiniSoccerGame
+            {...commonProps}
+            state={snap.gameState as MiniSoccerState}
+            onAction={(action: MiniSoccerAction) => t.sendAction(action as AnyGameAction)}
+          />
+        );
       default: {
         const meta = getGameMeta(snap.gameId);
         return (
@@ -996,6 +1104,24 @@ export function App() {
     />
   );
 
+  const studioModals = (
+    <>
+      {dareWheelModal}
+      <TournamentModal
+        isOpen={showTournament}
+        onClose={() => setShowTournament(false)}
+        playerName={profile.name}
+        isDark={isDarkTheme}
+        onLaunchTournamentGame={handleLaunchTournamentGame}
+      />
+      <CoupleQuestModal
+        isOpen={showQuests}
+        onClose={() => setShowQuests(false)}
+        isDark={isDarkTheme}
+      />
+    </>
+  );
+
   if (snapshot && myPlayerId && transportRef.current) {
     const t = transportRef.current;
 
@@ -1015,10 +1141,14 @@ export function App() {
             onAddLocalHuman={t.addLocalHuman ? (p) => t.addLocalHuman!(p) : undefined}
             onStartGame={() => t.startGame()}
             onSendChat={(text) => t.sendChat(text)}
-            onSendReaction={(emoji: ReactionEmoji) => t.sendReaction(emoji)}
+            onSendReaction={(emoji: ReactionEmoji) => {
+              recordReactionSent();
+              triggerHaptic('light');
+              return t.sendReaction(emoji);
+            }}
             onLeave={handleLeaveRoom}
           />
-          {dareWheelModal}
+          {studioModals}
           <PerfMonitorPill />
         </>
       );
@@ -1037,7 +1167,7 @@ export function App() {
             {renderActiveGame(snapshot, myPlayerId, t)}
           </Suspense>
 
-          {/* Global Bot Thinking & Animated Move Spotlight Toast across all 42 games */}
+          {/* Global Bot Thinking & Animated Move Spotlight Toast across all 43 games */}
           <ActionSpotlightHUD
             gameId={snapshot.gameId}
             state={snapshot.gameState}
@@ -1045,7 +1175,7 @@ export function App() {
             myPlayerId={myPlayerId}
           />
 
-          {/* Post-game floating Couple Dare Wheel pill (appears when any of the 42 games finishes) */}
+          {/* Post-game floating Couple Dare Wheel pill (appears when any of the 43 games finishes) */}
           {terminalMatchInfo && !dareWheelState.open && (
             <button
               type="button"
@@ -1066,10 +1196,11 @@ export function App() {
           )}
         </LandscapeStudioFrame>
 
+        <VictoryConfettiOverlay active={showVictoryConfetti} />
         <UiEditorFloatingTrigger />
         <PerfMonitorPill />
 
-        {dareWheelModal}
+        {studioModals}
       </>
     );
   }
@@ -1099,6 +1230,11 @@ export function App() {
         onOpenDareWheel={() => setDareWheelState({ open: true })}
         totalMatchesRecorded={scoreboardData.matches.length}
         serverAvailable={serverAvailable}
+        onOpenTournament={() => setShowTournament(true)}
+        onOpenQuests={() => setShowQuests(true)}
+        unclaimedQuestsCount={unclaimedQuestsCount}
+        coupleLevel={coupleRank.level}
+        activeTournamentSummary={activeTournamentSummary}
       />
 
       {modalState.open && (
@@ -1126,7 +1262,7 @@ export function App() {
         />
       )}
 
-      {dareWheelModal}
+      {studioModals}
       <PerfMonitorPill />
     </>
   );

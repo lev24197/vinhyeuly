@@ -22,7 +22,10 @@ import {
   X,
 } from 'lucide-react';
 import { getCoupleThemeById, type CoupleThemeId } from '../utils/themes';
+import { useRecentGameIds } from '../utils/recentGames';
 import { HubHero3D } from '../three/HubHero3D';
+import { BgmTrackPicker } from './shared/BgmTrackPicker';
+import { BotDifficultyToggle } from './shared/BotDifficultyToggle';
 import { GameCoverArt } from './shared/GameCoverArt';
 import { GamePaceToggle } from './shared/GamePaceToggle';
 import { GraphicsQualityToggle } from './shared/GraphicsQualityToggle';
@@ -34,7 +37,7 @@ import { PwaInstallButton } from './PwaInstallHint';
 import { RandomGameModal } from './RandomGameModal';
 import { ThemePicker } from './ThemePicker';
 
-interface HubPageProps {
+export interface HubPageProps {
   profile: PlayerProfile;
   onUpdateProfile: (profile: PlayerProfile) => void;
   onOpenCreate: (gameId?: GameId) => void;
@@ -50,6 +53,11 @@ interface HubPageProps {
   onOpenDareWheel: () => void;
   totalMatchesRecorded: number;
   serverAvailable: boolean;
+  onOpenTournament?: () => void;
+  onOpenQuests?: () => void;
+  unclaimedQuestsCount?: number;
+  coupleLevel?: number;
+  activeTournamentSummary?: string | null;
 }
 
 type CategoryFilter =
@@ -128,12 +136,18 @@ export function HubPage({
   onOpenDareWheel,
   totalMatchesRecorded,
   serverAvailable,
+  onOpenTournament,
+  onOpenQuests,
+  unclaimedQuestsCount = 0,
+  coupleLevel = 1,
+  activeTournamentSummary = null,
 }: HubPageProps) {
   const [nameInput, setNameInput] = useState(profile.name);
   const [categoryFilter, setCategoryFilter] = useState<CategoryFilter>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [favoriteIds, setFavoriteIds] = useState<string[]>(() => loadFavoriteGameIds());
   const [showRandomPicker, setShowRandomPicker] = useState(false);
+  const recentGameIds = useRecentGameIds();
 
   const currentAvatar = getAvatarById(profile.avatarId);
   const activeTheme = getCoupleThemeById(themeId);
@@ -180,6 +194,14 @@ export function HubPage({
     () => COUPLE_GAMES.filter((g) => g.status === 'coming_soon'),
     [],
   );
+
+  const recentGames = useMemo(() => {
+    if (recentGameIds.length === 0) return [];
+    const byId = new Map(availableGames.map((g) => [g.id, g]));
+    return recentGameIds
+      .map((id) => byId.get(id))
+      .filter((g): g is (typeof availableGames)[number] => Boolean(g));
+  }, [availableGames, recentGameIds]);
 
   const categoryCounts = useMemo(() => {
     const counts: Record<CategoryFilter, number> = {
@@ -280,8 +302,6 @@ export function HubPage({
             <GamePaceToggle compact />
 
             <GraphicsQualityToggle compact />
-
-            <FpsToggleButton compact />
 
             <button
               type="button"
@@ -457,6 +477,41 @@ export function HubPage({
                   <Trophy className="w-4 h-4 shrink-0" />
                   Bảng Vàng
                 </button>
+                {onOpenTournament && (
+                  <button
+                    type="button"
+                    onClick={onOpenTournament}
+                    data-hub-cta="tournament"
+                    className="arcade-btn-3d inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-2xl bg-gradient-to-r from-amber-500 to-rose-500 text-white border border-amber-200/60 font-extrabold text-xs sm:text-sm transition cursor-pointer"
+                  >
+                    <span aria-hidden="true">🏆</span>
+                    <span>Cúp Hai Đứa (BO3/BO5)</span>
+                    {activeTournamentSummary && (
+                      <span className="ml-0.5 px-1.5 py-0.5 rounded-full bg-slate-950/35 text-amber-100 text-[10px] font-black leading-none">
+                        {activeTournamentSummary}
+                      </span>
+                    )}
+                  </button>
+                )}
+                {onOpenQuests && (
+                  <button
+                    type="button"
+                    onClick={onOpenQuests}
+                    data-hub-cta="quests"
+                    className="relative inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-2xl bg-pink-500/30 hover:bg-pink-500/40 backdrop-blur-md text-pink-50 border border-pink-300/55 font-extrabold text-xs sm:text-sm transition cursor-pointer"
+                  >
+                    <span aria-hidden="true">💖</span>
+                    <span>Nhiệm Vụ Ngày · Lv.{coupleLevel}</span>
+                    {unclaimedQuestsCount > 0 && (
+                      <span
+                        aria-label={`${unclaimedQuestsCount} nhiệm vụ sẵn sàng nhận thưởng`}
+                        className="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-white text-[10px] font-black leading-none shadow-sm border border-white/60"
+                      >
+                        {unclaimedQuestsCount}
+                      </span>
+                    )}
+                  </button>
+                )}
               </div>
             </div>
 
@@ -568,16 +623,34 @@ export function HubPage({
               </div>
 
               <div
-                className={`pt-2 border-t flex items-center justify-between text-[11px] font-semibold ${
-                  isDark
-                    ? 'border-violet-400/25 text-violet-200'
-                    : 'border-rose-200/70 text-slate-600'
+                className={`pt-2.5 border-t space-y-2 ${
+                  isDark ? 'border-violet-400/25' : 'border-rose-200/70'
                 }`}
               >
-                <span>Tự động lưu trên trình duyệt</span>
-                <span className={isDark ? 'text-amber-300 font-bold' : 'text-rose-700 font-bold'}>
-                  Sẵn sàng vào trận ✨
-                </span>
+                <div className="flex flex-wrap items-center justify-between gap-1.5">
+                  <span
+                    className={`text-[10px] font-extrabold uppercase tracking-wider ${
+                      isDark ? 'text-violet-200/90' : 'text-slate-600'
+                    }`}
+                  >
+                    Tùy chỉnh nhanh
+                  </span>
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <BotDifficultyToggle compact />
+                    <BgmTrackPicker compact />
+                    <FpsToggleButton compact />
+                  </div>
+                </div>
+                <div
+                  className={`flex items-center justify-between text-[11px] font-semibold ${
+                    isDark ? 'text-violet-200' : 'text-slate-600'
+                  }`}
+                >
+                  <span>Tự động lưu trên trình duyệt</span>
+                  <span className={isDark ? 'text-amber-300 font-bold' : 'text-rose-700 font-bold'}>
+                    Sẵn sàng vào trận ✨
+                  </span>
+                </div>
               </div>
             </div>
           </div>
@@ -632,6 +705,68 @@ export function HubPage({
               )}
             </div>
           </div>
+
+          {/* Recently Played Quick-Replay Strip */}
+          {recentGames.length > 0 && (
+            <div
+              data-hub-recent-games="true"
+              className={`rounded-2xl border px-3 py-2 flex items-center gap-2 overflow-x-auto no-scrollbar ${
+                isDark
+                  ? 'bg-[#251D3D]/90 border-violet-400/35 text-[#F8F4FF]'
+                  : 'bg-white/95 border-rose-200/85 text-[#2D1B2E]'
+              }`}
+            >
+              <span
+                className={`shrink-0 inline-flex items-center gap-1 text-[11px] font-extrabold ${
+                  isDark ? 'text-amber-300' : 'text-rose-700'
+                }`}
+              >
+                <span aria-hidden="true">⏱️</span>
+                <span>Vừa chơi gần đây</span>
+              </span>
+              <div className="flex items-center gap-1.5 shrink-0">
+                {recentGames.map((game) => (
+                  <div
+                    key={game.id}
+                    className={`inline-flex items-center rounded-full border overflow-hidden transition ${
+                      isDark
+                        ? 'bg-[#1A1330] border-violet-400/40 hover:border-fuchsia-400/70'
+                        : 'bg-rose-50/90 border-rose-200 hover:border-rose-400'
+                    }`}
+                  >
+                    <button
+                      type="button"
+                      onClick={() => onStartLocalQuick(game.id)}
+                      title={`Chơi nhanh ${game.name} với Bot`}
+                      className={`inline-flex items-center gap-1.5 pl-2.5 pr-2 py-1 text-[11px] font-extrabold transition cursor-pointer ${
+                        isDark
+                          ? 'text-[#F8F4FF] hover:bg-violet-500/25'
+                          : 'text-[#2D1B2E] hover:bg-rose-100/80'
+                      }`}
+                    >
+                      <span aria-hidden="true" className="text-xs leading-none">
+                        {game.emoji}
+                      </span>
+                      <span className="whitespace-nowrap">{game.name}</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => onOpenCreate(game.id)}
+                      title={`Tạo phòng online cho ${game.name}`}
+                      aria-label={`Tạo phòng online cho ${game.name}`}
+                      className={`px-2 py-1 border-l transition cursor-pointer ${
+                        isDark
+                          ? 'border-violet-400/30 text-violet-200 hover:bg-fuchsia-500/30 hover:text-white'
+                          : 'border-rose-200/90 text-rose-700 hover:bg-rose-500 hover:text-white'
+                      }`}
+                    >
+                      <Users className="w-3 h-3" />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
 
           {/* 7 Category Filter Pills (clean wrap with 0 clipping on 844x390 & 667x375) */}
           <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">

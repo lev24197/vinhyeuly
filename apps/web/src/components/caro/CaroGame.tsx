@@ -5,6 +5,7 @@ import {
   getAvatarById,
   getCaroCurrentPlayer,
   getCaroPlayer,
+  getNextCaroBotAction,
   type CaroAction,
   type CaroState,
   type ReactionEmoji,
@@ -19,6 +20,7 @@ import {
   HelpCircle,
   History,
   Home,
+  Lightbulb,
   Link2,
   Maximize2,
   MessageCircleHeart,
@@ -87,9 +89,11 @@ export function CaroGame({
   const [floatingReactions, setFloatingReactions] = useState<
     Array<ReactionEvent & { leftPct: number }>
   >([]);
+  const [tacticalHint, setTacticalHint] = useState<{ row: number; col: number } | null>(null);
 
   const boardWrapRef = useRef<HTMLDivElement>(null);
   const chatEndRef = useRef<HTMLDivElement>(null);
+  const hintTimerRef = useRef<number | null>(null);
   const seenReactionIds = useRef<Set<string>>(
     new Set(snapshot.recentReactions.map((r) => r.id))
   );
@@ -258,15 +262,58 @@ export function CaroGame({
     }
   };
 
+  const clearHint = () => {
+    if (hintTimerRef.current !== null) {
+      window.clearTimeout(hintTimerRef.current);
+      hintTimerRef.current = null;
+    }
+    setTacticalHint(null);
+  };
+
+  useEffect(() => {
+    return () => {
+      if (hintTimerRef.current !== null) {
+        window.clearTimeout(hintTimerRef.current);
+      }
+    };
+  }, []);
+
+  useEffect(() => {
+    clearHint();
+  }, [state.currentPlayerIndex, state.round, state.phase, state.moveHistory.length]);
+
   const handleCellClick = (row: number, col: number) => {
     if (!isMyTurn) return;
     if (state.board[row * boardSize + col] !== 0) return;
+    clearHint();
     void dispatchAction({
       type: 'PLACE_MARK',
       playerId: actingPlayerId,
       row,
       col,
     });
+  };
+
+  // On-demand tactical hint — NEVER runs during render, computed strictly on tap!
+  const handleRequestHint = () => {
+    if (!isMyTurn || state.phase !== 'playing') return;
+    const simulatedState: CaroState = {
+      ...state,
+      pendingUndo: null,
+      players: state.players.map((p, idx) =>
+        idx === state.currentPlayerIndex ? { ...p, isBot: true } : p,
+      ),
+    };
+    const suggestion = getNextCaroBotAction(simulatedState);
+    if (!suggestion || suggestion.type !== 'PLACE_MARK') return;
+
+    clearHint();
+    setTacticalHint({ row: suggestion.row, col: suggestion.col });
+    soundManager.playCorrect();
+    hintTimerRef.current = window.setTimeout(() => {
+      hintTimerRef.current = null;
+      setTacticalHint(null);
+    }, 3500);
   };
 
   const handleToggleFullscreen = async () => {
@@ -491,6 +538,8 @@ export function CaroGame({
                 const cellKey = `${row},${col}`;
                 const isLast =
                   state.lastMove?.row === row && state.lastMove?.col === col;
+                const isHintCell =
+                  cell === 0 && tacticalHint?.row === row && tacticalHint?.col === col;
                 const isWinningCell = winningSet.has(cellKey);
                 const isHoshi = boardSize === 15 && HOSHI_15.has(cellKey);
                 const clickable = isMyTurn && cell === 0;
@@ -509,18 +558,33 @@ export function CaroGame({
                     } ${
                       isWinningCell
                         ? 'bg-amber-200/85 ring-2 ring-inset ring-amber-400 z-10'
-                        : isLast
-                          ? 'bg-rose-100/75'
-                          : ''
+                        : isHintCell
+                          ? 'bg-emerald-400/25 ring-2 ring-inset ring-emerald-500 z-10'
+                          : isLast
+                            ? 'bg-rose-100/75'
+                            : ''
                     }`}
                   >
+                    {/* Glowing emerald crosshair ring for on-demand tactical hint */}
+                    {isHintCell && (
+                      <>
+                        <span className="pointer-events-none absolute inset-0 rounded-sm ring-2 ring-emerald-400 anim-cell-ripple" />
+                        <span
+                          style={{ fontSize: `${Math.max(10, pieceFontPx - 1)}px` }}
+                          className="pointer-events-none relative z-10 font-black text-emerald-600 animate-pulse drop-shadow-xs"
+                        >
+                          ⊕
+                        </span>
+                      </>
+                    )}
+
                     {/* Subtle star point (hoshi) on empty intersections */}
-                    {isHoshi && cell === 0 && (
+                    {isHoshi && cell === 0 && !isHintCell && (
                       <span className="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-[#B98552]/55 pointer-events-none" />
                     )}
 
                     {/* Ghost hover preview when it's your turn */}
-                    {clickable && (
+                    {clickable && !isHintCell && (
                       <span
                         style={{ fontSize: `${pieceFontPx}px` }}
                         className="opacity-0 group-hover:opacity-35 transition-opacity pointer-events-none"
@@ -613,6 +677,13 @@ export function CaroGame({
               </div>
             ))}
           </div>
+
+          {/* Tactical Hint Toast Pill */}
+          {tacticalHint && state.phase === 'playing' && (
+            <div className="pointer-events-none absolute top-2 left-1/2 -translate-x-1/2 z-30 px-3 py-1 rounded-full bg-emerald-600/95 border border-emerald-200 text-white text-[11px] font-black shadow-lg whitespace-nowrap animate-pop-in">
+              💡 Gợi ý: Ô hàng {tacticalHint.row + 1}, cột {tacticalHint.col + 1}
+            </div>
+          )}
 
           {/* Toast Error */}
           {toastError && (
@@ -745,7 +816,18 @@ export function CaroGame({
           )}
 
           {/* Quick Action Buttons */}
-          <div className="grid grid-cols-3 gap-1 sm:gap-1.5 shrink-0">
+          <div className={`grid ${isMyTurn ? 'grid-cols-4' : 'grid-cols-3'} gap-1 sm:gap-1.5 shrink-0`}>
+            {isMyTurn && (
+              <button
+                type="button"
+                onClick={handleRequestHint}
+                className="py-1.5 sm:py-2 px-1 rounded-xl border border-emerald-400 bg-emerald-500 hover:bg-emerald-600 text-white text-[10px] sm:text-xs font-black flex items-center justify-center gap-0.5 transition cursor-pointer"
+                title="Gợi ý nước cờ mạnh nhất"
+              >
+                <Lightbulb className="w-3 h-3 shrink-0 text-amber-200" />
+                <span className="truncate">Gợi ý</span>
+              </button>
+            )}
             <button
               type="button"
               disabled={!canRequestUndo}

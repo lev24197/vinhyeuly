@@ -6,6 +6,7 @@ import {
   getAvatarById,
   getConnect4Cell,
   getConnect4CurrentPlayer,
+  getNextConnect4BotAction,
   type Connect4Action,
   type Connect4State,
   type ReactionEmoji,
@@ -21,6 +22,7 @@ import {
   HelpCircle,
   History,
   Home,
+  Lightbulb,
   Link2,
   Maximize2,
   MessageCircleHeart,
@@ -99,6 +101,7 @@ export function Connect4Game({
     state.phase === 'playing' && currentPlayer.id === actingPlayerId;
 
   const [hoverCol, setHoverCol] = useState<number | null>(null);
+  const [hintCol, setHintCol] = useState<number | null>(null);
   const [rightTab, setRightTab] = useState<'chat' | 'logs'>('chat');
   const [chatInput, setChatInput] = useState('');
   const [showRulesModal, setShowRulesModal] = useState(false);
@@ -116,6 +119,7 @@ export function Connect4Game({
   >([]);
 
   const boardContainerRef = useRef<HTMLDivElement>(null);
+  const hintTimerRef = useRef<number | null>(null);
   const seenReactionIds = useRef<Set<string>>(
     new Set(snapshot.recentReactions.map((r) => r.id))
   );
@@ -234,9 +238,30 @@ export function Connect4Game({
     setTimeout(() => setToastError(null), 2600);
   }, []);
 
+  const clearHint = useCallback(() => {
+    if (hintTimerRef.current !== null) {
+      window.clearTimeout(hintTimerRef.current);
+      hintTimerRef.current = null;
+    }
+    setHintCol(null);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (hintTimerRef.current !== null) {
+        window.clearTimeout(hintTimerRef.current);
+      }
+    };
+  }, []);
+
+  useEffect(() => {
+    clearHint();
+  }, [state.currentPlayerIndex, state.round, state.phase, state.moveCount, clearHint]);
+
   const dispatchAction = useCallback(
     async (action: Connect4Action) => {
       if (isSubmitting) return;
+      clearHint();
       setIsSubmitting(true);
       try {
         const res = await onAction(action);
@@ -247,8 +272,29 @@ export function Connect4Game({
         setIsSubmitting(false);
       }
     },
-    [isSubmitting, onAction, showToast]
+    [isSubmitting, onAction, showToast, clearHint]
   );
+
+  // On-demand tactical hint — NEVER runs during render, computed strictly on tap!
+  const handleRequestHint = () => {
+    if (!isMyTurn || state.phase !== 'playing' || isSubmitting) return;
+    const simulatedState: Connect4State = {
+      ...state,
+      players: state.players.map((p, idx) =>
+        idx === state.currentPlayerIndex ? { ...p, isBot: true } : p
+      ),
+    };
+    const suggestion = getNextConnect4BotAction(simulatedState);
+    if (!suggestion || suggestion.type !== 'DROP_DISC') return;
+
+    clearHint();
+    setHintCol(suggestion.col);
+    soundManager.playCorrect();
+    hintTimerRef.current = window.setTimeout(() => {
+      hintTimerRef.current = null;
+      setHintCol(null);
+    }, 3500);
+  };
 
   const handleDropInCol = (col: number) => {
     if (!isMyTurn || isSubmitting) return;
@@ -447,6 +493,13 @@ export function Connect4Game({
             ))}
           </div>
 
+          {/* Tactical Hint Floating Badge */}
+          {hintCol !== null && state.phase === 'playing' && (
+            <div className="pointer-events-none absolute top-2 left-1/2 -translate-x-1/2 z-30 px-3 py-1 rounded-full bg-emerald-600/95 border border-emerald-200 text-white text-[11px] font-black shadow-lg whitespace-nowrap animate-pop-in">
+              💡 Thả cột #{hintCol + 1}
+            </div>
+          )}
+
           {/* Column Hover/Tap Drop Indicator Strip */}
           <div
             style={{ width: boardSize.width }}
@@ -461,6 +514,7 @@ export function Connect4Game({
               );
               const playable = isMyTurn && dropRow >= 0;
               const isHovered = hoverCol === col && playable;
+              const isHintedCol = hintCol === col && playable;
 
               return (
                 <button
@@ -475,7 +529,11 @@ export function Connect4Game({
                     playable ? 'cursor-pointer' : 'cursor-default opacity-25'
                   }`}
                 >
-                  {isHovered ? (
+                  {isHintedCol ? (
+                    <span className="w-4 h-4 [@media(min-height:520px)]:w-6 [@media(min-height:520px)]:h-6 rounded-full shadow-md border-2 border-emerald-100 bg-gradient-to-br from-emerald-400 to-teal-600 flex items-center justify-center animate-bounce">
+                      <ChevronDown className="w-3 h-3 text-white stroke-[3]" />
+                    </span>
+                  ) : isHovered ? (
                     <span
                       className={`w-4 h-4 [@media(min-height:520px)]:w-6 [@media(min-height:520px)]:h-6 rounded-full shadow-md border-2 border-white flex items-center justify-center animate-bounce ${
                         currentPlayer.mark === 1
@@ -508,6 +566,7 @@ export function Connect4Game({
                 );
                 const playable = isMyTurn && colDropRow >= 0 && !isSubmitting;
                 const isColHovered = hoverCol === col && playable;
+                const isHintedCol = hintCol === col && playable;
 
                 return (
                   <button
@@ -520,7 +579,13 @@ export function Connect4Game({
                     aria-label={`Cột ${col + 1}`}
                     className={`grid grid-rows-6 gap-1 sm:gap-1.5 h-full w-full rounded-xl p-0.5 transition focus:outline-none touch-manipulation ${
                       playable ? 'cursor-pointer' : 'cursor-default'
-                    } ${isColHovered ? 'bg-white/15' : ''}`}
+                    } ${
+                      isHintedCol
+                        ? 'bg-emerald-400/25 ring-2 ring-emerald-300'
+                        : isColHovered
+                          ? 'bg-white/15'
+                          : ''
+                    }`}
                   >
                     {Array.from({ length: state.rows }, (_, row) => {
                       const cell = getConnect4Cell(state.board, row, col, state.cols);
@@ -529,6 +594,8 @@ export function Connect4Game({
                         state.lastMove?.row === row && state.lastMove?.col === col;
                       const isPreviewTarget =
                         isColHovered && hoveredDropRow === row && cell === 0;
+                      const isHintLanding =
+                        isHintedCol && colDropRow === row && cell === 0;
 
                       return (
                         <div
@@ -539,11 +606,13 @@ export function Connect4Game({
                           <div
                             className={`w-full h-full aspect-square max-w-full max-h-full rounded-full relative flex items-center justify-center transition ${
                               cell === 0
-                                ? isPreviewTarget
-                                  ? currentPlayer.mark === 1
-                                    ? 'bg-rose-200/90 ring-2 ring-rose-300 shadow-inner'
-                                    : 'bg-amber-200/90 ring-2 ring-amber-300 shadow-inner'
-                                  : 'bg-[#FFF8F3] shadow-[inset_0_3px_6px_rgba(45,27,46,0.28)]'
+                                ? isHintLanding
+                                  ? 'bg-emerald-300/90 ring-2 ring-emerald-400 anim-cell-ripple shadow-inner'
+                                  : isPreviewTarget
+                                    ? currentPlayer.mark === 1
+                                      ? 'bg-rose-200/90 ring-2 ring-rose-300 shadow-inner'
+                                      : 'bg-amber-200/90 ring-2 ring-amber-300 shadow-inner'
+                                    : 'bg-[#FFF8F3] shadow-[inset_0_3px_6px_rgba(45,27,46,0.28)]'
                                 : 'bg-[#FFF8F3] shadow-[inset_0_2px_4px_rgba(45,27,46,0.2)]'
                             }`}
                           >
@@ -627,21 +696,35 @@ export function Connect4Game({
               </div>
             </div>
 
-            <button
-              type="button"
-              disabled={isSubmitting}
-              onClick={() =>
-                void dispatchAction({
-                  type: 'REMATCH',
-                  playerId: actingPlayerId,
-                })
-              }
-              title="Chơi ván mới"
-              className="arcade-btn-3d inline-flex items-center gap-1 px-2 py-1 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 font-black text-[10px] sm:text-[11px] transition cursor-pointer shrink-0"
-            >
-              <RotateCcw className="w-3 h-3" />
-              Ván mới
-            </button>
+            <div className="flex items-center gap-1 shrink-0">
+              {isMyTurn && state.phase === 'playing' && (
+                <button
+                  type="button"
+                  disabled={isSubmitting}
+                  onClick={handleRequestHint}
+                  title="Gợi ý cột thả xu tốt nhất"
+                  className="inline-flex items-center gap-0.5 px-2 py-1 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-black text-[10px] sm:text-[11px] transition cursor-pointer shrink-0"
+                >
+                  <Lightbulb className="w-3 h-3 text-amber-200" />
+                  Gợi ý
+                </button>
+              )}
+              <button
+                type="button"
+                disabled={isSubmitting}
+                onClick={() =>
+                  void dispatchAction({
+                    type: 'REMATCH',
+                    playerId: actingPlayerId,
+                  })
+                }
+                title="Chơi ván mới"
+                className="arcade-btn-3d inline-flex items-center gap-1 px-2 py-1 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 font-black text-[10px] sm:text-[11px] transition cursor-pointer shrink-0"
+              >
+                <RotateCcw className="w-3 h-3" />
+                Ván mới
+              </button>
+            </div>
           </div>
 
           {/* 2 Player Scorecards */}

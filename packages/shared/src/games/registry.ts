@@ -40,7 +40,8 @@ export type GameId =
   | 'dotsboxes'
   | 'hangman'
   | 'game2048'
-  | 'truthordare';
+  | 'truthordare'
+  | 'minisoccer';
 
 export const ALL_GAME_IDS: readonly GameId[] = [
   'monopoly',
@@ -85,6 +86,7 @@ export const ALL_GAME_IDS: readonly GameId[] = [
   'hangman',
   'game2048',
   'truthordare',
+  'minisoccer',
 ] as const;
 
 export type GameCategory = 'card' | 'board' | 'folk' | 'arcade' | 'couple';
@@ -851,6 +853,23 @@ export const COUPLE_GAMES: CoupleGameMeta[] = [
     accentFrom: '#FF6B8B',
     accentTo: '#A855F7',
     tags: ['Quay chai 3D', '132+ thẻ cặp đôi', 'Tự thêm thẻ riêng'],
+  },
+  {
+    id: 'minisoccer',
+    name: 'Bóng Đá Mini 60fps',
+    subtitle: 'Sân Cỏ Neon • Sút Mạnh & Tăng Tốc',
+    description:
+      'Đấu trường bóng đá mini 2 người 60fps siêu mượt! Kéo tay điều khiển tiền đạo, kích hoạt Sút Mạnh ⚡ ghi bàn mãn nhãn và ăn tim 💖 tăng tốc giữa sân!',
+    emoji: '⚽',
+    status: 'available',
+    playersLabel: '2 người (đấu Bot hoặc Online)',
+    durationLabel: '2 – 4 phút',
+    minPlayers: 2,
+    maxPlayers: 2,
+    category: 'arcade',
+    accentFrom: '#10B981',
+    accentTo: '#06B6D4',
+    tags: ['60fps siêu mượt', 'Sút Mạnh Dash', 'Vật phẩm tăng tốc'],
   },
 ];
 

@@ -8,6 +8,7 @@ import {
   findGeneral,
   getAvatarById,
   getLegalXiangqiMoves,
+  getNextXiangqiBotAction,
   type ReactionEmoji,
   type ReactionEvent,
   type RoomSnapshot,
@@ -24,6 +25,7 @@ import {
   Flag,
   HelpCircle,
   Home,
+  Lightbulb,
   Link2,
   Maximize2,
   MessageCircleHeart,
@@ -71,6 +73,34 @@ const VIET_SHORT_LABEL: Record<XiangqiPieceType, string> = {
   soldier: 'Tốt',
 };
 
+const XIANGQI_PIECE_VALUE: Record<XiangqiPieceType, number> = {
+  general: 0,
+  chariot: 9,
+  cannon: 5,
+  horse: 4,
+  advisor: 2,
+  elephant: 2,
+  soldier: 1,
+};
+
+const XIANGQI_INITIAL_COUNTS: Record<Exclude<XiangqiPieceType, 'general'>, number> = {
+  chariot: 2,
+  cannon: 2,
+  horse: 2,
+  advisor: 2,
+  elephant: 2,
+  soldier: 5,
+};
+
+const XIANGQI_CAPTURE_ORDER: Array<Exclude<XiangqiPieceType, 'general'>> = [
+  'chariot',
+  'cannon',
+  'horse',
+  'advisor',
+  'elephant',
+  'soldier',
+];
+
 const QUICK_REACTIONS: ReactionEmoji[] = ['❤️', '🔥', '😂', '😱', '😘', '🎉'];
 
 const MARKER_POINTS: Array<[number, number]> = [
@@ -115,6 +145,13 @@ export function XiangqiGame({
   onLeave,
 }: XiangqiGameProps) {
   const [selectedCell, setSelectedCell] = useState<{ row: number; col: number } | null>(null);
+  const [tacticalHint, setTacticalHint] = useState<{
+    fromRow: number;
+    fromCol: number;
+    toRow: number;
+    toCol: number;
+    label: string;
+  } | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [showRules, setShowRules] = useState(false);
@@ -126,6 +163,8 @@ export function XiangqiGame({
     Array<ReactionEvent & { leftPct: number }>
   >([]);
   const [unreadChat, setUnreadChat] = useState(0);
+
+  const hintTimerRef = useRef<number | null>(null);
 
   const lastReactionIdRef = useRef<string | null>(null);
   const lastMoveCountRef = useRef(state.moveHistory.length);
@@ -181,9 +220,72 @@ export function XiangqiGame({
     return findGeneral(state.board, currentPlayer.side);
   }, [state.inCheck, state.board, currentPlayer]);
 
+  // O(90) captured pieces & material advantage derived directly from the board
+  const materialStats = useMemo(() => {
+    const remR: Record<Exclude<XiangqiPieceType, 'general'>, number> = {
+      chariot: 0,
+      cannon: 0,
+      horse: 0,
+      advisor: 0,
+      elephant: 0,
+      soldier: 0,
+    };
+    const remB: Record<Exclude<XiangqiPieceType, 'general'>, number> = {
+      chariot: 0,
+      cannon: 0,
+      horse: 0,
+      advisor: 0,
+      elephant: 0,
+      soldier: 0,
+    };
+    let redMat = 0;
+    let blackMat = 0;
+    for (let i = 0; i < state.board.length; i++) {
+      const sq = state.board[i];
+      if (!sq || sq.type === 'general') continue;
+      if (sq.side === 'r') {
+        remR[sq.type] += 1;
+        redMat += XIANGQI_PIECE_VALUE[sq.type];
+      } else {
+        remB[sq.type] += 1;
+        blackMat += XIANGQI_PIECE_VALUE[sq.type];
+      }
+    }
+    const capturedByRed: XiangqiPieceType[] = [];
+    const capturedByBlack: XiangqiPieceType[] = [];
+    for (const pt of XIANGQI_CAPTURE_ORDER) {
+      const missB = Math.max(0, XIANGQI_INITIAL_COUNTS[pt] - remB[pt]);
+      for (let k = 0; k < missB; k++) capturedByRed.push(pt);
+      const missR = Math.max(0, XIANGQI_INITIAL_COUNTS[pt] - remR[pt]);
+      for (let k = 0; k < missR; k++) capturedByBlack.push(pt);
+    }
+    return {
+      capturedByRed,
+      capturedByBlack,
+      balance: redMat - blackMat,
+    };
+  }, [state.board]);
+
+  const clearHint = () => {
+    if (hintTimerRef.current !== null) {
+      window.clearTimeout(hintTimerRef.current);
+      hintTimerRef.current = null;
+    }
+    setTacticalHint(null);
+  };
+
+  useEffect(() => {
+    return () => {
+      if (hintTimerRef.current !== null) {
+        window.clearTimeout(hintTimerRef.current);
+      }
+    };
+  }, []);
+
   useEffect(() => {
     setSelectedCell(null);
-  }, [state.currentPlayerIndex, state.roundNumber, state.phase]);
+    clearHint();
+  }, [state.currentPlayerIndex, state.roundNumber, state.phase, state.moveHistory.length]);
 
   useEffect(() => {
     if (state.moveHistory.length > lastMoveCountRef.current) {
@@ -256,6 +358,7 @@ export function XiangqiGame({
 
   const dispatchAction = async (action: XiangqiAction) => {
     if (busy) return;
+    clearHint();
     setBusy(true);
     setActionError(null);
     try {
@@ -266,6 +369,41 @@ export function XiangqiGame({
     } finally {
       setBusy(false);
     }
+  };
+
+  // On-demand tactical hint — NEVER runs during render, computed strictly on tap!
+  const handleRequestHint = () => {
+    if (!isMyTurn || isGameOver || busy) return;
+    const simulatedState: XiangqiState = {
+      ...state,
+      players: state.players.map((p, idx) =>
+        idx === state.currentPlayerIndex ? { ...p, isBot: true } : p,
+      ),
+    };
+    const suggestion = getNextXiangqiBotAction(simulatedState);
+    if (!suggestion || suggestion.type !== 'move') return;
+
+    const moving = state.board[suggestion.fromRow * XIANGQI_COLS + suggestion.fromCol];
+    const target = state.board[suggestion.toRow * XIANGQI_COLS + suggestion.toCol];
+    const pieceLabel = moving ? VIET_SHORT_LABEL[moving.type] : 'Quân';
+    const targetDesc = target
+      ? `ăn ${VIET_SHORT_LABEL[target.type]} (cột ${suggestion.toCol + 1})`
+      : `ô (${suggestion.toCol + 1}, ${XIANGQI_ROWS - suggestion.toRow})`;
+
+    clearHint();
+    setSelectedCell({ row: suggestion.fromRow, col: suggestion.fromCol });
+    setTacticalHint({
+      fromRow: suggestion.fromRow,
+      fromCol: suggestion.fromCol,
+      toRow: suggestion.toRow,
+      toCol: suggestion.toCol,
+      label: `${pieceLabel} (cột ${suggestion.fromCol + 1}) → ${targetDesc}`,
+    });
+    soundManager.playCorrect();
+    hintTimerRef.current = window.setTimeout(() => {
+      hintTimerRef.current = null;
+      setTacticalHint(null);
+    }, 3500);
   };
 
   const handlePointClick = (row: number, col: number) => {
@@ -768,8 +906,55 @@ export function XiangqiGame({
                   </g>
                 );
               })}
+
+              {/* On-Demand Tactical Hint Overlay (pulsing emerald from -> to guide) */}
+              {tacticalHint && !isGameOver && (() => {
+                const fromPt = coordToSvg(tacticalHint.fromRow, tacticalHint.fromCol, flipped);
+                const toPt = coordToSvg(tacticalHint.toRow, tacticalHint.toCol, flipped);
+                return (
+                  <g className="pointer-events-none">
+                    <line
+                      x1={fromPt.x}
+                      y1={fromPt.y}
+                      x2={toPt.x}
+                      y2={toPt.y}
+                      stroke="#10B981"
+                      strokeWidth="4"
+                      strokeDasharray="7 5"
+                      strokeLinecap="round"
+                      strokeOpacity="0.92"
+                    />
+                    <circle
+                      cx={fromPt.x}
+                      cy={fromPt.y}
+                      r={24.5}
+                      fill="rgba(16,185,129,0.22)"
+                      stroke="#34D399"
+                      strokeWidth="3.2"
+                      strokeDasharray="5 3"
+                    />
+                    <circle
+                      cx={toPt.x}
+                      cy={toPt.y}
+                      r={24.5}
+                      fill="rgba(16,185,129,0.3)"
+                      stroke="#10B981"
+                      strokeWidth="3.6"
+                      className="anim-cell-ripple"
+                      style={{ transformBox: 'fill-box', transformOrigin: 'center' }}
+                    />
+                  </g>
+                );
+              })()}
             </svg>
           </div>
+
+          {/* Tactical Hint Toast Pill */}
+          {tacticalHint && !isGameOver && (
+            <div className="pointer-events-none absolute top-2 left-1/2 -translate-x-1/2 z-30 px-3 py-1 rounded-full bg-emerald-600/95 border border-emerald-200/80 text-white text-[11px] font-black shadow-xl whitespace-nowrap animate-pop-in">
+              💡 Gợi ý: {tacticalHint.label}
+            </div>
+          )}
 
           {/* Floating Reactions */}
           <div className="pointer-events-none absolute inset-0 overflow-hidden z-30">
@@ -836,6 +1021,10 @@ export function XiangqiGame({
             const avatar = getAvatarById(p.avatarId);
             const active = state.phase === 'playing' && currentPlayer?.id === p.id;
             const isRedSide = p.side === 'r';
+            const advantage = isRedSide ? materialStats.balance : -materialStats.balance;
+            const capturedList = isRedSide
+              ? materialStats.capturedByRed
+              : materialStats.capturedByBlack;
             return (
               <div
                 key={p.id}
@@ -857,8 +1046,13 @@ export function XiangqiGame({
                         </span>
                         <span className="truncate">{p.name}</span>
                       </div>
-                      <div className="text-[9px] text-amber-200/80 font-bold">
-                        {isRedSide ? 'Quân Đỏ (Đi trước)' : 'Quân Đen'}
+                      <div className="text-[9px] text-amber-200/80 font-bold flex items-center gap-1">
+                        <span>{isRedSide ? 'Quân Đỏ' : 'Quân Đen'}</span>
+                        {advantage > 0 && (
+                          <span className="px-1 py-0.2 rounded-full bg-emerald-500/25 border border-emerald-300/45 text-emerald-200 font-black">
+                            +{advantage}
+                          </span>
+                        )}
                       </div>
                     </div>
                   </div>
@@ -866,12 +1060,12 @@ export function XiangqiGame({
                     {state.scores[p.id] ?? 0}
                   </div>
                 </div>
-                {p.captured.length > 0 && (
-                  <div className="mt-1 flex flex-wrap gap-1">
-                    {p.captured.slice(-8).map((cap, i) => (
+                {capturedList.length > 0 && (
+                  <div className="mt-1 flex flex-wrap gap-0.5">
+                    {capturedList.slice(0, 10).map((cap, i) => (
                       <span
                         key={`${cap}-${i}`}
-                        className={`px-1 rounded text-[10px] font-black ${
+                        className={`px-1 rounded text-[10px] font-black leading-tight ${
                           isRedSide
                             ? 'bg-slate-800 text-slate-200 border border-slate-500/60'
                             : 'bg-rose-950/90 text-rose-200 border border-rose-400/50'
@@ -920,6 +1114,18 @@ export function XiangqiGame({
           <div className="flex items-center gap-1.5">
             {state.phase === 'playing' ? (
               <>
+                {isMyTurn && (
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={handleRequestHint}
+                    className="px-2.5 py-1.5 rounded-xl bg-emerald-500/25 hover:bg-emerald-500/40 border border-emerald-300/50 text-emerald-100 font-extrabold text-[11px] inline-flex items-center justify-center gap-1 transition cursor-pointer shrink-0"
+                    title="Gợi ý nước đi chiến thuật tốt nhất"
+                  >
+                    <Lightbulb className="w-3.5 h-3.5 text-amber-300" />
+                    Gợi ý
+                  </button>
+                )}
                 <button
                   type="button"
                   disabled={busy}

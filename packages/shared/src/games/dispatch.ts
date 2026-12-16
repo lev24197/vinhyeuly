@@ -383,6 +383,15 @@ import {
   type TruthOrDareSettings,
   type TruthOrDareState,
 } from './truthordare/index.js';
+import {
+  DEFAULT_MINI_SOCCER_SETTINGS,
+  applyMiniSoccerAction,
+  createInitialMiniSoccerState,
+  getNextMiniSoccerBotAction,
+  type MiniSoccerAction,
+  type MiniSoccerSettings,
+  type MiniSoccerState,
+} from './minisoccer/index.js';
 
 export interface GameActionResult<TState = unknown> {
   state: TState;
@@ -1520,6 +1529,27 @@ registerGameEngine<TruthOrDareState, TruthOrDareAction, TruthOrDareSettings>({
       return bot ? bot.id : null;
     }
     return null;
+  },
+  isGameOver: (state) => state.phase === 'game_over',
+});
+
+// 43. Bóng Đá Mini 60fps (Neon Stadium Top-Down Soccer Duel)
+registerGameEngine<MiniSoccerState, MiniSoccerAction, MiniSoccerSettings>({
+  id: 'minisoccer',
+  minPlayers: 2,
+  maxPlayers: 2,
+  getDefaultSettings: () => ({ ...DEFAULT_MINI_SOCCER_SETTINGS }),
+  createInitialState: (players, settings, rng = defaultRng) =>
+    createInitialMiniSoccerState(players, settings, rng),
+  applyAction: (state, action, rng = defaultRng) =>
+    applyMiniSoccerAction(state, action, rng),
+  getNextBotAction: (state) => getNextMiniSoccerBotAction(state),
+  getPendingBotPlayerId: (state) => {
+    if (state.phase === 'game_over') return null;
+    const botPlayer = state.players.find((p) => p.isBot);
+    if (!botPlayer) return null;
+    if (state.phase === 'goal_pause') return botPlayer.id;
+    return state.players.every((p) => p.isBot) ? state.players[0].id : null;
   },
   isGameOver: (state) => state.phase === 'game_over',
 });

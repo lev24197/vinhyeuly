@@ -8,6 +8,7 @@ import {
   formatUnoCardSymbol,
   getAvatarById,
   getCurrentUnoPlayer,
+  getNextUnoBotAction,
   getUnoPlayer,
   getUnoTopDiscard,
   type ReactionEmoji,
@@ -27,6 +28,7 @@ import {
   HelpCircle,
   History,
   Home,
+  Lightbulb,
   Link2,
   Maximize2,
   MessageCircleHeart,
@@ -74,6 +76,7 @@ function UnoCardFace({
   playable = false,
   dimmed = false,
   highlightDrawn = false,
+  highlightHint = false,
   onClick,
 }: {
   card: UnoCard;
@@ -81,6 +84,7 @@ function UnoCardFace({
   playable?: boolean;
   dimmed?: boolean;
   highlightDrawn?: boolean;
+  highlightHint?: boolean;
   onClick?: () => void;
 }) {
   const symbol = formatUnoCardSymbol(card.value);
@@ -102,7 +106,9 @@ function UnoCardFace({
           : dimmed
           ? 'opacity-55 cursor-default'
           : 'cursor-default'
-      } ${highlightDrawn ? 'ring-3 ring-amber-400 animate-pulse' : ''}`}
+      } ${highlightDrawn ? 'ring-3 ring-amber-400 animate-pulse' : ''} ${
+        highlightHint ? 'ring-4 ring-amber-300 -translate-y-3 scale-105 z-30 anim-cell-ripple' : ''
+      }`}
     >
       {/* Inner UNO Diagonal Oval */}
       <div
@@ -138,10 +144,10 @@ function UnoCardFace({
         {symbol}
       </span>
 
-      {/* Highlight Badge for Newly Drawn Playable Card */}
-      {highlightDrawn && (
+      {/* Highlight Badge for Newly Drawn Playable Card or Smart Hint */}
+      {(highlightDrawn || highlightHint) && (
         <span className="absolute top-0.5 right-0.5 text-[8px] font-black px-1 py-0.2 rounded-md bg-amber-300 text-[#2D1B2E] shadow-xs">
-          Mới
+          {highlightHint ? '💡' : 'Mới'}
         </span>
       )}
     </button>
@@ -174,6 +180,9 @@ export function UnoGame({
   const [toastError, setToastError] = useState<string | null>(null);
   const [pendingWildCard, setPendingWildCard] = useState<UnoCard | null>(null);
   const [activeBanner, setActiveBanner] = useState<string | null>(null);
+  const [hintCardId, setHintCardId] = useState<string | null>(null);
+  const [hintDraw, setHintDraw] = useState(false);
+  const [hintToast, setHintToast] = useState<string | null>(null);
   const [revealedLocalPlayerId, setRevealedLocalPlayerId] = useState<string | null>(null);
   const [floatingReactions, setFloatingReactions] = useState<
     Array<ReactionEvent & { leftPct: number }>
@@ -186,6 +195,7 @@ export function UnoGame({
   );
   const prevTurnCount = useRef<number>(state.turnCount);
   const prevWinnerId = useRef<string | null>(null);
+  const hintTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const humanPlayers = useMemo(
     () => state.players.filter((p) => !p.isBot),
@@ -216,10 +226,19 @@ export function UnoGame({
     !currentPlayer.isBot &&
     revealedLocalPlayerId !== actingPlayer.id;
 
-  // Reset wild picker when turn changes
+  // Reset wild picker & smart hint when turn changes
   useEffect(() => {
     setPendingWildCard(null);
+    setHintCardId(null);
+    setHintDraw(false);
+    setHintToast(null);
   }, [state.turnCount, state.currentPlayerIndex, state.round]);
+
+  useEffect(() => {
+    return () => {
+      if (hintTimerRef.current) clearTimeout(hintTimerRef.current);
+    };
+  }, []);
 
   // Fullscreen status sync
   useEffect(() => {
@@ -239,14 +258,18 @@ export function UnoGame({
     }
   }, [state.turnCount, state.lastBanner]);
 
-  // Dramatic banner auto-fade
+  // Dramatic 1.45s combo callout ribbon auto-fade (enhanced labels for +4 / Reverse / UNO)
   useEffect(() => {
     if (!state.lastBanner) {
       setActiveBanner(null);
       return;
     }
-    setActiveBanner(state.lastBanner);
-    const t = setTimeout(() => setActiveBanner(null), 2600);
+    let formatted = state.lastBanner;
+    if (formatted.includes('+4')) formatted = '⚡ +4 CHÍ MẠNG!';
+    else if (formatted.toLowerCase().includes('đổi chiều')) formatted = '🔄 ĐỔI CHIỀU!';
+    else if (formatted.includes('UNO!') && !formatted.includes('BẮT')) formatted = '🎯 UNO!';
+    setActiveBanner(formatted);
+    const t = setTimeout(() => setActiveBanner(null), 1450);
     return () => clearTimeout(t);
   }, [state.lastBanner, state.turnCount]);
 
@@ -418,6 +441,49 @@ export function UnoGame({
   const canDrawFromPile = isMyTurn && state.drawnPlayableCardId === null;
   const mustDrawNow = canDrawFromPile && playableIds.size === 0;
 
+  // On-demand 1-tap Smart Hint (computed ONLY on click — zero render overhead!)
+  const handleSmartHint = () => {
+    if (!isMyTurn || state.phase !== 'playing') return;
+    const simulatedState: UnoState = {
+      ...state,
+      players: state.players.map((p) =>
+        p.id === actingPlayer.id ? { ...p, isBot: true } : p
+      ),
+    };
+    const suggested = getNextUnoBotAction(simulatedState);
+    if (hintTimerRef.current) clearTimeout(hintTimerRef.current);
+    setHintCardId(null);
+    setHintDraw(false);
+
+    if (suggested?.type === 'PLAY_CARD') {
+      const card = actingPlayer.hand.find((c) => c.id === suggested.cardId);
+      setHintCardId(suggested.cardId);
+      const sym = card ? formatUnoCardSymbol(card.value) : '';
+      const colorMeta = card && card.color !== 'wild' ? UNO_COLOR_META[card.color] : null;
+      const wildPick = suggested.chosenColor ? UNO_COLOR_META[suggested.chosenColor] : null;
+      setHintToast(
+        `💡 Gợi ý: Đánh ${sym}${colorMeta ? ` ${colorMeta.emoji}` : ''}${
+          wildPick ? ` → chọn màu ${wildPick.name} ${wildPick.emoji}` : ''
+        }!`
+      );
+    } else if (suggested?.type === 'CALL_UNO') {
+      setHintToast('💡 Gợi ý: Bấm ngay nút UNO! kẻo bị bắt lỗi!');
+    } else if (suggested?.type === 'CATCH_UNO') {
+      setHintToast('💡 Gợi ý: Bấm 😈 Bắt Lỗi UNO! đối thủ ngay!');
+    } else if (suggested?.type === 'PASS_AFTER_DRAW') {
+      setHintToast('💡 Gợi ý: Chọn Giữ & Bỏ Qua →');
+    } else {
+      setHintDraw(true);
+      setHintToast('💡 Gợi ý: Bấm Nọc để rút bài!');
+    }
+
+    hintTimerRef.current = setTimeout(() => {
+      setHintCardId(null);
+      setHintDraw(false);
+      setHintToast(null);
+    }, 3500);
+  };
+
   // Dynamic negative margin so large hands always stay cleanly inside landscape viewports
   const handOverlapClass =
     actingPlayer.hand.length >= 13
@@ -549,6 +615,13 @@ export function UnoGame({
       {toastError && (
         <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 px-3.5 py-2 rounded-2xl bg-red-600 text-white font-extrabold text-xs shadow-xl animate-pop-in">
           ⚠️ {toastError}
+        </div>
+      )}
+
+      {/* Smart Hint Toast */}
+      {hintToast && !toastError && (
+        <div className="pointer-events-none fixed top-12 left-1/2 -translate-x-1/2 z-40 px-3.5 py-1.5 rounded-2xl bg-slate-950/95 border border-amber-300/80 text-amber-100 font-black text-xs shadow-xl anim-tile-pop max-w-[90vw] truncate">
+          {hintToast}
         </div>
       )}
 
@@ -690,8 +763,8 @@ export function UnoGame({
               }
               className={`relative w-[62px] h-[90px] [@media(min-height:520px)]:w-[86px] [@media(min-height:520px)]:h-[126px] rounded-xl [@media(min-height:520px)]:rounded-2xl border-[2.5px] [@media(min-height:520px)]:border-[3px] border-white bg-gradient-to-br from-[#2D1B2E] via-[#4C1D3D] to-[#1F1228] shadow-xl flex flex-col items-center justify-center transition-all ${
                 canDrawFromPile
-                  ? mustDrawNow || state.pendingDrawCount > 0
-                    ? 'cursor-pointer ring-3 ring-amber-400 scale-105 hover:scale-110 animate-pulse'
+                  ? hintDraw || mustDrawNow || state.pendingDrawCount > 0
+                    ? 'cursor-pointer ring-4 ring-amber-300 scale-105 hover:scale-110 animate-pulse'
                     : 'cursor-pointer hover:-translate-y-1 hover:ring-2 hover:ring-rose-300'
                   : 'opacity-80 cursor-default'
               }`}
@@ -807,18 +880,31 @@ export function UnoGame({
               </span>
             </div>
 
-            <div className="text-[10px] sm:text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-white/12 text-white truncate">
-              {state.phase === 'game_over'
-                ? '🏆 Ván đấu kết thúc!'
-                : isMyTurn
-                ? state.pendingDrawCount > 0
-                  ? `⚡ Chồng +2 hoặc bấm Nọc rút +${state.pendingDrawCount} lá!`
-                  : state.drawnPlayableCardId
-                  ? '✨ Đánh lá vừa rút hoặc chọn Giữ & Bỏ Qua!'
-                  : playableIds.size > 0
-                  ? '✨ Lượt của bạn! Chọn lá phát sáng để đánh'
-                  : '🃏 Không có lá khớp — bấm Nọc để rút 1 lá!'
-                : `⏳ Đang chờ ${currentPlayer.name}...`}
+            <div className="flex items-center gap-1.5 min-w-0">
+              {isMyTurn && state.phase === 'playing' && (
+                <button
+                  type="button"
+                  onClick={handleSmartHint}
+                  title="Gợi ý lá bài tối ưu"
+                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-300 hover:bg-amber-200 text-[#2D1B2E] font-black text-[10px] sm:text-xs shadow-xs active:scale-95 transition cursor-pointer shrink-0"
+                >
+                  <Lightbulb className="w-3 h-3 text-amber-800" />
+                  <span>Gợi ý</span>
+                </button>
+              )}
+              <div className="text-[10px] sm:text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-white/12 text-white truncate">
+                {state.phase === 'game_over'
+                  ? '🏆 Ván đấu kết thúc!'
+                  : isMyTurn
+                  ? state.pendingDrawCount > 0
+                    ? `⚡ Chồng +2 hoặc bấm Nọc rút +${state.pendingDrawCount} lá!`
+                    : state.drawnPlayableCardId
+                    ? '✨ Đánh lá vừa rút hoặc chọn Giữ & Bỏ Qua!'
+                    : playableIds.size > 0
+                    ? '✨ Lượt của bạn! Chọn lá phát sáng để đánh'
+                    : '🃏 Không có lá khớp — bấm Nọc để rút 1 lá!'
+                  : `⏳ Đang chờ ${currentPlayer.name}...`}
+              </div>
             </div>
 
             {/* Ultra-compact mobile reactions */}
@@ -870,6 +956,7 @@ export function UnoGame({
                       playable={isPlayable}
                       dimmed={isMyTurn && !isPlayable}
                       highlightDrawn={state.drawnPlayableCardId === card.id}
+                      highlightHint={hintCardId === card.id}
                       onClick={() => handleTapHandCard(card)}
                     />
                   );

@@ -12,6 +12,7 @@ import {
   isGameId,
   isGameOver,
   type AnyGameAction,
+  type BotDifficulty,
   type ChatMessage,
   type GameId,
   type MonopolyAction,
@@ -67,12 +68,30 @@ export class LocalTransport implements GameTransport {
     }
   }
 
+  private resolveBotDifficultyMultiplier(): number {
+    let diff: unknown = this.snapshot?.settings?.botDifficulty;
+    if (diff !== 'easy' && diff !== 'normal' && diff !== 'hard') {
+      try {
+        diff =
+          typeof localStorage !== 'undefined'
+            ? localStorage.getItem('gg2d_bot_difficulty_v1')
+            : 'normal';
+      } catch {
+        diff = 'normal';
+      }
+    }
+    if (diff === 'easy') return 1.25;
+    if (diff === 'hard') return 0.85;
+    return 1;
+  }
+
   private scheduleBotIfNeeded(): void {
     this.clearBotTimer();
     if (!this.snapshot || this.snapshot.status !== 'playing' || !this.snapshot.gameState) return;
     if (!hasPendingBotTurn(this.snapshot.gameId, this.snapshot.gameState)) return;
 
-    const delayMs = getBotDelayMs(this.snapshot.gameId, this.snapshot.gameState);
+    const baseDelayMs = getBotDelayMs(this.snapshot.gameId, this.snapshot.gameState);
+    const delayMs = Math.max(400, Math.round(baseDelayMs * this.resolveBotDifficultyMultiplier()));
     this.botTimer = setTimeout(() => {
       this.botTimer = null;
       if (!this.snapshot || this.snapshot.status !== 'playing' || !this.snapshot.gameState) return;
@@ -193,11 +212,17 @@ export class LocalTransport implements GameTransport {
       return { ok: false, error: 'Chỉ đổi trò chơi khi đang ở sảnh chờ hoặc sau khi kết thúc trận.' };
     }
 
+    const preservedDifficulty = this.snapshot.settings?.botDifficulty as BotDifficulty | undefined;
+    const preservedUiLayouts = this.snapshot.settings?.uiLayouts;
     this.clearBotTimer();
     this.snapshot.gameId = gameId;
     this.snapshot.status = 'lobby';
     this.snapshot.gameState = null;
-    this.snapshot.settings = getDefaultSettingsForGame(gameId);
+    this.snapshot.settings = {
+      ...getDefaultSettingsForGame(gameId),
+      ...(preservedDifficulty ? { botDifficulty: preservedDifficulty } : {}),
+      ...(preservedUiLayouts ? { uiLayouts: preservedUiLayouts } : {}),
+    };
 
     const meta = getGameMeta(gameId);
     this.pushSystemChat(`🎮 Đã chuyển sang trò chơi ${meta.emoji} ${meta.name}!`);

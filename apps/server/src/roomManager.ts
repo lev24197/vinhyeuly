@@ -127,6 +127,10 @@ export class RoomManager {
     else if (pace === 'fast') base = 850;
     else if (pace === 'normal') base = 1500;
 
+    const diff = room.settings?.botDifficulty;
+    const diffMult = diff === 'easy' ? 1.25 : diff === 'hard' ? 0.85 : 1;
+    const tunedBase = Math.max(400, Math.round(base * diffMult));
+
     const phase =
       room.gameState && typeof room.gameState === 'object'
         ? (room.gameState as { phase?: unknown }).phase
@@ -135,9 +139,9 @@ export class RoomManager {
       room.gameId === 'memory' ||
       (typeof phase === 'string' && DRAMATIC_BOT_PHASES.has(phase))
     ) {
-      return base + 450;
+      return tunedBase + 450;
     }
-    return base;
+    return tunedBase;
   }
 
   private scheduleBotIfNeeded(room: InternalRoom): void {
@@ -331,6 +335,7 @@ export class RoomManager {
     }
 
     const preservedPace = room.settings?.gamePace;
+    const preservedDifficulty = room.settings?.botDifficulty;
     const preservedUiLayouts = room.settings?.uiLayouts;
     this.clearBotTimer(room);
     room.gameId = gameId;
@@ -339,6 +344,7 @@ export class RoomManager {
     room.settings = {
       ...getDefaultSettingsForGame(gameId),
       ...(preservedPace ? { gamePace: preservedPace } : {}),
+      ...(preservedDifficulty ? { botDifficulty: preservedDifficulty } : {}),
       ...(preservedUiLayouts ? { uiLayouts: preservedUiLayouts } : {}),
     };
 

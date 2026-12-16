@@ -6,7 +6,10 @@ import {
   classifySamLocCombo,
   formatSamLocCardLabel,
   getAvatarById,
+  getNextSamLocBotAction,
   getSamLocCardInfo,
+  getSamLocCardRank,
+  getSamLocCardSuit,
   getSamLocCurrentPlayer,
   getSamLocPlayer,
   isSamLocChatHeoMove,
@@ -17,7 +20,6 @@ import {
   type RoomSnapshot,
   type SamLocAction,
   type SamLocCombo,
-  type SamLocSortMode,
   type SamLocState,
   type TransportMode,
 } from '@couple-games/shared';
@@ -32,6 +34,7 @@ import {
   HelpCircle,
   History,
   Home,
+  Lightbulb,
   Link2,
   Maximize2,
   MessageCircleHeart,
@@ -242,7 +245,9 @@ export function SamLocGame({
     state.phase === 'bao_sam' && currentPlayer.id === actingPlayerId;
 
   const [selectedIds, setSelectedIds] = useState<number[]>([]);
-  const [sortMode, setSortMode] = useState<SamLocSortMode>('value');
+  const [sortMode, setSortMode] = useState<'value' | 'suit' | 'groups'>('value');
+  const [hintToast, setHintToast] = useState<string | null>(null);
+  const [comboRibbon, setComboRibbon] = useState<{ id: string; text: string } | null>(null);
   const [showRulesModal, setShowRulesModal] = useState(false);
   const [showChatDrawer, setShowChatDrawer] = useState(false);
   const [chatTab, setChatTab] = useState<'chat' | 'logs'>('chat');
@@ -265,6 +270,8 @@ export function SamLocGame({
   const lastPhaseRef = useRef<string>(state.phase);
   const prevLocalHumanRef = useRef<string>(actingPlayerId);
   const chatEndRef = useRef<HTMLDivElement>(null);
+  const hintTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const ribbonTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     const onFsChange = () => setIsFullscreen(Boolean(document.fullscreenElement));
@@ -287,11 +294,30 @@ export function SamLocGame({
     setSelectedIds((prev) => prev.filter((cid) => handSet.has(cid)));
   }, [actingPlayer?.hand, state.round]);
 
-  // Sound effects on plays / banners
+  // Sound effects & celebratory 1.4s combo ribbon on big plays
   useEffect(() => {
     const key = `${state.round}_${state.turnCount}`;
     if (key === lastTurnKeyRef.current) return;
     lastTurnKeyRef.current = key;
+    setHintToast(null);
+
+    let ribbonText: string | null = null;
+    if (state.lastBanner && state.lastBanner.includes('CHẶT')) {
+      ribbonText = '🔥 HÀNG CHẶT HEO!';
+    } else if (state.tableCombo?.type === 'four_of_kind') {
+      ribbonText = '⚡ TỨ QUÝ!';
+    } else if (state.tableCombo?.type === 'straight' && state.tableCombo.length >= 5) {
+      ribbonText = `🌟 SẢNH DÀI ${state.tableCombo.length} LÁ!`;
+    } else if (state.lastBanner && state.lastBanner.includes('BÁO SÂM')) {
+      ribbonText = '⚡ BÁO SÂM x2!';
+    } else if (state.lastBanner && state.lastBanner.includes('BÁO 1 LÁ')) {
+      ribbonText = '🚨 BÁO 1 LÁ!';
+    }
+    if (ribbonText) {
+      setComboRibbon({ id: key, text: ribbonText });
+      if (ribbonTimerRef.current) clearTimeout(ribbonTimerRef.current);
+      ribbonTimerRef.current = setTimeout(() => setComboRibbon(null), 1450);
+    }
 
     if (
       state.lastBanner &&
@@ -364,11 +390,23 @@ export function SamLocGame({
     return () => clearTimeout(timer);
   }, [snapshot.recentReactions]);
 
+  useEffect(() => {
+    return () => {
+      if (hintTimerRef.current) clearTimeout(hintTimerRef.current);
+      if (ribbonTimerRef.current) clearTimeout(ribbonTimerRef.current);
+    };
+  }, []);
+
   const displayHand = useMemo(() => {
     const raw = actingPlayer?.hand ?? [];
-    return sortMode === 'groups'
-      ? sortSamLocCardsByGroups(raw)
-      : sortSamLocCardsByValue(raw);
+    if (sortMode === 'groups') return sortSamLocCardsByGroups(raw);
+    if (sortMode === 'suit') {
+      return [...raw].sort((a, b) => {
+        const sDiff = getSamLocCardSuit(a) - getSamLocCardSuit(b);
+        return sDiff !== 0 ? sDiff : getSamLocCardRank(a) - getSamLocCardRank(b);
+      });
+    }
+    return sortSamLocCardsByValue(raw);
   }, [actingPlayer?.hand, sortMode]);
 
   const opponents = useMemo(() => {
@@ -508,8 +546,39 @@ export function SamLocGame({
   const handlePass = useCallback(() => {
     if (!isMyPlayTurn || !state.tableCombo) return;
     setSelectedIds([]);
+    setHintToast(null);
     void dispatchAction({ type: 'PASS_TURN', playerId: actingPlayerId });
   }, [isMyPlayTurn, state.tableCombo, dispatchAction, actingPlayerId]);
+
+  // On-demand 1-tap Smart Hint (computed ONLY on click — zero render overhead!)
+  const handleSmartHint = useCallback(() => {
+    if (!isMyPlayTurn && !isMySamTurn) return;
+    const simulatedState: SamLocState = {
+      ...state,
+      players: state.players.map((p) =>
+        p.id === actingPlayerId ? { ...p, isBot: true } : p
+      ),
+    };
+    const suggested = getNextSamLocBotAction(simulatedState);
+    if (hintTimerRef.current) clearTimeout(hintTimerRef.current);
+
+    if (suggested?.type === 'PLAY_CARDS' && suggested.cardIds.length > 0) {
+      setSelectedIds(suggested.cardIds);
+      const combo = classifySamLocCombo(suggested.cardIds);
+      const cardsText = suggested.cardIds.map((id) => formatSamLocCardLabel(id)).join(' ');
+      setHintToast(
+        `💡 Gợi ý: Đánh ${combo ? `${combo.label} (${cardsText})` : cardsText}`
+      );
+    } else if (suggested?.type === 'DECLARE_SAM') {
+      setHintToast('💡 Gợi ý: Bài cực mạnh — có thể Báo Sâm ăn x2! ⚡');
+    } else if (suggested?.type === 'SKIP_SAM') {
+      setHintToast('💡 Gợi ý: Nên Bỏ Qua Báo Sâm để đánh an toàn!');
+    } else {
+      setSelectedIds([]);
+      setHintToast('💡 Gợi ý: Nên Bỏ Lượt để giữ bài lớn!');
+    }
+    hintTimerRef.current = setTimeout(() => setHintToast(null), 3400);
+  }, [isMyPlayTurn, isMySamTurn, state, actingPlayerId]);
 
   // Desktop keyboard shortcuts
   useEffect(() => {
@@ -685,6 +754,13 @@ export function SamLocGame({
         </div>
       )}
 
+      {/* Smart Hint Toast */}
+      {hintToast && !toastError && (
+        <div className="pointer-events-none fixed top-12 left-1/2 -translate-x-1/2 z-40 px-3.5 py-1.5 rounded-2xl bg-indigo-950/95 border border-amber-300/80 text-amber-100 font-black text-xs shadow-xl anim-tile-pop max-w-[90vw] truncate">
+          {hintToast}
+        </div>
+      )}
+
       {/* Royal Sapphire-Gold 3D Felt Card Table */}
       <main className="flex-1 min-h-0 p-1 [@media(min-height:520px)]:p-2.5 bg-gradient-to-b from-[#FFF3EC] to-[#FFE7E2] flex flex-col overflow-hidden">
         <div className="flex-1 min-h-0 flex flex-col justify-between gap-0.5 [@media(min-height:520px)]:gap-2 p-1.5 [@media(min-height:520px)]:p-3 relative overflow-hidden rounded-2xl [@media(min-height:520px)]:rounded-3xl border-2 [@media(min-height:520px)]:border-4 border-[#F7C5B8] shadow-[inset_0_2px_28px_rgba(0,0,0,0.5),0_8px_24px_rgba(30,27,75,0.2)]">
@@ -801,6 +877,15 @@ export function SamLocGame({
             data-ui-label="Sân Bài Giữa"
             className="relative z-10 flex-1 min-h-0 flex flex-col items-center justify-center gap-1 [@media(min-height:520px)]:gap-2 px-2 overflow-hidden"
           >
+            {/* Dramatic 1.4s Combo Callout Ribbon (zero backdrop-filter!) */}
+            {comboRibbon && (
+              <div
+                key={comboRibbon.id}
+                className="pointer-events-none absolute top-1 left-1/2 -translate-x-1/2 z-30 anim-tile-pop px-4 py-1 rounded-full bg-gradient-to-r from-amber-500 via-rose-500 to-indigo-500 text-white font-black text-xs [@media(min-height:520px)]:text-sm tracking-wide shadow-[0_0_24px_rgba(245,158,11,0.75)] border border-amber-200 whitespace-nowrap"
+              >
+                {comboRibbon.text}
+              </div>
+            )}
             {state.phase === 'bao_sam' ? (
               <div className="animate-pop-in bg-black/45 backdrop-blur-xs border-2 border-amber-400/70 rounded-2xl px-3.5 sm:px-6 py-2 [@media(min-height:520px)]:py-4 max-w-md w-fit text-center space-y-1.5 [@media(min-height:520px)]:space-y-3 shadow-[0_0_24px_rgba(251,191,36,0.3)]">
                 <div className="flex items-center justify-center gap-1.5 text-amber-300 font-black text-xs [@media(min-height:520px)]:text-base">
@@ -1050,19 +1135,39 @@ export function SamLocGame({
             <div
               data-ui-slot="controls"
               data-ui-label="Thanh Thao Tác"
-              className="flex items-center justify-center gap-1.5 sm:gap-2.5 w-full max-w-2xl"
+              className="flex items-center justify-center gap-1.5 sm:gap-2 w-full max-w-2xl"
             >
               <button
                 type="button"
-                onClick={() => setSortMode((m) => (m === 'value' ? 'groups' : 'value'))}
-                className="inline-flex items-center gap-1 px-2.5 sm:px-3.5 py-1 [@media(min-height:520px)]:py-2 rounded-xl bg-white/95 hover:bg-white text-[#2D1B2E] font-extrabold text-[11px] [@media(min-height:520px)]:text-xs shadow-sm border border-rose-100 active:scale-95 transition cursor-pointer"
+                onClick={() =>
+                  setSortMode((m) =>
+                    m === 'value' ? 'suit' : m === 'suit' ? 'groups' : 'value'
+                  )
+                }
+                title="Đổi kiểu xếp bài (Số / Chất / Bộ)"
+                className="inline-flex items-center gap-1 px-2.5 sm:px-3 py-1 [@media(min-height:520px)]:py-2 rounded-xl bg-white/95 hover:bg-white text-[#2D1B2E] font-extrabold text-[11px] [@media(min-height:520px)]:text-xs shadow-sm border border-rose-100 active:scale-95 transition cursor-pointer"
               >
                 <ArrowUpDown className="w-3.5 h-3.5 text-indigo-700" />
-                <span>Xếp bài</span>
-                <span className="hidden sm:inline text-[10px] text-slate-400">
-                  ({sortMode === 'value' ? 'Giá trị' : 'Bộ'})
+                <span>
+                  {sortMode === 'value'
+                    ? '🔢 Số'
+                    : sortMode === 'suit'
+                    ? '♠️ Chất'
+                    : '🃏 Bộ'}
                 </span>
               </button>
+
+              {(isMyPlayTurn || isMySamTurn) && (
+                <button
+                  type="button"
+                  onClick={handleSmartHint}
+                  title="Gợi ý nước đi tối ưu"
+                  className="inline-flex items-center gap-1 px-2.5 sm:px-3 py-1 [@media(min-height:520px)]:py-2 rounded-xl bg-amber-300 hover:bg-amber-200 text-[#2D1B2E] font-black text-[11px] [@media(min-height:520px)]:text-xs shadow-sm border border-amber-100 active:scale-95 transition cursor-pointer"
+                >
+                  <Lightbulb className="w-3.5 h-3.5 text-amber-800" />
+                  <span>Gợi ý</span>
+                </button>
+              )}
 
               <button
                 type="button"

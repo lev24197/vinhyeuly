@@ -32,3 +32,29 @@ export {
   useFpsOverlayEnabled,
   type FpsToggleButtonProps,
 } from './PerfMonitorPill';
+
+export {
+  VictoryConfettiOverlay,
+  type VictoryConfettiOverlayProps,
+} from './VictoryConfettiOverlay';
+
+export {
+  BOT_DIFFICULTY_CHANGE_EVENT,
+  BOT_DIFFICULTY_META,
+  BOT_DIFFICULTY_STORAGE_KEY,
+  BotDifficultyToggle,
+  getBotDifficulty,
+  getNextBotDifficulty,
+  setBotDifficulty,
+  useBotDifficulty,
+  type BotDifficulty,
+  type BotDifficultyToggleProps,
+} from './BotDifficultyToggle';
+
+export {
+  BGM_TRACK_META,
+  BgmTrackPicker,
+  getNextBgmTrack,
+  useBgmTrack,
+  type BgmTrackPickerProps,
+} from './BgmTrackPicker';

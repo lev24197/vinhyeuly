@@ -6,6 +6,9 @@ import {
   classifyCombo,
   formatCardLabel,
   getAvatarById,
+  getCardRank,
+  getCardSuit,
+  getNextTienLenBotAction,
   getTienLenCardInfo,
   getTienLenCurrentPlayer,
   getTienLenPlayer,
@@ -17,7 +20,6 @@ import {
   type RoomSnapshot,
   type TienLenAction,
   type TienLenCombo,
-  type TienLenSortMode,
   type TienLenState,
   type TransportMode,
 } from '@couple-games/shared';
@@ -30,6 +32,7 @@ import {
   HelpCircle,
   History,
   Home,
+  Lightbulb,
   Link2,
   Maximize2,
   MessageCircleHeart,
@@ -250,7 +253,9 @@ export function TienLenGame({
     !actingPlayer.finished;
 
   const [selectedIds, setSelectedIds] = useState<number[]>([]);
-  const [sortMode, setSortMode] = useState<TienLenSortMode>('value');
+  const [sortMode, setSortMode] = useState<'value' | 'suit' | 'groups'>('value');
+  const [hintToast, setHintToast] = useState<string | null>(null);
+  const [comboRibbon, setComboRibbon] = useState<{ id: string; text: string } | null>(null);
   const [showRulesModal, setShowRulesModal] = useState(false);
   const [showChatDrawer, setShowChatDrawer] = useState(false);
   const [chatTab, setChatTab] = useState<'chat' | 'logs'>('chat');
@@ -273,6 +278,8 @@ export function TienLenGame({
   const lastPhaseRef = useRef<string>(state.phase);
   const prevLocalHumanRef = useRef<string>(actingPlayerId);
   const chatEndRef = useRef<HTMLDivElement>(null);
+  const hintTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const ribbonTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // Track fullscreen changes
   useEffect(() => {
@@ -300,11 +307,28 @@ export function TienLenGame({
     setSelectedIds((prev) => prev.filter((cid) => handSet.has(cid)));
   }, [actingPlayer?.hand, state.round]);
 
-  // Sound effects on table play / banner / pass
+  // Sound effects & celebratory 1.4s combo ribbon on big plays
   useEffect(() => {
     const key = `${state.round}_${state.turnCount}`;
     if (key === lastTurnKeyRef.current) return;
     lastTurnKeyRef.current = key;
+    setHintToast(null);
+
+    let ribbonText: string | null = null;
+    if (state.lastBanner && state.lastBanner.includes('CHẶT')) {
+      ribbonText = '🔥 HÀNG CHẶT HEO!';
+    } else if (state.tableCombo?.type === 'four_of_kind') {
+      ribbonText = '⚡ TỨ QUÝ!';
+    } else if (state.tableCombo?.type === 'double_seq') {
+      ribbonText = `🔥 ${Math.floor(state.tableCombo.length / 2)} ĐÔI THÔNG!`;
+    } else if (state.tableCombo?.type === 'straight' && state.tableCombo.length >= 5) {
+      ribbonText = `🌟 SẢNH DÀI ${state.tableCombo.length} LÁ!`;
+    }
+    if (ribbonText) {
+      setComboRibbon({ id: key, text: ribbonText });
+      if (ribbonTimerRef.current) clearTimeout(ribbonTimerRef.current);
+      ribbonTimerRef.current = setTimeout(() => setComboRibbon(null), 1450);
+    }
 
     if (state.lastBanner) {
       playTienLenSfx('hit');
@@ -375,10 +399,25 @@ export function TienLenGame({
     return () => clearTimeout(timer);
   }, [snapshot.recentReactions]);
 
-  // Ordered hand according to sortMode
+  // Clean up hint/ribbon timers on unmount
+  useEffect(() => {
+    return () => {
+      if (hintTimerRef.current) clearTimeout(hintTimerRef.current);
+      if (ribbonTimerRef.current) clearTimeout(ribbonTimerRef.current);
+    };
+  }, []);
+
+  // Ordered hand according to sortMode (Rank / Suit / Groups)
   const displayHand = useMemo(() => {
     const raw = actingPlayer?.hand ?? [];
-    return sortMode === 'groups' ? sortCardsByGroups(raw) : sortCardsByValue(raw);
+    if (sortMode === 'groups') return sortCardsByGroups(raw);
+    if (sortMode === 'suit') {
+      return [...raw].sort((a, b) => {
+        const sDiff = getCardSuit(a) - getCardSuit(b);
+        return sDiff !== 0 ? sDiff : getCardRank(a) - getCardRank(b);
+      });
+    }
+    return sortCardsByValue(raw);
   }, [actingPlayer?.hand, sortMode]);
 
   // Opponents positioned clockwise around top bar
@@ -506,8 +545,35 @@ export function TienLenGame({
   const handlePass = useCallback(() => {
     if (!isMyTurn || !state.tableCombo) return;
     setSelectedIds([]);
+    setHintToast(null);
     void dispatchAction({ type: 'PASS_TURN', playerId: actingPlayerId });
   }, [isMyTurn, state.tableCombo, dispatchAction, actingPlayerId]);
+
+  // On-demand 1-tap Smart Hint (computed ONLY on click — zero render overhead!)
+  const handleSmartHint = useCallback(() => {
+    if (!isMyTurn || state.phase !== 'playing') return;
+    const simulatedState: TienLenState = {
+      ...state,
+      players: state.players.map((p) =>
+        p.id === actingPlayerId ? { ...p, isBot: true } : p
+      ),
+    };
+    const suggested = getNextTienLenBotAction(simulatedState);
+    if (hintTimerRef.current) clearTimeout(hintTimerRef.current);
+
+    if (suggested?.type === 'PLAY_CARDS' && suggested.cardIds.length > 0) {
+      setSelectedIds(suggested.cardIds);
+      const combo = classifyCombo(suggested.cardIds);
+      const cardsText = suggested.cardIds.map((id) => formatCardLabel(id)).join(' ');
+      setHintToast(
+        `💡 Gợi ý: Đánh ${combo ? `${combo.label} (${cardsText})` : cardsText}`
+      );
+    } else {
+      setSelectedIds([]);
+      setHintToast('💡 Gợi ý: Nên Bỏ Lượt để giữ bài lớn!');
+    }
+    hintTimerRef.current = setTimeout(() => setHintToast(null), 3400);
+  }, [isMyTurn, state, actingPlayerId]);
 
   const handleNextRound = () => {
     void dispatchAction({ type: 'NEXT_ROUND', playerId: actingPlayerId });
@@ -685,6 +751,13 @@ export function TienLenGame({
         </div>
       )}
 
+      {/* Smart Hint Toast */}
+      {hintToast && !toastError && (
+        <div className="pointer-events-none fixed top-12 left-1/2 -translate-x-1/2 z-40 px-3.5 py-1.5 rounded-2xl bg-emerald-950/95 border border-amber-300/80 text-amber-100 font-black text-xs shadow-xl anim-tile-pop max-w-[90vw] truncate">
+          {hintToast}
+        </div>
+      )}
+
       {/* Warm Pastel Outer Frame -> Luxury Deep-Emerald 3D Felt Card Table */}
       <main className="flex-1 min-h-0 p-1 [@media(min-height:520px)]:p-2.5 bg-gradient-to-b from-[#FFF3EC] to-[#FFE7E2] flex flex-col overflow-hidden">
         <div className="flex-1 min-h-0 flex flex-col justify-between gap-0.5 [@media(min-height:520px)]:gap-2 p-1.5 [@media(min-height:520px)]:p-3 relative overflow-hidden rounded-2xl [@media(min-height:520px)]:rounded-3xl border-2 [@media(min-height:520px)]:border-4 border-[#F7C5B8] shadow-[inset_0_2px_24px_rgba(0,0,0,0.45),0_8px_24px_rgba(45,27,46,0.12)]">
@@ -792,6 +865,15 @@ export function TienLenGame({
             data-ui-label="Sân Bài Giữa"
             className="relative z-10 flex-1 min-h-0 flex flex-col items-center justify-center gap-1 [@media(min-height:520px)]:gap-2 px-2 overflow-hidden"
           >
+            {/* Dramatic 1.4s Combo Callout Ribbon (zero backdrop-filter!) */}
+            {comboRibbon && (
+              <div
+                key={comboRibbon.id}
+                className="pointer-events-none absolute top-1 left-1/2 -translate-x-1/2 z-30 anim-tile-pop px-4 py-1 rounded-full bg-gradient-to-r from-amber-500 via-rose-500 to-amber-500 text-white font-black text-xs [@media(min-height:520px)]:text-sm tracking-wide shadow-[0_0_24px_rgba(245,158,11,0.75)] border border-amber-200 whitespace-nowrap"
+              >
+                {comboRibbon.text}
+              </div>
+            )}
             {/* Juicy Callout Pill on tall viewports (inlined beside combo pill on short phones!) */}
             {state.lastBanner && (
               <div
@@ -980,19 +1062,39 @@ export function TienLenGame({
             <div
               data-ui-slot="controls"
               data-ui-label="Thanh Thao Tác"
-              className="flex items-center justify-center gap-1.5 sm:gap-2.5 w-full max-w-2xl"
+              className="flex items-center justify-center gap-1.5 sm:gap-2 w-full max-w-2xl"
             >
               <button
                 type="button"
-                onClick={() => setSortMode((m) => (m === 'value' ? 'groups' : 'value'))}
-                className="inline-flex items-center gap-1 px-2.5 sm:px-3.5 py-1 [@media(min-height:520px)]:py-2 rounded-xl bg-white/95 hover:bg-white text-[#2D1B2E] font-extrabold text-[11px] [@media(min-height:520px)]:text-xs shadow-sm border border-rose-100 active:scale-95 transition cursor-pointer"
+                onClick={() =>
+                  setSortMode((m) =>
+                    m === 'value' ? 'suit' : m === 'suit' ? 'groups' : 'value'
+                  )
+                }
+                title="Đổi kiểu xếp bài (Số / Chất / Bộ)"
+                className="inline-flex items-center gap-1 px-2.5 sm:px-3 py-1 [@media(min-height:520px)]:py-2 rounded-xl bg-white/95 hover:bg-white text-[#2D1B2E] font-extrabold text-[11px] [@media(min-height:520px)]:text-xs shadow-sm border border-rose-100 active:scale-95 transition cursor-pointer"
               >
                 <ArrowUpDown className="w-3.5 h-3.5 text-emerald-700" />
-                <span>Xếp bài</span>
-                <span className="hidden sm:inline text-[10px] text-slate-400">
-                  ({sortMode === 'value' ? 'Giá trị' : 'Bộ'})
+                <span>
+                  {sortMode === 'value'
+                    ? '🔢 Số'
+                    : sortMode === 'suit'
+                    ? '♠️ Chất'
+                    : '🃏 Bộ'}
                 </span>
               </button>
+
+              {isMyTurn && state.phase === 'playing' && (
+                <button
+                  type="button"
+                  onClick={handleSmartHint}
+                  title="Gợi ý nước đi tối ưu"
+                  className="inline-flex items-center gap-1 px-2.5 sm:px-3 py-1 [@media(min-height:520px)]:py-2 rounded-xl bg-amber-300 hover:bg-amber-200 text-[#2D1B2E] font-black text-[11px] [@media(min-height:520px)]:text-xs shadow-sm border border-amber-100 active:scale-95 transition cursor-pointer"
+                >
+                  <Lightbulb className="w-3.5 h-3.5 text-amber-800" />
+                  <span>Gợi ý</span>
+                </button>
+              )}
 
               <button
                 type="button"
