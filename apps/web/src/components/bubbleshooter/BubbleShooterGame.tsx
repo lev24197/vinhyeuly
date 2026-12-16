@@ -1556,7 +1556,7 @@ export function BubbleShooterGame({
           {/* Round Over / Game Over Centered Modal (clear of bottom-right Dare Wheel!) */}
           {isTerminal && (
             <div className="absolute inset-0 z-30 flex items-center justify-center bg-slate-950/60 p-3">
-              <div className="glass-panel-dark bg-slate-950/90 rounded-2xl p-4 [@media(min-height:520px)]:p-5 max-w-xs w-full text-center border border-fuchsia-300/55 shadow-2xl space-y-2.5 animate-pop-in">
+              <div className="bg-slate-950/95 rounded-2xl p-4 [@media(min-height:520px)]:p-5 max-w-xs w-full text-center border border-fuchsia-300/55 shadow-2xl space-y-2.5 animate-pop-in">
                 <div className="text-3xl leading-none">{isGameOver ? '🏆' : '✨'}</div>
                 <div className="text-base [@media(min-height:520px)]:text-lg font-black text-amber-200">
                   {isGameOver
@@ -1795,7 +1795,7 @@ export function BubbleShooterGame({
           onClick={() => setShowRules(false)}
         >
           <div
-            className="glass-panel-dark bg-slate-950/92 rounded-2xl max-w-md w-full p-4 border border-fuchsia-300/40 space-y-2.5 text-xs text-white/90"
+            className="bg-slate-950/95 rounded-2xl max-w-md w-full p-4 border border-fuchsia-300/40 shadow-2xl space-y-2.5 text-xs text-white/90"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between">

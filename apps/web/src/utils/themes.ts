@@ -317,12 +317,6 @@ export const THEME_OVERRIDE_CSS = `
     html[data-theme="aurora"] header:not([data-ui-slot="header"]) [role="listbox"] button[role="option"] .text-slate-500 {
       color: #99F6E4 !important;
     }
-    html[data-perf-mode="smooth"][data-theme="aurora"] .glass-panel-v3 {
-      background: rgba(15, 42, 58, 0.95);
-      box-shadow:
-        inset 0 1px 0 rgba(153, 246, 228, 0.16),
-        0 10px 24px rgba(0, 0, 0, 0.36);
-    }
 
     html[data-theme="ocean"] header:not([data-ui-slot="header"]) {
       background-color: rgba(240, 249, 255, 0.88) !important;

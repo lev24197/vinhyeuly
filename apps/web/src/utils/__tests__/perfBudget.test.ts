@@ -172,4 +172,86 @@ describe('Web 60fps Safari iOS Performance Budget CI Guards', () => {
 
     expect(hits).toEqual([]);
   });
+
+  it('has ZERO strict-tofu emojis across ALL 150+ Web Component TSX files', () => {
+    const tsxFiles = collectFiles(COMPONENTS_DIR, /\.tsx$/).filter(
+      (f) => !f.replace(/\\/g, '/').includes('/__tests__/')
+    );
+    expect(tsxFiles.length).toBeGreaterThanOrEqual(150);
+
+    const hits: string[] = [];
+    for (const file of tsxFiles) {
+      const lines = readFileSync(file, 'utf8').split(/\r?\n/);
+      lines.forEach((line, idx) => {
+        for (const ch of line) {
+          const cp = ch.codePointAt(0) ?? 0;
+          if (
+            (cp >= 0x1f000 && cp <= 0x1f09f) ||
+            (cp >= 0x1f0a0 && cp <= 0x1f0ce) ||
+            (cp >= 0x1f9c0 && cp <= 0x1f9ff) ||
+            cp >= 0x1fa00
+          ) {
+            hits.push(
+              `${relative(WEB_SRC_DIR, file).replace(/\\/g, '/')}:${idx + 1} U+${cp
+                .toString(16)
+                .toUpperCase()}`
+            );
+          }
+        }
+      });
+    }
+
+    expect(hits).toEqual([]);
+  });
+
+  it('has ZERO legacy glass panel classes across apps/web/src/components/ and apps/web/src/index.css', () => {
+    const legacyGlassRe = new RegExp(`\\bglass-${'panel'}-(?:v3|dark)\\b`);
+    const targetFiles = [
+      join(WEB_SRC_DIR, 'index.css'),
+      ...collectFiles(COMPONENTS_DIR, /\.(ts|tsx)$/).filter(
+        (f) => !f.replace(/\\/g, '/').includes('/__tests__/')
+      ),
+    ];
+
+    const hits: string[] = [];
+    for (const file of targetFiles) {
+      const lines = readFileSync(file, 'utf8').split(/\r?\n/);
+      lines.forEach((line, idx) => {
+        const trimmed = line.trim();
+        if (trimmed.startsWith('//') || trimmed.startsWith('*') || trimmed.startsWith('{/*')) {
+          return;
+        }
+        if (legacyGlassRe.test(line)) {
+          hits.push(`${relative(WEB_SRC_DIR, file).replace(/\\/g, '/')}:${idx + 1}`);
+        }
+      });
+    }
+
+    expect(hits).toEqual([]);
+  });
+
+  it('has ZERO production console.log, window.alert, or window.confirm calls across apps/web/src/', () => {
+    const srcFiles = collectFiles(WEB_SRC_DIR, /\.(ts|tsx)$/).filter(
+      (f) => !f.replace(/\\/g, '/').includes('/__tests__/') && !f.endsWith('.test.ts') && !f.endsWith('.test.tsx')
+    );
+    expect(srcFiles.length).toBeGreaterThan(150);
+
+    const forbiddenRe = /\bconsole\.log\s*\(|\bwindow\.(?:alert|confirm)\s*\(/;
+    const hits: string[] = [];
+
+    for (const file of srcFiles) {
+      const lines = readFileSync(file, 'utf8').split(/\r?\n/);
+      lines.forEach((line, idx) => {
+        const trimmed = line.trim();
+        if (trimmed.startsWith('//') || trimmed.startsWith('*') || trimmed.startsWith('{/*')) {
+          return;
+        }
+        if (forbiddenRe.test(line)) {
+          hits.push(`${relative(WEB_SRC_DIR, file).replace(/\\/g, '/')}:${idx + 1}: ${trimmed}`);
+        }
+      });
+    }
+
+    expect(hits).toEqual([]);
+  });
 });

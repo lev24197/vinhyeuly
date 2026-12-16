@@ -129,6 +129,50 @@ const MASTERY_CATEGORIES = [
   { id: 'couple', emoji: '💕', label: 'Cặp Đôi' },
 ] as const;
 
+interface JourneyMilestone {
+  label: string;
+  emoji: string;
+  pillClass: string;
+  useWhiteText?: boolean;
+}
+
+function getJourneyMilestone(distinctCount: number, totalGames: number): JourneyMilestone {
+  if (totalGames > 0 && distinctCount >= totalGames) {
+    return {
+      label: 'Vô Địch 100/100!',
+      emoji: '👑',
+      pillClass: 'bg-gradient-to-r from-amber-500 to-rose-500 border-transparent shadow-xs',
+      useWhiteText: true,
+    };
+  }
+  if (distinctCount >= 80) {
+    return {
+      label: 'Huyền Thoại 80+',
+      emoji: '🌟',
+      pillClass: 'bg-amber-500/20 border-amber-400/60',
+    };
+  }
+  if (distinctCount >= 50) {
+    return {
+      label: 'Đại Sư 50+',
+      emoji: '🔥',
+      pillClass: 'bg-rose-500/20 border-rose-400/60',
+    };
+  }
+  if (distinctCount >= 25) {
+    return {
+      label: 'Nhà Thám Hiểm 25+',
+      emoji: '🚀',
+      pillClass: 'bg-emerald-500/20 border-emerald-400/60',
+    };
+  }
+  return {
+    label: 'Mới Khởi Hành',
+    emoji: '✨',
+    pillClass: 'bg-sky-500/15 border-sky-400/50',
+  };
+}
+
 function normalizeVietnameseSearch(raw: string): string {
   return raw
     .toLowerCase()
@@ -181,10 +225,21 @@ export function ScoreboardModal({
   }, [open, onClose]);
 
   const summary = useMemo(() => getScoreboardSummary(localData), [localData]);
+  const totalCatalogGames = COUPLE_GAMES.length;
   const totalAvailableGames = useMemo(
     () => COUPLE_GAMES.filter((g) => g.status === 'available').length,
     [],
   );
+  const distinctCatalogGamesCount = useMemo(() => {
+    const played = new Set<string>();
+    for (const m of localData.matches) {
+      const canonical = normalizeGameId(m.gameId);
+      if (GAME_META_BY_ID.has(canonical)) {
+        played.add(canonical);
+      }
+    }
+    return Math.min(totalCatalogGames, played.size);
+  }, [localData.matches, totalCatalogGames]);
   const top5Games = useMemo(() => {
     const counts = new Map<string, { gameId: string; emoji: string; gameName: string; count: number }>();
     for (const m of localData.matches) {
@@ -248,11 +303,15 @@ export function ScoreboardModal({
     );
   });
   const topGameMaxCount = top5Games[0]?.count ?? 1;
-  const distinctGamesCount = summary.uniqueGamesPlayed.length;
+  const distinctGamesCount = Math.max(
+    distinctCatalogGamesCount,
+    Math.min(totalCatalogGames, summary.uniqueGamesPlayed.length),
+  );
   const distinctGamesPct = Math.min(
     100,
-    Math.round((distinctGamesCount / Math.max(1, totalAvailableGames)) * 100),
+    Math.round((distinctGamesCount / Math.max(1, totalCatalogGames)) * 100),
   );
+  const journeyMilestone = getJourneyMilestone(distinctGamesCount, totalCatalogGames);
 
   return (
     <div
@@ -300,7 +359,7 @@ export function ScoreboardModal({
           <button
             type="button"
             onClick={onClose}
-            aria-label="Đóng"
+            aria-label="Đóng bảng vàng cặp đôi"
             style={{
               backgroundColor: 'var(--theme-surface, #FFFFFF)',
               borderColor: 'var(--theme-border, #FECDD3)',
@@ -392,7 +451,10 @@ export function ScoreboardModal({
               </div>
 
               {/* Dual-color Rivalry Progress Bar */}
-              <div className="h-2.5 w-full rounded-full bg-black/10 overflow-hidden flex shadow-inner">
+              <div
+                style={{ backgroundColor: 'var(--theme-border, rgba(15, 23, 42, 0.12))' }}
+                className="h-2.5 w-full rounded-full overflow-hidden flex shadow-inner"
+              >
                 <div
                   style={{ width: `${h2hPctA}%` }}
                   className="h-full bg-gradient-to-r from-[#FF6B8B] to-[#FB7185] transition-all duration-500"
@@ -480,8 +542,93 @@ export function ScoreboardModal({
             </div>
           </div>
 
+          {/* 100-Game Mastery Discovery Journey Progress Card */}
+          <section
+            data-scoreboard-journey="true"
+            aria-label={`Hành trình khám phá ${totalCatalogGames} trò chơi`}
+            style={{
+              backgroundColor: 'var(--theme-bg, #FFF8F3)',
+              borderColor: 'var(--theme-border, #FECDD3)',
+            }}
+            className="rounded-2xl border-2 p-2.5 sm:p-3.5 space-y-2"
+          >
+            <div className="flex items-center justify-between gap-2 flex-wrap">
+              <div className="min-w-0">
+                <div className="font-black text-xs sm:text-sm leading-tight flex items-center gap-1.5">
+                  <span aria-hidden="true">🏆</span>
+                  <span className="truncate">
+                    Hành Trình Khám Phá {totalCatalogGames} Trò Chơi
+                  </span>
+                </div>
+                <p
+                  style={{ color: 'var(--theme-muted-ink, #5A465C)' }}
+                  className="text-[11px] font-bold mt-0.5"
+                >
+                  {distinctGamesCount}/{totalCatalogGames} trò đã trải nghiệm · {distinctGamesPct}%
+                </p>
+              </div>
+
+              <span
+                data-scoreboard-journey-milestone="true"
+                style={
+                  journeyMilestone.useWhiteText
+                    ? { color: '#FFFFFF' }
+                    : { color: 'var(--theme-ink, #2D1B2E)' }
+                }
+                className={`shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full border text-[10.5px] font-black whitespace-nowrap ${journeyMilestone.pillClass}`}
+              >
+                <span aria-hidden="true">{journeyMilestone.emoji}</span>
+                <span>{journeyMilestone.label}</span>
+              </span>
+            </div>
+
+            <div
+              role="progressbar"
+              aria-valuenow={distinctGamesCount}
+              aria-valuemin={0}
+              aria-valuemax={totalCatalogGames}
+              aria-label={`Tiến độ khám phá trò chơi: ${distinctGamesCount} trên ${totalCatalogGames} trò (${distinctGamesPct}%)`}
+              style={{ backgroundColor: 'var(--theme-border, rgba(15, 23, 42, 0.12))' }}
+              className="h-2.5 w-full rounded-full overflow-hidden shadow-inner"
+            >
+              <div
+                style={{
+                  width: `${distinctGamesCount > 0 ? Math.max(4, distinctGamesPct) : 0}%`,
+                  background:
+                    'linear-gradient(90deg, var(--theme-accent-from, #FF6B8B), #F59E0B, #10B981)',
+                }}
+                className="h-full rounded-full transition-all duration-500"
+              />
+            </div>
+
+            <div
+              style={{ color: 'var(--theme-muted-ink, #5A465C)' }}
+              className="flex items-center justify-between text-[9.5px] font-extrabold px-0.5"
+            >
+              <span>0</span>
+              <span className={distinctGamesCount >= 25 ? 'text-emerald-500 font-black' : ''}>
+                25
+              </span>
+              <span className={distinctGamesCount >= 50 ? 'text-rose-500 font-black' : ''}>
+                50
+              </span>
+              <span className={distinctGamesCount >= 80 ? 'text-amber-500 font-black' : ''}>
+                80
+              </span>
+              <span
+                className={
+                  distinctGamesCount >= totalCatalogGames ? 'text-amber-500 font-black' : ''
+                }
+              >
+                {totalCatalogGames} 👑
+              </span>
+            </div>
+          </section>
+
           {/* Section Switch Tabs */}
           <div
+            role="tablist"
+            aria-label="Chuyển mục bảng vàng cặp đôi"
             style={{
               backgroundColor: 'var(--theme-bg, #FFF1F2)',
               borderColor: 'var(--theme-border, #FECDD3)',
@@ -490,9 +637,9 @@ export function ScoreboardModal({
           >
             {(
               [
-                { id: 'achievements', label: 'Huy Hiệu', icon: Award },
-                { id: 'history', label: `Lịch Sử (${summary.recentMatches.length})`, icon: History },
-                { id: 'ranking', label: 'Xếp Hạng', icon: Crown },
+                { id: 'achievements', label: 'Huy Hiệu', ariaLabel: 'Xem danh sách 100 huy hiệu cặp đôi', icon: Award },
+                { id: 'history', label: `Lịch Sử (${summary.recentMatches.length})`, ariaLabel: 'Xem lịch sử các trận đấu gần đây', icon: History },
+                { id: 'ranking', label: 'Xếp Hạng', ariaLabel: 'Xem thống kê đối đầu và xếp hạng người chơi', icon: Crown },
               ] as const
             ).map((item) => {
               const Icon = item.icon;
@@ -501,6 +648,9 @@ export function ScoreboardModal({
                 <button
                   key={item.id}
                   type="button"
+                  role="tab"
+                  aria-selected={active}
+                  aria-label={item.ariaLabel}
                   onClick={() => setTab(item.id)}
                   style={
                     active
@@ -508,13 +658,13 @@ export function ScoreboardModal({
                           backgroundColor: 'var(--theme-surface, #FFFFFF)',
                           color: 'var(--theme-accent-from, #E11D48)',
                         }
-                      : { color: 'var(--theme-muted-ink, #64748B)' }
+                      : { color: 'var(--theme-muted-ink, #5A465C)' }
                   }
                   className={`py-1.5 px-2 rounded-xl flex items-center justify-center gap-1 transition cursor-pointer ${
                     active ? 'shadow-xs' : 'hover:opacity-90'
                   }`}
                 >
-                  <Icon className="w-3.5 h-3.5 shrink-0" />
+                  <Icon aria-hidden="true" className="w-3.5 h-3.5 shrink-0" />
                   <span className="truncate">{item.label}</span>
                 </button>
               );
@@ -525,7 +675,11 @@ export function ScoreboardModal({
           {tab === 'achievements' && (
             <div className="space-y-2.5">
               <div className="flex items-center justify-between gap-2 flex-wrap">
-                <div className="flex items-center gap-1 flex-wrap">
+                <div
+                  role="group"
+                  aria-label="Lọc trạng thái huy hiệu"
+                  className="flex items-center gap-1 flex-wrap"
+                >
                   {(
                     [
                       { id: 'all', label: `Tất cả (${summary.achievements.length})` },
@@ -541,6 +695,8 @@ export function ScoreboardModal({
                       <button
                         key={f.id}
                         type="button"
+                        aria-pressed={active}
+                        aria-label={`Lọc huy hiệu: ${f.label}`}
                         onClick={() => setBadgeFilter(f.id)}
                         style={
                           active
@@ -724,8 +880,11 @@ export function ScoreboardModal({
                       </div>
                     </div>
 
-                    <div className="shrink-0 inline-flex items-center gap-1 px-2 py-1 rounded-xl bg-amber-500/15 border border-amber-400/50 text-[11px] font-black text-amber-600">
-                      <span>{getAvatarById(match.winnerAvatarId).emoji}</span>
+                    <div
+                      style={{ color: 'var(--theme-ink, #2D1B2E)' }}
+                      className="shrink-0 inline-flex items-center gap-1 px-2 py-1 rounded-xl bg-amber-500/20 border border-amber-400/60 text-[11px] font-black"
+                    >
+                      <span aria-hidden="true">{getAvatarById(match.winnerAvatarId).emoji}</span>
                       <span className="max-w-[78px] truncate">{match.winnerName}</span>
                     </div>
                   </div>
@@ -814,7 +973,10 @@ export function ScoreboardModal({
                     <div className="font-black text-sm sm:text-base text-emerald-500 mt-0.5">
                       {distinctGamesCount}/{totalAvailableGames}
                     </div>
-                    <div className="h-1.5 w-full rounded-full bg-black/10 overflow-hidden mt-1">
+                    <div
+                      style={{ backgroundColor: 'var(--theme-border, rgba(15, 23, 42, 0.12))' }}
+                      className="h-1.5 w-full rounded-full overflow-hidden mt-1"
+                    >
                       <div
                         style={{ width: `${distinctGamesPct}%` }}
                         className="h-full bg-gradient-to-r from-emerald-500 to-teal-400 transition-all"
@@ -889,7 +1051,10 @@ export function ScoreboardModal({
                                 {g.count} trận
                               </span>
                             </div>
-                            <div className="h-2 w-full rounded-full bg-black/10 overflow-hidden">
+                            <div
+                              style={{ backgroundColor: 'var(--theme-border, rgba(15, 23, 42, 0.12))' }}
+                              className="h-2 w-full rounded-full overflow-hidden"
+                            >
                               <div
                                 style={{
                                   width: `${pct}%`,
@@ -980,16 +1145,17 @@ export function ScoreboardModal({
             backgroundColor: 'var(--theme-bg, #FFF8F3)',
             borderColor: 'var(--theme-border, #FECDD3)',
           }}
-          className="shrink-0 px-4 sm:px-6 py-2.5 sm:py-3 border-t flex items-center justify-between gap-2 flex-wrap"
+          className="shrink-0 px-4 sm:px-6 py-2.5 sm:py-3 [@media(max-height:500px)]:py-2 border-t flex items-center justify-between gap-2 flex-wrap"
         >
           {!confirmingReset ? (
             <button
               type="button"
+              aria-label="Đặt lại toàn bộ bảng vàng và huy hiệu"
               disabled={summary.totalMatches === 0}
               onClick={() => setConfirmingReset(true)}
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-500 font-extrabold text-xs disabled:opacity-40 transition cursor-pointer"
             >
-              <Trash2 className="w-3.5 h-3.5" />
+              <Trash2 aria-hidden="true" className="w-3.5 h-3.5" />
               Đặt lại bảng vàng
             </button>
           ) : (
@@ -999,14 +1165,16 @@ export function ScoreboardModal({
               </span>
               <button
                 type="button"
+                aria-label="Xác nhận xóa toàn bộ lịch sử và huy hiệu"
                 onClick={handleConfirmReset}
                 className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-red-600 hover:bg-red-700 text-white font-black text-xs transition cursor-pointer"
               >
-                <RotateCcw className="w-3 h-3" />
+                <RotateCcw aria-hidden="true" className="w-3 h-3" />
                 Xác nhận xóa
               </button>
               <button
                 type="button"
+                aria-label="Hủy thao tác đặt lại bảng vàng"
                 onClick={() => setConfirmingReset(false)}
                 style={{
                   backgroundColor: 'var(--theme-surface, #FFFFFF)',
@@ -1022,6 +1190,7 @@ export function ScoreboardModal({
 
           <button
             type="button"
+            aria-label="Đóng bảng vàng cặp đôi"
             onClick={onClose}
             style={{
               background:

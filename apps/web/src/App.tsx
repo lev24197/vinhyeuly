@@ -697,7 +697,7 @@ function GameLoadingScreen({ gameId }: { gameId: GameId }) {
   const meta = getGameMeta(gameId);
   return (
     <div className="h-[100dvh] w-full flex items-center justify-center p-6 text-center">
-      <div className="glass-panel-v3 rounded-3xl px-8 py-6 flex flex-col items-center gap-3 max-w-xs w-full shadow-2xl">
+      <div className="bg-[var(--card-surface)] border border-[var(--theme-border)] shadow-xl rounded-3xl px-8 py-6 flex flex-col items-center gap-3 max-w-xs w-full">
         <div
           className="shimmer-foil w-16 h-16 rounded-3xl flex items-center justify-center text-3xl shadow-xl text-white animate-bounce"
           style={{

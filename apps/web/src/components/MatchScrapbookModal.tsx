@@ -1,6 +1,19 @@
 import { useEffect, useMemo, useState } from 'react';
 import { COUPLE_GAMES } from '@couple-games/shared';
-import { BookOpen, Calendar, Crown, Download, Flame, Gamepad2, Heart, Sparkles, Trophy, X } from 'lucide-react';
+import {
+  BookOpen,
+  Calendar,
+  Crown,
+  Download,
+  Eye,
+  EyeOff,
+  Flame,
+  Gamepad2,
+  Heart,
+  Sparkles,
+  Trophy,
+  X,
+} from 'lucide-react';
 import { getCoupleRankInfo, loadCoupleProgress } from '../utils/coupleProgress';
 import { getPetSpeciesMeta, loadCouplePet } from '../utils/couplePetStore';
 import { computeLoveStats, loadLoveMemory } from '../utils/loveMemory';
@@ -48,6 +61,7 @@ export function MatchScrapbookModal({
 }: MatchScrapbookModalProps) {
   const [downloadToast, setDownloadToast] = useState<string | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const [showPreview, setShowPreview] = useState<boolean>(true);
   const [matchFilter, setMatchFilter] = useState<ScrapbookMatchFilter>('all');
 
   useEffect(() => {
@@ -202,16 +216,17 @@ export function MatchScrapbookModal({
       role="dialog"
       aria-modal="true"
       aria-label="Nhật Ký Hẹn Hò và Thẻ Kỷ Niệm"
+      data-scrapbook-modal="true"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
     >
       <div
-        className={`w-full max-w-3xl max-h-[90dvh] rounded-3xl border-2 shadow-2xl flex flex-col overflow-hidden ${modalShellClass}`}
+        className={`w-full max-w-3xl max-h-[92dvh] rounded-3xl border-2 shadow-2xl flex flex-col overflow-hidden ${modalShellClass}`}
       >
         {/* Header */}
         <div
-          className={`shrink-0 px-4 py-2.5 sm:py-3 border-b flex items-center justify-between gap-2 ${
+          className={`shrink-0 px-4 py-2.5 sm:py-3 [@media(max-height:500px)]:py-2 border-b flex items-center justify-between gap-2 ${
             isDark
               ? 'border-white/12 bg-gradient-to-r from-rose-500/20 via-pink-500/15 to-amber-500/20'
               : 'border-rose-200/80 bg-gradient-to-r from-rose-50 via-pink-50 to-amber-50'
@@ -239,16 +254,19 @@ export function MatchScrapbookModal({
                 ? 'bg-white/10 hover:bg-white/20 border-white/15 text-white'
                 : 'bg-white hover:bg-rose-50 border-rose-200 text-slate-600'
             }`}
-            aria-label="Đóng"
+            aria-label="Đóng nhật ký hẹn hò và thẻ kỷ niệm"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
         {/* Scrollable Content */}
-        <div className="flex-1 min-h-0 overflow-y-auto p-3 sm:p-4 space-y-3">
+        <div className="flex-1 min-h-0 overflow-y-auto p-3 sm:p-4 [@media(max-height:500px)]:p-2.5 space-y-3 [@media(max-height:500px)]:space-y-2">
           {downloadToast && (
-            <div className="anim-tile-pop px-3 py-1.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 text-white text-xs font-black text-center shadow-sm">
+            <div
+              role="status"
+              className="anim-tile-pop px-3 py-1.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 text-white text-xs font-black text-center shadow-sm"
+            >
               {downloadToast}
             </div>
           )}
@@ -318,26 +336,57 @@ export function MatchScrapbookModal({
                     : 'bg-gradient-to-br from-rose-50 via-white to-amber-50 border-rose-200'
                 }`}
               >
-                <div className="flex items-center justify-between text-xs font-black">
-                  <span>📸 Xem Trước Thẻ Kỷ Niệm (1080×600)</span>
-                  <span className={`text-[10px] font-bold ${mutedTextClass}`}>Offline PNG</span>
+                <div className="flex items-center justify-between gap-2 text-xs font-black">
+                  <span className="truncate">📸 Xem Trước Thẻ Kỷ Niệm (1080×600)</span>
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    <span className={`text-[10px] font-bold hidden sm:inline ${mutedTextClass}`}>
+                      Offline PNG
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setShowPreview((prev) => !prev)}
+                      aria-expanded={showPreview}
+                      aria-label={
+                        showPreview
+                          ? 'Ẩn xem trước Thẻ Kỷ Niệm PNG'
+                          : 'Hiện xem trước Thẻ Kỷ Niệm PNG'
+                      }
+                      data-scrapbook-preview-toggle="true"
+                      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-lg border text-[10px] font-extrabold transition cursor-pointer ${
+                        isDark
+                          ? 'bg-slate-800/90 border-white/15 text-slate-200 hover:bg-slate-700'
+                          : 'bg-white border-rose-200 text-rose-800 hover:bg-rose-50'
+                      }`}
+                    >
+                      {showPreview ? (
+                        <EyeOff className="w-3 h-3 shrink-0" />
+                      ) : (
+                        <Eye className="w-3 h-3 shrink-0" />
+                      )}
+                      <span>{showPreview ? 'Ẩn ảnh' : 'Xem ảnh'}</span>
+                    </button>
+                  </div>
                 </div>
 
-                {previewUrl ? (
-                  <img
-                    src={previewUrl}
-                    alt="Xem trước Thẻ Kỷ Niệm Đôi Ta"
-                    className="w-full aspect-[1080/600] rounded-xl border border-amber-300/50 shadow-md block object-cover"
-                  />
-                ) : (
-                  <div className="w-full aspect-[1080/600] rounded-xl bg-slate-800/60 flex items-center justify-center text-xs font-bold text-slate-300">
-                    Đang tạo Thẻ Kỷ Niệm...
-                  </div>
+                {showPreview && (
+                  previewUrl ? (
+                    <img
+                      src={previewUrl}
+                      alt="Xem trước Thẻ Kỷ Niệm Đôi Ta"
+                      className="w-full aspect-[1080/600] rounded-xl border border-amber-300/50 shadow-md block object-cover"
+                    />
+                  ) : (
+                    <div className="w-full aspect-[1080/600] rounded-xl bg-slate-800/60 flex items-center justify-center text-xs font-bold text-slate-300">
+                      Đang tạo Thẻ Kỷ Niệm...
+                    </div>
+                  )
                 )}
 
                 <button
                   type="button"
                   onClick={handleDownloadCard}
+                  aria-label="Tải Thẻ Kỷ Niệm PNG độ phân giải 1080x600"
+                  data-scrapbook-download="true"
                   className="arcade-btn-3d w-full py-2.5 px-4 rounded-2xl bg-gradient-to-r from-rose-500 via-pink-500 to-amber-500 text-white font-black text-xs sm:text-sm flex items-center justify-center gap-2 shadow-md cursor-pointer"
                 >
                   <Download className="w-4 h-4" />
@@ -393,7 +442,11 @@ export function MatchScrapbookModal({
                             <span className="truncate">
                               #{idx + 1} · {g.gameName}
                             </span>
-                            <span className="tabular-nums shrink-0 ml-2 font-black text-rose-500">
+                            <span
+                              className={`tabular-nums shrink-0 ml-2 font-black ${
+                                isDark ? 'text-rose-300' : 'text-rose-600'
+                              }`}
+                            >
                               {g.playCount} ván
                             </span>
                           </div>
@@ -426,7 +479,11 @@ export function MatchScrapbookModal({
                     className={`inline-flex items-center gap-2 text-[10px] font-extrabold ${mutedTextClass}`}
                   >
                     <span>Tổng kỷ niệm: {totalMatches}</span>
-                    <span className="inline-flex items-center gap-0.5 text-amber-500">
+                    <span
+                      className={`inline-flex items-center gap-0.5 ${
+                        isDark ? 'text-amber-300' : 'text-amber-700'
+                      }`}
+                    >
                       <Flame className="w-3 h-3" />
                       Chuỗi thắng: {summary.bestStreakOverall}
                     </span>
@@ -434,12 +491,28 @@ export function MatchScrapbookModal({
                 </div>
 
                 {/* Compact Scrapbook Filter Pills */}
-                <div className="flex flex-wrap items-center gap-1.5">
+                <div
+                  role="group"
+                  aria-label="Lọc nhật ký trận đấu"
+                  className="flex flex-wrap items-center gap-1.5"
+                >
                   {(
                     [
-                      { id: 'all', label: `Tất cả (${allRecentMatches.length})` },
-                      { id: 'wins', label: `🏆 Chiến Thắng (${victoryCount})` },
-                      { id: 'explore', label: `💫 Trải Nghiệm (${exploreCount})` },
+                      {
+                        id: 'all',
+                        label: `Tất cả (${allRecentMatches.length})`,
+                        ariaLabel: `Lọc kỷ niệm: Tất cả (${allRecentMatches.length} trận)`,
+                      },
+                      {
+                        id: 'wins',
+                        label: `🏆 Chiến Thắng (${victoryCount})`,
+                        ariaLabel: `Lọc kỷ niệm: Chiến Thắng (${victoryCount} trận)`,
+                      },
+                      {
+                        id: 'explore',
+                        label: `💫 Trải Nghiệm (${exploreCount})`,
+                        ariaLabel: `Lọc kỷ niệm: Trải Nghiệm (${exploreCount} trận)`,
+                      },
                     ] as const
                   ).map((f) => {
                     const active = matchFilter === f.id;
@@ -449,6 +522,7 @@ export function MatchScrapbookModal({
                         type="button"
                         data-scrapbook-filter={f.id}
                         aria-pressed={active}
+                        aria-label={f.ariaLabel}
                         onClick={() => setMatchFilter(f.id)}
                         className={`px-2.5 py-1 rounded-full border text-[10px] font-black transition cursor-pointer whitespace-nowrap ${
                           active
@@ -491,7 +565,11 @@ export function MatchScrapbookModal({
                           <div className="text-xs font-black truncate flex items-center gap-1">
                             <span>{m.gameName}</span>
                             {m.winnerName && (
-                              <span className="inline-flex items-center gap-0.5 text-[10px] font-extrabold text-amber-500 shrink-0">
+                              <span
+                                className={`inline-flex items-center gap-0.5 text-[10px] font-extrabold shrink-0 ${
+                                  isDark ? 'text-amber-300' : 'text-amber-700'
+                                }`}
+                              >
                                 <Crown className="w-3 h-3" />
                                 {m.winnerName}
                               </span>

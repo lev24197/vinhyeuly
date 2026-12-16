@@ -1000,7 +1000,7 @@ export function AirHockeyGame({
         </div>
 
         {/* Center Live Scoreboard Pill */}
-        <div className="shrink-0 glass-panel-v3 !bg-slate-950/60 !border-cyan-400/30 flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3.5 py-0.5 sm:py-1 rounded-full">
+        <div className="shrink-0 bg-slate-950/90 border border-cyan-400/35 shadow-md flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3.5 py-0.5 sm:py-1 rounded-full">
           <span className="text-xs sm:text-sm leading-none">{leftAvatar.emoji}</span>
           <span className="hidden lg:inline text-xs font-extrabold text-rose-200 max-w-[84px] truncate">
             {leftPlayer.name}

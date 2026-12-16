@@ -205,21 +205,20 @@ function normalizeVietnameseSearch(input: string): string {
     .trim();
 }
 
-function getTimeOfDayGreeting(): { emoji: string; label: string } {
+type TimeOfDayPeriod = 'morning' | 'afternoon' | 'evening' | 'night';
+
+function getTimeOfDayGreeting(): { period: TimeOfDayPeriod; emoji: string; label: string } {
   const hour = new Date().getHours();
   if (hour >= 5 && hour < 11) {
-    return { emoji: '☀️', label: 'Chào buổi sáng ngọt ngào!' };
+    return { period: 'morning', emoji: '🌅', label: 'Sáng sớm ngọt ngào bên nhau!' };
   }
-  if (hour >= 11 && hour < 14) {
-    return { emoji: '🌤️', label: 'Trưa vui vẻ, làm ván thư giãn nhé!' };
+  if (hour >= 11 && hour < 17) {
+    return { period: 'afternoon', emoji: '☀️', label: 'Buổi chiều thư giãn cùng người thương!' };
   }
-  if (hour >= 14 && hour < 18) {
-    return { emoji: '🌅', label: 'Chiều nhẹ nhàng cùng chơi nhé!' };
+  if (hour >= 17 && hour < 22) {
+    return { period: 'evening', emoji: '🌙', label: 'Buổi tối hẹn hò thật lãng mạn!' };
   }
-  if (hour >= 18 && hour < 22) {
-    return { emoji: '🌙', label: 'Tối lãng mạn hai đứa!' };
-  }
-  return { emoji: '🌌', label: 'Đêm muộn dịu êm bên nhau!' };
+  return { period: 'night', emoji: '🌌', label: 'Đêm muộn dịu êm bên nhau!' };
 }
 
 const HERO_STAGE_BG: Record<CoupleThemeId, string> = {
@@ -563,7 +562,7 @@ export function HubPage({
                     : 'bg-gradient-to-r from-amber-100 to-rose-100 text-rose-800 border border-amber-300/80'
                 }`}
               >
-                5.9.5 • 3D 👑
+                5.9.8 • 3D 👑
               </span>
             </div>
           </div>
@@ -696,12 +695,14 @@ export function HubPage({
                   <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gradient-to-r from-amber-950/85 via-rose-950/80 to-amber-900/85 border border-amber-300/80 text-[11px] sm:text-xs font-black tracking-wide text-amber-200 shadow-sm">
                     <Sparkles className="w-3.5 h-3.5 text-amber-300 shrink-0" />
                     <span>
-                      👑 GÓC GAME HAI ĐỨA 5.9.5 · {availableGames.length} GAMES
+                      👑 GÓC GAME HAI ĐỨA 5.9.8 · {availableGames.length} GAMES
                     </span>
                   </div>
                   <div
                     data-hub-greeting="true"
-                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/15 border border-white/25 text-[11px] font-bold text-white"
+                    data-greeting-period={greeting.period}
+                    aria-label={greeting.label}
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-950/40 border border-white/30 text-[11px] font-bold text-white shadow-xs"
                   >
                     <span aria-hidden="true">{greeting.emoji}</span>
                     <span>{greeting.label}</span>
@@ -1306,16 +1307,18 @@ export function HubPage({
           {/* Recently Played Quick-Replay Strip */}
           {recentGames.length > 0 && (
             <div
+              role="region"
+              aria-label="Trò chơi vừa chơi gần đây"
               data-hub-recent-games="true"
-              className={`rounded-2xl border px-3 py-2 flex items-center gap-2 overflow-x-auto no-scrollbar ${
+              className={`min-w-0 max-w-full rounded-2xl border px-3 py-2 flex items-center gap-2 overflow-x-auto no-scrollbar shadow-xs ${
                 isDark
-                  ? 'bg-[#251D3D]/90 border-violet-400/35 text-[#F8F4FF]'
-                  : 'bg-white/95 border-rose-200/85 text-[#2D1B2E]'
+                  ? 'bg-[#1D1536] border-violet-400/45 text-[#F8F4FF]'
+                  : 'bg-white border-rose-200/90 text-[#2D1B2E]'
               }`}
             >
               <span
                 className={`shrink-0 inline-flex items-center gap-1 text-[11px] font-extrabold ${
-                  isDark ? 'text-amber-300' : 'text-rose-700'
+                  isDark ? 'text-amber-300' : 'text-rose-800'
                 }`}
               >
                 <span aria-hidden="true">⏱️</span>
@@ -1325,20 +1328,21 @@ export function HubPage({
                 {recentGames.map((game) => (
                   <div
                     key={game.id}
-                    className={`inline-flex items-center rounded-full border overflow-hidden transition ${
+                    className={`inline-flex items-center rounded-full border overflow-hidden transition shrink-0 ${
                       isDark
-                        ? 'bg-[#1A1330] border-violet-400/40 hover:border-fuchsia-400/70'
-                        : 'bg-rose-50/90 border-rose-200 hover:border-rose-400'
+                        ? 'bg-[#2A204A] border-violet-300/45 hover:border-fuchsia-300'
+                        : 'bg-rose-50 border-rose-300/90 hover:border-rose-500'
                     }`}
                   >
                     <button
                       type="button"
                       onClick={() => onStartLocalQuick(game.id)}
-                      title={`Chơi nhanh ${game.name} với Bot`}
+                      title={`Chơi tiếp ${game.name} với Bot`}
+                      aria-label={`Chơi tiếp ${game.name} nhanh với Bot`}
                       className={`inline-flex items-center gap-1.5 pl-2.5 pr-2 py-1 text-[11px] font-extrabold transition cursor-pointer ${
                         isDark
-                          ? 'text-[#F8F4FF] hover:bg-violet-500/25'
-                          : 'text-[#2D1B2E] hover:bg-rose-100/80'
+                          ? 'text-[#F8F4FF] hover:bg-violet-500/30'
+                          : 'text-[#2D1B2E] hover:bg-rose-100'
                       }`}
                     >
                       <span aria-hidden="true" className="text-xs leading-none">
@@ -1353,11 +1357,11 @@ export function HubPage({
                       aria-label={`Tạo phòng online cho ${game.name}`}
                       className={`px-2 py-1 border-l transition cursor-pointer ${
                         isDark
-                          ? 'border-violet-400/30 text-violet-200 hover:bg-fuchsia-500/30 hover:text-white'
-                          : 'border-rose-200/90 text-rose-700 hover:bg-rose-500 hover:text-white'
+                          ? 'border-violet-300/35 text-violet-100 hover:bg-fuchsia-500/35 hover:text-white'
+                          : 'border-rose-300/80 text-rose-800 hover:bg-rose-600 hover:text-white'
                       }`}
                     >
-                      <Users className="w-3 h-3" />
+                      <Users aria-hidden="true" className="w-3 h-3" />
                     </button>
                   </div>
                 ))}
@@ -1459,35 +1463,60 @@ export function HubPage({
           {/* Empty State for Search / Favorites */}
           {filteredGames.length === 0 ? (
             <div
-              className={`bg-[var(--card-surface)] border border-[var(--theme-border)] shadow-sm rounded-3xl p-8 text-center space-y-3 ${
+              role="status"
+              data-hub-empty-state={
+                categoryFilter === 'favorites' && !normalizedQuery ? 'favorites' : 'search'
+              }
+              className={`bg-[var(--card-surface)] border border-[var(--theme-border)] shadow-sm rounded-3xl p-6 sm:p-8 text-center space-y-3 ${
                 isDark ? 'text-[#F8F4FF]' : 'text-[#2D1B2E]'
               }`}
             >
-              <div className="text-3xl">{categoryFilter === 'favorites' ? '⭐' : '🔍'}</div>
+              <div aria-hidden="true" className="text-3xl">
+                {categoryFilter === 'favorites' && !normalizedQuery ? '⭐' : '🔍'}
+              </div>
               <h3 className="text-base sm:text-lg font-extrabold">
                 {categoryFilter === 'favorites' && !normalizedQuery
                   ? 'Chưa có trò chơi yêu thích nào'
                   : 'Không tìm thấy trò chơi phù hợp'}
               </h3>
               <p
-                className={`text-xs sm:text-sm font-medium max-w-md mx-auto ${
-                  isDark ? 'text-violet-200' : 'text-slate-600'
+                className={`text-xs sm:text-sm font-medium max-w-md mx-auto leading-relaxed ${
+                  isDark ? 'text-violet-100/90' : 'text-slate-700'
                 }`}
               >
                 {categoryFilter === 'favorites' && !normalizedQuery
                   ? 'Nhấn vào biểu tượng ngôi sao trên góc phải mỗi thẻ game để ghim những trò hai đứa hay chơi nhất!'
                   : `Không có game nào khớp với "${searchQuery}". Thử tìm theo tên khác hoặc xem tất cả nhé!`}
               </p>
-              <button
-                type="button"
-                onClick={() => {
-                  setSearchQuery('');
-                  setCategoryFilter('all');
-                }}
-                className="arcade-btn-3d inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-[#D92D5A] to-[#EA580C] text-white font-extrabold text-xs cursor-pointer"
-              >
-                ✨ Xem tất cả {availableGames.length} trò chơi
-              </button>
+              <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSearchQuery('');
+                    setCategoryFilter('all');
+                  }}
+                  aria-label={`Xem tất cả ${availableGames.length} trò chơi`}
+                  className="arcade-btn-3d inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-[#D92D5A] to-[#EA580C] text-white font-extrabold text-xs cursor-pointer"
+                >
+                  <span aria-hidden="true">✨</span>
+                  <span>Xem tất cả {availableGames.length} trò chơi</span>
+                </button>
+                {categoryFilter === 'favorites' && !normalizedQuery && (
+                  <button
+                    type="button"
+                    onClick={handleSurprisePlay}
+                    aria-label="Mở nhanh một trò chơi ngẫu nhiên"
+                    className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border font-extrabold text-xs transition cursor-pointer ${
+                      isDark
+                        ? 'bg-[#2A204A] border-amber-300/45 text-amber-200 hover:bg-violet-500/30'
+                        : 'bg-amber-50 border-amber-300 text-amber-900 hover:bg-amber-100'
+                    }`}
+                  >
+                    <span aria-hidden="true">🎲</span>
+                    <span>Chơi Bất Ngờ</span>
+                  </button>
+                )}
+              </div>
             </div>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">

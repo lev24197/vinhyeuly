@@ -509,7 +509,7 @@ export function MinesweeperGame({
         <aside
           data-ui-slot="sidebar"
           data-ui-label="Bảng Điểm & Chat"
-          className="w-44 sm:w-56 [@media(min-height:520px)]:w-68 h-full min-h-0 shrink-0 flex flex-col justify-between gap-1 [@media(min-height:520px)]:gap-2 rounded-2xl glass-panel-dark bg-slate-950/85 border border-cyan-300/20 p-1.5 min-[740px]:p-2 [@media(min-height:520px)]:p-3 overflow-hidden"
+          className="w-44 sm:w-56 [@media(min-height:520px)]:w-68 h-full min-h-0 shrink-0 flex flex-col justify-between gap-1 [@media(min-height:520px)]:gap-2 rounded-2xl bg-slate-950/95 border border-cyan-300/20 shadow-lg p-1.5 min-[740px]:p-2 [@media(min-height:520px)]:p-3 overflow-hidden"
         >
           {/* Touch Mode Switcher: Mở Ô vs Cắm Cờ */}
           <div className="grid grid-cols-2 gap-1 p-0.5 min-[740px]:p-1 rounded-xl bg-black/40 border border-white/10 shrink-0">
@@ -636,7 +636,7 @@ export function MinesweeperGame({
       {/* Centered Game Over Breakdown Modal */}
       {isGameOver && (
         <div className="fixed inset-0 z-30 flex items-center justify-center bg-slate-950/78 p-3 pb-16">
-          <div className="w-full max-w-md rounded-2xl glass-panel-dark bg-slate-950/92 border border-cyan-300/45 p-4 text-white shadow-2xl">
+          <div className="w-full max-w-md rounded-2xl bg-slate-950/95 border border-cyan-300/45 p-4 text-white shadow-2xl">
             <div className="flex items-center justify-center gap-2 mb-2">
               <Trophy className="w-6 h-6 text-amber-300" />
               <h2 className="text-base font-black text-cyan-200">

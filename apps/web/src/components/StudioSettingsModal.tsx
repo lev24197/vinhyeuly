@@ -204,7 +204,7 @@ export function StudioSettingsModal({
 
   return (
     <div
-      className="fixed inset-0 z-[75] flex items-center justify-center bg-slate-950/70 p-2 sm:p-4"
+      className="fixed inset-0 z-[75] flex items-center justify-center bg-slate-950/75 p-2 sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-label="Studio Cài Đặt và Bộ Trộn Âm Thanh"
@@ -214,11 +214,11 @@ export function StudioSettingsModal({
       }}
     >
       <div
-        className={`w-full max-w-2xl max-h-[90dvh] rounded-3xl border-2 shadow-2xl flex flex-col overflow-hidden ${modalShellClass}`}
+        className={`w-full max-w-2xl max-h-[92dvh] rounded-3xl border-2 shadow-2xl flex flex-col overflow-hidden ${modalShellClass}`}
       >
         {/* Header */}
         <div
-          className={`shrink-0 px-4 py-2.5 sm:py-3 border-b flex items-center justify-between gap-2 ${
+          className={`shrink-0 px-4 py-2.5 sm:py-3 [@media(max-height:500px)]:py-2 border-b flex items-center justify-between gap-2 ${
             isDark
               ? 'border-white/12 bg-gradient-to-r from-violet-500/20 via-fuchsia-500/15 to-rose-500/20'
               : 'border-rose-200/80 bg-gradient-to-r from-rose-50 via-amber-50 to-violet-50'
@@ -253,8 +253,8 @@ export function StudioSettingsModal({
         </div>
 
         {/* Body: 2-column Studio Control Center */}
-        <div className="flex-1 overflow-y-auto p-3 sm:p-4">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+        <div className="flex-1 min-h-0 overflow-y-auto p-3 sm:p-4 [@media(max-height:500px)]:p-2.5">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3 [@media(max-height:500px)]:gap-2">
             {/* Left Column: Audio Mixer & Haptics */}
             <section className={`rounded-2xl border p-3 space-y-2.5 ${sectionCardClass}`}>
               <h3 className="text-xs sm:text-sm font-black flex items-center gap-1.5">
@@ -275,6 +275,7 @@ export function StudioSettingsModal({
                     type="button"
                     onClick={onToggleMusic}
                     aria-pressed={musicEnabled}
+                    aria-label={musicEnabled ? 'Tắt nhạc nền Lo-Fi' : 'Bật nhạc nền Lo-Fi'}
                     data-studio-bgm-toggle={musicEnabled ? 'on' : 'off'}
                     className={`px-2.5 py-1 rounded-full text-[11px] font-extrabold border transition cursor-pointer shrink-0 ${
                       musicEnabled && soundEnabled
@@ -295,12 +296,17 @@ export function StudioSettingsModal({
                   step={5}
                   value={bgmPct}
                   onChange={(e) => handleBgmVolChange(Number(e.target.value))}
-                  aria-label="Âm lượng nhạc nền"
+                  aria-label="Âm lượng nhạc nền Lo-Fi"
+                  aria-valuetext={`${bgmPct}%`}
                   data-studio-bgm-slider="true"
                   className="w-full h-2 rounded-lg accent-rose-500 cursor-pointer"
                 />
 
-                <div className="flex flex-wrap gap-1.5 pt-0.5">
+                <div
+                  role="group"
+                  aria-label="Chọn 6 bản nhạc nền Lo-Fi"
+                  className="flex flex-wrap gap-1.5 pt-0.5"
+                >
                   {BGM_TRACK_LIST.map((trackId) => {
                     const meta = BGM_TRACK_META[trackId];
                     const active = bgmTrack === trackId;
@@ -310,6 +316,7 @@ export function StudioSettingsModal({
                         type="button"
                         onClick={() => setBgmTrack(trackId)}
                         aria-pressed={active}
+                        aria-label={`Chọn nhạc nền ${meta.label}: ${meta.description}`}
                         data-studio-track-btn={trackId}
                         className={`inline-flex items-center justify-center gap-1 px-2.5 py-1 rounded-xl text-[11px] font-extrabold border whitespace-nowrap transition cursor-pointer ${
                           active
@@ -342,6 +349,7 @@ export function StudioSettingsModal({
                     type="button"
                     onClick={onToggleSound}
                     aria-pressed={soundEnabled}
+                    aria-label={soundEnabled ? 'Tắt hiệu ứng âm thanh' : 'Bật hiệu ứng âm thanh'}
                     data-studio-sfx-toggle={soundEnabled ? 'on' : 'off'}
                     className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-extrabold border transition cursor-pointer shrink-0 ${
                       soundEnabled
@@ -368,6 +376,7 @@ export function StudioSettingsModal({
                   value={sfxPct}
                   onChange={(e) => handleSfxVolChange(Number(e.target.value))}
                   aria-label="Âm lượng hiệu ứng âm thanh"
+                  aria-valuetext={`${sfxPct}%`}
                   data-studio-sfx-slider="true"
                   className="w-full h-2 rounded-lg accent-emerald-500 cursor-pointer"
                 />
@@ -376,6 +385,7 @@ export function StudioSettingsModal({
                   <button
                     type="button"
                     onClick={handleTestSfx}
+                    aria-label="Phát chuông thử hiệu ứng âm thanh"
                     data-studio-test-sfx="true"
                     className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-xl text-[11px] font-extrabold border transition active:scale-95 cursor-pointer ${
                       isDark
@@ -387,7 +397,12 @@ export function StudioSettingsModal({
                     <span>Thử âm thanh</span>
                   </button>
                   {sfxTestFeedback && (
-                    <span className="text-[10.5px] font-bold text-rose-500 truncate">
+                    <span
+                      role="status"
+                      className={`text-[10.5px] font-bold truncate ${
+                        isDark ? 'text-rose-300' : 'text-rose-600'
+                      }`}
+                    >
                       {sfxTestFeedback}
                     </span>
                   )}
@@ -406,6 +421,7 @@ export function StudioSettingsModal({
                   type="button"
                   onClick={handleToggleHaptics}
                   aria-pressed={hapticsOn}
+                  aria-label={hapticsOn ? 'Tắt rung cảm ứng Haptics' : 'Bật rung cảm ứng Haptics'}
                   data-studio-haptics-toggle={hapticsOn ? 'on' : 'off'}
                   className={`px-2.5 py-1 rounded-full text-[11px] font-extrabold border transition cursor-pointer shrink-0 ${
                     hapticsOn
@@ -488,6 +504,7 @@ export function StudioSettingsModal({
                   <button
                     type="button"
                     onClick={handleExportBackup}
+                    aria-label="Tải file sao lưu dữ liệu cặp đôi dạng JSON"
                     data-studio-backup-export="true"
                     className={`inline-flex items-center justify-center gap-1 px-2 py-1.5 rounded-xl text-[10.5px] font-extrabold border transition active:scale-95 cursor-pointer ${
                       isDark
@@ -501,6 +518,7 @@ export function StudioSettingsModal({
                   <button
                     type="button"
                     onClick={() => fileInputRef.current?.click()}
+                    aria-label="Khôi phục dữ liệu cặp đôi từ file JSON"
                     data-studio-backup-import="true"
                     className={`inline-flex items-center justify-center gap-1 px-2 py-1.5 rounded-xl text-[10.5px] font-extrabold border transition active:scale-95 cursor-pointer ${
                       isDark
@@ -517,6 +535,7 @@ export function StudioSettingsModal({
                   onClick={() => {
                     void handleCopyBackup();
                   }}
+                  aria-label="Sao chép mã sao lưu JSON vào bộ nhớ tạm"
                   data-studio-backup-copy="true"
                   className={`w-full inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-xl text-[10.5px] font-extrabold border transition active:scale-95 cursor-pointer ${
                     isDark
@@ -560,6 +579,7 @@ export function StudioSettingsModal({
               {onOpenGuide && (
                 <button
                   type="button"
+                  aria-label="Mở Cẩm Nang 100 Trò Chơi và Phím Tắt Pro"
                   data-studio-open-guide="true"
                   onClick={() => {
                     triggerHaptic('light');

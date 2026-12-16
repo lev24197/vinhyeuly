@@ -64,6 +64,10 @@ const KEYBOARD_SHORTCUTS: readonly ShortcutRow[] = [
     description: 'Mở / Đóng Cẩm Nang 100 Trò Chơi & Phím Tắt Pro này',
   },
   {
+    keys: ['/'],
+    description: 'Mở nhanh thanh tìm kiếm trong kho 100 trò chơi ngay tại Sảnh',
+  },
+  {
     keys: ['H'],
     description: 'Xem gợi ý nhanh trong game chữ / đố vui hoặc về Sảnh khi rảnh',
   },
@@ -139,9 +143,21 @@ const STUDIO_PERF_TIPS: readonly GuideTipCard[] = [
   },
   {
     emoji: '🔊',
-    title: 'Âm Thanh 9 Hiệu Ứng & Nhạc Lo-Fi',
-    badge: '9 SFX',
-    body: 'Mở Bảng Cảm Xúc trong phòng hoặc giữa trận để bắn 9 hiệu ứng âm thanh vui nhộn, thả tim cổ vũ và nghe nhạc nền Lo-Fi thư giãn.',
+    title: '6 Bản Nhạc Lo-Fi & 9 Hiệu Ứng SFX',
+    badge: '6 BGM · 9 SFX',
+    body: 'Đổi 6 bản Lo-Fi (Sakura, Piano, Café, Đà Lạt, Phú Quốc & 🌃 Đêm Tokyo) trong Studio Cài Đặt và bắn 9 hiệu ứng SFX cổ vũ giữa trận.',
+  },
+  {
+    emoji: '🎨',
+    title: '8 Giao Diện Sáng · Tối WCAG AAA',
+    badge: '8 Theme',
+    body: 'Chuyển nhanh 8 bảng màu tương phản cao (Hồng Đào, Đêm Sao Tím, Biển Xanh, Matcha, Hoàng Hôn, Cực Quang, Oải Hương & Cà Phê Sữa Đá).',
+  },
+  {
+    emoji: '📲',
+    title: 'Cài PWA & Lối Tắt Màn Hình Chính',
+    badge: 'PWA 1 Chạm',
+    body: 'Chọn Chia sẻ → Thêm vào Màn hình chính để chơi toàn màn hình; giữ biểu tượng mở thẳng Lối Tắt Chơi Nhanh Với Bot hoặc Tạo Phòng Online.',
   },
   {
     emoji: '💾',
@@ -201,11 +217,11 @@ export function ShortcutsGuideModal({
       }}
     >
       <div
-        className={`w-full max-w-3xl max-h-[90dvh] rounded-3xl border-2 shadow-2xl flex flex-col overflow-hidden ${modalShellClass}`}
+        className={`w-full max-w-3xl max-h-[92dvh] rounded-3xl border-2 shadow-2xl flex flex-col overflow-hidden ${modalShellClass}`}
       >
         {/* Header */}
         <div
-          className={`shrink-0 px-3.5 sm:px-4 py-2 sm:py-2.5 border-b flex items-center justify-between gap-2 ${
+          className={`shrink-0 px-3.5 sm:px-4 py-2 sm:py-2.5 [@media(max-height:500px)]:py-1.5 border-b flex items-center justify-between gap-2 ${
             isDark
               ? 'border-white/12 bg-gradient-to-r from-violet-500/20 via-fuchsia-500/15 to-amber-500/20'
               : 'border-rose-200/80 bg-gradient-to-r from-rose-50 via-amber-50 to-violet-50'
@@ -220,7 +236,7 @@ export function ShortcutsGuideModal({
                 📖 Cẩm Nang 100 Trò Chơi &amp; Phím Tắt Pro
               </h2>
               <p className={`text-[11px] font-semibold truncate ${mutedTextClass}`}>
-                Làm chủ trọn bộ 100 tựa game Góc Game Hai Đứa 5.5 trên iPhone &amp; Máy Tính
+                Làm chủ trọn bộ Góc Game Hai Đứa · 100 Trò Chơi trên iPhone &amp; Máy Tính
               </p>
             </div>
           </div>
@@ -228,7 +244,7 @@ export function ShortcutsGuideModal({
           <button
             type="button"
             onClick={onClose}
-            aria-label="Đóng cẩm nang phím tắt"
+            aria-label="Đóng cẩm nang 100 trò chơi và phím tắt"
             className={`p-1.5 rounded-xl border transition cursor-pointer shrink-0 ${
               isDark
                 ? 'bg-slate-800 border-white/15 text-slate-200 hover:bg-slate-700'
@@ -244,7 +260,7 @@ export function ShortcutsGuideModal({
           data-guide-tabs="true"
           role="tablist"
           aria-label="Danh mục cẩm nang"
-          className={`shrink-0 px-3 sm:px-4 py-2 border-b grid grid-cols-3 gap-1.5 ${
+          className={`shrink-0 px-3 sm:px-4 py-2 [@media(max-height:500px)]:py-1.5 border-b grid grid-cols-3 gap-1.5 ${
             isDark ? 'border-white/10 bg-slate-950/45' : 'border-rose-100 bg-rose-50/45'
           }`}
         >
@@ -256,6 +272,7 @@ export function ShortcutsGuideModal({
                 type="button"
                 role="tab"
                 aria-selected={isActive}
+                aria-label={`Xem mục ${tab.label}`}
                 data-guide-tab={tab.id}
                 onClick={() => setActiveTab(tab.id)}
                 className={`px-2 py-1.5 rounded-xl border text-[11px] sm:text-xs font-black flex items-center justify-center gap-1.5 transition cursor-pointer min-w-0 ${
@@ -277,7 +294,7 @@ export function ShortcutsGuideModal({
         </div>
 
         {/* Scrollable Tab Body */}
-        <div className="flex-1 min-h-0 overflow-y-auto p-3 sm:p-4 space-y-2.5">
+        <div className="flex-1 min-h-0 overflow-y-auto p-3 sm:p-4 [@media(max-height:500px)]:p-2.5 space-y-2.5">
           {activeTab === 'shortcuts' && (
             <section
               data-guide-section="keyboard-shortcuts"
@@ -392,7 +409,7 @@ export function ShortcutsGuideModal({
                   <span>Tùy Chỉnh Giao Diện &amp; 60fps Trên iPhone</span>
                 </h3>
                 <span className={`px-2 py-0.5 rounded-full border text-[10px] font-black ${badgeClass}`}>
-                  Auto·Mượt · Sao Lưu 29 Mục
+                  6 BGM · 8 Theme · PWA · 60fps
                 </span>
               </div>
 
@@ -434,18 +451,19 @@ export function ShortcutsGuideModal({
 
         {/* Footer */}
         <div
-          className={`shrink-0 px-3.5 sm:px-4 py-2 border-t flex items-center justify-between gap-2 ${
+          className={`shrink-0 px-3.5 sm:px-4 py-2 [@media(max-height:500px)]:py-1.5 border-t flex items-center justify-between gap-2 ${
             isDark
               ? 'border-white/10 bg-slate-950/60'
               : 'border-rose-100 bg-rose-50/60'
           }`}
         >
           <span className={`text-[10.5px] font-semibold truncate ${mutedTextClass}`}>
-            ✨ Nhấn phím <strong className="font-mono">?</strong> bất kỳ lúc nào trên máy tính để mở nhanh Cẩm Nang 100 Trò!
+            ✨ Nhấn <strong className="font-mono">?</strong> mở Cẩm Nang hoặc <strong className="font-mono">/</strong> tìm nhanh 100 trò ngay tại Sảnh!
           </span>
           <button
             type="button"
             onClick={onClose}
+            aria-label="Đóng cẩm nang sau khi đã xem"
             className="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-violet-600 to-rose-500 hover:brightness-110 text-white text-xs font-black shrink-0 cursor-pointer transition active:scale-95"
           >
             Đã hiểu!

@@ -44,20 +44,6 @@
 }
 
 @layer components {
-  .glass-panel-v3 {
-    background: var(--card-surface, rgba(255, 255, 255, 0.94));
-    border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.35));
-    box-shadow:
-      0 8px 28px -8px rgba(15, 23, 42, 0.18),
-      inset 0 1px 0 rgba(255, 255, 255, 0.45);
-  }
-
-  .glass-panel-dark {
-    background: rgba(15, 23, 42, 0.92);
-    border: 1px solid rgba(255, 255, 255, 0.16);
-    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
-  }
-
   .arcade-btn-3d {
     position: relative;
     transform: translateY(0);
@@ -147,52 +133,9 @@
     contain-intrinsic-size: 260px 270px;
     contain: layout paint style;
   }
-
-  /* Mission 3.3: Crisp Multi-Layer Surfaces for Smooth Mobile Mode (0 GPU blur readback) */
-  html[data-perf-mode="smooth"] .glass-panel-v3 {
-    background: var(--card-surface, rgba(255, 255, 255, 0.94));
-    box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.35),
-      0 8px 20px rgba(15, 23, 42, 0.14);
-  }
-
-  html[data-perf-mode="smooth"][data-theme="midnight"] .glass-panel-v3,
-  html[data-perf-mode="smooth"][data-theme-mode="dark"] .glass-panel-v3 {
-    background: var(--card-surface, rgba(32, 24, 56, 0.94));
-    box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.14),
-      0 10px 24px rgba(0, 0, 0, 0.34);
-  }
-
-  html[data-perf-mode="smooth"][data-theme="aurora"] .glass-panel-v3 {
-    background: var(--card-surface, rgba(15, 42, 58, 0.94));
-    border-color: var(--glass-border, rgba(56, 189, 248, 0.28));
-    box-shadow:
-      inset 0 1px 0 rgba(165, 243, 252, 0.16),
-      0 10px 24px rgba(2, 12, 20, 0.42);
-  }
-
-  html[data-theme="aurora"] .glass-panel-dark {
-    background: rgba(8, 27, 38, 0.88);
-    border-color: rgba(56, 189, 248, 0.24);
-  }
-
-  html[data-perf-mode="smooth"] .glass-panel-dark {
-    background: rgba(18, 12, 34, 0.92);
-    box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.18),
-      0 10px 24px rgba(0, 0, 0, 0.36);
-  }
-
-  html[data-perf-mode="smooth"][data-theme="aurora"] .glass-panel-dark {
-    background: rgba(8, 27, 38, 0.95);
-    border-color: rgba(56, 189, 248, 0.28);
-  }
 }
 
 /* Mission 3.3: Eliminate Safari iOS backdrop-filter layer explosion & idle foil loops in smooth mode */
-html[data-perf-mode="smooth"] .glass-panel-v3,
-html[data-perf-mode="smooth"] .glass-panel-dark,
 html[data-perf-mode="smooth"] .backdrop-blur,
 html[data-perf-mode="smooth"] .backdrop-blur-xs,
 html[data-perf-mode="smooth"] .backdrop-blur-sm,

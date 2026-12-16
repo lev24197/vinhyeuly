@@ -654,7 +654,7 @@ export function CaroGame({
 
             {/* Game Over Floating Victory/Draw Strip (keeps winning 5 visible!) */}
             {state.phase === 'game_over' && (
-              <div className="absolute bottom-2.5 left-1/2 -translate-x-1/2 z-20 max-w-[94%] glass-panel-v3 bg-white/95 border-2 border-amber-300 rounded-2xl px-3 py-1.5 sm:px-4 sm:py-2 shadow-xl flex items-center gap-2 sm:gap-3 animate-pop-in">
+              <div className="absolute bottom-2.5 left-1/2 -translate-x-1/2 z-20 max-w-[94%] bg-white/95 border-2 border-amber-300 rounded-2xl px-3 py-1.5 sm:px-4 sm:py-2 shadow-xl flex items-center gap-2 sm:gap-3 animate-pop-in">
                 <div className="flex items-center gap-1.5 min-w-0">
                   <Sparkles className="w-4 h-4 text-amber-500 shrink-0" />
                   <div className="min-w-0">
@@ -731,14 +731,14 @@ export function CaroGame({
               return (
                 <div
                   key={player.id}
-                  className={`glass-panel-v3 rounded-2xl p-1.5 sm:p-2.5 border transition-all relative overflow-hidden ${
+                  className={`rounded-2xl p-1.5 sm:p-2.5 border shadow-sm transition-all relative overflow-hidden ${
                     isWinner
-                      ? 'bg-gradient-to-br from-amber-50/95 to-rose-50/95 border-amber-400 ring-2 ring-amber-300 shadow-sm'
+                      ? 'bg-gradient-to-br from-amber-50/95 to-rose-50/95 border-amber-400 ring-2 ring-amber-300'
                       : isActive
                         ? isHeartRed
-                          ? 'bg-rose-50/95 border-rose-400 ring-2 ring-rose-300/80 shadow-sm'
-                          : 'bg-sky-50/95 border-sky-400 ring-2 ring-sky-300/80 shadow-sm'
-                        : 'bg-white/92 border-rose-200/70'
+                          ? 'bg-rose-50/95 border-rose-400 ring-2 ring-rose-300/80'
+                          : 'bg-sky-50/95 border-sky-400 ring-2 ring-sky-300/80'
+                        : 'bg-white/95 border-rose-200/80'
                   }`}
                 >
                   <div className="flex items-center justify-between gap-1">
@@ -903,7 +903,7 @@ export function CaroGame({
           </div>
 
           {/* Compact Chat + Emoji Reaction Panel */}
-          <div className="flex-1 min-h-0 glass-panel-v3 bg-white/95 rounded-2xl flex flex-col overflow-hidden">
+          <div className="flex-1 min-h-0 bg-white/95 border border-rose-200/80 shadow-md rounded-2xl flex flex-col overflow-hidden">
             {/* Emoji Reaction Strip */}
             <div className="px-1.5 sm:px-2.5 py-1 bg-gradient-to-r from-rose-50 to-amber-50 border-b border-rose-100 flex items-center justify-between gap-0.5 shrink-0 overflow-hidden">
               {REACTION_EMOJIS.map((em) => (
