@@ -121,7 +121,7 @@ function drawMallet(
 ): void {
   ctx.save();
 
-  // Fast radial outer neon halo (zero shadowBlur!)
+  // Fast radial outer neon halo (layered fill)
   const haloRadius = radius * 1.52;
   const haloGrad = ctx.createRadialGradient(x, y, radius * 0.65, x, y, haloRadius);
   haloGrad.addColorStop(0, haloRgba);
@@ -248,7 +248,7 @@ function buildAirHockeyBgCanvas(
   ctx.stroke();
   ctx.restore();
 
-  // 3. Outer Glowing Rails & Illuminated Goal Mouths (layered soft neon strokes, zero shadowBlur)
+  // 3. Outer Glowing Rails & Illuminated Goal Mouths (layered soft neon strokes)
   ctx.save();
   const traceLeftRail = () => {
     ctx.beginPath();
@@ -351,7 +351,7 @@ function renderAirHockeyFrame(
     }
   }
 
-  // 3. Collision & Goal Spark Particles (2-ring translucent neon bloom, ZERO shadowBlur!)
+  // 3. Collision & Goal Spark Particles (2-ring translucent neon bloom)
   if (sparks.length > 0) {
     ctx.save();
     for (const p of sparks) {
@@ -371,7 +371,7 @@ function renderAirHockeyFrame(
     ctx.restore();
   }
 
-  // 4. Glowing Puck (radial neon halo, ZERO shadowBlur!)
+  // 4. Glowing Puck (radial neon halo)
   ctx.save();
   const puckHaloR = rink.puck.radius * 1.95;
   const puckHalo = ctx.createRadialGradient(
@@ -758,9 +758,12 @@ export function AirHockeyGame({
       if (canvas) {
         const ctx = canvas.getContext('2d', { alpha: false });
         if (ctx) {
-          const dpr = Math.min(window.devicePixelRatio || 1, getCanvas2DMaxDpr());
-          const targetW = Math.max(1, Math.round(canvas.clientWidth * dpr));
-          const targetH = Math.max(1, Math.round(canvas.clientHeight * dpr));
+          const dpr = getCanvas2DMaxDpr();
+          const rect = canvas.getBoundingClientRect();
+          const cssW = rect.width > 0 ? rect.width : canvas.clientWidth;
+          const cssH = rect.height > 0 ? rect.height : canvas.clientHeight;
+          const targetW = Math.max(1, Math.round(cssW * dpr));
+          const targetH = Math.max(1, Math.round(cssH * dpr));
           if (canvas.width !== targetW || canvas.height !== targetH) {
             canvas.width = targetW;
             canvas.height = targetH;
@@ -973,7 +976,7 @@ export function AirHockeyGame({
       <header
         data-ui-slot="header"
         data-ui-label="Thanh Tiêu Đề"
-        className="relative h-9 sm:h-11 shrink-0 z-30 backdrop-blur-md bg-[#120C28]/78 border-b border-cyan-400/25 px-2 sm:px-4 flex items-center justify-between gap-1.5 text-white"
+        className="relative h-9 sm:h-11 shrink-0 z-30 bg-[#120C28]/92 border-b border-cyan-400/25 px-2 sm:px-4 flex items-center justify-between gap-1.5 text-white"
       >
         <div className="flex items-center gap-1.5 min-w-0">
           <button
@@ -986,7 +989,10 @@ export function AirHockeyGame({
           </button>
 
           <div className="font-black text-xs sm:text-sm truncate flex items-center gap-1.5">
-            <span className="truncate">🏒 Khúc Côn Cầu Bàn</span>
+            <span className="truncate">
+              🏒 <span className="hidden md:inline">Khúc Côn Cầu Bàn</span>
+              <span className="md:hidden">Air Hockey</span>
+            </span>
             <span className="hidden md:inline-flex text-[10px] font-black px-1.5 py-0.5 rounded-lg bg-rose-500/25 text-rose-200 border border-rose-400/30 shrink-0">
               #{snapshot.roomCode}
             </span>
@@ -1123,10 +1129,10 @@ export function AirHockeyGame({
           />
 
           {/* Subtle Corner Player Tags (Non-blocking pointer-events-none) */}
-          <div className="absolute top-2 left-3 pointer-events-none px-2 py-0.5 rounded-full bg-rose-500/25 border border-rose-300/35 text-rose-100 text-[10px] sm:text-xs font-black backdrop-blur-xs">
+          <div className="absolute top-2 left-3 pointer-events-none px-2 py-0.5 rounded-full bg-rose-950/85 border border-rose-300/40 text-rose-100 text-[10px] sm:text-xs font-black">
             {leftAvatar.emoji} {leftPlayer.name}
           </div>
-          <div className="absolute top-2 right-3 pointer-events-none px-2 py-0.5 rounded-full bg-sky-500/25 border border-sky-300/35 text-sky-100 text-[10px] sm:text-xs font-black backdrop-blur-xs">
+          <div className="absolute top-2 right-3 pointer-events-none px-2 py-0.5 rounded-full bg-sky-950/85 border border-sky-300/40 text-sky-100 text-[10px] sm:text-xs font-black">
             {rightPlayer.name} {rightAvatar.emoji}
           </div>
 
@@ -1155,7 +1161,7 @@ export function AirHockeyGame({
 
           {/* Ready-to-Play Overlay */}
           {state.phase === 'ready' && (
-            <div className="absolute inset-0 z-30 bg-[#140F24]/65 backdrop-blur-xs flex items-center justify-center p-3">
+            <div className="absolute inset-0 z-30 bg-[#140F24]/80 flex items-center justify-center p-3">
               <div className="bg-white/95 rounded-3xl p-4 sm:p-6 max-w-sm w-full text-center shadow-2xl border-2 border-rose-200 space-y-3 animate-pop-in text-[#2D1B2E]">
                 <div className="flex items-center justify-center gap-3 text-2xl sm:text-3xl">
                   <span>{leftAvatar.emoji}</span>
@@ -1189,7 +1195,7 @@ export function AirHockeyGame({
       {/* Slide-Over Chat & Emoji Drawer */}
       {showChatDrawer && (
         <div
-          className="fixed inset-0 z-50 bg-black/45 backdrop-blur-xs flex justify-end"
+          className="fixed inset-0 z-50 bg-black/65 flex justify-end"
           onClick={() => setShowChatDrawer(false)}
         >
           <div
@@ -1320,7 +1326,7 @@ export function AirHockeyGame({
 
       {/* Match Victory Modal */}
       {state.phase === 'game_over' && (
-        <div className="fixed inset-0 z-50 bg-[#140F24]/70 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4">
+        <div className="fixed inset-0 z-50 bg-[#140F24]/82 flex items-center justify-center p-3 sm:p-4">
           <div className="bg-white rounded-3xl max-w-md w-full p-4 sm:p-6 text-center shadow-2xl border-4 border-amber-200 animate-pop-in space-y-3 sm:space-y-4 max-h-[92dvh] overflow-y-auto text-[#2D1B2E]">
             <div className="w-12 h-12 sm:w-14 sm:h-14 mx-auto rounded-2xl bg-gradient-to-br from-amber-300 to-rose-400 flex items-center justify-center text-white shadow-lg">
               <Trophy className="w-7 h-7 sm:w-8 sm:h-8" />
@@ -1403,7 +1409,7 @@ export function AirHockeyGame({
       {/* Rules Modal */}
       {showRulesModal && (
         <div
-          className="fixed inset-0 z-50 bg-[#140F24]/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4"
+          className="fixed inset-0 z-50 bg-[#140F24]/78 flex items-center justify-center p-3 sm:p-4"
           onClick={() => setShowRulesModal(false)}
         >
           <div

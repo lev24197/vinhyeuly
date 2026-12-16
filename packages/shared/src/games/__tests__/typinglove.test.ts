@@ -61,8 +61,8 @@ function findHighUnicodeTofu(text: string): string[] {
 }
 
 describe('typinglove engine (Game #80 — Đua Gõ Thơ Tình)', () => {
-  it('ships 80 unique curated Vietnamese quotes (20 per pack × 4, 5–10 words) with zero Unicode 12+/13+ tofu', () => {
-    expect(TYPING_LOVE_QUOTES.length).toBe(80);
+  it('ships 120 unique curated Vietnamese quotes (30 per pack × 4, 5–10 words) with zero Unicode 12+/13+ tofu', () => {
+    expect(TYPING_LOVE_QUOTES.length).toBe(120);
 
     const idSet = new Set<string>();
     const textSet = new Set<string>();
@@ -95,7 +95,7 @@ describe('typinglove engine (Game #80 — Đua Gõ Thơ Tình)', () => {
     }
 
     for (const pack of TYPING_LOVE_PROMPT_PACKS) {
-      expect(packCounts[pack]).toBe(20);
+      expect(packCounts[pack]).toBe(30);
     }
 
     for (const meta of Object.values(TYPING_LOVE_PACK_META)) {

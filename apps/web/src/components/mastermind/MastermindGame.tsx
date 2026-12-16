@@ -663,8 +663,8 @@ export function MastermindGame({
           </div>
 
           {/* Bottom Interactive 4-Slot Draft Builder + 💡 Gợi ý + 🔐 Thử Mã */}
-          <div className="shrink-0 flex items-center justify-between gap-1.5 rounded-xl bg-[#151E42] border border-cyan-300/40 px-2 py-1.5">
-            <div className="flex items-center gap-1 sm:gap-1.5">
+          <div className="shrink-0 flex items-center justify-between gap-1 min-[740px]:gap-1.5 rounded-xl bg-[#151E42] border border-cyan-300/40 px-1.5 min-[740px]:px-2 py-1.5">
+            <div className="flex items-center gap-1 min-[740px]:gap-1.5">
               {draft.map((cId, slotIdx) => {
                 const isSelectedSlot = activeSlot === slotIdx && isMyInteractiveTurn;
                 const def = cId !== null ? MASTERMIND_COLORS[cId] : null;
@@ -675,7 +675,7 @@ export function MastermindGame({
                     disabled={!isMyInteractiveTurn || busy}
                     onClick={() => handleSlotClick(slotIdx)}
                     aria-label={`Ô mã ${slotIdx + 1}: ${def ? def.label : 'trống'}`}
-                    className={`h-8 w-8 sm:h-9 sm:w-9 rounded-full border-2 flex items-center justify-center text-xs sm:text-sm font-black transition cursor-pointer ${
+                    className={`h-7 w-7 min-[740px]:h-9 min-[740px]:w-9 rounded-full border-2 flex items-center justify-center text-[11px] min-[740px]:text-sm font-black transition cursor-pointer shrink-0 ${
                       cId !== null
                         ? `${GEM_BUTTON_STYLES[cId % GEM_BUTTON_STYLES.length]} ${
                             hintPulse
@@ -698,19 +698,19 @@ export function MastermindGame({
                 type="button"
                 disabled={!isMyInteractiveTurn || busy}
                 onClick={handleBackspace}
-                className="h-8 px-2 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-black text-indigo-100 transition active:scale-95 disabled:opacity-40 cursor-pointer"
+                className="h-7 min-[740px]:h-8 px-1.5 min-[740px]:px-2 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 text-[11px] min-[740px]:text-xs font-black text-indigo-100 transition active:scale-95 disabled:opacity-40 cursor-pointer shrink-0"
                 title="Xóa ô vừa nhập (Backspace)"
               >
                 ⌫
               </button>
             </div>
 
-            <div className="flex items-center gap-1.5 shrink-0">
+            <div className="flex items-center gap-1 min-[740px]:gap-1.5 shrink-0">
               <button
                 type="button"
                 disabled={!isMyInteractiveTurn || busy}
                 onClick={handleRequestHint}
-                className="h-8 px-2 sm:px-2.5 rounded-xl bg-emerald-500/30 hover:bg-emerald-500/45 border border-emerald-300/75 text-emerald-50 text-[10.5px] sm:text-xs font-black inline-flex items-center justify-center transition active:scale-95 disabled:opacity-40 cursor-pointer whitespace-nowrap shadow"
+                className="h-7 min-[740px]:h-8 px-1.5 min-[740px]:px-2.5 rounded-xl bg-emerald-500/30 hover:bg-emerald-500/45 border border-emerald-300/75 text-emerald-50 text-[10px] min-[740px]:text-xs font-black inline-flex items-center justify-center transition active:scale-95 disabled:opacity-40 cursor-pointer whitespace-nowrap shadow"
                 title="Chạy bộ lọc 1.296 mã điền sẵn nước gợi ý tối ưu"
               >
                 💡 Gợi ý
@@ -719,7 +719,7 @@ export function MastermindGame({
                 type="button"
                 disabled={!isMyInteractiveTurn || !isDraftComplete || busy}
                 onClick={() => void handleSubmitDraft()}
-                className="h-8 px-2.5 sm:px-3.5 rounded-xl bg-gradient-to-r from-cyan-300 to-fuchsia-300 hover:brightness-110 text-slate-950 text-[10.5px] sm:text-xs font-black inline-flex items-center justify-center transition active:scale-95 disabled:opacity-40 cursor-pointer whitespace-nowrap shadow"
+                className="h-7 min-[740px]:h-8 px-2 min-[740px]:px-3.5 rounded-xl bg-gradient-to-r from-cyan-300 to-fuchsia-300 hover:brightness-110 text-slate-950 text-[10px] min-[740px]:text-xs font-black inline-flex items-center justify-center transition active:scale-95 disabled:opacity-40 cursor-pointer whitespace-nowrap shadow"
               >
                 🔐 Thử Mã
               </button>
@@ -800,7 +800,7 @@ export function MastermindGame({
         <aside
           data-ui-slot="controls"
           data-ui-label="Bảng Ngọc & Tiến Độ Két"
-          className="w-[228px] sm:w-[272px] lg:w-[304px] shrink-0 h-full flex flex-col gap-1 [@media(min-height:520px)]:gap-1.5 pb-0 [@media(min-height:520px)]:pb-11 min-h-0 overflow-hidden"
+          className="w-[228px] min-[740px]:w-[272px] lg:w-[304px] shrink-0 h-full flex flex-col gap-1 [@media(min-height:520px)]:gap-1.5 pb-0 [@media(min-height:520px)]:pb-11 min-h-0 overflow-hidden"
         >
           {/* Dual Vault Progress Race Card */}
           <div className="rounded-xl bg-[#111734]/95 border border-cyan-400/35 px-2 py-1 [@media(min-height:520px)]:py-1.5 space-y-0.5 [@media(min-height:520px)]:space-y-1 shrink-0">

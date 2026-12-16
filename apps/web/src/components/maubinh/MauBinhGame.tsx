@@ -513,7 +513,7 @@ export function MauBinhGame({
       <header
         data-ui-slot="header"
         data-ui-label="Thanh Tiêu Đề"
-        className="h-9 [@media(min-height:520px)]:h-11 shrink-0 backdrop-blur-md bg-[#FFF8F3]/95 border-b border-rose-200/80 px-2 sm:px-4 flex items-center justify-between gap-1.5 z-30"
+        className="h-9 [@media(min-height:520px)]:h-11 shrink-0 bg-[#FFF8F3] border-b border-rose-200/80 px-2 sm:px-4 flex items-center justify-between gap-1.5 z-30"
       >
         <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
           <button
@@ -527,7 +527,7 @@ export function MauBinhGame({
 
           <div className="flex items-center gap-1.5 min-w-0">
             <span className="font-black text-xs sm:text-sm md:text-base text-[#2D1B2E] truncate">
-              🀄 Mậu Binh
+              🎴 Mậu Binh
             </span>
             <span className="text-[10px] sm:text-[11px] font-black px-1.5 py-0.5 rounded-md bg-rose-100 text-rose-600 shrink-0">
               #{snapshot.roomCode}
@@ -717,15 +717,15 @@ export function MauBinhGame({
                       return (
                         <div
                           key={row.key}
-                          className={`flex items-center justify-between gap-2 px-2 [@media(min-height:520px)]:px-3.5 py-1 [@media(min-height:520px)]:py-2 rounded-xl [@media(min-height:520px)]:rounded-2xl border backdrop-blur-xs transition ${
+                          className={`flex items-center justify-between gap-1.5 min-[740px]:gap-2 px-2 [@media(min-height:520px)]:px-3.5 py-1 [@media(min-height:520px)]:py-2 rounded-xl [@media(min-height:520px)]:rounded-2xl border transition ${
                             row.hasViolation
-                              ? 'bg-rose-950/50 border-rose-400 ring-1 ring-rose-400/75'
+                              ? 'bg-rose-950/60 border-rose-400 ring-1 ring-rose-400/75'
                               : myEval.isBinhLung && !myEval.natural
-                              ? 'bg-rose-950/30 border-rose-400/50'
-                              : 'bg-black/25 border-amber-300/20'
+                              ? 'bg-rose-950/40 border-rose-400/50'
+                              : 'bg-black/35 border-amber-300/20'
                           }`}
                         >
-                          <div className="w-[96px] sm:w-[138px] shrink-0 flex flex-col gap-0.5">
+                          <div className="w-[82px] min-[740px]:w-[128px] shrink-0 flex flex-col gap-0.5">
                             <div className="flex items-center gap-1">
                               <span className="font-black text-[10px] [@media(min-height:520px)]:text-xs text-amber-200 whitespace-nowrap">
                                 {row.title}
@@ -778,10 +778,10 @@ export function MauBinhGame({
               <aside
                 data-ui-slot="sidebar"
                 data-ui-label="Bảng Điểm & Chat"
-                className="w-[190px] sm:w-[235px] lg:w-[270px] shrink-0 h-full flex flex-col justify-between gap-1.5 [@media(min-height:520px)]:gap-2.5 min-h-0"
+                className="w-[172px] min-[740px]:w-[224px] lg:w-[270px] shrink-0 h-full flex flex-col justify-between gap-1.5 [@media(min-height:520px)]:gap-2.5 min-h-0"
               >
                 {/* Players Lock-In List */}
-                <div className="flex-1 min-h-0 bg-black/30 backdrop-blur-xs rounded-2xl border border-white/15 p-2 flex flex-col gap-1 overflow-y-auto">
+                <div className="flex-1 min-h-0 bg-black/45 rounded-2xl border border-white/15 p-2 flex flex-col gap-1 overflow-y-auto">
                   <div className="text-[10px] [@media(min-height:520px)]:text-xs font-black uppercase tracking-wide text-amber-200 flex items-center justify-between px-0.5">
                     <span>Người chơi ({state.players.length})</span>
                     <span className="text-teal-200">
@@ -893,7 +893,7 @@ export function MauBinhGame({
               <div
                 data-ui-slot="controls"
                 data-ui-label="Thanh Thao Tác"
-                className="shrink-0 flex items-center justify-between gap-2 flex-wrap bg-black/35 backdrop-blur-xs border border-amber-300/35 rounded-2xl px-3 py-1.5"
+                className="shrink-0 flex items-center justify-between gap-2 flex-wrap bg-black/50 border border-amber-300/35 rounded-2xl px-3 py-1.5"
               >
                 <div className="flex items-center gap-2 min-w-0">
                   {state.lastBanner && (
@@ -972,7 +972,7 @@ export function MauBinhGame({
                   return (
                     <div
                       key={pl.id}
-                      className={`rounded-2xl border p-2 [@media(min-height:520px)]:p-3 backdrop-blur-xs flex flex-col gap-1.5 ${
+                      className={`rounded-2xl border p-2 [@media(min-height:520px)]:p-3 flex flex-col gap-1.5 ${
                         isWinner
                           ? 'bg-amber-950/55 border-amber-400 ring-1 ring-amber-300/70'
                           : rr.isBinhLung
@@ -1070,7 +1070,7 @@ export function MauBinhGame({
       {/* SLIDE-OVER CHAT & LOG DRAWER */}
       {showChatDrawer && (
         <div
-          className="fixed inset-0 z-40 bg-[#2D1B2E]/35 backdrop-blur-[1px] flex justify-end"
+          className="fixed inset-0 z-40 bg-[#2D1B2E]/55 flex justify-end"
           onClick={() => setShowChatDrawer(false)}
         >
           <aside
@@ -1207,7 +1207,7 @@ export function MauBinhGame({
       {/* QUICK RULES MODAL */}
       {showRulesModal && (
         <div
-          className="fixed inset-0 z-50 bg-[#2D1B2E]/45 backdrop-blur-xs flex items-center justify-center p-3"
+          className="fixed inset-0 z-50 bg-[#2D1B2E]/65 flex items-center justify-center p-3"
           onClick={() => setShowRulesModal(false)}
         >
           <div

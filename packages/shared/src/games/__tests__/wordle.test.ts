@@ -40,9 +40,9 @@ const BOT_VS_BOT = [
 ];
 
 describe('Đoán Từ 5 Chữ Wordle Đôi (wordle) engine', () => {
-  it('provides 160+ unique exact-5-letter Vietnamese words matching accented displays with zero tofu emojis', () => {
+  it('provides 220+ unique exact-5-letter Vietnamese words matching accented displays with zero tofu emojis', () => {
     expect(WORDLE_CATEGORIES).toHaveLength(4);
-    expect(WORDLE_WORD_BANK.length).toBeGreaterThanOrEqual(160);
+    expect(WORDLE_WORD_BANK.length).toBeGreaterThanOrEqual(220);
 
     const seen = new Set<string>();
     const perCategory: Record<string, number> = {};
@@ -64,7 +64,7 @@ describe('Đoán Từ 5 Chữ Wordle Đôi (wordle) engine', () => {
     }
 
     for (const cat of WORDLE_CATEGORIES) {
-      expect(perCategory[cat]).toBeGreaterThanOrEqual(38);
+      expect(perCategory[cat]).toBeGreaterThanOrEqual(55);
     }
   });
 

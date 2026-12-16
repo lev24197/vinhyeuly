@@ -640,7 +640,7 @@ export function SamLocGame({
       <header
         data-ui-slot="header"
         data-ui-label="Thanh Tiêu Đề"
-        className="h-9 [@media(min-height:520px)]:h-11 shrink-0 backdrop-blur-md bg-[#FFF8F3]/95 border-b border-rose-200/80 px-2 sm:px-4 flex items-center justify-between gap-1.5 z-30"
+        className="h-9 [@media(min-height:520px)]:h-11 shrink-0 bg-[#FFF8F3] border-b border-rose-200/80 px-2 sm:px-4 flex items-center justify-between gap-1.5 z-30"
       >
         <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
           <button
@@ -781,7 +781,7 @@ export function SamLocGame({
                 className="absolute animate-float-reaction flex flex-col items-center"
               >
                 <span className="text-3xl sm:text-4xl drop-shadow-md">{r.emoji}</span>
-                <span className="text-[10px] font-black text-white bg-black/45 px-1.5 py-0.5 rounded-full backdrop-blur-xs">
+                <span className="text-[10px] font-black text-white bg-black/65 px-1.5 py-0.5 rounded-full">
                   {r.senderName}
                 </span>
               </div>
@@ -807,7 +807,7 @@ export function SamLocGame({
               return (
                 <div
                   key={opp.id}
-                  className={`flex items-center gap-1.5 [@media(min-height:520px)]:gap-2.5 px-2 [@media(min-height:520px)]:px-3 py-0.5 [@media(min-height:520px)]:py-1.5 rounded-xl [@media(min-height:520px)]:rounded-2xl backdrop-blur-xs border transition-all ${
+                  className={`flex items-center gap-1.5 [@media(min-height:520px)]:gap-2.5 px-2 [@media(min-height:520px)]:px-3 py-0.5 [@media(min-height:520px)]:py-1.5 rounded-xl [@media(min-height:520px)]:rounded-2xl border transition-all ${
                     isTurn
                       ? 'bg-indigo-950/85 border-amber-400 ring-2 ring-amber-400/75 shadow-[0_0_16px_rgba(251,191,36,0.45)]'
                       : hasPassed
@@ -887,7 +887,7 @@ export function SamLocGame({
               </div>
             )}
             {state.phase === 'bao_sam' ? (
-              <div className="animate-pop-in bg-black/45 backdrop-blur-xs border-2 border-amber-400/70 rounded-2xl px-3.5 sm:px-6 py-2 [@media(min-height:520px)]:py-4 max-w-md w-fit text-center space-y-1.5 [@media(min-height:520px)]:space-y-3 shadow-[0_0_24px_rgba(251,191,36,0.3)]">
+              <div className="animate-pop-in bg-black/70 border-2 border-amber-400/70 rounded-2xl px-3.5 sm:px-6 py-2 [@media(min-height:520px)]:py-4 max-w-md w-fit text-center space-y-1.5 [@media(min-height:520px)]:space-y-3 shadow-[0_0_24px_rgba(251,191,36,0.3)]">
                 <div className="flex items-center justify-center gap-1.5 text-amber-300 font-black text-xs [@media(min-height:520px)]:text-base">
                   <Zap className="w-4 h-4 fill-current" />
                   <span>Giai Đoạn Báo Sâm — Cược x2!</span>
@@ -1135,7 +1135,7 @@ export function SamLocGame({
             <div
               data-ui-slot="controls"
               data-ui-label="Thanh Thao Tác"
-              className="flex items-center justify-center gap-1.5 sm:gap-2 w-full max-w-2xl"
+              className="flex items-center justify-center gap-1 min-[740px]:gap-2 w-full max-w-2xl"
             >
               <button
                 type="button"
@@ -1145,7 +1145,7 @@ export function SamLocGame({
                   )
                 }
                 title="Đổi kiểu xếp bài (Số / Chất / Bộ)"
-                className="inline-flex items-center gap-1 px-2.5 sm:px-3 py-1 [@media(min-height:520px)]:py-2 rounded-xl bg-white/95 hover:bg-white text-[#2D1B2E] font-extrabold text-[11px] [@media(min-height:520px)]:text-xs shadow-sm border border-rose-100 active:scale-95 transition cursor-pointer"
+                className="inline-flex items-center gap-1 px-2 min-[740px]:px-3 py-1 [@media(min-height:520px)]:py-2 rounded-xl bg-white/95 hover:bg-white text-[#2D1B2E] font-extrabold text-[11px] [@media(min-height:520px)]:text-xs shadow-sm border border-rose-100 active:scale-95 transition cursor-pointer whitespace-nowrap"
               >
                 <ArrowUpDown className="w-3.5 h-3.5 text-indigo-700" />
                 <span>
@@ -1162,7 +1162,7 @@ export function SamLocGame({
                   type="button"
                   onClick={handleSmartHint}
                   title="Gợi ý nước đi tối ưu"
-                  className="inline-flex items-center gap-1 px-2.5 sm:px-3 py-1 [@media(min-height:520px)]:py-2 rounded-xl bg-amber-300 hover:bg-amber-200 text-[#2D1B2E] font-black text-[11px] [@media(min-height:520px)]:text-xs shadow-sm border border-amber-100 active:scale-95 transition cursor-pointer"
+                  className="inline-flex items-center gap-1 px-2 min-[740px]:px-3 py-1 [@media(min-height:520px)]:py-2 rounded-xl bg-amber-300 hover:bg-amber-200 text-[#2D1B2E] font-black text-[11px] [@media(min-height:520px)]:text-xs shadow-sm border border-amber-100 active:scale-95 transition cursor-pointer whitespace-nowrap"
                 >
                   <Lightbulb className="w-3.5 h-3.5 text-amber-800" />
                   <span>Gợi ý</span>
@@ -1173,7 +1173,7 @@ export function SamLocGame({
                 type="button"
                 disabled={selectedIds.length === 0}
                 onClick={() => setSelectedIds([])}
-                className="inline-flex items-center gap-1 px-2.5 sm:px-3.5 py-1 [@media(min-height:520px)]:py-2 rounded-xl bg-white/90 hover:bg-white disabled:opacity-45 disabled:cursor-not-allowed text-slate-700 font-extrabold text-[11px] [@media(min-height:520px)]:text-xs shadow-sm active:scale-95 transition cursor-pointer"
+                className="inline-flex items-center gap-1 px-2 min-[740px]:px-3.5 py-1 [@media(min-height:520px)]:py-2 rounded-xl bg-white/90 hover:bg-white disabled:opacity-45 disabled:cursor-not-allowed text-slate-700 font-extrabold text-[11px] [@media(min-height:520px)]:text-xs shadow-sm active:scale-95 transition cursor-pointer whitespace-nowrap"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
                 <span>Bỏ chọn</span>
@@ -1183,7 +1183,7 @@ export function SamLocGame({
                 type="button"
                 disabled={!isMyPlayTurn || !state.tableCombo || isSubmitting}
                 onClick={handlePass}
-                className="inline-flex items-center gap-1 px-3 sm:px-4 py-1 [@media(min-height:520px)]:py-2 rounded-xl bg-rose-100 hover:bg-rose-200 disabled:opacity-40 disabled:cursor-not-allowed text-rose-700 font-black text-[11px] [@media(min-height:520px)]:text-xs shadow-sm active:scale-95 transition cursor-pointer"
+                className="inline-flex items-center gap-1 px-2.5 min-[740px]:px-4 py-1 [@media(min-height:520px)]:py-2 rounded-xl bg-rose-100 hover:bg-rose-200 disabled:opacity-40 disabled:cursor-not-allowed text-rose-700 font-black text-[11px] [@media(min-height:520px)]:text-xs shadow-sm active:scale-95 transition cursor-pointer whitespace-nowrap"
               >
                 <SkipForward className="w-3.5 h-3.5" />
                 <span>Bỏ lượt</span>
@@ -1193,7 +1193,7 @@ export function SamLocGame({
                 type="button"
                 disabled={!selectionStatus.canPlay || selectedIds.length === 0 || isSubmitting}
                 onClick={handlePlaySelected}
-                className="inline-flex items-center gap-1.5 px-4 sm:px-6 py-1 [@media(min-height:520px)]:py-2 rounded-xl bg-gradient-to-r from-[#FF6B8B] via-[#FF856D] to-[#F59E0B] hover:brightness-105 disabled:opacity-40 disabled:grayscale disabled:cursor-not-allowed text-white font-black text-xs [@media(min-height:520px)]:text-sm shadow-lg active:scale-95 transition cursor-pointer arcade-btn-3d"
+                className="inline-flex items-center gap-1 px-3 min-[740px]:px-6 py-1 [@media(min-height:520px)]:py-2 rounded-xl bg-gradient-to-r from-[#FF6B8B] via-[#FF856D] to-[#F59E0B] hover:brightness-105 disabled:opacity-40 disabled:grayscale disabled:cursor-not-allowed text-white font-black text-[11px] min-[740px]:text-xs [@media(min-height:520px)]:text-sm shadow-lg active:scale-95 transition cursor-pointer arcade-btn-3d whitespace-nowrap"
               >
                 <Play className="w-3.5 h-3.5 sm:w-4 sm:h-4 fill-current" />
                 <span>Đánh bài!</span>
@@ -1206,7 +1206,7 @@ export function SamLocGame({
       {/* SLIDE-OVER CHAT & LOG DRAWER */}
       {showChatDrawer && (
         <div
-          className="fixed inset-0 z-40 bg-[#2D1B2E]/35 backdrop-blur-[1px] flex justify-end"
+          className="fixed inset-0 z-40 bg-[#2D1B2E]/55 flex justify-end"
           onClick={() => setShowChatDrawer(false)}
         >
           <aside
@@ -1342,7 +1342,7 @@ export function SamLocGame({
 
       {/* ROUND OVER CELEBRATION MODAL */}
       {state.phase === 'round_over' && (
-        <div className="fixed inset-0 z-50 bg-[#2D1B2E]/55 backdrop-blur-xs flex items-center justify-center p-2.5 sm:p-4">
+        <div className="fixed inset-0 z-50 bg-[#2D1B2E]/70 flex items-center justify-center p-2.5 sm:p-4">
           <div className="bg-white rounded-3xl max-w-md w-full max-h-[92dvh] overflow-y-auto p-4 sm:p-6 text-center shadow-2xl border-4 border-amber-200 animate-pop-in space-y-3 sm:space-y-4">
             <div className="flex items-center justify-center gap-3">
               <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-indigo-500 to-amber-400 flex items-center justify-center text-white shadow-lg shrink-0">
@@ -1462,7 +1462,7 @@ export function SamLocGame({
       {/* QUICK RULES MODAL */}
       {showRulesModal && (
         <div
-          className="fixed inset-0 z-50 bg-[#2D1B2E]/45 backdrop-blur-xs flex items-center justify-center p-3"
+          className="fixed inset-0 z-50 bg-[#2D1B2E]/65 flex items-center justify-center p-3"
           onClick={() => setShowRulesModal(false)}
         >
           <div

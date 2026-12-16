@@ -466,7 +466,7 @@ export function HeartsGame({
             Ván {state.handNumber} · Lượt {Math.min(state.tricksPlayed + 1, state.tricksPerHand)}/{state.tricksPerHand}
           </span>
           <span
-            className={`hidden sm:inline-flex px-2 py-0.5 rounded-full border shrink-0 ${
+            className={`hidden md:inline-flex px-2 py-0.5 rounded-full border shrink-0 ${
               state.heartsBroken
                 ? 'bg-rose-500/30 border-rose-300/60 text-rose-100'
                 : 'bg-white/10 border-white/20 text-slate-200'

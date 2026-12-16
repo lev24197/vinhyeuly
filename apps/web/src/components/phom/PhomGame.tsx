@@ -555,7 +555,7 @@ export function PhomGame({
       <header
         data-ui-slot="header"
         data-ui-label="Thanh Tiêu Đề"
-        className="relative h-10 sm:h-11 [@media(max-height:500px)]:h-9 shrink-0 px-2 sm:px-4 bg-slate-950/55 backdrop-blur-md border-b border-fuchsia-300/20 flex items-center justify-between gap-1.5 sm:gap-2 z-20"
+        className="relative h-10 sm:h-11 [@media(max-height:500px)]:h-9 shrink-0 px-2 sm:px-4 bg-slate-950/90 border-b border-fuchsia-300/20 flex items-center justify-between gap-1.5 sm:gap-2 z-20"
       >
         <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
           <button
@@ -567,7 +567,8 @@ export function PhomGame({
             <ArrowLeft className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
           </button>
           <span className="font-black text-xs sm:text-sm md:text-base tracking-tight whitespace-nowrap text-amber-100">
-            🂡 Phỏm • Tá Lả
+            <span className="min-[740px]:hidden">🎴 Phỏm</span>
+            <span className="hidden min-[740px]:inline">🎴 Phỏm • Tá Lả</span>
           </span>
           <span className="text-[10px] sm:text-xs font-extrabold px-1.5 py-0.5 rounded-lg bg-amber-400/20 border border-amber-300/35 text-amber-200 whitespace-nowrap">
             Ván #{state.round}
@@ -610,7 +611,7 @@ export function PhomGame({
           )}
 
           {mode === 'local' && (
-            <span className="hidden sm:inline-flex items-center gap-1 text-[11px] font-extrabold px-2 py-0.5 rounded-lg bg-amber-400/25 text-amber-100 border border-amber-300/35">
+            <span className="hidden min-[740px]:inline-flex items-center gap-1 text-[11px] font-extrabold px-2 py-0.5 rounded-lg bg-amber-400/25 text-amber-100 border border-amber-300/35">
               {getAvatarById(myPlayer.avatarId).emoji} {myPlayer.name}
             </span>
           )}
@@ -679,7 +680,7 @@ export function PhomGame({
             return (
               <div
                 key={opp.id}
-                className={`flex flex-col gap-1 [@media(max-height:500px)]:gap-0.5 px-2 py-1 sm:px-3 sm:py-1.5 [@media(max-height:500px)]:py-1 rounded-2xl border backdrop-blur-xs min-w-[145px] sm:min-w-[190px] max-w-[280px] transition ${
+                className={`flex flex-col gap-1 [@media(max-height:500px)]:gap-0.5 px-2 py-1 sm:px-3 sm:py-1.5 [@media(max-height:500px)]:py-1 rounded-2xl border min-w-[140px] sm:min-w-[180px] max-w-[280px] transition ${
                   isOppTurn
                     ? 'bg-emerald-900/80 border-amber-300 shadow-[0_0_16px_rgba(251,191,36,0.28)]'
                     : 'bg-black/25 border-emerald-200/20'
@@ -697,7 +698,7 @@ export function PhomGame({
                   </div>
                   <div className="flex items-center gap-1 shrink-0">
                     <span className="text-[10px] font-extrabold px-1.5 py-0.5 rounded-md bg-white/10 text-emerald-100">
-                      🂠{opp.hand.length}
+                      🃏{opp.hand.length}
                     </span>
                     <span className="text-[10px] font-black px-1.5 py-0.5 rounded-md bg-amber-400/20 text-amber-200 tabular-nums">
                       {opp.score}đ
@@ -912,14 +913,14 @@ export function PhomGame({
           <div
             data-ui-slot="controls"
             data-ui-label="Thanh Thao Tác"
-            className="glass-panel-v3 !bg-slate-950/50 !border-amber-300/25 h-9 sm:h-10 [@media(max-height:500px)]:h-8 flex items-center justify-between gap-1.5 px-2 rounded-2xl overflow-x-auto"
+            className="bg-slate-950/80 border border-amber-300/25 shadow-lg h-9 sm:h-10 [@media(max-height:500px)]:h-8 flex items-center justify-between gap-1.5 px-2 rounded-2xl overflow-x-auto"
           >
             {/* Left: Live Deadwood & Detected Phỏm Stats + Sort Toggle */}
-            <div className="flex items-center gap-1.5 shrink-0">
-              <div className="inline-flex items-center gap-1 px-2 py-1 rounded-xl bg-white/10 border border-white/15 text-[11px] sm:text-xs font-black text-amber-200 whitespace-nowrap">
-                <span>Điểm rác: {handAnalysis.deadwoodPoints}</span>
+            <div className="flex items-center gap-1 min-[740px]:gap-1.5 shrink-0">
+              <div className="inline-flex items-center gap-1 px-1.5 min-[740px]:px-2 py-1 rounded-xl bg-white/10 border border-white/15 text-[10.5px] min-[740px]:text-xs font-black text-amber-200 whitespace-nowrap">
+                <span>Rác: {handAnalysis.deadwoodPoints}</span>
               </div>
-              <div className="hidden sm:inline-flex items-center gap-1 px-2 py-1 rounded-xl bg-emerald-400/20 border border-emerald-300/30 text-[11px] font-extrabold text-emerald-100 whitespace-nowrap">
+              <div className="hidden min-[740px]:inline-flex items-center gap-1 px-2 py-1 rounded-xl bg-emerald-400/20 border border-emerald-300/30 text-[11px] font-extrabold text-emerald-100 whitespace-nowrap">
                 <span>{handAnalysis.detectedCount} Phỏm</span>
               </div>
               <button
@@ -954,7 +955,7 @@ export function PhomGame({
                     onClick={() =>
                       void dispatchAction({ type: 'DRAW_CARD', playerId: myPlayer.id })
                     }
-                    className={`arcade-btn-3d px-3 sm:px-4 py-1.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 disabled:opacity-40 text-white font-black text-xs sm:text-sm cursor-pointer whitespace-nowrap ${
+                    className={`arcade-btn-3d px-2.5 min-[740px]:px-4 py-1.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 disabled:opacity-40 text-white font-black text-[11px] min-[740px]:text-sm cursor-pointer whitespace-nowrap ${
                       hintTarget === 'draw' ? 'ring-2 ring-amber-300 animate-pulse' : ''
                     }`}
                   >
@@ -966,7 +967,7 @@ export function PhomGame({
                     onClick={() =>
                       void dispatchAction({ type: 'EAT_CARD', playerId: myPlayer.id })
                     }
-                    className={`inline-flex items-center gap-1 px-3 sm:px-4 py-1.5 rounded-xl font-black text-xs sm:text-sm transition whitespace-nowrap ${
+                    className={`inline-flex items-center gap-1 px-2.5 min-[740px]:px-4 py-1.5 rounded-xl font-black text-[11px] min-[740px]:text-sm transition whitespace-nowrap ${
                       hintTarget === 'eat'
                         ? 'bg-gradient-to-r from-amber-500 to-rose-500 text-white shadow-md ring-2 ring-amber-200 scale-105 animate-pulse cursor-pointer'
                         : canEatNow
@@ -1187,7 +1188,7 @@ export function PhomGame({
 
         {/* ROUND OVER / Ù SUMMARY OVERLAY */}
         {state.phase === 'round_over' && (
-          <div className="fixed inset-0 z-40 bg-black/60 backdrop-blur-xs flex items-center justify-center p-2 sm:p-4">
+          <div className="fixed inset-0 z-40 bg-black/75 flex items-center justify-center p-2 sm:p-4">
             <div className="w-full max-w-lg max-h-[94dvh] overflow-y-auto bg-[#FFFDF9] text-[#2D1B2E] rounded-2xl sm:rounded-3xl border-4 border-amber-300 shadow-2xl p-3 sm:p-5 space-y-2.5 sm:space-y-3.5 animate-pop-in">
               <div className="flex items-center justify-center gap-2.5">
                 <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-gradient-to-br from-amber-300 to-rose-400 flex items-center justify-center text-white shadow-md shrink-0">
@@ -1320,7 +1321,7 @@ export function PhomGame({
 
       {/* Slide-Over Chat & Reactions Drawer */}
       {chatOpen && (
-        <div className="fixed inset-0 z-50 flex justify-end bg-black/40 backdrop-blur-[1px]">
+        <div className="fixed inset-0 z-50 flex justify-end bg-black/55">
           <div
             className="flex-1"
             onClick={() => setChatOpen(false)}

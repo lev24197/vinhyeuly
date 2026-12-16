@@ -303,13 +303,14 @@ export function MinesweeperGame({
               className="h-7 px-2 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 inline-flex items-center gap-1 text-[11px] font-bold cursor-pointer"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">Sảnh</span>
+              <span className="hidden md:inline">Sảnh</span>
             </button>
           )}
           <span className="inline-flex items-center gap-1 text-xs font-black text-cyan-200 truncate">
             <span>💣</span>
-            <span className="hidden min-[480px]:inline">Dò Mìn Đối Kháng</span>
-            <span className="px-1.5 py-0.5 rounded bg-white/10 text-[10px] font-mono text-white/85">
+            <span className="hidden min-[480px]:inline md:hidden">Dò Mìn</span>
+            <span className="hidden md:inline">Dò Mìn Đối Kháng</span>
+            <span className="hidden md:inline px-1.5 py-0.5 rounded bg-white/10 text-[10px] font-mono text-white/85">
               #{snapshot.roomCode}
             </span>
           </span>
@@ -368,7 +369,8 @@ export function MinesweeperGame({
           <button
             type="button"
             onClick={toggleFullscreen}
-            className="hidden sm:flex h-7 w-7 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 items-center justify-center cursor-pointer"
+            title="Toàn màn hình"
+            className="hidden md:flex h-7 w-7 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 items-center justify-center cursor-pointer"
           >
             {isFullscreen ? <Minimize2 className="w-3.5 h-3.5" /> : <Maximize2 className="w-3.5 h-3.5" />}
           </button>
@@ -507,14 +509,14 @@ export function MinesweeperGame({
         <aside
           data-ui-slot="sidebar"
           data-ui-label="Bảng Điểm & Chat"
-          className="w-44 sm:w-56 [@media(min-height:520px)]:w-68 h-full min-h-0 shrink-0 flex flex-col justify-between gap-1.5 [@media(min-height:520px)]:gap-2 rounded-2xl glass-panel-dark bg-slate-950/80 border border-cyan-300/20 p-2 [@media(min-height:520px)]:p-3 overflow-hidden"
+          className="w-44 sm:w-56 [@media(min-height:520px)]:w-68 h-full min-h-0 shrink-0 flex flex-col justify-between gap-1 [@media(min-height:520px)]:gap-2 rounded-2xl glass-panel-dark bg-slate-950/85 border border-cyan-300/20 p-1.5 min-[740px]:p-2 [@media(min-height:520px)]:p-3 overflow-hidden"
         >
           {/* Touch Mode Switcher: Mở Ô vs Cắm Cờ */}
-          <div className="grid grid-cols-2 gap-1 p-1 rounded-xl bg-black/40 border border-white/10">
+          <div className="grid grid-cols-2 gap-1 p-0.5 min-[740px]:p-1 rounded-xl bg-black/40 border border-white/10 shrink-0">
             <button
               type="button"
               onClick={() => setToolMode('reveal')}
-              className={`h-8 [@media(min-height:520px)]:h-9 rounded-lg inline-flex items-center justify-center gap-1 text-[11px] font-black transition cursor-pointer ${
+              className={`h-7 min-[740px]:h-8 [@media(min-height:520px)]:h-9 rounded-lg inline-flex items-center justify-center gap-1 text-[10.5px] min-[740px]:text-[11px] font-black transition cursor-pointer ${
                 toolMode === 'reveal'
                   ? 'bg-gradient-to-r from-cyan-500 to-teal-500 text-white shadow'
                   : 'text-white/70 hover:bg-white/10'
@@ -526,7 +528,7 @@ export function MinesweeperGame({
             <button
               type="button"
               onClick={() => setToolMode('flag')}
-              className={`h-8 [@media(min-height:520px)]:h-9 rounded-lg inline-flex items-center justify-center gap-1 text-[11px] font-black transition cursor-pointer ${
+              className={`h-7 min-[740px]:h-8 [@media(min-height:520px)]:h-9 rounded-lg inline-flex items-center justify-center gap-1 text-[10.5px] min-[740px]:text-[11px] font-black transition cursor-pointer ${
                 toolMode === 'flag'
                   ? 'bg-gradient-to-r from-amber-500 to-orange-500 text-white shadow'
                   : 'text-white/70 hover:bg-white/10'
@@ -588,8 +590,8 @@ export function MinesweeperGame({
           </div>
 
           {/* Last Action Feedback */}
-          <div className="rounded-xl bg-black/35 border border-white/10 px-2 py-1.5 text-[10px] text-white/85 leading-snug line-clamp-2">
-            {state.lastEvent}
+          <div className="rounded-xl bg-black/35 border border-white/10 px-2 py-1 text-[9.5px] min-[740px]:text-[10px] text-white/85 leading-tight overflow-hidden">
+            <div className="line-clamp-3">{state.lastEvent}</div>
           </div>
 
           {/* On-Demand Hint + Quick Reactions & Reset */}
@@ -633,7 +635,7 @@ export function MinesweeperGame({
 
       {/* Centered Game Over Breakdown Modal */}
       {isGameOver && (
-        <div className="fixed inset-0 z-30 flex items-center justify-center bg-slate-950/65 backdrop-blur-sm p-3 pb-16">
+        <div className="fixed inset-0 z-30 flex items-center justify-center bg-slate-950/78 p-3 pb-16">
           <div className="w-full max-w-md rounded-2xl glass-panel-dark bg-slate-950/92 border border-cyan-300/45 p-4 text-white shadow-2xl">
             <div className="flex items-center justify-center gap-2 mb-2">
               <Trophy className="w-6 h-6 text-amber-300" />
@@ -701,7 +703,7 @@ export function MinesweeperGame({
 
       {/* Rules Modal */}
       {showRules && (
-        <div className="fixed inset-0 z-40 flex items-center justify-center bg-slate-950/70 backdrop-blur-sm p-3">
+        <div className="fixed inset-0 z-40 flex items-center justify-center bg-slate-950/80 p-3">
           <div className="w-full max-w-md max-h-[85dvh] overflow-y-auto rounded-2xl bg-slate-900 border border-cyan-400/35 p-4 text-white">
             <div className="flex items-center justify-between mb-2">
               <h3 className="text-sm font-black text-cyan-200">💣 Luật Dò Mìn Đối Kháng</h3>
@@ -726,7 +728,7 @@ export function MinesweeperGame({
 
       {/* Chat Drawer */}
       {showChat && (
-        <div className="fixed inset-y-0 right-0 z-40 w-72 max-w-[84vw] bg-slate-950/92 backdrop-blur-xl border-l border-white/15 flex flex-col p-3 shadow-2xl">
+        <div className="fixed inset-y-0 right-0 z-40 w-72 max-w-[84vw] bg-slate-950/96 border-l border-white/15 flex flex-col p-3 shadow-2xl">
           <div className="flex items-center justify-between pb-2 border-b border-white/10">
             <span className="text-xs font-black text-cyan-200">💬 Trò chuyện</span>
             <button

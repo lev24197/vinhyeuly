@@ -1073,7 +1073,7 @@ export function BrickBreakerGame({
             </button>
           )}
           <span className="text-[11px] sm:text-xs font-extrabold tracking-tight text-cyan-200 truncate">
-            🧱 Phá Gạch #{snapshot.roomCode}
+            💥 Phá Gạch #{snapshot.roomCode}
           </span>
           {mode !== 'local' && (
             <button
@@ -1485,7 +1485,7 @@ export function BrickBreakerGame({
           >
             <div className="flex items-center justify-between border-b border-white/10 pb-2 mb-3">
               <h3 className="text-base font-black text-cyan-200">
-                🧱 Luật Chơi Phá Gạch Neon 60fps
+                💥 Luật Chơi Phá Gạch Neon 60fps
               </h3>
               <button
                 type="button"

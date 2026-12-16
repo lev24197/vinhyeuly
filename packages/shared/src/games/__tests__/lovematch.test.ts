@@ -39,8 +39,8 @@ const BOTS: LoveMatchPlayerInput[] = [
 ];
 
 describe('Đoán Ý Người Thương (lovematch) engine', () => {
-  it('provides 84 unique curated Vietnamese prompts across all 3 packs with zero tofu emojis', () => {
-    expect(LOVE_MATCH_PROMPTS.length).toBeGreaterThanOrEqual(84);
+  it('provides 120 unique curated Vietnamese prompts across all 3 packs (40 per pack) with zero tofu emojis', () => {
+    expect(LOVE_MATCH_PROMPTS.length).toBe(120);
 
     const seenQuestions = new Set<string>();
     const byPack: Record<string, number> = {};
@@ -67,10 +67,10 @@ describe('Đoán Ý Người Thương (lovematch) engine', () => {
     }
 
     for (const pack of LOVE_MATCH_PROMPT_PACKS) {
-      expect(byPack[pack]).toBeGreaterThanOrEqual(28);
+      expect(byPack[pack]).toBe(40);
     }
-    expect(whoMoreCount).toBeGreaterThanOrEqual(30);
-    expect(guessPartnerCount).toBeGreaterThanOrEqual(30);
+    expect(whoMoreCount).toBe(60);
+    expect(guessPartnerCount).toBe(60);
   });
 
   it('handles simultaneous secret submissions, reveal matching, streak bonuses, and compatibility %', () => {

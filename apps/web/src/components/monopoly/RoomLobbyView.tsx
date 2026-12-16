@@ -600,43 +600,74 @@ export function RoomLobbyView({
         </div>
       )}
 
-      {/* Interactive In-Room Game Switcher (42 Games — Search + Category Pills + Grid) */}
+      {/* Interactive In-Room Game Switcher (100 Games — Fast Search + Category Pills + Random Switch) */}
       <div className="glass-panel-v3 rounded-3xl p-3 sm:p-4 border border-[var(--glass-border)] text-[var(--theme-ink)] shadow-sm space-y-2.5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2 min-w-0">
             <div className="font-black text-xs sm:text-sm text-[var(--theme-ink)] flex items-center gap-1.5">
               <Gamepad2 className="w-4 h-4 text-rose-500 shrink-0" />
-              <span>🎮 Đổi Trò Chơi Trong Phòng ({availableGames.length})</span>
+              <span>🎮 Đổi Trò Chơi ({availableGames.length})</span>
             </div>
+            {(gameSearch.trim() || lobbyCategory !== 'all') && (
+              <span className="text-[10px] font-black px-2 py-0.5 rounded-full bg-rose-500/15 text-rose-500 border border-rose-400/30">
+                {filteredSwitcherGames.length}/{availableGames.length}
+              </span>
+            )}
             <span className="hidden md:inline text-[11px] font-bold text-[var(--theme-muted-ink)]">
               {isHost ? '• Giữ nguyên người chơi & chat' : '• Chỉ chủ phòng đổi được'}
             </span>
           </div>
 
-          <div className="relative flex-1 sm:flex-initial sm:w-52 min-w-[160px]">
-            <Search className="w-3.5 h-3.5 text-rose-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-            <input
-              type="text"
-              value={gameSearch}
-              onChange={(e) => setGameSearch(e.target.value)}
-              placeholder="Tìm game..."
-              className="w-full pl-8 pr-7 py-1.5 rounded-xl bg-[var(--card-surface)] border border-[var(--theme-border)] text-xs font-bold text-[var(--theme-ink)] placeholder:text-[var(--theme-muted-ink)] focus:outline-none focus:border-rose-400"
-            />
-            {gameSearch && (
+          <div className="flex items-center gap-1.5 flex-1 sm:flex-initial min-w-[180px]">
+            <div className="relative flex-1 sm:w-56 min-w-[140px]">
+              <Search className="w-3.5 h-3.5 text-rose-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <input
+                type="text"
+                data-lobby-game-search="true"
+                aria-label="Tìm nhanh trò chơi trong phòng"
+                value={gameSearch}
+                onChange={(e) => setGameSearch(e.target.value)}
+                placeholder={`Tìm nhanh trong ${availableGames.length} trò...`}
+                className="w-full pl-8 pr-7 py-1.5 rounded-xl bg-[var(--card-surface)] border border-[var(--theme-border)] text-xs font-bold text-[var(--theme-ink)] placeholder:text-[var(--theme-muted-ink)] focus:outline-none focus:border-rose-400"
+              />
+              {gameSearch && (
+                <button
+                  type="button"
+                  onClick={() => setGameSearch('')}
+                  aria-label="Xóa tìm kiếm"
+                  className="absolute right-2 top-1/2 -translate-y-1/2 text-[var(--theme-muted-ink)] hover:text-rose-500 cursor-pointer"
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              )}
+            </div>
+            {isHost && filteredSwitcherGames.length > 0 && (
               <button
                 type="button"
-                onClick={() => setGameSearch('')}
-                aria-label="Xóa tìm kiếm"
-                className="absolute right-2 top-1/2 -translate-y-1/2 text-[var(--theme-muted-ink)] hover:text-rose-500 cursor-pointer"
+                data-lobby-random-game="true"
+                disabled={switchingGameId !== null}
+                onClick={() => {
+                  const pool = filteredSwitcherGames.filter((g) => g.id !== snapshot.gameId);
+                  const candidates = pool.length > 0 ? pool : filteredSwitcherGames;
+                  const pick = candidates[Math.floor(Math.random() * candidates.length)];
+                  if (pick) void handleSwitchGame(pick.id);
+                }}
+                title="Đổi nhanh sang 1 trò ngẫu nhiên trong danh sách đang lọc"
+                className="shrink-0 inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-[var(--card-surface)] border border-[var(--theme-border)] hover:border-rose-400 text-[11px] font-extrabold text-[var(--theme-ink)] transition cursor-pointer disabled:opacity-60"
               >
-                <X className="w-3.5 h-3.5" />
+                <span aria-hidden="true">🎲</span>
+                <span className="hidden min-[520px]:inline">Ngẫu nhiên</span>
               </button>
             )}
           </div>
         </div>
 
         {/* Mini Category Filter Pills */}
-        <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5">
+        <div
+          className="flex items-center gap-1.5 overflow-x-auto pb-0.5"
+          role="tablist"
+          aria-label="Lọc thể loại trò chơi"
+        >
           {(
             [
               { id: 'all', label: '✨ Tất cả' },
@@ -652,6 +683,9 @@ export function RoomLobbyView({
               <button
                 key={tab.id}
                 type="button"
+                role="tab"
+                aria-selected={active}
+                data-lobby-category={tab.id}
                 onClick={() => setLobbyCategory(tab.id)}
                 className={`shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-extrabold border transition cursor-pointer ${
                   active
@@ -674,7 +708,7 @@ export function RoomLobbyView({
           })}
         </div>
 
-        {/* Scrollable Compact 42-Game Grid */}
+        {/* Scrollable Compact 100-Game Grid */}
         {filteredSwitcherGames.length === 0 ? (
           <div className="py-4 text-center text-xs font-bold text-[var(--theme-muted-ink)] flex items-center justify-center gap-2">
             <span>Không tìm thấy trò chơi phù hợp.</span>
@@ -686,7 +720,7 @@ export function RoomLobbyView({
               }}
               className="text-rose-400 underline cursor-pointer"
             >
-              Xem tất cả
+              Xem tất cả ({availableGames.length})
             </button>
           </div>
         ) : (
@@ -698,6 +732,7 @@ export function RoomLobbyView({
                 <button
                   key={g.id}
                   type="button"
+                  data-lobby-game-id={g.id}
                   disabled={!isHost || isSwitching}
                   onClick={() => {
                     void handleSwitchGame(g.id);
@@ -1388,7 +1423,7 @@ export function RoomLobbyView({
             {snapshot.gameId === 'memory' && (
               <div className="space-y-2.5">
                 <div className="p-3 rounded-2xl bg-violet-50/95 border border-violet-200 text-xs font-semibold text-violet-950 leading-relaxed">
-                  🧠 <strong>Lật Thẻ Ký Ức Đối Kháng:</strong> Lật đúng cặp giữ lượt tiếp & cộng thưởng Combo (+100, +125, +150...). Ai nhiều điểm nhất khi mở hết bảng sẽ chiến thắng!
+                  💡 <strong>Lật Thẻ Ký Ức Đối Kháng:</strong> Lật đúng cặp giữ lượt tiếp & cộng thưởng Combo (+100, +125, +150...). Ai nhiều điểm nhất khi mở hết bảng sẽ chiến thắng!
                 </div>
                 <div>
                   <label className="block text-xs font-bold text-[var(--theme-muted-ink)] mb-1.5">
@@ -1617,7 +1652,7 @@ export function RoomLobbyView({
               <div className="space-y-2.5">
                 <div className="p-3 rounded-2xl bg-emerald-50/95 border border-emerald-200 text-xs font-semibold text-emerald-950 leading-relaxed space-y-1">
                   <div>
-                    🀄 <strong>Luật Mậu Binh (Binh Xập Xám 13 lá — 3 Chi):</strong>
+                    🎴 <strong>Luật Mậu Binh (Binh Xập Xám 13 lá — 3 Chi):</strong>
                   </div>
                   <ul className="list-disc pl-4 space-y-0.5 text-[11px]">
                     <li>Xếp 13 lá thành <strong>Chi Đầu (3 lá)</strong>, <strong>Chi Giữa (5 lá)</strong> và <strong>Chi Cuối (5 lá)</strong> sao cho <strong>Chi Cuối ≥ Chi Giữa ≥ Chi Đầu</strong> (vi phạm sẽ bị <strong>Binh Lủng</strong>!).</li>

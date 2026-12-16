@@ -37,8 +37,8 @@ const BOT_VS_BOT = [
 ];
 
 describe('Chuyện Tình Hài Hước (lovestory) engine', () => {
-  it('provides 3 rich 5-chapter Vietnamese stories (60 unique twist snippets) with zero tofu emojis', () => {
-    expect(LOVE_STORY_SCENARIOS).toHaveLength(3);
+  it('provides 6 rich 5-chapter Vietnamese stories (120 unique twist snippets) with zero tofu emojis', () => {
+    expect(LOVE_STORY_SCENARIOS).toHaveLength(6);
 
     const seenOptionIds = new Set<string>();
     const seenSnippets = new Set<string>();
@@ -66,7 +66,7 @@ describe('Chuyện Tình Hài Hước (lovestory) engine', () => {
       }
     }
 
-    expect(totalOptions).toBe(60);
+    expect(totalOptions).toBe(120);
   });
 
   it('weaves both matching and contrasting partner twists across 5 chapters into a finished storybook', () => {
@@ -145,24 +145,27 @@ describe('Chuyện Tình Hài Hước (lovestory) engine', () => {
     expect(getLoveStoryRating(110, 110).emoji).toBe('✨');
   });
 
-  it('completes full Bot-vs-Bot 5-chapter storybook with exact O(1) pending-bot parity', () => {
+  it('completes full Bot-vs-Bot 5-chapter storybooks across all 6 episodes with exact O(1) pending-bot parity', () => {
     const rng = createSeededRng(777);
-    let state = createInitialLoveStoryState(BOT_VS_BOT, { storyId: 'first_date' }, rng);
+    for (const scenario of LOVE_STORY_SCENARIOS) {
+      let state = createInitialLoveStoryState(BOT_VS_BOT, { storyId: scenario.id }, rng);
 
-    let steps = 0;
-    while (state.phase !== 'game_over' && steps < 40) {
-      const pending = getPendingLoveStoryBotPlayerId(state);
-      const action = getNextLoveStoryBotAction(state, rng);
-      expect(pending).toBe(action?.playerId ?? null);
-      expect(action).not.toBeNull();
-      const res = applyLoveStoryAction(state, action!, rng);
-      expect(res.ok).toBe(true);
-      if (res.ok) state = res.state;
-      steps += 1;
+      let steps = 0;
+      while (state.phase !== 'game_over' && steps < 40) {
+        const pending = getPendingLoveStoryBotPlayerId(state);
+        const action = getNextLoveStoryBotAction(state, rng);
+        expect(pending).toBe(action?.playerId ?? null);
+        expect(action).not.toBeNull();
+        const res = applyLoveStoryAction(state, action!, rng);
+        expect(res.ok).toBe(true);
+        if (res.ok) state = res.state;
+        steps += 1;
+      }
+
+      expect(state.phase).toBe('game_over');
+      expect(state.storyId).toBe(scenario.id);
+      expect(state.compiledParagraphs).toHaveLength(5);
+      expect(getPendingLoveStoryBotPlayerId(state)).toBeNull();
     }
-
-    expect(state.phase).toBe('game_over');
-    expect(state.compiledParagraphs).toHaveLength(5);
-    expect(getPendingLoveStoryBotPlayerId(state)).toBeNull();
   });
 });

@@ -505,7 +505,7 @@ export function PokerGame({
       <header
         data-ui-slot="header"
         data-ui-label="Thanh Tiêu Đề"
-        className="relative h-9 [@media(min-height:520px)]:h-11 shrink-0 bg-[#082219]/78 backdrop-blur-md border-b border-amber-400/25 px-2 sm:px-4 flex items-center justify-between gap-1.5 sm:gap-2 z-30"
+        className="relative h-9 [@media(min-height:520px)]:h-11 shrink-0 bg-[#082219]/95 border-b border-amber-400/25 px-2 sm:px-4 flex items-center justify-between gap-1.5 sm:gap-2 z-30"
       >
         <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
           <button
@@ -518,7 +518,8 @@ export function PokerGame({
           </button>
 
           <span className="font-black text-xs sm:text-sm text-amber-100 whitespace-nowrap shrink-0">
-            ♠️ Texas Hold&apos;em
+            <span className="min-[740px]:hidden">♠️ Poker</span>
+            <span className="hidden min-[740px]:inline">♠️ Texas Hold&apos;em</span>
           </span>
           <span className="text-[10px] font-black px-1.5 py-0.5 rounded-lg bg-emerald-500/25 border border-emerald-300/30 text-emerald-200 whitespace-nowrap shrink-0">
             #{snapshot.roomCode}
@@ -730,7 +731,7 @@ export function PokerGame({
             className="flex-1 min-h-0 flex flex-col items-center justify-center gap-1.5 [@media(min-height:520px)]:gap-3 z-10"
           >
             {/* Glowing Pot & Street Pill */}
-            <div className="glass-panel-v3 !bg-black/45 !border-amber-400/70 inline-flex items-center gap-2 sm:gap-3 px-3 py-0.5 [@media(min-height:520px)]:px-5 [@media(min-height:520px)]:py-1.5 rounded-full shadow-[0_0_24px_rgba(251,191,36,0.3)]">
+            <div className="bg-black/65 border border-amber-400/70 inline-flex items-center gap-2 sm:gap-3 px-3 py-0.5 [@media(min-height:520px)]:px-5 [@media(min-height:520px)]:py-1.5 rounded-full shadow-[0_0_24px_rgba(251,191,36,0.3)]">
               <div className="flex items-center gap-1">
                 <Coins className="w-3.5 h-3.5 [@media(min-height:520px)]:w-4 [@media(min-height:520px)]:h-4 text-amber-300 shrink-0" />
                 <span className="text-[10px] [@media(min-height:520px)]:text-xs font-extrabold uppercase tracking-wider text-amber-200/90">
@@ -784,7 +785,7 @@ export function PokerGame({
 
             {/* Showdown Result Strip */}
             {state.phase === 'showdown' && (
-              <div className="glass-panel-v3 !bg-black/62 !border-amber-300/65 flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 rounded-2xl px-2.5 py-1 [@media(min-height:520px)]:px-4 [@media(min-height:520px)]:py-2 shadow-xl animate-pop-in max-w-[96%]">
+              <div className="bg-black/80 border border-amber-300/65 flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 rounded-2xl px-2.5 py-1 [@media(min-height:520px)]:px-4 [@media(min-height:520px)]:py-2 shadow-xl animate-pop-in max-w-[96%]">
                 <div className="flex items-center gap-1 text-[11px] [@media(min-height:520px)]:text-sm font-black text-amber-200">
                   <Sparkles className="w-3.5 h-3.5 text-amber-300 shrink-0" />
                   <span className="truncate max-w-[340px] sm:max-w-[460px]">{state.winReason}</span>
@@ -915,7 +916,7 @@ export function PokerGame({
             <div
               data-ui-slot="controls"
               data-ui-label="Thanh Thao Tác"
-              className="flex flex-col items-end gap-1 shrink-0 max-w-[60%]"
+              className="flex flex-col items-end gap-1 shrink-0 max-w-[66%] min-[740px]:max-w-[60%]"
             >
               {isMyTurn ? (
                 <>
@@ -925,7 +926,7 @@ export function PokerGame({
                       type="button"
                       onClick={handleSmartHint}
                       title="Gợi ý quyết định Poker thông minh"
-                      className="px-2 sm:px-2.5 py-1.5 [@media(min-height:520px)]:py-2 rounded-xl bg-amber-300 hover:bg-amber-200 border border-amber-100 text-slate-950 font-black text-[11px] [@media(min-height:520px)]:text-xs shadow-sm inline-flex items-center gap-1 cursor-pointer transition active:scale-95 whitespace-nowrap"
+                      className="px-1.5 min-[740px]:px-2.5 py-1.5 [@media(min-height:520px)]:py-2 rounded-xl bg-amber-300 hover:bg-amber-200 border border-amber-100 text-slate-950 font-black text-[10.5px] min-[740px]:text-[11px] [@media(min-height:520px)]:text-xs shadow-sm inline-flex items-center gap-1 cursor-pointer transition active:scale-95 whitespace-nowrap"
                     >
                       <Lightbulb className="w-3.5 h-3.5 text-amber-800 shrink-0" />
                       <span>Gợi ý</span>
@@ -936,7 +937,7 @@ export function PokerGame({
                       onClick={() =>
                         void dispatchAction({ type: 'FOLD', playerId: myPlayer.id })
                       }
-                      className={`px-2 sm:px-3 py-1.5 [@media(min-height:520px)]:py-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-500/60 text-slate-100 font-black text-[11px] [@media(min-height:520px)]:text-xs shadow-sm cursor-pointer transition active:scale-95 whitespace-nowrap ${
+                      className={`px-1.5 min-[740px]:px-3 py-1.5 [@media(min-height:520px)]:py-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-500/60 text-slate-100 font-black text-[10.5px] min-[740px]:text-[11px] [@media(min-height:520px)]:text-xs shadow-sm cursor-pointer transition active:scale-95 whitespace-nowrap ${
                         hintAction === 'FOLD' ? 'ring-2 ring-amber-300 animate-pulse' : ''
                       }`}
                     >
@@ -952,7 +953,7 @@ export function PokerGame({
                             : { type: 'CALL', playerId: myPlayer.id }
                         )
                       }
-                      className={`px-2.5 sm:px-4 py-1.5 [@media(min-height:520px)]:py-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:brightness-110 text-white font-black text-[11px] [@media(min-height:520px)]:text-xs shadow-md inline-flex items-center gap-1 cursor-pointer transition active:scale-95 whitespace-nowrap ${
+                      className={`px-2 min-[740px]:px-4 py-1.5 [@media(min-height:520px)]:py-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:brightness-110 text-white font-black text-[10.5px] min-[740px]:text-[11px] [@media(min-height:520px)]:text-xs shadow-md inline-flex items-center gap-1 cursor-pointer transition active:scale-95 whitespace-nowrap ${
                         hintAction === 'CHECK' || hintAction === 'CALL'
                           ? 'ring-2 ring-amber-300 animate-pulse'
                           : ''
@@ -1072,7 +1073,7 @@ export function PokerGame({
       {/* Slide-Over Chat & Log Drawer */}
       {showChatDrawer && (
         <div
-          className="fixed inset-0 z-40 bg-black/45 backdrop-blur-[1px] flex justify-end"
+          className="fixed inset-0 z-40 bg-black/60 flex justify-end"
           onClick={() => setShowChatDrawer(false)}
         >
           <aside
@@ -1211,7 +1212,7 @@ export function PokerGame({
       {/* Rules Modal — 10 Hand Rankings Cheat Sheet */}
       {showRulesModal && (
         <div
-          className="fixed inset-0 z-50 bg-black/65 backdrop-blur-xs flex items-center justify-center p-3"
+          className="fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-3"
           onClick={() => setShowRulesModal(false)}
         >
           <div

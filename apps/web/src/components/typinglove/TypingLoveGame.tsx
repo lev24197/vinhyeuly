@@ -10,6 +10,7 @@ import {
 import {
   TYPING_LOVE_PACK_META,
   TYPING_LOVE_PACK_ORDER,
+  TYPING_LOVE_QUOTES,
   computeTypingLoveAccuracy,
   computeTypingLoveWpm,
   normalizeTypingToken,
@@ -753,7 +754,7 @@ export function TypingLoveGame({
           <div className="shrink-0 rounded-xl bg-white/95 border border-rose-200/90 px-1.5 py-1 shadow-xs">
             <div className="text-[9px] sm:text-[10px] font-extrabold text-slate-500 px-0.5 mb-0.5 flex items-center justify-between">
               <span>Tuyển tập</span>
-              <span className="text-rose-500">80 câu</span>
+              <span className="text-rose-500">{TYPING_LOVE_QUOTES.length} câu</span>
             </div>
             <div className="grid grid-cols-2 gap-1">
               {TYPING_LOVE_PACK_ORDER.map((packId) => {
@@ -893,7 +894,7 @@ export function TypingLoveGame({
               <li>
                 Hoàn thành nhận ngay <strong>+120đ + thưởng tốc độ WPM + thưởng chuỗi</strong>!
               </li>
-              <li>Đổi tự do 4 tuyển tập (Ngọt Ngào, Hài Hước, Thơ Tình, Lời Chúc) với 80 câu!</li>
+              <li>Đổi tự do 4 tuyển tập (Ngọt Ngào, Hài Hước, Thơ Tình, Lời Chúc) với {TYPING_LOVE_QUOTES.length} câu!</li>
             </ul>
             <button
               type="button"

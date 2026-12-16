@@ -629,14 +629,14 @@ export function BackgammonGame({
               className="h-7 px-2 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 inline-flex items-center gap-1 text-[11px] font-bold cursor-pointer"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">Sảnh</span>
+              <span className="hidden md:inline">Sảnh</span>
             </button>
           )}
           <span className="inline-flex items-center gap-1 text-xs font-black tracking-tight text-amber-200 truncate">
             <span>🏛️</span>
             <span className="hidden md:inline">Cờ Backgammon</span>
             <span className="hidden min-[440px]:inline md:hidden">Backgammon</span>
-            <span className="px-1.5 py-0.5 rounded bg-white/10 text-[10px] font-mono text-white/85">
+            <span className="hidden md:inline px-1.5 py-0.5 rounded bg-white/10 text-[10px] font-mono text-white/85">
               #{snapshot.roomCode}
             </span>
           </span>
@@ -892,7 +892,7 @@ export function BackgammonGame({
                   key={emoji}
                   type="button"
                   onClick={() => void onSendReaction(emoji)}
-                  className="w-7 h-7 rounded-lg bg-white/8 hover:bg-white/20 border border-white/10 text-xs flex items-center justify-center cursor-pointer shrink-0"
+                  className="w-6 h-6 min-[740px]:w-7 min-[740px]:h-7 rounded-lg bg-white/8 hover:bg-white/20 border border-white/10 text-xs flex items-center justify-center cursor-pointer shrink-0"
                 >
                   {emoji}
                 </button>
@@ -900,18 +900,19 @@ export function BackgammonGame({
               <button
                 type="button"
                 onClick={() => setShowChat((v) => !v)}
-                className="flex-1 h-7 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 text-white text-[10.5px] font-bold inline-flex items-center justify-center gap-1 cursor-pointer"
+                title="Trò chuyện"
+                className="flex-1 min-w-0 h-6 min-[740px]:h-7 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 text-white text-[10.5px] font-bold inline-flex items-center justify-center gap-1 cursor-pointer"
               >
-                <MessageCircleHeart className="w-3 h-3" />
-                <span>Chat</span>
+                <MessageCircleHeart className="w-3 h-3 shrink-0" />
+                <span className="hidden min-[740px]:inline">Chat</span>
               </button>
               <button
                 type="button"
                 disabled={busy}
                 onClick={handleRematch}
-                className="h-7 px-2 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 text-white text-[10.5px] font-bold inline-flex items-center justify-center gap-1 cursor-pointer shrink-0"
+                className="h-6 min-[740px]:h-7 px-1.5 min-[740px]:px-2 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 text-white text-[10px] min-[740px]:text-[10.5px] font-bold inline-flex items-center justify-center gap-1 cursor-pointer shrink-0"
               >
-                <RotateCcw className="w-3 h-3" />
+                <RotateCcw className="w-3 h-3 shrink-0" />
                 <span>Mới</span>
               </button>
             </div>

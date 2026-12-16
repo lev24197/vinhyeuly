@@ -2,7 +2,13 @@ import type { GameLogEntry, RngProvider } from '../monopoly/types.js';
 
 export type { GameLogEntry, RngProvider };
 
-export type LoveStoryScenarioId = 'dalat_trip' | 'cooking_chaos' | 'first_date';
+export type LoveStoryScenarioId =
+  | 'dalat_trip'
+  | 'cooking_chaos'
+  | 'first_date'
+  | 'street_snails'
+  | 'flight_delay'
+  | 'stray_kitten';
 
 export interface LoveStoryOption {
   id: string;

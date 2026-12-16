@@ -52,11 +52,18 @@ export default defineConfig({
               return 'shared-arcade';
             }
             if (
-              /\/packages\/shared\/src\/games\/(drawguess|couplequiz|memory|hangman|noitu|game2048|truthordare|lovematch|rhythmtap|wordle|mathduel|lovestory|thisorthat|wordscramble|colormatch|typinglove|lanternsky)\//.test(
+              /\/packages\/shared\/src\/games\/(couplequiz|truthordare|lovematch|lovestory|thisorthat|lanternsky)\//.test(
                 normalized
               )
             ) {
-              return 'shared-couple';
+              return 'shared-couple-romance';
+            }
+            if (
+              /\/packages\/shared\/src\/games\/(drawguess|memory|hangman|noitu|game2048|rhythmtap|wordle|mathduel|wordscramble|colormatch|typinglove)\//.test(
+                normalized
+              )
+            ) {
+              return 'shared-couple-word';
             }
           }
           if (normalized.includes('/packages/shared/src/')) {

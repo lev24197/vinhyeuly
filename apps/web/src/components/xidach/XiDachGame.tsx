@@ -589,7 +589,7 @@ export function XiDachGame({
     return (
       <div
         key={opp.id}
-        className={`flex items-center gap-2 px-2 sm:px-3 py-1 sm:py-1.5 [@media(max-height:500px)]:px-2 [@media(max-height:500px)]:py-0.5 rounded-xl sm:rounded-2xl backdrop-blur-xs border transition-all ${
+        className={`flex items-center gap-2 px-2 sm:px-3 py-1 sm:py-1.5 [@media(max-height:500px)]:px-2 [@media(max-height:500px)]:py-0.5 rounded-xl sm:rounded-2xl border transition-all ${
           isTurn
             ? 'bg-[#3D0D20]/90 border-amber-400 ring-2 ring-amber-400/75 shadow-[0_0_18px_rgba(251,191,36,0.45)]'
             : isOppDealer
@@ -722,7 +722,7 @@ export function XiDachGame({
       <header
         data-ui-slot="header"
         data-ui-label="Thanh Tiêu Đề"
-        className="h-10 sm:h-11 [@media(max-height:500px)]:h-9 shrink-0 backdrop-blur-md bg-[#FFF8F3]/95 border-b border-rose-200/80 px-2 sm:px-4 flex items-center justify-between gap-1.5 z-30"
+        className="h-10 sm:h-11 [@media(max-height:500px)]:h-9 shrink-0 bg-[#FFF8F3] border-b border-rose-200/80 px-2 sm:px-4 flex items-center justify-between gap-1.5 z-30"
       >
         <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
           <button
@@ -856,7 +856,7 @@ export function XiDachGame({
                 className="absolute animate-float-reaction flex flex-col items-center"
               >
                 <span className="text-3xl sm:text-4xl drop-shadow-md">{r.emoji}</span>
-                <span className="text-[10px] font-black text-white bg-black/50 px-1.5 py-0.5 rounded-full backdrop-blur-xs">
+                <span className="text-[10px] font-black text-white bg-black/65 px-1.5 py-0.5 rounded-full">
                   {r.senderName}
                 </span>
               </div>
@@ -911,7 +911,7 @@ export function XiDachGame({
             )}
 
             {state.phase === 'round_over' ? (
-              <div className="animate-pop-in bg-black/50 backdrop-blur-xs border border-amber-300/40 rounded-2xl px-3 sm:px-5 [@media(max-height:500px)]:px-3 py-1.5 sm:py-2.5 [@media(max-height:500px)]:py-1 max-w-2xl w-fit text-center flex flex-col items-center gap-1 [@media(max-height:500px)]:gap-0.5">
+              <div className="animate-pop-in bg-black/70 border border-amber-300/40 rounded-2xl px-3 sm:px-5 [@media(max-height:500px)]:px-3 py-1.5 sm:py-2.5 [@media(max-height:500px)]:py-1 max-w-2xl w-fit text-center flex flex-col items-center gap-1 [@media(max-height:500px)]:gap-0.5">
                 <div className="flex items-center justify-center gap-1.5 flex-wrap">
                   {state.lastBanner && (
                     <span className="px-2 py-0.5 rounded-full bg-gradient-to-r from-amber-400 via-orange-500 to-rose-500 text-white font-black text-[10px] sm:text-xs border border-amber-200 shrink-0">
@@ -1160,7 +1160,7 @@ export function XiDachGame({
                       type="button"
                       onClick={handleSmartHint}
                       title="Gợi ý Rút hoặc Dằn bài thông minh"
-                      className="inline-flex items-center gap-1 px-3 py-1.5 sm:py-2 [@media(max-height:500px)]:py-1 rounded-xl bg-amber-300 hover:bg-amber-200 border border-amber-100 text-slate-950 font-black text-xs sm:text-sm shadow-md active:scale-95 transition cursor-pointer"
+                      className="inline-flex items-center gap-1 px-2.5 min-[740px]:px-3 py-1.5 sm:py-2 [@media(max-height:500px)]:py-1 rounded-xl bg-amber-300 hover:bg-amber-200 border border-amber-100 text-slate-950 font-black text-[11px] min-[740px]:text-xs sm:text-sm shadow-md active:scale-95 transition cursor-pointer whitespace-nowrap"
                     >
                       <Lightbulb className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-amber-800 shrink-0" />
                       <span>Gợi ý</span>
@@ -1179,7 +1179,7 @@ export function XiDachGame({
                           playerId: actingPlayer.id,
                         })
                       }
-                      className={`inline-flex items-center gap-1.5 px-4 sm:px-6 py-1.5 sm:py-2 [@media(max-height:500px)]:py-1 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 hover:brightness-105 disabled:opacity-40 text-[#2D1B2E] font-black text-xs sm:text-sm shadow-lg active:scale-95 transition cursor-pointer ${
+                      className={`inline-flex items-center gap-1.5 px-3 min-[740px]:px-6 py-1.5 sm:py-2 [@media(max-height:500px)]:py-1 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 hover:brightness-105 disabled:opacity-40 text-[#2D1B2E] font-black text-[11px] min-[740px]:text-xs sm:text-sm shadow-lg active:scale-95 transition cursor-pointer whitespace-nowrap ${
                         hintAction === 'HIT' ? 'ring-2 ring-white animate-pulse' : ''
                       }`}
                     >
@@ -1196,7 +1196,7 @@ export function XiDachGame({
                           playerId: actingPlayer.id,
                         })
                       }
-                      className={`inline-flex items-center gap-1.5 px-4 sm:px-6 py-1.5 sm:py-2 [@media(max-height:500px)]:py-1 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:brightness-105 disabled:opacity-40 disabled:grayscale disabled:cursor-not-allowed text-white font-black text-xs sm:text-sm shadow-lg active:scale-95 transition cursor-pointer ${
+                      className={`inline-flex items-center gap-1.5 px-3 min-[740px]:px-6 py-1.5 sm:py-2 [@media(max-height:500px)]:py-1 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:brightness-105 disabled:opacity-40 disabled:grayscale disabled:cursor-not-allowed text-white font-black text-[11px] min-[740px]:text-xs sm:text-sm shadow-lg active:scale-95 transition cursor-pointer whitespace-nowrap ${
                         hintAction === 'STAND' || hintAction === 'REVEAL_ALL'
                           ? 'ring-2 ring-amber-200 animate-pulse'
                           : ''
@@ -1275,7 +1275,7 @@ export function XiDachGame({
       {/* SLIDE-OVER CHAT & LOG DRAWER */}
       {showChatDrawer && (
         <div
-          className="fixed inset-0 z-40 bg-[#2D1B2E]/35 backdrop-blur-[1px] flex justify-end"
+          className="fixed inset-0 z-40 bg-[#2D1B2E]/55 flex justify-end"
           onClick={() => setShowChatDrawer(false)}
         >
           <aside
@@ -1411,7 +1411,7 @@ export function XiDachGame({
       {/* QUICK RULES MODAL */}
       {showRulesModal && (
         <div
-          className="fixed inset-0 z-50 bg-[#2D1B2E]/45 backdrop-blur-xs flex items-center justify-center p-3"
+          className="fixed inset-0 z-50 bg-[#2D1B2E]/65 flex items-center justify-center p-3"
           onClick={() => setShowRulesModal(false)}
         >
           <div

@@ -1536,7 +1536,8 @@ export function MiniGolfGame({
             </button>
           )}
           <span className="text-[11px] sm:text-xs font-extrabold tracking-tight text-emerald-200 truncate">
-            ⛳ Đánh Gôn Mini #{snapshot.roomCode}
+            ⛳ <span className="hidden md:inline">Đánh Gôn Mini #{snapshot.roomCode}</span>
+            <span className="md:hidden">Gôn Mini</span>
           </span>
           {mode !== 'local' && (
             <button
@@ -1553,8 +1554,8 @@ export function MiniGolfGame({
         </>
       }
       centerSlot={
-        <div className="flex items-center gap-1.5 sm:gap-2 rounded-full bg-slate-900/85 border border-white/15 px-2.5 py-0.5 text-[11px] font-extrabold">
-          <span className="text-rose-200 truncate max-w-[60px] sm:max-w-[90px]">
+        <div className="flex items-center gap-1 min-[740px]:gap-2 rounded-full bg-slate-900/85 border border-white/15 px-2 min-[740px]:px-2.5 py-0.5 text-[11px] font-extrabold">
+          <span className="text-rose-200 truncate max-w-[52px] min-[740px]:max-w-[90px]">
             {myAvatar.emoji} {myPlayer?.name}
           </span>
           <span className="px-1.5 py-0.5 rounded bg-emerald-500/30 text-amber-200 tabular-nums leading-none">
@@ -1564,7 +1565,7 @@ export function MiniGolfGame({
           <span className="px-1.5 py-0.5 rounded bg-sky-500/30 text-sky-200 tabular-nums leading-none">
             {hud.oppTotal}
           </span>
-          <span className="text-sky-200 truncate max-w-[60px] sm:max-w-[90px]">
+          <span className="text-sky-200 truncate max-w-[52px] min-[740px]:max-w-[90px]">
             {oppAvatar.emoji} {opponent?.name}
           </span>
         </div>

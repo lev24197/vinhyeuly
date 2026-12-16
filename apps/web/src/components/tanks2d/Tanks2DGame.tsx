@@ -1180,8 +1180,8 @@ export function Tanks2DGame({
             </button>
           )}
           <span className="text-[11px] sm:text-xs font-extrabold tracking-tight text-amber-200 truncate">
-            💣 <span className="hidden md:inline">Pháo Binh Gió Lượn</span>
-            <span className="md:hidden">Pháo Binh</span> #{snapshot.roomCode}
+            💣 <span className="hidden md:inline">Pháo Binh Gió Lượn #{snapshot.roomCode}</span>
+            <span className="md:hidden">Pháo Binh</span>
           </span>
           {mode !== 'local' && (
             <button
@@ -1198,8 +1198,8 @@ export function Tanks2DGame({
         </>
       }
       centerSlot={
-        <div className="flex items-center gap-1.5 sm:gap-2 rounded-full bg-slate-900/85 border border-white/15 px-2.5 py-0.5 text-[11px] font-extrabold">
-          <span className="text-rose-200 truncate max-w-[60px] sm:max-w-[90px]">
+        <div className="flex items-center gap-1 min-[740px]:gap-2 rounded-full bg-slate-900/85 border border-white/15 px-2 min-[740px]:px-2.5 py-0.5 text-[11px] font-extrabold">
+          <span className="text-rose-200 truncate max-w-[52px] min-[740px]:max-w-[90px]">
             {p0Avatar.emoji} {p0?.name}
           </span>
           <span className="px-1.5 py-0.5 rounded bg-rose-500/30 text-rose-100 tabular-nums leading-none">
@@ -1209,7 +1209,7 @@ export function Tanks2DGame({
           <span className="px-1.5 py-0.5 rounded bg-cyan-500/30 text-cyan-100 tabular-nums leading-none">
             {p1?.hp ?? 0}
           </span>
-          <span className="text-cyan-200 truncate max-w-[60px] sm:max-w-[90px]">
+          <span className="text-cyan-200 truncate max-w-[52px] min-[740px]:max-w-[90px]">
             {p1Avatar.emoji} {p1?.name}
           </span>
         </div>

@@ -511,7 +511,7 @@ export function UnoGame({
       <header
         data-ui-slot="header"
         data-ui-label="Thanh Tiêu Đề"
-        className="h-10 sm:h-11 shrink-0 z-30 backdrop-blur-md bg-[#241734]/95 border-b border-white/10 px-2 sm:px-4 flex items-center justify-between gap-2 text-white"
+        className="h-9 [@media(min-height:520px)]:h-11 shrink-0 z-30 bg-[#241734] border-b border-white/10 px-2 sm:px-4 flex items-center justify-between gap-1.5 sm:gap-2 text-white"
       >
         <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
           <button
@@ -553,7 +553,7 @@ export function UnoGame({
               ) : (
                 <Link2 className="w-3.5 h-3.5" />
               )}
-              <span className="hidden sm:inline">{copiedInvite ? 'Đã chép' : 'Link mời'}</span>
+              <span className="hidden md:inline">{copiedInvite ? 'Đã chép' : 'Link mời'}</span>
             </button>
           )}
 
@@ -566,7 +566,7 @@ export function UnoGame({
             className="relative inline-flex items-center gap-1 px-2 py-1 rounded-xl bg-white/10 hover:bg-white/20 text-white font-extrabold text-[11px] transition cursor-pointer"
           >
             <MessageCircleHeart className="w-3.5 h-3.5 text-rose-300" />
-            <span className="hidden sm:inline">Chat</span>
+            <span className="hidden md:inline">Chat</span>
             {unreadChat > 0 && (
               <span className="absolute -top-1 -right-1 min-w-4 h-4 px-1 rounded-full bg-rose-500 text-white text-[9px] font-black flex items-center justify-center">
                 {unreadChat}
@@ -647,7 +647,7 @@ export function UnoGame({
             return (
               <div
                 key={opp.id}
-                className={`flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-2xl backdrop-blur-md border transition-all ${
+                className={`flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-2xl border transition-all ${
                   isOppTurn
                     ? 'bg-white/18 border-amber-400 shadow-lg shadow-amber-400/20 scale-[1.03]'
                     : 'bg-white/8 border-white/15'
@@ -726,7 +726,7 @@ export function UnoGame({
                   borderColor: activeColorMeta.hex,
                   boxShadow: `0 0 20px ${activeColorMeta.hex}55`,
                 }}
-                className="w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-white/10 backdrop-blur-md border-2 flex items-center justify-center text-lg sm:text-2xl text-white font-black"
+                className="w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-slate-950/65 border-2 flex items-center justify-center text-lg sm:text-2xl text-white font-black"
                 title={
                   state.direction === 1 ? 'Chiều thuận kim đồng hồ' : 'Chiều ngược kim đồng hồ'
                 }
@@ -838,7 +838,7 @@ export function UnoGame({
           </div>
 
           {/* Compact Quick-Reaction Floating Bar (Bottom-Right of Center Area) */}
-          <div className="hidden sm:flex absolute right-1 bottom-1 z-20 items-center gap-0.5 px-2 py-1 rounded-full bg-black/30 backdrop-blur-md border border-white/15">
+          <div className="hidden md:flex absolute right-1 bottom-1 z-20 items-center gap-0.5 px-2 py-1 rounded-full bg-black/55 border border-white/15">
             {REACTION_EMOJIS.map((em) => (
               <button
                 key={em}
@@ -923,7 +923,7 @@ export function UnoGame({
 
           {/* Fanned Hand or Local Hot-Seat Privacy Curtain */}
           {needsPrivacyShield ? (
-            <div className="h-[82px] sm:h-[112px] w-full max-w-md rounded-2xl bg-white/12 backdrop-blur-md border border-white/25 flex items-center justify-center gap-3 px-4">
+            <div className="h-[82px] sm:h-[112px] w-full max-w-md rounded-2xl bg-slate-950/80 border border-white/25 flex items-center justify-center gap-3 px-4">
               <span className="text-2xl">{getAvatarById(actingPlayer.avatarId).emoji}</span>
               <div className="text-left">
                 <div className="text-xs sm:text-sm font-black text-white">
@@ -969,7 +969,7 @@ export function UnoGame({
       {/* Slide-Over Chat & Logs Drawer */}
       {showChatDrawer && (
         <div
-          className="fixed inset-0 z-50 bg-black/45 backdrop-blur-xs flex justify-end"
+          className="fixed inset-0 z-50 bg-black/65 flex justify-end"
           onClick={() => setShowChatDrawer(false)}
         >
           <div
@@ -1101,7 +1101,7 @@ export function UnoGame({
 
       {/* Round / Match Over Celebration Modal */}
       {state.phase === 'game_over' && (
-        <div className="fixed inset-0 z-50 bg-[#2D1B2E]/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4">
+        <div className="fixed inset-0 z-50 bg-[#2D1B2E]/75 flex items-center justify-center p-3 sm:p-4">
           <div className="bg-white rounded-3xl max-w-md w-full p-4 sm:p-6 text-center shadow-2xl border-4 border-amber-200 animate-pop-in space-y-3 sm:space-y-4 max-h-[92dvh] overflow-y-auto text-[#2D1B2E]">
             <div className="w-12 h-12 sm:w-14 sm:h-14 mx-auto rounded-2xl bg-gradient-to-br from-amber-300 to-rose-400 flex items-center justify-center text-white shadow-lg">
               <Trophy className="w-7 h-7 sm:w-8 sm:h-8" />
@@ -1185,7 +1185,7 @@ export function UnoGame({
       {/* Fixed 4-Color Wild Picker Modal (never clipped on 844x390 or 667x375) */}
       {pendingWildCard && (
         <div
-          className="fixed inset-0 z-50 bg-[#2D1B2E]/60 backdrop-blur-xs flex items-center justify-center p-2.5 sm:p-4"
+          className="fixed inset-0 z-50 bg-[#2D1B2E]/75 flex items-center justify-center p-2.5 sm:p-4"
           onClick={() => setPendingWildCard(null)}
         >
           <div
@@ -1230,7 +1230,7 @@ export function UnoGame({
       {/* Quick Rules Modal */}
       {showRulesModal && (
         <div
-          className="fixed inset-0 z-50 bg-[#2D1B2E]/50 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4"
+          className="fixed inset-0 z-50 bg-[#2D1B2E]/70 flex items-center justify-center p-3 sm:p-4"
           onClick={() => setShowRulesModal(false)}
         >
           <div

@@ -9,6 +9,7 @@ import {
 } from '@couple-games/shared';
 import {
   LOVE_MATCH_PACK_META,
+  LOVE_MATCH_PROMPTS,
   type LoveMatchAction,
   type LoveMatchState,
 } from '../../../../../packages/shared/src/games/lovematch/index';
@@ -614,7 +615,7 @@ export function LoveMatchGame({
             <ul className="text-xs text-white/90 space-y-1.5 list-disc pl-4 leading-relaxed">
               <li>Mỗi câu hỏi cả hai chọn <strong>bí mật</strong> đáp án của riêng mình (không thấy lựa chọn của đối phương trước khi chốt!).</li>
               <li>Khi cả hai cùng chốt xong, đáp án sẽ mở đồng thời — chọn trùng khớp nhận ngay <strong>+100đ</strong> (+thưởng chuỗi đồng điệu)!</li>
-              <li>Bộ 84 câu hỏi pha trộn giữa <strong>&ldquo;Ai hay... hơn?&rdquo;</strong> và <strong>&ldquo;Đoán gu người thương&rdquo;</strong> thuộc 3 gói Ngọt Ngào, Tấu Hài và Sâu Sắc.</li>
+              <li>Bộ {LOVE_MATCH_PROMPTS.length} câu hỏi pha trộn giữa <strong>&ldquo;Ai hay... hơn?&rdquo;</strong> và <strong>&ldquo;Đoán gu người thương&rdquo;</strong> thuộc 3 gói Ngọt Ngào, Tấu Hài và Sâu Sắc.</li>
               <li>Hoàn thành đủ vòng để nhận <strong>Chứng Nhận % Đồng Điệu</strong> của riêng hai đứa!</li>
             </ul>
           </div>

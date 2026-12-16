@@ -387,6 +387,23 @@ export function CaroGame({
 
   const pieceFontPx = boardPx > 0 ? Math.max(10, Math.floor((boardPx / boardSize) * 0.62)) : 14;
 
+  // Keyboard accessibility: Esc closes rules/hint; H triggers on-demand tactical hint
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA')) return;
+      if (e.key === 'Escape') {
+        if (showRulesModal) setShowRulesModal(false);
+        else if (tacticalHint) clearHint();
+      } else if ((e.key === 'h' || e.key === 'H') && isMyTurn && state.phase === 'playing') {
+        e.preventDefault();
+        handleRequestHint();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  });
+
   return (
     <div className="relative h-[100dvh] w-full overflow-hidden flex flex-col select-none">
       <GameTable3DBackdrop
@@ -398,21 +415,23 @@ export function CaroGame({
       <header
         data-ui-slot="header"
         data-ui-label="Thanh Tiêu Đề"
-        className="relative h-10 sm:h-12 shrink-0 backdrop-blur-md bg-[#FFF8F3]/92 border-b border-rose-200/80 px-2 sm:px-4 flex items-center justify-between gap-2 z-30"
+        className="relative h-10 sm:h-12 [@media(max-height:460px)]:h-9 shrink-0 bg-[#FFF8F3] border-b border-rose-200/90 px-2 sm:px-4 flex items-center justify-between gap-1.5 sm:gap-2 z-30"
       >
         <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
           <button
             type="button"
             onClick={onLeave}
-            className="p-1.5 sm:p-2 rounded-xl bg-white border border-rose-200 text-rose-600 hover:bg-rose-50 transition cursor-pointer shrink-0"
+            className="p-1.5 sm:p-2 [@media(max-height:460px)]:p-1.5 rounded-xl bg-white border border-rose-200 text-rose-600 hover:bg-rose-50 transition cursor-pointer shrink-0"
             title="Rời phòng"
+            aria-label="Rời phòng"
           >
             <ArrowLeft className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
           </button>
 
           <div className="flex items-center gap-1.5 min-w-0">
-            <span className="font-black text-xs sm:text-base text-[#2D1B2E] truncate">
-              💝 Cờ Caro Tim Đôi
+            <span className="font-black text-xs sm:text-base [@media(max-height:460px)]:text-xs text-[#2D1B2E] truncate">
+              <span className="min-[740px]:hidden">💝 Cờ Caro</span>
+              <span className="hidden min-[740px]:inline">💝 Cờ Caro Tim Đôi</span>
             </span>
             <span className="text-[10px] sm:text-xs font-black px-1.5 sm:px-2 py-0.5 rounded-lg bg-rose-100 text-rose-600 shrink-0">
               #{snapshot.roomCode}
@@ -430,7 +449,7 @@ export function CaroGame({
 
         <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
           {mode === 'local' && actingPlayer && state.phase === 'playing' && (
-            <span className="hidden sm:inline-flex items-center gap-1 text-[11px] font-extrabold px-2 py-1 rounded-xl bg-amber-100 text-amber-800">
+            <span className="hidden md:inline-flex items-center gap-1 text-[11px] font-extrabold px-2 py-1 rounded-xl bg-amber-100 text-amber-800">
               {actingPlayer.mark === 1 ? '❤️' : '💙'} Lượt: {actingPlayer.name}
             </span>
           )}
@@ -473,8 +492,9 @@ export function CaroGame({
           <button
             type="button"
             onClick={() => void handleToggleFullscreen()}
-            className="p-1.5 sm:p-2 rounded-xl bg-white border border-rose-200 text-slate-600 hover:bg-rose-50 hover:text-rose-600 transition cursor-pointer"
+            className="hidden md:inline-flex p-1.5 sm:p-2 [@media(max-height:460px)]:p-1.5 rounded-xl bg-white border border-rose-200 text-slate-600 hover:bg-rose-50 hover:text-rose-600 transition cursor-pointer"
             title={isFullscreen ? 'Thoát toàn màn hình' : 'Toàn màn hình'}
+            aria-label={isFullscreen ? 'Thoát toàn màn hình' : 'Toàn màn hình'}
           >
             {isFullscreen ? (
               <Minimize2 className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
@@ -550,8 +570,8 @@ export function CaroGame({
                     type="button"
                     disabled={!clickable}
                     onClick={() => handleCellClick(row, col)}
-                    aria-label={`Ô hàng ${row + 1} cột ${col + 1}`}
-                    className={`relative flex items-center justify-center border-[0.5px] border-[#C99B6B]/45 transition-colors p-0 leading-none ${
+                    aria-label={`Ô hàng ${row + 1} cột ${col + 1}${cell === 1 ? ' (Đỏ)' : cell === 2 ? ' (Xanh)' : ''}`}
+                    className={`relative flex items-center justify-center border-[0.5px] border-[#C99B6B]/45 transition-colors p-0 leading-none focus-visible:outline-2 focus-visible:outline-rose-500 focus-visible:z-20 ${
                       clickable
                         ? 'cursor-pointer hover:bg-rose-200/45 active:bg-rose-300/50 group'
                         : 'cursor-default'
@@ -697,7 +717,7 @@ export function CaroGame({
         <aside
           data-ui-slot="sidebar"
           data-ui-label="Bảng Điểm & Thao Tác"
-          className="w-[235px] sm:w-[300px] lg:w-[340px] shrink-0 h-full flex flex-col gap-1.5 sm:gap-2 min-h-0 overflow-hidden"
+          className="w-[196px] min-[740px]:w-[260px] lg:w-[330px] shrink-0 h-full flex flex-col gap-1.5 sm:gap-2 min-h-0 overflow-hidden"
         >
           {/* Compact Scoreboard Cards */}
           <div className="grid grid-cols-2 gap-1.5 shrink-0">
@@ -821,8 +841,8 @@ export function CaroGame({
               <button
                 type="button"
                 onClick={handleRequestHint}
-                className="py-1.5 sm:py-2 px-1 rounded-xl border border-emerald-400 bg-emerald-500 hover:bg-emerald-600 text-white text-[10px] sm:text-xs font-black flex items-center justify-center gap-0.5 transition cursor-pointer"
-                title="Gợi ý nước cờ mạnh nhất"
+                className="py-1.5 sm:py-2 px-1 rounded-xl border border-emerald-400 bg-emerald-500 hover:bg-emerald-600 text-white text-[10px] min-[740px]:text-xs font-black flex items-center justify-center gap-0.5 transition cursor-pointer whitespace-nowrap"
+                title="Gợi ý nước cờ mạnh nhất (Phím H)"
               >
                 <Lightbulb className="w-3 h-3 shrink-0 text-amber-200" />
                 <span className="truncate">Gợi ý</span>
@@ -834,7 +854,7 @@ export function CaroGame({
               onClick={() =>
                 void dispatchAction({ type: 'REQUEST_UNDO', playerId: undoRequesterId })
               }
-              className={`py-1.5 sm:py-2 px-1 rounded-xl border text-[10px] sm:text-xs font-black flex items-center justify-center gap-1 transition ${
+              className={`py-1.5 sm:py-2 px-1 rounded-xl border text-[10px] min-[740px]:text-xs font-black flex items-center justify-center gap-0.5 min-[740px]:gap-1 transition whitespace-nowrap ${
                 canRequestUndo
                   ? 'bg-white border-rose-200 text-rose-600 hover:bg-rose-50 cursor-pointer'
                   : 'bg-slate-50 border-slate-200 text-slate-300 cursor-not-allowed'
@@ -842,13 +862,14 @@ export function CaroGame({
               title="Xin đối phương cho đi lại nước vừa đánh"
             >
               <Undo2 className="w-3 h-3 shrink-0" />
-              <span className="truncate">Xin đi lại</span>
+              <span className="min-[740px]:hidden truncate">Đi lại</span>
+              <span className="hidden min-[740px]:inline truncate">Xin đi lại</span>
             </button>
 
             <button
               type="button"
               onClick={handleRematchClick}
-              className={`arcade-btn-3d py-1.5 sm:py-2 px-1 rounded-xl text-[10px] sm:text-xs font-black flex items-center justify-center gap-1 transition cursor-pointer ${
+              className={`arcade-btn-3d py-1.5 sm:py-2 px-1 rounded-xl text-[10px] min-[740px]:text-xs font-black flex items-center justify-center gap-0.5 min-[740px]:gap-1 transition cursor-pointer whitespace-nowrap ${
                 state.phase === 'game_over'
                   ? 'bg-gradient-to-r from-[#FF6B8B] to-[#FF8E72] text-white'
                   : confirmRematch
@@ -858,14 +879,15 @@ export function CaroGame({
               title="Bắt đầu ván mới (đổi người đi trước, giữ tỉ số)"
             >
               <RotateCcw className="w-3 h-3 shrink-0" />
-              <span className="truncate">{confirmRematch ? 'Chắc?' : 'Ván mới'}</span>
+              <span className="min-[740px]:hidden truncate">{confirmRematch ? 'Chắc?' : 'Mới'}</span>
+              <span className="hidden min-[740px]:inline truncate">{confirmRematch ? 'Chắc?' : 'Ván mới'}</span>
             </button>
 
             <button
               type="button"
               disabled={state.phase !== 'playing'}
               onClick={handleSurrenderClick}
-              className={`py-1.5 sm:py-2 px-1 rounded-xl border text-[10px] sm:text-xs font-black flex items-center justify-center gap-1 transition ${
+              className={`py-1.5 sm:py-2 px-1 rounded-xl border text-[10px] min-[740px]:text-xs font-black flex items-center justify-center gap-0.5 min-[740px]:gap-1 transition whitespace-nowrap ${
                 state.phase !== 'playing'
                   ? 'bg-slate-50 border-slate-200 text-slate-300 cursor-not-allowed'
                   : confirmSurrender
@@ -875,21 +897,22 @@ export function CaroGame({
               title="Nhận thua ván hiện tại"
             >
               <Flag className="w-3 h-3 shrink-0" />
-              <span className="truncate">{confirmSurrender ? 'Chắc?' : 'Xin thua'}</span>
+              <span className="min-[740px]:hidden truncate">{confirmSurrender ? 'Chắc?' : 'Thua'}</span>
+              <span className="hidden min-[740px]:inline truncate">{confirmSurrender ? 'Chắc?' : 'Xin thua'}</span>
             </button>
           </div>
 
           {/* Compact Chat + Emoji Reaction Panel */}
-          <div className="flex-1 min-h-0 glass-panel-v3 bg-white/92 rounded-2xl flex flex-col overflow-hidden">
+          <div className="flex-1 min-h-0 glass-panel-v3 bg-white/95 rounded-2xl flex flex-col overflow-hidden">
             {/* Emoji Reaction Strip */}
-            <div className="px-1.5 sm:px-2.5 py-1 bg-gradient-to-r from-rose-50 to-amber-50 border-b border-rose-100 flex items-center justify-between gap-0.5 shrink-0">
+            <div className="px-1.5 sm:px-2.5 py-1 bg-gradient-to-r from-rose-50 to-amber-50 border-b border-rose-100 flex items-center justify-between gap-0.5 shrink-0 overflow-hidden">
               {REACTION_EMOJIS.map((em) => (
                 <button
                   key={em}
                   type="button"
                   onClick={() => void onSendReaction(em)}
                   title={`Thả ${em}`}
-                  className="text-sm sm:text-base hover:scale-125 active:scale-90 transition p-0.5 cursor-pointer leading-none"
+                  className="text-xs min-[740px]:text-base hover:scale-125 active:scale-90 transition p-0.5 cursor-pointer leading-none"
                 >
                   {em}
                 </button>
@@ -1006,7 +1029,7 @@ export function CaroGame({
       {/* Rules Modal */}
       {showRulesModal && (
         <div
-          className="fixed inset-0 z-50 bg-[#2D1B2E]/55 backdrop-blur-xs flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-[#2D1B2E]/75 flex items-center justify-center p-4"
           onClick={() => setShowRulesModal(false)}
         >
           <div

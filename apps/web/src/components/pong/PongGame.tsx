@@ -187,7 +187,7 @@ function buildNeonPongBgCanvas(pixelW: number, pixelH: number): HTMLCanvasElemen
   ctx.fill();
   ctx.restore();
 
-  // 4. Glowing Neon Top & Bottom Rails (layered translucent strokes, ZERO shadowBlur!)
+  // 4. Glowing Neon Top & Bottom Rails (layered translucent strokes)
   ctx.save();
   for (const [lw, col] of [
     [22, 'rgba(244, 63, 94, 0.14)'],
@@ -272,7 +272,7 @@ function drawNeonPongCanvas(
     }
   }
 
-  // 4. Hit & Goal Spark Particles (2-ring translucent neon bloom, ZERO shadowBlur!)
+  // 4. Hit & Goal Spark Particles (2-ring translucent neon bloom)
   if (sparks.length > 0) {
     ctx.save();
     for (const p of sparks) {
@@ -292,7 +292,7 @@ function drawNeonPongCanvas(
     ctx.restore();
   }
 
-  // 5. Left (Neon Rose) & Right (Neon Cyan) Paddles (layered soft neon halos, ZERO shadowBlur!)
+  // 5. Left (Neon Rose) & Right (Neon Cyan) Paddles (layered soft neon halos)
   const drawNeonPaddle = (
     x: number,
     y: number,
@@ -351,7 +351,7 @@ function drawNeonPongCanvas(
     '#0284C7'
   );
 
-  // 6. Glowing Energy Ball (radial neon bloom, ZERO shadowBlur!)
+  // 6. Glowing Energy Ball (radial neon bloom)
   const ballSpeed = Math.hypot(frame.ball.vx, frame.ball.vy);
   const hotBall = ballSpeed > 780;
   ctx.save();
@@ -789,9 +789,12 @@ export function PongGame({
       if (canvas) {
         const ctx = canvas.getContext('2d', { alpha: false });
         if (ctx) {
-          const dpr = Math.min(window.devicePixelRatio || 1, getCanvas2DMaxDpr());
-          const targetW = Math.max(1, Math.round(canvas.clientWidth * dpr));
-          const targetH = Math.max(1, Math.round(canvas.clientHeight * dpr));
+          const dpr = getCanvas2DMaxDpr();
+          const rect = canvas.getBoundingClientRect();
+          const cssW = rect.width > 0 ? rect.width : canvas.clientWidth;
+          const cssH = rect.height > 0 ? rect.height : canvas.clientHeight;
+          const targetW = Math.max(1, Math.round(cssW * dpr));
+          const targetH = Math.max(1, Math.round(cssH * dpr));
           if (canvas.width !== targetW || canvas.height !== targetH) {
             canvas.width = targetW;
             canvas.height = targetH;
@@ -1167,7 +1170,7 @@ export function PongGame({
 
           {/* Ready Pre-Match Overlay */}
           {state.phase === 'ready' && (
-            <div className="absolute inset-0 flex flex-col items-center justify-center bg-slate-950/65 backdrop-blur-xs p-3 text-center">
+            <div className="absolute inset-0 flex flex-col items-center justify-center bg-slate-950/78 p-3 text-center">
               <div className="text-lg [@media(min-height:520px)]:text-2xl font-black text-transparent bg-clip-text bg-gradient-to-r from-rose-300 via-amber-200 to-cyan-300">
                 🏓 BÓNG BÀN NEON 60FPS
               </div>
@@ -1192,7 +1195,7 @@ export function PongGame({
 
           {/* Game Over Centered Overlay (clear of bottom-right Dare Wheel!) */}
           {state.phase === 'game_over' && (
-            <div className="absolute inset-0 flex flex-col items-center justify-center bg-slate-950/75 backdrop-blur-xs p-3 text-center">
+            <div className="absolute inset-0 flex flex-col items-center justify-center bg-slate-950/84 p-3 text-center">
               <div className="rounded-2xl bg-slate-900/90 border border-amber-300/45 px-5 py-3 shadow-2xl max-w-sm">
                 <div className="text-base [@media(min-height:520px)]:text-xl font-black text-amber-300">
                   🏆 {winnerPlayer ? `${winnerPlayer.name} Chiến Thắng!` : 'Kết Thúc Trận Đấu!'}
@@ -1235,7 +1238,7 @@ export function PongGame({
 
       {/* Rules Modal */}
       {showRulesModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/75 backdrop-blur-sm p-3">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/82 p-3">
           <div className="w-full max-w-md max-h-[90dvh] overflow-y-auto rounded-2xl bg-slate-900 border border-cyan-300/35 p-4 text-white shadow-2xl">
             <div className="flex items-center justify-between mb-2">
               <h3 className="text-base font-black text-cyan-300">🏓 Luật Chơi Bóng Bàn Neon 60fps</h3>
@@ -1260,7 +1263,7 @@ export function PongGame({
 
       {/* Chat & Logs Drawer */}
       {showChatDrawer && (
-        <div className="fixed inset-0 z-50 flex justify-end bg-slate-950/60 backdrop-blur-xs">
+        <div className="fixed inset-0 z-50 flex justify-end bg-slate-950/72">
           <div className="w-full max-w-xs h-full bg-slate-900 border-l border-white/15 flex flex-col p-3 text-white shadow-2xl">
             <div className="flex items-center justify-between pb-2 border-b border-white/10">
               <div className="flex items-center gap-1">

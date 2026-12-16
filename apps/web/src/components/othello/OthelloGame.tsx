@@ -293,6 +293,24 @@ export function OthelloGame({
   const totalDiscs = Math.max(1, state.discCounts[0] + state.discCounts[1]);
   const blackPct = Math.round((state.discCounts[0] / totalDiscs) * 100);
 
+  // Keyboard accessibility: Esc closes modals/hint; H triggers on-demand tactical hint
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA')) return;
+      if (e.key === 'Escape') {
+        if (showRules) setShowRules(false);
+        else if (showChat) setShowChat(false);
+        else if (hintMove) setHintMove(null);
+      } else if ((e.key === 'h' || e.key === 'H') && isMyTurn && !isGameOver && !busy) {
+        e.preventDefault();
+        handleRequestHint();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  });
+
   return (
     <GameChromeV3
       preset="casino_emerald"
@@ -303,6 +321,7 @@ export function OthelloGame({
             type="button"
             onClick={onLeave}
             title="Về trang chính"
+            aria-label="Về trang chính"
             className="h-7 px-2 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 inline-flex items-center cursor-pointer"
           >
             <Home className="w-3.5 h-3.5" />
@@ -312,15 +331,17 @@ export function OthelloGame({
               type="button"
               onClick={() => void onBackToLobby()}
               title="Về sảnh chờ"
+              aria-label="Về sảnh chờ"
               className="h-7 px-2 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 inline-flex items-center gap-1 text-[11px] font-bold cursor-pointer"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">Sảnh</span>
+              <span className="hidden md:inline">Sảnh</span>
             </button>
           )}
           <span className="inline-flex items-center gap-1 text-xs font-black text-emerald-200 truncate">
             <span>⚫</span>
-            <span className="hidden min-[480px]:inline">Cờ Lật Othello</span>
+            <span className="hidden min-[480px]:inline md:hidden">Othello</span>
+            <span className="hidden md:inline">Cờ Lật Othello</span>
             <span className="px-1.5 py-0.5 rounded bg-white/10 text-[10px] font-mono text-white/85">
               #{snapshot.roomCode}
             </span>
@@ -361,6 +382,8 @@ export function OthelloGame({
           <button
             type="button"
             onClick={() => setShowRules(true)}
+            title="Luật Cờ Lật Othello"
+            aria-label="Luật Cờ Lật Othello"
             className="h-7 w-7 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 flex items-center justify-center cursor-pointer"
           >
             <HelpCircle className="w-3.5 h-3.5" />
@@ -368,6 +391,8 @@ export function OthelloGame({
           <button
             type="button"
             onClick={() => setShowChat((v) => !v)}
+            title="Chat & Cảm xúc"
+            aria-label="Chat & Cảm xúc"
             className="relative h-7 w-7 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 flex items-center justify-center cursor-pointer"
           >
             <MessageCircleHeart className="w-3.5 h-3.5" />
@@ -380,6 +405,8 @@ export function OthelloGame({
           <button
             type="button"
             onClick={onToggleSound}
+            title={soundEnabled ? 'Tắt âm thanh' : 'Bật âm thanh'}
+            aria-label={soundEnabled ? 'Tắt âm thanh' : 'Bật âm thanh'}
             className="h-7 w-7 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 flex items-center justify-center cursor-pointer"
           >
             {soundEnabled ? <Volume2 className="w-3.5 h-3.5" /> : <VolumeX className="w-3.5 h-3.5 text-white/50" />}
@@ -387,7 +414,9 @@ export function OthelloGame({
           <button
             type="button"
             onClick={toggleFullscreen}
-            className="hidden sm:flex h-7 w-7 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 items-center justify-center cursor-pointer"
+            title="Toàn màn hình"
+            aria-label="Toàn màn hình"
+            className="hidden md:flex h-7 w-7 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 items-center justify-center cursor-pointer"
           >
             {isFullscreen ? <Minimize2 className="w-3.5 h-3.5" /> : <Maximize2 className="w-3.5 h-3.5" />}
           </button>
@@ -464,8 +493,8 @@ export function OthelloGame({
                       onClick={() => void handlePlace(r, c)}
                       onMouseEnter={() => setHoveredCell({ r, c })}
                       onMouseLeave={() => setHoveredCell(null)}
-                      aria-label={`Ô ${r + 1}-${c + 1}`}
-                      className={`relative flex items-center justify-center rounded-[4px] transition ${
+                      aria-label={`Ô ${r + 1}-${c + 1}${cell === 1 ? ' (Đen)' : cell === 2 ? ' (Trắng)' : isValid ? ' (Hợp lệ)' : ''}`}
+                      className={`relative flex items-center justify-center rounded-[4px] transition focus-visible:outline-2 focus-visible:outline-amber-300 focus-visible:z-20 ${
                         isHintCell
                           ? 'bg-emerald-500/60 ring-2 ring-inset ring-emerald-200 cursor-pointer'
                           : isValid
@@ -548,7 +577,7 @@ export function OthelloGame({
         <aside
           data-ui-slot="sidebar"
           data-ui-label="Bảng Điểm & Chat"
-          className="w-48 sm:w-60 [@media(min-height:520px)]:w-72 h-full min-h-0 shrink-0 flex flex-col justify-between gap-1.5 [@media(min-height:520px)]:gap-2.5 rounded-2xl glass-panel-dark bg-slate-950/80 border border-white/15 p-2 [@media(min-height:520px)]:p-3 overflow-hidden"
+          className="w-[176px] min-[740px]:w-[224px] [@media(min-height:520px)]:w-72 h-full min-h-0 shrink-0 flex flex-col justify-between gap-1.5 [@media(min-height:520px)]:gap-2.5 rounded-2xl glass-panel-dark bg-slate-950/85 border border-white/15 p-2 [@media(min-height:520px)]:p-3 overflow-hidden"
         >
           {/* Disc Tug-of-War Bar */}
           <div className="space-y-1">
@@ -651,10 +680,12 @@ export function OthelloGame({
                 type="button"
                 onClick={() => void handleResetGame()}
                 disabled={busy}
-                className="h-7 px-2 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 inline-flex items-center gap-1 text-[10px] font-bold cursor-pointer"
+                title="Chơi lại ván mới"
+                className="h-7 px-1.5 min-[740px]:px-2 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 inline-flex items-center gap-1 text-[10px] font-bold cursor-pointer whitespace-nowrap shrink-0"
               >
-                <RotateCcw className="w-3 h-3" />
-                <span>Chơi lại</span>
+                <RotateCcw className="w-3 h-3 shrink-0" />
+                <span className="min-[740px]:hidden">Mới</span>
+                <span className="hidden min-[740px]:inline">Chơi lại</span>
               </button>
             </div>
           </div>
@@ -663,7 +694,7 @@ export function OthelloGame({
 
       {/* Centered Game Over Modal */}
       {isGameOver && (
-        <div className="fixed inset-0 z-30 flex items-center justify-center bg-slate-950/60 backdrop-blur-sm p-3 pb-16">
+        <div className="fixed inset-0 z-30 flex items-center justify-center bg-slate-950/78 p-3 pb-16">
           <div className="w-full max-w-sm rounded-2xl glass-panel-dark bg-slate-950/92 border border-amber-300/45 p-4 text-center shadow-2xl">
             <Trophy className="w-8 h-8 text-amber-300 mx-auto mb-1.5" />
             <h2 className="text-base font-black text-amber-200 mb-1">
@@ -706,7 +737,7 @@ export function OthelloGame({
 
       {/* Rules Modal */}
       {showRules && (
-        <div className="fixed inset-0 z-40 flex items-center justify-center bg-slate-950/70 backdrop-blur-sm p-3">
+        <div className="fixed inset-0 z-40 flex items-center justify-center bg-slate-950/80 p-3">
           <div className="w-full max-w-md max-h-[85dvh] overflow-y-auto rounded-2xl bg-slate-900 border border-emerald-400/30 p-4 text-white">
             <div className="flex items-center justify-between mb-2">
               <h3 className="text-sm font-black text-emerald-200">⚫ Luật Cờ Lật Othello</h3>
@@ -730,7 +761,7 @@ export function OthelloGame({
 
       {/* Slide-over Chat Drawer */}
       {showChat && (
-        <div className="fixed inset-y-0 right-0 z-40 w-72 max-w-[84vw] bg-slate-950/92 backdrop-blur-xl border-l border-white/15 flex flex-col p-3 shadow-2xl">
+        <div className="fixed inset-y-0 right-0 z-40 w-72 max-w-[84vw] bg-slate-950/96 border-l border-white/15 flex flex-col p-3 shadow-2xl">
           <div className="flex items-center justify-between pb-2 border-b border-white/10">
             <span className="text-xs font-black text-emerald-200">💬 Trò chuyện</span>
             <button

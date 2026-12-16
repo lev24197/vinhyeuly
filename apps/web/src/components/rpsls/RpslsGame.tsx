@@ -661,14 +661,14 @@ export function RpslsGame({
               className="h-7 px-2 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 inline-flex items-center gap-1 text-[11px] font-bold cursor-pointer"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">Sảnh</span>
+              <span className="hidden md:inline">Sảnh</span>
             </button>
           )}
           <span className="inline-flex items-center gap-1 text-xs font-black tracking-tight text-amber-200 truncate">
             <span>✌️</span>
             <span className="hidden md:inline">Kéo Búa Bao Siêu Cấp</span>
             <span className="hidden min-[440px]:inline md:hidden">Kéo Búa Bao</span>
-            <span className="px-1.5 py-0.5 rounded bg-white/10 text-[10px] font-mono text-white/85">
+            <span className="hidden md:inline px-1.5 py-0.5 rounded bg-white/10 text-[10px] font-mono text-white/85">
               #{snapshot.roomCode}
             </span>
           </span>
@@ -679,7 +679,7 @@ export function RpslsGame({
           <span className="px-2 py-0.5 rounded-full bg-fuchsia-500/25 border border-fuchsia-300/45 text-fuchsia-100 shrink-0">
             Hiệp {state.roundNumber} · BO{state.targetWins * 2 - 1}
           </span>
-          <span className="hidden sm:inline-flex px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-300/45 text-amber-100 shrink-0">
+          <span className="hidden md:inline-flex px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-300/45 text-amber-100 shrink-0">
             {state.mode === 'elements5' ? '5 Nguyên Tố' : '3 Cửa Cổ Điển'}
           </span>
         </div>
@@ -864,15 +864,15 @@ export function RpslsGame({
           data-ui-slot="controls"
           className="shrink-0 rounded-2xl border border-white/15 bg-[#120b24]/95 px-2 py-1.5 sm:px-3 sm:py-2 flex flex-col gap-1.5"
         >
-          {/* Top Utility Strip: Mode Toggle + Bluff Chips + Quick Reactions */}
-          <div className="flex items-center justify-between gap-1.5 flex-wrap">
+          {/* Top Utility Strip: Mode Toggle + Bluff Chips + Quick Reactions (0px overlap at 667x375) */}
+          <div className="flex items-center justify-between gap-1.5 flex-nowrap min-w-0">
             {/* Mode Switcher */}
             <div className="inline-flex items-center rounded-xl bg-slate-950/90 border border-white/15 p-0.5 shrink-0">
               <button
                 type="button"
                 disabled={busy}
                 onClick={() => handleSwitchMode('classic3')}
-                className={`px-2 py-0.5 rounded-lg text-[10px] sm:text-xs font-extrabold transition cursor-pointer ${
+                className={`px-1.5 min-[740px]:px-2 py-0.5 rounded-lg text-[10px] min-[740px]:text-xs font-extrabold whitespace-nowrap transition cursor-pointer ${
                   state.mode === 'classic3'
                     ? 'bg-fuchsia-600 text-white shadow'
                     : 'text-slate-300 hover:text-white'
@@ -884,18 +884,19 @@ export function RpslsGame({
                 type="button"
                 disabled={busy}
                 onClick={() => handleSwitchMode('elements5')}
-                className={`px-2 py-0.5 rounded-lg text-[10px] sm:text-xs font-extrabold transition cursor-pointer ${
+                className={`px-1.5 min-[740px]:px-2 py-0.5 rounded-lg text-[10px] min-[740px]:text-xs font-extrabold whitespace-nowrap transition cursor-pointer ${
                   state.mode === 'elements5'
                     ? 'bg-violet-600 text-white shadow'
                     : 'text-slate-300 hover:text-white'
                 }`}
               >
-                🖖 5 Nguyên Tố
+                <span className="hidden min-[740px]:inline">🖖 5 Nguyên Tố</span>
+                <span className="min-[740px]:hidden">🖖 5 Cửa</span>
               </button>
             </div>
 
-            {/* 1-Tap Mind-Game Bluff Pills (while choosing) OR 5-Element Visual Cheat Strip */}
-            <div className="flex items-center gap-1 overflow-x-auto min-w-0 flex-1 justify-center">
+            {/* 1-Tap Mind-Game Bluff Pills (justify-start prevents left overflow collision over mode switcher) */}
+            <div className="flex items-center gap-1 overflow-x-auto min-w-0 flex-1 justify-start min-[740px]:justify-center">
               {state.phase === 'choosing' ? (
                 bluffPresets.slice(0, 4).map((text) => (
                   <button
@@ -903,17 +904,17 @@ export function RpslsGame({
                     type="button"
                     disabled={busy}
                     onClick={() => handleBluff(text)}
-                    className="px-2 py-0.5 rounded-full bg-fuchsia-500/20 hover:bg-fuchsia-500/35 border border-fuchsia-300/35 text-[10px] sm:text-[11px] font-bold text-fuchsia-100 whitespace-nowrap transition cursor-pointer"
+                    className="shrink-0 px-2 py-0.5 rounded-full bg-fuchsia-500/20 hover:bg-fuchsia-500/35 border border-fuchsia-300/35 text-[10px] min-[740px]:text-[11px] font-bold text-fuchsia-100 whitespace-nowrap transition cursor-pointer"
                   >
                     {text}
                   </button>
                 ))
               ) : state.mode === 'elements5' ? (
-                <div className="px-2.5 py-0.5 rounded-full bg-violet-500/20 border border-violet-300/35 text-[10px] sm:text-[11px] font-bold text-violet-100 whitespace-nowrap">
+                <div className="shrink-0 px-2.5 py-0.5 rounded-full bg-violet-500/20 border border-violet-300/35 text-[10px] min-[740px]:text-[11px] font-bold text-violet-100 whitespace-nowrap">
                   ✂️&gt;🖐️🦎 · ✊&gt;✂️🦎 · 🖐️&gt;✊🖖 · 🦎&gt;🖖🖐️ · 🖖&gt;✂️✊
                 </div>
               ) : (
-                <div className="px-2.5 py-0.5 rounded-full bg-white/5 border border-white/15 text-[10px] sm:text-[11px] font-bold text-slate-200 whitespace-nowrap">
+                <div className="shrink-0 px-2.5 py-0.5 rounded-full bg-white/5 border border-white/15 text-[10px] min-[740px]:text-[11px] font-bold text-slate-200 whitespace-nowrap">
                   {state.statusText}
                 </div>
               )}

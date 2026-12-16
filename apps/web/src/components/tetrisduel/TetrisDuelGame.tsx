@@ -1455,7 +1455,7 @@ export function TetrisDuelGame({
             </button>
           )}
           <span className="text-[11px] sm:text-xs font-extrabold tracking-tight text-cyan-200 truncate">
-            🧱 Xếp Gạch #{snapshot.roomCode}
+            💠 Xếp Gạch #{snapshot.roomCode}
           </span>
           {mode !== 'local' && (
             <button
@@ -1542,9 +1542,9 @@ export function TetrisDuelGame({
       }
     >
       {/* Main zero-scroll 3-column arcade duel arena */}
-      <div className="relative flex-1 min-h-0 w-full flex flex-row items-stretch gap-1.5 sm:gap-2.5 p-1.5 sm:p-2.5 overflow-hidden">
+      <div className="relative flex-1 min-h-0 w-full flex flex-row items-stretch gap-1.5 min-[760px]:gap-2.5 p-1.5 min-[760px]:p-2.5 overflow-hidden">
         {/* LEFT RAIL: Hold Piece + Live Score/Combo + Quick Emoji Bar */}
-        <aside className="w-[86px] sm:w-[114px] lg:w-[152px] shrink-0 flex flex-col justify-between gap-1.5 min-h-0">
+        <aside className="w-[86px] min-[760px]:w-[114px] lg:w-[152px] shrink-0 flex flex-col justify-between gap-1.5 min-h-0">
           {/* Clickable Hold Slot */}
           <button
             type="button"
@@ -1620,12 +1620,12 @@ export function TetrisDuelGame({
         <section
           data-ui-slot="board"
           data-ui-label="Bàn Chơi"
-          className="relative flex-1 min-w-0 h-full flex items-center justify-center gap-1.5 sm:gap-2.5 lg:gap-4 overflow-hidden"
+          className="relative flex-1 min-w-0 h-full flex items-center justify-center gap-1.5 min-[760px]:gap-2.5 lg:gap-4 overflow-hidden"
         >
           {/* Heart Garbage Warning Bar (flanking left side of My Board) */}
           <div
             title={`Hàng tim đối thủ gửi sang: ${hud.myQueuedGarbage}`}
-            className="h-full max-h-[680px] w-3 sm:w-4 shrink-0 rounded-full bg-slate-950/90 border border-rose-400/35 p-0.5 flex flex-col justify-end relative overflow-hidden"
+            className="h-full max-h-[680px] w-3 min-[760px]:w-4 shrink-0 rounded-full bg-slate-950/90 border border-rose-400/35 p-0.5 flex flex-col justify-end relative overflow-hidden"
           >
             <div
               className="w-full rounded-full bg-gradient-to-t from-rose-600 via-pink-500 to-amber-300 transition-all duration-200"
@@ -1650,7 +1650,7 @@ export function TetrisDuelGame({
             />
             {hud.calloutText && (
               <div
-                className={`pointer-events-none absolute top-2.5 inset-x-2 text-center rounded-lg px-2 py-1 text-[10px] sm:text-xs font-black border backdrop-blur-sm ${
+                className={`pointer-events-none absolute top-2.5 inset-x-2 text-center rounded-lg px-2 py-1 text-[10px] sm:text-xs font-black border ${
                   hud.calloutTone === 'gold'
                     ? 'bg-amber-500/85 text-slate-950 border-amber-200'
                     : hud.calloutTone === 'rose'
@@ -1664,7 +1664,7 @@ export function TetrisDuelGame({
           </div>
 
           {/* NEXT 3 PIECES COLUMN */}
-          <div className="w-[46px] sm:w-[60px] lg:w-[74px] shrink-0 h-full max-h-[680px] flex flex-col items-center justify-start gap-1.5 py-0.5">
+          <div className="w-[46px] min-[760px]:w-[60px] lg:w-[74px] shrink-0 h-full max-h-[680px] flex flex-col items-center justify-start gap-1.5 py-0.5">
             <div className="text-[9px] sm:text-[10px] font-black uppercase tracking-wider text-amber-300">
               Tiếp
             </div>
@@ -1683,8 +1683,8 @@ export function TetrisDuelGame({
           </div>
 
           {/* LIVE OPPONENT / BOT 10x20 CANVAS */}
-          <div className="h-full max-h-[620px] flex flex-col items-center justify-center gap-1 shrink min-w-0">
-            <div className="w-full flex items-center justify-between gap-1 px-1.5 py-0.5 rounded-lg bg-slate-900/85 border border-rose-400/30 text-[9px] sm:text-[10px]">
+          <div className="h-full max-h-[620px] max-w-[116px] min-[760px]:max-w-none flex flex-col items-center justify-center gap-1 shrink min-w-0">
+            <div className="w-full flex items-center justify-between gap-1 px-1.5 py-0.5 rounded-lg bg-slate-900/85 border border-rose-400/30 text-[9px] min-[760px]:text-[10px]">
               <span className="font-bold text-rose-200 truncate">
                 {opponentIsBot ? '🤖' : oppAvatar.emoji} {opponent?.name}
               </span>
@@ -1693,7 +1693,7 @@ export function TetrisDuelGame({
               </span>
             </div>
 
-            <div className="relative h-[74%] sm:h-[82%] aspect-[1/2] rounded-lg overflow-hidden border border-rose-400/45 bg-[#070B19] shadow-lg">
+            <div className="relative h-[66%] min-[760px]:h-[82%] aspect-[1/2] rounded-lg overflow-hidden border border-rose-400/45 bg-[#070B19] shadow-lg">
               <canvas
                 ref={oppCanvasRef}
                 className="block w-full h-full"
@@ -1738,7 +1738,7 @@ export function TetrisDuelGame({
         <section
           data-ui-slot="controls"
           data-ui-label="Thanh Thao Tác"
-          className="w-[172px] sm:w-[214px] lg:w-[252px] shrink-0 h-full flex flex-col justify-between gap-1.5 min-h-0"
+          className="w-[164px] min-[760px]:w-[214px] lg:w-[252px] shrink-0 h-full flex flex-col justify-between gap-1.5 min-h-0"
         >
           {/* Bot Difficulty Toggle + Live Attack Feed */}
           <div className="flex flex-col gap-1 shrink-0">
@@ -1849,7 +1849,7 @@ export function TetrisDuelGame({
 
         {/* ROUND OVER OVERLAY (centered, clear of bottom-right Dare Wheel) */}
         {state.phase === 'round_over' && (
-          <div className="absolute inset-0 z-30 flex items-center justify-center bg-slate-950/60 backdrop-blur-sm p-3">
+          <div className="absolute inset-0 z-30 flex items-center justify-center bg-slate-950/75 p-3">
             <div className="w-full max-w-[330px] rounded-2xl bg-slate-900/95 border border-cyan-400/40 p-4 text-center shadow-2xl">
               <div className="text-2xl mb-1">✨</div>
               <h2 className="text-base sm:text-lg font-black text-cyan-200">
@@ -1887,7 +1887,7 @@ export function TetrisDuelGame({
 
         {/* GAME OVER OVERLAY (centered, clear of bottom-right Dare Wheel) */}
         {state.phase === 'game_over' && (
-          <div className="absolute inset-0 z-30 flex items-center justify-center bg-slate-950/70 backdrop-blur-sm p-3">
+          <div className="absolute inset-0 z-30 flex items-center justify-center bg-slate-950/80 p-3">
             <div className="w-full max-w-[350px] rounded-2xl bg-slate-900/95 border border-amber-400/50 p-4 text-center shadow-2xl">
               <div className="mx-auto w-11 h-11 rounded-full bg-amber-500/20 border border-amber-400/50 flex items-center justify-center mb-2">
                 <Trophy className="w-6 h-6 text-amber-300" />
@@ -1949,7 +1949,7 @@ export function TetrisDuelGame({
       {/* RULES MODAL */}
       {showRules && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/75 backdrop-blur-sm p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/82 p-4"
           onClick={() => setShowRules(false)}
         >
           <div
@@ -1958,7 +1958,7 @@ export function TetrisDuelGame({
           >
             <div className="flex items-center justify-between border-b border-white/10 pb-2 mb-3">
               <h3 className="text-base font-black text-cyan-200">
-                🧱 Luật Chơi Xếp Gạch Đối Kháng 60fps
+                💠 Luật Chơi Xếp Gạch Đối Kháng 60fps
               </h3>
               <button
                 type="button"
@@ -1997,7 +1997,7 @@ export function TetrisDuelGame({
       {/* CHAT & LOGS SLIDE-OVER DRAWER */}
       {showDrawer && (
         <div
-          className="fixed inset-0 z-50 flex justify-end bg-slate-950/60 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex justify-end bg-slate-950/72"
           onClick={() => setShowDrawer(false)}
         >
           <div

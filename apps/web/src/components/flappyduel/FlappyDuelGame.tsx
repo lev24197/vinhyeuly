@@ -89,6 +89,28 @@ function clamp(v: number, min: number, max: number): number {
   return v < min ? min : v > max ? max : v;
 }
 
+function drawRoundedRectPath(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  r: number
+): void {
+  const rad = Math.min(r, w * 0.5, h * 0.5);
+  ctx.beginPath();
+  ctx.moveTo(x + rad, y);
+  ctx.lineTo(x + w - rad, y);
+  ctx.quadraticCurveTo(x + w, y, x + w, y + rad);
+  ctx.lineTo(x + w, y + h - rad);
+  ctx.quadraticCurveTo(x + w, y + h, x + w - rad, y + h);
+  ctx.lineTo(x + rad, y + h);
+  ctx.quadraticCurveTo(x, y + h, x, y + h - rad);
+  ctx.lineTo(x, y + rad);
+  ctx.quadraticCurveTo(x, y, x + rad, y);
+  ctx.closePath();
+}
+
 function buildFlappySkyCanvas(): HTMLCanvasElement {
   const canvas = document.createElement('canvas');
   canvas.width = STAGE_W;
@@ -96,7 +118,7 @@ function buildFlappySkyCanvas(): HTMLCanvasElement {
   const ctx = canvas.getContext('2d', { alpha: false });
   if (!ctx) return canvas;
 
-  // Sunset / Sakura sky gradient (0 shadowBlur!)
+  // Sunset / Sakura sky gradient
   const sky = ctx.createLinearGradient(0, 0, 0, FLAPPY_GROUND_Y);
   sky.addColorStop(0, '#241136');
   sky.addColorStop(0.32, '#5E245C');
@@ -126,7 +148,7 @@ function buildFlappySkyCanvas(): HTMLCanvasElement {
     ctx.fill();
   }
 
-  // Warm glowing setting sun (pure radial gradient, zero shadowBlur)
+  // Warm glowing setting sun (pure radial gradient)
   const sunX = 468;
   const sunY = 186;
   const sunHalo = ctx.createRadialGradient(sunX, sunY, 16, sunX, sunY, 118);
@@ -264,8 +286,7 @@ function drawGlossyPipe(
 
     const capY = Math.max(0, topH - capH);
     ctx.fillStyle = bodyGrad;
-    ctx.beginPath();
-    ctx.roundRect(x - 4, capY, capW, capH, 4);
+    drawRoundedRectPath(ctx, x - 4, capY, capW, capH, 4);
     ctx.fill();
     ctx.stroke();
     ctx.fillStyle = shineColor;
@@ -283,8 +304,7 @@ function drawGlossyPipe(
     ctx.strokeRect(x, bottomY, w, bottomH + 2);
 
     ctx.fillStyle = bodyGrad;
-    ctx.beginPath();
-    ctx.roundRect(x - 4, bottomY, capW, capH, 4);
+    drawRoundedRectPath(ctx, x - 4, bottomY, capW, capH, 4);
     ctx.fill();
     ctx.stroke();
     ctx.fillStyle = shineColor;
@@ -718,7 +738,7 @@ export function FlappyDuelGame({
       const scale = Math.min(rect.width / STAGE_W, rect.height / STAGE_H);
       const cssW = Math.max(120, Math.floor(STAGE_W * scale));
       const cssH = Math.max(90, Math.floor(STAGE_H * scale));
-      const dpr = Math.min(window.devicePixelRatio || 1, getCanvas2DMaxDpr());
+      const dpr = getCanvas2DMaxDpr();
 
       canvas.style.width = `${cssW}px`;
       canvas.style.height = `${cssH}px`;
@@ -920,7 +940,7 @@ export function FlappyDuelGame({
         }
       }
 
-      // Render 60fps scene (0 shadowBlur!)
+      // Render 60fps scene
       ctx.setTransform(canvas.width / STAGE_W, 0, 0, canvas.height / STAGE_H, 0, 0);
 
       if (skyCacheRef.current) {
@@ -1007,8 +1027,7 @@ export function FlappyDuelGame({
 
       // Crisp HUD race badge in top-center of sky
       ctx.fillStyle = 'rgba(26, 11, 46, 0.62)';
-      ctx.beginPath();
-      ctx.roundRect(STAGE_W * 0.5 - 92, 10, 184, 24, 12);
+      drawRoundedRectPath(ctx, STAGE_W * 0.5 - 92, 10, 184, 24, 12);
       ctx.fill();
       ctx.font = 'bold 11px system-ui, -apple-system, sans-serif';
       ctx.textAlign = 'center';
@@ -1104,7 +1123,8 @@ export function FlappyDuelGame({
         <div className="flex items-center gap-1.5 min-w-0">
           <span className="text-sm">🐥</span>
           <span className="font-extrabold text-[11px] sm:text-xs tracking-tight text-pink-100 truncate">
-            Chim Vỗ Cánh 60fps
+            <span className="hidden md:inline">Chim Vỗ Cánh 60fps</span>
+            <span className="md:hidden">Chim Bay</span>
           </span>
           <span className="rounded-full bg-pink-500/25 border border-pink-300/35 px-1.5 py-0.5 text-[10px] font-bold text-pink-100 shrink-0">
             Ván {state.roundNumber} · BO{state.settings.targetWins * 2 - 1}

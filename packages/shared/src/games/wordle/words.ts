@@ -20,7 +20,7 @@ export function normalizeWordleInput(raw: string): string {
 }
 
 const RAW_WORDLE_WORDS: readonly WordleWordEntry[] = [
-  // ======================== 1. TÌNH YÊU & HẸN HÒ (42 từ) ========================
+  // ======================== 1. TÌNH YÊU & HẸN HÒ (58 từ) ========================
   { word: 'THICH', display: 'Thích', hint: 'Cảm giác rung rinh nhẹ nhàng trước khi chính thức yêu', category: 'Tình yêu & Hẹn hò' },
   { word: 'NGUOI', display: 'Người', hint: 'Từ xuất hiện trong cụm "nửa kia" hay "... thương"', category: 'Tình yêu & Hẹn hò' },
   { word: 'DUYEN', display: 'Duyên', hint: 'Sợi dây vô hình se kết hai trái tim gặp được nhau', category: 'Tình yêu & Hẹn hò' },
@@ -63,8 +63,24 @@ const RAW_WORDLE_WORDS: readonly WordleWordEntry[] = [
   { word: 'KHUYA', display: 'Khuya', hint: 'Khoảng thời gian hai đứa hay gọi điện tâm sự nhỏ to', category: 'Tình yêu & Hẹn hò' },
   { word: 'NGUON', display: 'Nguồn', hint: 'Người thương chính là ... năng lượng tích cực mỗi sáng', category: 'Tình yêu & Hẹn hò' },
   { word: 'THANG', display: 'Tháng', hint: 'Đơn vị thời gian mỗi khi hai đứa kỷ niệm tròn ngày yêu', category: 'Tình yêu & Hẹn hò' },
+  { word: 'GHIEN', display: 'Ghiền', hint: 'Mê mẩn một món ăn hay nhớ nhung người thương đến phát ...!', category: 'Tình yêu & Hẹn hò' },
+  { word: 'NHOEN', display: 'Nhoẻn', hint: 'Cử chỉ ... miệng cười tươi làm nửa kia tan chảy ngay lập tức', category: 'Tình yêu & Hẹn hò' },
+  { word: 'KHENH', display: 'Khểnh', hint: 'Chiếc răng duyên dáng khiến nụ cười của ai đó càng thêm đáng yêu', category: 'Tình yêu & Hẹn hò' },
+  { word: 'THUON', display: 'Thuôn', hint: 'Đường nét khuôn mặt trái xoan mềm mại và thanh tú', category: 'Tình yêu & Hẹn hò' },
+  { word: 'ALBUM', display: 'Album', hint: 'Cuốn sổ hay thư mục lưu giữ hàng trăm tấm ảnh kỷ niệm đôi ta', category: 'Tình yêu & Hẹn hò' },
+  { word: 'PIANO', display: 'Piano', hint: 'Cây đàn phím trắng đen vang lên bản tình ca lãng mạn', category: 'Tình yêu & Hẹn hò' },
+  { word: 'EMOJI', display: 'Emoji', hint: 'Biểu tượng cảm xúc thả tim bay ngập tràn khung chat mỗi tối', category: 'Tình yêu & Hẹn hò' },
+  { word: 'INBOX', display: 'Inbox', hint: 'Hộp thư tin nhắn riêng nơi hai đứa tâm sự suốt đêm khuya', category: 'Tình yêu & Hẹn hò' },
+  { word: 'CARAT', display: 'Carat', hint: 'Đơn vị đo viên kim cương lấp lánh trên chiếc nhẫn cầu hôn', category: 'Tình yêu & Hẹn hò' },
+  { word: 'VILLA', display: 'Villa', hint: 'Căn biệt thự xinh có hồ bơi hai đứa mơ thuê dịp kỷ niệm', category: 'Tình yêu & Hẹn hò' },
+  { word: 'TANGO', display: 'Tango', hint: 'Điệu khiêu vũ nồng nàn khi hai người nắm tay xoay vòng bên nhau', category: 'Tình yêu & Hẹn hò' },
+  { word: 'VIDEO', display: 'Video', hint: 'Gọi ... mỗi tối để ngắm mặt người thương dù cách xa nhau', category: 'Tình yêu & Hẹn hò' },
+  { word: 'CHUOM', display: 'Chườm', hint: 'Đắp khăn hay túi ấm chăm sóc dịu dàng lúc nửa kia đau mỏi', category: 'Tình yêu & Hẹn hò' },
+  { word: 'NGUAY', display: 'Nguẩy', hint: 'Quay ngoắt mặt đi giả vờ giận dỗi để chờ được dỗ dành', category: 'Tình yêu & Hẹn hò' },
+  { word: 'PHIEM', display: 'Phiếm', hint: 'Ngồi quán cà phê nói đủ thứ chuyện ... trên trời dưới đất', category: 'Tình yêu & Hẹn hò' },
+  { word: 'TRUAN', display: 'Truân', hint: 'Cùng nhau vượt qua mọi gian ... thử thách để thêm bền chặt', category: 'Tình yêu & Hẹn hò' },
 
-  // ======================== 2. ẨM THỰC & ĐỜI SỐNG (42 từ) ========================
+  // ======================== 2. ẨM THỰC & ĐỜI SỐNG (60 từ) ========================
   { word: 'CHUOI', display: 'Chuối', hint: 'Trái cây vỏ vàng ngọt bùi, chiên giòn hay nướng nếp đều ngon', category: 'Ẩm thực & Đời sống' },
   { word: 'CHANH', display: 'Chanh', hint: 'Trái nhỏ vị chua thanh pha trà đá cực đã ngày hè', category: 'Ẩm thực & Đời sống' },
   { word: 'KHOAI', display: 'Khoai', hint: 'Củ nướng thơm lừng trời lạnh hoặc chiên giòn ăn vặt', category: 'Ẩm thực & Đời sống' },
@@ -107,8 +123,26 @@ const RAW_WORDLE_WORDS: readonly WordleWordEntry[] = [
   { word: 'NGANH', display: 'Ngành', hint: 'Lĩnh vực nghề nghiệp mỗi người đang theo đuổi hằng ngày', category: 'Ẩm thực & Đời sống' },
   { word: 'HOACH', display: 'Hoạch', hint: 'Cùng lập kế ... chi tiết cho chuyến đi Đà Lạt sắp tới', category: 'Ẩm thực & Đời sống' },
   { word: 'NGACH', display: 'Ngách', hint: 'Con hẻm nhỏ ngoằn ngoèo hay giấu những quán ăn siêu ngon', category: 'Ẩm thực & Đời sống' },
+  { word: 'CACAO', display: 'Cacao', hint: 'Ly thức uống nóng ấm thơm vị sô-cô-la ngày mưa Đà Lạt', category: 'Ẩm thực & Đời sống' },
+  { word: 'MOCHI', display: 'Mochi', hint: 'Chiếc bánh gạo Nhật dẻo mềm nhân kem mát lạnh siêu cưng', category: 'Ẩm thực & Đời sống' },
+  { word: 'SUSHI', display: 'Sushi', hint: 'Món cơm cuộn hải sản chấm xì dầu mù tạt chuẩn vị Nhật', category: 'Ẩm thực & Đời sống' },
+  { word: 'PIZZA', display: 'Pizza', hint: 'Chiếc bánh nướng phô mai kéo sợi béo ngậy chia đôi tối cuối tuần', category: 'Ẩm thực & Đời sống' },
+  { word: 'RAMEN', display: 'Ramen', hint: 'Tô mì nước dùng đậm đà kèm trứng lòng đào nóng hổi', category: 'Ẩm thực & Đời sống' },
+  { word: 'LATTE', display: 'Latte', hint: 'Ly cà phê sữa béo có hình trái tim vẽ nghệ thuật trên mặt', category: 'Ẩm thực & Đời sống' },
+  { word: 'SALAD', display: 'Salad', hint: 'Đĩa rau củ trộn sốt tươi giòn thanh mát giải ngấy bữa tiệc', category: 'Ẩm thực & Đời sống' },
+  { word: 'DONUT', display: 'Donut', hint: 'Chiếc bánh vòng tròn phủ sô-cô-la và cốm màu ngọt ngào', category: 'Ẩm thực & Đời sống' },
+  { word: 'PASTA', display: 'Pasta', hint: 'Món mì ống kiểu Ý trộn sốt kem hay bò bằm thơm phức', category: 'Ẩm thực & Đời sống' },
+  { word: 'COMBO', display: 'Combo', hint: 'Suất bắp rang bơ kèm hai ly nước ngọt kinh điển khi đi xem phim', category: 'Ẩm thực & Đời sống' },
+  { word: 'NGOAM', display: 'Ngoạm', hint: 'Cắn một miếng bánh mì nóng giòn thật to lúc đang đói meo', category: 'Ẩm thực & Đời sống' },
+  { word: 'PHENH', display: 'Phềnh', hint: 'Bụng no căng tròn sau khi càn quét sạch bàn buffet nướng', category: 'Ẩm thực & Đời sống' },
+  { word: 'METRO', display: 'Metro', hint: 'Tàu điện đô thị hiện đại lướt nhanh qua trung tâm thành phố', category: 'Ẩm thực & Đời sống' },
+  { word: 'SAUNA', display: 'Sauna', hint: 'Phòng xông hơi thư giãn ấm áp xua tan mệt mỏi cuối tuần', category: 'Ẩm thực & Đời sống' },
+  { word: 'RADIO', display: 'Radio', hint: 'Chiếc đài phát thanh cổ điển phát những bản tình ca bất hủ', category: 'Ẩm thực & Đời sống' },
+  { word: 'ANIME', display: 'Anime', hint: 'Thể loại phim hoạt hình Nhật Bản hai đứa hay cày chung mỗi tối', category: 'Ẩm thực & Đời sống' },
+  { word: 'MANGA', display: 'Manga', hint: 'Bộ truyện tranh giấy đen trắng hấp dẫn gắn liền tuổi thơ', category: 'Ẩm thực & Đời sống' },
+  { word: 'BINGO', display: 'Bingo', hint: 'Hô vang đầy phấn khích khi đoán trúng phóc hay thắng ván game!', category: 'Ẩm thực & Đời sống' },
 
-  // ======================== 3. THIÊN NHIÊN & THỜI TIẾT (40 từ) ========================
+  // ======================== 3. THIÊN NHIÊN & THỜI TIẾT (56 từ) ========================
   { word: 'TRANG', display: 'Trăng', hint: 'Vầng sáng tròn vành vạnh trên bầu trời đêm Trung Thu', category: 'Thiên nhiên & Thời tiết' },
   { word: 'SUONG', display: 'Sương', hint: 'Lớp mù trắng mỏng phủ kín đồi thông Đà Lạt mỗi sáng sớm', category: 'Thiên nhiên & Thời tiết' },
   { word: 'TUYET', display: 'Tuyết', hint: 'Những bông trắng lạnh rơi mùa đông ai cũng mơ ngắm cùng nhau', category: 'Thiên nhiên & Thời tiết' },
@@ -149,8 +183,24 @@ const RAW_WORDLE_WORDS: readonly WordleWordEntry[] = [
   { word: 'HUYET', display: 'Huyết', hint: 'Ánh trăng đỏ rực hiếm gặp hay lòng nhiệt ... tuổi trẻ', category: 'Thiên nhiên & Thời tiết' },
   { word: 'THOAT', display: 'Thoát', hint: 'Tìm lối ra khỏi mê cung hay trốn nắng hè vào quán kem', category: 'Thiên nhiên & Thời tiết' },
   { word: 'NHUON', display: 'Nhướn', hint: 'Cử chỉ nâng nhẹ đôi mày đầy tò mò đáng yêu', category: 'Thiên nhiên & Thời tiết' },
+  { word: 'GHENH', display: 'Ghềnh', hint: 'Dòng thác đổ qua đá tạo khung cảnh hùng vĩ đầy bọt trắng', category: 'Thiên nhiên & Thời tiết' },
+  { word: 'THENH', display: 'Thênh', hint: 'Bầu trời hay con đường rộng mở ... thang tràn ngập gió mát', category: 'Thiên nhiên & Thời tiết' },
+  { word: 'THIEM', display: 'Thiềm', hint: 'Tên cung trăng thơ mộng trong truyền thuyết đêm rằm Trung Thu', category: 'Thiên nhiên & Thời tiết' },
+  { word: 'CHIEP', display: 'Chiếp', hint: 'Tiếng chú gà con hay chim non kêu ríu rít ngoài hiên nhà', category: 'Thiên nhiên & Thời tiết' },
+  { word: 'NGOAO', display: 'Ngoao', hint: 'Tiếng bé mèo gọi lớn đòi ăn pate ngay trước cửa phòng', category: 'Thiên nhiên & Thời tiết' },
+  { word: 'KHUOI', display: 'Khuổi', hint: 'Tiếng gọi dòng suối trong veo chảy róc rách vùng núi phía Bắc', category: 'Thiên nhiên & Thời tiết' },
+  { word: 'PHUON', display: 'Phướn', hint: 'Lá cờ dài bay phấp phới đầy màu sắc trong các dịp lễ hội', category: 'Thiên nhiên & Thời tiết' },
+  { word: 'TRUON', display: 'Trườn', hint: 'Dáng chú rùa con hay bé cún bò sát mặt cỏ đầy thích thú', category: 'Thiên nhiên & Thời tiết' },
+  { word: 'NGHIT', display: 'Nghịt', hint: 'Cảnh phố đi bộ đông ... người đi ngắm pháo hoa đêm giao thừa', category: 'Thiên nhiên & Thời tiết' },
+  { word: 'CHENH', display: 'Chênh', hint: 'Cảm giác đứng trên đồi cao ... vênh giữa biển mây bồng bềnh', category: 'Thiên nhiên & Thời tiết' },
+  { word: 'CHOET', display: 'Choẹt', hint: 'Màu hoa đỏ rực nổi bật giữa vườn cây xanh mướt ngày hè', category: 'Thiên nhiên & Thời tiết' },
+  { word: 'THECH', display: 'Thếch', hint: 'Sắc mây hay tường trắng ... tinh khôi dưới nắng trưa rực rỡ', category: 'Thiên nhiên & Thời tiết' },
+  { word: 'PHECH', display: 'Phếch', hint: 'Màu gỗ hay chiếc áo cũ bạc ... nhuốm màu thời gian kỷ niệm', category: 'Thiên nhiên & Thời tiết' },
+  { word: 'SOANG', display: 'Soảng', hint: 'Tiếng gió thổi chuông gió hay bát đĩa va nhau kêu loảng ...', category: 'Thiên nhiên & Thời tiết' },
+  { word: 'LASER', display: 'Laser', hint: 'Tia sáng rực rỡ chiếu rọi sân khấu đại nhạc hội cuối tuần', category: 'Thiên nhiên & Thời tiết' },
+  { word: 'ROBOT', display: 'Robot', hint: 'Chú máy hút bụi thông minh chăm chỉ dọn nhà giúp cặp đôi', category: 'Thiên nhiên & Thời tiết' },
 
-  // ======================== 4. HÀNH ĐỘNG & TÍNH CÁCH (40 từ) ========================
+  // ======================== 4. HÀNH ĐỘNG & TÍNH CÁCH (56 từ) ========================
   { word: 'NHANH', display: 'Nhanh', hint: 'Tốc độ trả lời tin nhắn siêu tốc của người đang yêu', category: 'Hành động & Tính cách' },
   { word: 'NGOAN', display: 'Ngoan', hint: 'Lời khen siêu cưng mỗi khi nửa kia nghe lời đi ngủ sớm', category: 'Hành động & Tính cách' },
   { word: 'SIENG', display: 'Siêng', hint: 'Chăm chỉ chịu khó, trái ngược hoàn toàn với lười biếng', category: 'Hành động & Tính cách' },
@@ -191,6 +241,22 @@ const RAW_WORDLE_WORDS: readonly WordleWordEntry[] = [
   { word: 'LOANH', display: 'Loanh', hint: 'Đi lòng vòng ... quanh phố cổ ngắm đèn lồng mãi không chán', category: 'Hành động & Tính cách' },
   { word: 'TOANH', display: 'Toanh', hint: 'Cảm giác hào hứng với món đồ mới ... vừa bóc hộp', category: 'Hành động & Tính cách' },
   { word: 'PHACH', display: 'Phách', hint: 'Nhịp điệu rộn ràng khi gõ tay theo bản nhạc yêu thích', category: 'Hành động & Tính cách' },
+  { word: 'THOAN', display: 'Thoăn', hint: 'Đôi tay cắt tỉa hay gõ phím nhanh ... thoắt như ảo thuật gia', category: 'Hành động & Tính cách' },
+  { word: 'NHOAN', display: 'Nhoằn', hint: 'Câu đố hay màn chơi khó ... khiến hai đứa phải chụm đầu suy nghĩ', category: 'Hành động & Tính cách' },
+  { word: 'NHECH', display: 'Nhếch', hint: 'Khẽ ... mép cười tinh nghịch khi sắp tung đòn lật kèo đối thủ', category: 'Hành động & Tính cách' },
+  { word: 'GHECH', display: 'Ghếch', hint: 'Nằm thư giãn ... chân lên gối sofa xem bộ phim yêu thích', category: 'Hành động & Tính cách' },
+  { word: 'NHOAI', display: 'Nhoài', hint: 'Nằm ... người trên ghế nghỉ ngơi sau ngày dài chạy việc hết tốc lực', category: 'Hành động & Tính cách' },
+  { word: 'NGOAY', display: 'Ngoáy', hint: 'Chú cún mừng rỡ ... đuôi tít mù mỗi khi thấy chủ về tới cửa', category: 'Hành động & Tính cách' },
+  { word: 'KHOAY', display: 'Khoáy', hint: 'Vòng tóc xoáy tròn trên đỉnh đầu hay đảo tròn khi khuấy trà', category: 'Hành động & Tính cách' },
+  { word: 'KHOEO', display: 'Khoèo', hint: 'Nghịch ngợm dùng chân khẽ ... trêu nửa kia dưới gầm bàn', category: 'Hành động & Tính cách' },
+  { word: 'NGOEO', display: 'Ngoẹo', hint: 'Nghiêng đầu ... cổ đáng yêu mỗi khi suy nghĩ đáp án hóc búa', category: 'Hành động & Tính cách' },
+  { word: 'KHUYU', display: 'Khuỷu', hint: 'Phần khớp tay nhẹ nhàng huých người bên cạnh ra dấu ăn ý', category: 'Hành động & Tính cách' },
+  { word: 'NGOAT', display: 'Ngoặt', hint: 'Khúc cua rẽ ... bất ngờ như cú bẻ lái kịch tính trong phim', category: 'Hành động & Tính cách' },
+  { word: 'CHECH', display: 'Chệch', hint: 'Cú ném bóng hơi ... hướng một chút nhưng vẫn tạo tràng cười vui', category: 'Hành động & Tính cách' },
+  { word: 'TRECH', display: 'Trệch', hint: 'Đường ray hay kế hoạch đi chơi hơi ... nhịp mà hóa ra lại vui', category: 'Hành động & Tính cách' },
+  { word: 'CHOAN', display: 'Choán', hint: 'Hình bóng người thương ... hết cả tâm trí suốt từ sáng tới tối', category: 'Hành động & Tính cách' },
+  { word: 'TRUAT', display: 'Truất', hint: 'Vượt mặt ngoạn mục để ... ngôi quán quân bảng xếp hạng tuần!', category: 'Hành động & Tính cách' },
+  { word: 'DISCO', display: 'Disco', hint: 'Điệu nhảy sôi động lấp lánh ánh đèn quay cuồng đầy năng lượng', category: 'Hành động & Tính cách' },
 ];
 
 // Deduplicate strictly by normalized 5-letter key to guarantee 100% clean entries

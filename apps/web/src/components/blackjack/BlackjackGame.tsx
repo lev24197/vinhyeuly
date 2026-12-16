@@ -656,7 +656,7 @@ export function BlackjackGame({
           )}
 
           {state.phase === 'betting' ? (
-            <div className="glass-panel-dark bg-slate-950/82 rounded-2xl px-4 py-2.5 [@media(min-height:520px)]:p-5 border border-amber-300/45 max-w-lg w-full flex flex-col items-center gap-2 [@media(min-height:520px)]:gap-3">
+            <div className="bg-slate-950/92 rounded-2xl px-4 py-2.5 [@media(min-height:520px)]:p-5 border border-amber-300/45 shadow-2xl max-w-lg w-full flex flex-col items-center gap-2 [@media(min-height:520px)]:gap-3">
               <div className="flex items-center gap-2 text-xs [@media(min-height:520px)]:text-sm font-black text-amber-200">
                 <Coins className="w-4 h-4 text-amber-300" />
                 <span>
@@ -732,7 +732,7 @@ export function BlackjackGame({
             <div className="w-full flex-1 min-h-0 flex flex-col items-center justify-center gap-1.5">
               {/* Insurance Modal Strip when Dealer shows Ace */}
               {needsMyInsurance && (
-                <div className="glass-panel-dark bg-slate-950/85 rounded-xl px-3.5 py-2 border border-amber-300/75 flex flex-wrap items-center justify-center gap-2 shadow-xl animate-pop-in">
+                <div className="bg-slate-950/92 rounded-xl px-3.5 py-2 border border-amber-300/75 flex flex-wrap items-center justify-center gap-2 shadow-xl animate-pop-in">
                   <span className="text-xs font-black text-amber-200 inline-flex items-center gap-1">
                     <ShieldCheck className="w-4 h-4 text-amber-300" />
                     Nhà Cái có Át! Mua Bảo Hiểm ({insuranceCost} Xu, trả 2:1)?
@@ -875,8 +875,8 @@ export function BlackjackGame({
         <div
           data-ui-slot="controls"
           data-ui-label="Thanh Thao Tác"
-          className={`shrink-0 rounded-2xl bg-slate-950/60 border border-white/15 px-2.5 py-1.5 [@media(min-height:520px)]:px-4 [@media(min-height:520px)]:py-2.5 flex items-center justify-between gap-2 ${
-            isHandOver ? 'pr-44 sm:pr-52' : ''
+          className={`shrink-0 rounded-2xl bg-slate-950/70 border border-white/15 px-2 min-[740px]:px-2.5 py-1.5 [@media(min-height:520px)]:px-4 [@media(min-height:520px)]:py-2.5 flex items-center justify-between gap-1.5 min-[740px]:gap-2 ${
+            isHandOver ? 'pr-36 min-[740px]:pr-48' : ''
           }`}
         >
           {/* My Player Stats */}
@@ -913,7 +913,7 @@ export function BlackjackGame({
                   type="button"
                   onClick={handleSmartHint}
                   title="Gợi ý Basic Strategy Blackjack"
-                  className="px-2.5 py-1.5 [@media(min-height:520px)]:px-3 [@media(min-height:520px)]:py-2 rounded-xl bg-amber-300 hover:bg-amber-200 border border-amber-100 text-slate-950 font-black text-xs inline-flex items-center gap-1 cursor-pointer transition active:scale-95"
+                  className="px-2 min-[740px]:px-2.5 py-1.5 [@media(min-height:520px)]:px-3 [@media(min-height:520px)]:py-2 rounded-xl bg-amber-300 hover:bg-amber-200 border border-amber-100 text-slate-950 font-black text-[11px] min-[740px]:text-xs inline-flex items-center gap-1 cursor-pointer transition active:scale-95 whitespace-nowrap"
                 >
                   <Lightbulb className="w-3.5 h-3.5 text-amber-800 shrink-0" />
                   <span>Gợi ý</span>
@@ -922,21 +922,23 @@ export function BlackjackGame({
                   type="button"
                   disabled={busy}
                   onClick={() => void dispatchAction({ type: 'hit', playerId: actingPlayerId })}
-                  className={`arcade-btn-3d px-3.5 py-1.5 [@media(min-height:520px)]:px-5 [@media(min-height:520px)]:py-2 rounded-xl bg-gradient-to-r from-emerald-400 to-teal-500 text-slate-950 font-black text-xs cursor-pointer ${
+                  className={`arcade-btn-3d px-2.5 min-[740px]:px-3.5 py-1.5 [@media(min-height:520px)]:px-5 [@media(min-height:520px)]:py-2 rounded-xl bg-gradient-to-r from-emerald-400 to-teal-500 text-slate-950 font-black text-[11px] min-[740px]:text-xs cursor-pointer whitespace-nowrap ${
                     hintAction === 'hit' ? 'ring-2 ring-white animate-pulse' : ''
                   }`}
                 >
-                  🃏 Rút Bài (Hit)
+                  <span className="min-[740px]:hidden">🃏 Rút</span>
+                  <span className="hidden min-[740px]:inline">🃏 Rút Bài (Hit)</span>
                 </button>
                 <button
                   type="button"
                   disabled={busy}
                   onClick={() => void dispatchAction({ type: 'stand', playerId: actingPlayerId })}
-                  className={`arcade-btn-3d px-3.5 py-1.5 [@media(min-height:520px)]:px-5 [@media(min-height:520px)]:py-2 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 font-black text-xs cursor-pointer ${
+                  className={`arcade-btn-3d px-2.5 min-[740px]:px-3.5 py-1.5 [@media(min-height:520px)]:px-5 [@media(min-height:520px)]:py-2 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 font-black text-[11px] min-[740px]:text-xs cursor-pointer whitespace-nowrap ${
                     hintAction === 'stand' ? 'ring-2 ring-white animate-pulse' : ''
                   }`}
                 >
-                  ✋ Dừng (Stand)
+                  <span className="min-[740px]:hidden">✋ Dừng</span>
+                  <span className="hidden min-[740px]:inline">✋ Dừng (Stand)</span>
                 </button>
                 {canDouble && (
                   <button
@@ -945,11 +947,12 @@ export function BlackjackGame({
                     onClick={() =>
                       void dispatchAction({ type: 'double', playerId: actingPlayerId })
                     }
-                    className={`px-3 py-1.5 [@media(min-height:520px)]:py-2 rounded-xl bg-indigo-500/85 hover:bg-indigo-400 border border-indigo-200/60 text-white font-black text-xs cursor-pointer ${
+                    className={`px-2 min-[740px]:px-3 py-1.5 [@media(min-height:520px)]:py-2 rounded-xl bg-indigo-500/85 hover:bg-indigo-400 border border-indigo-200/60 text-white font-black text-[11px] min-[740px]:text-xs cursor-pointer whitespace-nowrap ${
                       hintAction === 'double' ? 'ring-2 ring-amber-300 animate-pulse' : ''
                     }`}
                   >
-                    ×2 Nhân Đôi
+                    <span className="min-[740px]:hidden">×2 Đôi</span>
+                    <span className="hidden min-[740px]:inline">×2 Nhân Đôi</span>
                   </button>
                 )}
                 {canSplit && (
@@ -959,12 +962,13 @@ export function BlackjackGame({
                     onClick={() =>
                       void dispatchAction({ type: 'split', playerId: actingPlayerId })
                     }
-                    className={`px-3 py-1.5 [@media(min-height:520px)]:py-2 rounded-xl bg-rose-500/85 hover:bg-rose-400 border border-rose-200/60 text-white font-black text-xs inline-flex items-center gap-1 cursor-pointer ${
+                    className={`px-2 min-[740px]:px-3 py-1.5 [@media(min-height:520px)]:py-2 rounded-xl bg-rose-500/85 hover:bg-rose-400 border border-rose-200/60 text-white font-black text-[11px] min-[740px]:text-xs inline-flex items-center gap-1 cursor-pointer whitespace-nowrap ${
                       hintAction === 'split' ? 'ring-2 ring-amber-300 animate-pulse' : ''
                     }`}
                   >
                     <Scissors className="w-3.5 h-3.5" />
-                    Tách Bài
+                    <span className="min-[740px]:hidden">Tách</span>
+                    <span className="hidden min-[740px]:inline">Tách Bài</span>
                   </button>
                 )}
               </>
@@ -1034,7 +1038,7 @@ export function BlackjackGame({
 
       {/* Chat Drawer */}
       {showChat && (
-        <div className="absolute top-9 right-0 bottom-0 w-72 max-w-[85vw] z-40 bg-slate-950/92 backdrop-blur-xl border-l border-white/15 flex flex-col p-3 gap-2 shadow-2xl">
+        <div className="absolute top-9 right-0 bottom-0 w-72 max-w-[85vw] z-40 bg-slate-950/96 border-l border-white/15 flex flex-col p-3 gap-2 shadow-2xl">
           <div className="flex items-center justify-between">
             <span className="text-xs font-black text-amber-200">💬 Trò chuyện bàn Casino</span>
             <button
@@ -1091,11 +1095,11 @@ export function BlackjackGame({
       {/* Rules Modal */}
       {showRules && (
         <div
-          className="fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-slate-950/85 flex items-center justify-center p-4"
           onClick={() => setShowRules(false)}
         >
           <div
-            className="glass-panel-dark bg-slate-950/90 rounded-2xl max-w-md w-full p-4 border border-amber-300/40 space-y-2.5 text-xs text-white/90"
+            className="bg-slate-950/96 rounded-2xl max-w-md w-full p-4 border border-amber-300/40 shadow-2xl space-y-2.5 text-xs text-white/90"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between">

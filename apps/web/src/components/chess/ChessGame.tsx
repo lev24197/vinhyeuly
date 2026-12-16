@@ -559,6 +559,26 @@ export function ChessGame({
 
   const recentMoves = state.moveHistory.slice(-6);
 
+  // Keyboard accessibility: Esc cancels selection/modals; H triggers on-demand tactical hint
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA')) return;
+      if (e.key === 'Escape') {
+        if (pendingPromotion) setPendingPromotion(null);
+        else if (showRules) setShowRules(false);
+        else if (showChat) setShowChat(false);
+        else if (selectedCell) setSelectedCell(null);
+        else if (tacticalHint) setTacticalHint(null);
+      } else if ((e.key === 'h' || e.key === 'H') && isMyTurn && !isGameOver && !busy) {
+        e.preventDefault();
+        handleRequestHint();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [busy, handleRequestHint, isGameOver, isMyTurn, pendingPromotion, selectedCell, showChat, showRules, tacticalHint]);
+
   return (
     <GameChromeV3
       preset="wood_royal"
@@ -570,14 +590,16 @@ export function ChessGame({
             onClick={() => (isHost ? void onBackToLobby() : onLeave())}
             className="h-7 px-2 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 inline-flex items-center gap-1 text-[11px] font-bold transition cursor-pointer"
             title={isHost ? 'Về sảnh phòng' : 'Rời phòng'}
+            aria-label={isHost ? 'Về sảnh phòng' : 'Rời phòng'}
           >
             {isHost ? <ArrowLeft className="w-3.5 h-3.5" /> : <Home className="w-3.5 h-3.5" />}
-            <span className="hidden sm:inline">{isHost ? 'Sảnh' : 'Thoát'}</span>
+            <span className="hidden md:inline">{isHost ? 'Sảnh' : 'Thoát'}</span>
           </button>
-          <div className="flex items-center gap-1.5 px-2 py-0.5 rounded-lg bg-amber-500/20 border border-amber-300/30">
+          <div className="flex items-center gap-1 px-1.5 min-[740px]:px-2 py-0.5 rounded-lg bg-amber-500/20 border border-amber-300/30">
             <span className="text-sm leading-none">♟️</span>
-            <span className="text-[11px] sm:text-xs font-black tracking-tight truncate max-w-[110px] sm:max-w-[160px]">
-              Cờ Vua 3D
+            <span className="text-[11px] sm:text-xs font-black tracking-tight truncate max-w-[96px] sm:max-w-[150px]">
+              <span className="md:hidden">Cờ Vua</span>
+              <span className="hidden md:inline">Cờ Vua 3D</span>
             </span>
           </div>
           {mode !== 'local' && (
@@ -662,8 +684,9 @@ export function ChessGame({
           <button
             type="button"
             onClick={toggleFullscreen}
-            className="h-7 w-7 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 hidden sm:flex items-center justify-center transition cursor-pointer"
+            className="h-7 w-7 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 hidden md:flex items-center justify-center transition cursor-pointer"
             title="Toàn màn hình"
+            aria-label="Toàn màn hình"
           >
             {isFullscreen ? <Minimize2 className="w-3.5 h-3.5" /> : <Maximize2 className="w-3.5 h-3.5" />}
           </button>
@@ -734,7 +757,8 @@ export function ChessGame({
                       key={`${dispRow}-${dispCol}`}
                       type="button"
                       onClick={() => handleSquareClick(dispRow, dispCol)}
-                      className={`relative w-full h-full flex items-center justify-center transition cursor-pointer ${
+                      aria-label={`Ô ${FILES[c]}${RANKS[r]}${piece ? ` (${piece.color === 'w' ? 'Trắng' : 'Đen'} ${piece.type.toUpperCase()})` : ''}`}
+                      className={`relative w-full h-full flex items-center justify-center transition cursor-pointer focus-visible:outline-2 focus-visible:outline-amber-300 focus-visible:z-20 ${
                         isDark ? 'bg-[#8F5B3C]' : 'bg-[#F5E4C8]'
                       } ${isLast ? 'ring-inset ring-2 ring-amber-400/90' : ''} ${
                         isSelected ? 'ring-inset ring-3 ring-yellow-300 bg-amber-300/45' : ''
@@ -830,7 +854,7 @@ export function ChessGame({
 
           {/* Terminal Winner Overlay (centered on board, clear of bottom-right Dare Wheel!) */}
           {isGameOver && (
-            <div className="absolute inset-0 z-30 flex items-center justify-center bg-slate-950/55 backdrop-blur-[2px] p-3">
+            <div className="absolute inset-0 z-30 flex items-center justify-center bg-slate-950/75 p-3">
               <div className="glass-panel-v3 rounded-2xl p-4 [@media(min-height:520px)]:p-5 max-w-xs w-full text-center border border-amber-300/50 shadow-2xl space-y-2.5 animate-pop-in">
                 <div className="text-3xl leading-none">{winnerPlayer ? '👑' : '🤝'}</div>
                 <div className="text-base [@media(min-height:520px)]:text-lg font-black text-amber-200">
@@ -865,7 +889,7 @@ export function ChessGame({
 
           {/* Pawn Promotion Picker Modal */}
           {pendingPromotion && (
-            <div className="absolute inset-0 z-40 flex items-center justify-center bg-slate-950/65 backdrop-blur-xs p-3">
+            <div className="absolute inset-0 z-40 flex items-center justify-center bg-slate-950/80 p-3">
               <div className="glass-panel-v3 rounded-2xl p-4 max-w-xs w-full text-center border border-amber-300/60 space-y-3 animate-pop-in">
                 <div className="text-sm font-black text-amber-200 flex items-center justify-center gap-1.5">
                   <Crown className="w-4 h-4" />
@@ -902,7 +926,7 @@ export function ChessGame({
         <aside
           data-ui-slot="sidebar"
           data-ui-label="Bảng Điểm & Thao Tác"
-          className={`w-[205px] sm:w-[235px] [@media(min-height:520px)]:w-[270px] shrink-0 h-full flex flex-col gap-1.5 [@media(min-height:520px)]:gap-2 min-h-0 ${
+          className={`w-[176px] min-[740px]:w-[224px] [@media(min-height:520px)]:w-[270px] shrink-0 h-full flex flex-col gap-1.5 [@media(min-height:520px)]:gap-2 min-h-0 ${
             isGameOver ? 'pb-11' : ''
           }`}
         >
@@ -996,7 +1020,7 @@ export function ChessGame({
           </div>
 
           {/* Primary Controls */}
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-1 min-[740px]:gap-1.5">
             {state.phase === 'playing' ? (
               <>
                 {isMyTurn && (
@@ -1004,10 +1028,10 @@ export function ChessGame({
                     type="button"
                     disabled={busy}
                     onClick={handleRequestHint}
-                    className="px-2.5 py-1.5 rounded-xl bg-emerald-500/25 hover:bg-emerald-500/40 border border-emerald-300/50 text-emerald-100 font-extrabold text-[11px] inline-flex items-center justify-center gap-1 transition cursor-pointer shrink-0"
-                    title="Gợi ý nước đi chiến thuật tốt nhất"
+                    className="px-1.5 min-[740px]:px-2.5 py-1.5 rounded-xl bg-emerald-500/25 hover:bg-emerald-500/40 border border-emerald-300/50 text-emerald-100 font-extrabold text-[10px] min-[740px]:text-[11px] inline-flex items-center justify-center gap-1 transition cursor-pointer shrink-0 whitespace-nowrap"
+                    title="Gợi ý nước đi chiến thuật tốt nhất (Phím H)"
                   >
-                    <Lightbulb className="w-3.5 h-3.5 text-amber-300" />
+                    <Lightbulb className="w-3.5 h-3.5 text-amber-300 shrink-0" />
                     Gợi ý
                   </button>
                 )}
@@ -1015,17 +1039,18 @@ export function ChessGame({
                   type="button"
                   disabled={busy}
                   onClick={() => void dispatchAction({ type: 'resign', playerId: actingPlayerId })}
-                  className="flex-1 py-1.5 rounded-xl bg-rose-500/25 hover:bg-rose-500/40 border border-rose-300/40 text-rose-100 font-extrabold text-[11px] inline-flex items-center justify-center gap-1 transition cursor-pointer"
+                  className="flex-1 min-w-0 px-1 py-1.5 rounded-xl bg-rose-500/25 hover:bg-rose-500/40 border border-rose-300/40 text-rose-100 font-extrabold text-[10px] min-[740px]:text-[11px] inline-flex items-center justify-center gap-1 transition cursor-pointer whitespace-nowrap"
                 >
-                  <Flag className="w-3.5 h-3.5" />
-                  Xin thua
+                  <Flag className="w-3 h-3 min-[740px]:w-3.5 min-[740px]:h-3.5 shrink-0" />
+                  <span className="truncate">Xin thua</span>
                 </button>
                 <button
                   type="button"
                   disabled={busy}
                   onClick={() => void dispatchAction({ type: 'next_round', playerId: actingPlayerId })}
-                  className="px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white font-bold text-[11px] inline-flex items-center gap-1 transition cursor-pointer"
+                  className="px-2 min-[740px]:px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white font-bold text-[11px] inline-flex items-center gap-1 transition cursor-pointer shrink-0"
                   title="Ván mới"
+                  aria-label="Ván mới"
                 >
                   <RotateCcw className="w-3.5 h-3.5" />
                 </button>
@@ -1047,7 +1072,7 @@ export function ChessGame({
 
       {/* Slide-Over Chat Drawer */}
       {showChat && (
-        <div className="absolute top-9 right-0 bottom-0 w-72 max-w-[85vw] z-40 bg-slate-950/92 backdrop-blur-xl border-l border-white/15 flex flex-col p-3 gap-2 shadow-2xl">
+        <div className="absolute top-9 right-0 bottom-0 w-72 max-w-[85vw] z-40 bg-slate-950/96 border-l border-white/15 flex flex-col p-3 gap-2 shadow-2xl">
           <div className="flex items-center justify-between">
             <span className="text-xs font-black text-amber-200">💬 Trò chuyện cặp đôi</span>
             <button
@@ -1104,7 +1129,7 @@ export function ChessGame({
       {/* Rules Modal */}
       {showRules && (
         <div
-          className="fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-slate-950/80 flex items-center justify-center p-4"
           onClick={() => setShowRules(false)}
         >
           <div

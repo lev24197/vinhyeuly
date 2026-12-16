@@ -172,7 +172,7 @@ function readBotIntervalMs(): number {
 
 /**
  * Pre-renders all 6 glossy candy-neon bubble sprites onto offscreen canvases ONCE
- * (ZERO ctx.shadowBlur -> rendering 100+ bubbles takes <0.35ms per frame on iOS!).
+ * (pre-baked radial sprites -> rendering 100+ bubbles takes <0.35ms per frame on iOS!).
  */
 function createBubbleSpriteCache(spriteSize = 64): HTMLCanvasElement[] {
   const sprites: HTMLCanvasElement[] = [];
@@ -190,7 +190,7 @@ function createBubbleSpriteCache(spriteSize = 64): HTMLCanvasElement[] {
       continue;
     }
 
-    // Soft ambient halo ring (no shadowBlur!)
+    // Soft ambient halo ring (layered fill)
     ctx.beginPath();
     ctx.arc(half, half, r + 1.5, 0, Math.PI * 2);
     ctx.fillStyle = 'rgba(15, 23, 42, 0.32)';
@@ -241,6 +241,28 @@ function createBubbleSpriteCache(spriteSize = 64): HTMLCanvasElement[] {
   return sprites;
 }
 
+function drawRoundedRectPath(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  r: number,
+): void {
+  const rad = Math.min(r, w * 0.5, h * 0.5);
+  ctx.beginPath();
+  ctx.moveTo(x + rad, y);
+  ctx.lineTo(x + w - rad, y);
+  ctx.quadraticCurveTo(x + w, y, x + w, y + rad);
+  ctx.lineTo(x + w, y + h - rad);
+  ctx.quadraticCurveTo(x + w, y + h, x + w - rad, y + h);
+  ctx.lineTo(x + rad, y + h);
+  ctx.quadraticCurveTo(x, y + h, x, y + h - rad);
+  ctx.lineTo(x, y + rad);
+  ctx.quadraticCurveTo(x, y, x + rad, y);
+  ctx.closePath();
+}
+
 /**
  * Pre-renders the static twilight neon arena background onto an offscreen canvas
  * ONCE per `(targetW, targetH)` so each 60fps frame is a single fast `drawImage`.
@@ -264,7 +286,7 @@ function buildBackdropCanvas(targetW: number, targetH: number): HTMLCanvasElemen
   ctx.fillStyle = bg;
   ctx.fillRect(0, 0, STAGE_W, STAGE_H);
 
-  // Subtle decorative glow orbs (no shadowBlur!)
+  // Subtle decorative glow orbs (radial fills)
   const orb1 = ctx.createRadialGradient(180, 120, 10, 180, 120, 210);
   orb1.addColorStop(0, 'rgba(236, 72, 153, 0.14)');
   orb1.addColorStop(1, 'rgba(236, 72, 153, 0)');
@@ -279,8 +301,7 @@ function buildBackdropCanvas(targetW: number, targetH: number): HTMLCanvasElemen
 
   // Main Player Arena Frame
   ctx.fillStyle = 'rgba(9, 10, 24, 0.72)';
-  ctx.beginPath();
-  ctx.roundRect(MAIN_X0 - 4, MAIN_Y0 - 4, MAIN_W + 8, STAGE_H - MAIN_Y0 - 6, 16);
+  drawRoundedRectPath(ctx, MAIN_X0 - 4, MAIN_Y0 - 4, MAIN_W + 8, STAGE_H - MAIN_Y0 - 6, 16);
   ctx.fill();
 
   ctx.strokeStyle = 'rgba(244, 114, 182, 0.45)';
@@ -321,8 +342,7 @@ function buildBackdropCanvas(targetW: number, targetH: number): HTMLCanvasElemen
 
   // Rival / Bot Mini-Board Frame on right
   ctx.fillStyle = 'rgba(8, 15, 32, 0.74)';
-  ctx.beginPath();
-  ctx.roundRect(RIVAL_X0 - 4, RIVAL_Y0 - 26, RIVAL_W + 8, STAGE_H - RIVAL_Y0 + 14, 14);
+  drawRoundedRectPath(ctx, RIVAL_X0 - 4, RIVAL_Y0 - 26, RIVAL_W + 8, STAGE_H - RIVAL_Y0 + 14, 14);
   ctx.fill();
 
   ctx.strokeStyle = 'rgba(56, 189, 248, 0.42)';
@@ -723,7 +743,7 @@ export function BubbleShooterGame({
   };
 
   // ============================================================================
-  // Main 60fps iOS Opaque Canvas 2D Loop (ZERO ctx.shadowBlur, cached sprites!)
+  // Main 60fps iOS Opaque Canvas 2D Loop (cached offscreen sprites)
   // ============================================================================
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -1223,8 +1243,7 @@ export function BubbleShooterGame({
       ctx.fillStyle = '#334155';
       ctx.strokeStyle = '#F472B6';
       ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.roundRect(-11, -34, 22, 34, 7);
+      drawRoundedRectPath(ctx, -11, -34, 22, 34, 7);
       ctx.fill();
       ctx.stroke();
       ctx.restore();
@@ -1290,8 +1309,7 @@ export function BubbleShooterGame({
           ctx.fillStyle = '#1E293B';
           ctx.strokeStyle = '#38BDF8';
           ctx.lineWidth = 1.5;
-          ctx.beginPath();
-          ctx.roundRect(-7, -22, 14, 22, 5);
+          drawRoundedRectPath(ctx, -7, -22, 14, 22, 5);
           ctx.fill();
           ctx.stroke();
           ctx.restore();
@@ -1329,7 +1347,7 @@ export function BubbleShooterGame({
         ctx.restore();
       }
 
-      // Draw Burst Particles (pure fast circles, zero shadowBlur!)
+      // Draw Burst Particles (pure fast circles)
       if (sim.particles.length > 0) {
         ctx.save();
         for (const pt of sim.particles) {

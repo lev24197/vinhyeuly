@@ -272,14 +272,38 @@ function drawPoolBall(
   ctx.restore();
 }
 
+function drawRoundedRectPath(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  r: number,
+): void {
+  const rad = Math.min(r, w * 0.5, h * 0.5);
+  ctx.beginPath();
+  ctx.moveTo(x + rad, y);
+  ctx.lineTo(x + w - rad, y);
+  ctx.quadraticCurveTo(x + w, y, x + w, y + rad);
+  ctx.lineTo(x + w, y + h - rad);
+  ctx.quadraticCurveTo(x + w, y + h, x + w - rad, y + h);
+  ctx.lineTo(x + rad, y + h);
+  ctx.quadraticCurveTo(x, y + h, x, y + h - rad);
+  ctx.lineTo(x, y + rad);
+  ctx.quadraticCurveTo(x, y, x + rad, y);
+  ctx.closePath();
+}
+
 function buildBilliardsTableBgCanvas(pixelW: number, pixelH: number): HTMLCanvasElement {
   const off = document.createElement('canvas');
   off.width = pixelW;
   off.height = pixelH;
-  const ctx = off.getContext('2d');
+  const ctx = off.getContext('2d', { alpha: false });
   if (!ctx) return off;
 
   ctx.setTransform(pixelW / TABLE_WIDTH, 0, 0, pixelH / TABLE_HEIGHT, 0, 0);
+  ctx.fillStyle = '#1A0E07';
+  ctx.fillRect(0, 0, TABLE_WIDTH, TABLE_HEIGHT);
 
   // 1. Mahogany Wooden Rail Frame
   const woodGrad = ctx.createLinearGradient(0, 0, TABLE_WIDTH, TABLE_HEIGHT);
@@ -287,15 +311,13 @@ function buildBilliardsTableBgCanvas(pixelW: number, pixelH: number): HTMLCanvas
   woodGrad.addColorStop(0.5, '#4A210C');
   woodGrad.addColorStop(1, '#2D1206');
   ctx.fillStyle = woodGrad;
-  ctx.beginPath();
-  ctx.roundRect(0, 0, TABLE_WIDTH, TABLE_HEIGHT, 24);
+  drawRoundedRectPath(ctx, 0, 0, TABLE_WIDTH, TABLE_HEIGHT, 24);
   ctx.fill();
 
   // Gold outer bezel highlight
   ctx.strokeStyle = 'rgba(251, 191, 36, 0.55)';
   ctx.lineWidth = 3;
-  ctx.beginPath();
-  ctx.roundRect(2, 2, TABLE_WIDTH - 4, TABLE_HEIGHT - 4, 22);
+  drawRoundedRectPath(ctx, 2, 2, TABLE_WIDTH - 4, TABLE_HEIGHT - 4, 22);
   ctx.stroke();
 
   // Brass corner accents
@@ -344,8 +366,8 @@ function buildBilliardsTableBgCanvas(pixelW: number, pixelH: number): HTMLCanvas
   feltGrad.addColorStop(0.65, '#0B6944');
   feltGrad.addColorStop(1, '#07492E');
   ctx.fillStyle = feltGrad;
-  ctx.beginPath();
-  ctx.roundRect(
+  drawRoundedRectPath(
+    ctx,
     RAIL_MARGIN,
     RAIL_MARGIN,
     TABLE_WIDTH - RAIL_MARGIN * 2,
@@ -705,13 +727,13 @@ export function BilliardsGame({
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    const ctx = canvas.getContext('2d');
+    const ctx = canvas.getContext('2d', { alpha: false });
     if (!ctx) return;
 
     let rafId = 0;
 
     const computeBackingSize = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, getCanvas2DMaxDpr());
+      const dpr = getCanvas2DMaxDpr();
       const rect = canvas.getBoundingClientRect();
       const cssW =
         rect.width > 0 ? rect.width : canvas.clientWidth > 0 ? canvas.clientWidth : TABLE_WIDTH;
@@ -1112,7 +1134,7 @@ export function BilliardsGame({
 
           {/* Terminal Winner Overlay (centered over table, clear of bottom-right Dare Wheel!) */}
           {isGameOver && (
-            <div className="absolute inset-0 z-30 flex items-center justify-center bg-slate-950/55 backdrop-blur-[2px] p-3">
+            <div className="absolute inset-0 z-30 flex items-center justify-center bg-slate-950/75 p-3">
               <div className="glass-panel-v3 rounded-2xl p-4 [@media(min-height:520px)]:p-5 max-w-xs w-full text-center border border-emerald-300/55 shadow-2xl space-y-2.5 animate-pop-in">
                 <div className="text-3xl leading-none">🎱🏆</div>
                 <div className="text-base [@media(min-height:520px)]:text-lg font-black text-amber-200">
@@ -1313,7 +1335,7 @@ export function BilliardsGame({
 
       {/* Chat Drawer */}
       {showChat && (
-        <div className="absolute top-9 right-0 bottom-0 w-72 max-w-[85vw] z-40 bg-slate-950/92 backdrop-blur-xl border-l border-white/15 flex flex-col p-3 gap-2 shadow-2xl">
+        <div className="absolute top-9 right-0 bottom-0 w-72 max-w-[85vw] z-40 bg-slate-950/95 border-l border-white/15 flex flex-col p-3 gap-2 shadow-2xl">
           <div className="flex items-center justify-between">
             <span className="text-xs font-black text-amber-200">💬 Trò chuyện bàn Bi-a</span>
             <button
@@ -1370,7 +1392,7 @@ export function BilliardsGame({
       {/* Rules Modal */}
       {showRules && (
         <div
-          className="fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-slate-950/80 flex items-center justify-center p-4"
           onClick={() => setShowRules(false)}
         >
           <div

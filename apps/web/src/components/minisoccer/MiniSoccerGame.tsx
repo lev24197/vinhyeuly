@@ -133,7 +133,7 @@ function drawHeartPath(ctx: CanvasRenderingContext2D, cx: number, cy: number, si
 /**
  * Pre-renders the entire static emerald striped stadium pitch, penalty boxes, center heart circle,
  * layered neon sidelines, and shaded goal nets onto an offscreen canvas ONCE per resize.
- * Strictly zero `ctx.shadowBlur` for rock-solid 60fps on Safari iOS!
+ * Strictly layered neon fills for rock-solid 60fps on Safari iOS!
  */
 function buildMiniSoccerBgCanvas(
   pixelW: number,
@@ -269,7 +269,7 @@ function buildMiniSoccerBgCanvas(
   ctx.stroke();
   ctx.restore();
 
-  // 4. Layered Soft Neon Stadium Rails (ZERO shadowBlur!)
+  // 4. Layered Soft Neon Stadium Rails
   ctx.save();
   const traceLeftRails = () => {
     ctx.beginPath();
@@ -347,7 +347,7 @@ function drawStriker(
   const { x, y, radius } = striker;
   ctx.save();
 
-  // Radial neon aura (flares golden during dash, pink during heart speed boost — ZERO shadowBlur!)
+  // Radial neon aura (flares golden during dash, pink during heart speed boost)
   const isDashing = striker.dashTimer > 0;
   const isBoosted = striker.speedBoostTimer > 0;
   const auraRadius = radius * (isDashing ? 1.85 : isBoosted ? 1.68 : 1.48);
@@ -432,7 +432,7 @@ function drawSoccerBall(
 
   ctx.save();
 
-  // Soft speed-reactive radial glow (ZERO shadowBlur!)
+  // Soft speed-reactive radial glow
   const haloR = radius * (hotShot ? 2.45 : 1.75);
   const halo = ctx.createRadialGradient(x, y, radius * 0.4, x, y, haloR);
   halo.addColorStop(0, hotShot ? 'rgba(251, 191, 36, 0.56)' : 'rgba(255, 255, 255, 0.25)');
@@ -527,7 +527,7 @@ function renderMiniSoccerFrame(
   ctx.drawImage(bgCanvas, 0, 0);
   ctx.setTransform(canvasPixelW / W, 0, 0, canvasPixelH / H, 0, 0);
 
-  // 2. Heart Speedup Powerup (pulsing soft halo, zero shadowBlur!)
+  // 2. Heart Speedup Powerup (pulsing soft halo)
   if (frame.powerup) {
     const pu = frame.powerup;
     const pulse = 1 + Math.sin(nowMs * 0.007) * 0.14;
@@ -571,7 +571,7 @@ function renderMiniSoccerFrame(
     }
   }
 
-  // 4. Kick / Post / Goal Spark Particles (2-ring translucent bloom, ZERO shadowBlur!)
+  // 4. Kick / Post / Goal Spark Particles (2-ring translucent bloom)
   if (sparks.length > 0) {
     ctx.save();
     for (const p of sparks) {
@@ -1064,7 +1064,7 @@ export function MiniSoccerGame({
       if (canvas) {
         const ctx = canvas.getContext('2d', { alpha: false });
         if (ctx) {
-          const dpr = Math.min(window.devicePixelRatio || 1, getCanvas2DMaxDpr());
+          const dpr = getCanvas2DMaxDpr();
           const rect = canvas.getBoundingClientRect();
           const cssW =
             rect.width > 0 ? rect.width : canvas.clientWidth > 0 ? canvas.clientWidth : MINI_SOCCER_WIDTH;

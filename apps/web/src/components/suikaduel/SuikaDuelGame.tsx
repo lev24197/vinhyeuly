@@ -189,7 +189,7 @@ function createKawaiiFruitSprite(tier: SuikaFruitTier): HTMLCanvasElement {
   }
   ctx.restore();
 
-  // 2. Main spherical body gradient (0 shadowBlur!)
+  // 2. Main spherical body gradient
   const grad = ctx.createRadialGradient(
     cx - r * 0.34,
     cy - r * 0.34,
@@ -424,6 +424,28 @@ function drawWoodenCrate(
   }
 }
 
+function drawRoundedRectPath(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  r: number
+): void {
+  const rad = Math.min(r, w * 0.5, h * 0.5);
+  ctx.beginPath();
+  ctx.moveTo(x + rad, y);
+  ctx.lineTo(x + w - rad, y);
+  ctx.quadraticCurveTo(x + w, y, x + w, y + rad);
+  ctx.lineTo(x + w, y + h - rad);
+  ctx.quadraticCurveTo(x + w, y + h, x + w - rad, y + h);
+  ctx.lineTo(x + rad, y + h);
+  ctx.quadraticCurveTo(x, y + h, x, y + h - rad);
+  ctx.lineTo(x, y + rad);
+  ctx.quadraticCurveTo(x, y, x + rad, y);
+  ctx.closePath();
+}
+
 function buildSuikaBackdropCanvas(): HTMLCanvasElement {
   const canvas = document.createElement('canvas');
   canvas.width = STAGE_W;
@@ -439,7 +461,7 @@ function buildSuikaBackdropCanvas(): HTMLCanvasElement {
   ctx.fillStyle = bg;
   ctx.fillRect(0, 0, STAGE_W, STAGE_H);
 
-  // Subtle decorative ambient glows (simple radial fills, 0 shadowBlur)
+  // Subtle decorative ambient glows (simple radial fills)
   const glow1 = ctx.createRadialGradient(170, 90, 12, 170, 90, 210);
   glow1.addColorStop(0, 'rgba(251, 146, 60, 0.16)');
   glow1.addColorStop(1, 'rgba(251, 146, 60, 0)');
@@ -462,8 +484,7 @@ function buildSuikaBackdropCanvas(): HTMLCanvasElement {
   ctx.fillStyle = 'rgba(255, 248, 238, 0.08)';
   ctx.strokeStyle = 'rgba(253, 230, 138, 0.25)';
   ctx.lineWidth = 1;
-  ctx.beginPath();
-  ctx.roundRect(354, 372, 248, 64, 12);
+  drawRoundedRectPath(ctx, 354, 372, 248, 64, 12);
   ctx.fill();
   ctx.stroke();
 
@@ -850,7 +871,7 @@ export function SuikaDuelGame({
       const scale = Math.min(rect.width / STAGE_W, rect.height / STAGE_H);
       const cssW = Math.max(120, Math.floor(STAGE_W * scale));
       const cssH = Math.max(120, Math.floor(STAGE_H * scale));
-      const dpr = Math.min(window.devicePixelRatio || 1, getCanvas2DMaxDpr());
+      const dpr = getCanvas2DMaxDpr();
       dprRef.current = dpr;
 
       canvas.style.width = `${cssW}px`;
@@ -1098,7 +1119,7 @@ export function SuikaDuelGame({
         }
       }
 
-      // 4. Render frame (single pass, 0 shadowBlur!)
+      // 4. Render frame (single pass)
       const scaleX = canvas.width / STAGE_W;
       const scaleY = canvas.height / STAGE_H;
       ctx.setTransform(scaleX, 0, 0, scaleY, 0, 0);
@@ -1134,13 +1155,11 @@ export function SuikaDuelGame({
       // Rival target progress bar
       const rivalPct = clamp((rival?.score ?? 0) / Math.max(1, curState.settings.targetScore), 0, 1);
       ctx.fillStyle = 'rgba(255, 255, 255, 0.14)';
-      ctx.beginPath();
-      ctx.roundRect(RIVAL_X0, 38, RIVAL_W, 8, 4);
+      drawRoundedRectPath(ctx, RIVAL_X0, 38, RIVAL_W, 8, 4);
       ctx.fill();
       if (rivalPct > 0) {
         ctx.fillStyle = '#38BDF8';
-        ctx.beginPath();
-        ctx.roundRect(RIVAL_X0, 38, Math.max(8, RIVAL_W * rivalPct), 8, 4);
+        drawRoundedRectPath(ctx, RIVAL_X0, 38, Math.max(8, RIVAL_W * rivalPct), 8, 4);
         ctx.fill();
       }
 
@@ -1170,8 +1189,7 @@ export function SuikaDuelGame({
         if (inDanger) {
           const remain = Math.max(0, SUIKA_OVERFLOW_LIMIT_SECONDS - timer);
           ctx.fillStyle = 'rgba(220, 38, 38, 0.88)';
-          ctx.beginPath();
-          ctx.roundRect(x0 + w * 0.5 - 52, ly - 22, 104, 18, 9);
+          drawRoundedRectPath(ctx, x0 + w * 0.5 - 52, ly - 22, 104, 18, 9);
           ctx.fill();
           ctx.fillStyle = '#FFFFFF';
           ctx.font = 'bold 10px system-ui, -apple-system, sans-serif';
@@ -1501,7 +1519,8 @@ export function SuikaDuelGame({
         <div className="flex items-center gap-1.5 min-w-0">
           <span className="text-sm">🍉</span>
           <span className="font-extrabold text-[11px] sm:text-xs tracking-tight text-amber-100 truncate">
-            Ghép Hoa Quả Suika
+            <span className="hidden md:inline">Ghép Hoa Quả Suika</span>
+            <span className="md:hidden">Suika</span>
           </span>
           <span className="rounded-full bg-amber-500/25 border border-amber-300/35 px-1.5 py-0.5 text-[10px] font-bold text-amber-100 shrink-0">
             Ván {state.roundNumber} · BO{state.settings.targetWins * 2 - 1}
