@@ -521,7 +521,7 @@ export function HubPage({
                     : 'bg-gradient-to-r from-amber-100 to-rose-100 text-rose-800 border border-amber-300/80'
                 }`}
               >
-                5.5 • 3D 👑
+                5.6 • 3D 👑
               </span>
             </div>
           </div>
@@ -654,7 +654,7 @@ export function HubPage({
                   <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gradient-to-r from-amber-950/85 via-rose-950/80 to-amber-900/85 border border-amber-300/80 text-[11px] sm:text-xs font-black tracking-wide text-amber-200 shadow-sm">
                     <Sparkles className="w-3.5 h-3.5 text-amber-300 shrink-0" />
                     <span>
-                      👑 GÓC GAME HAI ĐỨA 5.5 · {availableGames.length} GAMES
+                      👑 GÓC GAME HAI ĐỨA 5.6 · {availableGames.length} GAMES
                     </span>
                   </div>
                   <div

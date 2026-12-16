@@ -62,6 +62,7 @@ export function createPlinkoPegPyramid(): PlinkoPeg[] {
 }
 
 export function clampPlinkoDropX(x: number): number {
+  if (!Number.isFinite(x)) return (PLINKO_DROP_MIN_X + PLINKO_DROP_MAX_X) / 2;
   return Math.max(PLINKO_DROP_MIN_X, Math.min(PLINKO_DROP_MAX_X, x));
 }
 
@@ -164,7 +165,7 @@ export function stepPlinkoBoardFrame(
   frame: PlinkoBoardFrame,
   dtSec: number,
 ): PlinkoBoardFrame {
-  const dt = Math.min(0.05, Math.max(0, dtSec));
+  const dt = Number.isFinite(dtSec) ? Math.min(0.05, Math.max(0, dtSec)) : 0;
   const next = clonePlinkoBoardFrame(frame);
   next.timeSec += dt;
   next.recentEvents = [];
@@ -458,16 +459,36 @@ export function applyPlinkoAction(
     return { state, ok: false, error: 'Ván Plinko đã kết thúc.' };
   }
 
-  const safeScore = Math.max(0, Math.floor(action.score));
-  const safeLanded = Math.max(0, Math.min(state.settings.marblesPerPlayer, Math.floor(action.landedCount)));
-  const safeJackpots = Math.max(0, Math.floor(action.jackpots));
-  const safeBestMult = Math.max(0, action.bestMultiplier);
+  if (action.type !== 'REPORT_DROP' && action.type !== 'FINISH_MATCH') {
+    return { state, ok: false, error: 'Hành động không hợp lệ.' };
+  }
+
+  const safeScore =
+    typeof action.score === 'number' && Number.isFinite(action.score)
+      ? Math.max(0, Math.floor(action.score))
+      : actor.score;
+  const safeLanded =
+    typeof action.landedCount === 'number' && Number.isFinite(action.landedCount)
+      ? Math.max(0, Math.min(state.settings.marblesPerPlayer, Math.floor(action.landedCount)))
+      : actor.landedCount;
+  const safeJackpots =
+    typeof action.jackpots === 'number' && Number.isFinite(action.jackpots)
+      ? Math.max(0, Math.floor(action.jackpots))
+      : actor.jackpots;
+  const safeBestMult =
+    typeof action.bestMultiplier === 'number' && Number.isFinite(action.bestMultiplier)
+      ? Math.max(0, action.bestMultiplier)
+      : actor.bestMultiplier;
 
   if (action.type === 'REPORT_DROP') {
     if (actor.finished) {
       return { state, ok: false, error: 'Người chơi đã thả xong lượt.' };
     }
-    const safeDropped = Math.max(safeLanded, Math.min(state.settings.marblesPerPlayer, Math.floor(action.droppedCount)));
+    const rawDropped =
+      typeof action.droppedCount === 'number' && Number.isFinite(action.droppedCount)
+        ? Math.floor(action.droppedCount)
+        : actor.droppedCount;
+    const safeDropped = Math.max(safeLanded, Math.min(state.settings.marblesPerPlayer, rawDropped));
     const nextPlayers = state.players.map((p) =>
       p.id === actor.id
         ? {

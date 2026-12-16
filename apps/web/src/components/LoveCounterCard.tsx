@@ -1,5 +1,5 @@
 import { useMemo, useState, type FormEvent } from 'react';
-import { Calendar, Check, Heart, Pencil, RefreshCw, Sparkles, X } from 'lucide-react';
+import { Calendar, Check, ChevronDown, Heart, Pencil, RefreshCw, Sparkles, X } from 'lucide-react';
 import {
   DAILY_SWEET_PROMPTS,
   computeLoveStats,
@@ -7,6 +7,7 @@ import {
   getDailyPromptIndex,
   getShuffledPrompt,
   loadLoveMemory,
+  parseIsoDateParts,
   saveLoveMemory,
   type LoveMemoryData,
 } from '../utils/loveMemory';
@@ -17,16 +18,28 @@ export interface LoveCounterCardProps {
   onOpenPassport?: () => void;
 }
 
-const UPCOMING_MILESTONES: ReadonlyArray<{ days: number; label: string }> = [
-  { days: 30, label: '30 Ngày' },
-  { days: 100, label: '100 Ngày' },
-  { days: 180, label: '6 Tháng (180 Ngày)' },
-  { days: 200, label: '200 Ngày' },
-  { days: 365, label: '1 Năm (365 Ngày)' },
-  { days: 500, label: '500 Ngày' },
-  { days: 730, label: '2 Năm (730 Ngày)' },
-  { days: 1000, label: '1.000 Ngày' },
+const UPCOMING_MILESTONES: ReadonlyArray<{ days: number; label: string; shortLabel: string }> = [
+  { days: 30, label: '30 Ngày', shortLabel: '30 Ngày' },
+  { days: 100, label: '100 Ngày', shortLabel: '100 Ngày' },
+  { days: 180, label: '6 Tháng (180 Ngày)', shortLabel: '6 Tháng' },
+  { days: 200, label: '200 Ngày', shortLabel: '200 Ngày' },
+  { days: 365, label: '1 Năm (365 Ngày)', shortLabel: '1 Năm' },
+  { days: 500, label: '500 Ngày', shortLabel: '500 Ngày' },
+  { days: 730, label: '2 Năm (730 Ngày)', shortLabel: '2 Năm' },
+  { days: 1000, label: '1.000 Ngày', shortLabel: '1.000 Ngày' },
 ];
+
+const MS_PER_DAY = 86_400_000;
+
+function formatMilestoneCalendarDate(startDateIso: string, milestoneDays: number): string {
+  const parts = parseIsoDateParts(startDateIso);
+  if (!parts) return '';
+  const target = new Date(parts.utcMs + Math.max(0, milestoneDays - 1) * MS_PER_DAY);
+  const dd = String(target.getUTCDate()).padStart(2, '0');
+  const mm = String(target.getUTCMonth() + 1).padStart(2, '0');
+  const yyyy = target.getUTCFullYear();
+  return `${dd}/${mm}/${yyyy}`;
+}
 
 function getUpcomingMilestoneCountdown(daysTogether: number): {
   daysLeft: number;
@@ -72,6 +85,7 @@ export function LoveCounterCard({
   });
 
   const [isEditing, setIsEditing] = useState(false);
+  const [showMilestones, setShowMilestones] = useState(false);
   const [draftA, setDraftA] = useState(memory.partnerA);
   const [draftB, setDraftB] = useState(memory.partnerB);
   const [draftDate, setDraftDate] = useState(memory.startDate ?? '');
@@ -84,6 +98,45 @@ export function LoveCounterCard({
     () => (stats ? getUpcomingMilestoneCountdown(stats.daysTogether) : null),
     [stats]
   );
+  const milestoneTimeline = useMemo(() => {
+    if (!stats) return [];
+    let foundNext = false;
+    return UPCOMING_MILESTONES.map((m) => {
+      const reached = stats.daysTogether > m.days;
+      const isToday = stats.daysTogether === m.days;
+      const daysLeft = Math.max(0, m.days - stats.daysTogether);
+      const isNextUpcoming = !reached && !isToday && !foundNext;
+      if (isNextUpcoming) foundNext = true;
+      return {
+        ...m,
+        dateLabel: formatMilestoneCalendarDate(stats.startDate, m.days),
+        reached,
+        isToday,
+        daysLeft,
+        isNextUpcoming,
+      };
+    });
+  }, [stats]);
+  const reachedMilestonesCount = useMemo(
+    () => milestoneTimeline.filter((m) => m.reached || m.isToday).length,
+    [milestoneTimeline]
+  );
+  const nextMilestoneProgressPct = useMemo(() => {
+    if (!stats || !upcomingMilestone) return 0;
+    if (upcomingMilestone.isToday) return 100;
+    let prevDays = 0;
+    let nextDays = stats.daysTogether + upcomingMilestone.daysLeft;
+    for (const m of UPCOMING_MILESTONES) {
+      if (m.days <= stats.daysTogether) {
+        prevDays = m.days;
+      } else {
+        nextDays = m.days;
+        break;
+      }
+    }
+    const span = Math.max(1, nextDays - prevDays);
+    return Math.min(100, Math.max(4, Math.round(((stats.daysTogether - prevDays) / span) * 100)));
+  }, [stats, upcomingMilestone]);
   const currentPrompt = DAILY_SWEET_PROMPTS[promptIndex] ?? DAILY_SWEET_PROMPTS[0];
 
   const openEditor = () => {
@@ -193,8 +246,11 @@ export function LoveCounterCard({
                       type="button"
                       onClick={onOpenPassport}
                       data-love-passport-shortcut="true"
-                      style={{ borderColor: 'var(--theme-border, #FECDD3)' }}
-                      className="inline-flex items-center gap-1 px-2 py-1 rounded-xl border bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 text-[10.5px] font-black transition cursor-pointer shrink-0 whitespace-nowrap"
+                      style={{
+                        borderColor: 'var(--theme-border, #FECDD3)',
+                        color: 'var(--theme-accent-from, #E11D48)',
+                      }}
+                      className="inline-flex items-center gap-1 px-2 py-1 rounded-xl border bg-rose-500/10 hover:bg-rose-500/20 text-[10.5px] font-black transition cursor-pointer shrink-0 whitespace-nowrap"
                       title="Mở Hộ Chiếu Tình Yêu 1080×600"
                     >
                       <span aria-hidden="true">🎫</span>
@@ -216,23 +272,52 @@ export function LoveCounterCard({
 
               {/* Next Milestone Progress Bar & Countdown / Celebration Pill */}
               <div className="space-y-1.5">
-                {upcomingMilestone && (
-                  <div
-                    data-love-milestone-pill="true"
-                    data-love-milestone-today={upcomingMilestone.isToday ? 'true' : 'false'}
-                    className={
-                      upcomingMilestone.isToday
-                        ? 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gradient-to-r from-amber-400 via-yellow-300 to-rose-400 text-slate-950 border border-amber-500 text-[11px] font-black shadow-xs'
-                        : 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-500/15 border border-amber-400/55 text-[11px] font-black text-amber-700'
-                    }
+                <div className="flex flex-wrap items-center gap-1.5">
+                  {upcomingMilestone && (
+                    <div
+                      data-love-milestone-pill="true"
+                      data-love-milestone-today={upcomingMilestone.isToday ? 'true' : 'false'}
+                      style={
+                        upcomingMilestone.isToday
+                          ? undefined
+                          : { color: 'var(--theme-ink, #2D1B2E)' }
+                      }
+                      className={
+                        upcomingMilestone.isToday
+                          ? 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gradient-to-r from-amber-400 via-yellow-300 to-rose-400 text-slate-950 border border-amber-500 text-[11px] font-black shadow-xs'
+                          : 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-400/20 border border-amber-400/60 text-[11px] font-black'
+                      }
+                    >
+                      <span>
+                        {upcomingMilestone.isToday
+                          ? `🎉 Chúc mừng cột mốc ${stats.daysTogether.toLocaleString('vi-VN')} ngày!`
+                          : `💕 Còn ${upcomingMilestone.daysLeft} ngày tới mốc ${upcomingMilestone.label}!`}
+                      </span>
+                    </div>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => setShowMilestones((prev) => !prev)}
+                    aria-expanded={showMilestones}
+                    data-love-milestones-toggle="true"
+                    style={{
+                      backgroundColor: showMilestones
+                        ? 'var(--theme-accent-from, #FF6B8B)'
+                        : 'var(--theme-bg, #FFF8F3)',
+                      borderColor: showMilestones
+                        ? 'transparent'
+                        : 'var(--theme-border, #FECDD3)',
+                      color: showMilestones ? '#FFFFFF' : 'var(--theme-ink, #2D1B2E)',
+                    }}
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full border text-[11px] font-black transition cursor-pointer whitespace-nowrap"
                   >
-                    <span>
-                      {upcomingMilestone.isToday
-                        ? `🎉 Chúc mừng cột mốc ${stats.daysTogether.toLocaleString('vi-VN')} ngày!`
-                        : `💕 Còn ${upcomingMilestone.daysLeft} ngày tới mốc ${upcomingMilestone.label}!`}
-                    </span>
-                  </div>
-                )}
+                    <span aria-hidden="true">✨</span>
+                    <span>Cột Mốc Yêu Nhau</span>
+                    <ChevronDown
+                      className={`w-3.5 h-3.5 transition-transform ${showMilestones ? 'rotate-180' : ''}`}
+                    />
+                  </button>
+                </div>
                 <div className="flex flex-wrap items-center justify-between gap-1 text-[11px] font-bold">
                   <span style={{ color: 'var(--theme-muted-ink, #64748B)' }}>
                     Từ {stats.startDate.split('-').reverse().join('/')} ({formatDurationLabel()})
@@ -368,6 +453,100 @@ export function LoveCounterCard({
           </p>
         </div>
       </div>
+
+      {/* Collapsible Couple Anniversary Milestones Timeline */}
+      {!showForm && stats && showMilestones && (
+        <div
+          data-love-milestones-panel="true"
+          style={{
+            backgroundColor: 'var(--theme-bg, #FFF8F3)',
+            borderColor: 'var(--theme-border, #FECDD3)',
+          }}
+          className="mt-3 rounded-2xl border p-3 space-y-2.5"
+        >
+          {/* Progress Header toward Next Upcoming Milestone */}
+          <div className="space-y-1.5">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-black">
+              <span className="inline-flex items-center gap-1.5">
+                <span aria-hidden="true">✨</span>
+                <span>
+                  Hành Trình Cột Mốc ({reachedMilestonesCount}/{UPCOMING_MILESTONES.length} đã đạt)
+                </span>
+              </span>
+              {upcomingMilestone && (
+                <span style={{ color: 'var(--theme-accent-from, #E11D48)' }}>
+                  {upcomingMilestone.isToday
+                    ? `🎉 Đạt mốc ${upcomingMilestone.label} (100%)`
+                    : `Tới ${upcomingMilestone.label}: ${nextMilestoneProgressPct}%`}
+                </span>
+              )}
+            </div>
+            <div className="w-full h-2.5 rounded-full bg-black/10 overflow-hidden">
+              <div
+                style={{
+                  width: `${nextMilestoneProgressPct}%`,
+                  background:
+                    'linear-gradient(90deg, var(--theme-accent-from, #FF6B8B), var(--theme-accent-to, #F59E0B))',
+                }}
+                className="h-full rounded-full transition-all duration-500"
+              />
+            </div>
+          </div>
+
+          {/* 8 Romantic Milestones Responsive Grid */}
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            {milestoneTimeline.map((m) => (
+              <div
+                key={m.days}
+                data-love-milestone-item={m.days}
+                style={{
+                  backgroundColor: 'var(--theme-surface, #FFFFFF)',
+                  borderColor: m.isToday
+                    ? '#F59E0B'
+                    : m.reached
+                      ? '#10B981'
+                      : m.isNextUpcoming
+                        ? 'var(--theme-accent-from, #FF6B8B)'
+                        : 'var(--theme-border, #FECDD3)',
+                }}
+                className="rounded-xl border-2 px-2.5 py-2 flex flex-col justify-between gap-1"
+              >
+                <div className="flex items-center justify-between gap-1">
+                  <span className="font-black text-xs leading-tight truncate">
+                    {m.shortLabel}
+                  </span>
+                  <span
+                    style={
+                      m.isToday || m.reached
+                        ? undefined
+                        : { color: 'var(--theme-ink, #2D1B2E)' }
+                    }
+                    className={`px-1.5 py-0.5 rounded-full text-[9.5px] font-black whitespace-nowrap shrink-0 ${
+                      m.isToday
+                        ? 'bg-amber-400 text-slate-950'
+                        : m.reached
+                          ? 'bg-emerald-600 text-white'
+                          : 'bg-rose-500/20 border border-rose-400/40'
+                    }`}
+                  >
+                    {m.isToday
+                      ? '🎉 Hôm nay!'
+                      : m.reached
+                        ? '✅ Đã đạt'
+                        : `Còn ${m.daysLeft} ngày`}
+                  </span>
+                </div>
+                <div
+                  style={{ color: 'var(--theme-muted-ink, #64748B)' }}
+                  className="text-[10.5px] font-bold tabular-nums"
+                >
+                  📅 {m.dateLabel}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
     </section>
   );
 }

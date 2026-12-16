@@ -207,7 +207,7 @@ export function stepBrickArenaFrame(
     return { ...cloneBrickArenaFrame(prevFrame), events: [] };
   }
 
-  const dt = clamp(dtSec, 0.001, 0.05);
+  const dt = Number.isFinite(dtSec) ? clamp(dtSec, 0.001, 0.05) : 0.001;
   const next = cloneBrickArenaFrame(prevFrame);
   next.events = [];
 
@@ -224,8 +224,9 @@ export function stepBrickArenaFrame(
   const maxPadX = next.width - next.paddleWidth * 0.5 - 8;
   if (typeof input.targetPaddleX === 'number' && Number.isFinite(input.targetPaddleX)) {
     next.paddleX = clamp(input.targetPaddleX, minPadX, maxPadX);
-  } else if (input.moveDir) {
-    next.paddleX = clamp(next.paddleX + input.moveDir * PADDLE_KEY_SPEED * dt, minPadX, maxPadX);
+  } else if (typeof input.moveDir === 'number' && Number.isFinite(input.moveDir) && input.moveDir !== 0) {
+    const safeDir = clamp(input.moveDir, -1, 1);
+    next.paddleX = clamp(next.paddleX + safeDir * PADDLE_KEY_SPEED * dt, minPadX, maxPadX);
   } else {
     next.paddleX = clamp(next.paddleX, minPadX, maxPadX);
   }

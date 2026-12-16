@@ -4,13 +4,16 @@ import path from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { io as createClient, type Socket } from 'socket.io-client';
 import {
+  COUPLE_GAMES,
   generateRoomCode,
+  getGameEngine,
   normalizeRoomCode,
   registerGameEngine,
   unregisterGameEngine,
   type RoomSnapshot,
 } from '@couple-games/shared';
 import { createAppServer } from '../index.js';
+import { RoomManager } from '../roomManager.js';
 
 function waitForEvent<T>(socket: Socket, event: string, timeoutMs = 4000): Promise<T> {
   return new Promise((resolve, reject) => {
@@ -195,6 +198,7 @@ describe('Socket.IO Multiplayer Server', () => {
 
   it('supports room:switchGame in lobby and after finishing without kicking players or clearing chat', async () => {
     // Register a lightweight temporary engine for 'lieng' to verify post-finish switching cleanly
+    const previousLiengEngine = getGameEngine('lieng');
     registerGameEngine({
       id: 'lieng',
       minPlayers: 2,
@@ -218,7 +222,11 @@ describe('Socket.IO Multiplayer Server', () => {
       isGameOver: (state) => state.phase === 'game_over',
     });
     cleanups.push(() => {
-      unregisterGameEngine('lieng');
+      if (previousLiengEngine) {
+        registerGameEngine(previousLiengEngine);
+      } else {
+        unregisterGameEngine('lieng');
+      }
     });
 
     const { httpServer, io, roomManager } = createAppServer({ botDelayMs: 10 });
@@ -579,5 +587,292 @@ describe('Socket.IO Multiplayer Server', () => {
     const getAfterBadRes = await fetch(`${baseUrl}/api/ui-layouts`);
     const afterBadJson = (await getAfterBadRes.json()) as typeof putValidJson;
     expect(afterBadJson.data.layouts).toEqual(expectedPersistedLayouts);
+
+    // 4. Accepts layouts for all 100 games cleanly (60 -> 120 limit)
+    const hundredLayouts: Record<string, Record<string, unknown>> = {};
+    for (const game of COUPLE_GAMES) {
+      hundredLayouts[game.id] = {
+        sidebar: { dxPct: 0, dyPct: 0, scale: 1, scaleX: 1, scaleY: 1, opacity: 1, hidden: false, zIndex: 1 },
+      };
+    }
+    const putHundredRes = await fetch(`${baseUrl}/api/ui-layouts`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ version: 1, updatedAt: 0, layouts: hundredLayouts }),
+    });
+    expect(putHundredRes.status).toBe(200);
+  });
+
+  it('creates, switches, starts, and tears down cleanly across ALL 100 COUPLE_GAMES with zero leaked timers', () => {
+    expect(COUPLE_GAMES).toHaveLength(100);
+    const manager = new RoomManager({ botDelayMs: 60_000, reconnectGraceMs: 0 });
+    cleanups.push(() => manager.cleanupAll());
+
+    const created = manager.createRoom(
+      'sock_host_100',
+      'tok_host_100',
+      { name: 'Vinh', avatarId: 'bear', color: '#E11D48' },
+      undefined,
+      'monopoly'
+    );
+    const roomCode = created.snapshot.roomCode;
+    expect(roomCode).toMatch(/^\d{3}$/);
+
+    const joined = manager.joinRoom(roomCode, 'sock_guest_100', 'tok_guest_100', {
+      name: 'Ly',
+      avatarId: 'bunny',
+      color: '#EA580C',
+    });
+    expect(joined.ok).toBe(true);
+    expect(manager.handleChat('sock_guest_100', 'Đổi hết 100 trò luôn nha!').ok).toBe(true);
+
+    // Verify 4p -> 2p switch trims excess Bots while preserving both human players & chat
+    expect(manager.addBot('sock_host_100').ok).toBe(true);
+    expect(manager.addBot('sock_host_100').ok).toBe(true);
+    expect(manager.getRoomSnapshot(roomCode)?.players).toHaveLength(4);
+    expect(manager.switchGame('sock_host_100', 'caro').ok).toBe(true);
+    const afterTrim = manager.getRoomSnapshot(roomCode);
+    expect(afterTrim?.players).toHaveLength(2);
+    expect(afterTrim?.players.every((p) => !p.isBot)).toBe(true);
+    expect(afterTrim?.chat.some((m) => m.text === 'Đổi hết 100 trò luôn nha!')).toBe(true);
+
+    // Iterate ALL 100 games: switchGame -> startGame -> verify state -> backToLobby -> verify 0 timers
+    for (const meta of COUPLE_GAMES) {
+      const sw = manager.switchGame('sock_host_100', meta.id);
+      expect(sw.ok, `switchGame failed for ${meta.id}: ${sw.error}`).toBe(true);
+      expect(manager.getActiveTimerCount(), `timer leaked after switchGame(${meta.id})`).toBe(0);
+
+      const engine = getGameEngine(meta.id);
+      expect(engine, `engine missing for ${meta.id}`).toBeDefined();
+      while ((manager.getRoomSnapshot(roomCode)?.players.length ?? 0) < (engine?.minPlayers ?? 2)) {
+        expect(manager.addBot('sock_host_100').ok).toBe(true);
+      }
+
+      const started = manager.startGame('sock_host_100');
+      expect(started.ok, `startGame failed for ${meta.id}: ${started.error}`).toBe(true);
+
+      const playingSnap = manager.getRoomSnapshot(roomCode);
+      expect(playingSnap?.gameId).toBe(meta.id);
+      expect(playingSnap?.status).toBe('playing');
+      expect(playingSnap?.gameState).not.toBeNull();
+      expect(() => JSON.stringify(playingSnap?.gameState)).not.toThrow();
+
+      // Double-start blocked mid-match
+      expect(manager.startGame('sock_host_100').ok).toBe(false);
+
+      const back = manager.backToLobby('sock_host_100');
+      expect(back.ok, `backToLobby failed for ${meta.id}: ${back.error}`).toBe(true);
+      expect(manager.getRoomSnapshot(roomCode)?.gameState).toBeNull();
+      expect(manager.getActiveTimerCount(), `timer leaked after backToLobby(${meta.id})`).toBe(0);
+    }
+
+    // Departing both humans in lobby immediately destroys room with 0 leaked timers
+    manager.leaveBySocket('sock_host_100');
+    manager.leaveBySocket('sock_guest_100');
+    expect(manager.getRoomCount()).toBe(0);
+    expect(manager.getActiveTimerCount()).toBe(0);
+  });
+
+  it('handles reconnect grace window, duplicate socket takeover, host handover, and room destroy cleanup with zero leaked timers', async () => {
+    const manager = new RoomManager({
+      botDelayMs: 400,
+      reconnectGraceMs: 80,
+      hostHandoverDelayMs: 40,
+    });
+    cleanups.push(() => manager.cleanupAll());
+
+    const created = manager.createRoom(
+      'sock_h1',
+      'tok_h',
+      { name: 'Vinh', avatarId: 'bear', color: '#E11D48' },
+      undefined,
+      'monopoly'
+    );
+    const roomCode = created.snapshot.roomCode;
+    const joined = manager.joinRoom(roomCode, 'sock_g1', 'tok_g', {
+      name: 'Ly',
+      avatarId: 'bunny',
+      color: '#EA580C',
+    });
+    expect(joined.ok).toBe(true);
+    if (!joined.ok) return;
+
+    // 1. Host disconnects while Guest stays connected -> host hands over to Guest after grace delay
+    manager.handleDisconnect('sock_h1');
+    expect(manager.getActiveTimerCount()).toBe(1); // hostHandoverTimer pending
+    await new Promise((r) => setTimeout(r, 85));
+    const afterHandover = manager.getRoomSnapshot(roomCode);
+    expect(afterHandover?.hostId).toBe(joined.playerId);
+    expect(afterHandover?.players.find((p) => p.id === joined.playerId)?.isHost).toBe(true);
+    expect(afterHandover?.players.find((p) => p.id === created.playerId)?.isHost).toBe(false);
+    expect(manager.switchGame('sock_g1', 'caro').ok).toBe(true);
+
+    // 2. Duplicate socket takeover: Host reconnects from new socket while another room existed on sock_h2
+    const sideRoom = manager.createRoom(
+      'sock_h2',
+      'tok_side',
+      { name: 'Temp', avatarId: 'cat', color: '#2563EB' },
+      undefined,
+      'caro'
+    );
+    expect(manager.getRoomCount()).toBe(2);
+    const takeover = manager.joinRoom(roomCode, 'sock_h2', 'tok_h', {
+      name: 'Vinh',
+      avatarId: 'bear',
+      color: '#E11D48',
+    });
+    expect(takeover.ok).toBe(true);
+    if (takeover.ok) {
+      expect(takeover.playerId).toBe(created.playerId);
+      expect(takeover.snapshot.players).toHaveLength(2);
+    }
+    // Side room was cleaned up when sock_h2 switched rooms
+    expect(manager.getRoomSnapshot(sideRoom.snapshot.roomCode)).toBeNull();
+    expect(manager.getRoomCount()).toBe(1);
+
+    // 3. Start match, then disconnect ALL humans -> clears bot timer & schedules reconnect grace expiry
+    expect(manager.startGame('sock_g1').ok).toBe(true);
+    manager.handleDisconnect('sock_g1');
+    manager.handleDisconnect('sock_h2');
+    expect(manager.getRoomCount()).toBe(1); // still alive inside grace window
+    expect(manager.getActiveTimerCount()).toBe(1); // only reconnectTimer
+
+    // Reconnect before grace window expires -> cancels reconnectTimer and preserves match
+    await new Promise((r) => setTimeout(r, 25));
+    const quickRejoin = manager.joinRoom(roomCode, 'sock_g2', 'tok_g', {
+      name: 'Ly',
+      avatarId: 'bunny',
+      color: '#EA580C',
+    });
+    expect(quickRejoin.ok).toBe(true);
+    expect(manager.getRoomSnapshot(roomCode)?.status).toBe('playing');
+
+    // Disconnect again and let grace window expire -> room destroyed & 0 leaked timers
+    manager.handleDisconnect('sock_g2');
+    await new Promise((r) => setTimeout(r, 130));
+    expect(manager.getRoomCount()).toBe(0);
+    expect(manager.getActiveTimerCount()).toBe(0);
+    expect(manager.getRoomSnapshot(roomCode)).toBeNull();
+  });
+
+  it('rejects malformed, null, oversized, prototype-polluted, and rate-limited payloads without crashing', async () => {
+    const { httpServer, io, roomManager } = createAppServer({
+      botDelayMs: 50,
+      reconnectGraceMs: 0,
+    });
+    await new Promise<void>((resolve) => httpServer.listen(0, resolve));
+    const address = httpServer.address();
+    const port = typeof address === 'object' && address ? address.port : 0;
+    const url = `http://127.0.0.1:${port}`;
+
+    cleanups.push(async () => {
+      roomManager.cleanupAll();
+      io.close();
+      await new Promise<void>((resolve) => httpServer.close(() => resolve()));
+    });
+
+    const client = createClient(url, { transports: ['websocket'] });
+    cleanups.push(() => client.disconnect());
+    await waitForEvent(client, 'connect');
+
+    const emitAck = <T = { ok: boolean; error?: string }>(event: string, payload?: unknown) =>
+      new Promise<T>((resolve) => {
+        if (payload === undefined) {
+          client.emit(event, resolve);
+        } else {
+          client.emit(event, payload, resolve);
+        }
+      });
+
+    // 1. Malformed room:create payloads
+    expect((await emitAck('room:create', null)).ok).toBe(false);
+    expect((await emitAck('room:create', 'bad-string')).ok).toBe(false);
+    expect((await emitAck('room:create', { playerToken: '   ', profile: {} })).ok).toBe(false);
+    expect(
+      (
+        await emitAck('room:create', {
+          playerToken: 'tok_bad_settings',
+          profile: { name: 'Vinh', avatarId: 'bear', color: '#E11D48' },
+          settings: 'not-an-object',
+        })
+      ).ok
+    ).toBe(false);
+
+    // 2. Valid create with dirty control chars & invalid color gets sanitized cleanly
+    const created = await emitAck<{ ok: boolean; playerId: string; snapshot: RoomSnapshot }>(
+      'room:create',
+      {
+        playerToken: 'tok_sec_host',
+        profile: { name: '  Vinh\u0000\u0007  ', avatarId: 'nonexistent', color: 'javascript:evil' },
+        gameId: 'caro',
+      }
+    );
+    expect(created.ok).toBe(true);
+    expect(created.snapshot.players[0].name).toBe('Vinh');
+    expect(created.snapshot.players[0].color).toMatch(/^#[0-9a-fA-F]{6}$/);
+    const roomCode = created.snapshot.roomCode;
+
+    // 3. Malformed room:join payloads (null, 2-digit, 5-digit, non-numeric, empty token)
+    expect((await emitAck('room:join', null)).ok).toBe(false);
+    expect((await emitAck('room:join', { roomCode: '12', playerToken: 't2', profile: {} })).ok).toBe(false);
+    expect((await emitAck('room:join', { roomCode: '12345', playerToken: 't2', profile: {} })).ok).toBe(false);
+    expect((await emitAck('room:join', { roomCode: 'abc', playerToken: 't2', profile: {} })).ok).toBe(false);
+    expect((await emitAck('room:join', { roomCode, playerToken: '', profile: {} })).ok).toBe(false);
+
+    // 4. Malformed & oversized chat / reactions / settings
+    expect((await emitAck('room:chat', null)).ok).toBe(false);
+    expect((await emitAck('room:chat', 12345)).ok).toBe(false);
+    expect((await emitAck('room:chat', '   \u0000\u0007  ')).ok).toBe(false);
+    expect((await emitAck('room:chat', 'A'.repeat(350))).ok).toBe(false);
+
+    expect((await emitAck('room:reaction', null)).ok).toBe(false);
+    expect((await emitAck('room:reaction', 'NOT_ALLOWED')).ok).toBe(false);
+    expect((await emitAck('room:reaction', '❤️'.repeat(20))).ok).toBe(false);
+
+    expect((await emitAck('room:updateSettings', null)).ok).toBe(false);
+    expect((await emitAck('room:updateSettings', 'bad')).ok).toBe(false);
+    expect(
+      (await emitAck('room:updateSettings', JSON.parse('{"__proto__":{"polluted":true}}'))).ok
+    ).toBe(false);
+    expect(({} as Record<string, unknown>).polluted).toBeUndefined();
+
+    // 5. Malformed & oversized game:action payloads during active match
+    expect((await emitAck('room:addBot')).ok).toBe(true);
+    expect((await emitAck('room:start')).ok).toBe(true);
+
+    expect((await emitAck('game:action', null)).ok).toBe(false);
+    expect((await emitAck('game:action', {})).ok).toBe(false);
+    expect((await emitAck('game:action', { type: '', playerId: created.playerId })).ok).toBe(false);
+    expect((await emitAck('game:action', { type: 'PLACE', playerId: 'spoofed_player' })).ok).toBe(false);
+    expect(
+      (
+        await emitAck('game:action', {
+          type: 'PLACE',
+          playerId: created.playerId,
+          blob: 'X'.repeat(40_000),
+        })
+      ).ok
+    ).toBe(false);
+
+    // 6. Chat rate limit (12 allowed in window, 13th cleanly rejected)
+    for (let i = 0; i < 12; i++) {
+      const okChat = await emitAck('room:chat', `Tin nhắn ${i + 1}`);
+      expect(okChat.ok).toBe(true);
+    }
+    const rateLimited = await emitAck('room:chat', 'Tin nhắn spam thứ 13');
+    expect(rateLimited.ok).toBe(false);
+
+    // 7. Server remains completely healthy & responsive after all adversarial inputs
+    const healthRes = await fetch(`${url}/api/health`);
+    expect(healthRes.status).toBe(200);
+    const healthJson = (await healthRes.json()) as { ok: boolean; activeRooms: number };
+    expect(healthJson.ok).toBe(true);
+    expect(healthJson.activeRooms).toBe(1);
+
+    // Explicit room:leave cleans up room immediately
+    client.emit('room:leave');
+    await new Promise((r) => setTimeout(r, 40));
+    expect(roomManager.getRoomCount()).toBe(0);
+    expect(roomManager.getActiveTimerCount()).toBe(0);
   });
 });

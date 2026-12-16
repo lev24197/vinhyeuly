@@ -77,21 +77,24 @@ export function ThemePicker({
         <div
           role="listbox"
           aria-label="Chọn giao diện màu sắc"
-          className="absolute right-0 mt-2 w-[284px] sm:w-[324px] max-w-[calc(100vw-16px)] rounded-2xl bg-white border-2 border-rose-200/90 shadow-xl shadow-rose-200/40 p-2 z-50 animate-pop-in space-y-1.5 max-h-[72dvh] overflow-y-auto"
+          style={{
+            backgroundColor: activeTheme.isDark ? activeTheme.surface : '#FFFFFF',
+            borderColor: activeTheme.isDark ? activeTheme.border : '#FECDD3',
+            color: activeTheme.isDark ? activeTheme.ink : '#2D1B2E',
+          }}
+          className="absolute right-0 mt-2 w-[300px] sm:w-[352px] max-w-[calc(100vw-16px)] rounded-2xl border-2 shadow-xl p-2 z-50 animate-pop-in space-y-1.5 max-h-[72dvh] overflow-y-auto"
         >
           <div className="px-1.5 py-0.5 flex items-center justify-between gap-2">
             <span
-              className={`flex items-center gap-1.5 text-[11px] font-black uppercase tracking-wider ${
-                activeTheme.isDark ? 'text-amber-200' : 'text-rose-600'
-              }`}
+              style={{ color: activeTheme.isDark ? '#FEF08A' : '#9F1239' }}
+              className="flex items-center gap-1.5 text-[11px] font-black uppercase tracking-wider"
             >
               <Palette className="w-3.5 h-3.5 shrink-0" />
               Theme Studio ({COUPLE_THEMES.length})
             </span>
             <span
-              className={`text-[10px] font-bold truncate ${
-                activeTheme.isDark ? 'text-slate-200' : 'text-slate-600'
-              }`}
+              style={{ color: activeTheme.isDark ? '#F8FAFC' : '#334155' }}
+              className="text-[10.5px] font-extrabold truncate"
             >
               {activeTheme.emoji} {activeTheme.shortName}
             </span>
@@ -111,35 +114,95 @@ export function ThemePicker({
                     onSelectTheme(theme.id);
                     setOpen(false);
                   }}
-                  className={`relative flex items-center gap-2 px-2 py-1.5 rounded-xl border text-left transition cursor-pointer ${
+                  style={
                     selected
-                      ? 'bg-rose-50/95 border-rose-300 shadow-xs'
-                      : 'bg-white hover:bg-[#FFF8F3] border-transparent'
-                  }`}
+                      ? {
+                          backgroundColor: activeTheme.isDark
+                            ? 'rgba(192, 132, 252, 0.24)'
+                            : '#FFF1F2',
+                          borderColor: activeTheme.isDark ? '#F472B6' : '#FB7185',
+                        }
+                      : {
+                          backgroundColor: activeTheme.isDark
+                            ? 'rgba(255, 255, 255, 0.04)'
+                            : '#FFFFFF',
+                          borderColor: activeTheme.isDark
+                            ? 'rgba(255, 255, 255, 0.12)'
+                            : '#F1F5F9',
+                        }
+                  }
+                  className="relative flex flex-col gap-1 px-2 py-1.5 rounded-xl border text-left transition cursor-pointer hover:brightness-98"
                 >
-                  <span
-                    className="w-7 h-7 rounded-lg shrink-0 flex items-center justify-center text-sm shadow-xs border border-white/80 relative overflow-hidden"
-                    style={{
-                      background: `linear-gradient(135deg, ${theme.accentFrom} 0%, ${theme.accentTo} 100%)`,
-                    }}
-                  >
-                    <span className="leading-none">{theme.emoji}</span>
-                  </span>
+                  <div className="flex items-center gap-2 min-w-0">
+                    <span
+                      className="w-7 h-7 rounded-lg shrink-0 flex items-center justify-center text-sm shadow-xs border border-white/80 relative overflow-hidden"
+                      style={{
+                        background: `linear-gradient(135deg, ${theme.accentFrom} 0%, ${theme.accentTo} 100%)`,
+                      }}
+                    >
+                      <span className="leading-none">{theme.emoji}</span>
+                    </span>
 
-                  <div className="flex-1 min-w-0">
-                    <div className="text-[11px] font-black text-[#2D1B2E] truncate flex items-center gap-1">
-                      <span className="truncate">{theme.shortName}</span>
+                    <div className="flex-1 min-w-0">
+                      <div
+                        style={{ color: activeTheme.isDark ? '#FFFFFF' : '#1E1023' }}
+                        className="text-[11px] font-black truncate leading-tight"
+                      >
+                        {theme.shortName}
+                      </div>
+                      <div
+                        style={{ color: activeTheme.isDark ? '#DDD6FE' : '#475569' }}
+                        className="text-[9.5px] font-bold truncate leading-tight"
+                      >
+                        {theme.name}
+                      </div>
                     </div>
-                    <div className="text-[9.5px] font-semibold text-slate-500 truncate">
-                      {theme.name}
-                    </div>
+
+                    {selected && (
+                      <span className="w-4 h-4 rounded-full bg-rose-500 text-white flex items-center justify-center shrink-0">
+                        <Check className="w-2.5 h-2.5" />
+                      </span>
+                    )}
                   </div>
 
-                  {selected && (
-                    <span className="w-4 h-4 rounded-full bg-rose-500 text-white flex items-center justify-center shrink-0">
-                      <Check className="w-2.5 h-2.5" />
+                  {/* 3-Dot Live Palette Swatches + Light/Dark Micro-Tag */}
+                  <div className="flex items-center justify-between gap-1.5 pl-0.5 pt-0.5">
+                    <div
+                      data-theme-swatches={theme.id}
+                      className="inline-flex items-center gap-1"
+                      aria-hidden="true"
+                    >
+                      <span
+                        className="w-2.5 h-2.5 rounded-full border border-slate-400/70 shadow-2xs"
+                        style={{ backgroundColor: theme.bg }}
+                      />
+                      <span
+                        className="w-2.5 h-2.5 rounded-full border border-white/80 shadow-2xs"
+                        style={{ backgroundColor: theme.accentFrom }}
+                      />
+                      <span
+                        className="w-2.5 h-2.5 rounded-full border border-white/80 shadow-2xs"
+                        style={{ backgroundColor: theme.accentTo }}
+                      />
+                    </div>
+                    <span
+                      style={{
+                        backgroundColor: activeTheme.isDark
+                          ? 'rgba(255, 255, 255, 0.12)'
+                          : theme.isDark
+                            ? '#1E1B4B'
+                            : '#FEF3C7',
+                        color: activeTheme.isDark
+                          ? '#F8FAFC'
+                          : theme.isDark
+                            ? '#F8FAFC'
+                            : '#78350F',
+                      }}
+                      className="px-1.5 py-0.2 rounded-full text-[9px] font-black whitespace-nowrap leading-tight"
+                    >
+                      {theme.isDark ? '🌙 Tối' : '☀️ Sáng'}
                     </span>
-                  )}
+                  </div>
                 </button>
               );
             })}

@@ -744,11 +744,20 @@ export function createInitialMahjongSolState(
   return state;
 }
 
+function sanitizeFiniteInt(value: unknown, fallback: number, min: number, max: number): number {
+  if (typeof value !== 'number' || !Number.isFinite(value)) return fallback;
+  return clamp(Math.round(value), min, max);
+}
+
 export function applyMahjongSolAction(
   state: MahjongSolState,
   action: MahjongSolAction,
   rng: MahjongRng = defaultMahjongRng
 ): MahjongSolActionResult {
+  if (!action || typeof action !== 'object') {
+    return { ok: false, state, error: 'Hành động không hợp lệ!' };
+  }
+
   if (action.type === 'REMATCH' || action.type === 'reset_game') {
     const next = cloneMahjongSolState(state);
     next.phase = 'playing';
@@ -790,13 +799,26 @@ export function applyMahjongSolAction(
   }
 
   if (action.type === 'REPORT_PROGRESS') {
+    if (
+      typeof action.score !== 'number' ||
+      !Number.isFinite(action.score) ||
+      typeof action.pairsMatched !== 'number' ||
+      !Number.isFinite(action.pairsMatched)
+    ) {
+      return { ok: false, state, error: 'Dữ liệu tiến độ không hợp lệ!' };
+    }
     const next = cloneMahjongSolState(state);
     const p = next.players[targetIdx];
-    const safeScore = Math.max(0, Math.round(action.score));
-    const safePairs = clamp(Math.round(action.pairsMatched), 0, MAHJONG_TOTAL_PAIRS);
-    const safeCombo = Math.max(0, Math.round(action.maxCombo ?? p.maxCombo));
-    const safeShuffles = Math.max(0, Math.round(action.shufflesUsed ?? p.shufflesUsed));
-    const safeElapsed = Math.max(0, Math.round(action.elapsedMs ?? p.elapsedMs));
+    const safeScore = sanitizeFiniteInt(action.score, p.score, 0, 1_000_000);
+    const safePairs = sanitizeFiniteInt(action.pairsMatched, p.pairsMatched, 0, MAHJONG_TOTAL_PAIRS);
+    const safeCombo = sanitizeFiniteInt(action.maxCombo, p.maxCombo, 0, MAHJONG_TOTAL_PAIRS);
+    const safeShuffles = sanitizeFiniteInt(action.shufflesUsed, p.shufflesUsed, 0, 999);
+    const safeElapsed = sanitizeFiniteInt(
+      action.elapsedMs,
+      p.elapsedMs,
+      0,
+      MAHJONG_DEFAULT_DURATION_SEC * 1000 * 4
+    );
 
     p.score = Math.max(p.score, safeScore);
     p.pairsMatched = Math.max(p.pairsMatched, safePairs);
@@ -811,14 +833,23 @@ export function applyMahjongSolAction(
   }
 
   if (action.type === 'FINISH_MAHJONG') {
+    if (
+      typeof action.score !== 'number' ||
+      !Number.isFinite(action.score) ||
+      typeof action.pairsMatched !== 'number' ||
+      !Number.isFinite(action.pairsMatched)
+    ) {
+      return { ok: false, state, error: 'Dữ liệu kết thúc ván không hợp lệ!' };
+    }
     const next = cloneMahjongSolState(state);
     const p = next.players[targetIdx];
-    const safeScore = Math.max(0, Math.round(action.score));
-    const safePairs = clamp(Math.round(action.pairsMatched), 0, MAHJONG_TOTAL_PAIRS);
-    const safeCombo = Math.max(0, Math.round(action.maxCombo ?? p.maxCombo));
-    const safeShuffles = Math.max(0, Math.round(action.shufflesUsed ?? p.shufflesUsed));
-    const safeElapsed = clamp(
-      Math.round(action.elapsedMs ?? p.elapsedMs),
+    const safeScore = sanitizeFiniteInt(action.score, p.score, 0, 1_000_000);
+    const safePairs = sanitizeFiniteInt(action.pairsMatched, p.pairsMatched, 0, MAHJONG_TOTAL_PAIRS);
+    const safeCombo = sanitizeFiniteInt(action.maxCombo, p.maxCombo, 0, MAHJONG_TOTAL_PAIRS);
+    const safeShuffles = sanitizeFiniteInt(action.shufflesUsed, p.shufflesUsed, 0, 999);
+    const safeElapsed = sanitizeFiniteInt(
+      action.elapsedMs,
+      p.elapsedMs,
       0,
       MAHJONG_DEFAULT_DURATION_SEC * 1000 * 4
     );

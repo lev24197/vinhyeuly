@@ -123,10 +123,11 @@ export function simulateBilliardsShot(
     return { balls, pocketedIds: [], firstHitBallId: null, cueScratched: true, cuePath: [] };
   }
 
+  const safeAngle = Number.isFinite(angleRad) ? angleRad : 0;
   const power = Math.max(0.1, Math.min(1, Number.isFinite(rawPower) ? rawPower : 0.6));
   const speed0 = 220 + power * 1280;
-  cue.vx = Math.cos(angleRad) * speed0;
-  cue.vy = Math.sin(angleRad) * speed0;
+  cue.vx = Math.cos(safeAngle) * speed0;
+  cue.vy = Math.sin(safeAngle) * speed0;
 
   const dt = 1 / 120;
   const maxSteps = 720;

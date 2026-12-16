@@ -125,7 +125,7 @@ export function stepWhackArenaFrame(
     return cloneWhackArenaFrame(prevFrame);
   }
 
-  const dt = Math.max(0, Math.min(100, dtMs));
+  const dt = Number.isFinite(dtMs) ? Math.max(0, Math.min(100, dtMs)) : 0;
   const next = cloneWhackArenaFrame(prevFrame);
   next.timeLeftSec = Math.max(0, next.timeLeftSec - dt / 1000);
   next.feverActive = next.timeLeftSec > 0 && next.timeLeftSec <= WHACK_FEVER_THRESHOLD_SEC;

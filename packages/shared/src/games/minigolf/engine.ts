@@ -203,7 +203,7 @@ export function stepGolfHoleFrame(
   prevFrame: GolfHoleFrame,
   dtSec = 1 / 60
 ): GolfHoleFrame {
-  const dt = clamp(dtSec, 0.001, 0.05);
+  const dt = Number.isFinite(dtSec) ? clamp(dtSec, 0.001, 0.05) : 0.001;
   const next = cloneGolfHoleFrame(prevFrame);
   next.events = [];
   next.elapsedSec += dt;

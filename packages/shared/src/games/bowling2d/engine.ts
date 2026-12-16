@@ -316,10 +316,10 @@ export function cloneBowlingLaneFrame(lane: BowlingLaneFrame): BowlingLaneFrame 
 }
 
 export function clampBowlingStartX(x: number): number {
-  return Math.max(
-    BOWLING_LANE_LEFT + BOWLING_BALL_RADIUS + 4,
-    Math.min(BOWLING_LANE_RIGHT - BOWLING_BALL_RADIUS - 4, x),
-  );
+  const minX = BOWLING_LANE_LEFT + BOWLING_BALL_RADIUS + 4;
+  const maxX = BOWLING_LANE_RIGHT - BOWLING_BALL_RADIUS - 4;
+  if (!Number.isFinite(x)) return (minX + maxX) / 2;
+  return Math.max(minX, Math.min(maxX, x));
 }
 
 /**
@@ -347,9 +347,12 @@ export function launchBowlingBall(
   }
 
   const startX = clampBowlingStartX(params.startX);
-  const clampedAngle = Math.max(-18, Math.min(18, params.angleDeg));
-  const clampedSpin = Math.max(-1, Math.min(1, params.spin));
-  const power = Math.max(0.7, Math.min(1.15, params.power ?? 1));
+  const rawAngle = Number.isFinite(params.angleDeg) ? params.angleDeg : 0;
+  const rawSpin = Number.isFinite(params.spin) ? params.spin : 0;
+  const rawPower = typeof params.power === 'number' && Number.isFinite(params.power) ? params.power : 1;
+  const clampedAngle = Math.max(-18, Math.min(18, rawAngle));
+  const clampedSpin = Math.max(-1, Math.min(1, rawSpin));
+  const power = Math.max(0.7, Math.min(1.15, rawPower));
   const speed = BOWLING_LAUNCH_SPEED * power;
   const rad = (clampedAngle * Math.PI) / 180;
 
@@ -377,7 +380,7 @@ export function launchBowlingBall(
  * - Automatic roll completion, rack refresh, and authentic 5-frame scoring update!
  */
 export function stepBowlingLaneFrame(lane: BowlingLaneFrame, dtSec: number): BowlingLaneFrame {
-  const dt = Math.min(0.05, Math.max(0, dtSec));
+  const dt = Number.isFinite(dtSec) ? Math.min(0.05, Math.max(0, dtSec)) : 0;
   const next = cloneBowlingLaneFrame(lane);
 
   // Step spark particles regardless of roll state
@@ -767,19 +770,38 @@ export function applyBowling2DAction(
     return { state, ok: false, error: 'Trận Bowling đã kết thúc.' };
   }
 
-  const sanitizedRolls = action.rolls
+  if (action.type !== 'REPORT_FRAME' && action.type !== 'FINISH_MATCH') {
+    return { state, ok: false, error: 'Hành động không hợp lệ.' };
+  }
+
+  const rawRolls = Array.isArray(action.rolls) ? action.rolls : actor.rolls;
+  const sanitizedRolls = rawRolls
     .slice(0, state.settings.totalFrames * 2 + 2)
-    .map((v) => Math.max(0, Math.min(10, Math.floor(v))));
+    .map((v) =>
+      typeof v === 'number' && Number.isFinite(v)
+        ? Math.max(0, Math.min(10, Math.floor(v)))
+        : 0,
+    );
   const verified = computeBowlingScoreboard(sanitizedRolls, state.settings.totalFrames);
-  const score = Math.max(verified.totalScore, Math.max(0, Math.floor(action.score)));
-  const strikes = Math.max(verified.strikes, Math.max(0, Math.floor(action.strikes)));
-  const spares = Math.max(verified.spares, Math.max(0, Math.floor(action.spares)));
+  const rawScore =
+    typeof action.score === 'number' && Number.isFinite(action.score) ? Math.floor(action.score) : 0;
+  const rawStrikes =
+    typeof action.strikes === 'number' && Number.isFinite(action.strikes) ? Math.floor(action.strikes) : 0;
+  const rawSpares =
+    typeof action.spares === 'number' && Number.isFinite(action.spares) ? Math.floor(action.spares) : 0;
+  const score = Math.max(verified.totalScore, Math.max(0, rawScore));
+  const strikes = Math.max(verified.strikes, Math.max(0, rawStrikes));
+  const spares = Math.max(verified.spares, Math.max(0, rawSpares));
   const completedCount = verified.frames.filter((f) => f.isComplete).length;
 
   if (action.type === 'REPORT_FRAME') {
     if (actor.finished) {
       return { state, ok: false, error: 'Người chơi đã hoàn tất trận đấu.' };
     }
+    const safeFramesCompleted =
+      typeof action.framesCompleted === 'number' && Number.isFinite(action.framesCompleted)
+        ? Math.max(completedCount, Math.min(state.settings.totalFrames, Math.floor(action.framesCompleted)))
+        : completedCount;
     const nextPlayers = state.players.map((p) =>
       p.id === actor.id
         ? {
@@ -788,7 +810,7 @@ export function applyBowling2DAction(
             score,
             strikes,
             spares,
-            framesCompleted: Math.max(completedCount, action.framesCompleted),
+            framesCompleted: safeFramesCompleted,
           }
         : p,
     );

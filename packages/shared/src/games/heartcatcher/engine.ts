@@ -125,7 +125,7 @@ export function stepCatcherArenaFrame(
     return { ...cloneCatcherArenaFrame(prevFrame), events: [] };
   }
 
-  const dt = clamp(dtSec, 0.001, 0.05);
+  const dt = Number.isFinite(dtSec) ? clamp(dtSec, 0.001, 0.05) : 0.001;
   const next = cloneCatcherArenaFrame(prevFrame);
   next.events = [];
 
@@ -138,8 +138,9 @@ export function stepCatcherArenaFrame(
   const maxX = next.width - halfW - 10;
   if (typeof input.targetBasketX === 'number' && Number.isFinite(input.targetBasketX)) {
     next.basketX = clamp(input.targetBasketX, minX, maxX);
-  } else if (input.moveDir) {
-    next.basketX = clamp(next.basketX + input.moveDir * CATCHER_KEY_SPEED * dt, minX, maxX);
+  } else if (typeof input.moveDir === 'number' && Number.isFinite(input.moveDir) && input.moveDir !== 0) {
+    const safeDir = clamp(input.moveDir, -1, 1);
+    next.basketX = clamp(next.basketX + safeDir * CATCHER_KEY_SPEED * dt, minX, maxX);
   } else {
     next.basketX = clamp(next.basketX, minX, maxX);
   }

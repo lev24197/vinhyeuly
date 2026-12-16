@@ -70,8 +70,8 @@ function validateUiLayoutsPayload(
   }
 
   const gameEntries = Object.entries(body.layouts);
-  if (gameEntries.length > 60) {
-    return { ok: false, error: 'Số lượng trò chơi vượt quá giới hạn (tối đa 60).' };
+  if (gameEntries.length > 120) {
+    return { ok: false, error: 'Số lượng trò chơi vượt quá giới hạn (tối đa 120).' };
   }
 
   const cleanLayouts: Record<string, GameUiLayout> = {};
@@ -197,7 +197,12 @@ function writeLayoutsFileAtomic(filePath: string, data: UiLayoutsFile): void {
   }
 }
 
-export function createAppServer(options?: { botDelayMs?: number; layoutsFilePath?: string }): {
+export function createAppServer(options?: {
+  botDelayMs?: number;
+  reconnectGraceMs?: number;
+  hostHandoverDelayMs?: number;
+  layoutsFilePath?: string;
+}): {
   app: express.Express;
   httpServer: HttpServer;
   io: SocketIOServer;
@@ -212,6 +217,7 @@ export function createAppServer(options?: { botDelayMs?: number; layoutsFilePath
 
   const httpServer = createServer(app);
   const io = new SocketIOServer(httpServer, {
+    maxHttpBufferSize: 128 * 1024,
     cors: {
       origin: '*',
       methods: ['GET', 'POST', 'PUT'],
@@ -220,6 +226,8 @@ export function createAppServer(options?: { botDelayMs?: number; layoutsFilePath
 
   const roomManager = new RoomManager({
     botDelayMs: options?.botDelayMs,
+    reconnectGraceMs: options?.reconnectGraceMs,
+    hostHandoverDelayMs: options?.hostHandoverDelayMs,
     onRoomUpdated: (roomCode, snapshot) => {
       io.to(roomCode).emit('room:snapshot', snapshot);
     },
@@ -290,6 +298,16 @@ export function createAppServer(options?: { botDelayMs?: number; layoutsFilePath
     });
   }
 
+  const safeAck = (ack: unknown, res: unknown): void => {
+    if (typeof ack === 'function') {
+      try {
+        (ack as (payload: unknown) => void)(res);
+      } catch {
+        // ignore client ack errors
+      }
+    }
+  };
+
   io.on('connection', (socket) => {
     socket.on(
       'room:create',
@@ -303,17 +321,25 @@ export function createAppServer(options?: { botDelayMs?: number; layoutsFilePath
         ack?: (res: unknown) => void
       ) => {
         try {
+          if (!isPlainObject(payload)) {
+            safeAck(ack, { ok: false, error: 'Dữ liệu tạo phòng không hợp lệ.' });
+            return;
+          }
+          const prevRoomCode = roomManager.getSocketRoomCode(socket.id);
           const result = roomManager.createRoom(
             socket.id,
-            payload.playerToken,
-            payload.profile,
-            payload.settings,
-            payload.gameId
+            payload.playerToken as string,
+            payload.profile as PlayerProfile,
+            payload.settings as PartialGameSettings | undefined,
+            payload.gameId as GameId | undefined
           );
-          socket.join(result.snapshot.roomCode);
-          ack?.({ ok: true, playerId: result.playerId, snapshot: result.snapshot });
+          if (prevRoomCode && prevRoomCode !== result.snapshot.roomCode) {
+            void socket.leave(prevRoomCode);
+          }
+          void socket.join(result.snapshot.roomCode);
+          safeAck(ack, { ok: true, playerId: result.playerId, snapshot: result.snapshot });
         } catch (err) {
-          ack?.({ ok: false, error: err instanceof Error ? err.message : 'Lỗi tạo phòng.' });
+          safeAck(ack, { ok: false, error: err instanceof Error ? err.message : 'Lỗi tạo phòng.' });
         }
       }
     );
@@ -328,77 +354,141 @@ export function createAppServer(options?: { botDelayMs?: number; layoutsFilePath
         },
         ack?: (res: unknown) => void
       ) => {
-        const result = roomManager.joinRoom(
-          payload.roomCode,
-          socket.id,
-          payload.playerToken,
-          payload.profile
-        );
-        if (result.ok) {
-          socket.join(result.snapshot.roomCode);
+        try {
+          if (!isPlainObject(payload)) {
+            safeAck(ack, { ok: false, error: 'Dữ liệu vào phòng không hợp lệ.' });
+            return;
+          }
+          const prevRoomCode = roomManager.getSocketRoomCode(socket.id);
+          const result = roomManager.joinRoom(
+            payload.roomCode as string,
+            socket.id,
+            payload.playerToken as string,
+            payload.profile as PlayerProfile
+          );
+          if (result.ok) {
+            if (prevRoomCode && prevRoomCode !== result.snapshot.roomCode) {
+              void socket.leave(prevRoomCode);
+            }
+            void socket.join(result.snapshot.roomCode);
+          }
+          safeAck(ack, result);
+        } catch (err) {
+          safeAck(ack, { ok: false, error: err instanceof Error ? err.message : 'Lỗi vào phòng.' });
         }
-        ack?.(result);
       }
     );
 
     socket.on(
       'room:updateSettings',
       (settings: PartialGameSettings, ack?: (res: unknown) => void) => {
-        const res = roomManager.updateSettings(socket.id, settings);
-        ack?.(res);
+        try {
+          const res = roomManager.updateSettings(socket.id, settings);
+          safeAck(ack, res);
+        } catch {
+          safeAck(ack, { ok: false, error: 'Không thể cập nhật cài đặt phòng.' });
+        }
       }
     );
 
     socket.on(
       'room:switchGame',
       (payload: GameId | { gameId: GameId }, ack?: (res: unknown) => void) => {
-        const gameId = typeof payload === 'string' ? payload : payload?.gameId;
-        const res = roomManager.switchGame(socket.id, gameId);
-        ack?.(res);
+        try {
+          const gameId =
+            typeof payload === 'string'
+              ? payload
+              : isPlainObject(payload)
+              ? (payload.gameId as GameId)
+              : ('' as GameId);
+          const res = roomManager.switchGame(socket.id, gameId);
+          safeAck(ack, res);
+        } catch {
+          safeAck(ack, { ok: false, error: 'Không thể đổi trò chơi.' });
+        }
       }
     );
 
     socket.on('room:addBot', (ack?: (res: unknown) => void) => {
-      const res = roomManager.addBot(socket.id);
-      ack?.(res);
+      try {
+        const res = roomManager.addBot(socket.id);
+        safeAck(ack, res);
+      } catch {
+        safeAck(ack, { ok: false, error: 'Không thể thêm Bot.' });
+      }
     });
 
     socket.on('room:removeBot', (botId: string, ack?: (res: unknown) => void) => {
-      const res = roomManager.removeBot(socket.id, botId);
-      ack?.(res);
+      try {
+        const res = roomManager.removeBot(socket.id, botId);
+        safeAck(ack, res);
+      } catch {
+        safeAck(ack, { ok: false, error: 'Không thể xóa Bot.' });
+      }
     });
 
     socket.on('room:start', (ack?: (res: unknown) => void) => {
-      const res = roomManager.startGame(socket.id);
-      ack?.(res);
+      try {
+        const res = roomManager.startGame(socket.id);
+        safeAck(ack, res);
+      } catch {
+        safeAck(ack, { ok: false, error: 'Không thể bắt đầu trận đấu.' });
+      }
     });
 
     socket.on('room:backToLobby', (ack?: (res: unknown) => void) => {
-      const res = roomManager.backToLobby(socket.id);
-      ack?.(res);
+      try {
+        const res = roomManager.backToLobby(socket.id);
+        safeAck(ack, res);
+      } catch {
+        safeAck(ack, { ok: false, error: 'Không thể quay lại sảnh chờ.' });
+      }
     });
 
     socket.on('game:action', (action: AnyGameAction, ack?: (res: unknown) => void) => {
-      const res = roomManager.handleAction(socket.id, action);
-      ack?.(res);
+      try {
+        const res = roomManager.handleAction(socket.id, action);
+        safeAck(ack, res);
+      } catch {
+        safeAck(ack, { ok: false, error: 'Hành động không hợp lệ.' });
+      }
     });
 
     socket.on('room:chat', (text: string, ack?: (res: unknown) => void) => {
-      const res = roomManager.handleChat(socket.id, text);
-      ack?.(res);
+      try {
+        const res = roomManager.handleChat(socket.id, text);
+        safeAck(ack, res);
+      } catch {
+        safeAck(ack, { ok: false, error: 'Không thể gửi tin nhắn.' });
+      }
     });
 
     socket.on('room:reaction', (emoji: ReactionEmoji, ack?: (res: unknown) => void) => {
-      const res = roomManager.handleReaction(socket.id, emoji);
-      ack?.(res);
+      try {
+        const res = roomManager.handleReaction(socket.id, emoji);
+        safeAck(ack, res);
+      } catch {
+        safeAck(ack, { ok: false, error: 'Không thể gửi biểu cảm.' });
+      }
     });
 
     socket.on('room:leave', () => {
-      roomManager.leaveBySocket(socket.id);
+      try {
+        const leftRoomCode = roomManager.leaveBySocket(socket.id);
+        if (leftRoomCode) {
+          void socket.leave(leftRoomCode);
+        }
+      } catch {
+        // ignore leave errors
+      }
     });
 
     socket.on('disconnect', () => {
-      roomManager.handleDisconnect(socket.id);
+      try {
+        roomManager.handleDisconnect(socket.id);
+      } catch {
+        // ignore disconnect errors
+      }
     });
   });
 

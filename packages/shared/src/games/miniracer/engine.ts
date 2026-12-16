@@ -240,8 +240,14 @@ function stepSingleRacerCar(
   }
 
   const prevX = car.x;
-  const steer = clamp(input.steer ?? 0, -1, 1);
-  const speedScale = clamp(input.speedScale ?? 1, 0.72, 1.15);
+  const rawSteer =
+    typeof input.steer === 'number' && Number.isFinite(input.steer) ? input.steer : 0;
+  const rawSpeedScale =
+    typeof input.speedScale === 'number' && Number.isFinite(input.speedScale)
+      ? input.speedScale
+      : 1;
+  const steer = clamp(rawSteer, -1, 1);
+  const speedScale = clamp(rawSpeedScale, 0.72, 1.15);
 
   car.steerVisual = steer;
   car.boostTimerSec = Math.max(0, car.boostTimerSec - dt);
@@ -405,7 +411,7 @@ export function stepMiniRacerFrame(
   inputs: [RacerStepInput, RacerStepInput],
   dtSec = 1 / 60
 ): MiniRacerFrame {
-  const dt = clamp(dtSec, 0.001, 0.05);
+  const dt = Number.isFinite(dtSec) ? clamp(dtSec, 0.001, 0.05) : 0.001;
   const next = cloneMiniRacerFrame(prevFrame);
   next.events = [];
   next.elapsedMs += dt * 1000;
@@ -556,7 +562,11 @@ export function applyMiniRacerAction(
       const nextActor = getMiniRacerPlayer(next, actor.id)!;
       if (nextActor.finished) return { state: prevState, ok: true };
 
-      const laps = clamp(Math.floor(action.lapsCompleted), 0, next.totalLaps);
+      const rawLaps =
+        typeof action.lapsCompleted === 'number' && Number.isFinite(action.lapsCompleted)
+          ? Math.floor(action.lapsCompleted)
+          : nextActor.lapsCompleted;
+      const laps = clamp(rawLaps, 0, next.totalLaps);
       nextActor.lapsCompleted = Math.max(nextActor.lapsCompleted, laps);
       if (typeof action.bestLapMs === 'number' && Number.isFinite(action.bestLapMs) && action.bestLapMs > 0) {
         const best = Math.round(action.bestLapMs);
@@ -567,7 +577,11 @@ export function applyMiniRacerAction(
 
       if (nextActor.lapsCompleted >= next.totalLaps) {
         nextActor.finished = true;
-        nextActor.finishMs = Math.max(1000, Math.round(action.elapsedMs));
+        const safeElapsed =
+          typeof action.elapsedMs === 'number' && Number.isFinite(action.elapsedMs)
+            ? Math.round(action.elapsedMs)
+            : 1000;
+        nextActor.finishMs = Math.max(1000, safeElapsed);
         addRacerLog(
           next,
           '🏁',
@@ -590,7 +604,11 @@ export function applyMiniRacerAction(
       const nextActor = getMiniRacerPlayer(next, actor.id)!;
       if (nextActor.finished) return { state: prevState, ok: true };
 
-      const finishMs = Math.max(1000, Math.round(action.finishMs));
+      const rawFinishMs =
+        typeof action.finishMs === 'number' && Number.isFinite(action.finishMs)
+          ? Math.round(action.finishMs)
+          : 1000;
+      const finishMs = Math.max(1000, rawFinishMs);
       nextActor.lapsCompleted = next.totalLaps;
       nextActor.finishMs = finishMs;
       if (typeof action.bestLapMs === 'number' && Number.isFinite(action.bestLapMs) && action.bestLapMs > 0) {

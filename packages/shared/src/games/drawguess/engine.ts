@@ -242,6 +242,9 @@ export function applyDrawGuessAction(
       if (!drawer || drawer.id !== action.playerId) {
         return fail(state, 'Chỉ người vẽ mới có thể chọn từ khóa.');
       }
+      if (typeof action.wordIndex !== 'number' || !Number.isFinite(action.wordIndex)) {
+        return fail(state, 'Lựa chọn từ khóa không hợp lệ.');
+      }
       const wordIndex = Math.trunc(action.wordIndex);
       if (wordIndex < 0 || wordIndex >= state.wordChoices.length) {
         return fail(state, 'Lựa chọn từ khóa không hợp lệ.');

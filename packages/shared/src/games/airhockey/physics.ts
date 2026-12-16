@@ -27,6 +27,7 @@ export interface AirHockeyPhysicsOptions {
 }
 
 function clamp(value: number, min: number, max: number): number {
+  if (!Number.isFinite(value)) return min;
   return Math.min(max, Math.max(min, value));
 }
 
@@ -96,7 +97,13 @@ function advancePaddle(
   subDt: number,
   maxSpeed: number
 ): void {
-  if (!target || subDt <= 0) {
+  if (
+    !target ||
+    !Number.isFinite(target.x) ||
+    !Number.isFinite(target.y) ||
+    !Number.isFinite(subDt) ||
+    subDt <= 0
+  ) {
     paddle.vx *= 0.8;
     paddle.vy *= 0.8;
     return;

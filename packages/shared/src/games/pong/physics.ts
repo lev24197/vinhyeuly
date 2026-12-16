@@ -26,6 +26,7 @@ export interface PongPhysicsOptions {
 }
 
 function clamp(v: number, min: number, max: number): number {
+  if (!Number.isFinite(v)) return min;
   return Math.min(max, Math.max(min, v));
 }
 
@@ -82,7 +83,7 @@ function movePongPaddle(
   subDt: number,
   maxSpeed: number
 ): void {
-  if (targetY === null || subDt <= 0) {
+  if (targetY === null || !Number.isFinite(targetY) || !Number.isFinite(subDt) || subDt <= 0) {
     paddle.vy *= 0.8;
     return;
   }

@@ -461,7 +461,7 @@ export function stepCrossyFrame(
     return { ...cloneCrossyFrame(prevFrame), events: [] };
   }
 
-  const dt = clamp(dtSec, 0.001, 0.05);
+  const dt = Number.isFinite(dtSec) ? clamp(dtSec, 0.001, 0.05) : 0.001;
   const next = cloneCrossyFrame(prevFrame);
   next.events = [];
 

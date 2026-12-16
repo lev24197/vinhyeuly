@@ -1,4 +1,4 @@
-// Curated, richly interconnected Vietnamese 2-syllable compound word dictionary (800+ entries).
+// Curated, richly interconnected Vietnamese 2-syllable compound word dictionary (7,000 entries).
 // Organized by hub first-syllables so second syllables strongly interconnect into long, fun chains!
 
 const RAW_NOITU_WORDS: readonly string[] = [
@@ -944,7 +944,7 @@ const RAW_NOITU_WORDS: readonly string[] = [
   'tư bản', 'tư cách', 'tư chất', 'tư duy', 'tư gia', 'tư liệu', 'tư nhân', 'tư pháp', 'tư sản', 'tư thế', 'tư thù', 'tư tình', 'tư trang', 'tư tưởng', 'tư vấn', 'tư vị',
   'từ bỏ', 'từ bi', 'từ biệt', 'từ chức', 'từ chối', 'từ điển', 'từ khóa', 'từ ngữ', 'từ tâm', 'từ thiện', 'từ trường', 'từ từ', 'từ vựng',
   'tứ bề', 'tứ chi', 'tứ diện', 'tứ giác', 'tứ hải', 'tứ kết', 'tứ linh', 'tứ phương', 'tứ quý', 'tứ sắc', 'tứ thời', 'tứ trụ', 'tứ tuyệt',
-  'tự ái', 'tự do', 'tự hào', 'tự học', 'tự giác', 'tự lập', 'tự lực', 'tự nhiên', 'tự nguyện', 'tự phát', 'tự quản', 'tự tại', 'tự tin', 'tự tôn', 'tự trọng', 'tự chủ', 'tự động', 'tự tạo', 'tự hào', 'tự nhiên',
+  'tự ái', 'tự do', 'tự hào', 'tự học', 'tự giác', 'tự lập', 'tự lực', 'tự nhiên', 'tự nguyện', 'tự phát', 'tự quản', 'tự tại', 'tự tin', 'tự tôn', 'tự trọng', 'tự chủ', 'tự động', 'tự tạo',
   'tựa đề', 'tựa lưng', 'tựa như',
   'tươi cười', 'tươi đẹp', 'tươi hồng', 'tươi mát', 'tươi mới', 'tươi ngon', 'tươi nguyên', 'tươi roi', 'tươi rói', 'tươi sáng', 'tươi sống', 'tươi tắn', 'tươi tốt', 'tươi trẻ', 'tươi vui', 'tươi xanh',
   'tương ái', 'tương đương', 'tương đối', 'tương giao', 'tương hỗ', 'tương hợp', 'tương lai', 'tương phản', 'tương quan', 'tương sinh', 'tương tác', 'tương thân', 'tương thích', 'tương thông', 'tương trợ', 'tương tự', 'tương tư', 'tương ứng',
@@ -1042,6 +1042,35 @@ const RAW_NOITU_WORDS: readonly string[] = [
   'yến tiệc', 'yến mạch', 'yến sào',
   'yêu cầu', 'yêu chiều', 'yêu dấu', 'yêu đương', 'yêu kiều', 'yêu mến', 'yêu nước', 'yêu quý', 'yêu sách', 'yêu thích', 'yêu thương', 'yêu tinh',
   'yếu điểm', 'yếu đuối', 'yếu kém', 'yếu lược', 'yếu mềm', 'yếu ớt', 'yếu thế', 'yếu tố',
+
+  // === v5.6 Couple, Ẩm thực, Du lịch, Sài Gòn / Đà Lạt / Hà Nội, Trò chơi & Cảm xúc (+243) ===
+  'trà đào', 'trà vải', 'trà tắc', 'trà chiều', 'phở tái', 'bún cá', 'bún vịt', 'bún thái', 'mì cay', 'mì ý',
+  'mì vịt', 'mì lạnh', 'cơm nắm', 'lẩu nóng', 'lẩu cay', 'chè thái', 'chè sen', 'chè đậu', 'chè ngô', 'chè khoai',
+  'chè chuối', 'kem dừa', 'kem đá', 'kem ngọt', 'bánh căn', 'bánh ướt', 'bánh hỏi', 'bánh ít', 'bánh mật', 'bánh tiêu',
+  'bánh chuối', 'bánh khoai', 'bánh tôm', 'gỏi gà', 'gỏi cá', 'gỏi sen', 'gỏi tôm', 'chả lụa', 'chả cá', 'chả mực',
+  'chả tôm', 'xôi mặn', 'xôi ngọt', 'xôi khúc', 'xôi dừa', 'nước mơ', 'nước dùng', 'sữa đá', 'tráng miệng', 'đồ biển',
+  'món quê', 'món hấp', 'bạc xỉu',
+  'sài gòn', 'đà lạt', 'đà nẵng', 'hội an', 'nha trang', 'hạ long', 'vũng tàu', 'cần thơ', 'côn đảo', 'lý sơn',
+  'hồ tây', 'hồ gươm', 'hồ xuân', 'hồ xanh', 'hồ sen', 'phố thị', 'phố biển', 'phố núi', 'đồi chè', 'đồi hoa',
+  'đồi cao', 'đồi mây', 'rừng vàng', 'rừng hoa', 'ngắm biển', 'ngắm mưa', 'ngắm sóng', 'chuyến đi', 'chuyến tàu', 'chuyến xe',
+  'biển đêm', 'biển nắng', 'biển chiều', 'biển mây', 'sóng xanh', 'sóng vỗ', 'sóng nhỏ', 'nắng thu', 'mưa đêm', 'mưa chiều',
+  'mưa thu', 'gió thu', 'gió chiều', 'gió đêm', 'mây chiều', 'mây vàng',
+  'hẹn ngày', 'hẹn chiều', 'hẹn tối', 'thả thính', 'thả đèn', 'đèn đêm', 'đèn vàng', 'đèn sáng', 'đèn đường', 'đèn bàn',
+  'thư tay', 'thư mời', 'thư chúc', 'ôm hôn', 'ôm trọn', 'sánh đôi', 'sánh bước', 'sánh vai', 'chung đôi', 'chung bước',
+  'chung nhà', 'chung sống', 'chung đường', 'chung vui', 'tri âm', 'bạn lòng', 'đôi ta', 'hai ta', 'hai người', 'ngọt mềm',
+  'tơ hồng', 'duyên hồng', 'duyên mới', 'duyên thắm', 'duyên tình', 'duyên quê', 'dạo phố', 'dạo biển', 'dạo chơi', 'dạo bước',
+  'dạo mát', 'dạo đêm', 'tỏ tình', 'tâm tình', 'thầm nhớ', 'thầm mong', 'nhớ mãi', 'thương quý',
+  'trò vui', 'trò mới', 'ván cờ', 'ván bài', 'ván đấu', 'ván mới', 'ván cuối', 'ván thắng', 'lá thăm', 'lá đỏ',
+  'lá thu', 'lá trà', 'quân cờ', 'quân bài', 'quân hậu', 'quân tốt', 'quân tượng', 'quân xe', 'quân vua', 'cờ vua',
+  'cờ tướng', 'cờ đam', 'cờ đỏ', 'bài tây', 'đấu sức', 'đấu đơn', 'đấu đôi', 'vòng cổ', 'ghép đôi', 'ghép hình',
+  'ghép từ', 'ghép tranh', 'ghép mảnh', 'nối cầu', 'nối vòng', 'đố vui', 'đoán từ', 'đoán ý', 'đoán hình', 'đoán màu',
+  'đoán số', 'ném bóng', 'ném vòng', 'đua điểm', 'xếp hình', 'xếp gạch', 'xếp bài', 'xếp tháp', 'xếp số', 'lật bài',
+  'lật hình', 'lật ngược', 'lật kèo', 'phá đảo', 'bắn cung', 'bắn bóng', 'bắn pháo', 'bắn tim', 'thỏ ngọc', 'kỷ lục',
+  'chiến tích',
+  'náo nhiệt', 'nhộn nhịp', 'bồi hồi', 'lâng lâng', 'say đắm', 'say mê', 'đắm say', 'óng ánh', 'mộng mơ', 'trữ tình',
+  'du dương', 'tuổi hồng', 'tuổi xanh', 'tuổi mộng', 'nhạc sống', 'nhạc phim', 'nhạc hoa', 'nhạc đỏ', 'hòa ca', 'hòa giọng',
+  'chụp hình', 'tự sướng', 'đầu tuần', 'ngày vui', 'ngày đẹp', 'ngày nắng', 'ngày mưa', 'ngày tết', 'cười vang', 'cười thầm',
+  'tiếng đàn', 'tiếng sóng', 'tiếng mưa', 'tiếng gió', 'tiếng chim',
 ];
 
 /**

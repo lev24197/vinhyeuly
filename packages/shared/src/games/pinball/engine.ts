@@ -335,7 +335,7 @@ export function stepPinballFrame(
     next = launchPinballBall(next, 0.92, rng);
   }
 
-  const dt = clamp(dtSec, 0.001, 0.05);
+  const dt = Number.isFinite(dtSec) ? clamp(dtSec, 0.001, 0.05) : 0.001;
 
   // Decay visual light timers
   for (const b of next.bumpers) b.litSec = Math.max(0, b.litSec - dt);

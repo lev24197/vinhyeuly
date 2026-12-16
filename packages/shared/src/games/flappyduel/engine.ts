@@ -513,8 +513,16 @@ export function applyFlappyDuelAction(
         return { ok: false, state, error: 'Chim của người chơi đã va chạm.' };
       }
 
-      const nextPipes = Math.max(actor.pipesCleared, Math.max(0, Math.round(action.pipesCleared)));
-      const nextCoins = Math.max(actor.coins, Math.max(0, Math.round(action.coins ?? actor.coins)));
+      const rawPipes =
+        typeof action.pipesCleared === 'number' && Number.isFinite(action.pipesCleared)
+          ? action.pipesCleared
+          : actor.pipesCleared;
+      const rawCoins =
+        typeof action.coins === 'number' && Number.isFinite(action.coins)
+          ? action.coins
+          : actor.coins;
+      const nextPipes = Math.max(actor.pipesCleared, Math.max(0, Math.round(rawPipes)));
+      const nextCoins = Math.max(actor.coins, Math.max(0, Math.round(rawCoins)));
       const computedScore = nextPipes + nextCoins * FLAPPY_HEART_COIN_BONUS;
       const nextScore = Math.max(
         actor.score,
@@ -597,13 +605,21 @@ export function applyFlappyDuelAction(
 
       const winnerIdx = loserIdx === 0 ? 1 : 0;
       const loser = state.players[loserIdx];
+      const rawCrashPipes =
+        typeof action.pipesCleared === 'number' && Number.isFinite(action.pipesCleared)
+          ? action.pipesCleared
+          : loser.pipesCleared;
+      const rawCrashCoins =
+        typeof action.coins === 'number' && Number.isFinite(action.coins)
+          ? action.coins
+          : loser.coins;
       const nextPipes = Math.max(
         loser.pipesCleared,
-        Math.max(0, Math.round(action.pipesCleared ?? loser.pipesCleared))
+        Math.max(0, Math.round(rawCrashPipes))
       );
       const nextCoins = Math.max(
         loser.coins,
-        Math.max(0, Math.round(action.coins ?? loser.coins))
+        Math.max(0, Math.round(rawCrashCoins))
       );
       const nextScore = Math.max(
         loser.score,

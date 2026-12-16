@@ -881,6 +881,18 @@ export function applySolitaireDuelAction(
   }
 
   if (action.type === 'REPORT_PROGRESS') {
+    if (
+      !Number.isFinite(action.score) ||
+      !Number.isFinite(action.foundationCount) ||
+      !Number.isFinite(action.moves) ||
+      action.score < 0 ||
+      action.foundationCount < 0 ||
+      action.moves < 0 ||
+      (action.elapsedMs !== undefined &&
+        (!Number.isFinite(action.elapsedMs) || action.elapsedMs < 0))
+    ) {
+      return { ok: false, state, error: 'Dữ liệu tiến độ không hợp lệ!' };
+    }
     const next = cloneSolitaireDuelState(state);
     const p = next.players[targetIdx];
     const safeScore = Math.max(0, Math.round(action.score));
@@ -900,6 +912,18 @@ export function applySolitaireDuelAction(
   }
 
   if (action.type === 'FINISH_SOLITAIRE') {
+    if (
+      !Number.isFinite(action.score) ||
+      !Number.isFinite(action.foundationCount) ||
+      !Number.isFinite(action.moves) ||
+      action.score < 0 ||
+      action.foundationCount < 0 ||
+      action.moves < 0 ||
+      (action.elapsedMs !== undefined &&
+        (!Number.isFinite(action.elapsedMs) || action.elapsedMs < 0))
+    ) {
+      return { ok: false, state, error: 'Dữ liệu kết thúc không hợp lệ!' };
+    }
     const next = cloneSolitaireDuelState(state);
     const p = next.players[targetIdx];
     const safeScore = Math.max(0, Math.round(action.score));

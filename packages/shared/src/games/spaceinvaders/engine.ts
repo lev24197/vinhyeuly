@@ -164,7 +164,7 @@ export function stepSpaceArenaFrame(
     return { ...cloneSpaceArenaFrame(prevFrame), events: [] };
   }
 
-  const dt = clamp(dtSec, 0.001, 0.05);
+  const dt = Number.isFinite(dtSec) ? clamp(dtSec, 0.001, 0.05) : 0.001;
   const next = cloneSpaceArenaFrame(prevFrame);
   next.events = [];
 
@@ -178,8 +178,9 @@ export function stepSpaceArenaFrame(
   const maxX = next.width - SPACE_SHIP_W * 0.5 - 12;
   if (typeof input.targetShipX === 'number' && Number.isFinite(input.targetShipX)) {
     next.shipX = clamp(input.targetShipX, minX, maxX);
-  } else if (input.moveDir) {
-    next.shipX = clamp(next.shipX + input.moveDir * SHIP_KEY_SPEED * dt, minX, maxX);
+  } else if (typeof input.moveDir === 'number' && Number.isFinite(input.moveDir) && input.moveDir !== 0) {
+    const safeDir = clamp(input.moveDir, -1, 1);
+    next.shipX = clamp(next.shipX + safeDir * SHIP_KEY_SPEED * dt, minX, maxX);
   } else {
     next.shipX = clamp(next.shipX, minX, maxX);
   }

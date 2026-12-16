@@ -397,6 +397,8 @@ export function applyMinesweeperAction(
       }
 
       if (
+        !Number.isInteger(action.r) ||
+        !Number.isInteger(action.c) ||
         action.r < 0 ||
         action.r >= prevState.rows ||
         action.c < 0 ||
@@ -473,6 +475,8 @@ export function applyMinesweeperAction(
       }
 
       if (
+        !Number.isInteger(action.r) ||
+        !Number.isInteger(action.c) ||
         action.r < 0 ||
         action.r >= prevState.rows ||
         action.c < 0 ||

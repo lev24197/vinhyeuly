@@ -37,6 +37,7 @@ const POWERUP_DURATION_SEC = 5.5;
 const POWERUP_RESPAWN_SEC = 8.5;
 
 function clamp(v: number, min: number, max: number): number {
+  if (!Number.isFinite(v)) return min;
   return Math.min(max, Math.max(min, v));
 }
 
@@ -383,10 +384,10 @@ function updateStriker(
       typeof input.moveX === 'number' ||
       typeof input.moveY === 'number'
     ) {
-      const mx = input.moveX ?? 0;
-      const my = input.moveY ?? 0;
+      const mx = typeof input.moveX === 'number' && Number.isFinite(input.moveX) ? input.moveX : 0;
+      const my = typeof input.moveY === 'number' && Number.isFinite(input.moveY) ? input.moveY : 0;
       const mag = Math.hypot(mx, my);
-      if (mag > 0.05) {
+      if (Number.isFinite(mag) && mag > 0.05) {
         dirX = mx / Math.max(1, mag);
         dirY = my / Math.max(1, mag);
       }

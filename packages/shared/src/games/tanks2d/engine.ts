@@ -500,6 +500,15 @@ export function applyTanks2DAction(
         return { state: prevState, ok: false, error: 'Đã hết đạn đặc biệt loại này!' };
       }
 
+      if (
+        typeof action.angle !== 'number' ||
+        !Number.isFinite(action.angle) ||
+        typeof action.power !== 'number' ||
+        !Number.isFinite(action.power)
+      ) {
+        return { state: prevState, ok: false, error: 'Góc bắn hoặc lực bắn không hợp lệ.' };
+      }
+
       const next = cloneTanks2DState(prevState);
       const nextShooter = getTanks2DCurrentPlayer(next);
       const nextOpponent = next.players.find((p) => p.id !== nextShooter.id)!;

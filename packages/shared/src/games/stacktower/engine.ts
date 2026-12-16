@@ -103,7 +103,7 @@ export function cloneStackTowerArena(arena: StackTowerArena): StackTowerArena {
  * Steps active oscillating slab, smooth ascending camera pan, falling debris & golden shockwaves.
  */
 export function stepStackTowerArena(arena: StackTowerArena, dtSec: number): StackTowerArena {
-  const dt = Math.min(0.05, Math.max(0, dtSec));
+  const dt = Number.isFinite(dtSec) ? Math.min(0.05, Math.max(0, dtSec)) : 0;
   const next = cloneStackTowerArena(arena);
   next.timeSec += dt;
 
@@ -459,10 +459,26 @@ export function applyStackTowerAction(
     return { state, ok: false, error: 'Ván xếp tháp đã kết thúc.' };
   }
 
-  const safeScore = Math.max(0, Math.floor(action.score));
-  const safeFloors = Math.max(0, Math.floor(action.floors));
-  const safeStreak = Math.max(0, Math.floor(action.bestStreak));
-  const safePerfects = Math.max(0, Math.floor(action.perfectCount));
+  if (action.type !== 'REPORT_SCORE' && action.type !== 'FINISH_RUN') {
+    return { state, ok: false, error: 'Hành động không hợp lệ.' };
+  }
+
+  const safeScore =
+    typeof action.score === 'number' && Number.isFinite(action.score)
+      ? Math.max(0, Math.floor(action.score))
+      : actor.score;
+  const safeFloors =
+    typeof action.floors === 'number' && Number.isFinite(action.floors)
+      ? Math.max(0, Math.floor(action.floors))
+      : actor.floors;
+  const safeStreak =
+    typeof action.bestStreak === 'number' && Number.isFinite(action.bestStreak)
+      ? Math.max(0, Math.floor(action.bestStreak))
+      : actor.bestStreak;
+  const safePerfects =
+    typeof action.perfectCount === 'number' && Number.isFinite(action.perfectCount)
+      ? Math.max(0, Math.floor(action.perfectCount))
+      : actor.perfectCount;
 
   if (action.type === 'REPORT_SCORE') {
     if (actor.finished) {

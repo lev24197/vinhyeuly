@@ -387,6 +387,9 @@ export function applyTetrisDuelAction(
       if (prevState.phase !== 'playing') {
         return { state: prevState, ok: false, error: 'Ván hiện tại đã kết thúc.' };
       }
+      if (typeof action.linesCleared !== 'number' || !Number.isFinite(action.linesCleared)) {
+        return { state: prevState, ok: false, error: 'Số hàng xóa không hợp lệ.' };
+      }
       const lines = Math.max(0, Math.min(4, Math.floor(action.linesCleared)));
       const next = cloneTetrisDuelState(prevState);
       const nextActor = getTetrisDuelPlayer(next, actor.id)!;

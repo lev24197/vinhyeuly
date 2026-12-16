@@ -280,7 +280,7 @@ export function stepBasketballFrame(
     return { ...cloneBasketballFrame(prevFrame), events: [] };
   }
 
-  const dt = clamp(dtSec, 0.001, 0.05);
+  const dt = Number.isFinite(dtSec) ? clamp(dtSec, 0.001, 0.05) : 0.001;
   const next = cloneBasketballFrame(prevFrame);
   next.events = [];
 

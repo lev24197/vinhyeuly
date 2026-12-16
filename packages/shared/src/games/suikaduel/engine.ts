@@ -53,10 +53,12 @@ function nowTimestamp(rng?: RngProvider | (() => number)): number {
 }
 
 function clamp(v: number, min: number, max: number): number {
+  if (!Number.isFinite(v)) return min;
   return v < min ? min : v > max ? max : v;
 }
 
 export function clampSuikaTier(tier: number): SuikaFruitTier {
+  if (typeof tier !== 'number' || !Number.isFinite(tier)) return 0;
   const rounded = Math.round(tier);
   if (rounded <= 0) return 0;
   if (rounded >= SUIKA_MAX_TIER) return SUIKA_MAX_TIER;
@@ -547,7 +549,11 @@ export function applySuikaDuelAction(
 
       const mergedTier = clampSuikaTier(action.mergedTier);
       const tierDef = SUIKA_FRUIT_TIERS[mergedTier];
-      const chainCount = Math.max(1, Math.min(12, Math.round(action.chainCount ?? 1)));
+      const rawChain =
+        typeof action.chainCount === 'number' && Number.isFinite(action.chainCount)
+          ? action.chainCount
+          : 1;
+      const chainCount = Math.max(1, Math.min(12, Math.round(rawChain)));
       const computedBase = tierDef.points + Math.round((chainCount - 1) * tierDef.points * 0.25);
       const gainedPoints =
         action.points !== undefined && Number.isFinite(action.points)
