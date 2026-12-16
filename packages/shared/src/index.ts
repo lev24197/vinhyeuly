@@ -127,4 +127,8 @@ export * from './games/spades/index.js';
 export * from './games/backgammon/index.js';
 export * from './games/basketball/index.js';
 export * from './games/liarsdice/index.js';
+export * from './games/solitaireduel/index.js';
+export * from './games/ninemenmorris/index.js';
+export * from './games/doodlejump/index.js';
+export * from './games/vietriddles/index.js';
 export * from './protocol/room.js';

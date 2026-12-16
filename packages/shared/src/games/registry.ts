@@ -90,7 +90,11 @@ export type GameId =
   | 'spades'
   | 'backgammon'
   | 'basketball'
-  | 'liarsdice';
+  | 'liarsdice'
+  | 'solitaireduel'
+  | 'ninemenmorris'
+  | 'doodlejump'
+  | 'vietriddles';
 
 export const ALL_GAME_IDS: readonly GameId[] = [
   'monopoly',
@@ -185,6 +189,10 @@ export const ALL_GAME_IDS: readonly GameId[] = [
   'backgammon',
   'basketball',
   'liarsdice',
+  'solitaireduel',
+  'ninemenmorris',
+  'doodlejump',
+  'vietriddles',
 ] as const;
 
 export type GameCategory = 'card' | 'board' | 'folk' | 'arcade' | 'couple';
@@ -1801,6 +1809,74 @@ export const COUPLE_GAMES: CoupleGameMeta[] = [
     accentFrom: '#92400E',
     accentTo: '#059669',
     tags: ['Hỗ trợ 2–4 người', 'Mặt 1★ Đa Năng', 'Tâm lý Lật Tẩy'],
+  },
+  {
+    id: 'solitaireduel',
+    name: 'Xếp Bài Klondike',
+    subtitle: 'Solitaire 28 Lá Tốc Độ • Lên Quỹ & Đua Điểm',
+    description:
+      'Đua xếp bài Klondike tốc độ 28 lá (A–7) cực cuốn trên mặt bàn nỉ xanh! Ghép xen kẽ Đỏ–Đen mượt 1 chạm, đẩy bài lên 4 quỹ chất ♠ ♥ ♦ ♣ (+15đ/lá), ăn thưởng phá bàn +100đ và vượt mặt đối thủ!',
+    emoji: '🃏',
+    status: 'available',
+    playersLabel: '2 người (đấu Bot hoặc Online)',
+    durationLabel: '1 – 3 phút',
+    minPlayers: 2,
+    maxPlayers: 2,
+    category: 'card',
+    accentFrom: '#047857',
+    accentTo: '#D97706',
+    tags: ['Klondike 28 lá nhanh', 'Chạm 1 nhịp tự xếp', 'Nút Lên Quỹ & Gợi ý'],
+  },
+  {
+    id: 'ninemenmorris',
+    name: 'Cờ Chín Quân',
+    subtitle: '3 Vòng Gỗ Hoàng Gia • Tạo Cối Xay Bắt Quân & Bay Tự Do',
+    description:
+      'Trò cờ chiến thuật cổ đại trên bàn gỗ óc chó dát vàng 24 điểm giao! Lần lượt đặt 9 viên ngọc, trượt nối hàng 3 tạo Cối Xay để bắt quân đối thủ, mở khóa Bay Tự Do khi còn 3 quân!',
+    emoji: '🔷',
+    status: 'available',
+    playersLabel: '2 người (đấu Bot hoặc Online)',
+    durationLabel: '3 – 6 phút',
+    minPlayers: 2,
+    maxPlayers: 2,
+    category: 'board',
+    accentFrom: '#92400E',
+    accentTo: '#E11D48',
+    tags: ['24 nút 16 cối xay', 'Bay tự do khi còn 3 quân', 'Gợi ý nước đi'],
+  },
+  {
+    id: 'doodlejump',
+    name: 'Nhảy Mây Đôi 60fps',
+    subtitle: 'Bầu Trời Bình Minh • Lò Xo Vàng & Đua Độ Cao',
+    description:
+      'Cùng chú Gấu Bông nhún nhảy vượt từng tầng mây pastel mượt 60fps! Bật siêu cao nhờ lò xo vàng, xuyên biên trái–phải thông minh, né mây vỡ và gom sao trái tim (+30đ) để leo cao hơn người thương!',
+    emoji: '🚀',
+    status: 'available',
+    playersLabel: '2 người (đấu Bot hoặc Online)',
+    durationLabel: '1 – 2 phút',
+    minPlayers: 2,
+    maxPlayers: 2,
+    category: 'arcade',
+    accentFrom: '#EC4899',
+    accentTo: '#38BDF8',
+    tags: ['Canvas 60fps mượt', 'Lò xo vàng bật cao', 'Xuyên cạnh trái phải'],
+  },
+  {
+    id: 'vietriddles',
+    name: 'Đố Vui Dân Gian',
+    subtitle: '80 Câu Đố Việt Nam • 4 Chủ Đề & Trợ Giúp 50/50',
+    description:
+      'Kho báu 80 câu đố dân gian, trái cây, con vật và đố mẹo cười xỉu đậm chất Việt Nam trên cuộn giấy tre ấm cúng! Trả lời nối chuỗi cộng điểm thưởng, dùng trợ giúp 50/50 và cười nghiêng ngả cùng nửa kia!',
+    emoji: '🎋',
+    status: 'available',
+    playersLabel: '2 người (đấu Bot hoặc Online)',
+    durationLabel: '2 – 4 phút',
+    minPlayers: 2,
+    maxPlayers: 2,
+    category: 'folk',
+    accentFrom: '#B91C1C',
+    accentTo: '#15803D',
+    tags: ['80 câu đố Việt', '4 gói chủ đề', 'Trợ giúp 50/50'],
   },
 ];
 

@@ -51,6 +51,8 @@ import {
   type DartsState,
   type DominoAction,
   type DominoState,
+  type DoodleJumpAction,
+  type DoodleJumpState,
   type DotsBoxesAction,
   type DotsBoxesState,
   type DrawGuessAction,
@@ -107,6 +109,8 @@ import {
   type MinesweeperAction,
   type MinesweeperState,
   type MonopolyAction,
+  type NineMenMorrisAction,
+  type NineMenMorrisState,
   type NoiTuAction,
   type NoiTuState,
   type NonogramAction,
@@ -147,6 +151,8 @@ import {
   type SnakeBattleState,
   type SnakesLaddersAction,
   type SnakesLaddersState,
+  type SolitaireDuelAction,
+  type SolitaireDuelState,
   type SpaceInvadersAction,
   type SpaceInvadersState,
   type SpadesAction,
@@ -176,6 +182,8 @@ import {
   type TypingLoveState,
   type UnoAction,
   type UnoState,
+  type VietRiddlesAction,
+  type VietRiddlesState,
   type WhackAMoleAction,
   type WhackAMoleState,
   type WordleAction,
@@ -620,6 +628,26 @@ const BasketballGame = lazy(() =>
 );
 const LiarsDiceGame = lazy(() =>
   import('./components/liarsdice/LiarsDiceGame').then((m) => ({ default: m.LiarsDiceGame }))
+);
+const SolitaireDuelGame = lazy(() =>
+  import('./components/solitaireduel/SolitaireDuelGame').then((m) => ({
+    default: m.SolitaireDuelGame,
+  }))
+);
+const NineMenMorrisGame = lazy(() =>
+  import('./components/ninemenmorris/NineMenMorrisGame').then((m) => ({
+    default: m.NineMenMorrisGame,
+  }))
+);
+const DoodleJumpGame = lazy(() =>
+  import('./components/doodlejump/DoodleJumpGame').then((m) => ({
+    default: m.DoodleJumpGame,
+  }))
+);
+const VietRiddlesGame = lazy(() =>
+  import('./components/vietriddles/VietRiddlesGame').then((m) => ({
+    default: m.VietRiddlesGame,
+  }))
 );
 
 const TERMINAL_PHASES = new Set(['game_over', 'round_over', 'hand_over', 'showdown']);
@@ -1868,6 +1896,40 @@ export function App() {
             {...commonProps}
             state={snap.gameState as LiarsDiceState}
             onAction={(action: LiarsDiceAction) => t.sendAction(action as AnyGameAction)}
+          />
+        );
+      case 'solitaireduel':
+        return (
+          <SolitaireDuelGame
+            {...commonProps}
+            state={snap.gameState as SolitaireDuelState}
+            onAction={(action: SolitaireDuelAction) =>
+              t.sendAction({ ...action, playerId: action.playerId ?? playerId } as AnyGameAction)
+            }
+          />
+        );
+      case 'ninemenmorris':
+        return (
+          <NineMenMorrisGame
+            {...commonProps}
+            state={snap.gameState as NineMenMorrisState}
+            onAction={(action: NineMenMorrisAction) => t.sendAction(action as AnyGameAction)}
+          />
+        );
+      case 'doodlejump':
+        return (
+          <DoodleJumpGame
+            {...commonProps}
+            state={snap.gameState as DoodleJumpState}
+            onAction={(action: DoodleJumpAction) => t.sendAction(action as AnyGameAction)}
+          />
+        );
+      case 'vietriddles':
+        return (
+          <VietRiddlesGame
+            {...commonProps}
+            state={snap.gameState as VietRiddlesState}
+            onAction={(action: VietRiddlesAction) => t.sendAction(action as AnyGameAction)}
           />
         );
       default: {

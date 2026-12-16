@@ -876,6 +876,46 @@ import {
   type LiarsDiceSettings,
   type LiarsDiceState,
 } from './liarsdice/index.js';
+import {
+  DEFAULT_SOLITAIRE_DUEL_SETTINGS,
+  applySolitaireDuelAction,
+  createInitialSolitaireDuelState,
+  getNextSolitaireDuelBotAction,
+  getPendingSolitaireDuelBotPlayerId,
+  type SolitaireDuelAction,
+  type SolitaireDuelSettings,
+  type SolitaireDuelState,
+} from './solitaireduel/index.js';
+import {
+  DEFAULT_NINE_MEN_MORRIS_SETTINGS,
+  applyNineMenMorrisAction,
+  createInitialNineMenMorrisState,
+  getNextNineMenMorrisBotAction,
+  getPendingNineMenMorrisBotPlayerId,
+  type NineMenMorrisAction,
+  type NineMenMorrisSettings,
+  type NineMenMorrisState,
+} from './ninemenmorris/index.js';
+import {
+  DEFAULT_DOODLE_JUMP_SETTINGS,
+  applyDoodleJumpAction,
+  createInitialDoodleJumpState,
+  getNextDoodleJumpBotAction,
+  getPendingDoodleJumpBotPlayerId,
+  type DoodleJumpAction,
+  type DoodleJumpSettings,
+  type DoodleJumpState,
+} from './doodlejump/index.js';
+import {
+  DEFAULT_VIET_RIDDLES_SETTINGS,
+  applyVietRiddlesAction,
+  createInitialVietRiddlesState,
+  getNextVietRiddlesBotAction,
+  getPendingVietRiddlesBotPlayerId,
+  type VietRiddlesAction,
+  type VietRiddlesSettings,
+  type VietRiddlesState,
+} from './vietriddles/index.js';
 
 export interface GameActionResult<TState = unknown> {
   state: TState;
@@ -2852,5 +2892,79 @@ registerGameEngine<LiarsDiceState, LiarsDiceAction, LiarsDiceSettings>({
     applyLiarsDiceAction(state, action, rng),
   getNextBotAction: (state) => getNextLiarsDiceBotAction(state),
   getPendingBotPlayerId: (state) => getPendingLiarsDiceBotPlayerId(state),
+  isGameOver: (state) => state.phase === 'game_over',
+});
+
+// 93. Xếp Bài Klondike Tốc Độ (28-Card Rapid Solitaire Race)
+registerGameEngine<SolitaireDuelState, AnyGameAction, SolitaireDuelSettings>({
+  id: 'solitaireduel',
+  minPlayers: 2,
+  maxPlayers: 2,
+  getDefaultSettings: () => ({ ...DEFAULT_SOLITAIRE_DUEL_SETTINGS }),
+  createInitialState: (players, settings, rng = defaultRng) =>
+    createInitialSolitaireDuelState(players, settings, rng),
+  applyAction: (state, action, rng = defaultRng) =>
+    applySolitaireDuelAction(state, action as unknown as SolitaireDuelAction, rng),
+  getNextBotAction: (state) =>
+    getNextSolitaireDuelBotAction(state) as unknown as AnyGameAction | null,
+  getPendingBotPlayerId: (state) => getPendingSolitaireDuelBotPlayerId(state),
+  isGameOver: (state) => state.phase === 'game_over',
+});
+
+// 94. Cờ Chín Quân Hoàng Gia (Nine Men's Morris 24-Node Mill & Flying Strategy)
+registerGameEngine<NineMenMorrisState, NineMenMorrisAction, NineMenMorrisSettings>({
+  id: 'ninemenmorris',
+  minPlayers: 2,
+  maxPlayers: 2,
+  getDefaultSettings: () => ({ ...DEFAULT_NINE_MEN_MORRIS_SETTINGS }),
+  createInitialState: (players, settings, rng = defaultRng) =>
+    createInitialNineMenMorrisState(
+      players.map((p) => ({
+        id: p.id,
+        name: p.name,
+        avatarId: p.avatarId,
+        isBot: Boolean(p.isBot),
+      })),
+      settings,
+      rng
+    ),
+  applyAction: (state, action, rng = defaultRng) => {
+    const res = applyNineMenMorrisAction(state, action, rng);
+    return res.error
+      ? { ok: false, state: res.state, error: res.error }
+      : { ok: true, state: res.state };
+  },
+  getNextBotAction: (state) => getNextNineMenMorrisBotAction(state),
+  getPendingBotPlayerId: (state) => getPendingNineMenMorrisBotPlayerId(state),
+  isGameOver: (state) => state.phase === 'game_over',
+});
+
+// 95. Nhảy Mây Đôi 60fps (Dawn-to-Starlight Vertical Cloud Climber)
+registerGameEngine<DoodleJumpState, DoodleJumpAction, DoodleJumpSettings>({
+  id: 'doodlejump',
+  minPlayers: 2,
+  maxPlayers: 2,
+  getDefaultSettings: () => ({ ...DEFAULT_DOODLE_JUMP_SETTINGS }),
+  createInitialState: (players, settings, rng = defaultRng) =>
+    createInitialDoodleJumpState(players, settings, rng),
+  applyAction: (state, action, rng = defaultRng) =>
+    applyDoodleJumpAction(state, action, rng),
+  getNextBotAction: (state) => getNextDoodleJumpBotAction(state),
+  getPendingBotPlayerId: (state) => getPendingDoodleJumpBotPlayerId(state),
+  isGameOver: (state) => state.phase === 'game_over',
+});
+
+// 96. Đố Vui Dân Gian Việt Nam (80 Curated Vietnamese Folk Riddles & 50/50)
+registerGameEngine<VietRiddlesState, VietRiddlesAction, VietRiddlesSettings>({
+  id: 'vietriddles',
+  minPlayers: 2,
+  maxPlayers: 2,
+  getDefaultSettings: () => ({ ...DEFAULT_VIET_RIDDLES_SETTINGS }),
+  createInitialState: (players, settings, rng = defaultRng) =>
+    createInitialVietRiddlesState(players, settings, rng),
+  applyAction: (state, action, rng = defaultRng) =>
+    applyVietRiddlesAction(state, action, rng),
+  getNextBotAction: (state) => getNextVietRiddlesBotAction(state),
+  getPendingBotPlayerId: (state) => getPendingVietRiddlesBotPlayerId(state),
   isGameOver: (state) => state.phase === 'game_over',
 });

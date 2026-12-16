@@ -125,6 +125,17 @@ const THEME_HERO_PALETTES: Record<CoupleThemeId, HeroPalette> = {
     cssFallback:
       'radial-gradient(circle at 20% 25%, rgba(139, 92, 246, 0.3), transparent 46%), radial-gradient(circle at 82% 28%, rgba(236, 72, 153, 0.24), transparent 46%), radial-gradient(circle at 50% 85%, rgba(196, 181, 253, 0.24), transparent 52%)',
   },
+  saigon: {
+    heart: 0xd97706,
+    emissive: 0x78350f,
+    keyLight: 0xfef3c7,
+    rimLight: 0xfb923c,
+    particle: 0xfde68a,
+    accentHexCss: '#FDE68A',
+    secondaryHexCss: '#FDBA74',
+    cssFallback:
+      'radial-gradient(circle at 20% 25%, rgba(217, 119, 6, 0.3), transparent 46%), radial-gradient(circle at 82% 28%, rgba(180, 83, 9, 0.28), transparent 46%), radial-gradient(circle at 50% 85%, rgba(254, 243, 199, 0.22), transparent 52%)',
+  },
 };
 
 function createHeartGeometry(): ExtrudeGeometry {

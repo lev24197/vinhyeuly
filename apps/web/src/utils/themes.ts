@@ -5,7 +5,8 @@ export type CoupleThemeId =
   | 'matcha'
   | 'sunset'
   | 'aurora'
-  | 'lavender';
+  | 'lavender'
+  | 'saigon';
 
 export interface CoupleThemeDefinition {
   id: CoupleThemeId;
@@ -178,6 +179,27 @@ export const COUPLE_THEMES: readonly CoupleThemeDefinition[] = [
     bodyGradient:
       'radial-gradient(circle at 12% 10%, rgba(167, 139, 250, 0.24), transparent 38%), radial-gradient(circle at 88% 12%, rgba(244, 114, 182, 0.2), transparent 40%), radial-gradient(circle at 50% 100%, rgba(221, 214, 254, 0.42), transparent 52%), #F7F3FF',
   },
+  {
+    id: 'saigon',
+    name: 'Cà Phê Sữa Đá',
+    shortName: 'Sài Gòn',
+    emoji: '☕',
+    description: 'Kem sữa ấm áp & hương cà phê rang Sài Gòn',
+    isDark: false,
+    bg: '#FAF4EC',
+    surface: '#FFFFFF',
+    ink: '#24140B',
+    mutedInk: '#6D4428',
+    accentFrom: '#D97706',
+    accentTo: '#B45309',
+    border: '#E7D5BE',
+    glassBg: 'rgba(250, 244, 236, 0.82)',
+    glassBorder: 'rgba(217, 179, 130, 0.78)',
+    accentGlow: 'rgba(217, 119, 6, 0.34)',
+    cardSurface: 'rgba(255, 255, 255, 0.95)',
+    bodyGradient:
+      'radial-gradient(circle at 12% 10%, rgba(217, 119, 6, 0.18), transparent 38%), radial-gradient(circle at 88% 12%, rgba(180, 83, 9, 0.16), transparent 40%), radial-gradient(circle at 50% 100%, rgba(231, 213, 190, 0.46), transparent 52%), #FAF4EC',
+  },
 ] as const;
 
 export function isValidCoupleThemeId(value: unknown): value is CoupleThemeId {
@@ -188,7 +210,8 @@ export function isValidCoupleThemeId(value: unknown): value is CoupleThemeId {
     value === 'matcha' ||
     value === 'sunset' ||
     value === 'aurora' ||
-    value === 'lavender'
+    value === 'lavender' ||
+    value === 'saigon'
   );
 }
 
@@ -322,6 +345,10 @@ function ensureThemeOverrideStyles(): void {
     html[data-theme="lavender"] header:not([data-ui-slot="header"]) {
       background-color: rgba(247, 243, 255, 0.9) !important;
       border-color: rgba(124, 58, 237, 0.26) !important;
+    }
+    html[data-theme="saigon"] header:not([data-ui-slot="header"]) {
+      background-color: rgba(250, 244, 236, 0.92) !important;
+      border-color: rgba(180, 83, 9, 0.26) !important;
     }
   `;
   document.head.appendChild(style);

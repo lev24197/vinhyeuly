@@ -460,6 +460,26 @@ const STRESS_PROFILES: Partial<Record<string, StressProfile>> = {
     maxSteps: 260,
     getSettings: () => ({ startingDice: 4 }),
   },
+  solitaireduel: {
+    matches: 4,
+    maxSteps: 40,
+    getSettings: () => ({ durationSec: 90 }),
+  },
+  ninemenmorris: {
+    matches: 4,
+    maxSteps: 220,
+    getSettings: () => ({ allowFlying: true }),
+  },
+  doodlejump: {
+    matches: 4,
+    maxSteps: 40,
+    getSettings: () => ({ durationSec: 45 }),
+  },
+  vietriddles: {
+    matches: 4,
+    maxSteps: 40,
+    getSettings: (m) => ({ totalRounds: 8, pack: m % 2 === 0 ? 'mix' : 'folk' }),
+  },
 };
 
 // Games/phases where multiple players are explicitly permitted to submit actions simultaneously
@@ -506,15 +526,17 @@ function isSimultaneousPhase(gameId: string, state: Record<string, unknown>): bo
   if (gameId === 'pinball') return true;
   if (gameId === 'xocdia' && (phase === 'betting' || phase === 'result')) return true;
   if (gameId === 'basketball') return true;
+  if (gameId === 'solitaireduel') return true;
+  if (gameId === 'doodlejump') return true;
   return false;
 }
 
 describe('Multi-Game Dispatch Fuzz & Invariant Stress Suite', () => {
   const registeredIds = getRegisteredGameIds();
 
-  it('registers EVERY SINGLE ONE of the 92 games from ALL_GAME_IDS in dispatch.ts', () => {
-    expect(ALL_GAME_IDS.length).toBe(92);
-    expect(registeredIds.length).toBe(92);
+  it('registers EVERY SINGLE ONE of the 96 games from ALL_GAME_IDS in dispatch.ts', () => {
+    expect(ALL_GAME_IDS.length).toBe(96);
+    expect(registeredIds.length).toBe(96);
     for (const id of ALL_GAME_IDS) {
       expect(registeredIds, `Missing dispatch registration for ${id}`).toContain(id);
     }
@@ -584,7 +606,7 @@ describe('Multi-Game Dispatch Fuzz & Invariant Stress Suite', () => {
   });
 
   it(
-    'completes 368+ randomized Bot-vs-Bot stress matches across EVERY ONE of the 92 registered games with 0 stalls and valid numeric invariants',
+    'completes 384+ randomized Bot-vs-Bot stress matches across EVERY ONE of the 96 registered games with 0 stalls and valid numeric invariants',
     () => {
     let totalMatchesCompleted = 0;
 

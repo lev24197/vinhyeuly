@@ -123,6 +123,11 @@ const COVER_PALETTES: Record<string, CoverPalette> = {
   backgammon: { from: '#451A03', via: '#78350F', to: '#92400E', glow: '#FDE68A' },
   basketball: { from: '#7C2D12', via: '#EA580C', to: '#312E81', glow: '#FDE047' },
   liarsdice: { from: '#29150A', via: '#78350F', to: '#064E3B', glow: '#FDE047' },
+  // Sprint 17 (v4.9 — 96/96!)
+  solitaireduel: { from: '#022C22', via: '#047857', to: '#0F766E', glow: '#FEF08A' },
+  ninemenmorris: { from: '#29150A', via: '#5C2B14', to: '#78350F', glow: '#FDE68A' },
+  doodlejump: { from: '#1E1B4B', via: '#0284C7', to: '#FB7185', glow: '#FEF08A' },
+  vietriddles: { from: '#7F1D1D', via: '#9A3412', to: '#B45309', glow: '#FEF08A' },
 };
 
 function MiniCardSvg({
@@ -3547,6 +3552,225 @@ function renderGameArtwork(gameId: string): ReactNode {
           {/* Golden Wild Sparkles */}
           <polygon points="164,34 166.2,39.5 172,39.5 167.4,43 169,48.5 164,45.2 159,48.5 160.6,43 156,39.5 161.8,39.5" fill="#FEF08A" />
           <circle cx="52" cy="64" r="3" fill="#FDE047" />
+        </g>
+      );
+
+    case 'solitaireduel':
+      return (
+        <g>
+          {/* Crisp Emerald Klondike Felt Table Line */}
+          <rect x="26" y="12" width="268" height="116" rx="16" fill="#064E3B" fillOpacity="0.62" stroke="#34D399" strokeOpacity="0.45" strokeWidth="1.8" />
+
+          {/* Top Left Face-Down Stock Pile */}
+          <g transform="translate(58 42)">
+            <rect x="-17" y="-23" width="34" height="46" rx="5" fill="#881337" stroke="#FDE68A" strokeWidth="1.6" />
+            <rect x="-12" y="-18" width="24" height="36" rx="3.5" fill="none" stroke="#FDE68A" strokeOpacity="0.6" strokeWidth="1" />
+            <polygon points="0,-7 5,0 0,7 -5,0" fill="#FDE68A" />
+          </g>
+
+          {/* Top Right Suit Foundation Slots (♠ ♥ ♦ ♣) with Gleaming A♥ */}
+          {[
+            { x: 170, suit: '♠', red: false, active: false },
+            { x: 208, suit: '♥', red: true, active: true },
+            { x: 246, suit: '♦', red: true, active: false },
+            { x: 280, suit: '♣', red: false, active: false },
+          ].map((slot, i) =>
+            slot.active ? (
+              <g key={`sf-${i}`} transform={`translate(${slot.x} 42)`}>
+                <rect x="-18" y="-24" width="36" height="48" rx="6" fill="#FFFDF9" stroke="#FACC15" strokeWidth="2.4" />
+                <text x="-12" y="-10" fontSize="11" fontWeight="900" fill="#DC2626">A</text>
+                <text x="0" y="10" textAnchor="middle" fontSize="20" fill="#DC2626">♥</text>
+              </g>
+            ) : (
+              <g key={`sf-${i}`} transform={`translate(${slot.x} 42)`}>
+                <rect x="-16" y="-22" width="32" height="44" rx="5.5" fill="#022C22" fillOpacity="0.45" stroke="#6EE7B7" strokeOpacity="0.55" strokeWidth="1.4" strokeDasharray="4 3" />
+                <text x="0" y="6" textAnchor="middle" fontSize="16" fill={slot.red ? '#FDA4AF' : '#A7F3D0'} fillOpacity="0.65">
+                  {slot.suit}
+                </text>
+              </g>
+            ),
+          )}
+
+          {/* Center-Left Cascading Alternating-Color Klondike Tableau Run (7♠ -> 6♥ -> 5♣) */}
+          <g transform="translate(114 48)">
+            <rect x="-19" y="-22" width="38" height="48" rx="5.5" fill="#FFFDF9" stroke="#CBD5E1" strokeWidth="1.6" />
+            <text x="-13" y="-9" fontSize="11" fontWeight="900" fill="#0F172A">7♠</text>
+          </g>
+          <g transform="translate(114 68)">
+            <rect x="-19" y="-22" width="38" height="48" rx="5.5" fill="#FFFDF9" stroke="#FDA4AF" strokeWidth="1.8" />
+            <text x="-13" y="-9" fontSize="11" fontWeight="900" fill="#DC2626">6♥</text>
+          </g>
+          <g transform="translate(114 88)">
+            <rect x="-19" y="-22" width="38" height="48" rx="5.5" fill="#FFFDF9" stroke="#FDE047" strokeWidth="2.2" />
+            <text x="-13" y="-9" fontSize="11" fontWeight="900" fill="#0F172A">5♣</text>
+            <text x="0" y="13" textAnchor="middle" fontSize="20" fill="#0F172A">♣</text>
+          </g>
+
+          {/* Speed Race Arc Arrow to Foundation */}
+          <path d="M138 86 Q180 96 206 72" fill="none" stroke="#FEF08A" strokeWidth="2.4" strokeDasharray="5 4" strokeLinecap="round" />
+          <polygon points="208,68 200,72 206,77" fill="#FEF08A" />
+
+          {/* Golden Speed Star Sparkles */}
+          <polygon points="256,96 258.5,102 265,102 259.8,105.8 261.8,112 256,108.2 250.2,112 252.2,105.8 247,102 253.5,102" fill="#FEF08A" />
+          <circle cx="54" cy="104" r="3" fill="#6EE7B7" />
+        </g>
+      );
+
+    case 'ninemenmorris':
+      return (
+        <g>
+          {/* Carved Royal Walnut Square Morris Board */}
+          <rect x="92" y="10" width="136" height="120" rx="14" fill="#3B1A0D" stroke="#FDE68A" strokeWidth="2.6" />
+
+          {/* 3 Concentric Golden Morris Squares */}
+          <rect x="108" y="22" width="104" height="96" fill="none" stroke="#F59E0B" strokeWidth="2.2" />
+          <rect x="126" y="38" width="68" height="64" fill="none" stroke="#F59E0B" strokeWidth="2" />
+          <rect x="144" y="54" width="32" height="32" fill="none" stroke="#F59E0B" strokeWidth="1.8" />
+
+          {/* 4 Midpoint Cross Bridges */}
+          <line x1="160" y1="22" x2="160" y2="54" stroke="#F59E0B" strokeWidth="2" />
+          <line x1="160" y1="86" x2="160" y2="118" stroke="#F59E0B" strokeWidth="2" />
+          <line x1="108" y1="70" x2="144" y2="70" stroke="#F59E0B" strokeWidth="2" />
+          <line x1="176" y1="70" x2="212" y2="70" stroke="#F59E0B" strokeWidth="2" />
+
+          {/* Glowing Golden 3-in-a-Row Mill Beam (Top Outer Ring) */}
+          <line x1="108" y1="22" x2="212" y2="22" stroke="#FEF08A" strokeWidth="6" strokeOpacity="0.65" strokeLinecap="round" />
+          <line x1="108" y1="22" x2="212" y2="22" stroke="#FFFFFF" strokeWidth="2.2" strokeLinecap="round" />
+
+          {/* Empty Corner Junction Dots */}
+          {[
+            [108, 118], [160, 118], [212, 118], [126, 102], [194, 38], [144, 54], [176, 86],
+          ].map(([nx, ny], i) => (
+            <circle key={`mn-${i}`} cx={nx} cy={ny} r="3.2" fill="#FEF3C7" />
+          ))}
+
+          {/* Glossy Rose Gems (3-in-a-Row Mill on Top + Cross Gem) */}
+          {[
+            [108, 22], [160, 22], [212, 22], [144, 86], [194, 70],
+          ].map(([gx, gy], i) => (
+            <g key={`mr-${i}`}>
+              <circle cx={gx} cy={gy} r="7.5" fill="#F43F5E" stroke="#FEF08A" strokeWidth="2" />
+              <circle cx={gx - 2.2} cy={gy - 2.2} r="2.2" fill="#FFFFFF" fillOpacity="0.7" />
+            </g>
+          ))}
+
+          {/* Opposing Glossy Cyan Gems (with Pulsing Capture Ring on Bottom-Right Mid) */}
+          {[
+            [126, 38], [126, 70], [176, 54], [194, 102],
+          ].map(([gx, gy], i) => (
+            <g key={`mc-${i}`}>
+              {i === 3 && (
+                <circle cx={gx} cy={gy} r="12" fill="none" stroke="#FB7185" strokeWidth="2" strokeDasharray="3 2" />
+              )}
+              <circle cx={gx} cy={gy} r="7.5" fill="#06B6D4" stroke="#E0F2FE" strokeWidth="2" />
+              <circle cx={gx - 2.2} cy={gy - 2.2} r="2.2" fill="#FFFFFF" fillOpacity="0.7" />
+            </g>
+          ))}
+
+          {/* Side Sparkles */}
+          <polygon points="56,42 58.5,48 65,48 59.8,51.8 61.8,58 56,54.2 50.2,58 52.2,51.8 47,48 53.5,48" fill="#FEF08A" />
+          <polygon points="264,84 266.2,89.5 272,89.5 267.4,93 269,98.5 264,95.2 259,98.5 260.6,93 256,89.5 261.8,89.5" fill="#FDA4AF" />
+        </g>
+      );
+
+    case 'doodlejump':
+      return (
+        <g>
+          {/* Pastel Clouds at Multiple Altitudes */}
+          <g transform="translate(76 96)">
+            <rect x="-28" y="-8" width="56" height="16" rx="8" fill="#FFFFFF" stroke="#BAE6FD" strokeWidth="2" />
+            <circle cx="-12" cy="-7" r="9" fill="#FFFFFF" />
+            <circle cx="8" cy="-8" r="10" fill="#FFFFFF" />
+          </g>
+          <g transform="translate(244 74)">
+            <rect x="-26" y="-7" width="52" height="14" rx="7" fill="#7DD3FC" stroke="#E0F2FE" strokeWidth="1.8" />
+          </g>
+
+          {/* Center Golden Spring Trampoline Cloud */}
+          <g transform="translate(160 112)">
+            <rect x="-34" y="-8" width="68" height="16" rx="8" fill="#FFFBEB" stroke="#FACC15" strokeWidth="2.2" />
+            {/* Coiled Golden Spring */}
+            <path d="M-12 -8 L12 -13 L-12 -18 L12 -23" fill="none" stroke="#F59E0B" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" />
+            <rect x="-15" y="-26" width="30" height="5" rx="2.5" fill="#FDE047" stroke="#B45309" strokeWidth="1.2" />
+          </g>
+
+          {/* Motion Upward Bounce Streaks */}
+          <line x1="142" y1="74" x2="142" y2="90" stroke="#FEF08A" strokeWidth="2.2" strokeLinecap="round" strokeOpacity="0.8" />
+          <line x1="178" y1="74" x2="178" y2="90" stroke="#FEF08A" strokeWidth="2.2" strokeLinecap="round" strokeOpacity="0.8" />
+
+          {/* Adorable Bouncing Bear Jumper Mid-Air */}
+          <g transform="translate(160 52)">
+            {/* Ears */}
+            <circle cx="-14" cy="-16" r="7" fill="#D97706" stroke="#FEF3C7" strokeWidth="1.8" />
+            <circle cx="14" cy="-16" r="7" fill="#D97706" stroke="#FEF3C7" strokeWidth="1.8" />
+            <circle cx="-14" cy="-16" r="3.5" fill="#FDE68A" />
+            <circle cx="14" cy="-16" r="3.5" fill="#FDE68A" />
+            {/* Bear Body & Head */}
+            <ellipse cx="0" cy="4" rx="18" ry="20" fill="#F59E0B" stroke="#FFFBEB" strokeWidth="2.2" />
+            <ellipse cx="0" cy="10" rx="11" ry="10" fill="#FEF3C7" />
+            {/* Cute Face */}
+            <circle cx="-6" cy="-4" r="2.4" fill="#1E1B4B" />
+            <circle cx="6" cy="-4" r="2.4" fill="#1E1B4B" />
+            <circle cx="-10" cy="1" r="3" fill="#FB7185" fillOpacity="0.6" />
+            <circle cx="10" cy="1" r="3" fill="#FB7185" fillOpacity="0.6" />
+            <ellipse cx="0" cy="0" rx="3" ry="2" fill="#451A03" />
+            {/* Little Jumping Paws */}
+            <circle cx="-10" cy="23" r="4.5" fill="#B45309" />
+            <circle cx="10" cy="23" r="4.5" fill="#B45309" />
+          </g>
+
+          {/* Floating Golden Heart Star Bonus (+30) */}
+          <g transform="translate(228 34)">
+            <polygon points="0,-13 3.6,-4.2 13,-4.2 5.4,1.6 8.2,10.8 0,5.2 -8.2,10.8 -5.4,1.6 -13,-4.2 -3.6,-4.2" fill="#FDE047" stroke="#FFFFFF" strokeWidth="1.6" />
+          </g>
+          <circle cx="74" cy="36" r="3" fill="#FEF9C3" />
+          <circle cx="96" cy="52" r="2.2" fill="#FFFFFF" />
+        </g>
+      );
+
+    case 'vietriddles':
+      return (
+        <g>
+          {/* Unfurled Bamboo-Parchment Vietnamese Folk Scroll */}
+          <rect x="74" y="22" width="172" height="96" rx="8" fill="#FEF3C7" stroke="#D97706" strokeWidth="2.6" />
+          <rect x="82" y="30" width="156" height="80" rx="4" fill="none" stroke="#B91C1C" strokeOpacity="0.4" strokeWidth="1.4" />
+          {/* Left & Right Carved Wooden Scroll Rollers */}
+          <rect x="62" y="14" width="14" height="112" rx="7" fill="#78350F" stroke="#FDE68A" strokeWidth="2" />
+          <rect x="244" y="14" width="14" height="112" rx="7" fill="#78350F" stroke="#FDE68A" strokeWidth="2" />
+
+          {/* Decorative Poetic Verse Lines on Left of Scroll */}
+          <line x1="94" y1="50" x2="146" y2="50" stroke="#92400E" strokeOpacity="0.55" strokeWidth="3.2" strokeLinecap="round" />
+          <line x1="94" y1="64" x2="138" y2="64" stroke="#92400E" strokeOpacity="0.45" strokeWidth="3.2" strokeLinecap="round" />
+          <line x1="94" y1="78" x2="144" y2="78" stroke="#92400E" strokeOpacity="0.55" strokeWidth="3.2" strokeLinecap="round" />
+          <line x1="94" y1="92" x2="128" y2="92" stroke="#92400E" strokeOpacity="0.4" strokeWidth="3.2" strokeLinecap="round" />
+
+          {/* Gleaming Crimson-Gold '?' Imperial Riddle Seal */}
+          <g transform="translate(192 70)">
+            <circle cx="0" cy="0" r="28" fill="#B91C1C" stroke="#FDE047" strokeWidth="3" />
+            <circle cx="0" cy="0" r="21" fill="none" stroke="#FEF08A" strokeOpacity="0.7" strokeWidth="1.4" strokeDasharray="4 3" />
+            <text x="0" y="11" textAnchor="middle" fontSize="32" fontWeight="900" fill="#FEF9C3">?</text>
+          </g>
+
+          {/* Glowing Mini Red Lantern (Top Left) */}
+          <g transform="translate(40 44)">
+            <line x1="0" y1="-26" x2="0" y2="-14" stroke="#FDE047" strokeWidth="2" />
+            <ellipse cx="0" cy="0" rx="13" ry="15" fill="#DC2626" stroke="#FDE047" strokeWidth="2" />
+            <ellipse cx="0" cy="0" rx="6" ry="15" fill="none" stroke="#FDE047" strokeOpacity="0.65" strokeWidth="1.2" />
+            <rect x="-6" y="-17" width="12" height="4" rx="1.5" fill="#F59E0B" />
+            <rect x="-6" y="13" width="12" height="4" rx="1.5" fill="#F59E0B" />
+            <line x1="0" y1="17" x2="0" y2="27" stroke="#FDE047" strokeWidth="2" />
+          </g>
+
+          {/* Floating Soft Pink Lotus Petals (Right) */}
+          <g transform="translate(282 92)">
+            <ellipse cx="0" cy="-6" rx="6" ry="12" fill="#FDA4AF" stroke="#FFF1F2" strokeWidth="1.2" />
+            <ellipse cx="-8" cy="0" rx="5.5" ry="10" transform="rotate(-32 -8 0)" fill="#F43F5E" stroke="#FFF1F2" strokeWidth="1.2" />
+            <ellipse cx="8" cy="0" rx="5.5" ry="10" transform="rotate(32 8 0)" fill="#F43F5E" stroke="#FFF1F2" strokeWidth="1.2" />
+            <circle cx="0" cy="2" r="4" fill="#FDE047" />
+          </g>
+
+          {/* Golden Folk Sparkle */}
+          <polygon points="278,34 280.2,39.5 286,39.5 281.4,43 283,48.5 278,45.2 273,48.5 274.6,43 270,39.5 275.8,39.5" fill="#FEF08A" />
         </g>
       );
 
