@@ -103,6 +103,11 @@ const COVER_PALETTES: Record<string, CoverPalette> = {
   bowling2d: { from: '#1E1B4B', via: '#9F1239', to: '#D97706', glow: '#FEF08A' },
   tanks2d: { from: '#7C2D12', via: '#9F1239', to: '#1E1B4B', glow: '#FDE047' },
   colormatch: { from: '#4C1D95', via: '#EC4899', to: '#06B6D4', glow: '#FEF9C3' },
+  // Sprint 13 (v4.5 CENTURY — 80/80!)
+  pikachuconnect: { from: '#9F1239', via: '#F59E0B', to: '#EC4899', glow: '#FEF08A' },
+  plinko: { from: '#0F172A', via: '#4C1D95', to: '#BE185D', glow: '#FDE047' },
+  miniracer: { from: '#0F172A', via: '#1E293B', to: '#9F1239', glow: '#38BDF8' },
+  typinglove: { from: '#881337', via: '#DB2777', to: '#F59E0B', glow: '#FEF9C3' },
 };
 
 function MiniCardSvg({
@@ -2615,6 +2620,208 @@ function renderGameArtwork(gameId: string): ReactNode {
           {/* Brain Sparkle Stars */}
           <polygon points="282,36 284.5,42 291,42 285.8,45.8 287.8,52 282,48.2 276.2,52 278.2,45.8 273,42 279.5,42" fill="#FEF08A" />
           <circle cx="34" cy="48" r="3" fill="#67E8F9" />
+        </g>
+      );
+
+    case 'pikachuconnect':
+      return (
+        <g>
+          {/* Cozy pastel pair-matching tray */}
+          <rect x="52" y="24" width="216" height="96" rx="14" fill="#4C0519" fillOpacity="0.45" stroke="#FEF08A" strokeOpacity="0.6" strokeWidth="2" />
+
+          {/* Glowing 3-Segment Outer-Border Lightning Connector Path linking two matched tiles */}
+          <polyline
+            points="82,46 82,14 238,14 238,94"
+            fill="none"
+            stroke="#FACC15"
+            strokeOpacity="0.38"
+            strokeWidth="8"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+          <polyline
+            points="82,46 82,14 238,14 238,94"
+            fill="none"
+            stroke="#FEF08A"
+            strokeWidth="3.2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+
+          {/* 4x2 Cute Pastel Sweet/Fruit Tiles */}
+          {[
+            { x: 64, y: 34, matched: true, bg: '#FFF1F2', dot: '#E11D48', kind: 'heart' },
+            { x: 116, y: 34, matched: false, bg: '#FFFBEB', dot: '#F59E0B', kind: 'star' },
+            { x: 168, y: 34, matched: false, bg: '#ECFEFF', dot: '#06B6D4', kind: 'diamond' },
+            { x: 220, y: 34, matched: false, bg: '#F0FDF4', dot: '#10B981', kind: 'circle' },
+            { x: 64, y: 78, matched: false, bg: '#F0FDF4', dot: '#10B981', kind: 'circle' },
+            { x: 116, y: 78, matched: false, bg: '#ECFEFF', dot: '#06B6D4', kind: 'diamond' },
+            { x: 168, y: 78, matched: false, bg: '#FFFBEB', dot: '#F59E0B', kind: 'star' },
+            { x: 220, y: 78, matched: true, bg: '#FFF1F2', dot: '#E11D48', kind: 'heart' },
+          ].map((tile, idx) => (
+            <g key={`pk-${idx}`} transform={`translate(${tile.x} ${tile.y})`}>
+              <rect
+                x="0"
+                y="0"
+                width="36"
+                height="32"
+                rx="8"
+                fill={tile.bg}
+                stroke={tile.matched ? '#FACC15' : '#FDA4AF'}
+                strokeWidth={tile.matched ? 2.6 : 1.5}
+              />
+              {tile.kind === 'heart' && (
+                <path d="M18 24 C10 18 10 10 14.5 9.5 C16.5 9.2 17.5 10.6 18 11.8 C18.5 10.6 19.5 9.2 21.5 9.5 C26 10 26 18 18 24 Z" fill={tile.dot} />
+              )}
+              {tile.kind === 'star' && (
+                <polygon points="18,7 20.5,13 27,13 22,17 24,24 18,20 12,24 14,17 9,13 15.5,13" fill={tile.dot} />
+              )}
+              {tile.kind === 'diamond' && (
+                <polygon points="18,7 26,16 18,25 10,16" fill={tile.dot} />
+              )}
+              {tile.kind === 'circle' && (
+                <circle cx="18" cy="16" r="8" fill={tile.dot} />
+              )}
+            </g>
+          ))}
+          <circle cx="160" cy="14" r="4" fill="#FEF08A" />
+        </g>
+      );
+
+    case 'plinko':
+      return (
+        <g>
+          {/* Neon Velvet Peg-Board Frame */}
+          <rect x="64" y="8" width="192" height="124" rx="14" fill="#090D1F" fillOpacity="0.86" stroke="#C084FC" strokeWidth="2.2" />
+
+          {/* Triangular Peg Pyramid (5 sleek rows) */}
+          {[0, 1, 2, 3, 4].map((row) =>
+            Array.from({ length: row + 3 }, (_, col) => {
+              const colsInRow = row + 3;
+              const spacing = 22;
+              const startX = 160 - ((colsInRow - 1) * spacing) / 2;
+              const px = startX + col * spacing;
+              const py = 24 + row * 17;
+              const lit = (row === 1 && col === 2) || (row === 3 && col === 3);
+              return (
+                <circle
+                  key={`peg-${row}-${col}`}
+                  cx={px}
+                  cy={py}
+                  r={lit ? 4.2 : 3}
+                  fill={lit ? '#FEF08A' : '#38BDF8'}
+                  stroke="#FFFFFF"
+                  strokeOpacity={lit ? 0.95 : 0.45}
+                  strokeWidth="1"
+                />
+              );
+            }),
+          )}
+
+          {/* Bouncing Dotted Trail + Glowing Rose Plinko Marble */}
+          <polyline
+            points="160,12 171,41 160,58 171,75 160,96"
+            fill="none"
+            stroke="#FDA4AF"
+            strokeWidth="2.2"
+            strokeDasharray="3 3"
+          />
+          <g transform="translate(160 72)">
+            <circle cx="0" cy="0" r="8.5" fill="#F43F5E" stroke="#FFE4E6" strokeWidth="2" />
+            <circle cx="-2.5" cy="-2.8" r="2.2" fill="#FFFFFF" fillOpacity="0.8" />
+          </g>
+
+          {/* 5 Bottom Multiplier Buckets with Glowing Center 10x Jackpot */}
+          {[
+            { x: 76, label: '2×', bg: '#3B82F6', rim: '#BFDBFE', ink: '#FFFFFF' },
+            { x: 110, label: '5×', bg: '#EC4899', rim: '#FBCFE8', ink: '#FFFFFF' },
+            { x: 144, label: '10×', bg: '#FACC15', rim: '#FEF9C3', ink: '#78350F' },
+            { x: 178, label: '5×', bg: '#EC4899', rim: '#FBCFE8', ink: '#FFFFFF' },
+            { x: 212, label: '2×', bg: '#3B82F6', rim: '#BFDBFE', ink: '#FFFFFF' },
+          ].map((b, idx) => (
+            <g key={`bk-${idx}`} transform={`translate(${b.x} 102)`}>
+              <rect x="0" y="0" width="32" height="22" rx="6" fill={b.bg} stroke={b.rim} strokeWidth={idx === 2 ? 2.2 : 1.4} />
+              <text x="16" y="15" textAnchor="middle" fontSize="10.5" fontWeight="900" fill={b.ink}>{b.label}</text>
+            </g>
+          ))}
+        </g>
+      );
+
+    case 'miniracer':
+      return (
+        <g>
+          {/* Neon Stadium Drift Circuit Asphalt */}
+          <rect x="28" y="14" width="264" height="112" rx="54" fill="#1E293B" stroke="#FB7185" strokeWidth="4.5" />
+          <rect x="34" y="20" width="252" height="100" rx="48" fill="none" stroke="#FFFFFF" strokeOpacity="0.35" strokeWidth="2" strokeDasharray="10 10" />
+          {/* Inner Stadium Grass Island */}
+          <rect x="86" y="46" width="148" height="48" rx="24" fill="#065F46" stroke="#38BDF8" strokeWidth="3" />
+
+          {/* Checkered Start / Finish Line */}
+          {[0, 1, 2, 3, 4].map((row) => (
+            <rect
+              key={`chk-${row}`}
+              x="156"
+              y={16 + row * 5.6}
+              width="8"
+              height="5.6"
+              fill={row % 2 === 0 ? '#FFFFFF' : '#0F172A'}
+            />
+          ))}
+
+          {/* Golden Speed Boost Chevrons */}
+          <polyline points="196,104 204,110 196,116" fill="none" stroke="#FACC15" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
+          <polyline points="206,104 214,110 206,116" fill="none" stroke="#FEF08A" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
+
+          {/* Rose Drift Kart (top straightaway with Nitro flame!) */}
+          <g transform="translate(122 31)">
+            <polygon points="-14,-4 -26,0 -14,4" fill="#FACC15" />
+            <rect x="-14" y="-8" width="28" height="16" rx="5" fill="#F43F5E" stroke="#FFE4E6" strokeWidth="1.8" />
+            <rect x="-4" y="-5" width="10" height="10" rx="3" fill="#0F172A" />
+            <circle cx="0" cy="0" r="3" fill="#FEF08A" />
+          </g>
+
+          {/* Cyan Drift Kart (bottom straightaway curving right!) */}
+          <g transform="translate(154 110)">
+            <polygon points="-14,-4 -26,0 -14,4" fill="#38BDF8" />
+            <rect x="-14" y="-8" width="28" height="16" rx="5" fill="#06B6D4" stroke="#ECFEFF" strokeWidth="1.8" />
+            <rect x="-4" y="-5" width="10" height="10" rx="3" fill="#0F172A" />
+            <circle cx="0" cy="0" r="3" fill="#FFFFFF" />
+          </g>
+        </g>
+      );
+
+    case 'typinglove':
+      return (
+        <g>
+          {/* Dreamy Cream-and-Gold Poetry Letter Card */}
+          <rect x="44" y="16" width="232" height="108" rx="16" fill="#FFFBEB" stroke="#FDE047" strokeWidth="2.6" />
+          <rect x="52" y="24" width="216" height="92" rx="11" fill="none" stroke="#FDA4AF" strokeWidth="1.4" strokeDasharray="5 4" />
+
+          {/* Top Floating Vietnamese Love Poetry Word Chips */}
+          {[
+            { x: 64, w: 46, text: 'Anh', bg: '#10B981', ink: '#FFFFFF' },
+            { x: 116, w: 44, text: 'yêu', bg: '#10B981', ink: '#FFFFFF' },
+            { x: 166, w: 42, text: 'em', bg: '#F43F5E', ink: '#FFFFFF' },
+            { x: 214, w: 46, text: 'mãi!', bg: '#FDE68A', ink: '#9F1239' },
+          ].map((chip, idx) => (
+            <g key={`tl-${idx}`} transform={`translate(${chip.x} 38)`}>
+              <rect x="0" y="0" width={chip.w} height="26" rx="8" fill={chip.bg} />
+              <text x={chip.w / 2} y="17" textAnchor="middle" fontSize="12" fontWeight="900" fill={chip.ink}>
+                {chip.text}
+              </text>
+            </g>
+          ))}
+
+          {/* Bottom Typing Cursor Line + Glowing Crimson Heart Seal */}
+          <rect x="74" y="78" width="126" height="24" rx="8" fill="#FFE4E6" stroke="#FB7185" strokeWidth="1.6" />
+          <text x="128" y="94" textAnchor="middle" fontSize="11.5" fontWeight="900" fill="#9F1239">100 WPM · ♥</text>
+          <rect x="176" y="83" width="2.4" height="14" rx="1" fill="#E11D48" />
+
+          <g transform="translate(228 90)">
+            <circle cx="0" cy="0" r="15" fill="#E11D48" stroke="#FEF08A" strokeWidth="2.2" />
+            <path d="M0 7 C-7 2 -7 -5 -3 -5.5 C-1.3 -5.7 -0.4 -4.5 0 -3.5 C0.4 -4.5 1.3 -5.7 3 -5.5 C7 -5 7 2 0 7 Z" fill="#FFFFFF" />
+          </g>
+          <polygon points="274,24 276.5,30 283,30 277.8,33.8 279.8,40 274,36.2 268.2,40 270.2,33.8 265,30 271.5,30" fill="#FEF08A" />
         </g>
       );
 

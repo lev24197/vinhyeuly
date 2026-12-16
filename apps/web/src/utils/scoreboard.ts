@@ -176,6 +176,9 @@ function normalizeGameId(gameId: string): string {
   if (cleaned === 'bowling-2d') return 'bowling2d';
   if (cleaned === 'tanks-2d') return 'tanks2d';
   if (cleaned === 'color-match') return 'colormatch';
+  if (cleaned === 'pikachu-connect') return 'pikachuconnect';
+  if (cleaned === 'mini-racer') return 'miniracer';
+  if (cleaned === 'typing-love') return 'typinglove';
   return cleaned;
 }
 
@@ -1158,6 +1161,43 @@ export function getScoreboardSummary(data: ScoreboardData): ScoreboardSummary {
       title: 'Chinh Phục Cúp Tuần Đôi Ta',
       description: 'Nhận thưởng Nhiệm Vụ Tuần hoặc cán mốc 60 trận đấu cùng nhau',
       unlocked: hasSocialWeeklyChallenge() || totalMatches >= 60,
+    },
+    {
+      id: 'pikachuconnect_master',
+      emoji: '🔗',
+      title: 'Bậc Thầy Nối Hình',
+      description: 'Giành chiến thắng một ván Nối Hình Pikachu Đôi',
+      unlocked: gamesWonSet.has('pikachuconnect'),
+    },
+    {
+      id: 'plinko_jackpot',
+      emoji: '🎰',
+      title: 'Cao Thủ Thả Bi 10×',
+      description: 'Giành chiến thắng một trận Thả Bi May Mắn Plinko 60fps',
+      unlocked: gamesWonSet.has('plinko'),
+    },
+    {
+      id: 'miniracer_champion',
+      emoji: '🏎️',
+      title: 'Tay Đua Drift Số 1',
+      description: 'Cán đích đầu tiên một chặng Đua Xe Drift Mini 60fps',
+      unlocked: gamesWonSet.has('miniracer'),
+    },
+    {
+      id: 'typinglove_poet',
+      emoji: '⌨️',
+      title: 'Thi Sĩ Tình Yêu',
+      description: 'Giành chiến thắng một trận Đua Gõ Thơ Tình',
+      unlocked: gamesWonSet.has('typinglove'),
+    },
+    {
+      id: 'century_legend_80',
+      emoji: '👑',
+      title: 'Huyền Thoại 80 Trò Chơi',
+      description: 'Trải nghiệm 30+ trò chơi khác nhau hoặc thắng 40+ trận trong Bộ Sưu Tập 80 Game',
+      unlocked:
+        uniqueGamesPlayed.length >= 30 ||
+        players.reduce((sum, p) => sum + p.wins, 0) >= 40,
     },
   ];
 

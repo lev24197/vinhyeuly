@@ -84,6 +84,8 @@ import {
   type MiniGoState,
   type MiniGolfAction,
   type MiniGolfState,
+  type MiniRacerAction,
+  type MiniRacerState,
   type MiniSoccerAction,
   type MiniSoccerState,
   type MinesweeperAction,
@@ -98,7 +100,11 @@ import {
   type PartialGameSettings,
   type PhomAction,
   type PhomState,
+  type PikachuConnectAction,
+  type PikachuConnectState,
   type PlayerProfile,
+  type PlinkoAction,
+  type PlinkoState,
   type PokerAction,
   type PokerState,
   type PongAction,
@@ -144,6 +150,8 @@ import {
   type TransportMode,
   type TruthOrDareAction,
   type TruthOrDareState,
+  type TypingLoveAction,
+  type TypingLoveState,
   type UnoAction,
   type UnoState,
   type WhackAMoleAction,
@@ -527,6 +535,20 @@ const Tanks2DGame = lazy(() =>
 );
 const ColorMatchGame = lazy(() =>
   import('./components/colormatch/ColorMatchGame').then((m) => ({ default: m.ColorMatchGame }))
+);
+const PikachuConnectGame = lazy(() =>
+  import('./components/pikachuconnect/PikachuConnectGame').then((m) => ({
+    default: m.PikachuConnectGame,
+  }))
+);
+const PlinkoGame = lazy(() =>
+  import('./components/plinko/PlinkoGame').then((m) => ({ default: m.PlinkoGame }))
+);
+const MiniRacerGame = lazy(() =>
+  import('./components/miniracer/MiniRacerGame').then((m) => ({ default: m.MiniRacerGame }))
+);
+const TypingLoveGame = lazy(() =>
+  import('./components/typinglove/TypingLoveGame').then((m) => ({ default: m.TypingLoveGame }))
 );
 
 const TERMINAL_PHASES = new Set(['game_over', 'round_over', 'hand_over', 'showdown']);
@@ -1636,6 +1658,40 @@ export function App() {
             {...commonProps}
             state={snap.gameState as ColorMatchState}
             onAction={(action: ColorMatchAction) => t.sendAction(action as AnyGameAction)}
+          />
+        );
+      case 'pikachuconnect':
+        return (
+          <PikachuConnectGame
+            {...commonProps}
+            state={snap.gameState as PikachuConnectState}
+            onAction={(action: PikachuConnectAction) =>
+              t.sendAction({ ...action, playerId: action.playerId ?? playerId } as AnyGameAction)
+            }
+          />
+        );
+      case 'plinko':
+        return (
+          <PlinkoGame
+            {...commonProps}
+            state={snap.gameState as PlinkoState}
+            onAction={(action: PlinkoAction) => t.sendAction(action as AnyGameAction)}
+          />
+        );
+      case 'miniracer':
+        return (
+          <MiniRacerGame
+            {...commonProps}
+            state={snap.gameState as MiniRacerState}
+            onAction={(action: MiniRacerAction) => t.sendAction(action as AnyGameAction)}
+          />
+        );
+      case 'typinglove':
+        return (
+          <TypingLoveGame
+            {...commonProps}
+            state={snap.gameState as TypingLoveState}
+            onAction={(action: TypingLoveAction) => t.sendAction(action as AnyGameAction)}
           />
         );
       default: {

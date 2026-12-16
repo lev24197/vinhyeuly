@@ -31,21 +31,21 @@ export default defineConfig({
               return 'shared-cards';
             }
             if (
-              /\/packages\/shared\/src\/games\/(monopoly|caro|ludo|battleship|connect4|chess|xiangqi|othello|checkers|oanquan|sudokuduel|slidingpuzzle|jungleshowdown|mancala|hexconnect|minigo|mastermind)\//.test(
+              /\/packages\/shared\/src\/games\/(monopoly|caro|ludo|battleship|connect4|chess|xiangqi|othello|checkers|oanquan|sudokuduel|slidingpuzzle|jungleshowdown|mancala|hexconnect|minigo|mastermind|pikachuconnect)\//.test(
                 normalized
               )
             ) {
               return 'shared-boards';
             }
             if (
-              /\/packages\/shared\/src\/games\/(baucua|taixiu|snakesladders|yahtzee|airhockey|billiards|pong|minesweeper|dotsboxes|minisoccer|tetrisduel|bubbleshooter|snakebattle|suikaduel|darts|whackamole|flappyduel|simonsays|reactionduel|brickbreaker|rpsls|archeryduel|heartcatcher|spaceinvaders|stacktower|minigolf|bowling2d|tanks2d)\//.test(
+              /\/packages\/shared\/src\/games\/(baucua|taixiu|snakesladders|yahtzee|airhockey|billiards|pong|minesweeper|dotsboxes|minisoccer|tetrisduel|bubbleshooter|snakebattle|suikaduel|darts|whackamole|flappyduel|simonsays|reactionduel|brickbreaker|rpsls|archeryduel|heartcatcher|spaceinvaders|stacktower|minigolf|bowling2d|tanks2d|plinko|miniracer)\//.test(
                 normalized
               )
             ) {
               return 'shared-folk-arcade';
             }
             if (
-              /\/packages\/shared\/src\/games\/(drawguess|couplequiz|memory|hangman|noitu|game2048|truthordare|lovematch|rhythmtap|wordle|mathduel|lovestory|thisorthat|wordscramble|colormatch)\//.test(
+              /\/packages\/shared\/src\/games\/(drawguess|couplequiz|memory|hangman|noitu|game2048|truthordare|lovematch|rhythmtap|wordle|mathduel|lovestory|thisorthat|wordscramble|colormatch|typinglove)\//.test(
                 normalized
               )
             ) {

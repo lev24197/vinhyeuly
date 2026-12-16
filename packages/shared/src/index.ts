@@ -111,4 +111,8 @@ export * from './games/mastermind/index.js';
 export * from './games/bowling2d/index.js';
 export * from './games/tanks2d/index.js';
 export * from './games/colormatch/index.js';
+export * from './games/pikachuconnect/index.js';
+export * from './games/plinko/index.js';
+export * from './games/miniracer/index.js';
+export * from './games/typinglove/index.js';
 export * from './protocol/room.js';

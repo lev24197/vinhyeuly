@@ -140,6 +140,10 @@ const NEW_RELEASE_GAME_IDS = new Set<string>([
   'bowling2d',
   'tanks2d',
   'colormatch',
+  'pikachuconnect',
+  'plinko',
+  'miniracer',
+  'typinglove',
 ]);
 
 const FAVORITES_STORAGE_KEY = 'gg2d_favorite_games_v1';
@@ -592,10 +596,10 @@ export function HubPage({
             <div className="md:col-span-7 flex flex-col justify-between gap-4 p-2 sm:p-3 text-white">
               <div className="space-y-2.5 sm:space-y-3.5">
                 <div className="flex flex-wrap items-center gap-1.5">
-                  <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-950/45 backdrop-blur-md border border-white/25 text-[11px] sm:text-xs font-extrabold tracking-wide text-amber-200">
+                  <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gradient-to-r from-slate-950/70 via-rose-950/65 to-amber-950/65 border border-amber-300/60 text-[11px] sm:text-xs font-extrabold tracking-wide text-amber-200 shadow-xs">
                     <Sparkles className="w-3.5 h-3.5 text-amber-300 shrink-0" />
                     <span>
-                      GÓC GAME HAI ĐỨA 4.4 • {availableGames.length} TRÒ CHƠI 3D &amp; ONLINE
+                      GÓC GAME HAI ĐỨA 4.5 · {availableGames.length} GAMES
                     </span>
                   </div>
                   <div

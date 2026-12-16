@@ -716,6 +716,46 @@ import {
   type ColorMatchSettings,
   type ColorMatchState,
 } from './colormatch/index.js';
+import {
+  DEFAULT_PIKACHU_CONNECT_SETTINGS,
+  applyPikachuConnectAction,
+  createInitialPikachuConnectState,
+  getNextPikachuConnectBotAction,
+  getPendingPikachuConnectBotPlayerId,
+  type PikachuConnectAction,
+  type PikachuConnectSettings,
+  type PikachuConnectState,
+} from './pikachuconnect/index.js';
+import {
+  DEFAULT_PLINKO_SETTINGS,
+  applyPlinkoAction,
+  createInitialPlinkoState,
+  getNextPlinkoBotAction,
+  getPendingPlinkoBotPlayerId,
+  type PlinkoAction,
+  type PlinkoSettings,
+  type PlinkoState,
+} from './plinko/index.js';
+import {
+  DEFAULT_MINI_RACER_SETTINGS,
+  applyMiniRacerAction,
+  createInitialMiniRacerState,
+  getNextMiniRacerBotAction,
+  getPendingMiniRacerBotPlayerId,
+  type MiniRacerAction,
+  type MiniRacerSettings,
+  type MiniRacerState,
+} from './miniracer/index.js';
+import {
+  DEFAULT_TYPING_LOVE_SETTINGS,
+  applyTypingLoveAction,
+  createInitialTypingLoveState,
+  getNextTypingLoveBotAction,
+  getPendingTypingLoveBotPlayerId,
+  type TypingLoveAction,
+  type TypingLoveSettings,
+  type TypingLoveState,
+} from './typinglove/index.js';
 
 export interface GameActionResult<TState = unknown> {
   state: TState;
@@ -2448,5 +2488,66 @@ registerGameEngine<ColorMatchState, ColorMatchAction, ColorMatchSettings>({
     applyColorMatchAction(state, action, rng),
   getNextBotAction: (state) => getNextColorMatchBotAction(state),
   getPendingBotPlayerId: (state) => getPendingColorMatchBotPlayerId(state),
+  isGameOver: (state) => state.phase === 'game_over',
+});
+
+// 77. Nối Hình Pikachu Đôi (6×10 Onet Max-2-Turns Pair Matcher)
+registerGameEngine<PikachuConnectState, AnyGameAction, PikachuConnectSettings>({
+  id: 'pikachuconnect',
+  minPlayers: 2,
+  maxPlayers: 2,
+  getDefaultSettings: () => ({ ...DEFAULT_PIKACHU_CONNECT_SETTINGS }),
+  createInitialState: (players, settings, rng = defaultRng) =>
+    createInitialPikachuConnectState(players, settings, rng),
+  applyAction: (state, action, rng = defaultRng) =>
+    applyPikachuConnectAction(state, action as unknown as PikachuConnectAction, rng),
+  getNextBotAction: (state) =>
+    getNextPikachuConnectBotAction(state) as unknown as AnyGameAction | null,
+  getPendingBotPlayerId: (state) => getPendingPikachuConnectBotPlayerId(state),
+  isGameOver: (state) => state.phase === 'game_over',
+});
+
+// 78. Thả Bi May Mắn Plinko 60fps (10-Row Peg Pyramid Multiplier Duel)
+registerGameEngine<PlinkoState, PlinkoAction, PlinkoSettings>({
+  id: 'plinko',
+  minPlayers: 2,
+  maxPlayers: 2,
+  getDefaultSettings: () => ({ ...DEFAULT_PLINKO_SETTINGS }),
+  createInitialState: (players, settings, rng = defaultRng) =>
+    createInitialPlinkoState(players, settings, rng),
+  applyAction: (state, action, rng = defaultRng) =>
+    applyPlinkoAction(state, action, rng),
+  getNextBotAction: (state) => getNextPlinkoBotAction(state),
+  getPendingBotPlayerId: (state) => getPendingPlinkoBotPlayerId(state),
+  isGameOver: (state) => state.phase === 'game_over',
+});
+
+// 79. Đua Xe Drift Mini 60fps (3-Lap Neon Drift Circuit Duel)
+registerGameEngine<MiniRacerState, MiniRacerAction, MiniRacerSettings>({
+  id: 'miniracer',
+  minPlayers: 2,
+  maxPlayers: 2,
+  getDefaultSettings: () => ({ ...DEFAULT_MINI_RACER_SETTINGS }),
+  createInitialState: (players, settings, rng = defaultRng) =>
+    createInitialMiniRacerState(players, settings, rng),
+  applyAction: (state, action, rng = defaultRng) =>
+    applyMiniRacerAction(state, action, rng),
+  getNextBotAction: (state) => getNextMiniRacerBotAction(state),
+  getPendingBotPlayerId: (state) => getPendingMiniRacerBotPlayerId(state),
+  isGameOver: (state) => state.phase === 'game_over',
+});
+
+// 80. Đua Gõ Thơ Tình (80 Vietnamese Couple Quotes & Poems Speed Race)
+registerGameEngine<TypingLoveState, TypingLoveAction, TypingLoveSettings>({
+  id: 'typinglove',
+  minPlayers: 2,
+  maxPlayers: 2,
+  getDefaultSettings: () => ({ ...DEFAULT_TYPING_LOVE_SETTINGS }),
+  createInitialState: (players, settings, rng = defaultRng) =>
+    createInitialTypingLoveState(players, settings, rng),
+  applyAction: (state, action, rng = defaultRng) =>
+    applyTypingLoveAction(state, action, rng),
+  getNextBotAction: (state) => getNextTypingLoveBotAction(state),
+  getPendingBotPlayerId: (state) => getPendingTypingLoveBotPlayerId(state),
   isGameOver: (state) => state.phase === 'game_over',
 });

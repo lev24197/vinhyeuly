@@ -74,7 +74,11 @@ export type GameId =
   | 'mastermind'
   | 'bowling2d'
   | 'tanks2d'
-  | 'colormatch';
+  | 'colormatch'
+  | 'pikachuconnect'
+  | 'plinko'
+  | 'miniracer'
+  | 'typinglove';
 
 export const ALL_GAME_IDS: readonly GameId[] = [
   'monopoly',
@@ -153,6 +157,10 @@ export const ALL_GAME_IDS: readonly GameId[] = [
   'bowling2d',
   'tanks2d',
   'colormatch',
+  'pikachuconnect',
+  'plinko',
+  'miniracer',
+  'typinglove',
 ] as const;
 
 export type GameCategory = 'card' | 'board' | 'folk' | 'arcade' | 'couple';
@@ -1497,6 +1505,74 @@ export const COUPLE_GAMES: CoupleGameMeta[] = [
     accentFrom: '#EC4899',
     accentTo: '#10B981',
     tags: ['Xoắn não Stroop', '12 vòng nhanh', '6 sắc màu rõ nét'],
+  },
+  {
+    id: 'pikachuconnect',
+    name: 'Nối Hình Pikachu',
+    subtitle: 'Onet 6×10 Huyền Thoại • Tia Sét 3 Đoạn & Tự Xáo',
+    description:
+      'Trò nối hình kinh điển tuổi thơ với 60 ô trái cây & bánh ngọt siêu dễ thương! Nối các cặp giống nhau tối đa 2 góc gập có tia sét vàng rực, tự động xáo khi bí đường và nút Gợi Ý siêu nhanh!',
+    emoji: '🔗',
+    status: 'available',
+    playersLabel: '2 người (đấu Bot hoặc Online)',
+    durationLabel: '2 – 5 phút',
+    minPlayers: 2,
+    maxPlayers: 2,
+    category: 'board',
+    accentFrom: '#F59E0B',
+    accentTo: '#EC4899',
+    tags: ['Bảng 6×10 30 cặp', 'Tia sét nối ô', 'Gợi ý thông minh'],
+  },
+  {
+    id: 'plinko',
+    name: 'Thả Bi Plinko 60fps',
+    subtitle: 'Tháp 10 Hàng Đinh • Hố Jackpot 10× & Thả Liên Thanh',
+    description:
+      'Chạm thanh thả bi trên đỉnh tháp 10 hàng đinh neon mượt 60fps! Lắng nghe từng cú nảy kịch tính, thả nhiều bi liên thanh săn hố Jackpot 10× (+1000đ) và vượt điểm người thương!',
+    emoji: '🎰',
+    status: 'available',
+    playersLabel: '2 người (đấu Bot hoặc Online)',
+    durationLabel: '1 – 2 phút',
+    minPlayers: 2,
+    maxPlayers: 2,
+    category: 'arcade',
+    accentFrom: '#A855F7',
+    accentTo: '#F59E0B',
+    tags: ['Vật lý 60fps', 'Jackpot 10×', '8 bi liên thanh'],
+  },
+  {
+    id: 'miniracer',
+    name: 'Đua Xe Drift 60fps',
+    subtitle: '3 Vòng Đua Neon • Nitro Tăng Tốc & Vệt Drift',
+    description:
+      'Đua xe drift góc nhìn từ trên xuống cực mượt 60fps! Ôm cua mượt mà để lại vệt lốp, cán thảm tăng tốc vàng và kích hoạt Nitro phóng vút qua 3 vòng đua giành ngôi vô địch!',
+    emoji: '🏎️',
+    status: 'available',
+    playersLabel: '2 người (đấu Bot hoặc Online)',
+    durationLabel: '1 – 3 phút',
+    minPlayers: 2,
+    maxPlayers: 2,
+    category: 'arcade',
+    accentFrom: '#EC4899',
+    accentTo: '#0EA5E9',
+    tags: ['3 vòng đua 60fps', 'Drift & Nitro', 'Đấu trực diện'],
+  },
+  {
+    id: 'typinglove',
+    name: 'Đua Gõ Thơ Tình',
+    subtitle: 'Trò #80 • 80 Câu Thơ & Lời Yêu Việt Nam',
+    description:
+      'Tác phẩm kỷ niệm #80 Góc Game Hai Đứa 4.5 Century! Chạm nhanh các thẻ từ tiếng Việt hoặc gõ bàn phím hoàn thành 80 câu thơ & lời tỏ tình siêu ngọt để ghi tốc độ WPM kỷ lục!',
+    emoji: '⌨️',
+    status: 'available',
+    playersLabel: '2 người (đấu Bot hoặc Online)',
+    durationLabel: '2 – 4 phút',
+    minPlayers: 2,
+    maxPlayers: 2,
+    category: 'couple',
+    accentFrom: '#F43F5E',
+    accentTo: '#A855F7',
+    tags: ['80 thơ & lời yêu', '1 chạm hoặc gõ phím', 'Đo tốc độ WPM'],
   },
 ];
 

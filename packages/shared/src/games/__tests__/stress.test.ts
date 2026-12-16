@@ -377,6 +377,29 @@ const STRESS_PROFILES: Partial<Record<string, StressProfile>> = {
     maxSteps: 40,
     getSettings: () => ({ totalRounds: 12 }),
   },
+  pikachuconnect: {
+    matches: 4,
+    maxSteps: 60,
+    getSettings: () => ({ rows: 6, cols: 10 }),
+  },
+  plinko: {
+    matches: 4,
+    maxSteps: 40,
+    getSettings: () => ({ marblesPerPlayer: 8 }),
+  },
+  miniracer: {
+    matches: 4,
+    maxSteps: 40,
+    getSettings: () => ({ totalLaps: 3 }),
+  },
+  typinglove: {
+    matches: 4,
+    maxSteps: 40,
+    getSettings: (m) => ({
+      totalRounds: 5,
+      pack: m % 2 === 0 ? 'mix' : 'sweet',
+    }),
+  },
 };
 
 // Games/phases where multiple players are explicitly permitted to submit actions simultaneously
@@ -417,15 +440,17 @@ function isSimultaneousPhase(gameId: string, state: Record<string, unknown>): bo
   if (gameId === 'stacktower') return true;
   if (gameId === 'minigolf') return true;
   if (gameId === 'bowling2d') return true;
+  if (gameId === 'plinko') return true;
+  if (gameId === 'miniracer') return true;
   return false;
 }
 
 describe('Multi-Game Dispatch Fuzz & Invariant Stress Suite', () => {
   const registeredIds = getRegisteredGameIds();
 
-  it('registers EVERY SINGLE ONE of the 76 games from ALL_GAME_IDS in dispatch.ts', () => {
-    expect(ALL_GAME_IDS.length).toBe(76);
-    expect(registeredIds.length).toBe(76);
+  it('registers EVERY SINGLE ONE of the 80 games from ALL_GAME_IDS in dispatch.ts', () => {
+    expect(ALL_GAME_IDS.length).toBe(80);
+    expect(registeredIds.length).toBe(80);
     for (const id of ALL_GAME_IDS) {
       expect(registeredIds, `Missing dispatch registration for ${id}`).toContain(id);
     }
@@ -495,7 +520,7 @@ describe('Multi-Game Dispatch Fuzz & Invariant Stress Suite', () => {
   });
 
   it(
-    'completes 304+ randomized Bot-vs-Bot stress matches across EVERY ONE of the 76 registered games with 0 stalls and valid numeric invariants',
+    'completes 320+ randomized Bot-vs-Bot stress matches across EVERY ONE of the 80 registered games with 0 stalls and valid numeric invariants',
     () => {
     let totalMatchesCompleted = 0;
 
