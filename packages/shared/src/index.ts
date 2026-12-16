@@ -131,4 +131,8 @@ export * from './games/solitaireduel/index.js';
 export * from './games/ninemenmorris/index.js';
 export * from './games/doodlejump/index.js';
 export * from './games/vietriddles/index.js';
+export * from './games/mahjongsol/index.js';
+export * from './games/cribbage/index.js';
+export * from './games/crossyroad/index.js';
+export * from './games/lanternsky/index.js';
 export * from './protocol/room.js';

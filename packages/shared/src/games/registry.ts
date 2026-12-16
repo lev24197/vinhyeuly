@@ -94,7 +94,11 @@ export type GameId =
   | 'solitaireduel'
   | 'ninemenmorris'
   | 'doodlejump'
-  | 'vietriddles';
+  | 'vietriddles'
+  | 'mahjongsol'
+  | 'cribbage'
+  | 'crossyroad'
+  | 'lanternsky';
 
 export const ALL_GAME_IDS: readonly GameId[] = [
   'monopoly',
@@ -193,6 +197,10 @@ export const ALL_GAME_IDS: readonly GameId[] = [
   'ninemenmorris',
   'doodlejump',
   'vietriddles',
+  'mahjongsol',
+  'cribbage',
+  'crossyroad',
+  'lanternsky',
 ] as const;
 
 export type GameCategory = 'card' | 'board' | 'folk' | 'arcade' | 'couple';
@@ -1877,6 +1885,74 @@ export const COUPLE_GAMES: CoupleGameMeta[] = [
     accentFrom: '#B91C1C',
     accentTo: '#15803D',
     tags: ['80 câu đố Việt', '4 gói chủ đề', 'Trợ giúp 50/50'],
+  },
+  {
+    id: 'mahjongsol',
+    name: 'Mạt Chược Xếp Tầng',
+    subtitle: 'Kim Tự Tháp 2 Tầng 36 Quân • Tự Bảo Đảm Giải Được',
+    description:
+      'Đua ghép 18 cặp quân Mạt Chược ngà – ngọc bích xếp nổi 2 tầng trên bàn nỉ hoàng gia! Tìm các cặp quân thoáng cạnh Trái/Phải, nối chuỗi combo điểm thưởng, có nút Gợi ý & Xáo lại siêu mượt!',
+    emoji: '🏯',
+    status: 'available',
+    playersLabel: '2 người (đấu Bot hoặc Online)',
+    durationLabel: '2 – 4 phút',
+    minPlayers: 2,
+    maxPlayers: 2,
+    category: 'board',
+    accentFrom: '#047857',
+    accentTo: '#D97706',
+    tags: ['36 quân 2 tầng 3D', '100% có lời giải', 'Combo & Gợi ý'],
+  },
+  {
+    id: 'cribbage',
+    name: 'Cribbage 61 Điểm',
+    subtitle: 'Bàn Cắm Chốt Gỗ Đỏ • Tổ Hợp 15, Đôi, Sảnh & Lá Cắt',
+    description:
+      'Trò bài quý tộc kinh điển trên bàn gỗ đỏ 61 lỗ cắm chốt! Khéo léo chọn 2 lá bỏ vào Quỹ Crib, tranh điểm 15 & 31 từng nước cắm chốt rồi lật bài tính tổ hợp chuẩn xác chạm mốc 61đ chiến thắng!',
+    emoji: '🎴',
+    status: 'available',
+    playersLabel: '2 người (đấu Bot hoặc Online)',
+    durationLabel: '3 – 6 phút',
+    minPlayers: 2,
+    maxPlayers: 2,
+    category: 'card',
+    accentFrom: '#991B1B',
+    accentTo: '#D97706',
+    tags: ['Bàn gỗ 61 lỗ chốt', 'Tính 15/Đôi/Sảnh chuẩn', 'Gợi ý thông minh'],
+  },
+  {
+    id: 'crossyroad',
+    name: 'Vượt Đường Đôi 60fps',
+    subtitle: 'Né Xe Thành Phố & Nhảy Khúc Gỗ Qua Sông • Đua Hàng',
+    description:
+      'Cùng chú vịt & gấu bông nhảy qua từng làn đường đầy taxi sắc màu và nhảy lên những khúc gỗ trôi trên sông xanh mượt 60fps! Nhặt sao trái tim (+20đ) và vượt xa hàng nhất để thắng người thương!',
+    emoji: '🐥',
+    status: 'available',
+    playersLabel: '2 người (đấu Bot hoặc Online)',
+    durationLabel: '1 – 2 phút',
+    minPlayers: 2,
+    maxPlayers: 2,
+    category: 'arcade',
+    accentFrom: '#10B981',
+    accentTo: '#0EA5E9',
+    tags: ['Canvas 60fps mượt', 'Làn xe & sông khúc gỗ', 'Chạm nhảy hoặc D-Pad'],
+  },
+  {
+    id: 'lanternsky',
+    name: 'Đèn Trời Ước Nguyện',
+    subtitle: 'Kỷ Niệm Trò Thứ #100 • 60 Lời Chúc & Đêm Đèn Hội An',
+    description:
+      'Tác phẩm kỷ niệm trò chơi thứ #100 của Góc Game Hai Đứa 5.0! Chọn sắc đèn lồng lung linh, gửi gắm 60 lời ước nguyện ngọt ngào (hoặc tự viết lời chúc riêng) rồi cùng thả đèn sáng rực bầu trời sao Hội An!',
+    emoji: '🏮',
+    status: 'available',
+    playersLabel: '2 người (đấu Bot hoặc Online)',
+    durationLabel: '2 – 5 phút',
+    minPlayers: 2,
+    maxPlayers: 2,
+    category: 'couple',
+    accentFrom: '#E11D48',
+    accentTo: '#F59E0B',
+    tags: ['Kỷ niệm Trò #100', '60 lời ước & tự viết', 'Đèn đôi đồng điệu'],
   },
 ];
 

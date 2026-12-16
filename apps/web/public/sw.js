@@ -1,4 +1,4 @@
-const CACHE_NAME = 'goc-game-hai-dua-v4-9';
+const CACHE_NAME = 'goc-game-hai-dua-v5-0';
 const PRECACHE_URLS = ['./', './index.html', './manifest.webmanifest', './icon.svg'];
 
 function isExcludedPath(pathname) {

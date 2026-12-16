@@ -47,6 +47,10 @@ import {
   type CoupleQuizState,
   type Crazy8Action,
   type Crazy8State,
+  type CribbageAction,
+  type CribbageState,
+  type CrossyRoadAction,
+  type CrossyRoadState,
   type DartsAction,
   type DartsState,
   type DominoAction,
@@ -78,6 +82,8 @@ import {
   type HexConnectState,
   type JungleAction,
   type JungleState,
+  type LanternSkyAction,
+  type LanternSkyState,
   type LiarsDiceAction,
   type LiarsDiceState,
   type LiengAction,
@@ -88,6 +94,8 @@ import {
   type LoveStoryState,
   type LudoAction,
   type LudoState,
+  type MahjongSolAction,
+  type MahjongSolState,
   type MancalaAction,
   type MancalaState,
   type MastermindAction,
@@ -647,6 +655,26 @@ const DoodleJumpGame = lazy(() =>
 const VietRiddlesGame = lazy(() =>
   import('./components/vietriddles/VietRiddlesGame').then((m) => ({
     default: m.VietRiddlesGame,
+  }))
+);
+const MahjongSolGame = lazy(() =>
+  import('./components/mahjongsol/MahjongSolGame').then((m) => ({
+    default: m.MahjongSolGame,
+  }))
+);
+const CribbageGame = lazy(() =>
+  import('./components/cribbage/CribbageGame').then((m) => ({
+    default: m.CribbageGame,
+  }))
+);
+const CrossyRoadGame = lazy(() =>
+  import('./components/crossyroad/CrossyRoadGame').then((m) => ({
+    default: m.CrossyRoadGame,
+  }))
+);
+const LanternSkyGame = lazy(() =>
+  import('./components/lanternsky/LanternSkyGame').then((m) => ({
+    default: m.LanternSkyGame,
   }))
 );
 
@@ -1930,6 +1958,40 @@ export function App() {
             {...commonProps}
             state={snap.gameState as VietRiddlesState}
             onAction={(action: VietRiddlesAction) => t.sendAction(action as AnyGameAction)}
+          />
+        );
+      case 'mahjongsol':
+        return (
+          <MahjongSolGame
+            {...commonProps}
+            state={snap.gameState as MahjongSolState}
+            onAction={(action: MahjongSolAction) =>
+              t.sendAction({ ...action, playerId: action.playerId ?? playerId } as AnyGameAction)
+            }
+          />
+        );
+      case 'cribbage':
+        return (
+          <CribbageGame
+            {...commonProps}
+            state={snap.gameState as CribbageState}
+            onAction={(action: CribbageAction) => t.sendAction(action as AnyGameAction)}
+          />
+        );
+      case 'crossyroad':
+        return (
+          <CrossyRoadGame
+            {...commonProps}
+            state={snap.gameState as CrossyRoadState}
+            onAction={(action: CrossyRoadAction) => t.sendAction(action as AnyGameAction)}
+          />
+        );
+      case 'lanternsky':
+        return (
+          <LanternSkyGame
+            {...commonProps}
+            state={snap.gameState as LanternSkyState}
+            onAction={(action: LanternSkyAction) => t.sendAction(action as AnyGameAction)}
           />
         );
       default: {

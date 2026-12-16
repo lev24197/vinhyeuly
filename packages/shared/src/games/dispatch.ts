@@ -916,6 +916,46 @@ import {
   type VietRiddlesSettings,
   type VietRiddlesState,
 } from './vietriddles/index.js';
+import {
+  DEFAULT_MAHJONG_SOL_SETTINGS,
+  applyMahjongSolAction,
+  createInitialMahjongSolState,
+  getNextMahjongSolBotAction,
+  getPendingMahjongSolBotPlayerId,
+  type MahjongSolAction,
+  type MahjongSolSettings,
+  type MahjongSolState,
+} from './mahjongsol/index.js';
+import {
+  DEFAULT_CRIBBAGE_SETTINGS,
+  applyCribbageAction,
+  createInitialCribbageState,
+  getNextCribbageBotAction,
+  getPendingCribbageBotPlayerId,
+  type CribbageAction,
+  type CribbageSettings,
+  type CribbageState,
+} from './cribbage/index.js';
+import {
+  DEFAULT_CROSSY_ROAD_SETTINGS,
+  applyCrossyRoadAction,
+  createInitialCrossyRoadState,
+  getNextCrossyRoadBotAction,
+  getPendingCrossyRoadBotPlayerId,
+  type CrossyRoadAction,
+  type CrossyRoadSettings,
+  type CrossyRoadState,
+} from './crossyroad/index.js';
+import {
+  DEFAULT_LANTERN_SKY_SETTINGS,
+  applyLanternSkyAction,
+  createInitialLanternSkyState,
+  getNextLanternSkyBotAction,
+  getPendingLanternSkyBotPlayerId,
+  type LanternSkyAction,
+  type LanternSkySettings,
+  type LanternSkyState,
+} from './lanternsky/index.js';
 
 export interface GameActionResult<TState = unknown> {
   state: TState;
@@ -2966,5 +3006,79 @@ registerGameEngine<VietRiddlesState, VietRiddlesAction, VietRiddlesSettings>({
     applyVietRiddlesAction(state, action, rng),
   getNextBotAction: (state) => getNextVietRiddlesBotAction(state),
   getPendingBotPlayerId: (state) => getPendingVietRiddlesBotPlayerId(state),
+  isGameOver: (state) => state.phase === 'game_over',
+});
+
+// 97. Mạt Chược Xếp Tầng (2-Layer 36-Tile Guaranteed-Solvable Mahjong Solitaire Race)
+registerGameEngine<MahjongSolState, AnyGameAction, MahjongSolSettings>({
+  id: 'mahjongsol',
+  minPlayers: 2,
+  maxPlayers: 2,
+  getDefaultSettings: () => ({ ...DEFAULT_MAHJONG_SOL_SETTINGS }),
+  createInitialState: (players, settings, rng = defaultRng) =>
+    createInitialMahjongSolState(players, settings, rng),
+  applyAction: (state, action, rng = defaultRng) =>
+    applyMahjongSolAction(state, action as unknown as MahjongSolAction, rng),
+  getNextBotAction: (state) =>
+    getNextMahjongSolBotAction(state) as unknown as AnyGameAction | null,
+  getPendingBotPlayerId: (state) => getPendingMahjongSolBotPlayerId(state),
+  isGameOver: (state) => state.phase === 'game_over',
+});
+
+// 98. Cribbage 61 Điểm (2-Player Mahogany Pegging Board, 15s, Runs & Crib)
+registerGameEngine<CribbageState, CribbageAction, CribbageSettings>({
+  id: 'cribbage',
+  minPlayers: 2,
+  maxPlayers: 2,
+  getDefaultSettings: () => ({ ...DEFAULT_CRIBBAGE_SETTINGS }),
+  createInitialState: (players, settings, rng = defaultRng) =>
+    createInitialCribbageState(
+      players.map((p) => ({
+        id: p.id,
+        name: p.name,
+        avatarId: p.avatarId,
+        isBot: Boolean(p.isBot),
+      })),
+      settings,
+      rng
+    ),
+  applyAction: (state, action, rng = defaultRng) => {
+    const res = applyCribbageAction(state, action, rng);
+    return res.error
+      ? { ok: false, state: res.state, error: res.error }
+      : { ok: true, state: res.state };
+  },
+  getNextBotAction: (state) => getNextCribbageBotAction(state),
+  getPendingBotPlayerId: (state) => getPendingCribbageBotPlayerId(state),
+  isGameOver: (state) => state.phase === 'game_over',
+});
+
+// 99. Vượt Đường Đôi 60fps (Top-Down Traffic & River Log Crossing Race)
+registerGameEngine<CrossyRoadState, CrossyRoadAction, CrossyRoadSettings>({
+  id: 'crossyroad',
+  minPlayers: 2,
+  maxPlayers: 2,
+  getDefaultSettings: () => ({ ...DEFAULT_CROSSY_ROAD_SETTINGS }),
+  createInitialState: (players, settings, rng = defaultRng) =>
+    createInitialCrossyRoadState(players, settings, rng),
+  applyAction: (state, action, rng = defaultRng) =>
+    applyCrossyRoadAction(state, action, rng),
+  getNextBotAction: (state) => getNextCrossyRoadBotAction(state),
+  getPendingBotPlayerId: (state) => getPendingCrossyRoadBotPlayerId(state),
+  isGameOver: (state) => state.phase === 'game_over',
+});
+
+// 100. Đèn Trời Ước Nguyện #100 (Centennial Hội An Starry Sky Lantern Festival)
+registerGameEngine<LanternSkyState, LanternSkyAction, LanternSkySettings>({
+  id: 'lanternsky',
+  minPlayers: 2,
+  maxPlayers: 2,
+  getDefaultSettings: () => ({ ...DEFAULT_LANTERN_SKY_SETTINGS }),
+  createInitialState: (players, settings, rng = defaultRng) =>
+    createInitialLanternSkyState(players, settings, rng),
+  applyAction: (state, action, rng = defaultRng) =>
+    applyLanternSkyAction(state, action, rng),
+  getNextBotAction: (state) => getNextLanternSkyBotAction(state),
+  getPendingBotPlayerId: (state) => getPendingLanternSkyBotPlayerId(state),
   isGameOver: (state) => state.phase === 'game_over',
 });

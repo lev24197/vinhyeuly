@@ -24,14 +24,14 @@ export default defineConfig({
           }
           if (normalized.includes('/packages/shared/src/games/')) {
             if (
-              /\/packages\/shared\/src\/games\/(tienlen|tienlenmb|lieng|phom|xidach|uno|samloc|maubinh|poker|baicao|catte|xito|baitan|blackjack|crazy8|cardwar|ginrummy|hearts|spades|solitaireduel)\//.test(
+              /\/packages\/shared\/src\/games\/(tienlen|tienlenmb|lieng|phom|xidach|uno|samloc|maubinh|poker|baicao|catte|xito|baitan|blackjack|crazy8|cardwar|ginrummy|hearts|spades|solitaireduel|cribbage)\//.test(
                 normalized
               )
             ) {
               return 'shared-cards';
             }
             if (
-              /\/packages\/shared\/src\/games\/(monopoly|caro|ludo|battleship|connect4|chess|xiangqi|othello|checkers|oanquan|sudokuduel|slidingpuzzle|jungleshowdown|mancala|hexconnect|minigo|mastermind|pikachuconnect|nonogram|backgammon|ninemenmorris)\//.test(
+              /\/packages\/shared\/src\/games\/(monopoly|caro|ludo|battleship|connect4|chess|xiangqi|othello|checkers|oanquan|sudokuduel|slidingpuzzle|jungleshowdown|mancala|hexconnect|minigo|mastermind|pikachuconnect|nonogram|backgammon|ninemenmorris|mahjongsol)\//.test(
                 normalized
               )
             ) {
@@ -45,14 +45,14 @@ export default defineConfig({
               return 'shared-folk';
             }
             if (
-              /\/packages\/shared\/src\/games\/(airhockey|billiards|pong|minesweeper|dotsboxes|minisoccer|tetrisduel|bubbleshooter|snakebattle|suikaduel|darts|whackamole|flappyduel|simonsays|reactionduel|brickbreaker|archeryduel|heartcatcher|spaceinvaders|stacktower|minigolf|bowling2d|tanks2d|plinko|miniracer|fruitninja|pinball|basketball|doodlejump)\//.test(
+              /\/packages\/shared\/src\/games\/(airhockey|billiards|pong|minesweeper|dotsboxes|minisoccer|tetrisduel|bubbleshooter|snakebattle|suikaduel|darts|whackamole|flappyduel|simonsays|reactionduel|brickbreaker|archeryduel|heartcatcher|spaceinvaders|stacktower|minigolf|bowling2d|tanks2d|plinko|miniracer|fruitninja|pinball|basketball|doodlejump|crossyroad)\//.test(
                 normalized
               )
             ) {
               return 'shared-arcade';
             }
             if (
-              /\/packages\/shared\/src\/games\/(drawguess|couplequiz|memory|hangman|noitu|game2048|truthordare|lovematch|rhythmtap|wordle|mathduel|lovestory|thisorthat|wordscramble|colormatch|typinglove)\//.test(
+              /\/packages\/shared\/src\/games\/(drawguess|couplequiz|memory|hangman|noitu|game2048|truthordare|lovematch|rhythmtap|wordle|mathduel|lovestory|thisorthat|wordscramble|colormatch|typinglove|lanternsky)\//.test(
                 normalized
               )
             ) {

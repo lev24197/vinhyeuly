@@ -128,6 +128,11 @@ const COVER_PALETTES: Record<string, CoverPalette> = {
   ninemenmorris: { from: '#29150A', via: '#5C2B14', to: '#78350F', glow: '#FDE68A' },
   doodlejump: { from: '#1E1B4B', via: '#0284C7', to: '#FB7185', glow: '#FEF08A' },
   vietriddles: { from: '#7F1D1D', via: '#9A3412', to: '#B45309', glow: '#FEF08A' },
+  // Sprint 18 (v5.0 GRAND CENTURY — 100/100!)
+  mahjongsol: { from: '#022C22', via: '#047857', to: '#115E59', glow: '#FEF08A' },
+  cribbage: { from: '#451A03', via: '#78350F', to: '#065F46', glow: '#FDE68A' },
+  crossyroad: { from: '#0F172A', via: '#0369A1', to: '#15803D', glow: '#FDE047' },
+  lanternsky: { from: '#0B1026', via: '#312E81', to: '#9D174D', glow: '#FDE047' },
 };
 
 function MiniCardSvg({
@@ -3771,6 +3776,229 @@ function renderGameArtwork(gameId: string): ReactNode {
 
           {/* Golden Folk Sparkle */}
           <polygon points="278,34 280.2,39.5 286,39.5 281.4,43 283,48.5 278,45.2 273,48.5 274.6,43 270,39.5 275.8,39.5" fill="#FEF08A" />
+        </g>
+      );
+
+    case 'mahjongsol':
+      return (
+        <g>
+          {/* Imperial Jade Felt Table Border */}
+          <rect x="28" y="12" width="264" height="116" rx="16" fill="#064E3B" fillOpacity="0.62" stroke="#FDE68A" strokeOpacity="0.55" strokeWidth="2" />
+
+          {/* Layer 0 Base Mahjong Tiles (Beveled Emerald-Backed Ivory) */}
+          {[
+            { x: 74, y: 74, txt: '一萬', col: '#B91C1C' },
+            { x: 112, y: 74, txt: '發財', col: '#047857' },
+            { x: 150, y: 74, txt: '三筒', col: '#1D4ED8' },
+            { x: 188, y: 74, txt: '發財', col: '#047857' },
+            { x: 226, y: 74, txt: '🌸', col: '#DB2777' },
+          ].map((t, i) => (
+            <g key={`mj0-${i}`} transform={`translate(${t.x} ${t.y})`}>
+              {/* 3D Jade Backing Bevel */}
+              <rect x="-15" y="-17" width="34" height="44" rx="6" fill="#059669" />
+              {/* Ivory Face */}
+              <rect x="-17" y="-21" width="34" height="42" rx="6" fill="#FFFDF5" stroke="#D1FAE5" strokeWidth="1.6" />
+              <text x="0" y="5" textAnchor="middle" fontSize="13" fontWeight="900" fill={t.col}>
+                {t.txt}
+              </text>
+            </g>
+          ))}
+
+          {/* Golden Match Starburst Beam Connecting Layer-1 Matching Pair */}
+          <line x1="120" y1="48" x2="196" y2="48" stroke="#FEF08A" strokeWidth="4.5" strokeOpacity="0.8" strokeDasharray="5 4" strokeLinecap="round" />
+
+          {/* Layer 1 Elevated Matching '紅中' Crimson Dragon Tiles */}
+          {[
+            { x: 120, y: 48, rot: -5 },
+            { x: 196, y: 48, rot: 5 },
+          ].map((t, i) => (
+            <g key={`mj1-${i}`} transform={`translate(${t.x} ${t.y}) rotate(${t.rot})`}>
+              {/* Deep Drop Shadow + Jade 3D Edge */}
+              <rect x="-14" y="-16" width="38" height="48" rx="7" fill="#022C22" fillOpacity="0.45" />
+              <rect x="-17" y="-19" width="38" height="46" rx="7" fill="#10B981" />
+              {/* Glowing Gold-Rimmed Ivory Tile Face */}
+              <rect x="-19" y="-23" width="38" height="44" rx="7" fill="#FFFDF9" stroke="#FACC15" strokeWidth="2.4" />
+              <text x="0" y="5" textAnchor="middle" fontSize="15.5" fontWeight="900" fill="#DC2626">
+                紅中
+              </text>
+            </g>
+          ))}
+
+          {/* Center Golden Match Burst Star */}
+          <polygon points="158,28 161,36 170,36 162.8,41 165.4,49.5 158,44.4 150.6,49.5 153.2,41 146,36 155,36" fill="#FEF08A" stroke="#F59E0B" strokeWidth="1.2" />
+          <circle cx="52" cy="36" r="3" fill="#6EE7B7" />
+          <circle cx="268" cy="102" r="3" fill="#FEF08A" />
+        </g>
+      );
+
+    case 'cribbage':
+      return (
+        <g>
+          {/* Carved Mahogany 61-Hole Cribbage Pegging Track (Top) */}
+          <rect x="34" y="14" width="252" height="44" rx="22" fill="#451A03" stroke="#FDE68A" strokeWidth="2.6" />
+          <rect x="44" y="21" width="232" height="30" rx="15" fill="#78350F" stroke="#D97706" strokeWidth="1.2" />
+
+          {/* Dual Row Drilled Ivory Peg Holes */}
+          {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((i) => {
+            const x = 60 + i * 16;
+            return (
+              <g key={`ch-${i}`}>
+                <circle cx={x} cy="30" r="2.2" fill="#FEF3C7" fillOpacity="0.82" />
+                <circle cx={x} cy="42" r="2.2" fill="#FEF3C7" fillOpacity="0.82" />
+              </g>
+            );
+          })}
+
+          {/* Glowing Rose & Cyan Racing Pegs */}
+          <g transform="translate(204 30)">
+            <circle cx="0" cy="0" r="5.5" fill="#FB7185" stroke="#FFFFFF" strokeWidth="1.8" />
+            <circle cx="-1.5" cy="-1.5" r="1.8" fill="#FFFFFF" />
+          </g>
+          <g transform="translate(172 42)">
+            <circle cx="0" cy="0" r="5.5" fill="#22D3EE" stroke="#FFFFFF" strokeWidth="1.8" />
+            <circle cx="-1.5" cy="-1.5" r="1.8" fill="#FFFFFF" />
+          </g>
+
+          {/* Finish 61 Medallion */}
+          <circle cx="258" cy="36" r="11" fill="#F59E0B" stroke="#FEF9C3" strokeWidth="1.8" />
+          <text x="258" y="40" textAnchor="middle" fontSize="10" fontWeight="900" fill="#451A03">61</text>
+
+          {/* Emerald Felt Scoring Cards: 5♠ + 10♥ = 15! */}
+          <MiniCardSvg x={106} y={96} rot={-10} rank="5" suit="♠" />
+          <MiniCardSvg x={148} y={94} rot={8} rank="10" suit="♥" red />
+
+          {/* Golden Fifteen-Two (+2) Callout Badge */}
+          <g transform="translate(226 96)">
+            <rect x="-46" y="-16" width="92" height="32" rx="16" fill="#064E3B" stroke="#FDE047" strokeWidth="2.2" />
+            <text x="0" y="-1" textAnchor="middle" fontSize="11.5" fontWeight="900" fill="#FEF08A">15 = +2!</text>
+            <text x="0" y="10.5" textAnchor="middle" fontSize="8" fontWeight="800" fill="#A7F3D0">CRIBBAGE</text>
+          </g>
+        </g>
+      );
+
+    case 'crossyroad':
+      return (
+        <g>
+          {/* Layered Top-Down Crossy Lanes: Grass / River / Asphalt Road / Grass */}
+          <rect x="0" y="0" width="320" height="28" fill="#16A34A" />
+          <rect x="0" y="28" width="320" height="36" fill="#0EA5E9" />
+          <rect x="0" y="64" width="320" height="48" fill="#1E293B" />
+          <rect x="0" y="112" width="320" height="28" fill="#22C55E" />
+
+          {/* Road Dashed Yellow Center Line */}
+          <line x1="8" y1="88" x2="312" y2="88" stroke="#FDE047" strokeWidth="2.6" strokeDasharray="16 12" />
+
+          {/* Sparkling River Water Ripples & Drifting Wooden Logs */}
+          <line x1="22" y1="42" x2="54" y2="42" stroke="#BAE6FD" strokeWidth="2" strokeLinecap="round" />
+          <line x1="256" y1="52" x2="294" y2="52" stroke="#BAE6FD" strokeWidth="2" strokeLinecap="round" />
+          <rect x="64" y="36" width="76" height="20" rx="8" fill="#92400E" stroke="#FDE68A" strokeWidth="1.8" />
+          <line x1="76" y1="44" x2="126" y2="44" stroke="#B45309" strokeWidth="2" strokeLinecap="round" />
+          <rect x="184" y="36" width="66" height="20" rx="8" fill="#92400E" stroke="#FDE68A" strokeWidth="1.8" />
+          <line x1="196" y1="46" x2="238" y2="46" stroke="#B45309" strokeWidth="2" strokeLinecap="round" />
+
+          {/* Stylized Top-Bank Trees */}
+          {[36, 128, 282].map((tx, i) => (
+            <g key={`crt-${i}`} transform={`translate(${tx} 14)`}>
+              <circle cx="0" cy="0" r="10" fill="#15803D" stroke="#BBF7D0" strokeWidth="1.4" />
+              <circle cx="-3" cy="-3" r="3" fill="#4ADE80" />
+            </g>
+          ))}
+
+          {/* Pastel Yellow Taxi (Left Road Lane) */}
+          <g transform="translate(76 76)">
+            <rect x="-24" y="-9" width="48" height="18" rx="5" fill="#FACC15" stroke="#FEF9C3" strokeWidth="1.6" />
+            <rect x="-10" y="-7" width="18" height="14" rx="3" fill="#38BDF8" />
+            <circle cx="24" cy="-5" r="2.5" fill="#FEF08A" />
+            <circle cx="24" cy="5" r="2.5" fill="#FEF08A" />
+          </g>
+
+          {/* Coral Pink Coupe (Right Road Lane) */}
+          <g transform="translate(242 100)">
+            <rect x="-22" y="-9" width="44" height="18" rx="5" fill="#FB7185" stroke="#FFE4E6" strokeWidth="1.6" />
+            <rect x="-6" y="-7" width="16" height="14" rx="3" fill="#E0F2FE" />
+            <circle cx="-22" cy="-5" r="2.5" fill="#FEF08A" />
+            <circle cx="-22" cy="5" r="2.5" fill="#FEF08A" />
+          </g>
+
+          {/* Cute Hopping Bear Mid-Jump Across Center Lane */}
+          <g transform="translate(158 84)">
+            <ellipse cx="0" cy="18" rx="12" ry="4.5" fill="#0F172A" fillOpacity="0.45" />
+            <circle cx="-9" cy="-12" r="5" fill="#D97706" stroke="#FFFBEB" strokeWidth="1.4" />
+            <circle cx="9" cy="-12" r="5" fill="#D97706" stroke="#FFFBEB" strokeWidth="1.4" />
+            <rect x="-13" y="-12" width="26" height="24" rx="11" fill="#F59E0B" stroke="#FFFBEB" strokeWidth="2" />
+            <circle cx="-4.5" cy="-2" r="2" fill="#0F172A" />
+            <circle cx="4.5" cy="-2" r="2" fill="#0F172A" />
+            <ellipse cx="0" cy="3" rx="3.2" ry="2" fill="#FEF3C7" />
+          </g>
+
+          {/* Floating Golden Heart Star Bonus */}
+          <polygon points="158,14 160.6,20 167,20 161.8,23.8 163.8,30 158,26.2 152.2,30 154.2,23.8 149,20 155.4,20" fill="#FDE047" stroke="#FFFFFF" strokeWidth="1.2" />
+        </g>
+      );
+
+    case 'lanternsky':
+      return (
+        <g>
+          {/* Starry Hội An Midnight Sky & Golden Crescent Moon */}
+          <path
+            d="M44 20 A16 16 0 1 0 60 44 A12.5 12.5 0 1 1 44 20 Z"
+            fill="#FEF08A"
+            stroke="#FFFBEB"
+            strokeWidth="1.2"
+          />
+          {[
+            [92, 22], [134, 16], [202, 20], [268, 26], [296, 48], [26, 62], [116, 46], [238, 44],
+          ].map(([sx, sy], i) => (
+            <circle key={`ls-s-${i}`} cx={sx} cy={sy} r={i % 2 === 0 ? 1.8 : 1.3} fill="#FEF9C3" fillOpacity="0.88" />
+          ))}
+
+          {/* Silhouette Twilight Hills Along Horizon */}
+          <path d="M0 124 Q80 96 168 118 Q248 98 320 120 L320 140 L0 140 Z" fill="#0F172A" fillOpacity="0.72" />
+
+          {/* Glowing Floating Paper Sky Lanterns Rising Together */}
+          {[
+            { x: 64, y: 86, s: 0.72, body: '#F97316', rim: '#FEF08A' },
+            { x: 108, y: 58, s: 0.92, body: '#F43F5E', rim: '#FDE68A' },
+            { x: 214, y: 60, s: 0.88, body: '#EC4899', rim: '#FEF08A' },
+            { x: 266, y: 82, s: 0.74, body: '#8B5CF6', rim: '#FDE68A' },
+            { x: 132, y: 104, s: 0.64, body: '#14B8A6', rim: '#FEF9C3' },
+          ].map((l, idx) => (
+            <g key={`ln-${idx}`} transform={`translate(${l.x} ${l.y}) scale(${l.s})`}>
+              {/* Soft Outer Candle Halo */}
+              <circle cx="0" cy="0" r="24" fill="#FDE047" fillOpacity="0.2" />
+              {/* Tapered Paper Sky Lantern Body */}
+              <path
+                d="M-12 -18 Q0 -23 12 -18 L15 6 Q0 15 -15 6 Z"
+                fill={l.body}
+                stroke={l.rim}
+                strokeWidth="1.8"
+              />
+              {/* Warm Inner Flame Core */}
+              <ellipse cx="0" cy="4" rx="6" ry="7" fill="#FEF08A" fillOpacity="0.92" />
+              <ellipse cx="0" cy="10" rx="8" ry="2.6" fill="#78350F" stroke={l.rim} strokeWidth="1" />
+              {/* Gold Dangling Tassel */}
+              <line x1="0" y1="12.5" x2="0" y2="21" stroke="#FDE047" strokeWidth="1.6" />
+            </g>
+          ))}
+
+          {/* Center Hero Centennial Royal Gold #100 Sky Lantern & Seal */}
+          <g transform="translate(160 54)">
+            <circle cx="0" cy="0" r="34" fill="#FACC15" fillOpacity="0.24" />
+            <path
+              d="M-18 -24 Q0 -31 18 -24 L22 10 Q0 22 -22 10 Z"
+              fill="#E11D48"
+              stroke="#FEF08A"
+              strokeWidth="2.6"
+            />
+            <ellipse cx="0" cy="8" rx="9" ry="9" fill="#FEF08A" fillOpacity="0.9" />
+            <ellipse cx="0" cy="15" rx="12" ry="3.5" fill="#78350F" stroke="#FDE047" strokeWidth="1.3" />
+            <line x1="0" y1="18.5" x2="0" y2="28" stroke="#FEF08A" strokeWidth="2" />
+            {/* Royal Gold #100 Crest Pill */}
+            <rect x="-24" y="-12" width="48" height="20" rx="10" fill="#450A0A" stroke="#FDE047" strokeWidth="2" />
+            <text x="0" y="2" textAnchor="middle" fontSize="11.5" fontWeight="900" fill="#FEF08A" letterSpacing="0.5">
+              #100
+            </text>
+          </g>
         </g>
       );
 
