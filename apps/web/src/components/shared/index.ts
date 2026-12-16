@@ -74,3 +74,12 @@ export {
   emitAchievementUnlocks,
   type AchievementUnlockBadge,
 } from './AchievementUnlockToast';
+
+export {
+  COUPLE_SOUNDBOARD_ITEMS,
+  CoupleSoundboard,
+  playSoundboardEffect,
+  type CoupleSoundboardProps,
+  type SoundboardEffectId,
+  type SoundboardItem,
+} from './CoupleSoundboard';

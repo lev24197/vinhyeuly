@@ -22,6 +22,13 @@ import {
   X,
 } from 'lucide-react';
 import { getCoupleThemeById, type CoupleThemeId } from '../utils/themes';
+import {
+  AVATAR_FRAMES,
+  getAvatarFrameById,
+  isAvatarFrameUnlocked,
+  useSelectedAvatarFrame,
+  type AvatarFrameId,
+} from '../utils/avatarFrames';
 import { useRecentGameIds } from '../utils/recentGames';
 import { HubHero3D } from '../three/HubHero3D';
 import { BgmTrackPicker } from './shared/BgmTrackPicker';
@@ -102,6 +109,10 @@ const NEW_RELEASE_GAME_IDS = new Set<string>([
   'rpsls',
   'sudokuduel',
   'archeryduel',
+  'heartcatcher',
+  'slidingpuzzle',
+  'jungleshowdown',
+  'lovestory',
 ]);
 
 const FAVORITES_STORAGE_KEY = 'gg2d_favorite_games_v1';
@@ -219,7 +230,18 @@ export function HubPage({
   const [favoriteIds, setFavoriteIds] = useState<string[]>(() => loadFavoriteGameIds());
   const [showRandomPicker, setShowRandomPicker] = useState(false);
   const [greeting] = useState(getTimeOfDayGreeting);
+  const [selectedFrameId, setSelectedFrameId] = useSelectedAvatarFrame();
+  const [previewLockedFrame, setPreviewLockedFrame] = useState<AvatarFrameId | null>(null);
   const recentGameIds = useRecentGameIds();
+
+  useEffect(() => {
+    if (!previewLockedFrame) return;
+    const t = window.setTimeout(() => setPreviewLockedFrame(null), 1900);
+    return () => window.clearTimeout(t);
+  }, [previewLockedFrame]);
+
+  const displayedFrameId = previewLockedFrame ?? selectedFrameId;
+  const activeAvatarFrame = getAvatarFrameById(displayedFrameId);
 
   const currentAvatar = getAvatarById(profile.avatarId);
   const activeTheme = getCoupleThemeById(themeId);
@@ -500,7 +522,7 @@ export function HubPage({
                   <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-950/45 backdrop-blur-md border border-white/25 text-[11px] sm:text-xs font-extrabold tracking-wide text-amber-200">
                     <Sparkles className="w-3.5 h-3.5 text-amber-300 shrink-0" />
                     <span>
-                      GÓC GAME HAI ĐỨA 4.0 GOLD • {availableGames.length} TRÒ CHƠI 3D &amp; ONLINE
+                      GÓC GAME HAI ĐỨA 4.1 • {availableGames.length} TRÒ CHƠI 3D &amp; ONLINE
                     </span>
                   </div>
                   <div
@@ -713,13 +735,22 @@ export function HubPage({
                     </p>
                   </div>
                   <div
-                    className="w-11 h-11 rounded-2xl flex items-center justify-center text-2xl shadow-inner border-2 shrink-0"
+                    data-avatar-frame={activeAvatarFrame.id}
+                    className="p-[3px] rounded-[18px] shrink-0 transition-all"
                     style={{
-                      backgroundColor: currentAvatar.bgColor,
-                      borderColor: currentAvatar.color,
+                      background: activeAvatarFrame.ringGradient,
+                      boxShadow: activeAvatarFrame.ringShadow,
                     }}
+                    title={`${activeAvatarFrame.emoji} ${activeAvatarFrame.name}`}
                   >
-                    {currentAvatar.emoji}
+                    <div
+                      className="w-10 h-10 rounded-[14px] flex items-center justify-center text-2xl shadow-inner border border-white/75"
+                      style={{
+                        backgroundColor: currentAvatar.bgColor,
+                      }}
+                    >
+                      {currentAvatar.emoji}
+                    </div>
                   </div>
                 </div>
 
@@ -787,6 +818,79 @@ export function HubPage({
                             }`}
                           >
                             {av.name}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* Unlockable Couple Avatar Frame Selector (6 frames) */}
+                <div className="space-y-1">
+                  <div className="flex items-center justify-between gap-2">
+                    <span
+                      className={`text-[11px] font-bold ${
+                        isDark ? 'text-violet-200' : 'text-slate-700'
+                      }`}
+                    >
+                      Khung Avatar
+                    </span>
+                    <span
+                      data-avatar-frame-hint="true"
+                      className={`text-[10px] font-extrabold truncate ${
+                        previewLockedFrame
+                          ? isDark
+                            ? 'text-amber-300'
+                            : 'text-rose-600'
+                          : isDark
+                            ? 'text-violet-200'
+                            : 'text-slate-600'
+                      }`}
+                    >
+                      {previewLockedFrame
+                        ? `🔒 Xem trước · Mở ở Lv.${getAvatarFrameById(previewLockedFrame).unlockLevel}`
+                        : `${activeAvatarFrame.emoji} ${activeAvatarFrame.shortName}`}
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-1.5 flex-wrap">
+                    {AVATAR_FRAMES.map((frame) => {
+                      const unlocked = isAvatarFrameUnlocked(frame.id, coupleLevel);
+                      const active = selectedFrameId === frame.id && !previewLockedFrame;
+                      const previewing = previewLockedFrame === frame.id;
+                      return (
+                        <button
+                          key={frame.id}
+                          type="button"
+                          onClick={() => {
+                            if (unlocked) {
+                              setPreviewLockedFrame(null);
+                              setSelectedFrameId(frame.id);
+                            } else {
+                              setPreviewLockedFrame(frame.id);
+                            }
+                          }}
+                          aria-pressed={active}
+                          data-frame-option={frame.id}
+                          data-frame-unlocked={unlocked ? 'true' : 'false'}
+                          title={
+                            unlocked
+                              ? `${frame.name} — ${frame.description}`
+                              : `${frame.name} (Mở khóa ở Lv.${frame.unlockLevel} — nhấn để xem trước)`
+                          }
+                          className={`relative w-7 h-7 rounded-full flex items-center justify-center text-xs transition-all cursor-pointer ${
+                            active || previewing
+                              ? 'scale-110 ring-2 ring-offset-1 ring-rose-400'
+                              : unlocked
+                                ? 'opacity-95 hover:scale-105'
+                                : 'opacity-65 hover:opacity-90'
+                          }`}
+                          style={{
+                            background: frame.ringGradient,
+                            boxShadow: active || previewing ? frame.ringShadow : undefined,
+                          }}
+                        >
+                          <span aria-hidden="true" className="leading-none">
+                            {unlocked ? frame.emoji : '🔒'}
                           </span>
                         </button>
                       );

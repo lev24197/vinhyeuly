@@ -82,4 +82,8 @@ export * from './games/mathduel/index.js';
 export * from './games/rpsls/index.js';
 export * from './games/sudokuduel/index.js';
 export * from './games/archeryduel/index.js';
+export * from './games/heartcatcher/index.js';
+export * from './games/slidingpuzzle/index.js';
+export * from './games/jungleshowdown/index.js';
+export * from './games/lovestory/index.js';
 export * from './protocol/room.js';

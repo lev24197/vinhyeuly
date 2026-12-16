@@ -16,6 +16,47 @@ export interface LoveCounterCardProps {
   className?: string;
 }
 
+const UPCOMING_MILESTONES: ReadonlyArray<{ days: number; label: string }> = [
+  { days: 30, label: '30 Ngày' },
+  { days: 100, label: '100 Ngày' },
+  { days: 180, label: '6 Tháng (180 Ngày)' },
+  { days: 200, label: '200 Ngày' },
+  { days: 365, label: '1 Năm (365 Ngày)' },
+  { days: 500, label: '500 Ngày' },
+  { days: 730, label: '2 Năm (730 Ngày)' },
+  { days: 1000, label: '1.000 Ngày' },
+];
+
+function getUpcomingMilestoneCountdown(daysTogether: number): {
+  daysLeft: number;
+  label: string;
+  isToday: boolean;
+} {
+  for (const m of UPCOMING_MILESTONES) {
+    if (daysTogether === m.days) {
+      return { daysLeft: 0, label: m.label, isToday: true };
+    }
+    if (m.days > daysTogether) {
+      return { daysLeft: m.days - daysTogether, label: m.label, isToday: false };
+    }
+  }
+  const nextCentury = Math.ceil((daysTogether + 1) / 100) * 100;
+  const nextYearNum = Math.floor(daysTogether / 365) + 1;
+  const nextYearDays = nextYearNum * 365;
+  if (nextYearDays <= nextCentury) {
+    return {
+      daysLeft: Math.max(1, nextYearDays - daysTogether),
+      label: `${nextYearNum} Năm (${nextYearDays.toLocaleString('vi-VN')} Ngày)`,
+      isToday: false,
+    };
+  }
+  return {
+    daysLeft: Math.max(1, nextCentury - daysTogether),
+    label: `${nextCentury.toLocaleString('vi-VN')} Ngày`,
+    isToday: false,
+  };
+}
+
 export function LoveCounterCard({ defaultPartnerA, className = '' }: LoveCounterCardProps) {
   const [memory, setMemory] = useState<LoveMemoryData>(() => {
     const loaded = loadLoveMemory();
@@ -34,6 +75,10 @@ export function LoveCounterCard({ defaultPartnerA, className = '' }: LoveCounter
 
   const todayIso = useMemo(() => formatLocalDateIso(new Date()), []);
   const stats = useMemo(() => computeLoveStats(memory.startDate, new Date()), [memory.startDate]);
+  const upcomingMilestone = useMemo(
+    () => (stats ? getUpcomingMilestoneCountdown(stats.daysTogether) : null),
+    [stats]
+  );
   const currentPrompt = DAILY_SWEET_PROMPTS[promptIndex] ?? DAILY_SWEET_PROMPTS[0];
 
   const openEditor = () => {
@@ -149,15 +194,28 @@ export function LoveCounterCard({ defaultPartnerA, className = '' }: LoveCounter
                 </button>
               </div>
 
-              {/* Next Milestone Progress Bar & Pill */}
-              <div className="space-y-1">
+              {/* Next Milestone Progress Bar & Countdown Pill */}
+              <div className="space-y-1.5">
+                {upcomingMilestone && (
+                  <div
+                    data-love-milestone-pill="true"
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-500/15 border border-amber-400/45 text-[11px] font-black text-amber-600 dark:text-amber-300"
+                  >
+                    <span>🗓️</span>
+                    <span>
+                      {upcomingMilestone.isToday
+                        ? `🎉 Hôm nay là Mốc ${upcomingMilestone.label} bên nhau!`
+                        : `🎉 Còn ${upcomingMilestone.daysLeft} ngày tới Mốc ${upcomingMilestone.label} bên nhau!`}
+                    </span>
+                  </div>
+                )}
                 <div className="flex flex-wrap items-center justify-between gap-1 text-[11px] font-bold">
                   <span style={{ color: 'var(--theme-muted-ink, #64748B)' }}>
                     Từ {stats.startDate.split('-').reverse().join('/')} ({formatDurationLabel()})
                   </span>
                   <span className="inline-flex items-center gap-1 font-extrabold text-rose-500">
                     <Sparkles className="w-3 h-3 shrink-0" />
-                    Còn {stats.daysUntilNextMilestone} ngày tới mốc {stats.nextMilestone.label} ✨
+                    Tiến độ {stats.progressPercent}% ✨
                   </span>
                 </div>
                 <div className="w-full h-2 rounded-full bg-rose-500/15 overflow-hidden">

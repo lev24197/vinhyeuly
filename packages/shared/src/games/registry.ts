@@ -58,7 +58,11 @@ export type GameId =
   | 'mathduel'
   | 'rpsls'
   | 'sudokuduel'
-  | 'archeryduel';
+  | 'archeryduel'
+  | 'heartcatcher'
+  | 'slidingpuzzle'
+  | 'jungleshowdown'
+  | 'lovestory';
 
 export const ALL_GAME_IDS: readonly GameId[] = [
   'monopoly',
@@ -121,6 +125,10 @@ export const ALL_GAME_IDS: readonly GameId[] = [
   'rpsls',
   'sudokuduel',
   'archeryduel',
+  'heartcatcher',
+  'slidingpuzzle',
+  'jungleshowdown',
+  'lovestory',
 ] as const;
 
 export type GameCategory = 'card' | 'board' | 'folk' | 'arcade' | 'couple';
@@ -1193,6 +1201,74 @@ export const COUPLE_GAMES: CoupleGameMeta[] = [
     accentFrom: '#EC4899',
     accentTo: '#F59E0B',
     tags: ['Kéo thả 60fps', 'Canh hướng gió', 'Hồng Tâm 10đ'],
+  },
+  {
+    id: 'heartcatcher',
+    name: 'Hứng Bánh & Tim 60fps',
+    subtitle: 'Picnic Ngọt Ngào • Mưa Tim ×2',
+    description:
+      'Lướt giỏ mây picnic mượt 60fps hứng dâu tây, bánh kem và trái tim vàng lấp lánh trên bầu trời pastel! Né bom tinh nghịch và bùng nổ 12 giây cuối Mưa Tim ×2 điểm!',
+    emoji: '🍰',
+    status: 'available',
+    playersLabel: '2 người (đấu Bot hoặc Online)',
+    durationLabel: '1 – 2 phút',
+    minPlayers: 2,
+    maxPlayers: 2,
+    category: 'arcade',
+    accentFrom: '#EC4899',
+    accentTo: '#F59E0B',
+    tags: ['Canvas 60fps', 'Mưa Tim ×2', 'Đua điểm 45s'],
+  },
+  {
+    id: 'slidingpuzzle',
+    name: 'Ghép Hình Trượt',
+    subtitle: '3×3 Nhanh & 4×4 Cổ Điển • Đua Giải Đố',
+    description:
+      'Trò xếp số trượt kinh điển với bảng màu cầu vồng pastel rực rỡ! Chạm trượt cả hàng hoặc cột cực mượt, có nút Gợi Ý bước tối ưu và thanh % tiến độ đua cùng người thương!',
+    emoji: '🧩',
+    status: 'available',
+    playersLabel: '2 người (đấu Bot hoặc Online)',
+    durationLabel: '1 – 4 phút',
+    minPlayers: 2,
+    maxPlayers: 2,
+    category: 'board',
+    accentFrom: '#6366F1',
+    accentTo: '#10B981',
+    tags: ['3×3 & 4×4', 'Gợi ý thông minh', 'Đua tốc độ'],
+  },
+  {
+    id: 'jungleshowdown',
+    name: 'Cờ Thú Việt Nam',
+    subtitle: 'Đấu Thú Kỳ 9×7 • Chuột Ăn Voi, Hổ Nhảy Sông',
+    description:
+      'Bàn cờ 9×7 huyền thoại tuổi thơ Việt Nam với đủ luật chuẩn: Chuột bơi sông hạ gục Voi, Sư Tử & Hổ nhảy vọt qua sông, Bẫy hạ bậc đối thủ và xông vào Hang Địch thắng ngay!',
+    emoji: '🦁',
+    status: 'available',
+    playersLabel: '2 người (đấu Bot hoặc Online)',
+    durationLabel: '5 – 10 phút',
+    minPlayers: 2,
+    maxPlayers: 2,
+    category: 'board',
+    accentFrom: '#10B981',
+    accentTo: '#0EA5E9',
+    tags: ['Đấu Thú Kỳ 9×7', 'Chuột ăn Voi', 'Gợi ý nước đi'],
+  },
+  {
+    id: 'lovestory',
+    name: 'Chuyện Tình Hài Hước',
+    subtitle: '3 Kịch Bản 5 Chương • Cùng Viết Truyện Đôi',
+    description:
+      'Cùng người thương bí mật chọn tình tiết bất ngờ qua 5 chương chuyện dở khóc dở cười (Đà Lạt, Nấu Ăn, Hẹn Hò Đầu) rồi đọc trọn bộ Cuốn Truyện Của Hai Đứa siêu lầy lội!',
+    emoji: '📖',
+    status: 'available',
+    playersLabel: '2 người (đấu Bot hoặc Online)',
+    durationLabel: '3 – 6 phút',
+    minPlayers: 2,
+    maxPlayers: 2,
+    category: 'couple',
+    accentFrom: '#F43F5E',
+    accentTo: '#A855F7',
+    tags: ['3 kịch bản Việt', '60 tình tiết lầy', 'Cuốn truyện đôi'],
   },
 ];
 

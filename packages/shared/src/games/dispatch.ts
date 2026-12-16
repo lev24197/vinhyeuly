@@ -556,6 +556,46 @@ import {
   type ArcheryDuelSettings,
   type ArcheryDuelState,
 } from './archeryduel/index.js';
+import {
+  DEFAULT_HEART_CATCHER_SETTINGS,
+  applyHeartCatcherAction,
+  createInitialHeartCatcherState,
+  getNextHeartCatcherBotAction,
+  getPendingHeartCatcherBotPlayerId,
+  type HeartCatcherAction,
+  type HeartCatcherSettings,
+  type HeartCatcherState,
+} from './heartcatcher/index.js';
+import {
+  DEFAULT_SLIDING_PUZZLE_SETTINGS,
+  applySlidingPuzzleAction,
+  createInitialSlidingPuzzleState,
+  getNextSlidingPuzzleBotAction,
+  getPendingSlidingPuzzleBotPlayerId,
+  type SlidingPuzzleAction,
+  type SlidingPuzzleSettings,
+  type SlidingPuzzleState,
+} from './slidingpuzzle/index.js';
+import {
+  DEFAULT_JUNGLE_SETTINGS,
+  applyJungleAction,
+  createInitialJungleState,
+  getNextJungleBotAction,
+  getPendingJungleBotPlayerId,
+  type JungleAction,
+  type JungleSettings,
+  type JungleState,
+} from './jungleshowdown/index.js';
+import {
+  DEFAULT_LOVE_STORY_SETTINGS,
+  applyLoveStoryAction,
+  createInitialLoveStoryState,
+  getNextLoveStoryBotAction,
+  getPendingLoveStoryBotPlayerId,
+  type LoveStoryAction,
+  type LoveStorySettings,
+  type LoveStoryState,
+} from './lovestory/index.js';
 
 export interface GameActionResult<TState = unknown> {
   state: TState;
@@ -2045,5 +2085,68 @@ registerGameEngine<ArcheryDuelState, ArcheryDuelAction, ArcheryDuelSettings>({
     applyArcheryDuelAction(state, action, rng),
   getNextBotAction: (state) => getNextArcheryDuelBotAction(state),
   getPendingBotPlayerId: (state) => getPendingArcheryDuelBotPlayerId(state),
+  isGameOver: (state) => state.phase === 'game_over',
+});
+
+// 61. Hứng Bánh & Tim Rơi 60fps (Picnic Catcher Arcade Duel)
+registerGameEngine<HeartCatcherState, HeartCatcherAction, HeartCatcherSettings>({
+  id: 'heartcatcher',
+  minPlayers: 2,
+  maxPlayers: 2,
+  getDefaultSettings: () => ({ ...DEFAULT_HEART_CATCHER_SETTINGS }),
+  createInitialState: (players, settings, rng = defaultRng) =>
+    createInitialHeartCatcherState(players, settings, rng),
+  applyAction: (state, action, rng = defaultRng) =>
+    applyHeartCatcherAction(state, action, rng),
+  getNextBotAction: (state) => getNextHeartCatcherBotAction(state),
+  getPendingBotPlayerId: (state) => getPendingHeartCatcherBotPlayerId(state),
+  isGameOver: (state) => state.phase === 'game_over',
+});
+
+// 62. Ghép Hình Trượt 3×3 / 4×4 (Pastel Sliding Puzzle Race)
+registerGameEngine<SlidingPuzzleState, AnyGameAction, SlidingPuzzleSettings>({
+  id: 'slidingpuzzle',
+  minPlayers: 2,
+  maxPlayers: 2,
+  getDefaultSettings: () => ({ ...DEFAULT_SLIDING_PUZZLE_SETTINGS }),
+  createInitialState: (players, settings, rng = defaultRng) =>
+    createInitialSlidingPuzzleState(players, settings, rng),
+  applyAction: (state, action, rng = defaultRng) =>
+    applySlidingPuzzleAction(state, action as unknown as SlidingPuzzleAction, rng),
+  getNextBotAction: (state) =>
+    getNextSlidingPuzzleBotAction(state) as unknown as AnyGameAction | null,
+  getPendingBotPlayerId: (state) => getPendingSlidingPuzzleBotPlayerId(state),
+  isGameOver: (state) => state.phase === 'game_over',
+});
+
+// 63. Cờ Thú Việt Nam (Đấu Thú Kỳ 9×7 Jungle Chess)
+registerGameEngine<JungleState, JungleAction, JungleSettings>({
+  id: 'jungleshowdown',
+  minPlayers: 2,
+  maxPlayers: 2,
+  getDefaultSettings: () => ({ ...DEFAULT_JUNGLE_SETTINGS }),
+  createInitialState: (players, settings, rng = defaultRng) =>
+    createInitialJungleState(players, settings, rng),
+  applyAction: (state, action, rng = defaultRng) =>
+    applyJungleAction(state, action, rng),
+  getNextBotAction: (state) => getNextJungleBotAction(state),
+  getPendingBotPlayerId: (state) => getPendingJungleBotPlayerId(state),
+  isGameOver: (state) => state.phase === 'game_over',
+});
+
+// 64. Chuyện Tình Hài Hước (Interactive 5-Chapter Couple Storybook)
+registerGameEngine<LoveStoryState, LoveStoryAction, LoveStorySettings>({
+  id: 'lovestory',
+  minPlayers: 2,
+  maxPlayers: 2,
+  getDefaultSettings: () => ({ ...DEFAULT_LOVE_STORY_SETTINGS }),
+  createInitialState: (players, settings, rng = defaultRng) =>
+    createInitialLoveStoryState(players, settings, rng),
+  applyAction: (state, action, rng = defaultRng) => {
+    const res = applyLoveStoryAction(state, action, rng);
+    return res.ok ? { ok: true, state: res.state } : { ok: false, state, error: res.error };
+  },
+  getNextBotAction: (state) => getNextLoveStoryBotAction(state),
+  getPendingBotPlayerId: (state) => getPendingLoveStoryBotPlayerId(state),
   isGameOver: (state) => state.phase === 'game_over',
 });

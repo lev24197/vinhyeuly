@@ -83,6 +83,11 @@ const COVER_PALETTES: Record<string, CoverPalette> = {
   // Sprint 8 (v4.0 GOLD — 60/60 Milestone!)
   sudokuduel: { from: '#1E1B4B', via: '#3730A3', to: '#0F766E', glow: '#FDE047' },
   archeryduel: { from: '#881337', via: '#EA580C', to: '#F59E0B', glow: '#FEF08A' },
+  // Sprint 9 (v4.1 — 64/64!)
+  heartcatcher: { from: '#F43F5E', via: '#FB7185', to: '#F59E0B', glow: '#FEF08A' },
+  slidingpuzzle: { from: '#312E81', via: '#7C3AED', to: '#0891B2', glow: '#FDE047' },
+  jungleshowdown: { from: '#064E3B', via: '#15803D', to: '#0369A1', glow: '#FDE68A' },
+  lovestory: { from: '#9D174D', via: '#EC4899', to: '#7C3AED', glow: '#FEF08A' },
 };
 
 function MiniCardSvg({
@@ -1865,6 +1870,209 @@ function renderGameArtwork(gameId: string): ReactNode {
           {/* 10 BULLSEYE Gold Sparkle Badge */}
           <polygon points="242,20 245,27 252,27 246.5,31.5 248.5,38 242,34 235.5,38 237.5,31.5 232,27 239,27" fill="#FEF08A" />
           <circle cx="182" cy="40" r="2.8" fill="#FFFFFF" />
+        </g>
+      );
+
+    case 'heartcatcher':
+      return (
+        <g>
+          {/* Sunny pastel picnic meadow */}
+          <path d="M0 104 Q90 80 180 100 Q255 116 320 96 L320 140 L0 140 Z" fill="#15803D" fillOpacity="0.42" />
+          <path d="M0 116 Q120 98 220 118 Q280 126 320 112 L320 140 L0 140 Z" fill="#166534" fillOpacity="0.52" />
+
+          {/* Falling Crimson Strawberry (left) */}
+          <g transform="translate(88 46) rotate(-14)">
+            <path d="M0 -10 C9 -10 13 -2 9 7 C5.5 13 -5.5 13 -9 7 C-13 -2 -9 -10 0 -10 Z" fill="#E11D48" stroke="#FFE4E6" strokeWidth="1.8" />
+            <path d="M-7 -9 Q0 -15 7 -9 Q0 -5 -7 -9 Z" fill="#22C55E" />
+            <circle cx="-3" cy="-1" r="1.1" fill="#FEF08A" />
+            <circle cx="3" cy="1" r="1.1" fill="#FEF08A" />
+            <circle cx="0" cy="6" r="1.1" fill="#FEF08A" />
+          </g>
+
+          {/* Falling Pink-Frosted Cupcake (center) */}
+          <g transform="translate(160 36)">
+            <path d="M-12 4 L12 4 L9 18 L-9 18 Z" fill="#F59E0B" stroke="#FEF3C7" strokeWidth="1.6" />
+            <path d="M-15 4 C-16 -6 -8 -10 0 -10 C8 -10 16 -6 15 4 Z" fill="#FBCFE8" stroke="#FFFFFF" strokeWidth="1.8" />
+            <circle cx="0" cy="-12" r="4.2" fill="#E11D48" stroke="#FFE4E6" strokeWidth="1.2" />
+            <circle cx="-6" cy="-2" r="1.4" fill="#FACC15" />
+            <circle cx="5" cy="-3" r="1.4" fill="#38BDF8" />
+          </g>
+
+          {/* Falling Glowing Golden Heart (right) */}
+          <g transform="translate(230 52) rotate(12)">
+            <circle cx="0" cy="0" r="19" fill="#FEF08A" fillOpacity="0.24" />
+            <path
+              d="M0 13 C-15 3 -15 -10 -7 -11 C-3 -11.5 -1 -8.8 0 -6.8 C1 -8.8 3 -11.5 7 -11 C15 -10 15 3 0 13 Z"
+              fill="#FACC15"
+              stroke="#FEF9C3"
+              strokeWidth="2"
+            />
+          </g>
+
+          {/* Wicker Picnic Basket catching goodies */}
+          <g transform="translate(160 104)">
+            <path d="M-40 -6 L40 -6 L30 22 L-30 22 Z" fill="#B45309" stroke="#FDE68A" strokeWidth="2.4" strokeLinejoin="round" />
+            <line x1="-22" y1="-6" x2="-17" y2="22" stroke="#FDE68A" strokeOpacity="0.5" strokeWidth="1.6" />
+            <line x1="0" y1="-6" x2="0" y2="22" stroke="#FDE68A" strokeOpacity="0.5" strokeWidth="1.6" />
+            <line x1="22" y1="-6" x2="17" y2="22" stroke="#FDE68A" strokeOpacity="0.5" strokeWidth="1.6" />
+            <line x1="-35" y1="8" x2="35" y2="8" stroke="#FDE68A" strokeOpacity="0.5" strokeWidth="1.6" />
+            <rect x="-44" y="-12" width="88" height="10" rx="5" fill="#D97706" stroke="#FEF3C7" strokeWidth="2" />
+          </g>
+
+          <polygon points="122,74 124.5,79 130,79 125.5,82.5 127,88 122,84.8 117,88 118.5,82.5 114,79 119.5,79" fill="#FEF08A" />
+          <circle cx="198" cy="76" r="2.8" fill="#FFFFFF" />
+        </g>
+      );
+
+    case 'slidingpuzzle':
+      return (
+        <g>
+          {/* 3x3 Pastel-Rainbow Sliding Puzzle Frame */}
+          <rect x="98" y="10" width="124" height="120" rx="14" fill="#0F172A" fillOpacity="0.82" stroke="#FDE047" strokeWidth="2.4" />
+
+          {/* Tiles 1..7 + Empty Recessed Slot + Sliding Tile 8 */}
+          {[
+            { x: 106, y: 18, n: '1', bg: '#F43F5E', rim: '#FFE4E6' },
+            { x: 144, y: 18, n: '2', bg: '#F97316', rim: '#FFEDD5' },
+            { x: 182, y: 18, n: '3', bg: '#FACC15', rim: '#FEF9C3', darkText: true },
+            { x: 106, y: 54, n: '4', bg: '#10B981', rim: '#D1FAE5' },
+            { x: 144, y: 54, n: '5', bg: '#06B6D4', rim: '#CFFAFE' },
+            { x: 182, y: 54, n: '6', bg: '#3B82F6', rim: '#DBEAFE' },
+            { x: 106, y: 90, n: '7', bg: '#A855F7', rim: '#F3E8FF' },
+          ].map((tile) => (
+            <g key={tile.n} transform={`translate(${tile.x} ${tile.y})`}>
+              <rect x="0" y="0" width="32" height="30" rx="7" fill={tile.bg} stroke={tile.rim} strokeWidth="1.6" />
+              <text
+                x="16"
+                y="21"
+                textAnchor="middle"
+                fontSize="15"
+                fontWeight="900"
+                fill={tile.darkText ? '#451A03' : '#FFFFFF'}
+              >
+                {tile.n}
+              </text>
+            </g>
+          ))}
+
+          {/* Recessed target slot at bottom-center */}
+          <rect x="144" y="90" width="32" height="30" rx="7" fill="#1E293B" stroke="#FDE047" strokeOpacity="0.6" strokeWidth="1.6" strokeDasharray="4 3" />
+
+          {/* Glowing Tile 8 sliding left into empty slot */}
+          <g transform="translate(182 90)">
+            <rect x="0" y="0" width="32" height="30" rx="7" fill="#10B981" stroke="#FEF08A" strokeWidth="2.2" />
+            <text x="16" y="21" textAnchor="middle" fontSize="15" fontWeight="900" fill="#FEF08A">8</text>
+          </g>
+          {/* Golden slide direction arrow */}
+          <path d="M180 105 L164 105 M170 100 L164 105 L170 110" fill="none" stroke="#FEF08A" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
+
+          <polygon points="244,44 247,51 254,51 248.5,55.5 250.5,62 244,58 237.5,62 239.5,55.5 234,51 241,51" fill="#FEF08A" />
+          <circle cx="72" cy="84" r="3" fill="#67E8F9" />
+        </g>
+      );
+
+    case 'jungleshowdown':
+      return (
+        <g>
+          {/* Lush Vietnamese Jungle Arena */}
+          <rect x="34" y="12" width="252" height="116" rx="14" fill="#065F46" fillOpacity="0.82" stroke="#FDE68A" strokeWidth="2.2" />
+
+          {/* Two sparkling blue rivers */}
+          <rect x="52" y="42" width="84" height="56" rx="10" fill="#0284C7" stroke="#7DD3FC" strokeWidth="1.8" />
+          <rect x="184" y="42" width="84" height="56" rx="10" fill="#0284C7" stroke="#7DD3FC" strokeWidth="1.8" />
+          <path d="M64 62 Q78 56 92 62 Q106 68 120 62" fill="none" stroke="#BAE6FD" strokeWidth="1.6" strokeLinecap="round" />
+          <path d="M196 76 Q210 70 224 76 Q238 82 252 76" fill="none" stroke="#BAE6FD" strokeWidth="1.6" strokeLinecap="round" />
+
+          {/* Golden Crowned Den at Top Center */}
+          <g transform="translate(160 28)">
+            <rect x="-18" y="-12" width="36" height="24" rx="6" fill="#78350F" stroke="#FDE047" strokeWidth="2" />
+            <polygon points="-9,4 -11,-6 -4,-1 0,-8 4,-1 11,-6 9,4" fill="#FACC15" />
+          </g>
+
+          {/* Crimson Lion (Rank 7) leaping across left river */}
+          <path d="M62 104 Q94 34 128 56" fill="none" stroke="#FEF08A" strokeWidth="2.2" strokeDasharray="4 4" />
+          <g transform="translate(114 54)">
+            <circle cx="0" cy="0" r="19" fill="#E11D48" stroke="#FFE4E6" strokeWidth="2.4" />
+            <circle cx="0" cy="-1" r="11" fill="#F59E0B" />
+            <circle cx="-4" cy="-3" r="1.8" fill="#0F172A" />
+            <circle cx="4" cy="-3" r="1.8" fill="#0F172A" />
+            <rect x="7" y="7" width="13" height="12" rx="6" fill="#FEF08A" />
+            <text x="13.5" y="16" textAnchor="middle" fontSize="9.5" fontWeight="900" fill="#881337">7</text>
+          </g>
+
+          {/* Sky Elephant (Rank 8) on Right */}
+          <g transform="translate(230 70)">
+            <circle cx="0" cy="0" r="19" fill="#0284C7" stroke="#E0F2FE" strokeWidth="2.4" />
+            <circle cx="0" cy="0" r="10" fill="#BAE6FD" />
+            <circle cx="-11" cy="-1" r="5" fill="#7DD3FC" />
+            <circle cx="11" cy="-1" r="5" fill="#7DD3FC" />
+            <circle cx="-3.5" cy="-2" r="1.7" fill="#0F172A" />
+            <circle cx="3.5" cy="-2" r="1.7" fill="#0F172A" />
+            <rect x="7" y="7" width="13" height="12" rx="6" fill="#FEF08A" />
+            <text x="13.5" y="16" textAnchor="middle" fontSize="9.5" fontWeight="900" fill="#0C4A6E">8</text>
+          </g>
+
+          {/* Sneaky Rose Mouse (Rank 1) challenging Elephant! */}
+          <g transform="translate(174 96)">
+            <circle cx="0" cy="0" r="15" fill="#FB7185" stroke="#FFF1F2" strokeWidth="2.2" />
+            <circle cx="-6" cy="-7" r="4.5" fill="#FFE4E6" />
+            <circle cx="6" cy="-7" r="4.5" fill="#FFE4E6" />
+            <circle cx="0" cy="1" r="7" fill="#FFF1F2" />
+            <circle cx="-2.5" cy="0" r="1.3" fill="#0F172A" />
+            <circle cx="2.5" cy="0" r="1.3" fill="#0F172A" />
+            <rect x="6" y="5" width="12" height="11" rx="5.5" fill="#FEF08A" />
+            <text x="12" y="13.5" textAnchor="middle" fontSize="9" fontWeight="900" fill="#881337">1</text>
+          </g>
+        </g>
+      );
+
+    case 'lovestory':
+      return (
+        <g>
+          {/* Radiant magical rays rising from storybook */}
+          <polygon points="160,96 78,12 242,12" fill="#FEF08A" fillOpacity="0.14" />
+
+          {/* Open Magical Romantic Storybook */}
+          <g transform="translate(160 96)">
+            {/* Back crimson cover */}
+            <path d="M-74 22 L-4 28 L4 28 L74 22 L68 -16 L4 -10 L-4 -10 L-68 -16 Z" fill="#881337" stroke="#FDE68A" strokeWidth="2.2" />
+            {/* Arched left & right cream pages */}
+            <path d="M-66 16 Q-34 6 -2 18 L-2 -14 Q-34 -24 -62 -14 Z" fill="#FFFBEB" stroke="#FDE68A" strokeWidth="1.6" />
+            <path d="M66 16 Q34 6 2 18 L2 -14 Q34 -24 62 -14 Z" fill="#FFF1F2" stroke="#FDA4AF" strokeWidth="1.6" />
+            {/* Page text lines */}
+            <line x1="-52" y1="-6" x2="-14" y2="-4" stroke="#F59E0B" strokeOpacity="0.45" strokeWidth="2" strokeLinecap="round" />
+            <line x1="-52" y1="2" x2="-18" y2="4" stroke="#F59E0B" strokeOpacity="0.45" strokeWidth="2" strokeLinecap="round" />
+            <line x1="14" y1="-4" x2="52" y2="-6" stroke="#FB7185" strokeOpacity="0.45" strokeWidth="2" strokeLinecap="round" />
+            <line x1="18" y1="4" x2="52" y2="2" stroke="#FB7185" strokeOpacity="0.45" strokeWidth="2" strokeLinecap="round" />
+            {/* Golden bookmark ribbon */}
+            <polygon points="-3,18 3,18 3,34 0,29 -3,34" fill="#FACC15" />
+          </g>
+
+          {/* Left Rose Comic Speech Bubble */}
+          <g transform="translate(92 42)">
+            <rect x="-34" y="-16" width="68" height="28" rx="12" fill="#FFF1F2" stroke="#FB7185" strokeWidth="2" />
+            <polygon points="6,12 16,20 18,12" fill="#FFF1F2" />
+            <text x="0" y="3" textAnchor="middle" fontSize="11.5" fontWeight="900" fill="#BE123C">Hehe!</text>
+          </g>
+
+          {/* Right Sky Comic Speech Bubble */}
+          <g transform="translate(228 42)">
+            <rect x="-34" y="-16" width="68" height="28" rx="12" fill="#F0F9FF" stroke="#38BDF8" strokeWidth="2" />
+            <polygon points="-6,12 -16,20 -18,12" fill="#F0F9FF" />
+            <text x="0" y="3" textAnchor="middle" fontSize="11.5" fontWeight="900" fill="#0369A1">Yêu!</text>
+          </g>
+
+          {/* Floating Glowing Center Heart & Stars */}
+          <g transform="translate(160 44)">
+            <circle cx="0" cy="0" r="20" fill="#FEF08A" fillOpacity="0.22" />
+            <path
+              d="M0 13 C-16 3 -16 -10 -7.5 -11 C-3.2 -11.5 -1 -8.8 0 -6.8 C1 -8.8 3.2 -11.5 7.5 -11 C16 -10 16 3 0 13 Z"
+              fill="#F43F5E"
+              stroke="#FEF08A"
+              strokeWidth="2.2"
+            />
+          </g>
+          <polygon points="160,12 162,17 167,17 163,20 164.5,25 160,22 155.5,25 157,20 153,17 158,17" fill="#FEF08A" />
         </g>
       );
 

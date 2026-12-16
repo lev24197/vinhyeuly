@@ -73,7 +73,14 @@ import { soundManager } from '../../utils/sound';
 import { buildInviteUrl } from '../../utils/storage';
 import { FullscreenButton } from '../LandscapeGuard';
 import { UiEditorToggleButton } from '../editor';
-import { BotDifficultyToggle, GamePaceToggle, QrInviteCard, useBotDifficulty, type BotDifficulty } from '../shared';
+import {
+  BotDifficultyToggle,
+  CoupleSoundboard,
+  GamePaceToggle,
+  QrInviteCard,
+  useBotDifficulty,
+  type BotDifficulty,
+} from '../shared';
 
 function normalizeSearchText(raw: string): string {
   return raw
@@ -537,6 +544,7 @@ export function RoomLobbyView({
             <span className="leading-none">📱</span>
             <span>Mã QR</span>
           </button>
+          <CoupleSoundboard compact align="right" direction="down" />
         </div>
       </div>
 

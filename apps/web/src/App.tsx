@@ -52,10 +52,16 @@ import {
   type GameId,
   type HangmanAction,
   type HangmanState,
+  type HeartCatcherAction,
+  type HeartCatcherState,
+  type JungleAction,
+  type JungleState,
   type LiengAction,
   type LiengState,
   type LoveMatchAction,
   type LoveMatchState,
+  type LoveStoryAction,
+  type LoveStoryState,
   type LudoAction,
   type LudoState,
   type MathDuelAction,
@@ -95,6 +101,8 @@ import {
   type SamLocState,
   type SimonSaysAction,
   type SimonSaysState,
+  type SlidingPuzzleAction,
+  type SlidingPuzzleState,
   type SnakeBattleAction,
   type SnakeBattleState,
   type SnakesLaddersAction,
@@ -425,6 +433,24 @@ const SudokuDuelGame = lazy(() =>
 );
 const ArcheryDuelGame = lazy(() =>
   import('./components/archeryduel/ArcheryDuelGame').then((m) => ({ default: m.ArcheryDuelGame }))
+);
+const HeartCatcherGame = lazy(() =>
+  import('./components/heartcatcher/HeartCatcherGame').then((m) => ({
+    default: m.HeartCatcherGame,
+  }))
+);
+const SlidingPuzzleGame = lazy(() =>
+  import('./components/slidingpuzzle/SlidingPuzzleGame').then((m) => ({
+    default: m.SlidingPuzzleGame,
+  }))
+);
+const JungleShowdownGame = lazy(() =>
+  import('./components/jungleshowdown/JungleShowdownGame').then((m) => ({
+    default: m.JungleShowdownGame,
+  }))
+);
+const LoveStoryGame = lazy(() =>
+  import('./components/lovestory/LoveStoryGame').then((m) => ({ default: m.LoveStoryGame }))
 );
 
 const TERMINAL_PHASES = new Set(['game_over', 'round_over', 'hand_over', 'showdown']);
@@ -1386,6 +1412,40 @@ export function App() {
             {...commonProps}
             state={snap.gameState as ArcheryDuelState}
             onAction={(action: ArcheryDuelAction) => t.sendAction(action as AnyGameAction)}
+          />
+        );
+      case 'heartcatcher':
+        return (
+          <HeartCatcherGame
+            {...commonProps}
+            state={snap.gameState as HeartCatcherState}
+            onAction={(action: HeartCatcherAction) => t.sendAction(action as AnyGameAction)}
+          />
+        );
+      case 'slidingpuzzle':
+        return (
+          <SlidingPuzzleGame
+            {...commonProps}
+            state={snap.gameState as SlidingPuzzleState}
+            onAction={(action: SlidingPuzzleAction) =>
+              t.sendAction({ ...action, playerId: action.playerId ?? playerId } as AnyGameAction)
+            }
+          />
+        );
+      case 'jungleshowdown':
+        return (
+          <JungleShowdownGame
+            {...commonProps}
+            state={snap.gameState as JungleState}
+            onAction={(action: JungleAction) => t.sendAction(action as AnyGameAction)}
+          />
+        );
+      case 'lovestory':
+        return (
+          <LoveStoryGame
+            {...commonProps}
+            state={snap.gameState as LoveStoryState}
+            onAction={(action: LoveStoryAction) => t.sendAction(action as AnyGameAction)}
           />
         );
       default: {
