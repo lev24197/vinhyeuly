@@ -90,7 +90,7 @@ export function CoupleWeeklyModal({
 
   return (
     <div
-      className="fixed inset-0 z-[75] flex items-center justify-center bg-slate-950/70 p-2 sm:p-4"
+      className="fixed inset-0 z-[75] flex items-center justify-center bg-slate-950/75 p-2 sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-label="Thử Thách Tuần Của Hai Đứa"
@@ -148,7 +148,7 @@ export function CoupleWeeklyModal({
         </div>
 
         {/* Body */}
-        <div className="flex-1 overflow-y-auto p-3 sm:p-4 space-y-3">
+        <div className="flex-1 min-h-0 overflow-y-auto p-3 sm:p-4 [@media(max-height:500px)]:p-2.5 space-y-3 [@media(max-height:500px)]:space-y-2">
           {rewardToast && (
             <div
               role="status"
@@ -186,7 +186,11 @@ export function CoupleWeeklyModal({
                         <span className="text-xs sm:text-sm font-black truncate">
                           {mission.title}
                         </span>
-                        <span className="text-[11px] font-black tabular-nums shrink-0 text-amber-500">
+                        <span
+                          className={`text-[11px] font-black tabular-nums shrink-0 ${
+                            isDark ? 'text-amber-300' : 'text-amber-700'
+                          }`}
+                        >
                           {mission.progress}/{mission.target}
                         </span>
                       </div>
@@ -271,7 +275,7 @@ export function CoupleWeeklyModal({
               </span>
               <div className="min-w-0">
                 <div className="text-xs sm:text-sm font-black">
-                  Cúp Tuần Hoàn Hảo ({claimedMissionsCount}/3 nhiệm vụ)
+                  Cúp Tuần Hoàn Hảo ({claimedMissionsCount}/{weekly.missions.length} nhiệm vụ)
                 </div>
                 <p className={`text-[11px] font-semibold ${mutedTextClass}`}>
                   Phần thưởng lớn: +{WEEKLY_GRAND_XP} Love XP · +{WEEKLY_GRAND_TREATS} 🍪 Bánh Quy
@@ -301,7 +305,7 @@ export function CoupleWeeklyModal({
                   <span>
                     {allMissionsClaimed
                       ? `Nhận +${WEEKLY_GRAND_XP} XP · +${WEEKLY_GRAND_TREATS} 🍪`
-                      : `Còn ${3 - claimedMissionsCount} nhiệm vụ`}
+                      : `Còn ${Math.max(0, weekly.missions.length - claimedMissionsCount)} nhiệm vụ`}
                   </span>
                 </button>
               )}

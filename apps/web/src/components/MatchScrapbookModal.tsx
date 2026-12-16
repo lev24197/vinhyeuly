@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
-import { BookOpen, Calendar, Crown, Download, Gamepad2, Heart, Sparkles, Trophy, X } from 'lucide-react';
+import { COUPLE_GAMES } from '@couple-games/shared';
+import { BookOpen, Calendar, Crown, Download, Flame, Gamepad2, Heart, Sparkles, Trophy, X } from 'lucide-react';
 import { getCoupleRankInfo, loadCoupleProgress } from '../utils/coupleProgress';
 import { getPetSpeciesMeta, loadCouplePet } from '../utils/couplePetStore';
 import { computeLoveStats, loadLoveMemory } from '../utils/loveMemory';
@@ -37,6 +38,8 @@ function formatMatchTimestamp(ts: number): string {
   return `${dd}/${mo} · ${hh}:${mm}`;
 }
 
+type ScrapbookMatchFilter = 'all' | 'wins' | 'explore';
+
 export function MatchScrapbookModal({
   isOpen,
   onClose,
@@ -45,6 +48,7 @@ export function MatchScrapbookModal({
 }: MatchScrapbookModalProps) {
   const [downloadToast, setDownloadToast] = useState<string | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const [matchFilter, setMatchFilter] = useState<ScrapbookMatchFilter>('all');
 
   useEffect(() => {
     if (!isOpen) return;
@@ -172,7 +176,25 @@ export function MatchScrapbookModal({
 
   const topGames = summary.games.slice(0, 5);
   const maxGamePlays = Math.max(1, topGames[0]?.playCount ?? 1);
-  const recentMatches = summary.recentMatches.slice(0, 8);
+  const totalCatalogGames = COUPLE_GAMES.filter((g) => g.status === 'available').length;
+  const normalizedPlayer = playerName.trim().toLowerCase();
+  const isVictoryMemory = (m: (typeof summary.recentMatches)[number]) => {
+    const winner = (m.winnerName ?? '').trim();
+    if (!winner) return false;
+    const lowerWinner = winner.toLowerCase();
+    if (lowerWinner.includes('hòa') || lowerWinner.includes('bot')) return false;
+    if (normalizedPlayer && lowerWinner === normalizedPlayer) return true;
+    const matchedParticipant = m.participants?.find((p) => p.name === winner);
+    return matchedParticipant ? !matchedParticipant.isBot : true;
+  };
+  const allRecentMatches = summary.recentMatches.slice(0, 16);
+  const victoryCount = allRecentMatches.filter(isVictoryMemory).length;
+  const exploreCount = allRecentMatches.length - victoryCount;
+  const filteredMatches = allRecentMatches.filter((m) => {
+    if (matchFilter === 'wins') return isVictoryMemory(m);
+    if (matchFilter === 'explore') return !isVictoryMemory(m);
+    return true;
+  });
 
   return (
     <div
@@ -204,7 +226,7 @@ export function MatchScrapbookModal({
                 📖 Nhật Ký Hẹn Hò &amp; Thẻ Kỷ Niệm Đôi Ta
               </h2>
               <p className={`text-[11px] font-semibold truncate ${mutedTextClass}`}>
-                Lưu giữ thành tích 50 trò chơi và tải Thẻ Kỷ Niệm PNG siêu đẹp gửi người thương!
+                Lưu giữ thành tích {totalCatalogGames} trò chơi và tải Thẻ Kỷ Niệm PNG siêu đẹp gửi người thương!
               </p>
             </div>
           </div>
@@ -244,7 +266,7 @@ export function MatchScrapbookModal({
                   </div>
                   <div className="text-lg font-black tabular-nums mt-0.5">{totalMatches} ván</div>
                   <div className={`text-[10px] font-semibold ${mutedTextClass}`}>
-                    Đã thử {summary.uniqueGamesPlayed.length}/50 trò chơi
+                    Đã thử {summary.uniqueGamesPlayed.length}/{totalCatalogGames} trò chơi
                   </div>
                 </div>
 
@@ -353,13 +375,13 @@ export function MatchScrapbookModal({
                 <div className="flex items-center justify-between">
                   <h3 className="font-black text-xs sm:text-sm">⭐ Top Trò Hai Đứa Chơi Nhiều Nhất</h3>
                   <span className={`text-[10px] font-extrabold ${mutedTextClass}`}>
-                    50 trò chơi
+                    {totalCatalogGames} trò chơi
                   </span>
                 </div>
 
                 {topGames.length === 0 ? (
                   <p className={`text-xs font-semibold py-2 ${mutedTextClass}`}>
-                    Chưa có ván nào được ghi lại — hãy chọn một trò bất kỳ trong 50 game để mở trang đầu tiên cho cuốn nhật ký nhé! ✨
+                    Chưa có ván nào được ghi lại — hãy chọn một trò bất kỳ trong {totalCatalogGames} game để mở trang đầu tiên cho cuốn nhật ký nhé! ✨
                   </p>
                 ) : (
                   <div className="space-y-1.5">
@@ -392,19 +414,57 @@ export function MatchScrapbookModal({
                 )}
               </div>
 
-              {/* Recent Matches Timeline */}
+              {/* Recent Matches Timeline + Live Stats Bar & Filter Pills */}
               <div className={`rounded-2xl border p-3 space-y-2 ${cardClass}`}>
-                <div className="flex items-center justify-between">
+                <div className="flex flex-wrap items-center justify-between gap-1.5">
                   <h3 className="font-black text-xs sm:text-sm flex items-center gap-1.5">
                     <Calendar className="w-3.5 h-3.5 text-rose-500" />
                     Nhật Ký Các Trận Gần Đây
                   </h3>
-                  <span className={`text-[10px] font-bold ${mutedTextClass}`}>
-                    {recentMatches.length} trận gần nhất
-                  </span>
+                  <div
+                    data-scrapbook-stats-bar="true"
+                    className={`inline-flex items-center gap-2 text-[10px] font-extrabold ${mutedTextClass}`}
+                  >
+                    <span>Tổng kỷ niệm: {totalMatches}</span>
+                    <span className="inline-flex items-center gap-0.5 text-amber-500">
+                      <Flame className="w-3 h-3" />
+                      Chuỗi thắng: {summary.bestStreakOverall}
+                    </span>
+                  </div>
                 </div>
 
-                {recentMatches.length === 0 ? (
+                {/* Compact Scrapbook Filter Pills */}
+                <div className="flex flex-wrap items-center gap-1.5">
+                  {(
+                    [
+                      { id: 'all', label: `Tất cả (${allRecentMatches.length})` },
+                      { id: 'wins', label: `🏆 Chiến Thắng (${victoryCount})` },
+                      { id: 'explore', label: `💫 Trải Nghiệm (${exploreCount})` },
+                    ] as const
+                  ).map((f) => {
+                    const active = matchFilter === f.id;
+                    return (
+                      <button
+                        key={f.id}
+                        type="button"
+                        data-scrapbook-filter={f.id}
+                        aria-pressed={active}
+                        onClick={() => setMatchFilter(f.id)}
+                        className={`px-2.5 py-1 rounded-full border text-[10px] font-black transition cursor-pointer whitespace-nowrap ${
+                          active
+                            ? 'bg-gradient-to-r from-rose-500 to-amber-500 border-amber-300 text-white shadow-xs'
+                            : isDark
+                              ? 'bg-slate-900 border-white/15 text-slate-200 hover:border-rose-400/50'
+                              : 'bg-white border-rose-200 text-slate-700 hover:bg-rose-50'
+                        }`}
+                      >
+                        {f.label}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {filteredMatches.length === 0 ? (
                   <div
                     className={`rounded-xl border border-dashed p-3 text-center text-xs font-semibold ${
                       isDark
@@ -412,11 +472,13 @@ export function MatchScrapbookModal({
                         : 'border-rose-200 text-slate-500'
                     }`}
                   >
-                    🎉 Hoàn thành 1 ván game cùng nhau để ghi dấu kỷ niệm đầu tiên tại đây!
+                    {allRecentMatches.length === 0
+                      ? '🎉 Hoàn thành 1 ván game cùng nhau để ghi dấu kỷ niệm đầu tiên tại đây!'
+                      : 'Chưa có kỷ niệm nào thuộc mục lọc này — thử chọn "Tất cả" nhé!'}
                   </div>
                 ) : (
                   <div className="space-y-1.5 max-h-52 overflow-y-auto pr-0.5">
-                    {recentMatches.map((m) => (
+                    {filteredMatches.map((m) => (
                       <div
                         key={m.matchKey}
                         className={`rounded-xl border px-2.5 py-1.5 flex items-center justify-between gap-2 ${

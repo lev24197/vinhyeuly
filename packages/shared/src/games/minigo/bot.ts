@@ -22,6 +22,23 @@ export type MiniGoBotMove =
 const CORNER_HOSHI_SET = new Set<number>([20, 24, 56, 60]);
 const TENGEN_INDEX = 40;
 
+// Reusable stamp buffer for zero-allocation merged-liberty counting on non-capture moves
+let libertyStampBuf = new Uint32Array(81);
+let libertyStampSeq = 1;
+
+function nextLibertyStamp(total: number): number {
+  if (libertyStampBuf.length < total) {
+    libertyStampBuf = new Uint32Array(total);
+    libertyStampSeq = 1;
+  } else if (libertyStampSeq >= 0xffff_fff0) {
+    libertyStampBuf.fill(0);
+    libertyStampSeq = 1;
+  } else {
+    libertyStampSeq += 1;
+  }
+  return libertyStampSeq;
+}
+
 /**
  * Exact O(1) pending bot helper for dispatch.ts (`getPendingBotPlayerId`).
  */
@@ -112,17 +129,12 @@ export function findBestMiniGoMove(state: MiniGoState): MiniGoBotMove {
     // Never fill own true eye (preserves life & guarantees clean Bot-vs-Bot pass)
     if (isOwnTrueEye(board, idx, side, size)) continue;
 
-    const sim = simulateMiniGoPlacement(board, idx, side, state.previousBoardHash, size);
-    if (!sim.ok) continue;
-
-    const capturedCount = sim.capturedIndices?.length ?? 0;
-    const ownLiberties = sim.ownLiberties ?? 0;
-
     const nbs = getMiniGoNeighbors(idx, size);
     const ownGroupsAdj = new Set<MiniGoGroup>();
     const oppGroupsAdj = new Set<MiniGoGroup>();
     let savedAtariStones = 0;
     let attackedTwoLibStones = 0;
+    let hasCaptureCandidate = false;
     let adjEmpty = 0;
 
     for (let k = 0; k < nbs.length; k += 1) {
@@ -142,11 +154,50 @@ export function findBestMiniGoMove(state: MiniGoState): MiniGoBotMove {
         const g = groupLookup[nb];
         if (g && !oppGroupsAdj.has(g)) {
           oppGroupsAdj.add(g);
-          if (g.liberties.length === 2) {
+          if (g.liberties.length === 1) {
+            hasCaptureCandidate = true;
+          } else if (g.liberties.length === 2) {
             attackedTwoLibStones += g.stones.length;
           }
         }
       }
+    }
+
+    let capturedCount = 0;
+    let ownLiberties = 0;
+
+    if (hasCaptureCandidate) {
+      // Exact capture + post-capture liberty + Simple Ko verification
+      const sim = simulateMiniGoPlacement(board, idx, side, state.previousBoardHash, size);
+      if (!sim.ok) continue;
+      capturedCount = sim.capturedIndices?.length ?? 0;
+      ownLiberties = sim.ownLiberties ?? 0;
+    } else if (ownGroupsAdj.size === 0) {
+      // Isolated empty intersection with 0 captures: exact liberties = adjEmpty (cannot be Ko!)
+      if (adjEmpty === 0) continue; // suicide
+      ownLiberties = adjEmpty;
+    } else {
+      // Zero-allocation merged liberty count across empty neighbors + adjacent friendly groups
+      const stamp = nextLibertyStamp(total);
+      libertyStampBuf[idx] = stamp;
+      for (let k = 0; k < nbs.length; k += 1) {
+        const nb = nbs[k];
+        if (board[nb] === null && libertyStampBuf[nb] !== stamp) {
+          libertyStampBuf[nb] = stamp;
+          ownLiberties += 1;
+        }
+      }
+      for (const g of ownGroupsAdj) {
+        const libs = g.liberties;
+        for (let k = 0; k < libs.length; k += 1) {
+          const libIdx = libs[k];
+          if (libertyStampBuf[libIdx] !== stamp) {
+            libertyStampBuf[libIdx] = stamp;
+            ownLiberties += 1;
+          }
+        }
+      }
+      if (ownLiberties === 0) continue; // suicide
     }
 
     let score = 0;

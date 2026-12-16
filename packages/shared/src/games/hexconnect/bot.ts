@@ -25,6 +25,10 @@ const VIRTUAL_BRIDGE_PATTERNS: readonly [number, number, number, number, number,
 
 const INF = 9999;
 
+// Reusable 0-1 BFS scratch buffers (eliminates ~196 TypedArray allocations per move!)
+let hexDistBuf = new Int16Array(64);
+let hexDequeBuf = new Int16Array(256);
+
 /**
  * Exact O(1) turn-based bot detector for `dispatch.ts` parity.
  */
@@ -38,7 +42,7 @@ export function getPendingHexConnectBotPlayerId(state: HexConnectState): string 
 
 /**
  * 0-1 BFS minimum empty cells needed for `side` to connect its two opposite borders.
- * Runs in O(V + E) (~50 cells = <0.01ms).
+ * Runs in O(V + E) (~50 cells = <0.01ms) with zero per-call heap allocations.
  */
 export function computeHexShortestDistance(
   board: readonly HexCellOwner[],
@@ -46,9 +50,15 @@ export function computeHexShortestDistance(
   side: HexSide,
 ): number {
   const total = size * size;
-  const dist = new Int16Array(total).fill(INF);
-  // Circular deque for 0-1 BFS
-  const deque = new Int16Array(total * 4);
+  if (hexDistBuf.length < total) {
+    hexDistBuf = new Int16Array(total);
+  }
+  if (hexDequeBuf.length < total * 4) {
+    hexDequeBuf = new Int16Array(total * 4);
+  }
+  const dist = hexDistBuf;
+  dist.fill(INF, 0, total);
+  const deque = hexDequeBuf;
   let head = total * 2;
   let tail = total * 2;
 

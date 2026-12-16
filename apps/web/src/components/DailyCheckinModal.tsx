@@ -74,6 +74,7 @@ export function DailyCheckinModal({
       role="dialog"
       aria-modal="true"
       aria-label="Điểm Danh Tình Yêu 7 Ngày"
+      data-daily-checkin-modal="true"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -118,7 +119,7 @@ export function DailyCheckinModal({
         </div>
 
         {/* Scrollable Content */}
-        <div className="flex-1 min-h-0 overflow-y-auto p-3 sm:p-4 space-y-3">
+        <div className="flex-1 min-h-0 overflow-y-auto p-3 sm:p-4 [@media(max-height:500px)]:p-2.5 space-y-3 [@media(max-height:500px)]:space-y-2">
           {/* Streak Status Strip */}
           <div
             className={`rounded-2xl border px-3 py-2 flex flex-wrap items-center justify-between gap-2 ${
@@ -127,12 +128,14 @@ export function DailyCheckinModal({
                 : 'bg-rose-50/80 border-rose-200'
             }`}
           >
-            <div className="flex items-center gap-3 text-xs font-black">
-              <span className="inline-flex items-center gap-1 text-amber-500">
-                <Flame className="w-4 h-4 fill-amber-500/30" />
+            <div className="flex items-center gap-2.5 sm:gap-3 flex-wrap text-xs font-black">
+              <span className={`inline-flex items-center gap-1 ${isDark ? 'text-amber-300' : 'text-amber-700'}`}>
+                <Flame className="w-4 h-4 fill-amber-500/30 text-amber-500" />
                 Chuỗi: {checkin.streak} ngày
               </span>
-              <span className={mutedTextClass}>Tổng đã điểm danh: {checkin.totalClaims} lần</span>
+              <span className={mutedTextClass}>
+                Tiến độ: {checkin.cycleDay}/7 · Tổng {checkin.totalClaims} lần
+              </span>
             </div>
             <span
               className={`px-2.5 py-0.5 rounded-full text-[11px] font-black ${
@@ -148,7 +151,10 @@ export function DailyCheckinModal({
           </div>
 
           {rewardToast && (
-            <div className="anim-tile-pop px-3 py-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 text-white text-xs font-black text-center shadow-sm">
+            <div
+              role="status"
+              className="anim-tile-pop px-3 py-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 text-white text-xs font-black text-center shadow-sm"
+            >
               {rewardToast}
             </div>
           )}
@@ -196,17 +202,27 @@ export function DailyCheckinModal({
                         Hôm nay!
                       </span>
                     ) : isGrand ? (
-                      <Sparkles className="w-4 h-4 text-amber-500 shrink-0" />
+                      <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-amber-500/20 text-[9.5px] font-black text-amber-500 shrink-0">
+                        <Sparkles className="w-3 h-3" />
+                        <span>Rương Vàng</span>
+                      </span>
                     ) : null}
                   </div>
 
                   <div className="flex items-center gap-2">
-                    <span className={`${isGrand ? 'text-3xl' : 'text-2xl'} leading-none shrink-0`}>
+                    <span
+                      aria-hidden="true"
+                      className={`${isGrand ? 'text-2xl sm:text-3xl' : 'text-xl sm:text-2xl'} leading-none shrink-0`}
+                    >
                       {r.emoji}
                     </span>
                     <div className="min-w-0">
                       <div className="text-xs font-black leading-tight truncate">{r.title}</div>
-                      <div className="text-[11px] font-extrabold text-amber-500 mt-0.5 tabular-nums">
+                      <div
+                        className={`text-[11px] font-extrabold mt-0.5 tabular-nums ${
+                          isDark ? 'text-amber-300' : 'text-amber-700'
+                        }`}
+                      >
                         +{r.treats} 🍪 · +{r.xp} XP
                       </div>
                     </div>

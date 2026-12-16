@@ -340,6 +340,16 @@ export function HubPage({
     });
   };
 
+  const handleSurprisePlay = () => {
+    if (availableGames.length === 0) return;
+    const unplayed = availableGames.filter((g) => (playCountsByGame.get(g.id) ?? 0) === 0);
+    const pool = unplayed.length > 0 ? unplayed : availableGames;
+    const chosen = pool[Math.floor(Math.random() * pool.length)] ?? availableGames[0];
+    if (chosen) {
+      onStartLocalQuick(chosen.id);
+    }
+  };
+
   const handleSelectAvatar = (avatarId: string) => {
     const av = getAvatarById(avatarId);
     onUpdateProfile({
@@ -511,7 +521,7 @@ export function HubPage({
                     : 'bg-gradient-to-r from-amber-100 to-rose-100 text-rose-800 border border-amber-300/80'
                 }`}
               >
-                5.4 • 3D 👑
+                5.5 • 3D 👑
               </span>
             </div>
           </div>
@@ -644,7 +654,7 @@ export function HubPage({
                   <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gradient-to-r from-amber-950/85 via-rose-950/80 to-amber-900/85 border border-amber-300/80 text-[11px] sm:text-xs font-black tracking-wide text-amber-200 shadow-sm">
                     <Sparkles className="w-3.5 h-3.5 text-amber-300 shrink-0" />
                     <span>
-                      👑 GÓC GAME HAI ĐỨA 5.4 · {availableGames.length} GAMES
+                      👑 GÓC GAME HAI ĐỨA 5.5 · {availableGames.length} GAMES
                     </span>
                   </div>
                   <div
@@ -1354,6 +1364,16 @@ export function HubPage({
                 </button>
               );
             })}
+            <button
+              type="button"
+              onClick={handleSurprisePlay}
+              data-hub-surprise-play="true"
+              title="Mở nhanh 1 trò chơi mới lạ hoặc ngẫu nhiên từ 100 trò!"
+              className="shrink-0 inline-flex items-center gap-1 px-3 py-1 rounded-full text-[11px] font-black bg-gradient-to-r from-rose-500 via-pink-500 to-amber-500 text-white border border-amber-200/80 shadow-xs hover:brightness-105 active:scale-[0.97] transition cursor-pointer ml-auto"
+            >
+              <span aria-hidden="true">🎲</span>
+              <span>Bất Ngờ!</span>
+            </button>
           </div>
 
           {/* Empty State for Search / Favorites */}

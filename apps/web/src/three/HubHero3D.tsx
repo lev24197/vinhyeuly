@@ -391,6 +391,33 @@ export function HubHero3D({ themeId = 'peach', className = '' }: HubHero3DProps)
     const particles = new Points(pGeom, particleMat);
     stage.scene.add(particles);
 
+    // 7. Delicate Floating Golden Constellation Sparkle Ring (36 soft-alpha sprites behind centerpiece; Desktop 3D Cao only)
+    const constellationCount = 36;
+    const ringPositions = new Float32Array(constellationCount * 3);
+    for (let i = 0; i < constellationCount; i++) {
+      const angle = (i / constellationCount) * Math.PI * 2;
+      const radius = 2.28 + (i % 3) * 0.14;
+      const waveY = Math.sin(angle * 3) * 0.22;
+      ringPositions[i * 3] = Math.cos(angle) * radius;
+      ringPositions[i * 3 + 1] = waveY;
+      ringPositions[i * 3 + 2] = Math.sin(angle) * radius * 0.62 - 0.65;
+    }
+    const ringGeom = new BufferGeometry();
+    ringGeom.setAttribute('position', new BufferAttribute(ringPositions, 3));
+    const ringMat = new PointsMaterial({
+      color: new Color(0xfde68a),
+      map: getSoftParticleTexture(),
+      size: 0.24,
+      transparent: true,
+      opacity: 0.76,
+      depthWrite: false,
+      blending: AdditiveBlending,
+    });
+    const constellationRing = new Points(ringGeom, ringMat);
+    constellationRing.rotation.x = 0.28;
+    constellationRing.rotation.z = 0.22;
+    rootGroup.add(constellationRing);
+
     dynamicRefs.current = { heartMat, keyLight, rimLight, particleMat };
 
     // Subtle pointer parallax
@@ -450,6 +477,11 @@ export function HubHero3D({ themeId = 'peach', className = '' }: HubHero3DProps)
         // Particles gentle drift
         particles.rotation.y = elapsed * 0.04;
         particles.position.y = Math.sin(elapsed * 0.4) * 0.18;
+
+        // Golden constellation sparkle ring slow counter-orbit
+        constellationRing.rotation.y = -elapsed * 0.14;
+        constellationRing.rotation.z = 0.22 + Math.sin(elapsed * 0.48) * 0.05;
+        ringMat.opacity = 0.64 + Math.sin(elapsed * 1.8) * 0.14;
       },
       { maxFps: 30 },
     );

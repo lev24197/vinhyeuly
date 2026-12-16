@@ -221,12 +221,10 @@ import {
 } from './components/editor';
 import {
   AchievementUnlockToast,
-  ActionSpotlightHUD,
-  PerfMonitorPill,
-  VictoryConfettiOverlay,
   emitAchievementUnlocks,
-  getBotDifficulty,
-} from './components/shared';
+} from './components/shared/AchievementUnlockToast';
+import { getBotDifficulty } from './components/shared/BotDifficultyToggle';
+import { PerfMonitorPill } from './components/shared/PerfMonitorPill';
 import { applyPerfModeToDocument } from './three/quality';
 import { LocalTransport } from './transport/localTransport';
 import { PeerJSTransport } from './transport/peerTransport';
@@ -265,10 +263,13 @@ import {
   useTournament,
 } from './utils/tournamentStore';
 import {
-  clearInviteQueryFromUrl,
+  clearRoomInviteFromUrl,
+  parseRoomInviteFromUrl,
+  sanitizeRoomCode,
+} from './utils/roomInviteLink';
+import {
   getOrCreatePlayerToken,
   loadProfile,
-  parseInviteFromUrl,
   saveProfile,
 } from './utils/storage';
 import {
@@ -279,6 +280,16 @@ import {
   type CoupleThemeId,
 } from './utils/themes';
 
+const ActionSpotlightHUD = lazy(() =>
+  import('./components/shared/ActionSpotlightHUD').then((m) => ({
+    default: m.ActionSpotlightHUD,
+  }))
+);
+const VictoryConfettiOverlay = lazy(() =>
+  import('./components/shared/VictoryConfettiOverlay').then((m) => ({
+    default: m.VictoryConfettiOverlay,
+  }))
+);
 const CoupleDareWheelModal = lazy(() =>
   import('./components/CoupleDareWheelModal').then((m) => ({ default: m.CoupleDareWheelModal }))
 );
@@ -730,6 +741,11 @@ export function App() {
     loserName?: string;
   }>({ open: false });
   const [serverAvailable, setServerAvailable] = useState(false);
+  const [inviteNotice, setInviteNotice] = useState<{
+    kind: 'valid' | 'invalid';
+    roomCode?: string;
+    message: string;
+  } | null>(null);
 
   const coupleProgress = useCoupleProgress();
   const coupleRank = useMemo(() => getCoupleRankInfo(coupleProgress.xp), [coupleProgress.xp]);
@@ -864,17 +880,38 @@ export function App() {
       })
       .finally(() => clearTimeout(timer));
 
-    const invite = parseInviteFromUrl();
-    if (invite.roomCode) {
-      setModalState({
-        open: true,
-        tab: 'join',
-        mode: invite.mode ?? 'p2p',
-        gameId: 'monopoly',
-        roomCode: invite.roomCode,
-        serverUrl: invite.serverUrl ?? undefined,
-      });
-    }
+    const applyInviteFromUrl = () => {
+      if (snapshotRef.current) return;
+      const invite = parseRoomInviteFromUrl(window.location.search, window.location.hash);
+      if (invite.roomCode) {
+        setModalState({
+          open: true,
+          tab: 'join',
+          mode: invite.mode ?? 'p2p',
+          gameId: 'monopoly',
+          roomCode: invite.roomCode,
+          serverUrl: invite.serverUrl ?? undefined,
+        });
+        setInviteNotice({
+          kind: 'valid',
+          roomCode: invite.roomCode,
+          message: `Mã phòng #${invite.roomCode} đã sẵn sàng — bấm "Tham Gia Phòng Chơi" 💕`,
+        });
+      } else if (invite.hasInvalidRoomParam) {
+        clearRoomInviteFromUrl();
+        setInviteNotice({
+          kind: 'invalid',
+          message:
+            'Mã phòng trong link mời không hợp lệ (cần đúng 3 chữ số, VD: 428). Hãy nhập lại mã phòng nhé!',
+        });
+      }
+    };
+
+    applyInviteFromUrl();
+    window.addEventListener('hashchange', applyInviteFromUrl);
+    return () => {
+      window.removeEventListener('hashchange', applyInviteFromUrl);
+    };
   }, []);
 
   // Derive terminal match info for post-game Couple Dare Wheel & Scoreboard (all 42 games)
@@ -1071,7 +1108,8 @@ export function App() {
       setMyPlayerId(session.playerId);
       setSnapshot(session.snapshot);
       setModalState((prev) => ({ ...prev, open: false }));
-      clearInviteQueryFromUrl();
+      setInviteNotice(null);
+      clearRoomInviteFromUrl();
     } catch (err) {
       cleanupTransport();
       throw err;
@@ -1088,13 +1126,15 @@ export function App() {
     const transport = buildTransport(mode, customServerUrl);
     attachTransport(transport);
     try {
-      const session = await transport.joinRoom(roomCode, overrideProfile ?? profile);
+      const cleanCode = sanitizeRoomCode(roomCode) ?? roomCode.trim();
+      const session = await transport.joinRoom(cleanCode, overrideProfile ?? profile);
       setActiveMode(mode);
       setActiveServerUrl(customServerUrl);
       setMyPlayerId(session.playerId);
       setSnapshot(session.snapshot);
       setModalState((prev) => ({ ...prev, open: false }));
-      clearInviteQueryFromUrl();
+      setInviteNotice(null);
+      clearRoomInviteFromUrl();
     } catch (err) {
       cleanupTransport();
       throw err;
@@ -1111,7 +1151,8 @@ export function App() {
     setSnapshot(null);
     setMyPlayerId(null);
     setConnectionStatus('idle');
-    clearInviteQueryFromUrl();
+    setInviteNotice(null);
+    clearRoomInviteFromUrl();
   };
 
   const handleLaunchTournamentGame = (gameId: GameId) => {
@@ -2233,13 +2274,15 @@ export function App() {
             {renderActiveGame(snapshot, myPlayerId, t)}
           </Suspense>
 
-          {/* Global Bot Thinking & Animated Move Spotlight Toast across all 43 games */}
-          <ActionSpotlightHUD
-            gameId={snapshot.gameId}
-            state={snapshot.gameState}
-            players={snapshot.players}
-            myPlayerId={myPlayerId}
-          />
+          {/* Global Bot Thinking & Animated Move Spotlight Toast across all 100 games */}
+          <Suspense fallback={null}>
+            <ActionSpotlightHUD
+              gameId={snapshot.gameId}
+              state={snapshot.gameState}
+              players={snapshot.players}
+              myPlayerId={myPlayerId}
+            />
+          </Suspense>
 
           {/* Post-game floating Couple Dare Wheel pill (appears when any of the 43 games finishes) */}
           {terminalMatchInfo && !dareWheelState.open && (
@@ -2262,7 +2305,11 @@ export function App() {
           )}
         </LandscapeStudioFrame>
 
-        <VictoryConfettiOverlay active={showVictoryConfetti} />
+        {showVictoryConfetti && (
+          <Suspense fallback={null}>
+            <VictoryConfettiOverlay active={showVictoryConfetti} />
+          </Suspense>
+        )}
         <UiEditorFloatingTrigger />
         <PerfMonitorPill />
 
@@ -2327,6 +2374,7 @@ export function App() {
       {modalState.open && (
         <Suspense fallback={null}>
           <LobbyModal
+            key={`${modalState.tab}:${modalState.roomCode ?? ''}:${modalState.mode}`}
             initialTab={modalState.tab}
             initialMode={modalState.mode}
             initialGameId={modalState.gameId}
@@ -2335,11 +2383,56 @@ export function App() {
             serverAvailable={serverAvailable}
             profile={profile}
             onUpdateProfile={handleUpdateProfile}
-            onClose={() => setModalState((prev) => ({ ...prev, open: false }))}
+            onClose={() => {
+              setModalState((prev) => ({ ...prev, open: false }));
+              setInviteNotice((prev) => (prev?.kind === 'valid' ? null : prev));
+            }}
             onCreateRoom={handleCreateRoom}
             onJoinRoom={handleJoinRoom}
           />
         </Suspense>
+      )}
+
+      {inviteNotice && (
+        <div
+          role="status"
+          data-invite-notice={inviteNotice.kind}
+          style={{
+            backgroundColor: 'var(--theme-surface, #FFFFFF)',
+            color: 'var(--theme-ink, #2D1B2E)',
+            borderColor: inviteNotice.kind === 'valid' ? '#FB7185' : '#F59E0B',
+          }}
+          className={
+            inviteNotice.kind === 'valid'
+              ? 'fixed top-1.5 left-2 z-[60] max-w-[min(76vw,430px)] px-3 py-1.5 rounded-2xl border-2 shadow-xl flex items-center gap-2 text-[11px] sm:text-xs font-extrabold animate-pop-in'
+              : 'fixed top-2.5 left-1/2 -translate-x-1/2 z-[60] max-w-[92vw] sm:max-w-lg px-3 py-2 rounded-2xl border-2 shadow-2xl flex items-center gap-2 text-xs font-extrabold animate-pop-in'
+          }
+        >
+          <span className="text-sm shrink-0 leading-none">
+            {inviteNotice.kind === 'valid' ? '🔗' : '⚠️'}
+          </span>
+          <span className="leading-snug flex-1 min-w-0">{inviteNotice.message}</span>
+          {inviteNotice.kind === 'invalid' && (
+            <button
+              type="button"
+              onClick={() => {
+                setInviteNotice(null);
+                setModalState({ open: true, tab: 'join', mode: defaultMode, gameId: 'monopoly' });
+              }}
+              className="shrink-0 px-2.5 py-1 rounded-xl bg-rose-500 text-white font-black text-[11px] hover:bg-rose-600 transition cursor-pointer"
+            >
+              🚪 Nhập mã
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={() => setInviteNotice(null)}
+            aria-label="Đóng thông báo link mời"
+            className="shrink-0 px-1.5 py-0.5 rounded-lg opacity-70 hover:opacity-100 cursor-pointer"
+          >
+            ✕
+          </button>
+        </div>
       )}
 
       {showScoreboard && (

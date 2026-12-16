@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import type { GameCategory } from '@couple-games/shared';
 import { CheckCircle2, Flame, Gamepad2, Gift, Heart, Sparkles, Trophy, X } from 'lucide-react';
 import {
   claimDailyQuest,
@@ -6,7 +7,43 @@ import {
   getUnclaimedQuestCount,
   useCoupleProgress,
 } from '../utils/coupleProgress';
-import { soundManager } from '../utils/sound';
+import { soundManager, triggerHaptic } from '../utils/sound';
+
+const QUEST_CATEGORY_BADGES: Record<
+  GameCategory,
+  { emoji: string; label: string; lightClass: string; darkClass: string }
+> = {
+  card: {
+    emoji: '♠️',
+    label: 'Game Bài',
+    lightClass: 'bg-rose-100 text-rose-800 border-rose-200',
+    darkClass: 'bg-rose-500/20 text-rose-200 border-rose-400/40',
+  },
+  board: {
+    emoji: '♟️',
+    label: 'Cờ & Trí Tuệ',
+    lightClass: 'bg-amber-100 text-amber-800 border-amber-200',
+    darkClass: 'bg-amber-500/20 text-amber-200 border-amber-400/40',
+  },
+  folk: {
+    emoji: '🏮',
+    label: 'Dân Gian',
+    lightClass: 'bg-orange-100 text-orange-800 border-orange-200',
+    darkClass: 'bg-orange-500/20 text-orange-200 border-orange-400/40',
+  },
+  arcade: {
+    emoji: '🚀',
+    label: 'Arcade 60fps',
+    lightClass: 'bg-sky-100 text-sky-800 border-sky-200',
+    darkClass: 'bg-sky-500/20 text-sky-200 border-sky-400/40',
+  },
+  couple: {
+    emoji: '💕',
+    label: 'Cặp Đôi',
+    lightClass: 'bg-pink-100 text-pink-800 border-pink-200',
+    darkClass: 'bg-pink-500/20 text-pink-200 border-pink-400/40',
+  },
+};
 
 export interface CoupleQuestModalProps {
   isOpen: boolean;
@@ -17,6 +54,15 @@ export interface CoupleQuestModalProps {
 export function CoupleQuestModal({ isOpen, onClose, isDark = false }: CoupleQuestModalProps) {
   const progress = useCoupleProgress();
   const [recentRewardToast, setRecentRewardToast] = useState<string | null>(null);
+  const toastTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current !== null) {
+        window.clearTimeout(toastTimerRef.current);
+      }
+    };
+  }, []);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -27,12 +73,6 @@ export function CoupleQuestModal({ isOpen, onClose, isDark = false }: CoupleQues
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [isOpen, onClose]);
 
-  useEffect(() => {
-    if (!recentRewardToast) return;
-    const t = window.setTimeout(() => setRecentRewardToast(null), 2200);
-    return () => window.clearTimeout(t);
-  }, [recentRewardToast]);
-
   if (!isOpen) return null;
 
   const rank = getCoupleRankInfo(progress.xp);
@@ -42,7 +82,15 @@ export function CoupleQuestModal({ isOpen, onClose, isDark = false }: CoupleQues
     const res = claimDailyQuest(questId);
     if (res.claimed) {
       soundManager.playWin();
+      triggerHaptic('success');
       setRecentRewardToast(`🎉 Đã nhận +${res.rewardXp} Love XP!`);
+      if (toastTimerRef.current !== null) {
+        window.clearTimeout(toastTimerRef.current);
+      }
+      toastTimerRef.current = window.setTimeout(() => {
+        setRecentRewardToast(null);
+        toastTimerRef.current = null;
+      }, 2400);
     }
   };
 
@@ -56,10 +104,11 @@ export function CoupleQuestModal({ isOpen, onClose, isDark = false }: CoupleQues
 
   return (
     <div
-      className="fixed inset-0 z-[75] flex items-center justify-center bg-slate-950/70 p-2 sm:p-4"
+      className="fixed inset-0 z-[75] flex items-center justify-center bg-slate-950/75 p-2 sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-label="Hành Trình Cặp Đôi & Nhiệm Vụ Ngày"
+      data-couple-quest-modal="true"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -104,10 +153,13 @@ export function CoupleQuestModal({ isOpen, onClose, isDark = false }: CoupleQues
         </div>
 
         {/* Scrollable Content */}
-        <div className="flex-1 min-h-0 overflow-y-auto p-3 sm:p-4 space-y-3">
+        <div className="flex-1 min-h-0 overflow-y-auto p-3 sm:p-4 [@media(max-height:500px)]:p-2.5 space-y-3 [@media(max-height:500px)]:space-y-2">
           {/* Reward Toast Banner */}
           {recentRewardToast && (
-            <div className="anim-tile-pop px-3 py-1.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 text-white text-xs font-black text-center shadow-sm">
+            <div
+              role="status"
+              className="anim-tile-pop px-3 py-1.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 text-white text-xs font-black text-center shadow-sm"
+            >
               {recentRewardToast}
             </div>
           )}
@@ -225,11 +277,16 @@ export function CoupleQuestModal({ isOpen, onClose, isDark = false }: CoupleQues
               {progress.dailyQuests.map((q) => {
                 const pct = Math.min(100, Math.round((q.progress / Math.max(1, q.target)) * 100));
                 const canClaim = !q.claimed && q.progress >= q.target;
+                const categoryBadge =
+                  q.kind === 'play_category' && q.category
+                    ? QUEST_CATEGORY_BADGES[q.category]
+                    : null;
 
                 return (
                   <div
                     key={q.id}
-                    className={`rounded-2xl border p-2.5 sm:p-3 flex items-center justify-between gap-3 transition ${
+                    data-daily-quest-kind={q.kind}
+                    className={`rounded-2xl border p-2.5 sm:p-3 flex items-center justify-between gap-2.5 sm:gap-3 transition ${
                       canClaim
                         ? isDark
                           ? 'bg-amber-500/15 border-amber-300/70'
@@ -238,15 +295,31 @@ export function CoupleQuestModal({ isOpen, onClose, isDark = false }: CoupleQues
                     }`}
                   >
                     <div className="flex items-center gap-2.5 min-w-0 flex-1">
-                      <span className="text-xl sm:text-2xl shrink-0">{q.emoji}</span>
+                      <span aria-hidden="true" className="text-xl sm:text-2xl shrink-0">
+                        {q.emoji}
+                      </span>
                       <div className="min-w-0 flex-1 space-y-1">
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="font-black text-xs sm:text-sm truncate">{q.title}</span>
-                          <span className="text-[10px] font-black text-rose-500 shrink-0">
+                        <div className="flex items-center justify-between gap-1.5">
+                          <div className="flex items-center gap-1.5 min-w-0 flex-wrap">
+                            <span className="font-black text-xs sm:text-sm leading-tight truncate">
+                              {q.title}
+                            </span>
+                            {categoryBadge && q.category && (
+                              <span
+                                data-quest-category={q.category}
+                                className={`px-1.5 py-0.5 rounded-full border text-[9.5px] font-black leading-none shrink-0 ${
+                                  isDark ? categoryBadge.darkClass : categoryBadge.lightClass
+                                }`}
+                              >
+                                {categoryBadge.emoji} {categoryBadge.label}
+                              </span>
+                            )}
+                          </div>
+                          <span className="text-[10px] font-black text-rose-500 shrink-0 tabular-nums">
                             +{q.rewardXp} XP
                           </span>
                         </div>
-                        <p className={`text-[11px] font-medium truncate ${mutedTextClass}`}>
+                        <p className={`text-[11px] font-medium leading-snug line-clamp-2 ${mutedTextClass}`}>
                           {q.description}
                         </p>
                         <div className="flex items-center gap-2">

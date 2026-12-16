@@ -32,6 +32,46 @@ export interface TournamentModalProps {
   onLaunchTournamentGame: (gameId: GameId) => void;
 }
 
+interface TournamentCupPreset {
+  id: string;
+  label: string;
+  format?: TournamentFormat;
+  gameIds?: readonly GameId[];
+  isRandom?: boolean;
+}
+
+const TOURNAMENT_CUP_PRESETS: readonly TournamentCupPreset[] = [
+  {
+    id: 'classic',
+    label: '🏆 Cúp Kinh Điển (3 môn)',
+    format: 'bo3',
+    gameIds: ['caro', 'tienlen', 'airhockey'],
+  },
+  {
+    id: 'card_pro',
+    label: '🃏 Cúp Bài Thủ (5 môn)',
+    format: 'bo5',
+    gameIds: ['tienlen', 'samloc', 'ginrummy', 'hearts', 'poker'],
+  },
+  {
+    id: 'arcade_60',
+    label: '🕹️ Cúp 60fps Siêu Tốc (3 môn)',
+    format: 'bo3',
+    gameIds: ['fruitninja', 'miniracer', 'stacktower'],
+  },
+  {
+    id: 'couple_love',
+    label: '💕 Cúp Hiểu Nhau (3 môn)',
+    format: 'bo3',
+    gameIds: ['couplequiz', 'thisorthat', 'lanternsky'],
+  },
+  {
+    id: 'random_100',
+    label: '🎲 Ngẫu Nhiên từ 100 Trò',
+    isRandom: true,
+  },
+] as const;
+
 const POPULAR_PICKS: readonly GameId[] = [
   'caro',
   'tienlen',
@@ -78,6 +118,7 @@ export function TournamentModal({
   const [partnerName, setPartnerName] = useState('Người thương / Bot');
   const [stakeDare, setStakeDare] = useState<string>(TOURNAMENT_STAKE_PRESETS[0]);
   const [searchQuery, setSearchQuery] = useState('');
+  const [activePresetId, setActivePresetId] = useState<string | null>(null);
   const [confirmClear, setConfirmClear] = useState(false);
 
   const requiredCount = getRequiredGamesCount(format);
@@ -135,6 +176,7 @@ export function TournamentModal({
 
   const toggleGameSelection = (gameId: GameId) => {
     soundManager.playStone();
+    setActivePresetId(null);
     setSelectedGames((prev) => {
       if (prev.includes(gameId)) {
         return prev.filter((id) => id !== gameId);
@@ -148,7 +190,23 @@ export function TournamentModal({
 
   const handleRandomizeGames = () => {
     soundManager.playDice();
+    setActivePresetId('random_100');
     setSelectedGames(pickRandomDistinctGames(requiredCount));
+  };
+
+  const handleApplyCupPreset = (preset: TournamentCupPreset) => {
+    if (preset.isRandom) {
+      handleRandomizeGames();
+      return;
+    }
+    soundManager.playCard();
+    setActivePresetId(preset.id);
+    if (preset.format) {
+      setFormat(preset.format);
+    }
+    if (preset.gameIds) {
+      setSelectedGames([...preset.gameIds]);
+    }
   };
 
   const handleStartCup = () => {
@@ -319,6 +377,36 @@ export function TournamentModal({
                   </button>
                 </div>
 
+                {/* 5 Curated 1-Tap Couple Cup Presets */}
+                <div className="space-y-1">
+                  <div className={`text-[10px] font-black uppercase tracking-wider ${mutedTextClass}`}>
+                    ✨ Chọn nhanh bộ Cúp gợi ý (1 chạm):
+                  </div>
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    {TOURNAMENT_CUP_PRESETS.map((preset) => {
+                      const active = activePresetId === preset.id;
+                      return (
+                        <button
+                          key={preset.id}
+                          type="button"
+                          data-tournament-preset={preset.id}
+                          aria-pressed={active}
+                          onClick={() => handleApplyCupPreset(preset)}
+                          className={`px-2.5 py-1 rounded-xl border text-[11px] font-black transition cursor-pointer whitespace-nowrap ${
+                            active
+                              ? 'bg-gradient-to-r from-rose-500 to-amber-500 border-amber-300 text-white shadow-xs'
+                              : isDark
+                                ? 'bg-slate-900 border-white/15 text-slate-100 hover:border-amber-300/60'
+                                : 'bg-white border-rose-200 text-[#2D1B2E] hover:border-rose-400 hover:bg-rose-50'
+                          }`}
+                        >
+                          {preset.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
                 {/* Selected Order Preview */}
                 <div className="flex flex-wrap items-center gap-1.5">
                   {selectedGames.map((gid, idx) => {
@@ -349,7 +437,7 @@ export function TournamentModal({
                     type="text"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder="Tìm nhanh trong bộ sưu tập game..."
+                    placeholder={`Tìm nhanh trong ${COUPLE_GAMES.filter((g) => g.status === 'available').length} trò chơi...`}
                     className={`w-full pl-8 pr-3 py-1.5 rounded-xl border text-xs font-semibold focus:outline-none ${inputClass}`}
                   />
                 </div>
