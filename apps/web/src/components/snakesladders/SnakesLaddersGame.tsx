@@ -277,6 +277,7 @@ export function SnakesLaddersGame({
   const prevRoundNumberRef = useRef<number>(state.roundNumber);
   const rollTimerRef = useRef<number | null>(null);
   const ribbonTimerRef = useRef<number | null>(null);
+  const copiedInviteTimerRef = useRef<number | null>(null);
   const prevWinnerIdRef = useRef<string | null>(state.winnerId);
   const prevChatCountRef = useRef<number>(snapshot.chat.length);
   const seenReactionIdsRef = useRef<Set<string>>(
@@ -301,7 +302,24 @@ export function SnakesLaddersGame({
   useEffect(() => () => {
     clearRollTimer();
     clearRibbonTimer();
+    if (copiedInviteTimerRef.current !== null) {
+      window.clearTimeout(copiedInviteTimerRef.current);
+      copiedInviteTimerRef.current = null;
+    }
   }, []);
+
+  // Keyboard accessibility: Esc closes Rules modal or Chat drawer
+  useEffect(() => {
+    if (!showRulesModal && !showChatDrawer) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        if (showRulesModal) setShowRulesModal(false);
+        else if (showChatDrawer) setShowChatDrawer(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [showRulesModal, showChatDrawer]);
 
   // Immediately clear any roll animation or callout ribbon on phase exit or rematch/reset
   useEffect(() => {
@@ -433,7 +451,13 @@ export function SnakesLaddersGame({
     const url = buildInviteUrl(snapshot.roomCode, mode, customServerUrl);
     navigator.clipboard?.writeText(url).catch(() => {});
     setCopiedInvite(true);
-    window.setTimeout(() => setCopiedInvite(false), 1800);
+    if (copiedInviteTimerRef.current !== null) {
+      window.clearTimeout(copiedInviteTimerRef.current);
+    }
+    copiedInviteTimerRef.current = window.setTimeout(() => {
+      copiedInviteTimerRef.current = null;
+      setCopiedInvite(false);
+    }, 1800);
   };
 
   const handleRollDice = async () => {
@@ -509,6 +533,7 @@ export function SnakesLaddersGame({
           <button
             type="button"
             onClick={onLeave}
+            aria-label="Rời phòng"
             className="flex items-center gap-1 rounded-lg bg-white/10 hover:bg-white/20 px-2 py-1 text-xs font-bold transition cursor-pointer"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
@@ -525,6 +550,7 @@ export function SnakesLaddersGame({
             <button
               type="button"
               onClick={handleCopyInvite}
+              aria-label="Sao chép link mời phòng Rắn Leo Thang"
               className="hidden sm:flex items-center gap-1 rounded-lg bg-pink-400/20 hover:bg-pink-400/30 border border-pink-300/30 px-2 py-1 text-[11px] font-bold text-pink-100 transition cursor-pointer"
             >
               {copiedInvite ? <Check className="w-3 h-3" /> : <Link2 className="w-3 h-3" />}
@@ -806,6 +832,7 @@ export function SnakesLaddersGame({
                 type="button"
                 disabled={!canRoll || isRolling}
                 onClick={() => void handleRollDice()}
+                aria-label="Đổ xúc xắc Rắn Leo Thang"
                 className="w-full inline-flex items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-pink-400 via-rose-400 to-amber-300 hover:brightness-110 disabled:opacity-45 px-3 py-1.5 [@media(min-height:520px)]:py-2 text-xs [@media(min-height:520px)]:text-sm font-black text-slate-950 shadow-lg transition cursor-pointer active:scale-95"
               >
                 <Dices className="w-4 h-4" />
@@ -822,6 +849,7 @@ export function SnakesLaddersGame({
                 <button
                   type="button"
                   onClick={() => void handleNextRound()}
+                  aria-label="Chơi ván Rắn Leo Thang tiếp theo"
                   className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-emerald-400 to-teal-400 hover:brightness-110 px-3 py-1.5 [@media(min-height:520px)]:py-2 text-xs font-black text-emerald-950 shadow-lg transition cursor-pointer"
                 >
                   <Sparkles className="w-4 h-4" />
@@ -832,6 +860,7 @@ export function SnakesLaddersGame({
                   onClick={() => void handleResetGame()}
                   className="inline-flex items-center justify-center rounded-xl bg-white/10 hover:bg-white/20 p-1.5 [@media(min-height:520px)]:p-2 text-white transition cursor-pointer"
                   title="Reset điểm"
+                  aria-label="Đặt lại điểm số Rắn Leo Thang"
                 >
                   <RotateCcw className="w-4 h-4" />
                 </button>
@@ -940,15 +969,24 @@ export function SnakesLaddersGame({
 
       {/* Rules Modal */}
       {showRulesModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-3">
-          <div className="w-full max-w-md max-h-[90dvh] overflow-y-auto rounded-2xl bg-slate-900 border border-pink-300/35 p-4 text-white shadow-2xl">
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-3"
+          onClick={() => setShowRulesModal(false)}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Luật chơi Rắn Leo Thang Tình Yêu"
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-md max-h-[90dvh] overflow-y-auto rounded-2xl bg-slate-900 border border-pink-300/35 p-4 text-white shadow-2xl"
+          >
             <div className="flex items-center justify-between mb-2">
               <h3 className="text-base font-black text-pink-300">🐍 Luật Chơi Rắn Leo Thang Tình Yêu</h3>
               <button
                 type="button"
                 onClick={() => setShowRulesModal(false)}
                 className="rounded-lg bg-white/10 hover:bg-white/20 p-1 cursor-pointer"
-                aria-label="Đóng"
+                aria-label="Đóng luật chơi Rắn Leo Thang"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -966,12 +1004,24 @@ export function SnakesLaddersGame({
 
       {/* Chat & Logs Drawer */}
       {showChatDrawer && (
-        <div className="fixed inset-0 z-50 flex justify-end bg-slate-950/72">
-          <div className="w-full max-w-xs h-full bg-slate-900 border-l border-white/15 flex flex-col p-3 text-white shadow-2xl">
+        <div
+          className="fixed inset-0 z-50 flex justify-end bg-slate-950/72"
+          onClick={() => setShowChatDrawer(false)}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Khung trò chuyện và nhật ký Rắn Leo Thang"
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-xs h-full bg-slate-900 border-l border-white/15 flex flex-col p-3 text-white shadow-2xl"
+          >
             <div className="flex items-center justify-between pb-2 border-b border-white/10">
-              <div className="flex items-center gap-1">
+              <div role="tablist" aria-label="Chuyển đổi trò chuyện và nhật ký" className="flex items-center gap-1">
                 <button
                   type="button"
+                  role="tab"
+                  aria-selected={drawerTab === 'chat'}
+                  aria-label="Mở khung trò chuyện"
                   onClick={() => setDrawerTab('chat')}
                   className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-extrabold cursor-pointer ${
                     drawerTab === 'chat' ? 'bg-pink-400 text-slate-950' : 'bg-white/10 text-white/75'
@@ -982,6 +1032,9 @@ export function SnakesLaddersGame({
                 </button>
                 <button
                   type="button"
+                  role="tab"
+                  aria-selected={drawerTab === 'logs'}
+                  aria-label="Xem nhật ký ván đấu"
                   onClick={() => setDrawerTab('logs')}
                   className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-extrabold cursor-pointer ${
                     drawerTab === 'logs' ? 'bg-pink-400 text-slate-950' : 'bg-white/10 text-white/75'
@@ -995,7 +1048,7 @@ export function SnakesLaddersGame({
                 type="button"
                 onClick={() => setShowChatDrawer(false)}
                 className="rounded-lg bg-white/10 hover:bg-white/20 p-1 cursor-pointer"
-                aria-label="Đóng"
+                aria-label="Đóng khung trò chuyện"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -1022,13 +1075,14 @@ export function SnakesLaddersGame({
                     value={chatText}
                     onChange={(e) => setChatText(e.target.value)}
                     placeholder="Nhắn gì đó..."
+                    aria-label="Nhập tin nhắn trò chuyện"
                     maxLength={140}
                     className="flex-1 rounded-xl bg-white/10 border border-white/15 px-2.5 py-1.5 text-xs text-white placeholder:text-white/45 focus:outline-none focus:border-pink-300"
                   />
                   <button
                     type="submit"
                     className="rounded-xl bg-pink-400 hover:bg-pink-300 text-slate-950 px-2.5 py-1.5 cursor-pointer"
-                    aria-label="Gửi"
+                    aria-label="Gửi tin nhắn"
                   >
                     <Send className="w-3.5 h-3.5" />
                   </button>

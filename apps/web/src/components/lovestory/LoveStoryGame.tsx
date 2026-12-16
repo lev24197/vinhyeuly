@@ -111,6 +111,25 @@ export function LoveStoryGame({
     prevPhaseRef.current = state.phase;
   }, [soundEnabled, state.compiledParagraphs, state.phase]);
 
+  useEffect(() => {
+    const onFsChange = () => setIsFullscreen(Boolean(document.fullscreenElement));
+    document.addEventListener('fullscreenchange', onFsChange);
+    return () => document.removeEventListener('fullscreenchange', onFsChange);
+  }, []);
+
+  useEffect(() => {
+    if (!showRules && !showChat) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        if (showRules) setShowRules(false);
+        else if (showChat) setShowChat(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [showRules, showChat]);
+
   const handleSubmitTwist = (optionId: string) => {
     if (!activeWriter || state.phase !== 'choosing' || hasWriterSubmitted) return;
     if (soundEnabled) soundManager.playCard();
@@ -176,6 +195,7 @@ export function LoveStoryGame({
               <button
                 type="button"
                 onClick={() => void onBackToLobby()}
+                aria-label="Quay lại phòng chờ"
                 className="px-2 py-1 rounded-xl bg-white/15 hover:bg-white/25 border border-white/20 text-[11px] font-black flex items-center gap-1 cursor-pointer shrink-0"
               >
                 <ArrowLeft className="w-3.5 h-3.5" />
@@ -186,6 +206,7 @@ export function LoveStoryGame({
               <button
                 type="button"
                 onClick={onLeave}
+                aria-label="Về sảnh chính"
                 className="px-2 py-1 rounded-xl bg-white/15 hover:bg-white/25 border border-white/20 text-[11px] font-black flex items-center gap-1 cursor-pointer shrink-0"
               >
                 <Home className="w-3.5 h-3.5" />
@@ -211,7 +232,7 @@ export function LoveStoryGame({
               type="button"
               onClick={() => setShowRules(true)}
               className="p-1.5 rounded-xl bg-white/15 hover:bg-white/25 border border-white/20 cursor-pointer"
-              aria-label="Cách chơi"
+              aria-label="Xem cách chơi Chuyện Tình Hài Hước"
             >
               <HelpCircle className="w-3.5 h-3.5" />
             </button>
@@ -220,7 +241,8 @@ export function LoveStoryGame({
                 type="button"
                 onClick={() => setShowChat((v) => !v)}
                 className="p-1.5 rounded-xl bg-white/15 hover:bg-white/25 border border-white/20 cursor-pointer"
-                aria-label="Trò chuyện"
+                aria-label={showChat ? 'Đóng bảng trò chuyện' : 'Mở bảng trò chuyện'}
+                aria-expanded={showChat}
               >
                 <MessageCircle className="w-3.5 h-3.5" />
               </button>
@@ -230,7 +252,7 @@ export function LoveStoryGame({
                 type="button"
                 onClick={onToggleSound}
                 className="p-1.5 rounded-xl bg-white/15 hover:bg-white/25 border border-white/20 cursor-pointer"
-                aria-label="Âm thanh"
+                aria-label={soundEnabled ? 'Tắt âm thanh' : 'Bật âm thanh'}
               >
                 {soundEnabled ? <Volume2 className="w-3.5 h-3.5" /> : <VolumeX className="w-3.5 h-3.5" />}
               </button>
@@ -239,7 +261,7 @@ export function LoveStoryGame({
               type="button"
               onClick={() => void toggleFullscreen()}
               className="p-1.5 rounded-xl bg-white/15 hover:bg-white/25 border border-white/20 cursor-pointer hidden md:flex"
-              aria-label="Toàn màn hình"
+              aria-label={isFullscreen ? 'Thoát toàn màn hình' : 'Bật toàn màn hình'}
             >
               {isFullscreen ? <Minimize2 className="w-3.5 h-3.5" /> : <Maximize2 className="w-3.5 h-3.5" />}
             </button>
@@ -407,6 +429,7 @@ export function LoveStoryGame({
                     key={opt.id}
                     type="button"
                     disabled={hasWriterSubmitted}
+                    aria-label={`Chọn tình tiết: ${opt.label}`}
                     onClick={() => handleSubmitTwist(opt.id)}
                     className="arcade-btn-3d rounded-2xl border-2 border-pink-300/40 bg-[#2C1840] hover:bg-[#3A2054] disabled:opacity-50 px-2 py-1.5 min-[740px]:px-2.5 min-[740px]:py-2 text-left flex items-center gap-1.5 min-[740px]:gap-2 cursor-pointer transition-colors"
                   >
@@ -428,6 +451,11 @@ export function LoveStoryGame({
               <button
                 type="button"
                 onClick={handleNextChapter}
+                aria-label={
+                  state.chapterIndex + 1 < state.totalChapters
+                    ? `Viết tiếp chương ${state.chapterIndex + 2}`
+                    : 'Mở trọn cuốn truyện của hai đứa'
+                }
                 className="arcade-btn-3d w-full py-2.5 px-4 rounded-2xl bg-gradient-to-r from-rose-500 via-pink-500 to-amber-500 text-white font-black text-xs sm:text-sm flex items-center justify-center gap-2 shadow-md cursor-pointer"
               >
                 <span>
@@ -444,6 +472,7 @@ export function LoveStoryGame({
                 <button
                   type="button"
                   onClick={() => handleRematch()}
+                  aria-label="Viết lại kịch bản chuyện tình này"
                   className="arcade-btn-3d flex-1 py-2.5 px-3 rounded-2xl bg-gradient-to-r from-rose-500 to-amber-500 text-white font-black text-xs sm:text-sm inline-flex items-center justify-center gap-1.5 cursor-pointer"
                 >
                   <RotateCcw className="w-4 h-4" />
@@ -453,6 +482,7 @@ export function LoveStoryGame({
                   <button
                     type="button"
                     onClick={onLeave}
+                    aria-label="Quay lại sảnh chính"
                     className="py-2.5 px-3 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/20 text-white font-black text-xs cursor-pointer"
                   >
                     ← Sảnh
@@ -522,13 +552,19 @@ export function LoveStoryGame({
               <span>📚 Đổi Chủ Đề</span>
               <span className="text-pink-300">{LOVE_STORY_SCENARIOS.length} tập</span>
             </div>
-            <div className="flex-1 min-h-0 overflow-y-auto space-y-1 pr-0.5">
+            <div
+              role="group"
+              aria-label="Đổi chủ đề truyện tình"
+              className="flex-1 min-h-0 overflow-y-auto space-y-1 pr-0.5"
+            >
               {LOVE_STORY_SCENARIOS.map((sc) => {
                 const active = sc.id === state.storyId;
                 return (
                   <button
                     key={sc.id}
                     type="button"
+                    aria-pressed={active}
+                    aria-label={`Chọn tập truyện ${sc.title}`}
                     onClick={() => handleChangeStory(sc.id)}
                     className={`w-full text-left rounded-xl border px-2 py-1 transition-colors cursor-pointer ${
                       active
@@ -574,23 +610,27 @@ export function LoveStoryGame({
       {showRules && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-3"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Cách Chơi Chuyện Tình Hài Hước"
           onClick={(e) => {
             if (e.target === e.currentTarget) setShowRules(false);
           }}
         >
-          <div className="w-full max-w-md rounded-2xl border-2 border-pink-400/45 bg-[#261638] text-white p-4 space-y-2.5 shadow-2xl">
+          <div className="w-full max-w-md max-h-[92dvh] overflow-y-auto rounded-2xl border-2 border-pink-400/45 bg-[#261638] text-white p-4 space-y-2.5 shadow-2xl">
             <div className="flex items-center justify-between">
               <h3 className="font-black text-base">📖 Cách Chơi Chuyện Tình Hài Hước</h3>
               <button
                 type="button"
                 onClick={() => setShowRules(false)}
+                aria-label="Đóng hướng dẫn chơi Chuyện Tình Hài Hước"
                 className="p-1 rounded-lg bg-white/10 hover:bg-white/20 cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
             <ul className="text-xs font-semibold space-y-1.5 text-slate-200 list-disc pl-4">
-              <li>Cả hai cùng viết nên một câu chuyện tình gồm <b>5 chương</b> siêu hài hước và dễ thương!</li>
+              <li>Cả hai cùng viết nên một câu chuyện tình gồm <b>5 chương</b> siêu hài hước và dễ thương ({LOVE_STORY_SCENARIOS.length} tập kịch bản)!</li>
               <li>Mỗi chương, hai bạn bí mật chọn 1 trong 4 tình tiết bất ngờ.</li>
               <li>Nếu chọn <b>giống nhau</b>: nhận thưởng <b>💕 Thần Giao Cách Cảm (+20đ)</b>!</li>
               <li>Nếu chọn <b>khác nhau</b>: hệ thống tự dệt cả 2 tình tiết thành một đoạn truyện cười bể bụng!</li>
@@ -602,18 +642,23 @@ export function LoveStoryGame({
 
       {/* Compact Chat Drawer */}
       {showChat && onSendChat && (
-        <div className="fixed right-2 bottom-2 z-50 w-72 max-h-[75dvh] rounded-2xl border-2 border-pink-400/45 bg-[#261638] text-white shadow-2xl flex flex-col overflow-hidden">
+        <div
+          role="dialog"
+          aria-label="Bảng trò chuyện Chuyện Tình Hài Hước"
+          className="fixed right-2 bottom-2 z-50 w-72 max-h-[75dvh] rounded-2xl border-2 border-pink-400/45 bg-[#261638] text-white shadow-2xl flex flex-col overflow-hidden"
+        >
           <div className="px-3 py-2 border-b border-white/15 flex items-center justify-between">
             <span className="font-black text-xs">💬 Trò Chuyện</span>
             <button
               type="button"
               onClick={() => setShowChat(false)}
+              aria-label="Đóng bảng trò chuyện"
               className="p-1 rounded-lg hover:bg-white/15 cursor-pointer"
             >
               <X className="w-3.5 h-3.5" />
             </button>
           </div>
-          <div className="flex-1 min-h-[100px] max-h-44 overflow-y-auto p-2 space-y-1.5 text-xs">
+          <div className="flex-1 min-h-0 max-h-44 overflow-y-auto p-2 space-y-1.5 text-xs">
             {(snapshot?.chat ?? []).slice(-20).map((m) => (
               <div key={m.id} className="rounded-lg bg-white/10 px-2 py-1">
                 <span className="font-black text-pink-300">{m.senderName}: </span>
@@ -627,12 +672,13 @@ export function LoveStoryGame({
               value={chatInput}
               onChange={(e) => setChatInput(e.target.value)}
               placeholder="Bình luận chương truyện..."
+              aria-label="Nhập bình luận chương truyện"
               className="flex-1 min-w-0 rounded-lg bg-white/10 border border-white/20 px-2 py-1 text-xs text-white outline-none"
             />
             <button
               type="submit"
               className="px-2.5 py-1 rounded-lg bg-pink-500 text-white font-bold cursor-pointer"
-              aria-label="Gửi tin"
+              aria-label="Gửi tin nhắn"
             >
               <Send className="w-3.5 h-3.5" />
             </button>

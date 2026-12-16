@@ -121,6 +121,7 @@ export function TaiXiuGame({
   const prevHistoryRoundRef = useRef<number>(latestHistoryRound);
   const rollTimerRef = useRef<number | null>(null);
   const ribbonTimerRef = useRef<number | null>(null);
+  const copiedInviteTimerRef = useRef<number | null>(null);
   const lastBetsByPlayerRef = useRef<Map<string, Partial<Record<TaiXiuBetOption, number>>>>(new Map());
   const prevChatCountRef = useRef<number>(snapshot.chat.length);
   const seenReactionIdsRef = useRef<Set<string>>(
@@ -145,7 +146,24 @@ export function TaiXiuGame({
   useEffect(() => () => {
     clearRollTimer();
     clearRibbonTimer();
+    if (copiedInviteTimerRef.current !== null) {
+      window.clearTimeout(copiedInviteTimerRef.current);
+      copiedInviteTimerRef.current = null;
+    }
   }, []);
+
+  // Keyboard accessibility: Esc closes Rules modal or Chat drawer
+  useEffect(() => {
+    if (!showRulesModal && !showChatDrawer) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        if (showRulesModal) setShowRulesModal(false);
+        else if (showChatDrawer) setShowChatDrawer(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [showRulesModal, showChatDrawer]);
 
   // Ensure spinning & callout ribbons stop cleanly whenever a fresh betting round begins
   useEffect(() => {
@@ -270,7 +288,13 @@ export function TaiXiuGame({
     const url = buildInviteUrl(snapshot.roomCode, mode, customServerUrl);
     navigator.clipboard?.writeText(url).catch(() => {});
     setCopiedInvite(true);
-    window.setTimeout(() => setCopiedInvite(false), 1800);
+    if (copiedInviteTimerRef.current !== null) {
+      window.clearTimeout(copiedInviteTimerRef.current);
+    }
+    copiedInviteTimerRef.current = window.setTimeout(() => {
+      copiedInviteTimerRef.current = null;
+      setCopiedInvite(false);
+    }, 1800);
   };
 
   const dispatchAction = async (action: TaiXiuAction) => {
@@ -421,6 +445,7 @@ export function TaiXiuGame({
           <button
             type="button"
             onClick={onLeave}
+            aria-label="Rời phòng"
             className="flex items-center gap-1 rounded-lg bg-white/10 hover:bg-white/20 px-2 py-1 text-xs font-bold transition cursor-pointer"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
@@ -437,6 +462,7 @@ export function TaiXiuGame({
             <button
               type="button"
               onClick={handleCopyInvite}
+              aria-label="Sao chép link mời phòng Tài Xỉu"
               className="hidden sm:flex items-center gap-1 rounded-lg bg-purple-400/20 hover:bg-purple-400/30 border border-purple-300/30 px-2 py-1 text-[11px] font-bold text-purple-100 transition cursor-pointer"
             >
               {copiedInvite ? <Check className="w-3 h-3" /> : <Link2 className="w-3 h-3" />}
@@ -606,6 +632,7 @@ export function TaiXiuGame({
                   type="button"
                   disabled={!canBet}
                   onClick={() => void handlePlaceBet('xiu')}
+                  aria-label="Đặt cược cửa Xỉu (tổng 4 đến 10 điểm)"
                   className={`relative flex flex-col items-center justify-center rounded-2xl border-2 p-2 transition-all overflow-hidden ${
                     isWin
                       ? 'anim-tile-pop anim-cell-ripple border-sky-300 bg-gradient-to-b from-sky-500/45 via-blue-900/75 to-slate-950/90 shadow-[0_0_28px_rgba(56,189,248,0.6)] scale-[1.01]'
@@ -655,6 +682,7 @@ export function TaiXiuGame({
                   type="button"
                   disabled={!canBet}
                   onClick={() => void handlePlaceBet('tai')}
+                  aria-label="Đặt cược cửa Tài (tổng 11 đến 17 điểm)"
                   className={`relative flex flex-col items-center justify-center rounded-2xl border-2 p-2 transition-all overflow-hidden ${
                     isWin
                       ? 'anim-tile-pop anim-cell-ripple border-rose-300 bg-gradient-to-b from-rose-500/45 via-red-900/75 to-slate-950/90 shadow-[0_0_28px_rgba(244,63,94,0.6)] scale-[1.01]'
@@ -738,6 +766,7 @@ export function TaiXiuGame({
                   type="button"
                   disabled={!canBet}
                   onClick={() => void handlePlaceBet(opt.id)}
+                  aria-label={`Đặt cược cửa ${opt.label} (${opt.sub})`}
                   className={`flex flex-col items-center justify-center rounded-xl border-2 px-1.5 py-1.5 [@media(min-height:520px)]:py-2.5 transition ${
                     isWin
                       ? `anim-tile-pop anim-cell-ripple ${opt.winBg}`
@@ -777,6 +806,8 @@ export function TaiXiuGame({
                     key={chip}
                     type="button"
                     disabled={state.phase !== 'betting'}
+                    aria-pressed={isSelected}
+                    aria-label={`Chọn mức cược ${chip} Xu`}
                     onClick={() => {
                       soundManager.playStone();
                       setSelectedChip(chip);
@@ -803,6 +834,7 @@ export function TaiXiuGame({
                       disabled={isRebetting || (activePlayer?.chips ?? 0) <= 0}
                       onClick={() => void handleRebet()}
                       title="Đặt lại đúng các cửa ván trước"
+                      aria-label="Đặt lại đúng các cửa ván trước"
                       className="inline-flex items-center gap-1 rounded-xl bg-violet-500/35 hover:bg-violet-500/50 border border-violet-300/60 disabled:opacity-40 px-2.5 py-1.5 text-[11px] font-black text-violet-100 transition cursor-pointer active:scale-95 whitespace-nowrap"
                     >
                       <span>⚡</span>
@@ -813,6 +845,7 @@ export function TaiXiuGame({
                     type="button"
                     disabled={myTotalBet <= 0 || Boolean(activePlayer?.ready)}
                     onClick={() => void handleClearBets()}
+                    aria-label="Xóa toàn bộ cược hiện tại"
                     className="inline-flex items-center gap-1 rounded-xl bg-white/10 hover:bg-white/20 disabled:opacity-40 px-2.5 py-1.5 text-[11px] font-extrabold text-white transition cursor-pointer"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
@@ -822,6 +855,7 @@ export function TaiXiuGame({
                     type="button"
                     disabled={Boolean(activePlayer?.ready)}
                     onClick={() => void handleReadyRoll()}
+                    aria-label="Tung xúc xắc Tài Xỉu"
                     className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-fuchsia-400 via-purple-400 to-amber-300 hover:brightness-110 disabled:opacity-55 px-3.5 py-1.5 text-xs font-black text-slate-950 shadow-lg transition cursor-pointer active:scale-95"
                   >
                     <Dices className="w-4 h-4" />
@@ -835,6 +869,7 @@ export function TaiXiuGame({
                   <button
                     type="button"
                     onClick={() => void handleResetGame()}
+                    aria-label="Đặt lại trận Tài Xỉu"
                     className="inline-flex items-center gap-1 rounded-xl bg-white/10 hover:bg-white/20 px-2.5 py-1.5 text-[11px] font-bold text-white transition cursor-pointer"
                   >
                     <RotateCcw className="w-3.5 h-3.5" />
@@ -843,6 +878,7 @@ export function TaiXiuGame({
                   <button
                     type="button"
                     onClick={() => void handleNextRound()}
+                    aria-label="Chơi ván Tài Xỉu tiếp theo"
                     className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-emerald-400 to-teal-500 hover:brightness-110 px-3.5 py-1.5 text-xs font-black text-emerald-950 shadow-lg transition cursor-pointer active:scale-95"
                   >
                     <Sparkles className="w-4 h-4" />
@@ -1017,15 +1053,24 @@ export function TaiXiuGame({
 
       {/* Rules Modal */}
       {showRulesModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/82 p-3">
-          <div className="w-full max-w-md max-h-[90dvh] overflow-y-auto rounded-2xl bg-slate-900 border border-purple-300/35 p-4 text-white shadow-2xl">
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/82 p-3"
+          onClick={() => setShowRulesModal(false)}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Luật chơi Tài Xỉu 3D Hoàng Gia"
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-md max-h-[90dvh] overflow-y-auto rounded-2xl bg-slate-900 border border-purple-300/35 p-4 text-white shadow-2xl"
+          >
             <div className="flex items-center justify-between mb-2">
               <h3 className="text-base font-black text-amber-300">🎲 Luật Chơi Tài Xỉu 3D Hoàng Gia</h3>
               <button
                 type="button"
                 onClick={() => setShowRulesModal(false)}
                 className="rounded-lg bg-white/10 hover:bg-white/20 p-1 cursor-pointer"
-                aria-label="Đóng"
+                aria-label="Đóng luật chơi Tài Xỉu"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -1042,12 +1087,24 @@ export function TaiXiuGame({
 
       {/* Chat & Logs Drawer */}
       {showChatDrawer && (
-        <div className="fixed inset-0 z-50 flex justify-end bg-slate-950/72">
-          <div className="w-full max-w-xs h-full bg-slate-900 border-l border-white/15 flex flex-col p-3 text-white shadow-2xl">
+        <div
+          className="fixed inset-0 z-50 flex justify-end bg-slate-950/72"
+          onClick={() => setShowChatDrawer(false)}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Khung trò chuyện và nhật ký Tài Xỉu"
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-xs h-full bg-slate-900 border-l border-white/15 flex flex-col p-3 text-white shadow-2xl"
+          >
             <div className="flex items-center justify-between pb-2 border-b border-white/10">
-              <div className="flex items-center gap-1">
+              <div role="tablist" aria-label="Chuyển đổi trò chuyện và nhật ký" className="flex items-center gap-1">
                 <button
                   type="button"
+                  role="tab"
+                  aria-selected={drawerTab === 'chat'}
+                  aria-label="Mở khung trò chuyện"
                   onClick={() => setDrawerTab('chat')}
                   className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-extrabold cursor-pointer ${
                     drawerTab === 'chat' ? 'bg-amber-400 text-amber-950' : 'bg-white/10 text-white/75'
@@ -1058,6 +1115,9 @@ export function TaiXiuGame({
                 </button>
                 <button
                   type="button"
+                  role="tab"
+                  aria-selected={drawerTab === 'logs'}
+                  aria-label="Xem nhật ký ván đấu"
                   onClick={() => setDrawerTab('logs')}
                   className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-extrabold cursor-pointer ${
                     drawerTab === 'logs' ? 'bg-amber-400 text-amber-950' : 'bg-white/10 text-white/75'
@@ -1071,7 +1131,7 @@ export function TaiXiuGame({
                 type="button"
                 onClick={() => setShowChatDrawer(false)}
                 className="rounded-lg bg-white/10 hover:bg-white/20 p-1 cursor-pointer"
-                aria-label="Đóng"
+                aria-label="Đóng khung trò chuyện"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -1098,13 +1158,14 @@ export function TaiXiuGame({
                     value={chatText}
                     onChange={(e) => setChatText(e.target.value)}
                     placeholder="Nhắn gì đó..."
+                    aria-label="Nhập tin nhắn trò chuyện"
                     maxLength={140}
                     className="flex-1 rounded-xl bg-white/10 border border-white/15 px-2.5 py-1.5 text-xs text-white placeholder:text-white/45 focus:outline-none focus:border-amber-300"
                   />
                   <button
                     type="submit"
                     className="rounded-xl bg-amber-400 hover:bg-amber-300 text-amber-950 px-2.5 py-1.5 cursor-pointer"
-                    aria-label="Gửi"
+                    aria-label="Gửi tin nhắn"
                   >
                     <Send className="w-3.5 h-3.5" />
                   </button>

@@ -16,6 +16,7 @@ interface AuctionModalProps {
 }
 
 export function AuctionModal({ state, actingPlayerId, onAction }: AuctionModalProps) {
+  const [customBid, setCustomBid] = useState<string>('');
   const auction = state.auction;
   if (state.phase !== 'auction' || !auction) return null;
 
@@ -28,7 +29,6 @@ export function AuctionModal({ state, actingPlayerId, onAction }: AuctionModalPr
   const myPlayer = getPlayer(state, actingPlayerId);
   const isMyBidTurn = auction.activeBidderId === actingPlayerId;
   const minBid = Math.max(auction.minIncrement, auction.currentBid + auction.minIncrement);
-  const [customBid, setCustomBid] = useState<string>('');
 
   const handleQuickBid = (increment: number) => {
     const amount = auction.currentBid === 0 ? increment : auction.currentBid + increment;
@@ -44,28 +44,33 @@ export function AuctionModal({ state, actingPlayerId, onAction }: AuctionModalPr
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-[#2D1B2E]/75 flex items-center justify-center p-4">
-      <div className="bg-white rounded-3xl max-w-md w-full shadow-2xl border-2 border-amber-200 overflow-hidden animate-pop-in">
+    <div className="fixed inset-0 z-50 bg-[#2D1B2E]/75 flex items-center justify-center p-3 sm:p-4">
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label={`Phiên đấu giá ${tile.name}`}
+        className="bg-white rounded-3xl max-w-md w-full max-h-[92dvh] flex flex-col shadow-2xl border-2 border-amber-200 overflow-hidden animate-pop-in"
+      >
         <div
-          className="px-6 py-4 text-white flex items-center justify-between"
+          className="px-5 py-3.5 sm:px-6 sm:py-4 [@media(max-height:500px)]:py-2.5 text-white flex items-center justify-between gap-2 shrink-0"
           style={{ backgroundColor: group?.hex ?? '#F59E0B' }}
         >
-          <div>
-            <div className="text-[11px] font-extrabold uppercase tracking-wider opacity-90 flex items-center gap-1.5">
-              <Gavel className="w-3.5 h-3.5" /> Phiên Đấu Giá Đang Diễn Ra
+          <div className="min-w-0">
+            <div className="text-[11px] font-extrabold uppercase tracking-wider opacity-95 flex items-center gap-1.5">
+              <Gavel aria-hidden="true" className="w-3.5 h-3.5 shrink-0" /> Phiên Đấu Giá Đang Diễn Ra
             </div>
-            <h3 className="text-xl font-black mt-0.5">
-              {tile.emoji} {tile.name}
+            <h3 className="text-lg sm:text-xl font-black mt-0.5 truncate">
+              <span aria-hidden="true">{tile.emoji}</span> {tile.name}
             </h3>
-            <div className="text-xs font-bold opacity-90">Giá niêm yết: {tile.price} Xu</div>
+            <div className="text-xs font-bold opacity-95">Giá niêm yết: {tile.price} Xu</div>
           </div>
-          <div className="text-right">
-            <div className="text-[10px] font-bold opacity-85">Giá cao nhất</div>
-            <div className="text-2xl font-black">{auction.currentBid} Xu</div>
+          <div className="text-right shrink-0">
+            <div className="text-[10px] font-bold opacity-90">Giá cao nhất</div>
+            <div className="text-xl sm:text-2xl font-black tabular-nums">{auction.currentBid} Xu</div>
           </div>
         </div>
 
-        <div className="p-5 space-y-4">
+        <div className="flex-1 min-h-0 overflow-y-auto p-4 sm:p-5 [@media(max-height:500px)]:p-3 space-y-3.5">
           <div className="p-3 rounded-2xl bg-amber-50 border border-amber-200 flex items-center justify-between text-xs font-bold">
             <span className="text-amber-800">Đang dẫn đầu:</span>
             {highestBidder ? (
@@ -117,6 +122,7 @@ export function AuctionModal({ state, actingPlayerId, onAction }: AuctionModalPr
                       key={inc}
                       type="button"
                       disabled={myPlayer.money < targetBid}
+                      aria-label={`Đấu giá tăng thêm ${inc} Xu lên ${targetBid} Xu`}
                       onClick={() => handleQuickBid(inc)}
                       className="py-2.5 rounded-xl bg-gradient-to-r from-[#FF6B8B] to-[#FF8E72] text-white font-black text-xs shadow-sm disabled:opacity-40 hover:brightness-105 transition cursor-pointer"
                     >
@@ -133,13 +139,15 @@ export function AuctionModal({ state, actingPlayerId, onAction }: AuctionModalPr
                   max={myPlayer.money}
                   value={customBid}
                   onChange={(e) => setCustomBid(e.target.value)}
+                  aria-label={`Nhập giá đấu tùy chỉnh từ ${minBid} đến ${myPlayer.money} Xu`}
                   placeholder={`Nhập giá ≥ ${minBid} Xu`}
-                  className="flex-1 px-3 py-2 rounded-xl bg-[#FFF8F3] border border-rose-200 text-xs font-bold focus:outline-none focus:border-rose-400"
+                  className="flex-1 min-w-0 px-3 py-2 rounded-xl bg-[#FFF8F3] border border-rose-200 text-xs font-bold text-[#2D1B2E] focus:outline-none focus:border-rose-400"
                 />
                 <button
                   type="submit"
                   disabled={!customBid || Number(customBid) < minBid || Number(customBid) > myPlayer.money}
-                  className="px-4 py-2 rounded-xl bg-emerald-500 text-white font-extrabold text-xs disabled:opacity-40 cursor-pointer"
+                  aria-label="Xác nhận đặt giá đấu tùy chỉnh"
+                  className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs disabled:opacity-40 cursor-pointer shrink-0"
                 >
                   Đặt giá
                 </button>
@@ -147,8 +155,9 @@ export function AuctionModal({ state, actingPlayerId, onAction }: AuctionModalPr
 
               <button
                 type="button"
+                aria-label="Bỏ lượt và rút khỏi phiên đấu giá"
                 onClick={() => onAction({ type: 'PASS_AUCTION', playerId: actingPlayerId })}
-                className="w-full py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 font-extrabold text-xs transition cursor-pointer"
+                className="w-full py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold text-xs transition cursor-pointer"
               >
                 🙅 Bỏ lượt (Rút khỏi phiên đấu giá)
               </button>

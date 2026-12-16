@@ -211,6 +211,21 @@ export function LanternSkyGame({
     };
   }, []);
 
+  // Dismiss rules modal, chat drawer, or inspected lantern popup cleanly on Escape
+  useEffect(() => {
+    if (!showRules && !showChat && !inspectedLanternId) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        if (showRules) setShowRules(false);
+        else if (showChat) setShowChat(false);
+        else if (inspectedLanternId) setInspectedLanternId(null);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [showRules, showChat, inspectedLanternId]);
+
   const showTempError = useCallback((msg: string) => {
     setErrorToast(msg);
     if (errorToastTimerRef.current !== null) {
@@ -394,7 +409,8 @@ export function LanternSkyGame({
               onClick={() => setShowChat((v) => !v)}
               className="h-7 w-7 rounded-lg bg-white/10 hover:bg-white/20 text-white border border-white/15 flex items-center justify-center transition-colors cursor-pointer"
               title="Trò chuyện"
-              aria-label="Trò chuyện"
+              aria-label={showChat ? 'Đóng bảng trò chuyện' : 'Mở bảng trò chuyện'}
+              aria-expanded={showChat}
             >
               <MessageCircle className="w-3.5 h-3.5" />
             </button>
@@ -404,7 +420,7 @@ export function LanternSkyGame({
             onClick={() => setShowRules(true)}
             className="h-7 w-7 rounded-lg bg-white/10 hover:bg-white/20 text-white border border-white/15 flex items-center justify-center transition-colors cursor-pointer"
             title="Luật lễ hội"
-            aria-label="Luật lễ hội"
+            aria-label="Xem luật Đêm Hội Đèn Trời 100"
           >
             <HelpCircle className="w-3.5 h-3.5" />
           </button>
@@ -414,7 +430,7 @@ export function LanternSkyGame({
               onClick={onToggleSound}
               className="h-7 w-7 rounded-lg bg-white/10 hover:bg-white/20 text-white border border-white/15 flex items-center justify-center transition-colors cursor-pointer"
               title={soundEnabled ? 'Tắt âm thanh' : 'Bật âm thanh'}
-              aria-label="Âm thanh"
+              aria-label={soundEnabled ? 'Tắt âm thanh' : 'Bật âm thanh'}
             >
               {soundEnabled ? (
                 <Volume2 className="w-3.5 h-3.5" />
@@ -428,7 +444,7 @@ export function LanternSkyGame({
             onClick={() => void toggleFullscreen()}
             className="hidden sm:flex h-7 w-7 rounded-lg bg-white/10 hover:bg-white/20 text-white border border-white/15 items-center justify-center transition-colors cursor-pointer"
             title={isFullscreen ? 'Thoát toàn màn hình' : 'Toàn màn hình'}
-            aria-label="Toàn màn hình"
+            aria-label={isFullscreen ? 'Thoát toàn màn hình' : 'Bật toàn màn hình'}
           >
             {isFullscreen ? (
               <Minimize2 className="w-3.5 h-3.5" />
@@ -571,6 +587,8 @@ export function LanternSkyGame({
                         key={lantern.id}
                         type="button"
                         data-sky-lantern={lantern.id}
+                        aria-pressed={isSelected}
+                        aria-label={`Xem lời ước đèn trời của ${lantern.playerName} vòng ${lantern.roundNumber}: ${lantern.wishText}`}
                         onClick={() => {
                           soundManager.playStone();
                           setInspectedLanternId((curr) =>
@@ -718,8 +736,13 @@ export function LanternSkyGame({
 
               {/* GAME #100 CENTENNIAL GRAND FINALE OVERLAY */}
               {state.phase === 'game_over' && (
-                <div className="absolute inset-0 z-30 flex items-center justify-center p-2.5 sm:p-4 bg-indigo-950/55">
-                  <div className="w-full max-w-md rounded-2xl bg-indigo-950/95 border-2 border-amber-300/90 px-3.5 py-2.5 sm:px-5 sm:py-4 text-center shadow-2xl flex flex-col items-center gap-1.5 sm:gap-2.5">
+                <div
+                  className="absolute inset-0 z-30 flex items-center justify-center p-2.5 sm:p-4 bg-indigo-950/55"
+                  role="dialog"
+                  aria-modal="true"
+                  aria-label="Kỷ Niệm Trò Chơi Thứ 100 Đêm Đèn Trời Đôi Ta"
+                >
+                  <div className="w-full max-w-md max-h-full overflow-y-auto rounded-2xl bg-indigo-950/95 border-2 border-amber-300/90 px-3.5 py-2.5 sm:px-5 sm:py-4 text-center shadow-2xl flex flex-col items-center gap-1.5 sm:gap-2.5">
                     <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-gradient-to-r from-amber-400 to-yellow-300 text-indigo-950 text-[10px] sm:text-xs font-black shadow-xs">
                       <Crown className="w-3.5 h-3.5" />
                       <span>CENTENNIAL MILESTONE · GAME #100</span>
@@ -766,7 +789,7 @@ export function LanternSkyGame({
               <div className="shrink-0 rounded-xl bg-slate-900/95 border border-indigo-400/50 px-2 py-1.5 sm:px-2.5 sm:py-2 shadow-sm flex flex-col gap-1 sm:gap-1.5">
                 {/* Row 1: 4 Lantern Color Pills + Custom Wish Toggle (0px overlap at 667x375 & 844x390) */}
                 <div className="flex items-center justify-between gap-1.5 flex-nowrap">
-                  <div className="flex items-center gap-1 shrink-0">
+                  <div role="group" aria-label="Chọn màu đèn trời" className="flex items-center gap-1 shrink-0">
                     {LANTERN_COLOR_ORDER.map((cId) => {
                       const cMeta = LANTERN_COLORS[cId];
                       const active = selectedColor === cId;
@@ -775,6 +798,8 @@ export function LanternSkyGame({
                           key={cId}
                           type="button"
                           data-lantern-color={cId}
+                          aria-pressed={active}
+                          aria-label={`Chọn màu đèn ${cMeta.label}`}
                           disabled={hasCraftingPlayerSubmitted}
                           onClick={() => {
                             soundManager.playStone();
@@ -803,6 +828,8 @@ export function LanternSkyGame({
                   <button
                     type="button"
                     data-lantern-custom-toggle="true"
+                    aria-pressed={isCustomMode}
+                    aria-label={isCustomMode ? 'Chuyển sang chọn lời ước gợi ý' : 'Tự viết điều ước riêng'}
                     disabled={hasCraftingPlayerSubmitted}
                     onClick={() => {
                       soundManager.playStone();
@@ -828,6 +855,7 @@ export function LanternSkyGame({
                       value={customWish}
                       maxLength={LANTERN_MAX_CUSTOM_WISH_LEN}
                       disabled={hasCraftingPlayerSubmitted}
+                      aria-label="Viết điều ước riêng cho đôi ta"
                       onChange={(e) => setCustomWish(e.target.value)}
                       onKeyDown={(e) => {
                         if (e.key === 'Enter' && canRelease) {
@@ -843,7 +871,7 @@ export function LanternSkyGame({
                     </span>
                   </div>
                 ) : (
-                  <div className="grid grid-cols-3 gap-1 sm:gap-1.5">
+                  <div role="group" aria-label="Chọn lời ước gợi ý" className="grid grid-cols-3 gap-1 sm:gap-1.5">
                     {state.wishChoices.map((wish, idx) => {
                       const active = selectedWishId === wish.id;
                       return (
@@ -851,6 +879,8 @@ export function LanternSkyGame({
                           key={wish.id}
                           type="button"
                           data-lantern-wish={idx}
+                          aria-pressed={active}
+                          aria-label={`Chọn lời ước: ${wish.text}`}
                           disabled={hasCraftingPlayerSubmitted}
                           onClick={() => {
                             soundManager.playStone();
@@ -898,6 +928,7 @@ export function LanternSkyGame({
                   type="button"
                   data-lantern-action="release"
                   disabled={!canRelease}
+                  aria-label="Thả đèn ước nguyện lên trời sao"
                   onClick={handleReleaseLantern}
                   className={[
                     'inline-flex items-center gap-1.5 px-3 sm:px-4 py-1 rounded-xl font-black text-[11px] sm:text-xs shadow-sm transition-all shrink-0',
@@ -918,6 +949,11 @@ export function LanternSkyGame({
                 <button
                   type="button"
                   data-lantern-action="next-round"
+                  aria-label={
+                    state.currentRound >= state.totalRounds
+                      ? 'Xem Đêm Hội Đèn Trời 100 tổng kết'
+                      : 'Chuyển sang vòng thả đèn tiếp theo'
+                  }
                   onClick={handleNextRound}
                   className="inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-1 rounded-xl bg-gradient-to-r from-amber-400 via-orange-500 to-rose-500 hover:brightness-110 text-white font-black text-[11px] sm:text-xs shadow-sm cursor-pointer active:scale-95 shrink-0"
                 >
@@ -941,6 +977,7 @@ export function LanternSkyGame({
                     <button
                       type="button"
                       onClick={() => void onBackToLobby()}
+                      aria-label="Quay lại sảnh chờ"
                       className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-slate-800 hover:bg-slate-700 text-indigo-100 border border-indigo-500/40 font-extrabold text-[11px] sm:text-xs cursor-pointer"
                     >
                       <Home className="w-3.5 h-3.5" />
@@ -951,6 +988,7 @@ export function LanternSkyGame({
                 <button
                   type="button"
                   data-lantern-action="rematch"
+                  aria-label="Thả lại 6 vòng đèn trời mới"
                   onClick={handleRematch}
                   className="inline-flex items-center gap-1.5 px-4 py-1 rounded-xl bg-gradient-to-r from-amber-400 via-rose-500 to-fuchsia-600 hover:brightness-110 text-white font-black text-[11px] sm:text-xs shadow-sm cursor-pointer active:scale-95"
                 >
@@ -995,7 +1033,7 @@ export function LanternSkyGame({
               <span>Chủ đề lễ hội</span>
               <span className="text-amber-300">{LANTERN_WISHES.length} ước</span>
             </div>
-            <div className="grid grid-cols-2 gap-1">
+            <div role="group" aria-label="Chọn chủ đề lễ hội đèn trời" className="grid grid-cols-2 gap-1">
               {LANTERN_THEME_ORDER.map((tId) => {
                 const meta = LANTERN_THEME_META[tId];
                 const isActive = state.theme === tId;
@@ -1004,6 +1042,8 @@ export function LanternSkyGame({
                     key={tId}
                     type="button"
                     data-lantern-theme={tId}
+                    aria-pressed={isActive}
+                    aria-label={`Chọn chủ đề lễ hội ${meta.label}`}
                     onClick={() => handleChangeTheme(tId)}
                     className={[
                       tId === 'mix' ? 'col-span-2' : '',
@@ -1100,6 +1140,7 @@ export function LanternSkyGame({
                   }}
                   className="flex-1 py-0.5 rounded-lg hover:bg-indigo-800/80 text-sm leading-none transition-transform active:scale-90 cursor-pointer"
                   title={`Gửi ${emoji}`}
+                  aria-label={`Thả biểu cảm ${emoji}`}
                 >
                   {emoji}
                 </button>
@@ -1111,15 +1152,26 @@ export function LanternSkyGame({
 
       {/* ERROR TOAST */}
       {errorToast && (
-        <div className="fixed bottom-14 left-1/2 -translate-x-1/2 z-50 px-3.5 py-1.5 rounded-full bg-rose-600 text-white text-xs font-black shadow-lg">
+        <div
+          role="status"
+          className="fixed bottom-14 left-1/2 -translate-x-1/2 z-50 px-3.5 py-1.5 rounded-full bg-rose-600 text-white text-xs font-black shadow-lg"
+        >
           {errorToast}
         </div>
       )}
 
       {/* RULES MODAL (solid opaque scrim) */}
       {showRules && (
-        <div className="fixed inset-0 z-50 bg-slate-950/75 flex items-center justify-center p-3">
-          <div className="w-full max-w-md rounded-2xl bg-indigo-950 border-2 border-amber-300/80 p-4 text-indigo-50 shadow-2xl">
+        <div
+          className="fixed inset-0 z-50 bg-slate-950/75 flex items-center justify-center p-3"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Luật Đêm Hội Đèn Trời 100"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setShowRules(false);
+          }}
+        >
+          <div className="w-full max-w-md max-h-[92dvh] overflow-y-auto rounded-2xl bg-indigo-950 border-2 border-amber-300/80 p-4 text-indigo-50 shadow-2xl">
             <div className="flex items-center justify-between mb-2">
               <h3 className="text-sm sm:text-base font-black text-amber-200 flex items-center gap-1.5">
                 <span>🏮</span>
@@ -1129,7 +1181,7 @@ export function LanternSkyGame({
                 type="button"
                 onClick={() => setShowRules(false)}
                 className="w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center cursor-pointer"
-                aria-label="Đóng"
+                aria-label="Đóng luật Đêm Hội Đèn Trời"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -1151,6 +1203,7 @@ export function LanternSkyGame({
             <button
               type="button"
               onClick={() => setShowRules(false)}
+              aria-label="Đã hiểu luật Đêm Hội Đèn Trời, bắt đầu thắp đèn"
               className="mt-3 w-full py-1.5 rounded-xl bg-gradient-to-r from-amber-400 to-rose-500 text-indigo-950 font-black text-xs cursor-pointer"
             >
               Đã hiểu — Thắp đèn thôi! 🏮
@@ -1161,7 +1214,11 @@ export function LanternSkyGame({
 
       {/* CHAT DRAWER (solid opaque surface) */}
       {showChat && onSendChat && (
-        <div className="fixed inset-y-0 right-0 z-50 w-72 max-w-[85vw] bg-indigo-950 border-l-2 border-amber-300/60 shadow-2xl flex flex-col">
+        <div
+          role="dialog"
+          aria-label="Trò chuyện đêm hội đèn trời"
+          className="fixed inset-y-0 right-0 z-50 w-72 max-w-[85vw] bg-indigo-950 border-l-2 border-amber-300/60 shadow-2xl flex flex-col"
+        >
           <div className="px-3 py-2 border-b border-indigo-800 flex items-center justify-between">
             <span className="text-xs font-black text-amber-200">💬 Trò chuyện đêm hội</span>
             <button
@@ -1196,12 +1253,13 @@ export function LanternSkyGame({
               value={chatInput}
               onChange={(e) => setChatInput(e.target.value)}
               placeholder="Nhắn tin..."
+              aria-label="Nhập tin nhắn đêm hội"
               className="flex-1 min-w-0 rounded-lg bg-slate-950 border border-indigo-600 px-2 py-1 text-xs text-white focus:outline-none focus:border-amber-300"
             />
             <button
               type="submit"
               className="px-2.5 py-1 rounded-lg bg-amber-400 hover:bg-amber-300 text-indigo-950 font-black cursor-pointer"
-              aria-label="Gửi"
+              aria-label="Gửi tin nhắn"
             >
               <Send className="w-3.5 h-3.5" />
             </button>

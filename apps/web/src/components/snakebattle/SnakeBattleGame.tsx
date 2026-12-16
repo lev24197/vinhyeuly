@@ -656,9 +656,30 @@ export function SnakeBattleGame({
     }
   }, []);
 
-  // Keyboard support (WASD + Arrows for single player; WASD=Rose & Arrows=Cyan in local 2-human!)
+  // Keyboard support (Escape closes modals/drawers; WASD + Arrows for single player; WASD=Rose & Arrows=Cyan in local 2-human!)
+  const copiedTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (copiedTimerRef.current !== null) window.clearTimeout(copiedTimerRef.current);
+    };
+  }, []);
+
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        if (showRules) {
+          e.preventDefault();
+          setShowRules(false);
+          return;
+        }
+        if (showDrawer) {
+          e.preventDefault();
+          setShowDrawer(false);
+          return;
+        }
+      }
+      if (showRules || showDrawer) return;
       const target = e.target as HTMLElement | null;
       if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA')) return;
       if (stateRef.current.phase !== 'playing') return;
@@ -705,7 +726,7 @@ export function SnakeBattleGame({
 
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [enqueueDirection]);
+  }, [enqueueDirection, showRules, showDrawer]);
 
   // Victory confetti on match win
   useEffect(() => {
@@ -1055,7 +1076,11 @@ export function SnakeBattleGame({
       const url = buildInviteUrl(snapshot.roomCode, mode, customServerUrl);
       await navigator.clipboard.writeText(url);
       setCopiedInvite(true);
-      window.setTimeout(() => setCopiedInvite(false), 1800);
+      if (copiedTimerRef.current !== null) window.clearTimeout(copiedTimerRef.current);
+      copiedTimerRef.current = window.setTimeout(() => {
+        copiedTimerRef.current = null;
+        setCopiedInvite(false);
+      }, 1800);
     } catch {
       // ignore
     }
@@ -1159,6 +1184,7 @@ export function SnakeBattleGame({
             }}
             title="Mở trò chuyện & nhật ký"
             aria-label="Mở trò chuyện & nhật ký"
+            aria-expanded={showDrawer}
             className="relative flex items-center justify-center w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 text-white"
           >
             <MessageCircleHeart className="w-3.5 h-3.5" />
@@ -1189,8 +1215,8 @@ export function SnakeBattleGame({
           <button
             type="button"
             onClick={handleToggleFullscreen}
-            title="Toàn màn hình"
-            aria-label="Toàn màn hình"
+            title={isFullscreen ? 'Thoát toàn màn hình' : 'Toàn màn hình'}
+            aria-label={isFullscreen ? 'Thoát toàn màn hình' : 'Toàn màn hình'}
             className="hidden sm:flex items-center justify-center w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 text-white"
           >
             {isFullscreen ? <Minimize2 className="w-3.5 h-3.5" /> : <Maximize2 className="w-3.5 h-3.5" />}
@@ -1285,6 +1311,8 @@ export function SnakeBattleGame({
                   key={diff}
                   type="button"
                   onClick={() => setBotDifficulty(diff)}
+                  aria-label={`Chọn độ khó Bot ${DIFFICULTY_LABELS[diff]}`}
+                  aria-pressed={botDifficulty === diff}
                   className={`rounded-lg py-1 text-[10px] font-extrabold transition-colors ${
                     botDifficulty === diff
                       ? 'bg-gradient-to-r from-rose-500 to-amber-500 text-white'
@@ -1376,6 +1404,7 @@ export function SnakeBattleGame({
                   onClick={() => void onSendReaction(emoji)}
                   className="h-6 sm:h-7 rounded-md hover:bg-white/15 active:scale-90 text-xs sm:text-sm flex items-center justify-center transition-transform"
                   title={`Thả cảm xúc ${emoji}`}
+                  aria-label={`Thả cảm xúc ${emoji}`}
                 >
                   {emoji}
                 </button>
@@ -1386,7 +1415,12 @@ export function SnakeBattleGame({
 
         {/* ROUND OVER OVERLAY (centered, clear of bottom-right Dare Wheel) */}
         {state.phase === 'round_over' && (
-          <div className="absolute inset-0 z-30 flex items-center justify-center bg-slate-950/70 p-3">
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label={`Kết quả ván ${state.roundNumber} Rắn Neon`}
+            className="absolute inset-0 z-30 flex items-center justify-center bg-slate-950/70 p-3"
+          >
             <div className="w-full max-w-[330px] rounded-2xl bg-slate-900 border border-cyan-400/45 p-4 text-center shadow-2xl">
               <div className="text-2xl mb-1">{roundWinner ? '✨' : '⚡'}</div>
               <h2 className="text-base sm:text-lg font-black text-cyan-200">
@@ -1414,6 +1448,7 @@ export function SnakeBattleGame({
 
               <button
                 type="button"
+                aria-label="Chơi ván Rắn Neon tiếp theo"
                 onClick={() =>
                   void onAction({ type: 'NEXT_ROUND', playerId: myPlayer?.id ?? myPlayerId })
                 }
@@ -1428,7 +1463,12 @@ export function SnakeBattleGame({
 
         {/* GAME OVER OVERLAY (centered, clear of bottom-right Dare Wheel) */}
         {state.phase === 'game_over' && (
-          <div className="absolute inset-0 z-30 flex items-center justify-center bg-slate-950/75 p-3">
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Kết quả chung cuộc Rắn Neon Đối Kháng"
+            className="absolute inset-0 z-30 flex items-center justify-center bg-slate-950/75 p-3"
+          >
             <div className="w-full max-w-[350px] rounded-2xl bg-slate-900 border border-amber-400/50 p-4 text-center shadow-2xl">
               <div className="mx-auto w-11 h-11 rounded-full bg-amber-500/20 border border-amber-400/50 flex items-center justify-center mb-2">
                 <Trophy className="w-6 h-6 text-amber-300" />
@@ -1464,6 +1504,7 @@ export function SnakeBattleGame({
               <div className="flex gap-2">
                 <button
                   type="button"
+                  aria-label="Đấu lại Rắn Neon"
                   onClick={() =>
                     void onAction({ type: 'REMATCH', playerId: myPlayer?.id ?? myPlayerId })
                   }
@@ -1475,6 +1516,7 @@ export function SnakeBattleGame({
                 {isHost && (
                   <button
                     type="button"
+                    aria-label="Quay về sảnh phòng"
                     onClick={() => void onBackToLobby()}
                     className="px-3.5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold text-sm"
                   >
@@ -1490,6 +1532,9 @@ export function SnakeBattleGame({
       {/* RULES MODAL */}
       {showRules && (
         <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Luật chơi Rắn Neon Đối Kháng 60fps"
           className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-4"
           onClick={() => setShowRules(false)}
         >
@@ -1539,6 +1584,9 @@ export function SnakeBattleGame({
       {/* CHAT & LOGS SLIDE-OVER DRAWER */}
       {showDrawer && (
         <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Bảng trò chuyện và nhật ký Rắn Neon"
           className="fixed inset-0 z-50 flex justify-end bg-slate-950/70"
           onClick={() => setShowDrawer(false)}
         >
@@ -1547,9 +1595,12 @@ export function SnakeBattleGame({
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between px-3 py-2.5 border-b border-white/10">
-              <div className="flex gap-1.5">
+              <div role="tablist" aria-label="Chuyển đổi trò chuyện và nhật ký" className="flex gap-1.5">
                 <button
                   type="button"
+                  role="tab"
+                  aria-selected={drawerTab === 'chat'}
+                  aria-label="Tab trò chuyện"
                   onClick={() => {
                     setDrawerTab('chat');
                     setUnreadChat(0);
@@ -1565,6 +1616,9 @@ export function SnakeBattleGame({
                 </button>
                 <button
                   type="button"
+                  role="tab"
+                  aria-selected={drawerTab === 'logs'}
+                  aria-label="Tab nhật ký"
                   onClick={() => setDrawerTab('logs')}
                   className={`px-2.5 py-1 rounded-lg text-xs font-bold flex items-center gap-1 ${
                     drawerTab === 'logs'
@@ -1614,6 +1668,7 @@ export function SnakeBattleGame({
                     value={chatText}
                     onChange={(e) => setChatText(e.target.value)}
                     placeholder="Nhắn tin..."
+                    aria-label="Nhập tin nhắn trò chuyện"
                     maxLength={140}
                     className="flex-1 rounded-lg bg-slate-950 border border-white/15 px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-cyan-400"
                   />

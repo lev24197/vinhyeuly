@@ -129,6 +129,8 @@ export function BlackjackGame({
   const prevChatCountRef = useRef(snapshot.chat.length);
   const hintTimerRef = useRef<number | null>(null);
   const ribbonTimerRef = useRef<number | null>(null);
+  const copiedInviteTimerRef = useRef<number | null>(null);
+  const reactionTimersRef = useRef<Set<number>>(new Set());
   const lastRibbonKeyRef = useRef<string>('');
 
   const isHost = snapshot.hostId === myPlayerId;
@@ -251,8 +253,27 @@ export function BlackjackGame({
     return () => {
       if (hintTimerRef.current !== null) window.clearTimeout(hintTimerRef.current);
       if (ribbonTimerRef.current !== null) window.clearTimeout(ribbonTimerRef.current);
+      if (copiedInviteTimerRef.current !== null) window.clearTimeout(copiedInviteTimerRef.current);
+      for (const timer of reactionTimersRef.current) {
+        window.clearTimeout(timer);
+      }
+      reactionTimersRef.current.clear();
     };
   }, []);
+
+  // Escape key dismissal for Rules modal and Chat drawer
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      if (showRules) {
+        setShowRules(false);
+      } else if (showChat) {
+        setShowChat(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [showRules, showChat]);
 
   // On-Demand Basic Strategy Advice — runs getNextBlackjackBotAction STRICTLY on tap (0 render-time AI!)
   const handleSmartHint = useCallback(() => {
@@ -323,9 +344,10 @@ export function BlackjackGame({
     const item = { ...latest, leftPct: 16 + Math.random() * 68 };
     setFloatingReactions((prev) => [...prev.slice(-6), item]);
     const timer = window.setTimeout(() => {
+      reactionTimersRef.current.delete(timer);
       setFloatingReactions((prev) => prev.filter((r) => r.id !== latest.id));
     }, 2400);
-    return () => window.clearTimeout(timer);
+    reactionTimersRef.current.add(timer);
   }, [snapshot.recentReactions]);
 
   useEffect(() => {
@@ -353,7 +375,13 @@ export function BlackjackGame({
     const url = buildInviteUrl(snapshot.roomCode, mode, customServerUrl);
     void navigator.clipboard?.writeText(url);
     setCopiedInvite(true);
-    window.setTimeout(() => setCopiedInvite(false), 1800);
+    if (copiedInviteTimerRef.current !== null) {
+      window.clearTimeout(copiedInviteTimerRef.current);
+    }
+    copiedInviteTimerRef.current = window.setTimeout(() => {
+      setCopiedInvite(false);
+      copiedInviteTimerRef.current = null;
+    }, 1800);
   };
 
   const dispatchAction = async (action: BlackjackAction) => {
@@ -401,6 +429,7 @@ export function BlackjackGame({
             onClick={() => (isHost ? void onBackToLobby() : onLeave())}
             className="h-7 px-2 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 inline-flex items-center gap-1 text-[11px] font-bold transition cursor-pointer"
             title={isHost ? 'Về sảnh phòng' : 'Rời phòng'}
+            aria-label={isHost ? 'Về sảnh phòng' : 'Rời phòng chơi Blackjack'}
           >
             {isHost ? <ArrowLeft className="w-3.5 h-3.5" /> : <Home className="w-3.5 h-3.5" />}
             <span className="hidden sm:inline">{isHost ? 'Sảnh' : 'Thoát'}</span>
@@ -415,6 +444,8 @@ export function BlackjackGame({
             <button
               type="button"
               onClick={handleCopyInvite}
+              title="Sao chép link mời phòng"
+              aria-label={copiedInvite ? 'Đã sao chép link mời phòng' : 'Sao chép link mời phòng'}
               className="h-7 px-2 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 inline-flex items-center gap-1 text-[10px] font-bold transition cursor-pointer"
             >
               {copiedInvite ? (
@@ -450,6 +481,9 @@ export function BlackjackGame({
               setShowChat((v) => !v);
               setUnreadChat(0);
             }}
+            title="Trò chuyện"
+            aria-label={showChat ? 'Đóng khung trò chuyện' : 'Mở khung trò chuyện'}
+            aria-expanded={showChat}
             className="relative h-7 w-7 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 flex items-center justify-center transition cursor-pointer"
           >
             <MessageCircleHeart className="w-3.5 h-3.5 text-rose-300" />
@@ -462,6 +496,8 @@ export function BlackjackGame({
           <button
             type="button"
             onClick={() => setShowRules(true)}
+            title="Luật chơi Blackjack 21"
+            aria-label="Mở luật chơi Blackjack 21"
             className="h-7 w-7 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 flex items-center justify-center transition cursor-pointer"
           >
             <HelpCircle className="w-3.5 h-3.5 text-amber-200" />
@@ -469,6 +505,8 @@ export function BlackjackGame({
           <button
             type="button"
             onClick={toggleFullscreen}
+            title={isFullscreen ? 'Thoát toàn màn hình' : 'Toàn màn hình'}
+            aria-label={isFullscreen ? 'Thoát toàn màn hình' : 'Bật toàn màn hình'}
             className="h-7 w-7 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 hidden sm:flex items-center justify-center transition cursor-pointer"
           >
             {isFullscreen ? <Minimize2 className="w-3.5 h-3.5" /> : <Maximize2 className="w-3.5 h-3.5" />}
@@ -476,6 +514,8 @@ export function BlackjackGame({
           <button
             type="button"
             onClick={onToggleSound}
+            title={soundEnabled ? 'Tắt âm thanh' : 'Bật âm thanh'}
+            aria-label={soundEnabled ? 'Tắt âm thanh' : 'Bật âm thanh'}
             className="h-7 w-7 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 flex items-center justify-center transition cursor-pointer"
           >
             {soundEnabled ? <Volume2 className="w-3.5 h-3.5 text-emerald-300" /> : <VolumeX className="w-3.5 h-3.5 text-white/50" />}
@@ -628,7 +668,11 @@ export function BlackjackGame({
           className="flex-1 min-h-0 flex flex-col items-center justify-center gap-1.5 relative overflow-hidden"
         >
           {/* Status / Error Banner */}
-          <div className="px-3 py-0.5 rounded-full bg-slate-950/60 border border-white/15 text-[11px] font-bold text-emerald-100 max-w-full truncate">
+          <div
+            role="status"
+            aria-live="polite"
+            className="px-3 py-0.5 rounded-full bg-slate-950/60 border border-white/15 text-[11px] font-bold text-emerald-100 max-w-full truncate"
+          >
             {actionError ?? state.lastEvent}
           </div>
 
@@ -636,6 +680,8 @@ export function BlackjackGame({
           {calloutRibbon && (
             <div
               key={calloutRibbon.id}
+              role="status"
+              aria-live="polite"
               className={`pointer-events-none absolute bottom-2 left-1/2 -translate-x-1/2 z-30 anim-tile-pop px-4 py-1 rounded-full font-black text-xs sm:text-sm tracking-wide border shadow-xl whitespace-nowrap ${
                 calloutRibbon.tone === 'rose'
                   ? 'bg-gradient-to-r from-rose-600 to-red-600 text-white border-rose-200'
@@ -650,7 +696,11 @@ export function BlackjackGame({
 
           {/* On-Demand Basic Strategy Toast (pointer-events-none, zero backdrop-filter!) */}
           {hintToast && (
-            <div className="pointer-events-none absolute bottom-1 right-2 lg:left-1/2 lg:right-auto lg:-translate-x-1/2 z-30 px-3.5 py-1 rounded-2xl bg-slate-950/95 border border-amber-300/85 text-amber-100 font-black text-[11px] sm:text-xs shadow-xl anim-tile-pop max-w-[90%] truncate">
+            <div
+              role="status"
+              aria-live="polite"
+              className="pointer-events-none absolute bottom-1 right-2 lg:left-1/2 lg:right-auto lg:-translate-x-1/2 z-30 px-3.5 py-1 rounded-2xl bg-slate-950/95 border border-amber-300/85 text-amber-100 font-black text-[11px] sm:text-xs shadow-xl anim-tile-pop max-w-[90%] truncate"
+            >
               {hintToast}
             </div>
           )}
@@ -677,6 +727,8 @@ export function BlackjackGame({
                           key={amt}
                           type="button"
                           disabled={disabledChip}
+                          aria-pressed={activeChip}
+                          aria-label={`Chọn mức cược ${amt} xu`}
                           onClick={() => {
                             setSelectedBet(amt);
                             soundManager.playCoin();
@@ -696,6 +748,8 @@ export function BlackjackGame({
                     })}
                     <button
                       type="button"
+                      aria-pressed={selectedBet === maxAllowedBet}
+                      aria-label={`Chọn cược tối đa ${maxAllowedBet} xu`}
                       onClick={() => {
                         setSelectedBet(maxAllowedBet);
                         soundManager.playCoin();
@@ -713,6 +767,7 @@ export function BlackjackGame({
                   <button
                     type="button"
                     disabled={busy}
+                    aria-label={`Đặt cược ${selectedBet} xu và chia bài`}
                     onClick={() =>
                       void dispatchAction({
                         type: 'place_bet',
@@ -740,6 +795,7 @@ export function BlackjackGame({
                   <button
                     type="button"
                     onClick={handleSmartHint}
+                    aria-label="Gợi ý chiến thuật bảo hiểm Blackjack"
                     className="px-2.5 py-1 rounded-lg bg-amber-300 hover:bg-amber-200 text-slate-950 font-black text-xs inline-flex items-center gap-1 cursor-pointer"
                   >
                     <Lightbulb className="w-3.5 h-3.5 text-amber-800" />
@@ -748,6 +804,7 @@ export function BlackjackGame({
                   <button
                     type="button"
                     disabled={busy || (myPlayer?.chips ?? 0) < insuranceCost}
+                    aria-label={`Mua bảo hiểm với giá ${insuranceCost} xu`}
                     onClick={() =>
                       void dispatchAction({
                         type: 'take_insurance',
@@ -763,6 +820,7 @@ export function BlackjackGame({
                   <button
                     type="button"
                     disabled={busy}
+                    aria-label="Không mua bảo hiểm"
                     onClick={() =>
                       void dispatchAction({
                         type: 'decline_insurance',
@@ -913,6 +971,7 @@ export function BlackjackGame({
                   type="button"
                   onClick={handleSmartHint}
                   title="Gợi ý Basic Strategy Blackjack"
+                  aria-label="Gợi ý chiến thuật cơ bản Blackjack"
                   className="px-2 min-[740px]:px-2.5 py-1.5 [@media(min-height:520px)]:px-3 [@media(min-height:520px)]:py-2 rounded-xl bg-amber-300 hover:bg-amber-200 border border-amber-100 text-slate-950 font-black text-[11px] min-[740px]:text-xs inline-flex items-center gap-1 cursor-pointer transition active:scale-95 whitespace-nowrap"
                 >
                   <Lightbulb className="w-3.5 h-3.5 text-amber-800 shrink-0" />
@@ -921,6 +980,7 @@ export function BlackjackGame({
                 <button
                   type="button"
                   disabled={busy}
+                  aria-label="Rút thêm bài"
                   onClick={() => void dispatchAction({ type: 'hit', playerId: actingPlayerId })}
                   className={`arcade-btn-3d px-2.5 min-[740px]:px-3.5 py-1.5 [@media(min-height:520px)]:px-5 [@media(min-height:520px)]:py-2 rounded-xl bg-gradient-to-r from-emerald-400 to-teal-500 text-slate-950 font-black text-[11px] min-[740px]:text-xs cursor-pointer whitespace-nowrap ${
                     hintAction === 'hit' ? 'ring-2 ring-white animate-pulse' : ''
@@ -932,6 +992,7 @@ export function BlackjackGame({
                 <button
                   type="button"
                   disabled={busy}
+                  aria-label="Dừng rút bài"
                   onClick={() => void dispatchAction({ type: 'stand', playerId: actingPlayerId })}
                   className={`arcade-btn-3d px-2.5 min-[740px]:px-3.5 py-1.5 [@media(min-height:520px)]:px-5 [@media(min-height:520px)]:py-2 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 font-black text-[11px] min-[740px]:text-xs cursor-pointer whitespace-nowrap ${
                     hintAction === 'stand' ? 'ring-2 ring-white animate-pulse' : ''
@@ -944,6 +1005,7 @@ export function BlackjackGame({
                   <button
                     type="button"
                     disabled={busy}
+                    aria-label="Nhân đôi tiền cược và rút 1 lá"
                     onClick={() =>
                       void dispatchAction({ type: 'double', playerId: actingPlayerId })
                     }
@@ -959,6 +1021,7 @@ export function BlackjackGame({
                   <button
                     type="button"
                     disabled={busy}
+                    aria-label="Tách bài thành hai tay"
                     onClick={() =>
                       void dispatchAction({ type: 'split', playerId: actingPlayerId })
                     }
@@ -979,6 +1042,7 @@ export function BlackjackGame({
                 <button
                   type="button"
                   disabled={busy}
+                  aria-label="Chia ván Blackjack mới"
                   onClick={() =>
                     void dispatchAction({ type: 'next_round', playerId: actingPlayerId })
                   }
@@ -990,6 +1054,7 @@ export function BlackjackGame({
                 <button
                   type="button"
                   disabled={busy}
+                  aria-label="Đặt lại bàn Blackjack"
                   onClick={() =>
                     void dispatchAction({ type: 'reset_game', playerId: actingPlayerId })
                   }
@@ -1009,6 +1074,7 @@ export function BlackjackGame({
                 <button
                   key={emoji}
                   type="button"
+                  aria-label={`Thả cảm xúc ${emoji}`}
                   onClick={() => void onSendReaction(emoji)}
                   className="w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 text-sm flex items-center justify-center transition active:scale-90 cursor-pointer"
                 >
@@ -1038,12 +1104,18 @@ export function BlackjackGame({
 
       {/* Chat Drawer */}
       {showChat && (
-        <div className="absolute top-9 right-0 bottom-0 w-72 max-w-[85vw] z-40 bg-slate-950/96 border-l border-white/15 flex flex-col p-3 gap-2 shadow-2xl">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Trò chuyện bàn Blackjack 21"
+          className="absolute top-9 right-0 bottom-0 w-72 max-w-[85vw] z-40 bg-slate-950/96 border-l border-white/15 flex flex-col p-3 gap-2 shadow-2xl"
+        >
           <div className="flex items-center justify-between">
             <span className="text-xs font-black text-amber-200">💬 Trò chuyện bàn Casino</span>
             <button
               type="button"
               onClick={() => setShowChat(false)}
+              aria-label="Đóng trò chuyện"
               className="p-1 rounded-lg hover:bg-white/15 cursor-pointer"
             >
               <X className="w-4 h-4" />
@@ -1054,6 +1126,7 @@ export function BlackjackGame({
               <button
                 key={emoji}
                 type="button"
+                aria-label={`Thả cảm xúc ${emoji}`}
                 onClick={() => void onSendReaction(emoji)}
                 className="w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 text-sm cursor-pointer"
               >
@@ -1080,10 +1153,12 @@ export function BlackjackGame({
               value={chatText}
               onChange={(e) => setChatText(e.target.value)}
               placeholder="Nhắn tin..."
+              aria-label="Nhập tin nhắn trò chuyện"
               className="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg bg-white/10 border border-white/20 text-xs text-white placeholder:text-white/45 focus:outline-none focus:border-amber-300"
             />
             <button
               type="submit"
+              aria-label="Gửi tin nhắn"
               className="px-2.5 py-1.5 rounded-lg bg-amber-400 text-slate-950 font-black cursor-pointer"
             >
               <Send className="w-3.5 h-3.5" />
@@ -1095,11 +1170,14 @@ export function BlackjackGame({
       {/* Rules Modal */}
       {showRules && (
         <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Luật chơi Blackjack 21 Casino"
           className="fixed inset-0 z-50 bg-slate-950/85 flex items-center justify-center p-4"
           onClick={() => setShowRules(false)}
         >
           <div
-            className="bg-slate-950/96 rounded-2xl max-w-md w-full p-4 border border-amber-300/40 shadow-2xl space-y-2.5 text-xs text-white/90"
+            className="bg-slate-950/96 rounded-2xl max-w-md w-full max-h-[92dvh] overflow-y-auto p-4 border border-amber-300/40 shadow-2xl space-y-2.5 text-xs text-white/90"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between">
@@ -1107,6 +1185,7 @@ export function BlackjackGame({
               <button
                 type="button"
                 onClick={() => setShowRules(false)}
+                aria-label="Đóng luật chơi Blackjack 21"
                 className="p-1 rounded-lg hover:bg-white/15 cursor-pointer"
               >
                 <X className="w-4 h-4" />

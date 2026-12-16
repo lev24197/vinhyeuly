@@ -230,6 +230,9 @@ export function MauBinhGame({
   const prevLocalHumanRef = useRef<string>(actingPlayerId);
   const chatEndRef = useRef<HTMLDivElement>(null);
   const arrangeToastTimerRef = useRef<number | null>(null);
+  const toastTimerRef = useRef<number | null>(null);
+  const copiedInviteTimerRef = useRef<number | null>(null);
+  const reactionTimersRef = useRef<Set<number>>(new Set());
 
   useEffect(() => {
     const onFsChange = () => setIsFullscreen(Boolean(document.fullscreenElement));
@@ -259,8 +262,34 @@ export function MauBinhGame({
       if (arrangeToastTimerRef.current !== null) {
         window.clearTimeout(arrangeToastTimerRef.current);
       }
+      if (toastTimerRef.current !== null) {
+        window.clearTimeout(toastTimerRef.current);
+      }
+      if (copiedInviteTimerRef.current !== null) {
+        window.clearTimeout(copiedInviteTimerRef.current);
+      }
+      for (const timer of reactionTimersRef.current) {
+        window.clearTimeout(timer);
+      }
+      reactionTimersRef.current.clear();
     };
   }, []);
+
+  // Escape dismissal for Rules modal, Chat drawer, or selected arrange card
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      if (showRulesModal) {
+        setShowRulesModal(false);
+      } else if (showChatDrawer) {
+        setShowChatDrawer(false);
+      } else if (selectedCardIdx !== null) {
+        setSelectedCardIdx(null);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [showRulesModal, showChatDrawer, selectedCardIdx]);
 
   // Showdown celebration confetti
   useEffect(() => {
@@ -317,11 +346,12 @@ export function MauBinhGame({
     if (fresh.length === 0) return;
     playMauBinhSfx('reaction');
     setFloatingReactions((prev) => [...prev, ...fresh]);
-    const timer = setTimeout(() => {
+    const timer = window.setTimeout(() => {
+      reactionTimersRef.current.delete(timer);
       const ids = new Set(fresh.map((f) => f.id));
       setFloatingReactions((prev) => prev.filter((item) => !ids.has(item.id)));
     }, 2700);
-    return () => clearTimeout(timer);
+    reactionTimersRef.current.add(timer);
   }, [snapshot.recentReactions]);
 
   const myEval = useMemo(
@@ -349,7 +379,11 @@ export function MauBinhGame({
 
   const showToast = useCallback((msg: string) => {
     setToastError(msg);
-    setTimeout(() => setToastError(null), 3000);
+    if (toastTimerRef.current !== null) window.clearTimeout(toastTimerRef.current);
+    toastTimerRef.current = window.setTimeout(() => {
+      setToastError(null);
+      toastTimerRef.current = null;
+    }, 3000);
   }, []);
 
   const dispatchAction = useCallback(
@@ -462,7 +496,13 @@ export function MauBinhGame({
       // ignore
     }
     setCopiedInvite(true);
-    setTimeout(() => setCopiedInvite(false), 1800);
+    if (copiedInviteTimerRef.current !== null) {
+      window.clearTimeout(copiedInviteTimerRef.current);
+    }
+    copiedInviteTimerRef.current = window.setTimeout(() => {
+      setCopiedInvite(false);
+      copiedInviteTimerRef.current = null;
+    }, 1800);
   };
 
   const handleChatSubmit = (e: React.FormEvent) => {
@@ -520,6 +560,7 @@ export function MauBinhGame({
             type="button"
             onClick={onLeave}
             title="Rời phòng"
+            aria-label="Rời phòng chơi Mậu Binh"
             className="p-1.5 rounded-lg bg-white border border-rose-200 text-rose-600 hover:bg-rose-50 transition cursor-pointer shrink-0"
           >
             <ArrowLeft className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
@@ -556,6 +597,7 @@ export function MauBinhGame({
               type="button"
               onClick={() => void handleCopyInvite()}
               title="Sao chép link mời"
+              aria-label={copiedInvite ? 'Đã sao chép link mời phòng' : 'Sao chép link mời phòng'}
               className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-white border border-rose-200 text-rose-600 hover:bg-rose-50 font-extrabold text-[11px] transition cursor-pointer"
             >
               {copiedInvite ? (
@@ -573,6 +615,7 @@ export function MauBinhGame({
             type="button"
             onClick={() => void handleToggleFullscreen()}
             title={isFullscreen ? 'Thoát toàn màn hình' : 'Toàn màn hình'}
+            aria-label={isFullscreen ? 'Thoát toàn màn hình' : 'Bật toàn màn hình'}
             className="p-1.5 rounded-lg bg-white border border-rose-200 text-slate-600 hover:bg-rose-50 transition cursor-pointer"
           >
             {isFullscreen ? (
@@ -586,6 +629,7 @@ export function MauBinhGame({
             type="button"
             onClick={() => setShowRulesModal(true)}
             title="Luật Mậu Binh"
+            aria-label="Mở luật chơi Mậu Binh"
             className="p-1.5 rounded-lg bg-white border border-rose-200 text-slate-600 hover:bg-rose-50 transition cursor-pointer"
           >
             <HelpCircle className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
@@ -595,6 +639,8 @@ export function MauBinhGame({
             type="button"
             onClick={() => setShowChatDrawer((v) => !v)}
             title="Chat & Nhật ký"
+            aria-label={showChatDrawer ? 'Đóng khung Chat và Nhật ký' : 'Mở khung Chat và Nhật ký'}
+            aria-expanded={showChatDrawer}
             className="relative p-1.5 rounded-lg bg-white border border-rose-200 text-rose-600 hover:bg-rose-50 transition cursor-pointer"
           >
             <MessageCircleHeart className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
@@ -609,6 +655,7 @@ export function MauBinhGame({
             type="button"
             onClick={onToggleSound}
             title={soundEnabled ? 'Tắt âm thanh' : 'Bật âm thanh'}
+            aria-label={soundEnabled ? 'Tắt âm thanh' : 'Bật âm thanh'}
             className="p-1.5 rounded-lg bg-white border border-rose-200 text-rose-600 hover:bg-rose-50 transition cursor-pointer"
           >
             {soundEnabled ? (
@@ -622,14 +669,22 @@ export function MauBinhGame({
 
       {/* Error Toast */}
       {toastError && (
-        <div className="fixed top-12 left-1/2 -translate-x-1/2 z-50 px-3.5 py-1.5 rounded-2xl bg-red-600 text-white font-extrabold text-xs shadow-xl animate-pop-in">
+        <div
+          role="status"
+          aria-live="polite"
+          className="fixed top-12 left-1/2 -translate-x-1/2 z-50 px-3.5 py-1.5 rounded-2xl bg-red-600 text-white font-extrabold text-xs shadow-xl animate-pop-in"
+        >
           ⚠️ {toastError}
         </div>
       )}
 
       {/* Optimal Auto-Arrange Toast (pointer-events-none, zero backdrop-filter!) */}
       {arrangeToast && (
-        <div className="pointer-events-none fixed top-12 left-1/2 -translate-x-1/2 z-40 px-3.5 py-1 rounded-2xl bg-slate-950/95 border border-amber-300/85 text-amber-100 font-black text-[11px] sm:text-xs shadow-xl anim-tile-pop max-w-[92vw] truncate">
+        <div
+          role="status"
+          aria-live="polite"
+          className="pointer-events-none fixed top-12 left-1/2 -translate-x-1/2 z-40 px-3.5 py-1 rounded-2xl bg-slate-950/95 border border-amber-300/85 text-amber-100 font-black text-[11px] sm:text-xs shadow-xl anim-tile-pop max-w-[92vw] truncate"
+        >
           {arrangeToast}
         </div>
       )}
@@ -675,6 +730,7 @@ export function MauBinhGame({
                     <button
                       type="button"
                       onClick={() => setHotSeatConcealedFor(null)}
+                      aria-label={`Bấm để xếp 13 lá bài của ${actingPlayer.name}`}
                       className="px-5 py-3 rounded-2xl bg-gradient-to-r from-amber-400 to-orange-400 text-[#2D1B2E] font-black text-xs sm:text-sm shadow-xl flex items-center gap-2 cursor-pointer animate-pop-in"
                     >
                       <Eye className="w-4 h-4" />
@@ -684,7 +740,11 @@ export function MauBinhGame({
                 ) : (
                   <>
                     {/* Compact Status / Warning Strip */}
-                    <div className="flex items-center justify-between gap-2 px-1 shrink-0">
+                    <div
+                      role="status"
+                      aria-live="polite"
+                      className="flex items-center justify-between gap-2 px-1 shrink-0"
+                    >
                       <span className="text-[10px] [@media(min-height:520px)]:text-xs font-extrabold text-teal-100/90 truncate">
                         {actingPlayer.confirmed
                           ? '✅ Bạn đã chốt bài — đang chờ người chơi khác...'
@@ -834,6 +894,7 @@ export function MauBinhGame({
                     type="button"
                     disabled={actingPlayer.confirmed || isSubmitting || isConcealed}
                     onClick={handleAutoArrangeBest}
+                    aria-label="Tự động xếp 3 chi Mậu Binh mạnh nhất"
                     className={`w-full py-1.5 [@media(min-height:520px)]:py-2.5 px-2.5 rounded-xl bg-gradient-to-r from-amber-400 to-orange-400 hover:brightness-105 disabled:opacity-45 disabled:cursor-not-allowed text-[#2D1B2E] font-black text-[11px] sm:text-xs [@media(min-height:520px)]:text-sm shadow-md flex items-center justify-center gap-1 active:scale-95 transition cursor-pointer arcade-btn-3d whitespace-nowrap ${
                       myEval.isBinhLung && !myEval.natural ? 'ring-2 ring-white animate-pulse' : ''
                     }`}
@@ -845,6 +906,13 @@ export function MauBinhGame({
                   <button
                     type="button"
                     disabled={actingPlayer.confirmed || isSubmitting || isConcealed}
+                    aria-label={
+                      actingPlayer.confirmed
+                        ? 'Bạn đã chốt bài'
+                        : myEval.isBinhLung && !myEval.natural
+                        ? 'Chốt bài dù đang bị Binh Lủng'
+                        : 'Chốt bài và so 3 chi'
+                    }
                     onClick={() =>
                       void dispatchAction({
                         type: 'CONFIRM_BINH',
@@ -875,6 +943,7 @@ export function MauBinhGame({
                         type="button"
                         onClick={() => void onSendReaction(em)}
                         title={`Thả ${em}`}
+                        aria-label={`Thả cảm xúc ${em}`}
                         className={`${
                           idx >= 6 ? 'hidden lg:inline-flex' : 'inline-flex'
                         } text-xs sm:text-sm hover:scale-125 active:scale-90 transition cursor-pointer`}
@@ -910,6 +979,7 @@ export function MauBinhGame({
                   <button
                     type="button"
                     disabled={isSubmitting}
+                    aria-label="Chia ván Mậu Binh mới"
                     onClick={() =>
                       void dispatchAction({
                         type: 'NEXT_ROUND',
@@ -925,6 +995,7 @@ export function MauBinhGame({
                   <button
                     type="button"
                     disabled={isSubmitting}
+                    aria-label="Đặt lại điểm số Mậu Binh"
                     onClick={() =>
                       void dispatchAction({
                         type: 'REMATCH',
@@ -940,6 +1011,7 @@ export function MauBinhGame({
                   {isHost && (
                     <button
                       type="button"
+                      aria-label="Quay lại sảnh chờ phòng"
                       onClick={() => void onBackToLobby()}
                       className="inline-flex items-center gap-1 px-2.5 py-1 [@media(min-height:520px)]:py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 font-extrabold text-[11px] shadow-xs cursor-pointer"
                     >
@@ -1074,6 +1146,9 @@ export function MauBinhGame({
           onClick={() => setShowChatDrawer(false)}
         >
           <aside
+            role="dialog"
+            aria-modal="true"
+            aria-label="Chat và Nhật ký Mậu Binh"
             onClick={(e) => e.stopPropagation()}
             className="w-[295px] sm:w-[340px] max-w-[88vw] h-full bg-white shadow-2xl border-l border-rose-200 flex flex-col animate-pop-in"
           >
@@ -1085,7 +1160,7 @@ export function MauBinhGame({
               <button
                 type="button"
                 onClick={() => setShowChatDrawer(false)}
-                aria-label="Đóng"
+                aria-label="Đóng Chat và Nhật ký"
                 className="p-1 rounded-lg hover:bg-rose-100 text-slate-500 cursor-pointer"
               >
                 <X className="w-4 h-4" />
@@ -1098,6 +1173,7 @@ export function MauBinhGame({
                   key={em}
                   type="button"
                   onClick={() => void onSendReaction(em)}
+                  aria-label={`Thả cảm xúc ${em}`}
                   className="text-base sm:text-lg hover:scale-125 active:scale-90 transition cursor-pointer"
                 >
                   {em}
@@ -1105,9 +1181,16 @@ export function MauBinhGame({
               ))}
             </div>
 
-            <div className="grid grid-cols-2 border-b border-rose-100 text-xs font-extrabold shrink-0">
+            <div
+              role="tablist"
+              aria-label="Chuyển mục Chat và Nhật ký"
+              className="grid grid-cols-2 border-b border-rose-100 text-xs font-extrabold shrink-0"
+            >
               <button
                 type="button"
+                role="tab"
+                aria-selected={chatTab === 'chat'}
+                aria-label={`Mục Chat (${snapshot.chat.length} tin nhắn)`}
                 onClick={() => setChatTab('chat')}
                 className={`py-2 flex items-center justify-center gap-1 cursor-pointer ${
                   chatTab === 'chat'
@@ -1120,6 +1203,9 @@ export function MauBinhGame({
               </button>
               <button
                 type="button"
+                role="tab"
+                aria-selected={chatTab === 'logs'}
+                aria-label={`Mục Nhật ký (${state.logs.length} sự kiện)`}
                 onClick={() => setChatTab('logs')}
                 className={`py-2 flex items-center justify-center gap-1 cursor-pointer ${
                   chatTab === 'logs'
@@ -1176,11 +1262,13 @@ export function MauBinhGame({
                     value={chatInput}
                     onChange={(e) => setChatInput(e.target.value)}
                     placeholder="Nhắn tin..."
+                    aria-label="Nhập tin nhắn trò chuyện"
                     maxLength={240}
                     className="flex-1 px-2.5 py-1.5 rounded-xl bg-[#FFF8F3] border border-rose-200 text-xs font-bold focus:outline-none focus:border-rose-400"
                   />
                   <button
                     type="submit"
+                    aria-label="Gửi tin nhắn"
                     className="px-3 py-1.5 rounded-xl bg-rose-500 hover:bg-rose-600 text-white transition cursor-pointer"
                   >
                     <Send className="w-3.5 h-3.5" />
@@ -1207,12 +1295,15 @@ export function MauBinhGame({
       {/* QUICK RULES MODAL */}
       {showRulesModal && (
         <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Luật chơi Mậu Binh (Binh Xập Xám)"
           className="fixed inset-0 z-50 bg-[#2D1B2E]/65 flex items-center justify-center p-3"
           onClick={() => setShowRulesModal(false)}
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="bg-white rounded-3xl max-w-lg w-full max-h-[88dvh] overflow-y-auto p-5 shadow-2xl border-2 border-rose-200 space-y-3 animate-pop-in"
+            className="bg-white rounded-3xl max-w-lg w-full max-h-[92dvh] overflow-y-auto p-5 shadow-2xl border-2 border-rose-200 space-y-3 animate-pop-in"
           >
             <div className="flex items-center justify-between">
               <h3 className="font-black text-base sm:text-lg text-[#2D1B2E]">
@@ -1221,7 +1312,7 @@ export function MauBinhGame({
               <button
                 type="button"
                 onClick={() => setShowRulesModal(false)}
-                aria-label="Đóng"
+                aria-label="Đóng luật chơi Mậu Binh"
                 className="p-1.5 rounded-xl hover:bg-rose-50 cursor-pointer"
               >
                 <X className="w-4 h-4" />

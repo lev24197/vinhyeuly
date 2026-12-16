@@ -143,6 +143,8 @@ export function BattleshipGame({
   const leftWrapRef = useRef<HTMLDivElement>(null);
   const rightWrapRef = useRef<HTMLDivElement>(null);
   const chatEndRef = useRef<HTMLDivElement>(null);
+  const toastTimerRef = useRef<number | null>(null);
+  const copiedInviteTimerRef = useRef<number | null>(null);
   const prevChatLenRef = useRef<number>(snapshot.chat.length);
   const prevTurnCountRef = useRef<number>(state.turnCount);
   const celebratedRoundRef = useRef<string>('');
@@ -197,17 +199,47 @@ export function BattleshipGame({
     }
   }, [myPlayer.ships, selectedShipId, state.phase]);
 
-  // Keyboard 'R' rotates ship during setup
+  // Unmount cleanup for toast & invite copy timers
   useEffect(() => {
-    if (state.phase !== 'setup') return;
+    return () => {
+      if (toastTimerRef.current !== null) window.clearTimeout(toastTimerRef.current);
+      if (copiedInviteTimerRef.current !== null) window.clearTimeout(copiedInviteTimerRef.current);
+    };
+  }, []);
+
+  // Keyboard accessibility: Esc closes modals/drawers/hint; 'R' rotates ship in setup; 'H' hints in battle
+  useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'r' || e.key === 'R') {
+      if (e.key === 'Escape') {
+        if (showRulesModal) {
+          setShowRulesModal(false);
+          return;
+        }
+        if (showChatDrawer) {
+          setShowChatDrawer(false);
+          return;
+        }
+        if (state.phase === 'game_over' && dismissedWinRound !== state.round) {
+          setDismissedWinRound(state.round);
+          return;
+        }
+        if (hintTarget) {
+          setHintTarget(null);
+          return;
+        }
+      }
+      const target = e.target as HTMLElement | null;
+      if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA')) return;
+      if (state.phase === 'setup' && (e.key === 'r' || e.key === 'R')) {
         setOrientation((o) => (o === 'H' ? 'V' : 'H'));
+      } else if ((e.key === 'h' || e.key === 'H') && state.phase === 'battle' && isMyTurn) {
+        e.preventDefault();
+        handleRequestHint();
       }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [state.phase]);
+  });
 
   // Sync fullscreen state
   useEffect(() => {
@@ -315,6 +347,15 @@ export function BattleshipGame({
     return () => clearTimeout(timer);
   }, [snapshot.recentReactions]);
 
+  const showTempToast = (msg: string, durationMs = 2600) => {
+    setToastError(msg);
+    if (toastTimerRef.current !== null) window.clearTimeout(toastTimerRef.current);
+    toastTimerRef.current = window.setTimeout(() => {
+      toastTimerRef.current = null;
+      setToastError(null);
+    }, durationMs);
+  };
+
   const handleRequestHint = () => {
     if (state.phase !== 'battle' || !isMyTurn) return;
     const botState: BattleshipState = {
@@ -327,8 +368,7 @@ export function BattleshipGame({
     const rec = getNextBattleshipBotAction(botState);
     if (!rec || rec.type !== 'FIRE_SHOT') {
       soundManager.playAlert();
-      setToastError('Không tìm thấy tọa độ gợi ý.');
-      window.setTimeout(() => setToastError(null), 2200);
+      showTempToast('Không tìm thấy tọa độ gợi ý.', 2200);
       return;
     }
     const coordLabel = `${String.fromCharCode(65 + rec.col)}${rec.row + 1}`;
@@ -347,8 +387,7 @@ export function BattleshipGame({
     const res = await onAction(action);
     if (!res.ok && res.error) {
       soundManager.playAlert();
-      setToastError(res.error);
-      setTimeout(() => setToastError(null), 2800);
+      showTempToast(res.error, 2800);
     }
   };
 
@@ -372,7 +411,13 @@ export function BattleshipGame({
       // ignore
     }
     setCopiedInvite(true);
-    setTimeout(() => setCopiedInvite(false), 2000);
+    if (copiedInviteTimerRef.current !== null) {
+      window.clearTimeout(copiedInviteTimerRef.current);
+    }
+    copiedInviteTimerRef.current = window.setTimeout(() => {
+      copiedInviteTimerRef.current = null;
+      setCopiedInvite(false);
+    }, 2000);
   };
 
   const handleSendChatSubmit = (e: React.FormEvent) => {
@@ -426,6 +471,7 @@ export function BattleshipGame({
             onClick={onLeave}
             className="p-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-sky-200 transition cursor-pointer shrink-0"
             title="Rời phòng"
+            aria-label="Rời phòng"
           >
             <ArrowLeft className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
           </button>
@@ -513,6 +559,7 @@ export function BattleshipGame({
               onClick={handleCopyInvite}
               className="inline-flex items-center gap-1 p-1.5 lg:px-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-sky-100 font-extrabold text-[11px] transition cursor-pointer whitespace-nowrap"
               title="Copy link mời"
+              aria-label="Sao chép link mời phòng Bắn Tàu"
             >
               {copiedInvite ? (
                 <Check className="w-3.5 h-3.5 text-emerald-400" />
@@ -529,6 +576,7 @@ export function BattleshipGame({
               onClick={() => void onBackToLobby()}
               className="p-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-sky-100 transition cursor-pointer"
               title="Về phòng chờ"
+              aria-label="Về phòng chờ"
             >
               <Home className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
             </button>
@@ -539,6 +587,7 @@ export function BattleshipGame({
             onClick={() => setShowChatDrawer((v) => !v)}
             className="relative inline-flex items-center gap-1 p-1.5 lg:px-2 rounded-xl bg-rose-500/25 hover:bg-rose-500/40 border border-rose-300/35 text-rose-100 font-extrabold text-[11px] transition cursor-pointer whitespace-nowrap"
             title="Mở Chat & Nhật ký"
+            aria-label="Mở khung trò chuyện và nhật ký Hải Chiến"
           >
             <MessageCircleHeart className="w-3.5 h-3.5" />
             <span className="hidden lg:inline">Chat</span>
@@ -554,6 +603,7 @@ export function BattleshipGame({
             onClick={() => void handleToggleFullscreen()}
             className="p-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-sky-100 transition cursor-pointer"
             title={isFullscreen ? 'Thoát toàn màn hình' : 'Toàn màn hình'}
+            aria-label={isFullscreen ? 'Thoát toàn màn hình' : 'Toàn màn hình'}
           >
             {isFullscreen ? (
               <Minimize2 className="w-3.5 h-3.5" />
@@ -567,6 +617,7 @@ export function BattleshipGame({
             onClick={() => setShowRulesModal(true)}
             className="p-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-sky-100 transition cursor-pointer"
             title="Luật chơi Bắn Tàu"
+            aria-label="Luật chơi Bắn Tàu Hải Chiến"
           >
             <HelpCircle className="w-3.5 h-3.5" />
           </button>
@@ -576,6 +627,7 @@ export function BattleshipGame({
             onClick={onToggleSound}
             className="p-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-sky-100 transition cursor-pointer"
             title={soundEnabled ? 'Tắt âm thanh' : 'Bật âm thanh'}
+            aria-label={soundEnabled ? 'Tắt âm thanh' : 'Bật âm thanh'}
           >
             {soundEnabled ? (
               <Volume2 className="w-3.5 h-3.5 text-sky-300" />
@@ -607,6 +659,7 @@ export function BattleshipGame({
               <button
                 type="button"
                 onClick={() => setRevealLocalFleet((v) => !v)}
+                aria-label={revealLocalFleet ? 'Ẩn vị trí hạm đội của bạn' : 'Xem vị trí hạm đội của bạn'}
                 className="inline-flex items-center gap-1 text-[10px] font-black px-1.5 py-0.5 rounded-md bg-white/15 hover:bg-white/25 text-amber-200 cursor-pointer"
               >
                 {revealLocalFleet ? <EyeOff className="w-3 h-3" /> : <Eye className="w-3 h-3" />}
@@ -782,6 +835,7 @@ export function BattleshipGame({
                   <button
                     type="button"
                     onClick={handleRequestHint}
+                    aria-label="Radar gợi ý tọa độ bắn tốt nhất"
                     className="mt-1 w-full py-1 px-1.5 rounded-xl bg-emerald-500/30 hover:bg-emerald-500/45 border border-emerald-300/65 text-emerald-100 font-black text-[10px] sm:text-[11px] inline-flex items-center justify-center gap-0.5 active:scale-95 transition cursor-pointer"
                   >
                     <span>💡 Gợi ý bắn</span>
@@ -799,6 +853,7 @@ export function BattleshipGame({
                   onClick={() =>
                     void dispatchAction({ type: 'REMATCH', playerId: myPlayer.id })
                   }
+                  aria-label="Chơi ván Bắn Tàu mới"
                   className="w-full py-1 rounded-xl bg-gradient-to-r from-[#FF6B8B] to-[#FF8E72] text-white font-black text-[10px] sm:text-xs flex items-center justify-center gap-1 cursor-pointer"
                 >
                   <RotateCcw className="w-3 h-3" />
@@ -817,6 +872,7 @@ export function BattleshipGame({
                   type="button"
                   onClick={() => void onSendReaction(em)}
                   title={`Thả ${em}`}
+                  aria-label={`Thả biểu cảm ${em}`}
                   className="text-sm sm:text-base hover:scale-125 active:scale-90 transition py-0.5 cursor-pointer leading-none"
                 >
                   {em}
@@ -855,6 +911,8 @@ export function BattleshipGame({
                           key={spec.id}
                           type="button"
                           onClick={() => setSelectedShipId(spec.id)}
+                          aria-pressed={isSelected}
+                          aria-label={`Chọn ${spec.name} dài ${spec.length} ô${placed ? ' (đã xếp)' : ''}`}
                           className={`w-full px-2 py-1 sm:py-1.5 rounded-xl border text-left flex items-center justify-between gap-1.5 transition cursor-pointer ${
                             isSelected
                               ? 'bg-sky-500/35 border-amber-300 ring-1 ring-amber-300/70'
@@ -892,6 +950,7 @@ export function BattleshipGame({
                     <button
                       type="button"
                       onClick={() => setOrientation((o) => (o === 'H' ? 'V' : 'H'))}
+                      aria-label={orientation === 'H' ? 'Đang xếp ngang, chạm để xoay dọc' : 'Đang xếp dọc, chạm để xoay ngang'}
                       className="py-1.5 px-2 rounded-xl bg-white/10 hover:bg-white/20 border border-sky-300/30 text-sky-100 font-black text-[11px] sm:text-xs flex items-center justify-center gap-1 cursor-pointer transition"
                     >
                       <RotateCw className="w-3.5 h-3.5" />
@@ -903,6 +962,7 @@ export function BattleshipGame({
                       onClick={() =>
                         void dispatchAction({ type: 'RANDOMIZE_FLEET', playerId: myPlayer.id })
                       }
+                      aria-label="Xếp hạm đội ngẫu nhiên"
                       className="py-1.5 px-2 rounded-xl bg-amber-400/20 hover:bg-amber-400/35 border border-amber-300/50 text-amber-100 font-black text-[11px] sm:text-xs flex items-center justify-center gap-1 cursor-pointer transition"
                     >
                       <Shuffle className="w-3.5 h-3.5" />
@@ -917,6 +977,7 @@ export function BattleshipGame({
                     onClick={() =>
                       void dispatchAction({ type: 'CONFIRM_READY', playerId: myPlayer.id })
                     }
+                    aria-label="Xác nhận sẵn sàng chiến đấu"
                     className={`w-full py-2 rounded-xl font-black text-xs sm:text-sm flex items-center justify-center gap-1.5 shrink-0 transition ${
                       myPlayer.ships.length >= BATTLESHIP_FLEET.length
                         ? 'bg-gradient-to-r from-emerald-500 to-teal-500 hover:brightness-110 text-white shadow-lg cursor-pointer'
@@ -1123,7 +1184,11 @@ export function BattleshipGame({
 
         {/* Radar Hint Toast (opaque, zero blur) */}
         {hintTarget && !toastError && (
-          <div className="pointer-events-none absolute bottom-3 left-1/2 -translate-x-1/2 z-30 bg-emerald-950/95 text-emerald-100 text-xs font-extrabold px-3.5 py-1.5 rounded-full shadow-xl border border-emerald-400/75 whitespace-nowrap">
+          <div
+            role="status"
+            aria-live="polite"
+            className="pointer-events-none absolute bottom-3 left-1/2 -translate-x-1/2 z-30 bg-emerald-950/95 text-emerald-100 text-xs font-extrabold px-3.5 py-1.5 rounded-full shadow-xl border border-emerald-400/75 whitespace-nowrap"
+          >
             {hintTarget.label}
           </div>
         )}
@@ -1146,7 +1211,11 @@ export function BattleshipGame({
 
         {/* Error Toast */}
         {toastError && (
-          <div className="absolute bottom-3 left-1/2 -translate-x-1/2 z-30 bg-rose-600 text-white text-xs font-extrabold px-3.5 py-1.5 rounded-xl shadow-xl border border-rose-300/50 animate-pop-in">
+          <div
+            role="status"
+            aria-live="polite"
+            className="absolute bottom-3 left-1/2 -translate-x-1/2 z-30 bg-rose-600 text-white text-xs font-extrabold px-3.5 py-1.5 rounded-xl shadow-xl border border-rose-300/50 animate-pop-in"
+          >
             {toastError}
           </div>
         )}
@@ -1159,6 +1228,9 @@ export function BattleshipGame({
           onClick={() => setShowChatDrawer(false)}
         >
           <aside
+            role="dialog"
+            aria-modal="true"
+            aria-label="Khung trò chuyện và nhật ký Hải Chiến"
             className="w-[280px] sm:w-[330px] h-full bg-[#071D33] border-l border-sky-400/25 shadow-2xl flex flex-col text-white"
             onClick={(e) => e.stopPropagation()}
           >
@@ -1167,6 +1239,7 @@ export function BattleshipGame({
               <button
                 type="button"
                 onClick={() => setShowChatDrawer(false)}
+                aria-label="Đóng khung trò chuyện"
                 className="p-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-sky-100 cursor-pointer"
               >
                 <X className="w-4 h-4" />
@@ -1179,6 +1252,7 @@ export function BattleshipGame({
                   key={em}
                   type="button"
                   onClick={() => void onSendReaction(em)}
+                  aria-label={`Thả biểu cảm ${em}`}
                   className="text-base hover:scale-125 active:scale-90 transition cursor-pointer"
                 >
                   {em}
@@ -1186,9 +1260,12 @@ export function BattleshipGame({
               ))}
             </div>
 
-            <div className="grid grid-cols-2 border-b border-white/10 text-xs font-extrabold shrink-0">
+            <div role="tablist" aria-label="Chuyển đổi trò chuyện và nhật ký" className="grid grid-cols-2 border-b border-white/10 text-xs font-extrabold shrink-0">
               <button
                 type="button"
+                role="tab"
+                aria-selected={chatTab === 'chat'}
+                aria-label="Mở khung trò chuyện cặp đôi"
                 onClick={() => setChatTab('chat')}
                 className={`py-2 flex items-center justify-center gap-1.5 cursor-pointer ${
                   chatTab === 'chat'
@@ -1201,6 +1278,9 @@ export function BattleshipGame({
               </button>
               <button
                 type="button"
+                role="tab"
+                aria-selected={chatTab === 'logs'}
+                aria-label="Xem nhật ký trận đấu"
                 onClick={() => setChatTab('logs')}
                 className={`py-2 flex items-center justify-center gap-1.5 cursor-pointer ${
                   chatTab === 'logs'
@@ -1263,11 +1343,13 @@ export function BattleshipGame({
                     value={chatText}
                     onChange={(e) => setChatText(e.target.value)}
                     placeholder="Nhắn tin..."
+                    aria-label="Nhập tin nhắn trò chuyện"
                     maxLength={200}
                     className="flex-1 min-w-0 px-3 py-1.5 rounded-xl bg-white/10 border border-white/15 text-xs font-bold text-white placeholder:text-sky-200/45 focus:outline-none focus:border-sky-400"
                   />
                   <button
                     type="submit"
+                    aria-label="Gửi tin nhắn"
                     className="px-3 py-1.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-black cursor-pointer shrink-0"
                   >
                     <Send className="w-3.5 h-3.5" />
@@ -1298,7 +1380,10 @@ export function BattleshipGame({
           onClick={() => setDismissedWinRound(state.round)}
         >
           <div
-            className="bg-[#08223A] text-white rounded-3xl max-w-md w-full p-5 text-center shadow-2xl border-2 border-amber-400/70 animate-pop-in space-y-4"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Kết quả trận Bắn Tàu Hải Chiến"
+            className="bg-[#08223A] text-white rounded-3xl max-w-md w-full max-h-[92dvh] overflow-y-auto p-5 text-center shadow-2xl border-2 border-amber-400/70 animate-pop-in space-y-4"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="w-14 h-14 mx-auto rounded-2xl bg-gradient-to-br from-amber-300 to-rose-500 flex items-center justify-center shadow-lg">
@@ -1353,6 +1438,7 @@ export function BattleshipGame({
                 onClick={() =>
                   void dispatchAction({ type: 'REMATCH', playerId: myPlayer.id })
                 }
+                aria-label="Chơi ván Bắn Tàu mới"
                 className="flex-1 py-2.5 rounded-2xl bg-gradient-to-r from-[#FF6B8B] to-[#FF8E72] hover:brightness-110 text-white font-black text-sm flex items-center justify-center gap-1.5 cursor-pointer"
               >
                 <RotateCcw className="w-4 h-4" />
@@ -1361,6 +1447,7 @@ export function BattleshipGame({
               <button
                 type="button"
                 onClick={() => setDismissedWinRound(state.round)}
+                aria-label="Đóng hộp thoại để xem bàn cờ"
                 className="px-4 py-2.5 rounded-2xl bg-white/10 hover:bg-white/20 text-sky-100 font-black text-sm cursor-pointer"
               >
                 Xem Bàn
@@ -1377,7 +1464,10 @@ export function BattleshipGame({
           onClick={() => setShowRulesModal(false)}
         >
           <div
-            className="bg-[#08223A] text-white rounded-3xl max-w-md w-full p-5 shadow-2xl border-2 border-sky-400/45 animate-pop-in space-y-3"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Luật chơi Bắn Tàu Hải Chiến"
+            className="bg-[#08223A] text-white rounded-3xl max-w-md w-full max-h-[92dvh] overflow-y-auto p-5 shadow-2xl border-2 border-sky-400/45 animate-pop-in space-y-3"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between">
@@ -1387,6 +1477,7 @@ export function BattleshipGame({
               <button
                 type="button"
                 onClick={() => setShowRulesModal(false)}
+                aria-label="Đóng luật chơi Bắn Tàu"
                 className="p-1.5 rounded-xl bg-white/10 text-sky-100 hover:bg-white/20 cursor-pointer"
               >
                 <X className="w-4 h-4" />
@@ -1419,6 +1510,7 @@ export function BattleshipGame({
             <button
               type="button"
               onClick={() => setShowRulesModal(false)}
+              aria-label="Đóng hướng dẫn và tiếp tục chơi"
               className="w-full py-2.5 rounded-2xl bg-gradient-to-r from-sky-500 to-teal-500 text-white font-black text-sm cursor-pointer"
             >
               Rõ thưa thuyền trưởng!

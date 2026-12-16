@@ -290,4 +290,44 @@ describe('Web 60fps Safari iOS Performance Budget CI Guards', () => {
 
     expect(violations).toEqual([]);
   });
+
+  it('enforces Cold-Boot Lazy Architecture (zero eager Three.js, Realtime, or HUD-Editor in entry graph)', () => {
+    const appSrc = readFileSync(join(WEB_SRC_DIR, 'App.tsx'), 'utf8');
+    const hubSrc = readFileSync(join(COMPONENTS_DIR, 'HubPage.tsx'), 'utf8');
+    const perfPillSrc = readFileSync(join(COMPONENTS_DIR, 'shared', 'PerfMonitorPill.tsx'), 'utf8');
+    const frameSrc = readFileSync(
+      join(COMPONENTS_DIR, 'editor', 'LandscapeStudioFrame.tsx'),
+      'utf8'
+    );
+    const editorIndexSrc = readFileSync(join(COMPONENTS_DIR, 'editor', 'index.ts'), 'utf8');
+    const viteConfigSrc = readFileSync(resolve(WEB_SRC_DIR, '../vite.config.ts'), 'utf8');
+
+    // 1. App.tsx must NEVER eagerly import PeerJSTransport, SocketIOTransport, or HubHero3D
+    expect(appSrc).not.toMatch(/import\s+(?!type\b)[\s\S]*?\bPeerJSTransport\b[\s\S]*?from\s+['"]\.\/transport\/peerTransport['"]/);
+    expect(appSrc).not.toMatch(/import\s+(?!type\b)[\s\S]*?\bSocketIOTransport\b[\s\S]*?from\s+['"]\.\/transport\/socketTransport['"]/);
+    expect(appSrc).not.toMatch(/import\s+(?!type\b)[\s\S]*?\bHubHero3D\b/);
+    expect(appSrc).toMatch(/import\(\s*['"]\.\/transport\/peerTransport['"]\s*\)/);
+    expect(appSrc).toMatch(/import\(\s*['"]\.\/transport\/socketTransport['"]\s*\)/);
+
+    // 2. HubPage.tsx must NEVER eagerly import HubHero3D or RandomGameModal
+    expect(hubSrc).not.toMatch(/import\s+(?!type\b)[\s\S]*?\bHubHero3D\b[\s\S]*?from\s+['"][^'"]*HubHero3D['"]/);
+    expect(hubSrc).not.toMatch(/import\s+(?!type\b)[\s\S]*?\bRandomGameModal\b[\s\S]*?from\s+['"][^'"]*RandomGameModal['"]/);
+    expect(hubSrc).toMatch(/import\(\s*['"]\.\.\/three\/HubHero3D['"]\s*\)/);
+    expect(hubSrc).toMatch(/import\(\s*['"]\.\/RandomGameModal['"]\s*\)/);
+
+    // 3. PerfMonitorPill.tsx must NEVER statically import ThreeStageManager (reads window.__GG2D_PERF__)
+    expect(perfPillSrc).not.toMatch(/from\s+['"][^'"]*ThreeStageManager['"]/);
+    expect(perfPillSrc).toContain('__GG2D_PERF__');
+
+    // 4. LandscapeStudioFrame.tsx & editor/index.ts must lazy-load UiLayoutEditorOverlay (zero eager runtime import)
+    expect(frameSrc).not.toMatch(/import\s+(?!type\b)[^;\n]*from\s+['"]\.\/UiLayoutEditorOverlay['"]/);
+    expect(frameSrc).toMatch(/import\(\s*['"]\.\/UiLayoutEditorOverlay['"]\s*\)/);
+    expect(editorIndexSrc).not.toMatch(/export\s+(?!type\b)[^;\n]*from\s+['"]\.\/UiLayoutEditorOverlay['"]/);
+
+    // 5. vite.config.ts must preserve isolated manualChunks so Rollup never hoists Three.js or HUD-Editor into index.js
+    expect(viteConfigSrc).toContain("return 'three-quality';");
+    expect(viteConfigSrc).toContain("return 'three-stage';");
+    expect(viteConfigSrc).toContain("return 'hud-layout-store';");
+    expect(viteConfigSrc).toContain("return 'hud-editor';");
+  });
 });

@@ -134,12 +134,30 @@ export function MemoryGame({
   const lastTurnRef = useRef<string>(`${state.round}_${state.turnCount}_${state.phase}`);
   const lastPhaseRef = useRef<string>(state.phase);
   const chatEndRef = useRef<HTMLDivElement>(null);
+  const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     const onFsChange = () => setIsFullscreen(Boolean(document.fullscreenElement));
     document.addEventListener('fullscreenchange', onFsChange);
-    return () => document.removeEventListener('fullscreenchange', onFsChange);
+    return () => {
+      document.removeEventListener('fullscreenchange', onFsChange);
+      if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+    };
   }, []);
+
+  useEffect(() => {
+    if (!showRulesModal) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        setShowRulesModal(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [showRulesModal]);
 
   // Auto-resolve mismatch after 950ms when a human player caused the mismatch!
   useEffect(() => {
@@ -264,7 +282,11 @@ export function MemoryGame({
 
   const showToast = useCallback((msg: string) => {
     setToastError(msg);
-    setTimeout(() => setToastError(null), 2600);
+    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    toastTimerRef.current = setTimeout(() => {
+      toastTimerRef.current = null;
+      setToastError(null);
+    }, 2600);
   }, []);
 
   const dispatchAction = useCallback(
@@ -314,7 +336,11 @@ export function MemoryGame({
       // ignore
     }
     setCopiedInvite(true);
-    setTimeout(() => setCopiedInvite(false), 1800);
+    if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+    copyTimerRef.current = setTimeout(() => {
+      copyTimerRef.current = null;
+      setCopiedInvite(false);
+    }, 1800);
   };
 
   const handleChatSubmit = (e: React.FormEvent) => {
@@ -356,6 +382,7 @@ export function MemoryGame({
             type="button"
             onClick={onLeave}
             title="Rời phòng"
+            aria-label="Rời phòng Lật Thẻ Ký Ức"
             className="p-1.5 rounded-lg bg-white border border-rose-200 text-rose-600 hover:bg-rose-50 transition cursor-pointer shrink-0"
           >
             <ArrowLeft className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
@@ -386,6 +413,7 @@ export function MemoryGame({
               type="button"
               onClick={() => void handleCopyInvite()}
               title="Sao chép link mời"
+              aria-label={`Sao chép link mời phòng ${snapshot.roomCode}`}
               className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-white border border-rose-200 text-rose-600 hover:bg-rose-50 font-extrabold text-[11px] transition cursor-pointer"
             >
               {copiedInvite ? (
@@ -403,6 +431,7 @@ export function MemoryGame({
             type="button"
             onClick={() => void handleToggleFullscreen()}
             title={isFullscreen ? 'Thoát toàn màn hình' : 'Toàn màn hình'}
+            aria-label={isFullscreen ? 'Thoát toàn màn hình' : 'Bật toàn màn hình'}
             className="p-1.5 rounded-lg bg-white border border-rose-200 text-slate-600 hover:bg-rose-50 transition cursor-pointer"
           >
             {isFullscreen ? (
@@ -416,6 +445,7 @@ export function MemoryGame({
             type="button"
             onClick={() => setShowRulesModal(true)}
             title="Hướng dẫn chơi"
+            aria-label="Xem luật chơi Lật Thẻ Ký Ức"
             className="p-1.5 rounded-lg bg-white border border-rose-200 text-slate-600 hover:bg-rose-50 transition cursor-pointer"
           >
             <HelpCircle className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
@@ -425,6 +455,7 @@ export function MemoryGame({
             type="button"
             onClick={onToggleSound}
             title={soundEnabled ? 'Tắt âm thanh' : 'Bật âm thanh'}
+            aria-label={soundEnabled ? 'Tắt âm thanh' : 'Bật âm thanh'}
             className="p-1.5 rounded-lg bg-white border border-rose-200 text-rose-600 hover:bg-rose-50 transition cursor-pointer"
           >
             {soundEnabled ? (
@@ -438,7 +469,10 @@ export function MemoryGame({
 
       {/* Error Toast */}
       {toastError && (
-        <div className="fixed top-12 left-1/2 -translate-x-1/2 z-50 px-3.5 py-1.5 rounded-2xl bg-red-600 text-white font-extrabold text-xs shadow-xl animate-pop-in">
+        <div
+          role="status"
+          className="fixed top-12 left-1/2 -translate-x-1/2 z-50 px-3.5 py-1.5 rounded-2xl bg-red-600 text-white font-extrabold text-xs shadow-xl animate-pop-in"
+        >
           ⚠️ {toastError}
         </div>
       )}
@@ -513,8 +547,9 @@ export function MemoryGame({
                   key={card.index}
                   type="button"
                   disabled={!canClick}
+                  aria-pressed={isFaceUp}
                   onClick={() => handleCardClick(card)}
-                  aria-label={isFaceUp ? `Thẻ ${card.label}` : `Thẻ úp ${card.index + 1}`}
+                  aria-label={isFaceUp ? `Thẻ ${card.label}` : `Lật thẻ úp số ${card.index + 1}`}
                   style={{ perspective: '800px' }}
                   className={`relative w-full h-full min-h-0 min-w-0 focus:outline-none touch-manipulation ${
                     canClick ? 'cursor-pointer group' : 'cursor-default'
@@ -633,6 +668,7 @@ export function MemoryGame({
                     })
                   }
                   title="Xáo lại ván mới"
+                  aria-label="Xáo bài bắt đầu ván Lật Thẻ mới"
                   className="arcade-btn-3d inline-flex items-center gap-1 px-2 py-1 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 font-black text-[10px] sm:text-[11px] transition cursor-pointer shrink-0"
                 >
                   <RotateCcw className="w-3 h-3" />
@@ -725,6 +761,7 @@ export function MemoryGame({
                   type="button"
                   onClick={() => void onSendReaction(em)}
                   title={`Thả ${em}`}
+                  aria-label={`Thả cảm xúc ${em}`}
                   className="text-sm sm:text-base hover:scale-125 active:scale-90 transition cursor-pointer"
                 >
                   {em}
@@ -733,9 +770,16 @@ export function MemoryGame({
             </div>
 
             {/* Chat / Logs Tabs */}
-            <div className="grid grid-cols-2 border-b border-rose-100 text-[10px] sm:text-[11px] font-extrabold shrink-0">
+            <div
+              role="tablist"
+              aria-label="Chọn mục Chat hoặc Nhật ký"
+              className="grid grid-cols-2 border-b border-rose-100 text-[10px] sm:text-[11px] font-extrabold shrink-0"
+            >
               <button
                 type="button"
+                role="tab"
+                aria-selected={rightTab === 'chat'}
+                aria-label="Xem tin nhắn trò chuyện"
                 onClick={() => setRightTab('chat')}
                 className={`py-1 flex items-center justify-center gap-1 cursor-pointer ${
                   rightTab === 'chat'
@@ -748,6 +792,9 @@ export function MemoryGame({
               </button>
               <button
                 type="button"
+                role="tab"
+                aria-selected={rightTab === 'logs'}
+                aria-label="Xem nhật ký lật thẻ"
                 onClick={() => setRightTab('logs')}
                 className={`py-1 flex items-center justify-center gap-1 cursor-pointer ${
                   rightTab === 'logs'
@@ -805,10 +852,12 @@ export function MemoryGame({
                     onChange={(e) => setChatInput(e.target.value)}
                     placeholder="Nhắn tin..."
                     maxLength={200}
+                    aria-label="Nhập tin nhắn trò chuyện"
                     className="flex-1 min-w-0 px-2 py-1 rounded-lg bg-[#FFF8F3] border border-rose-200 text-[11px] font-bold focus:outline-none focus:border-rose-400"
                   />
                   <button
                     type="submit"
+                    aria-label="Gửi tin nhắn"
                     className="px-2 py-1 rounded-lg bg-rose-500 hover:bg-rose-600 text-white transition cursor-pointer shrink-0"
                   >
                     <Send className="w-3 h-3" />
@@ -834,7 +883,12 @@ export function MemoryGame({
 
       {/* GAME OVER CELEBRATION MODAL */}
       {state.phase === 'game_over' && (
-        <div className="fixed inset-0 z-50 bg-[#2D1B2E]/75 flex items-center justify-center p-2.5 sm:p-4">
+        <div
+          className="fixed inset-0 z-50 bg-[#2D1B2E]/75 flex items-center justify-center p-2.5 sm:p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Kết quả ván Lật Thẻ Ký Ức"
+        >
           <div className="bg-white rounded-3xl max-w-md w-full max-h-[92dvh] overflow-y-auto p-4 sm:p-6 text-center shadow-2xl border-4 border-amber-200 animate-pop-in space-y-3 sm:space-y-4">
             <div className="flex items-center justify-center gap-3">
               <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-amber-300 to-rose-400 flex items-center justify-center text-white shadow-lg shrink-0">
@@ -884,6 +938,7 @@ export function MemoryGame({
               <button
                 type="button"
                 disabled={isSubmitting}
+                aria-label="Chơi ván Lật Thẻ Ký Ức mới"
                 onClick={() =>
                   void dispatchAction({
                     type: 'REMATCH',
@@ -899,6 +954,7 @@ export function MemoryGame({
               {isHost && (
                 <button
                   type="button"
+                  aria-label="Quay lại sảnh chờ"
                   onClick={() => void onBackToLobby()}
                   className="px-3.5 py-2.5 rounded-2xl bg-amber-50 hover:bg-amber-100 text-amber-800 font-black text-xs sm:text-sm flex items-center justify-center gap-1 cursor-pointer"
                 >
@@ -915,11 +971,14 @@ export function MemoryGame({
       {showRulesModal && (
         <div
           className="fixed inset-0 z-50 bg-[#2D1B2E]/70 flex items-center justify-center p-3"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Luật Lật Thẻ Ký Ức Đối Kháng"
           onClick={() => setShowRulesModal(false)}
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="bg-white rounded-3xl max-w-lg w-full max-h-[88dvh] overflow-y-auto p-5 shadow-2xl border-2 border-rose-200 space-y-3 animate-pop-in"
+            className="bg-white rounded-3xl max-w-lg w-full max-h-[92dvh] overflow-y-auto p-5 shadow-2xl border-2 border-rose-200 space-y-3 animate-pop-in"
           >
             <div className="flex items-center justify-between">
               <h3 className="font-black text-base sm:text-lg text-[#2D1B2E]">
@@ -928,6 +987,7 @@ export function MemoryGame({
               <button
                 type="button"
                 onClick={() => setShowRulesModal(false)}
+                aria-label="Đóng luật chơi Lật Thẻ Ký Ức"
                 className="p-1.5 rounded-xl hover:bg-rose-50 cursor-pointer"
               >
                 <X className="w-4 h-4" />

@@ -943,6 +943,31 @@ export function PongGame({
     return () => window.clearTimeout(timer);
   }, [snapshot.recentReactions]);
 
+  const copiedTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (copiedTimerRef.current !== null) window.clearTimeout(copiedTimerRef.current);
+    };
+  }, []);
+
+  // Dismiss Rules modal or Chat drawer cleanly via Escape key
+  useEffect(() => {
+    if (!showRulesModal && !showChatDrawer) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        if (showRulesModal) {
+          setShowRulesModal(false);
+        } else if (showChatDrawer) {
+          setShowChatDrawer(false);
+        }
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [showRulesModal, showChatDrawer]);
+
   useEffect(() => {
     const onFsChange = () => setIsFullscreen(Boolean(document.fullscreenElement));
     document.addEventListener('fullscreenchange', onFsChange);
@@ -958,7 +983,11 @@ export function PongGame({
     const url = buildInviteUrl(snapshot.roomCode, mode, customServerUrl);
     navigator.clipboard?.writeText(url).catch(() => {});
     setCopiedInvite(true);
-    window.setTimeout(() => setCopiedInvite(false), 1800);
+    if (copiedTimerRef.current !== null) window.clearTimeout(copiedTimerRef.current);
+    copiedTimerRef.current = window.setTimeout(() => {
+      copiedTimerRef.current = null;
+      setCopiedInvite(false);
+    }, 1800);
   };
 
   const handleCycleBotLevel = () => {
@@ -993,6 +1022,7 @@ export function PongGame({
           <button
             type="button"
             onClick={onLeave}
+            aria-label="Thoát phòng Bóng Bàn Neon"
             className="flex items-center gap-1 rounded-lg bg-white/10 hover:bg-white/20 px-2 py-1 text-xs font-bold transition cursor-pointer"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
@@ -1009,6 +1039,7 @@ export function PongGame({
             <button
               type="button"
               onClick={handleCopyInvite}
+              aria-label="Sao chép link mời bạn chơi"
               className="hidden sm:flex items-center gap-1 rounded-lg bg-cyan-400/20 hover:bg-cyan-400/30 border border-cyan-300/30 px-2 py-1 text-[11px] font-bold text-cyan-100 transition cursor-pointer"
             >
               {copiedInvite ? <Check className="w-3 h-3" /> : <Link2 className="w-3 h-3" />}
@@ -1041,6 +1072,7 @@ export function PongGame({
             onClick={() => setShowChatDrawer(true)}
             className="relative flex items-center justify-center rounded-lg bg-white/10 hover:bg-white/20 p-1.5 transition cursor-pointer"
             aria-label="Chat và nhật ký"
+            aria-expanded={showChatDrawer}
           >
             <MessageCircleHeart className="w-3.5 h-3.5" />
             {unreadChat > 0 && (
@@ -1069,7 +1101,7 @@ export function PongGame({
             type="button"
             onClick={handleToggleFullscreen}
             className="hidden sm:flex items-center justify-center rounded-lg bg-white/10 hover:bg-white/20 p-1.5 transition cursor-pointer"
-            aria-label="Toàn màn hình"
+            aria-label={isFullscreen ? 'Thoát toàn màn hình' : 'Toàn màn hình'}
           >
             {isFullscreen ? <Minimize2 className="w-3.5 h-3.5" /> : <Maximize2 className="w-3.5 h-3.5" />}
           </button>
@@ -1128,6 +1160,7 @@ export function PongGame({
               onClick={handleCycleBotLevel}
               className="rounded-full bg-cyan-500/25 hover:bg-cyan-500/35 border border-cyan-300/40 px-2.5 py-0.5 text-[10px] font-black text-cyan-100 transition cursor-pointer"
               title="Đổi độ khó Bot AI"
+              aria-label={`Đổi độ khó Bot AI (hiện tại: ${BOT_LEVEL_LABELS[state.settings.botLevel]})`}
             >
               🤖 {BOT_LEVEL_LABELS[state.settings.botLevel]}
             </button>
@@ -1165,6 +1198,7 @@ export function PongGame({
             onPointerMove={handlePointerMove}
             onPointerUp={handlePointerUpOrCancel}
             onPointerCancel={handlePointerUpOrCancel}
+            aria-label="Sân Bóng Bàn Neon 60fps"
             className="w-full h-full block touch-none cursor-crosshair"
           />
 
@@ -1181,6 +1215,7 @@ export function PongGame({
               </p>
               <button
                 type="button"
+                aria-label="Bắt đầu trận Bóng Bàn Neon ngay"
                 onClick={() => {
                   soundManager.playCardDeal();
                   void onAction({ type: 'start_match', playerId: actingPlayerId });
@@ -1195,7 +1230,12 @@ export function PongGame({
 
           {/* Game Over Centered Overlay (clear of bottom-right Dare Wheel!) */}
           {state.phase === 'game_over' && (
-            <div className="absolute inset-0 flex flex-col items-center justify-center bg-slate-950/84 p-3 text-center">
+            <div
+              role="dialog"
+              aria-modal="true"
+              aria-label="Kết quả trận Bóng Bàn Neon"
+              className="absolute inset-0 flex flex-col items-center justify-center bg-slate-950/84 p-3 text-center"
+            >
               <div className="rounded-2xl bg-slate-900/90 border border-amber-300/45 px-5 py-3 shadow-2xl max-w-sm">
                 <div className="text-base [@media(min-height:520px)]:text-xl font-black text-amber-300">
                   🏆 {winnerPlayer ? `${winnerPlayer.name} Chiến Thắng!` : 'Kết Thúc Trận Đấu!'}
@@ -1209,6 +1249,7 @@ export function PongGame({
                 <div className="mt-3 flex items-center justify-center gap-2">
                   <button
                     type="button"
+                    aria-label="Chơi ván Bóng Bàn tiếp theo"
                     onClick={() => {
                       soundManager.playCardDeal();
                       void onAction({ type: 'next_round', playerId: actingPlayerId });
@@ -1220,6 +1261,7 @@ export function PongGame({
                   </button>
                   <button
                     type="button"
+                    aria-label="Đặt lại tỉ số Bóng Bàn"
                     onClick={() => {
                       soundManager.playCardDeal();
                       void onAction({ type: 'reset_game', playerId: actingPlayerId });
@@ -1238,15 +1280,24 @@ export function PongGame({
 
       {/* Rules Modal */}
       {showRulesModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/82 p-3">
-          <div className="w-full max-w-md max-h-[90dvh] overflow-y-auto rounded-2xl bg-slate-900 border border-cyan-300/35 p-4 text-white shadow-2xl">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Luật chơi Bóng Bàn Neon 60fps"
+          onClick={() => setShowRulesModal(false)}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/82 p-3"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-md max-h-[90dvh] overflow-y-auto rounded-2xl bg-slate-900 border border-cyan-300/35 p-4 text-white shadow-2xl"
+          >
             <div className="flex items-center justify-between mb-2">
               <h3 className="text-base font-black text-cyan-300">🏓 Luật Chơi Bóng Bàn Neon 60fps</h3>
               <button
                 type="button"
                 onClick={() => setShowRulesModal(false)}
                 className="rounded-lg bg-white/10 hover:bg-white/20 p-1 cursor-pointer"
-                aria-label="Đóng"
+                aria-label="Đóng luật chơi"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -1263,12 +1314,24 @@ export function PongGame({
 
       {/* Chat & Logs Drawer */}
       {showChatDrawer && (
-        <div className="fixed inset-0 z-50 flex justify-end bg-slate-950/72">
-          <div className="w-full max-w-xs h-full bg-slate-900 border-l border-white/15 flex flex-col p-3 text-white shadow-2xl">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Bảng trò chuyện và nhật ký Bóng Bàn Neon"
+          onClick={() => setShowChatDrawer(false)}
+          className="fixed inset-0 z-50 flex justify-end bg-slate-950/72"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-xs h-full bg-slate-900 border-l border-white/15 flex flex-col p-3 text-white shadow-2xl"
+          >
             <div className="flex items-center justify-between pb-2 border-b border-white/10">
-              <div className="flex items-center gap-1">
+              <div role="tablist" aria-label="Chuyển đổi trò chuyện và nhật ký" className="flex items-center gap-1">
                 <button
                   type="button"
+                  role="tab"
+                  aria-selected={drawerTab === 'chat'}
+                  aria-label="Tab trò chuyện"
                   onClick={() => setDrawerTab('chat')}
                   className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-extrabold cursor-pointer ${
                     drawerTab === 'chat' ? 'bg-cyan-400 text-slate-950' : 'bg-white/10 text-white/75'
@@ -1279,6 +1342,9 @@ export function PongGame({
                 </button>
                 <button
                   type="button"
+                  role="tab"
+                  aria-selected={drawerTab === 'logs'}
+                  aria-label="Tab nhật ký"
                   onClick={() => setDrawerTab('logs')}
                   className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-extrabold cursor-pointer ${
                     drawerTab === 'logs' ? 'bg-cyan-400 text-slate-950' : 'bg-white/10 text-white/75'
@@ -1292,7 +1358,7 @@ export function PongGame({
                 type="button"
                 onClick={() => setShowChatDrawer(false)}
                 className="rounded-lg bg-white/10 hover:bg-white/20 p-1 cursor-pointer"
-                aria-label="Đóng"
+                aria-label="Đóng bảng trò chuyện"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -1319,13 +1385,14 @@ export function PongGame({
                     value={chatText}
                     onChange={(e) => setChatText(e.target.value)}
                     placeholder="Nhắn gì đó..."
+                    aria-label="Nhập tin nhắn trò chuyện"
                     maxLength={140}
                     className="flex-1 rounded-xl bg-white/10 border border-white/15 px-2.5 py-1.5 text-xs text-white placeholder:text-white/45 focus:outline-none focus:border-cyan-300"
                   />
                   <button
                     type="submit"
                     className="rounded-xl bg-cyan-400 hover:bg-cyan-300 text-slate-950 px-2.5 py-1.5 cursor-pointer"
-                    aria-label="Gửi"
+                    aria-label="Gửi tin nhắn"
                   >
                     <Send className="w-3.5 h-3.5" />
                   </button>

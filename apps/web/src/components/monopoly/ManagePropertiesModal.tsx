@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import {
   BOARD_TILES,
   COLOR_GROUP_META,
@@ -25,36 +26,52 @@ export function ManagePropertiesModal({
   onAction,
   onClose,
 }: ManagePropertiesModalProps) {
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [onClose]);
+
   const owned = getPlayerOwnedTiles(state, actingPlayerId);
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-[#2D1B2E]/72 flex items-center justify-center p-4"
+      className="fixed inset-0 z-50 bg-[#2D1B2E]/72 flex items-center justify-center p-3 sm:p-4"
       onClick={onClose}
     >
       <div
-        className="bg-white rounded-3xl max-w-xl w-full max-h-[82vh] flex flex-col shadow-2xl border-2 border-rose-200 overflow-hidden animate-pop-in"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Quản lý bất động sản của bạn"
+        className="bg-white rounded-3xl max-w-xl w-full max-h-[92dvh] flex flex-col shadow-2xl border-2 border-rose-200 overflow-hidden animate-pop-in"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="bg-gradient-to-r from-[#FF6B8B] to-[#FF9A76] px-5 py-4 text-white flex items-center justify-between">
-          <div>
-            <h3 className="font-black text-lg">🏗️ Quản Lý Bất Động Sản Của Bạn</h3>
-            <p className="text-xs font-semibold text-rose-50">
+        <div className="bg-gradient-to-r from-[#FF6B8B] to-[#FF9A76] px-4 py-3 sm:px-5 sm:py-4 [@media(max-height:500px)]:py-2.5 text-white flex items-center justify-between gap-2 shrink-0">
+          <div className="min-w-0">
+            <h3 className="font-black text-base sm:text-lg truncate">🏗️ Quản Lý Bất Động Sản Của Bạn</h3>
+            <p className="text-[11px] sm:text-xs font-semibold text-rose-50">
               Xây nhà/khách sạn khi đủ bộ màu, bán nhà hoặc thế chấp xoay vốn nhanh
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-xl bg-white/20 hover:bg-white/30 cursor-pointer"
+            aria-label="Đóng quản lý bất động sản"
+            title="Đóng"
+            className="p-1.5 rounded-xl bg-white/20 hover:bg-white/30 cursor-pointer shrink-0"
           >
-            <X className="w-5 h-5" />
+            <X aria-hidden="true" className="w-5 h-5" />
           </button>
         </div>
 
-        <div className="flex-1 overflow-y-auto p-5 space-y-2.5">
+        <div className="flex-1 min-h-0 overflow-y-auto p-4 sm:p-5 [@media(max-height:500px)]:p-3 space-y-2.5">
           {owned.length === 0 ? (
-            <div className="py-12 text-center text-sm font-bold text-slate-400">
+            <div className="py-10 text-center text-sm font-bold text-slate-600">
               Bạn chưa sở hữu địa điểm nào. Hãy tung xúc xắc và sưu tầm các điểm du lịch Việt Nam nhé! 🏝️
             </div>
           ) : (
@@ -87,7 +104,7 @@ export function ManagePropertiesModal({
                           </span>
                         )}
                       </div>
-                      <div className="text-[11px] font-bold text-slate-400">
+                      <div className="text-[11px] font-bold text-slate-600">
                         {prop.houses === 5
                           ? '🏨 Khách sạn'
                           : prop.houses > 0
@@ -106,23 +123,25 @@ export function ManagePropertiesModal({
                           type="button"
                           disabled={!build.ok}
                           title={build.reason}
+                          aria-label={`Xây nhà tại ${tile.name} giá ${tile.houseCost} Xu`}
                           onClick={() =>
                             onAction({ type: 'BUILD_HOUSE', playerId: actingPlayerId, tileIndex: idx })
                           }
-                          className="px-2.5 py-1.5 rounded-xl bg-emerald-500 text-white font-extrabold text-[11px] disabled:opacity-35 inline-flex items-center gap-1 cursor-pointer"
+                          className="px-2.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-[11px] disabled:opacity-35 inline-flex items-center gap-1 cursor-pointer"
                         >
-                          <Building2 className="w-3 h-3" /> +{tile.houseCost}đ
+                          <Building2 aria-hidden="true" className="w-3 h-3" /> +{tile.houseCost}đ
                         </button>
                         <button
                           type="button"
                           disabled={!sell.ok}
                           title={sell.reason}
+                          aria-label={`Bán nhà tại ${tile.name}`}
                           onClick={() =>
                             onAction({ type: 'SELL_HOUSE', playerId: actingPlayerId, tileIndex: idx })
                           }
-                          className="px-2.5 py-1.5 rounded-xl bg-amber-100 text-amber-800 font-extrabold text-[11px] disabled:opacity-35 inline-flex items-center gap-1 cursor-pointer"
+                          className="px-2.5 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 font-extrabold text-[11px] disabled:opacity-35 inline-flex items-center gap-1 cursor-pointer"
                         >
-                          <Trash2 className="w-3 h-3" /> Bán
+                          <Trash2 aria-hidden="true" className="w-3 h-3" /> Bán
                         </button>
                       </>
                     )}
@@ -132,24 +151,26 @@ export function ManagePropertiesModal({
                         type="button"
                         disabled={!mort.ok}
                         title={mort.reason}
+                        aria-label={`Thế chấp ${tile.name} nhận ${tile.mortgageValue} Xu`}
                         onClick={() =>
                           onAction({ type: 'MORTGAGE_PROPERTY', playerId: actingPlayerId, tileIndex: idx })
                         }
-                        className="px-2.5 py-1.5 rounded-xl bg-slate-100 text-slate-700 font-extrabold text-[11px] disabled:opacity-35 inline-flex items-center gap-1 cursor-pointer"
+                        className="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold text-[11px] disabled:opacity-35 inline-flex items-center gap-1 cursor-pointer"
                       >
-                        <Landmark className="w-3 h-3" /> Cầm +{tile.mortgageValue}đ
+                        <Landmark aria-hidden="true" className="w-3 h-3" /> Cầm +{tile.mortgageValue}đ
                       </button>
                     ) : (
                       <button
                         type="button"
                         disabled={!unmort.ok}
                         title={unmort.reason}
+                        aria-label={`Chuộc lại ${tile.name} giá ${getUnmortgageCost(tile)} Xu`}
                         onClick={() =>
                           onAction({ type: 'UNMORTGAGE_PROPERTY', playerId: actingPlayerId, tileIndex: idx })
                         }
-                        className="px-2.5 py-1.5 rounded-xl bg-rose-500 text-white font-extrabold text-[11px] disabled:opacity-35 inline-flex items-center gap-1 cursor-pointer"
+                        className="px-2.5 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-extrabold text-[11px] disabled:opacity-35 inline-flex items-center gap-1 cursor-pointer"
                       >
-                        <RotateCcw className="w-3 h-3" /> Chuộc -{getUnmortgageCost(tile)}đ
+                        <RotateCcw aria-hidden="true" className="w-3 h-3" /> Chuộc -{getUnmortgageCost(tile)}đ
                       </button>
                     )}
                   </div>

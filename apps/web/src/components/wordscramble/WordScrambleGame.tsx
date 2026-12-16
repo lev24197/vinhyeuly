@@ -379,9 +379,21 @@ export function WordScrambleGame({
     });
   }, [activePlayer, myPlayerId, state.pack, dispatchAction]);
 
-  // Full keyboard support (Backspace, Enter, accent-insensitive letter pick)
+  // Full keyboard support (Escape modal close, Backspace, Enter, accent-insensitive letter pick)
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        if (showRules) {
+          e.preventDefault();
+          setShowRules(false);
+          return;
+        }
+        if (showChat) {
+          e.preventDefault();
+          setShowChat(false);
+          return;
+        }
+      }
       if (showChat || showRules || !canInteract) return;
       const target = e.target as HTMLElement | null;
       if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA')) return;
@@ -529,7 +541,8 @@ export function WordScrambleGame({
               onClick={() => setShowChat((v) => !v)}
               className="h-7 w-7 rounded-lg bg-white/10 hover:bg-white/20 text-white border border-white/15 flex items-center justify-center transition-colors cursor-pointer"
               title="Trò chuyện"
-              aria-label="Trò chuyện"
+              aria-label={showChat ? 'Đóng bảng trò chuyện' : 'Mở bảng trò chuyện'}
+              aria-expanded={showChat}
             >
               <MessageCircle className="w-3.5 h-3.5" />
             </button>
@@ -539,7 +552,7 @@ export function WordScrambleGame({
             onClick={() => setShowRules(true)}
             className="h-7 w-7 rounded-lg bg-white/10 hover:bg-white/20 text-white border border-white/15 flex items-center justify-center transition-colors cursor-pointer"
             title="Luật chơi"
-            aria-label="Luật chơi"
+            aria-label="Xem luật chơi Đảo Chữ Tiếng Việt"
           >
             <HelpCircle className="w-3.5 h-3.5" />
           </button>
@@ -549,7 +562,7 @@ export function WordScrambleGame({
               onClick={onToggleSound}
               className="h-7 w-7 rounded-lg bg-white/10 hover:bg-white/20 text-white border border-white/15 flex items-center justify-center transition-colors cursor-pointer"
               title={soundEnabled ? 'Tắt âm thanh' : 'Bật âm thanh'}
-              aria-label="Âm thanh"
+              aria-label={soundEnabled ? 'Tắt âm thanh' : 'Bật âm thanh'}
             >
               {soundEnabled ? (
                 <Volume2 className="w-3.5 h-3.5" />
@@ -563,7 +576,7 @@ export function WordScrambleGame({
             onClick={() => void toggleFullscreen()}
             className="hidden sm:flex h-7 w-7 rounded-lg bg-white/10 hover:bg-white/20 text-white border border-white/15 items-center justify-center transition-colors cursor-pointer"
             title={isFullscreen ? 'Thoát toàn màn hình' : 'Toàn màn hình'}
-            aria-label="Toàn màn hình"
+            aria-label={isFullscreen ? 'Thoát toàn màn hình' : 'Bật toàn màn hình'}
           >
             {isFullscreen ? (
               <Minimize2 className="w-3.5 h-3.5" />
@@ -655,6 +668,13 @@ export function WordScrambleGame({
                                 type="button"
                                 disabled={!canInteract || isLockedHint || assignedPoolId === null}
                                 onClick={() => handleTapAnswerSlot(slotIdx)}
+                                aria-label={
+                                  isLockedHint
+                                    ? `Ô đáp án ${slotIdx + 1}: chữ gợi ý ${letter} đã khóa`
+                                    : assignedPoolId !== null
+                                      ? `Ô đáp án ${slotIdx + 1}: chữ ${letter}, chạm để trả lại`
+                                      : `Ô đáp án ${slotIdx + 1}: trống`
+                                }
                                 className={[
                                   'w-8 h-9 sm:w-11 sm:h-12 [@media(max-height:460px)]:w-8 [@media(max-height:460px)]:h-8 rounded-xl font-black text-sm sm:text-xl [@media(max-height:460px)]:text-sm flex items-center justify-center border-2 transition-all select-none',
                                   isLockedHint
@@ -698,6 +718,8 @@ export function WordScrambleGame({
                           key={tile.poolId}
                           type="button"
                           disabled={!canInteract || isUsed}
+                          aria-pressed={isUsed}
+                          aria-label={`Chọn chữ ${tile.char}${isUsed ? ' (đã dùng)' : ''}`}
                           onClick={() => handleTapPoolTile(tile.poolId)}
                           className={[
                             'w-9 h-9 sm:w-11 sm:h-11 [@media(max-height:460px)]:w-8 [@media(max-height:460px)]:h-8 rounded-xl font-black text-sm sm:text-lg [@media(max-height:460px)]:text-sm flex items-center justify-center border transition-all select-none',
@@ -791,6 +813,7 @@ export function WordScrambleGame({
                         : 'bg-slate-50 text-slate-300 border-slate-200 cursor-not-allowed',
                     ].join(' ')}
                     title="Xóa chữ vừa đặt (Backspace)"
+                    aria-label="Xóa chữ vừa đặt"
                   >
                     <Delete className="w-3.5 h-3.5" />
                     <span className="hidden min-[740px]:inline">Xóa</span>
@@ -806,6 +829,7 @@ export function WordScrambleGame({
                         : 'bg-slate-50 text-slate-300 border-slate-200 cursor-not-allowed',
                     ].join(' ')}
                     title="Trộn lại thứ tự các ô chữ"
+                    aria-label="Trộn lại thứ tự các ô chữ"
                   >
                     <Shuffle className="w-3.5 h-3.5" />
                     <span className="hidden min-[740px]:inline">Trộn</span>
@@ -821,6 +845,7 @@ export function WordScrambleGame({
                         : 'bg-slate-50 text-slate-300 border-slate-200 cursor-not-allowed',
                     ].join(' ')}
                     title={`Mở 1 chữ cái đúng (-${WORD_SCRAMBLE_HINT_COST}đ)`}
+                    aria-label={`Mở 1 chữ cái gợi ý, trừ ${WORD_SCRAMBLE_HINT_COST} điểm`}
                   >
                     <Lightbulb className="w-3.5 h-3.5" />
                     <span>Gợi ý -{WORD_SCRAMBLE_HINT_COST}đ</span>
@@ -836,6 +861,7 @@ export function WordScrambleGame({
                         : 'bg-slate-50 text-slate-300 border-slate-200 cursor-not-allowed',
                     ].join(' ')}
                     title="Bỏ qua từ này để qua vòng tiếp theo"
+                    aria-label="Bỏ qua từ hiện tại"
                   >
                     <SkipForward className="w-3.5 h-3.5" />
                     <span className="hidden sm:inline">Bỏ qua</span>
@@ -846,6 +872,7 @@ export function WordScrambleGame({
                   type="button"
                   disabled={!canInteract || !isGuessComplete}
                   onClick={handleSubmitGuess}
+                  aria-label="Gửi đáp án từ đã ghép"
                   className={[
                     'inline-flex items-center gap-1 px-3 sm:px-4 py-1 rounded-xl font-black text-xs sm:text-sm transition-all shrink-0',
                     canInteract && isGuessComplete
@@ -864,6 +891,7 @@ export function WordScrambleGame({
                     <button
                       type="button"
                       onClick={() => void onBackToLobby()}
+                      aria-label="Quay lại sảnh chờ"
                       className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold text-xs sm:text-sm cursor-pointer"
                     >
                       <Home className="w-3.5 h-3.5" />
@@ -874,6 +902,7 @@ export function WordScrambleGame({
                 <button
                   type="button"
                   onClick={handleRematch}
+                  aria-label="Chơi lại 8 vòng Đảo Chữ mới"
                   className="inline-flex items-center gap-1.5 px-4 py-1 rounded-xl bg-gradient-to-r from-rose-500 to-amber-500 hover:from-rose-600 hover:to-amber-600 text-white font-black text-xs sm:text-sm shadow-sm cursor-pointer active:scale-95"
                 >
                   <RotateCcw className="w-3.5 h-3.5" />
@@ -919,7 +948,7 @@ export function WordScrambleGame({
               <span>Đổi chủ đề</span>
               <span className="text-rose-500">{WORD_SCRAMBLE_WORDS.length} từ</span>
             </div>
-            <div className="grid grid-cols-2 gap-1">
+            <div role="group" aria-label="Đổi chủ đề Đảo Chữ Tiếng Việt" className="grid grid-cols-2 gap-1">
               {WORD_SCRAMBLE_PACK_ORDER.map((packId) => {
                 const meta = WORD_SCRAMBLE_PACK_META[packId];
                 const isActive = state.pack === packId;
@@ -927,6 +956,8 @@ export function WordScrambleGame({
                   <button
                     key={packId}
                     type="button"
+                    aria-pressed={isActive}
+                    aria-label={`Chọn chủ đề ${meta.label}`}
                     onClick={() => handleChangePack(packId)}
                     className={[
                       packId === 'mix' ? 'col-span-2' : '',
@@ -1021,15 +1052,26 @@ export function WordScrambleGame({
 
       {/* TOAST NOTIFICATION (BOTTOM-12 SO IT NEVER OVERLAPS CLUE OR SIDEBAR) */}
       {errorToast && (
-        <div className="fixed bottom-12 left-1/2 -translate-x-1/2 z-50 px-4 py-1.5 rounded-full bg-slate-900 text-white text-xs sm:text-sm font-bold shadow-lg">
+        <div
+          role="status"
+          className="fixed bottom-12 left-1/2 -translate-x-1/2 z-50 px-4 py-1.5 rounded-full bg-slate-900 text-white text-xs sm:text-sm font-bold shadow-lg"
+        >
           {errorToast}
         </div>
       )}
 
       {/* RULES MODAL (ZERO BACKDROP-BLUR) */}
       {showRules && (
-        <div className="fixed inset-0 z-50 bg-slate-900/55 flex items-center justify-center p-3">
-          <div className="w-full max-w-md rounded-2xl bg-white border-2 border-rose-200 p-4 shadow-2xl space-y-3">
+        <div
+          className="fixed inset-0 z-50 bg-slate-900/55 flex items-center justify-center p-3"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Luật chơi Đảo Chữ Tiếng Việt"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setShowRules(false);
+          }}
+        >
+          <div className="w-full max-w-md max-h-[92dvh] overflow-y-auto rounded-2xl bg-white border-2 border-rose-200 p-4 shadow-2xl space-y-3">
             <div className="flex items-center justify-between">
               <h3 className="font-black text-base text-slate-900 flex items-center gap-1.5">
                 <span>🔀</span>
@@ -1039,7 +1081,7 @@ export function WordScrambleGame({
                 type="button"
                 onClick={() => setShowRules(false)}
                 className="p-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 cursor-pointer"
-                aria-label="Đóng"
+                aria-label="Đóng luật chơi Đảo Chữ"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -1060,6 +1102,7 @@ export function WordScrambleGame({
             <button
               type="button"
               onClick={() => setShowRules(false)}
+              aria-label="Đã hiểu luật chơi, bắt đầu ghép chữ"
               className="w-full py-2 rounded-xl bg-gradient-to-r from-rose-500 to-amber-500 text-white font-black text-sm cursor-pointer"
             >
               Hiểu rồi, ghép chữ thôi!
@@ -1070,7 +1113,15 @@ export function WordScrambleGame({
 
       {/* CHAT DRAWER MODAL (ZERO BACKDROP-BLUR) */}
       {showChat && onSendChat && (
-        <div className="fixed inset-0 z-50 bg-slate-900/50 flex items-end sm:items-center justify-center p-2 sm:p-4">
+        <div
+          className="fixed inset-0 z-50 bg-slate-900/50 flex items-end sm:items-center justify-center p-2 sm:p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Trò chuyện nhanh Đảo Chữ Tiếng Việt"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setShowChat(false);
+          }}
+        >
           <div className="w-full max-w-md h-[70dvh] max-h-[380px] rounded-2xl bg-white border-2 border-sky-200 shadow-2xl flex flex-col overflow-hidden">
             <div className="px-3 py-2 bg-sky-50 border-b border-sky-200 flex items-center justify-between">
               <span className="font-black text-sm text-slate-900">💬 Trò chuyện nhanh</span>
@@ -1109,6 +1160,7 @@ export function WordScrambleGame({
                 value={chatInput}
                 onChange={(e) => setChatInput(e.target.value)}
                 placeholder="Nhắn gì đó cho người thương..."
+                aria-label="Nhập tin nhắn cho người thương"
                 className="flex-1 px-3 py-1.5 rounded-xl border border-slate-300 text-xs sm:text-sm focus:outline-none focus:border-sky-500"
               />
               <button

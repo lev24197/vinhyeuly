@@ -242,8 +242,39 @@ export function GinRummyGame({
     return () => window.clearTimeout(t);
   }, [hintAdvice]);
 
-  // Floating couple reactions
+  // Floating couple reactions & tracked timers
   const lastReactionIdRef = useRef<string | null>(null);
+  const copiedInviteTimerRef = useRef<number | null>(null);
+  const reactionTimersRef = useRef<Set<number>>(new Set());
+
+  useEffect(() => {
+    return () => {
+      if (copiedInviteTimerRef.current !== null) {
+        window.clearTimeout(copiedInviteTimerRef.current);
+      }
+      for (const timer of reactionTimersRef.current) {
+        window.clearTimeout(timer);
+      }
+      reactionTimersRef.current.clear();
+    };
+  }, []);
+
+  // Escape dismissal for Rules modal, Chat drawer, or selected discard card
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      if (showRules) {
+        setShowRules(false);
+      } else if (showChat) {
+        setShowChat(false);
+      } else if (selectedCardId !== null) {
+        setSelectedCardId(null);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [showRules, showChat, selectedCardId]);
+
   useEffect(() => {
     const reactions = snapshot.recentReactions;
     if (!reactions || reactions.length === 0) return;
@@ -253,9 +284,10 @@ export function GinRummyGame({
     soundManager.playReaction();
     setFloatingReactions((prev) => [...prev.slice(-6), latest]);
     const timer = window.setTimeout(() => {
+      reactionTimersRef.current.delete(timer);
       setFloatingReactions((prev) => prev.filter((item) => item.id !== latest.id));
     }, 2400);
-    return () => window.clearTimeout(timer);
+    reactionTimersRef.current.add(timer);
   }, [snapshot.recentReactions]);
 
   // Fullscreen
@@ -377,7 +409,13 @@ export function GinRummyGame({
     const url = buildInviteUrl(snapshot.roomCode, mode, customServerUrl);
     navigator.clipboard?.writeText(url).catch(() => {});
     setCopiedInvite(true);
-    window.setTimeout(() => setCopiedInvite(false), 1800);
+    if (copiedInviteTimerRef.current !== null) {
+      window.clearTimeout(copiedInviteTimerRef.current);
+    }
+    copiedInviteTimerRef.current = window.setTimeout(() => {
+      setCopiedInvite(false);
+      copiedInviteTimerRef.current = null;
+    }, 1800);
   }, [snapshot.roomCode, mode, customServerUrl]);
 
   const handleSendChatSubmit = useCallback(
@@ -414,6 +452,7 @@ export function GinRummyGame({
         type="button"
         disabled={!canDiscardNow}
         onClick={() => handleCardTap(card)}
+        aria-pressed={isSelected}
         aria-label={`Lá ${formatGinCardLabel(card)}${inMeld ? ', trong bộ phỏm' : ', bài rác'}${
           isHinted ? ', gợi ý bỏ' : ''
         }`}
@@ -460,6 +499,7 @@ export function GinRummyGame({
             onClick={() => void onBackToLobby()}
             className="inline-flex items-center gap-1 rounded-lg bg-white/10 px-2 py-1 text-[11px] font-bold text-white hover:bg-white/20 active:scale-95 transition cursor-pointer"
             title="Về sảnh phòng"
+            aria-label="Về sảnh phòng"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             <span className="hidden sm:inline">Sảnh</span>
@@ -469,6 +509,7 @@ export function GinRummyGame({
             onClick={onLeave}
             className="inline-flex items-center justify-center rounded-lg bg-white/10 p-1 text-white/85 hover:bg-white/20 active:scale-95 transition cursor-pointer"
             title="Trang chủ"
+            aria-label="Rời phòng về trang chủ"
           >
             <Home className="h-3.5 w-3.5" />
           </button>
@@ -503,6 +544,7 @@ export function GinRummyGame({
               onClick={handleCopyInvite}
               className="inline-flex items-center gap-1 rounded-lg bg-white/10 px-2 py-1 text-[11px] font-bold text-white hover:bg-white/20 transition cursor-pointer"
               title="Sao chép link mời"
+              aria-label={copiedInvite ? 'Đã sao chép link mời phòng' : 'Sao chép link mời phòng'}
             >
               {copiedInvite ? (
                 <Check className="h-3.5 w-3.5 text-emerald-300" />
@@ -516,6 +558,7 @@ export function GinRummyGame({
             onClick={() => setShowRules(true)}
             className="inline-flex items-center justify-center rounded-lg bg-white/10 p-1 text-white/90 hover:bg-white/20 transition cursor-pointer"
             title="Luật chơi"
+            aria-label="Mở luật chơi Gin Rummy 10 Lá"
           >
             <HelpCircle className="h-3.5 w-3.5" />
           </button>
@@ -523,7 +566,8 @@ export function GinRummyGame({
             type="button"
             onClick={toggleFullscreen}
             className="inline-flex items-center justify-center rounded-lg bg-white/10 p-1 text-white/90 hover:bg-white/20 transition cursor-pointer"
-            title="Toàn màn hình"
+            title={isFullscreen ? 'Thoát toàn màn hình' : 'Toàn màn hình'}
+            aria-label={isFullscreen ? 'Thoát toàn màn hình' : 'Bật toàn màn hình'}
           >
             {isFullscreen ? (
               <Minimize2 className="h-3.5 w-3.5" />
@@ -536,6 +580,7 @@ export function GinRummyGame({
             onClick={onToggleSound}
             className="inline-flex items-center justify-center rounded-lg bg-white/10 p-1 text-white/90 hover:bg-white/20 transition cursor-pointer"
             title={soundEnabled ? 'Tắt âm thanh' : 'Bật âm thanh'}
+            aria-label={soundEnabled ? 'Tắt âm thanh' : 'Bật âm thanh'}
           >
             {soundEnabled ? (
               <Volume2 className="h-3.5 w-3.5" />
@@ -555,7 +600,11 @@ export function GinRummyGame({
         >
           {/* Floating Hint / Feedback Toast */}
           {toast && (
-            <div className="pointer-events-none absolute top-2 inset-x-0 z-30 flex justify-center px-2">
+            <div
+              role="status"
+              aria-live="polite"
+              className="pointer-events-none absolute top-2 inset-x-0 z-30 flex justify-center px-2"
+            >
               <div
                 className={`rounded-full border px-3 py-1 text-[11px] font-black shadow-lg ${
                   toast.tone === 'rose'
@@ -726,7 +775,12 @@ export function GinRummyGame({
 
           {/* Showdown Reveal Overlay */}
           {state.phase === 'game_over' && state.showdown && (
-            <div className="absolute inset-0 z-30 flex items-center justify-center bg-[#031F18]/88 p-2">
+            <div
+              role="dialog"
+              aria-modal="true"
+              aria-label="Kết quả hạ bài Gin Rummy"
+              className="absolute inset-0 z-30 flex items-center justify-center bg-[#031F18]/88 p-2"
+            >
               <div className="w-full max-w-md max-h-full overflow-y-auto rounded-2xl bg-[#094234] border-2 border-amber-300/70 p-3 text-center shadow-2xl">
                 <div className="flex items-center justify-center gap-2">
                   <Trophy className="h-5 w-5 text-amber-300 shrink-0" />
@@ -791,6 +845,7 @@ export function GinRummyGame({
                 <div className="mt-3 flex items-center justify-center gap-2">
                   <button
                     type="button"
+                    aria-label="Chia ván Gin Rummy mới"
                     onClick={() =>
                       void onAction({ type: 'REMATCH', playerId: myPlayer?.id ?? myPlayerId })
                     }
@@ -854,6 +909,7 @@ export function GinRummyGame({
               onClick={handleRequestHint}
               className="flex-1 h-8 [@media(min-height:520px)]:h-9 rounded-xl bg-emerald-500/30 hover:bg-emerald-500/45 border border-emerald-300/75 text-emerald-50 text-[10.5px] font-black inline-flex items-center justify-center px-2 transition active:scale-95 disabled:opacity-40 cursor-pointer whitespace-nowrap shadow"
               title="Phân tích nước bốc hoặc bỏ tối ưu giảm điểm rác"
+              aria-label="Gợi ý nước bốc hoặc bỏ tối ưu giảm điểm rác"
             >
               💡 Gợi ý
             </button>
@@ -869,6 +925,7 @@ export function GinRummyGame({
               }}
               className="flex-1 h-8 [@media(min-height:520px)]:h-9 rounded-xl bg-cyan-400/25 hover:bg-cyan-400/40 border border-cyan-300/65 text-cyan-100 text-[10.5px] font-black inline-flex items-center justify-center px-2 transition active:scale-95 disabled:opacity-40 cursor-pointer whitespace-nowrap"
               title="Đánh bỏ lá bài đang chọn (hoặc chạm 2 lần vào lá bài)"
+              aria-label="Đánh bỏ lá bài đang chọn"
             >
               📤 Đánh Lá
             </button>
@@ -879,6 +936,13 @@ export function GinRummyGame({
             type="button"
             disabled={!knockOption || busy}
             onClick={handleKnock}
+            aria-label={
+              knockOption
+                ? knockOption.evaluation.isGin
+                  ? 'Ù Gin nhận thưởng 25 điểm'
+                  : `Gõ bài với điểm rác ${knockOption.evaluation.deadwoodPoints} điểm`
+                : `Gõ bài cần điểm rác tối đa ${state.settings.knockThreshold} điểm`
+            }
             className={`h-8 [@media(min-height:520px)]:h-9 shrink-0 rounded-xl border-2 text-[11px] font-black inline-flex items-center justify-center px-2.5 transition active:scale-95 whitespace-nowrap ${
               knockOption
                 ? knockOption.evaluation.isGin
@@ -919,6 +983,7 @@ export function GinRummyGame({
                   onClick={() => void onSendReaction(emoji)}
                   className="flex-1 min-w-[26px] h-6 rounded-lg bg-white/10 text-xs flex items-center justify-center hover:bg-white/20 active:scale-90 transition cursor-pointer"
                   title={`Gửi ${emoji}`}
+                  aria-label={`Thả cảm xúc ${emoji}`}
                 >
                   {emoji}
                 </button>
@@ -929,6 +994,8 @@ export function GinRummyGame({
               <button
                 type="button"
                 onClick={() => setShowChat((v) => !v)}
+                aria-label={showChat ? 'Đóng khung trò chuyện' : 'Mở khung trò chuyện'}
+                aria-expanded={showChat}
                 className="flex-1 h-6 [@media(min-height:520px)]:h-7 inline-flex items-center justify-center gap-1 rounded-lg bg-white/10 px-2 text-[10.5px] font-bold text-emerald-100 hover:bg-white/20 transition cursor-pointer"
               >
                 <MessageCircleHeart className="h-3 w-3 text-rose-300" />
@@ -941,6 +1008,7 @@ export function GinRummyGame({
                 }
                 className="h-6 [@media(min-height:520px)]:h-7 inline-flex items-center justify-center gap-1 rounded-lg bg-amber-500/30 border border-amber-300/45 px-2.5 text-[10.5px] font-bold text-amber-100 hover:bg-amber-500/40 transition cursor-pointer"
                 title="Ván mới"
+                aria-label="Chia ván Gin Rummy mới"
               >
                 <RefreshCw className="h-3 w-3" />
                 Mới
@@ -952,13 +1020,23 @@ export function GinRummyGame({
 
       {/* Chat Drawer */}
       {showChat && (
-        <div className="fixed inset-0 z-40 flex items-center justify-end bg-slate-950/65 p-2">
-          <div className="flex h-full max-h-[340px] w-72 flex-col rounded-2xl bg-[#063A2C] border border-amber-300/40 p-3 shadow-2xl">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Trò chuyện Gin Rummy"
+          onClick={() => setShowChat(false)}
+          className="fixed inset-0 z-40 flex items-center justify-end bg-slate-950/65 p-2"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="flex h-full max-h-[340px] w-72 flex-col rounded-2xl bg-[#063A2C] border border-amber-300/40 p-3 shadow-2xl"
+          >
             <div className="flex items-center justify-between pb-2 border-b border-emerald-300/20">
               <span className="text-xs font-extrabold text-amber-100">💬 Chat Hai Đứa</span>
               <button
                 type="button"
                 onClick={() => setShowChat(false)}
+                aria-label="Đóng trò chuyện"
                 className="rounded-lg bg-white/10 p-1 text-white/80 hover:bg-white/20 cursor-pointer"
               >
                 <X className="h-3.5 w-3.5" />
@@ -984,10 +1062,12 @@ export function GinRummyGame({
                 value={chatInput}
                 onChange={(e) => setChatInput(e.target.value)}
                 placeholder="Nhắn gì đó..."
+                aria-label="Nhập tin nhắn trò chuyện"
                 className="flex-1 rounded-lg bg-black/40 border border-emerald-300/30 px-2.5 py-1.5 text-xs text-white placeholder:text-emerald-200/50 focus:outline-none focus:border-amber-200"
               />
               <button
                 type="submit"
+                aria-label="Gửi tin nhắn"
                 className="rounded-lg bg-amber-300 px-2.5 text-slate-950 font-bold hover:brightness-110 cursor-pointer"
               >
                 <Send className="h-3.5 w-3.5" />
@@ -999,13 +1079,23 @@ export function GinRummyGame({
 
       {/* Rules Modal */}
       {showRules && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/75 p-3">
-          <div className="w-full max-w-md max-h-[90dvh] overflow-y-auto rounded-2xl bg-[#063A2C] border border-amber-300/45 p-4 shadow-2xl">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Luật chơi Gin Rummy 10 Lá"
+          onClick={() => setShowRules(false)}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/75 p-3"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-md max-h-[92dvh] overflow-y-auto rounded-2xl bg-[#063A2C] border border-amber-300/45 p-4 shadow-2xl"
+          >
             <div className="flex items-center justify-between pb-2 border-b border-emerald-300/20">
               <h3 className="text-sm font-black text-amber-100">🃏 Luật Chơi Gin Rummy 10 Lá</h3>
               <button
                 type="button"
                 onClick={() => setShowRules(false)}
+                aria-label="Đóng luật chơi Gin Rummy 10 Lá"
                 className="rounded-lg bg-white/10 p-1 text-white/80 hover:bg-white/20 cursor-pointer"
               >
                 <X className="h-4 w-4" />
@@ -1034,6 +1124,7 @@ export function GinRummyGame({
             <button
               type="button"
               onClick={() => setShowRules(false)}
+              aria-label="Đã hiểu luật chơi Gin Rummy và quay lại bàn"
               className="mt-3 w-full rounded-xl bg-gradient-to-r from-amber-300 to-emerald-300 py-2 text-xs font-black text-slate-950 hover:brightness-110 cursor-pointer"
             >
               Đã hiểu — Vào sòng Gin Rummy! 🃏

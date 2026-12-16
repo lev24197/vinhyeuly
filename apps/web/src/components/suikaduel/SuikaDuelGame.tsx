@@ -725,6 +725,13 @@ export function SuikaDuelGame({
 
   // Floating reactions listener
   const lastReactionIdRef = useRef<string | null>(null);
+  const copiedTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (copiedTimerRef.current !== null) window.clearTimeout(copiedTimerRef.current);
+    };
+  }, []);
   useEffect(() => {
     const reactions = snapshot.recentReactions;
     if (!reactions || reactions.length === 0) return;
@@ -829,9 +836,22 @@ export function SuikaDuelGame({
     sim.aimX = clamp(sim.aimX + deltaPx, r + 4, MAIN_W - r - 4);
   }, []);
 
-  // Keyboard controls (Arrow / A-D / Space / Enter)
+  // Keyboard controls (Escape closes modals; Arrow / A-D / Space / Enter)
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        if (showRules) {
+          e.preventDefault();
+          setShowRules(false);
+          return;
+        }
+        if (showChat) {
+          e.preventDefault();
+          setShowChat(false);
+          return;
+        }
+      }
+      if (showRules || showChat) return;
       const target = e.target as HTMLElement | null;
       if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA')) return;
       if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') {
@@ -856,7 +876,7 @@ export function SuikaDuelGame({
       window.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('keyup', onKeyUp);
     };
-  }, [performPlayerDrop]);
+  }, [performPlayerDrop, showRules, showChat]);
 
   // Responsive Canvas 2D DPR sizing clamped to real CSS rect via ResizeObserver
   useEffect(() => {
@@ -1463,7 +1483,11 @@ export function SuikaDuelGame({
     const url = buildInviteUrl(snapshot.roomCode, mode, customServerUrl);
     navigator.clipboard?.writeText(url).catch(() => {});
     setCopiedInvite(true);
-    window.setTimeout(() => setCopiedInvite(false), 1800);
+    if (copiedTimerRef.current !== null) window.clearTimeout(copiedTimerRef.current);
+    copiedTimerRef.current = window.setTimeout(() => {
+      copiedTimerRef.current = null;
+      setCopiedInvite(false);
+    }, 1800);
   }, [snapshot.roomCode, mode, customServerUrl]);
 
   const handleSendChatSubmit = useCallback(
@@ -1501,6 +1525,7 @@ export function SuikaDuelGame({
             onClick={() => void onBackToLobby()}
             className="inline-flex items-center gap-1 rounded-lg bg-white/10 px-2 py-1 text-[11px] font-bold text-white hover:bg-white/20 active:scale-95 transition"
             title="Về sảnh phòng"
+            aria-label="Quay về sảnh phòng"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             <span className="hidden sm:inline">Sảnh</span>
@@ -1510,6 +1535,7 @@ export function SuikaDuelGame({
             onClick={onLeave}
             className="inline-flex items-center justify-center rounded-lg bg-white/10 p-1 text-white/85 hover:bg-white/20 active:scale-95 transition"
             title="Trang chủ"
+            aria-label="Thoát về trang chủ"
           >
             <Home className="h-3.5 w-3.5" />
           </button>
@@ -1545,6 +1571,7 @@ export function SuikaDuelGame({
               onClick={handleCopyInvite}
               className="inline-flex items-center gap-1 rounded-lg bg-white/10 px-2 py-1 text-[11px] font-bold text-white hover:bg-white/20 transition"
               title="Sao chép link mời"
+              aria-label="Sao chép link mời bạn chơi"
             >
               {copiedInvite ? <Check className="h-3.5 w-3.5 text-emerald-300" /> : <Link2 className="h-3.5 w-3.5" />}
             </button>
@@ -1554,6 +1581,7 @@ export function SuikaDuelGame({
             onClick={() => setShowRules(true)}
             className="inline-flex items-center justify-center rounded-lg bg-white/10 p-1 text-white/90 hover:bg-white/20 transition"
             title="Luật chơi"
+            aria-label="Luật chơi Ghép Hoa Quả Suika"
           >
             <HelpCircle className="h-3.5 w-3.5" />
           </button>
@@ -1561,7 +1589,8 @@ export function SuikaDuelGame({
             type="button"
             onClick={toggleFullscreen}
             className="inline-flex items-center justify-center rounded-lg bg-white/10 p-1 text-white/90 hover:bg-white/20 transition"
-            title="Toàn màn hình"
+            title={isFullscreen ? 'Thoát toàn màn hình' : 'Toàn màn hình'}
+            aria-label={isFullscreen ? 'Thoát toàn màn hình' : 'Toàn màn hình'}
           >
             {isFullscreen ? <Minimize2 className="h-3.5 w-3.5" /> : <Maximize2 className="h-3.5 w-3.5" />}
           </button>
@@ -1570,6 +1599,7 @@ export function SuikaDuelGame({
             onClick={onToggleSound}
             className="inline-flex items-center justify-center rounded-lg bg-white/10 p-1 text-white/90 hover:bg-white/20 transition"
             title={soundEnabled ? 'Tắt âm thanh' : 'Bật âm thanh'}
+            aria-label={soundEnabled ? 'Tắt âm thanh' : 'Bật âm thanh'}
           >
             {soundEnabled ? <Volume2 className="h-3.5 w-3.5" /> : <VolumeX className="h-3.5 w-3.5 text-rose-300" />}
           </button>
@@ -1590,6 +1620,7 @@ export function SuikaDuelGame({
             onPointerMove={handleCanvasPointerMove}
             onPointerUp={handleCanvasPointerUp}
             onPointerCancel={handleCanvasPointerUp}
+            aria-label="Thùng hoa quả Ghép Suika 60fps"
             className="block touch-none cursor-crosshair rounded-xl"
           />
 
@@ -1609,7 +1640,16 @@ export function SuikaDuelGame({
 
           {/* Round Over / Game Over Overlay */}
           {state.phase !== 'playing' && (
-            <div className="absolute inset-0 z-30 flex items-center justify-center bg-slate-950/75 p-3">
+            <div
+              role="dialog"
+              aria-modal="true"
+              aria-label={
+                state.phase === 'game_over'
+                  ? 'Kết quả chung cuộc Ghép Hoa Quả Suika'
+                  : `Kết quả ván ${state.roundNumber} Ghép Hoa Quả Suika`
+              }
+              className="absolute inset-0 z-30 flex items-center justify-center bg-slate-950/75 p-3"
+            >
               <div className="w-full max-w-xs rounded-2xl bg-[#2D1810] border-2 border-amber-300/50 p-4 text-center shadow-2xl">
                 <div className="text-3xl mb-1">
                   {state.phase === 'game_over' ? '🏆' : '🍉'}
@@ -1640,6 +1680,7 @@ export function SuikaDuelGame({
                   {state.phase === 'round_over' ? (
                     <button
                       type="button"
+                      aria-label="Chơi ván tiếp theo"
                       onClick={() =>
                         void onAction({ type: 'NEXT_ROUND', playerId: myPlayer?.id ?? myPlayerId })
                       }
@@ -1651,6 +1692,7 @@ export function SuikaDuelGame({
                   ) : (
                     <button
                       type="button"
+                      aria-label="Chơi lại trận Suika mới"
                       onClick={() =>
                         void onAction({ type: 'REMATCH', playerId: myPlayer?.id ?? myPlayerId })
                       }
@@ -1768,6 +1810,7 @@ export function SuikaDuelGame({
                 type="button"
                 onClick={performPlayerDrop}
                 disabled={state.phase !== 'playing'}
+                aria-label={`Thả quả ${heldDef.name} xuống thùng`}
                 className="flex-1 h-10 inline-flex items-center justify-center gap-1 rounded-xl bg-gradient-to-r from-amber-400 via-orange-400 to-rose-400 px-2 text-xs font-black text-slate-950 shadow hover:brightness-110 active:scale-95 disabled:opacity-45 transition"
               >
                 <span>{heldDef.emoji}</span>
@@ -1807,6 +1850,7 @@ export function SuikaDuelGame({
                   onClick={() => void onSendReaction(emoji)}
                   className="flex-1 min-w-[30px] rounded-lg bg-white/10 py-0.5 text-sm hover:bg-white/20 active:scale-90 transition"
                   title={`Gửi ${emoji}`}
+                  aria-label={`Thả cảm xúc ${emoji}`}
                 >
                   {emoji}
                 </button>
@@ -1817,6 +1861,8 @@ export function SuikaDuelGame({
               <button
                 type="button"
                 onClick={() => setShowChat((v) => !v)}
+                aria-label="Mở bảng trò chuyện"
+                aria-expanded={showChat}
                 className="flex-1 inline-flex items-center justify-center gap-1 rounded-lg bg-white/10 px-2 py-1 text-[11px] font-bold text-amber-100 hover:bg-white/20 transition"
               >
                 <MessageCircleHeart className="h-3.5 w-3.5 text-rose-300" />
@@ -1829,6 +1875,7 @@ export function SuikaDuelGame({
                 }
                 className="inline-flex items-center justify-center gap-1 rounded-lg bg-amber-500/20 border border-amber-300/30 px-2.5 py-1 text-[11px] font-bold text-amber-100 hover:bg-amber-500/30 transition"
                 title="Ván mới"
+                aria-label="Bắt đầu ván mới"
               >
                 <RefreshCw className="h-3.5 w-3.5" />
                 Mới
@@ -1840,19 +1887,29 @@ export function SuikaDuelGame({
 
       {/* Compact Chat Drawer */}
       {showChat && (
-        <div className="fixed inset-0 z-40 flex items-center justify-end bg-slate-950/60 p-2">
-          <div className="flex h-full max-h-[340px] w-72 flex-col rounded-2xl bg-[#2B1710] border border-amber-300/35 p-3 shadow-2xl">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Trò chuyện Ghép Hoa Quả Suika"
+          onClick={() => setShowChat(false)}
+          className="fixed inset-0 z-40 flex items-center justify-end bg-slate-950/60 p-2"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="flex h-full max-h-[340px] w-72 flex-col rounded-2xl bg-[#2B1710] border border-amber-300/35 p-3 shadow-2xl"
+          >
             <div className="flex items-center justify-between pb-2 border-b border-amber-300/20">
               <span className="text-xs font-extrabold text-amber-100">💬 Chat Hai Đứa</span>
               <button
                 type="button"
                 onClick={() => setShowChat(false)}
+                aria-label="Đóng bảng trò chuyện"
                 className="rounded-lg bg-white/10 p-1 text-white/80 hover:bg-white/20"
               >
                 <X className="h-3.5 w-3.5" />
               </button>
             </div>
-            <div className="flex-1 overflow-y-auto py-2 space-y-1.5 text-xs">
+            <div className="flex-1 min-h-0 overflow-y-auto py-2 space-y-1.5 text-xs">
               {snapshot.chat.length === 0 ? (
                 <div className="text-center text-amber-200/60 py-6">
                   Gửi lời cổ vũ ngọt ngào cho nhau nhé! 🍉
@@ -1872,10 +1929,12 @@ export function SuikaDuelGame({
                 value={chatInput}
                 onChange={(e) => setChatInput(e.target.value)}
                 placeholder="Nhắn gì đó..."
+                aria-label="Nhập tin nhắn trò chuyện"
                 className="flex-1 rounded-lg bg-black/40 border border-amber-300/25 px-2.5 py-1.5 text-xs text-white placeholder:text-amber-200/45 focus:outline-none focus:border-amber-300"
               />
               <button
                 type="submit"
+                aria-label="Gửi tin nhắn"
                 className="rounded-lg bg-amber-400 px-2.5 text-slate-950 font-bold hover:brightness-110"
               >
                 <Send className="h-3.5 w-3.5" />
@@ -1887,13 +1946,23 @@ export function SuikaDuelGame({
 
       {/* Rules Modal */}
       {showRules && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/75 p-3">
-          <div className="w-full max-w-md max-h-[90dvh] overflow-y-auto rounded-2xl bg-[#2B1710] border border-amber-300/40 p-4 shadow-2xl">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Luật chơi Suika Đối Kháng"
+          onClick={() => setShowRules(false)}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/75 p-3"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-md max-h-[90dvh] overflow-y-auto rounded-2xl bg-[#2B1710] border border-amber-300/40 p-4 shadow-2xl"
+          >
             <div className="flex items-center justify-between pb-2 border-b border-amber-300/20">
               <h3 className="text-sm font-black text-amber-100">🍉 Luật Chơi Suika Đối Kháng</h3>
               <button
                 type="button"
                 onClick={() => setShowRules(false)}
+                aria-label="Đóng luật chơi"
                 className="rounded-lg bg-white/10 p-1 text-white/80 hover:bg-white/20"
               >
                 <X className="h-4 w-4" />
@@ -1908,6 +1977,7 @@ export function SuikaDuelGame({
             <button
               type="button"
               onClick={() => setShowRules(false)}
+              aria-label="Đã hiểu luật chơi và đóng hộp thoại"
               className="mt-3 w-full rounded-xl bg-amber-400 py-2 text-xs font-black text-slate-950 hover:brightness-110"
             >
               Đã hiểu — Vào ghép Dưa Hấu thôi! 🍉

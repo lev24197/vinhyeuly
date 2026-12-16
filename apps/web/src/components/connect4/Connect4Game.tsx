@@ -120,6 +120,8 @@ export function Connect4Game({
 
   const boardContainerRef = useRef<HTMLDivElement>(null);
   const hintTimerRef = useRef<number | null>(null);
+  const toastTimerRef = useRef<number | null>(null);
+  const copiedInviteTimerRef = useRef<number | null>(null);
   const seenReactionIds = useRef<Set<string>>(
     new Set(snapshot.recentReactions.map((r) => r.id))
   );
@@ -235,7 +237,11 @@ export function Connect4Game({
 
   const showToast = useCallback((msg: string) => {
     setToastError(msg);
-    setTimeout(() => setToastError(null), 2600);
+    if (toastTimerRef.current !== null) window.clearTimeout(toastTimerRef.current);
+    toastTimerRef.current = window.setTimeout(() => {
+      toastTimerRef.current = null;
+      setToastError(null);
+    }, 2600);
   }, []);
 
   const clearHint = useCallback(() => {
@@ -248,9 +254,9 @@ export function Connect4Game({
 
   useEffect(() => {
     return () => {
-      if (hintTimerRef.current !== null) {
-        window.clearTimeout(hintTimerRef.current);
-      }
+      if (hintTimerRef.current !== null) window.clearTimeout(hintTimerRef.current);
+      if (toastTimerRef.current !== null) window.clearTimeout(toastTimerRef.current);
+      if (copiedInviteTimerRef.current !== null) window.clearTimeout(copiedInviteTimerRef.current);
     };
   }, []);
 
@@ -327,7 +333,13 @@ export function Connect4Game({
       // ignore
     }
     setCopiedInvite(true);
-    setTimeout(() => setCopiedInvite(false), 1800);
+    if (copiedInviteTimerRef.current !== null) {
+      window.clearTimeout(copiedInviteTimerRef.current);
+    }
+    copiedInviteTimerRef.current = window.setTimeout(() => {
+      copiedInviteTimerRef.current = null;
+      setCopiedInvite(false);
+    }, 1800);
   };
 
   const handleChatSubmit = (e: React.FormEvent) => {
@@ -348,6 +360,34 @@ export function Connect4Game({
 
   const showWinModal =
     state.phase === 'game_over' && dismissedWinModalRound !== state.round;
+
+  // Keyboard accessibility: Esc closes Rules/Win modals or hint; H triggers hint
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        if (showRulesModal) {
+          setShowRulesModal(false);
+          return;
+        }
+        if (showWinModal) {
+          setDismissedWinModalRound(state.round);
+          return;
+        }
+        if (hintCol !== null) {
+          clearHint();
+          return;
+        }
+      }
+      const target = e.target as HTMLElement | null;
+      if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA')) return;
+      if ((e.key === 'h' || e.key === 'H') && isMyTurn && state.phase === 'playing' && !isSubmitting) {
+        e.preventDefault();
+        handleRequestHint();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  });
 
   return (
     <div className="relative h-[100dvh] w-full overflow-hidden flex flex-col select-none">
@@ -381,6 +421,7 @@ export function Connect4Game({
             type="button"
             onClick={onLeave}
             title="Rời phòng"
+            aria-label="Rời phòng"
             className="p-1.5 rounded-lg bg-white border border-rose-200 text-rose-600 hover:bg-rose-50 transition cursor-pointer shrink-0"
           >
             <ArrowLeft className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
@@ -413,6 +454,7 @@ export function Connect4Game({
               type="button"
               onClick={() => void handleCopyInvite()}
               title="Sao chép link mời"
+              aria-label="Sao chép link mời phòng chơi"
               className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-white border border-rose-200 text-rose-600 hover:bg-rose-50 font-extrabold text-[11px] transition cursor-pointer"
             >
               {copiedInvite ? (
@@ -428,6 +470,7 @@ export function Connect4Game({
             type="button"
             onClick={() => void handleToggleFullscreen()}
             title={isFullscreen ? 'Thoát toàn màn hình' : 'Toàn màn hình'}
+            aria-label={isFullscreen ? 'Thoát toàn màn hình' : 'Toàn màn hình'}
             className="hidden md:inline-flex p-1.5 rounded-lg bg-white border border-rose-200 text-slate-600 hover:bg-rose-50 transition cursor-pointer"
           >
             {isFullscreen ? (
@@ -441,6 +484,7 @@ export function Connect4Game({
             type="button"
             onClick={() => setShowRulesModal(true)}
             title="Luật chơi"
+            aria-label="Luật chơi Thả Xu 4 Hàng"
             className="p-1.5 rounded-lg bg-white border border-rose-200 text-slate-600 hover:bg-rose-50 transition cursor-pointer"
           >
             <HelpCircle className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
@@ -450,6 +494,7 @@ export function Connect4Game({
             type="button"
             onClick={onToggleSound}
             title={soundEnabled ? 'Tắt âm thanh' : 'Bật âm thanh'}
+            aria-label={soundEnabled ? 'Tắt âm thanh' : 'Bật âm thanh'}
             className="p-1.5 rounded-lg bg-white border border-rose-200 text-rose-600 hover:bg-rose-50 transition cursor-pointer"
           >
             {soundEnabled ? (
@@ -463,7 +508,11 @@ export function Connect4Game({
 
       {/* Error Toast */}
       {toastError && (
-        <div className="fixed top-12 left-1/2 -translate-x-1/2 z-50 px-3.5 py-1.5 rounded-2xl bg-red-600 text-white font-extrabold text-xs shadow-xl animate-pop-in">
+        <div
+          role="status"
+          aria-live="polite"
+          className="fixed top-12 left-1/2 -translate-x-1/2 z-50 px-3.5 py-1.5 rounded-2xl bg-red-600 text-white font-extrabold text-xs shadow-xl animate-pop-in"
+        >
           ⚠️ {toastError}
         </div>
       )}
@@ -703,6 +752,7 @@ export function Connect4Game({
                   disabled={isSubmitting}
                   onClick={handleRequestHint}
                   title="Gợi ý cột thả xu tốt nhất"
+                  aria-label="Gợi ý cột thả xu tốt nhất"
                   className="inline-flex items-center gap-0.5 px-2 py-1 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-black text-[10px] sm:text-[11px] transition cursor-pointer shrink-0"
                 >
                   <Lightbulb className="w-3 h-3 text-amber-200" />
@@ -719,6 +769,7 @@ export function Connect4Game({
                   })
                 }
                 title="Chơi ván mới"
+                aria-label="Chơi ván Thả Xu 4 Hàng mới"
                 className="arcade-btn-3d inline-flex items-center gap-1 px-1.5 min-[740px]:px-2 py-1 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 font-black text-[10px] sm:text-[11px] transition cursor-pointer shrink-0 whitespace-nowrap"
               >
                 <RotateCcw className="w-3 h-3" />
@@ -783,6 +834,7 @@ export function Connect4Game({
                   type="button"
                   onClick={() => void onSendReaction(em)}
                   title={`Thả ${em}`}
+                  aria-label={`Thả biểu cảm ${em}`}
                   className="text-sm sm:text-base hover:scale-125 active:scale-90 transition cursor-pointer"
                 >
                   {em}
@@ -790,9 +842,12 @@ export function Connect4Game({
               ))}
             </div>
 
-            <div className="grid grid-cols-2 border-b border-rose-100 text-[10px] sm:text-[11px] font-extrabold shrink-0">
+            <div role="tablist" aria-label="Chuyển đổi trò chuyện và nhật ký" className="grid grid-cols-2 border-b border-rose-100 text-[10px] sm:text-[11px] font-extrabold shrink-0">
               <button
                 type="button"
+                role="tab"
+                aria-selected={rightTab === 'chat'}
+                aria-label="Mở khung trò chuyện"
                 onClick={() => setRightTab('chat')}
                 className={`py-1 flex items-center justify-center gap-1 cursor-pointer ${
                   rightTab === 'chat'
@@ -805,6 +860,9 @@ export function Connect4Game({
               </button>
               <button
                 type="button"
+                role="tab"
+                aria-selected={rightTab === 'logs'}
+                aria-label="Xem nhật ký ván đấu"
                 onClick={() => setRightTab('logs')}
                 className={`py-1 flex items-center justify-center gap-1 cursor-pointer ${
                   rightTab === 'logs'
@@ -861,11 +919,13 @@ export function Connect4Game({
                     value={chatInput}
                     onChange={(e) => setChatInput(e.target.value)}
                     placeholder="Nhắn tin..."
+                    aria-label="Nhập tin nhắn trò chuyện"
                     maxLength={200}
                     className="flex-1 min-w-0 px-2 py-1 rounded-lg bg-[#FFF8F3] border border-rose-200 text-[11px] font-bold focus:outline-none focus:border-rose-400"
                   />
                   <button
                     type="submit"
+                    aria-label="Gửi tin nhắn"
                     className="px-2 py-1 rounded-lg bg-rose-500 hover:bg-rose-600 text-white transition cursor-pointer shrink-0"
                   >
                     <Send className="w-3 h-3" />
@@ -891,8 +951,17 @@ export function Connect4Game({
 
       {/* GAME OVER CELEBRATION MODAL */}
       {showWinModal && (
-        <div className="fixed inset-0 z-50 bg-[#2D1B2E]/72 flex items-center justify-center p-2.5 sm:p-4">
-          <div className="bg-white rounded-3xl max-w-md w-full max-h-[92dvh] overflow-y-auto p-4 sm:p-6 text-center shadow-2xl border-4 border-amber-200 animate-pop-in space-y-3 sm:space-y-4">
+        <div
+          className="fixed inset-0 z-50 bg-[#2D1B2E]/72 flex items-center justify-center p-2.5 sm:p-4"
+          onClick={() => setDismissedWinModalRound(state.round)}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Kết quả ván Thả Xu 4 Hàng"
+            onClick={(e) => e.stopPropagation()}
+            className="bg-white rounded-3xl max-w-md w-full max-h-[92dvh] overflow-y-auto p-4 sm:p-6 text-center shadow-2xl border-4 border-amber-200 animate-pop-in space-y-3 sm:space-y-4"
+          >
             <div className="flex items-center justify-center gap-3">
               <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-amber-300 to-rose-400 flex items-center justify-center text-white shadow-lg shrink-0">
                 <Trophy className="w-7 h-7 sm:w-8 sm:h-8" />
@@ -945,6 +1014,7 @@ export function Connect4Game({
                     playerId: actingPlayerId,
                   })
                 }
+                aria-label="Chơi ván Thả Xu 4 Hàng mới"
                 className="flex-1 min-w-[130px] py-2.5 rounded-2xl bg-gradient-to-r from-[#FF6B8B] to-[#FF8E72] hover:brightness-105 text-white font-black text-xs sm:text-sm shadow-md flex items-center justify-center gap-1.5 cursor-pointer"
               >
                 <RotateCcw className="w-4 h-4" />
@@ -954,6 +1024,7 @@ export function Connect4Game({
               <button
                 type="button"
                 onClick={() => setDismissedWinModalRound(state.round)}
+                aria-label="Đóng hộp thoại để xem bàn cờ"
                 className="px-3 py-2.5 rounded-2xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-black text-xs sm:text-sm flex items-center justify-center gap-1 cursor-pointer"
               >
                 <Eye className="w-3.5 h-3.5" />
@@ -964,6 +1035,7 @@ export function Connect4Game({
                 <button
                   type="button"
                   onClick={() => void onBackToLobby()}
+                  aria-label="Quay về sảnh chờ"
                   className="px-3 py-2.5 rounded-2xl bg-amber-50 hover:bg-amber-100 text-amber-800 font-black text-xs sm:text-sm flex items-center justify-center gap-1 cursor-pointer"
                 >
                   <Home className="w-3.5 h-3.5" />
@@ -982,6 +1054,9 @@ export function Connect4Game({
           onClick={() => setShowRulesModal(false)}
         >
           <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Luật Thả Xu 4 Hàng"
             onClick={(e) => e.stopPropagation()}
             className="bg-white rounded-3xl max-w-lg w-full max-h-[88dvh] overflow-y-auto p-5 shadow-2xl border-2 border-rose-200 space-y-3 animate-pop-in"
           >
@@ -992,7 +1067,7 @@ export function Connect4Game({
               <button
                 type="button"
                 onClick={() => setShowRulesModal(false)}
-                aria-label="Đóng"
+                aria-label="Đóng luật chơi Thả Xu 4 Hàng"
                 className="p-1.5 rounded-xl hover:bg-rose-50 cursor-pointer"
               >
                 <X className="w-4 h-4" />

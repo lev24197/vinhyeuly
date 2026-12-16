@@ -286,6 +286,22 @@ export function Crazy8Game({
     return () => document.removeEventListener('fullscreenchange', onFsChange);
   }, []);
 
+  // Escape dismissal for Rules modal, Wild-8 suit picker, and Chat drawer
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      if (showRules) {
+        setShowRules(false);
+      } else if (pendingWildCard) {
+        setPendingWildCard(null);
+      } else if (showChat) {
+        setShowChat(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [showRules, pendingWildCard, showChat]);
+
   const toggleFullscreen = () => {
     if (!document.fullscreenElement) {
       void document.documentElement.requestFullscreen?.().catch(() => undefined);
@@ -403,6 +419,7 @@ export function Crazy8Game({
             onClick={() => setShowRules(true)}
             className="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white cursor-pointer"
             title="Luật chơi"
+            aria-label="Mở luật chơi Bài Tám Điên"
           >
             <HelpCircle className="w-3.5 h-3.5" />
           </button>
@@ -412,6 +429,8 @@ export function Crazy8Game({
               onClick={() => setShowChat((v) => !v)}
               className="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white cursor-pointer"
               title="Trò chuyện"
+              aria-label={showChat ? 'Đóng khung trò chuyện' : 'Mở khung trò chuyện'}
+              aria-expanded={showChat}
             >
               <MessageCircle className="w-3.5 h-3.5" />
             </button>
@@ -422,6 +441,7 @@ export function Crazy8Game({
               onClick={onToggleSound}
               className="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white cursor-pointer"
               title={soundEnabled ? 'Tắt âm thanh' : 'Bật âm thanh'}
+              aria-label={soundEnabled ? 'Tắt âm thanh' : 'Bật âm thanh'}
             >
               {soundEnabled ? <Volume2 className="w-3.5 h-3.5" /> : <VolumeX className="w-3.5 h-3.5" />}
             </button>
@@ -430,7 +450,8 @@ export function Crazy8Game({
             type="button"
             onClick={toggleFullscreen}
             className="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white cursor-pointer"
-            title="Toàn màn hình"
+            title={isFullscreen ? 'Thoát toàn màn hình' : 'Toàn màn hình'}
+            aria-label={isFullscreen ? 'Thoát toàn màn hình' : 'Bật toàn màn hình'}
           >
             {isFullscreen ? <Minimize2 className="w-3.5 h-3.5" /> : <Maximize2 className="w-3.5 h-3.5" />}
           </button>
@@ -494,6 +515,8 @@ export function Crazy8Game({
           {calloutRibbon && (
             <div
               key={calloutRibbon.id}
+              role="status"
+              aria-live="polite"
               className={`pointer-events-none absolute bottom-2 left-1/2 -translate-x-1/2 z-30 anim-tile-pop px-4 py-1 rounded-full font-black text-xs sm:text-sm tracking-wide border shadow-xl whitespace-nowrap ${
                 calloutRibbon.tone === 'rose'
                   ? 'bg-gradient-to-r from-rose-600 to-orange-600 text-white border-rose-200'
@@ -519,7 +542,11 @@ export function Crazy8Game({
                       : 'hover:scale-105 active:scale-95 cursor-pointer'
                     : 'opacity-85 cursor-default'
                 }`}
-                aria-label="Rút bài từ nọc"
+                aria-label={
+                  state.pendingDraw > 0
+                    ? `Rút phạt ${state.pendingDraw} lá từ nọc (${state.drawPile.length} lá còn lại)`
+                    : `Rút 1 lá từ nọc (${state.drawPile.length} lá còn lại)`
+                }
               >
                 <PlayingCardV3
                   rank="8"
@@ -598,6 +625,11 @@ export function Crazy8Game({
                 <button
                   type="button"
                   onClick={handleDraw}
+                  aria-label={
+                    state.pendingDraw > 0
+                      ? `Nhận phạt rút ${state.pendingDraw} lá`
+                      : 'Rút 1 lá từ nọc'
+                  }
                   className={`arcade-btn-3d mt-0.5 px-3 py-1 [@media(min-height:520px)]:px-4 [@media(min-height:520px)]:py-1.5 rounded-xl font-black text-[11px] [@media(min-height:520px)]:text-xs cursor-pointer ${
                     state.pendingDraw > 0
                       ? 'bg-gradient-to-b from-rose-400 to-rose-600 text-white'
@@ -625,7 +657,11 @@ export function Crazy8Game({
         >
           {/* On-Demand Smart Hint Toast — docked cleanly just above hand strip */}
           {hintToast && (
-            <div className="pointer-events-none absolute -top-8 left-1/2 -translate-x-1/2 z-30 px-3.5 py-1 rounded-2xl bg-slate-950/95 border border-amber-300/85 text-amber-100 font-black text-[11px] sm:text-xs shadow-xl anim-tile-pop max-w-[92vw] truncate">
+            <div
+              role="status"
+              aria-live="polite"
+              className="pointer-events-none absolute -top-8 left-1/2 -translate-x-1/2 z-30 px-3.5 py-1 rounded-2xl bg-slate-950/95 border border-amber-300/85 text-amber-100 font-black text-[11px] sm:text-xs shadow-xl anim-tile-pop max-w-[92vw] truncate"
+            >
               {hintToast}
             </div>
           )}
@@ -649,6 +685,7 @@ export function Crazy8Game({
                     type="button"
                     onClick={handleSmartHint}
                     title="Gợi ý lá bài tối ưu"
+                    aria-label="Gợi ý nước đi Bài Tám Điên tối ưu"
                     className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-300 hover:bg-amber-200 text-slate-950 text-[10px] sm:text-xs font-black shadow-xs active:scale-95 transition cursor-pointer shrink-0"
                   >
                     <Lightbulb className="w-3 h-3 text-amber-800 shrink-0" />
@@ -711,8 +748,17 @@ export function Crazy8Game({
 
       {/* Fixed z-50 Wild 8 Suit Picker Modal (never clips on 390px height!) */}
       {pendingWildCard && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/85 p-3">
-          <div className="w-full max-w-sm rounded-3xl bg-slate-950/96 border border-amber-300/60 p-4 text-center shadow-2xl space-y-3">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Chọn chất mới cho lá 8 Điên"
+          onClick={() => setPendingWildCard(null)}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/85 p-3"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-sm max-h-[92dvh] overflow-y-auto rounded-3xl bg-slate-950/96 border border-amber-300/60 p-4 text-center shadow-2xl space-y-3"
+          >
             <div className="flex items-center justify-between">
               <span className="inline-flex items-center gap-1.5 font-black text-sm text-amber-200">
                 <Sparkles className="w-4 h-4" /> Lá 8 Điên — Chọn Chất Mới!
@@ -720,6 +766,7 @@ export function Crazy8Game({
               <button
                 type="button"
                 onClick={() => setPendingWildCard(null)}
+                aria-label="Đóng chọn chất lá 8 Điên"
                 className="p-1 rounded-lg bg-white/10 hover:bg-white/20 cursor-pointer"
               >
                 <X className="w-4 h-4" />
@@ -733,6 +780,7 @@ export function Crazy8Game({
                     key={suit}
                     type="button"
                     onClick={() => handlePickWildSuit(suit)}
+                    aria-label={`Đổi sang chất ${meta.name}`}
                     className={`arcade-btn-3d py-3 rounded-2xl bg-gradient-to-b border-2 font-black text-base flex items-center justify-center gap-2 cursor-pointer ${meta.btnClass} ${
                       hintWildSuit === suit ? 'ring-4 ring-amber-300 animate-pulse' : ''
                     }`}
@@ -752,15 +800,24 @@ export function Crazy8Game({
 
       {/* Error Toast */}
       {errorToast && (
-        <div className="fixed top-12 left-1/2 -translate-x-1/2 z-50 px-4 py-1.5 rounded-full bg-rose-600 text-white text-xs font-extrabold shadow-lg">
+        <div
+          role="status"
+          aria-live="polite"
+          className="fixed top-12 left-1/2 -translate-x-1/2 z-50 px-4 py-1.5 rounded-full bg-rose-600 text-white text-xs font-extrabold shadow-lg"
+        >
           {errorToast}
         </div>
       )}
 
       {/* Centered Game Over Modal */}
       {state.phase === 'game_over' && (
-        <div className="fixed inset-0 z-40 flex items-center justify-center bg-slate-950/82 p-3">
-          <div className="w-full max-w-md rounded-3xl bg-slate-950/96 border border-fuchsia-300/50 p-4 [@media(min-height:520px)]:p-6 text-center shadow-2xl space-y-3">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Kết quả ván Bài Tám Điên"
+          className="fixed inset-0 z-40 flex items-center justify-center bg-slate-950/82 p-3"
+        >
+          <div className="w-full max-w-md max-h-[92dvh] overflow-y-auto rounded-3xl bg-slate-950/96 border border-fuchsia-300/50 p-4 [@media(min-height:520px)]:p-6 text-center shadow-2xl space-y-3">
             <div className="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-fuchsia-400/25 border border-fuchsia-300/60 text-amber-200 mx-auto">
               <Trophy className="w-6 h-6" />
             </div>
@@ -789,6 +846,7 @@ export function Crazy8Game({
             <div className="flex items-center justify-center gap-2 pt-1">
               <button
                 type="button"
+                aria-label="Chơi ván Bài Tám Điên tiếp theo"
                 onClick={() => void dispatchAction({ type: 'next_round', playerId: myPlayerId })}
                 className="arcade-btn-3d inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-b from-amber-300 to-orange-500 text-amber-950 font-black text-xs sm:text-sm cursor-pointer"
               >
@@ -797,6 +855,7 @@ export function Crazy8Game({
               {isHost && onBackToLobby && (
                 <button
                   type="button"
+                  aria-label="Quay lại sảnh đổi trò chơi"
                   onClick={() => void onBackToLobby()}
                   className="px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white font-bold text-xs sm:text-sm cursor-pointer"
                 >
@@ -810,13 +869,23 @@ export function Crazy8Game({
 
       {/* Rules Modal */}
       {showRules && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/85 p-3">
-          <div className="w-full max-w-md rounded-3xl bg-slate-950/96 border border-white/20 p-4 space-y-2.5 text-left">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Luật chơi Bài Tám Điên (Crazy Eights)"
+          onClick={() => setShowRules(false)}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/85 p-3"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-md max-h-[92dvh] overflow-y-auto rounded-3xl bg-slate-950/96 border border-white/20 p-4 space-y-2.5 text-left"
+          >
             <div className="flex items-center justify-between">
               <h3 className="font-black text-base text-fuchsia-200">🎱 Luật Bài Tám Điên (Crazy Eights)</h3>
               <button
                 type="button"
                 onClick={() => setShowRules(false)}
+                aria-label="Đóng luật chơi Bài Tám Điên"
                 className="p-1 rounded-lg bg-white/10 hover:bg-white/20 cursor-pointer"
               >
                 <X className="w-4 h-4" />
@@ -835,12 +904,18 @@ export function Crazy8Game({
 
       {/* Chat Drawer */}
       {showChat && onSendChat && (
-        <div className="fixed right-2 top-11 bottom-2 w-64 sm:w-72 z-40 rounded-2xl bg-slate-950/96 border border-white/20 flex flex-col overflow-hidden shadow-2xl">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Trò chuyện Bài Tám Điên"
+          className="fixed right-2 top-11 bottom-2 w-64 sm:w-72 z-40 rounded-2xl bg-slate-950/96 border border-white/20 flex flex-col overflow-hidden shadow-2xl"
+        >
           <div className="flex items-center justify-between px-3 py-2 border-b border-white/15">
             <span className="text-xs font-black text-fuchsia-100">💬 Trò chuyện</span>
             <button
               type="button"
               onClick={() => setShowChat(false)}
+              aria-label="Đóng trò chuyện"
               className="p-1 rounded-lg hover:bg-white/15 cursor-pointer"
             >
               <X className="w-3.5 h-3.5" />
@@ -852,6 +927,7 @@ export function Crazy8Game({
                 <button
                   key={emoji}
                   type="button"
+                  aria-label={`Thả cảm xúc ${emoji}`}
                   onClick={() => {
                     soundManager.playReaction();
                     void onSendReaction(emoji);
@@ -880,10 +956,12 @@ export function Crazy8Game({
               value={chatInput}
               onChange={(e) => setChatInput(e.target.value)}
               placeholder="Nhắn gì đó..."
+              aria-label="Nhập tin nhắn trò chuyện"
               className="flex-1 min-w-0 px-2.5 py-1.5 rounded-xl bg-slate-900/70 border border-white/15 text-xs text-white placeholder:text-white/45 focus:outline-none focus:border-fuchsia-300"
             />
             <button
               type="submit"
+              aria-label="Gửi tin nhắn"
               className="p-1.5 rounded-xl bg-fuchsia-400 text-slate-950 font-black cursor-pointer"
             >
               <Send className="w-3.5 h-3.5" />

@@ -227,6 +227,38 @@ export function OAnQuanGame({
     return () => document.removeEventListener('fullscreenchange', onFsChange);
   }, []);
 
+  // Keyboard accessibility: Esc closes Rules/Chat/selection/hint; H triggers on-demand hint
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        if (showRules) {
+          setShowRules(false);
+          return;
+        }
+        if (showChat) {
+          setShowChat(false);
+          return;
+        }
+        if (selectedCell !== null) {
+          setSelectedCell(null);
+          return;
+        }
+        if (hintMove) {
+          setHintMove(null);
+          return;
+        }
+      }
+      const target = e.target as HTMLElement | null;
+      if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA')) return;
+      if ((e.key === 'h' || e.key === 'H') && isMyTurn && state.phase === 'playing') {
+        e.preventDefault();
+        handleRequestHint();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  });
+
   const toggleFullscreen = () => {
     if (!document.fullscreenElement) {
       void document.documentElement.requestFullscreen?.().catch(() => undefined);
@@ -514,6 +546,7 @@ export function OAnQuanGame({
             onClick={() => setShowRules(true)}
             className="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white cursor-pointer"
             title="Luật chơi"
+            aria-label="Luật chơi Ô Ăn Quan"
           >
             <HelpCircle className="w-3.5 h-3.5" />
           </button>
@@ -523,6 +556,7 @@ export function OAnQuanGame({
               onClick={() => setShowChat((v) => !v)}
               className="relative p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white cursor-pointer"
               title="Trò chuyện"
+              aria-label="Mở khung trò chuyện Ô Ăn Quan"
             >
               <MessageCircle className="w-3.5 h-3.5" />
             </button>
@@ -533,6 +567,7 @@ export function OAnQuanGame({
               onClick={onToggleSound}
               className="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white cursor-pointer"
               title={soundEnabled ? 'Tắt âm thanh' : 'Bật âm thanh'}
+              aria-label={soundEnabled ? 'Tắt âm thanh' : 'Bật âm thanh'}
             >
               {soundEnabled ? <Volume2 className="w-3.5 h-3.5" /> : <VolumeX className="w-3.5 h-3.5" />}
             </button>
@@ -542,6 +577,7 @@ export function OAnQuanGame({
             onClick={toggleFullscreen}
             className="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white cursor-pointer"
             title="Toàn màn hình"
+            aria-label={isFullscreen ? 'Thoát toàn màn hình' : 'Toàn màn hình'}
           >
             {isFullscreen ? <Minimize2 className="w-3.5 h-3.5" /> : <Maximize2 className="w-3.5 h-3.5" />}
           </button>
@@ -597,7 +633,11 @@ export function OAnQuanGame({
 
           {/* Floating Hint Toast (opaque, zero blur) */}
           {hintMove && (
-            <div className="pointer-events-none absolute top-1 left-1/2 -translate-x-1/2 z-30 px-3 py-1 rounded-full bg-emerald-950/95 border border-emerald-400/80 text-emerald-100 text-[11px] font-extrabold shadow-lg whitespace-nowrap">
+            <div
+              role="status"
+              aria-live="polite"
+              className="pointer-events-none absolute top-1 left-1/2 -translate-x-1/2 z-30 px-3 py-1 rounded-full bg-emerald-950/95 border border-emerald-400/80 text-emerald-100 text-[11px] font-extrabold shadow-lg whitespace-nowrap"
+            >
               {hintMove.label}
             </div>
           )}
@@ -608,6 +648,7 @@ export function OAnQuanGame({
               <button
                 type="button"
                 onClick={() => handleSow('left')}
+                aria-label="Rải quân sang trái"
                 className={`arcade-btn-3d inline-flex items-center gap-1.5 px-3.5 py-1.5 [@media(min-height:520px)]:px-5 [@media(min-height:520px)]:py-2.5 rounded-xl bg-gradient-to-b from-amber-400 to-orange-500 text-amber-950 font-black text-xs [@media(min-height:520px)]:text-sm cursor-pointer ${
                   hintMove?.cellIndex === selectedCell && hintMove.visualSide === 'left'
                     ? 'ring-2 ring-emerald-200 shadow-[0_0_18px_rgba(52,211,153,0.95)] animate-pulse'
@@ -622,6 +663,7 @@ export function OAnQuanGame({
               <button
                 type="button"
                 onClick={() => handleSow('right')}
+                aria-label="Rải quân sang phải"
                 className={`arcade-btn-3d inline-flex items-center gap-1.5 px-3.5 py-1.5 [@media(min-height:520px)]:px-5 [@media(min-height:520px)]:py-2.5 rounded-xl bg-gradient-to-b from-emerald-400 to-teal-600 text-white font-black text-xs [@media(min-height:520px)]:text-sm cursor-pointer ${
                   hintMove?.cellIndex === selectedCell && hintMove.visualSide === 'right'
                     ? 'ring-2 ring-emerald-100 shadow-[0_0_18px_rgba(52,211,153,0.95)] animate-pulse'
@@ -656,6 +698,7 @@ export function OAnQuanGame({
             <button
               type="button"
               onClick={handleRequestHint}
+              aria-label="Gợi ý nước đi Ô Ăn Quan tốt nhất"
               className="shrink-0 h-8 sm:h-9 px-3 rounded-xl bg-emerald-600/90 hover:bg-emerald-500 border border-emerald-300/70 text-white text-xs font-black inline-flex items-center gap-1 shadow active:scale-95 transition cursor-pointer"
             >
               <span>💡 Gợi ý</span>
@@ -673,7 +716,11 @@ export function OAnQuanGame({
 
       {/* Toast */}
       {errorToast && (
-        <div className="fixed top-12 left-1/2 -translate-x-1/2 z-50 px-4 py-1.5 rounded-full bg-rose-600 text-white text-xs font-extrabold shadow-lg">
+        <div
+          role="status"
+          aria-live="polite"
+          className="fixed top-12 left-1/2 -translate-x-1/2 z-50 px-4 py-1.5 rounded-full bg-rose-600 text-white text-xs font-extrabold shadow-lg"
+        >
           {errorToast}
         </div>
       )}
@@ -681,7 +728,12 @@ export function OAnQuanGame({
       {/* Game Over Modal (centered, clear of bottom-right Dare Wheel pill) */}
       {state.phase === 'game_over' && (
         <div className="fixed inset-0 z-40 flex items-center justify-center bg-slate-950/78 p-3">
-          <div className="w-full max-w-md rounded-3xl bg-slate-950/96 border border-amber-300/50 p-4 [@media(min-height:520px)]:p-6 text-center shadow-2xl space-y-3">
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Kết quả ván Ô Ăn Quan"
+            className="w-full max-w-md max-h-[92dvh] overflow-y-auto rounded-3xl bg-slate-950/96 border border-amber-300/50 p-4 [@media(min-height:520px)]:p-6 text-center shadow-2xl space-y-3"
+          >
             <div className="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-amber-400/25 border border-amber-300/60 text-amber-200 mx-auto">
               <Trophy className="w-6 h-6" />
             </div>
@@ -711,6 +763,7 @@ export function OAnQuanGame({
               <button
                 type="button"
                 onClick={() => void dispatchAction({ type: 'next_round', playerId: myPlayerId })}
+                aria-label="Chơi ván Ô Ăn Quan tiếp theo"
                 className="arcade-btn-3d inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-b from-amber-400 to-orange-500 text-amber-950 font-black text-xs sm:text-sm cursor-pointer"
               >
                 <RotateCcw className="w-4 h-4" /> Ván Tiếp Theo
@@ -719,6 +772,7 @@ export function OAnQuanGame({
                 <button
                   type="button"
                   onClick={() => void onBackToLobby()}
+                  aria-label="Quay về sảnh để đổi trò chơi"
                   className="px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white font-bold text-xs sm:text-sm cursor-pointer"
                 >
                   Đổi Game
@@ -731,13 +785,23 @@ export function OAnQuanGame({
 
       {/* Rules Modal */}
       {showRules && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-3">
-          <div className="w-full max-w-md rounded-3xl bg-slate-950/96 border border-white/20 p-4 space-y-2.5 text-left shadow-2xl">
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-3"
+          onClick={() => setShowRules(false)}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Luật chơi Ô Ăn Quan"
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-md max-h-[90dvh] overflow-y-auto rounded-3xl bg-slate-950/96 border border-white/20 p-4 space-y-2.5 text-left shadow-2xl"
+          >
             <div className="flex items-center justify-between">
               <h3 className="font-black text-base text-amber-200">💎 Luật Chơi Ô Ăn Quan</h3>
               <button
                 type="button"
                 onClick={() => setShowRules(false)}
+                aria-label="Đóng luật chơi Ô Ăn Quan"
                 className="p-1 rounded-lg bg-white/10 hover:bg-white/20 cursor-pointer"
               >
                 <X className="w-4 h-4" />
@@ -756,12 +820,18 @@ export function OAnQuanGame({
 
       {/* Slide-over Chat Drawer */}
       {showChat && onSendChat && (
-        <div className="fixed right-2 top-11 bottom-2 w-64 sm:w-72 z-40 rounded-2xl bg-slate-950/96 border border-white/20 flex flex-col overflow-hidden shadow-2xl">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Khung trò chuyện Ô Ăn Quan"
+          className="fixed right-2 top-11 bottom-2 w-64 sm:w-72 z-40 rounded-2xl bg-slate-950/96 border border-white/20 flex flex-col overflow-hidden shadow-2xl"
+        >
           <div className="flex items-center justify-between px-3 py-2 border-b border-white/15">
             <span className="text-xs font-black text-amber-100">💬 Trò chuyện</span>
             <button
               type="button"
               onClick={() => setShowChat(false)}
+              aria-label="Đóng khung trò chuyện"
               className="p-1 rounded-lg hover:bg-white/15 cursor-pointer"
             >
               <X className="w-3.5 h-3.5" />
@@ -777,6 +847,7 @@ export function OAnQuanGame({
                     soundManager.playReaction();
                     void onSendReaction(emoji);
                   }}
+                  aria-label={`Thả biểu cảm ${emoji}`}
                   className="text-base hover:scale-125 transition-transform cursor-pointer"
                 >
                   {emoji}
@@ -801,10 +872,12 @@ export function OAnQuanGame({
               value={chatInput}
               onChange={(e) => setChatInput(e.target.value)}
               placeholder="Nhắn gì đó..."
+              aria-label="Nhập tin nhắn trò chuyện"
               className="flex-1 min-w-0 px-2.5 py-1.5 rounded-xl bg-slate-900/70 border border-white/15 text-xs text-white placeholder:text-white/45 focus:outline-none focus:border-amber-300"
             />
             <button
               type="submit"
+              aria-label="Gửi tin nhắn"
               className="p-1.5 rounded-xl bg-amber-400 text-amber-950 font-black cursor-pointer"
             >
               <Send className="w-3.5 h-3.5" />

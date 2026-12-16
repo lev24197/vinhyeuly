@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import {
   BOARD_TILES,
   COLOR_GROUP_META,
@@ -29,6 +30,17 @@ export function PropertyModal({
   onAction,
   onClose,
 }: PropertyModalProps) {
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [onClose]);
+
   const tile = BOARD_TILES[tileIndex];
   if (!tile) return null;
 
@@ -44,43 +56,48 @@ export function PropertyModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-[#2D1B2E]/72 flex items-center justify-center p-4"
+      className="fixed inset-0 z-50 bg-[#2D1B2E]/72 flex items-center justify-center p-3 sm:p-4"
       onClick={onClose}
     >
       <div
-        className="bg-white rounded-3xl max-w-sm w-full shadow-2xl border-2 border-rose-200 overflow-hidden animate-pop-in"
+        role="dialog"
+        aria-modal="true"
+        aria-label={`Thông tin ô ${tile.name}`}
+        className="bg-white rounded-3xl max-w-sm w-full max-h-[92dvh] flex flex-col shadow-2xl border-2 border-rose-200 overflow-hidden animate-pop-in"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header Banner */}
         <div
-          className="px-5 py-4 text-white flex items-center justify-between"
+          className="px-4 py-3 sm:px-5 sm:py-4 [@media(max-height:500px)]:py-2.5 text-white flex items-center justify-between gap-2 shrink-0"
           style={{
             backgroundColor: groupMeta?.hex ?? '#FF6B8B',
             color: groupMeta?.textHex ?? '#FFFFFF',
           }}
         >
-          <div>
+          <div className="min-w-0">
             {groupMeta && (
-              <div className="text-[10px] font-extrabold uppercase tracking-wider opacity-90">
+              <div className="text-[10px] font-extrabold uppercase tracking-wider opacity-95">
                 {groupMeta.name}
               </div>
             )}
-            <h3 className="text-xl font-black flex items-center gap-2">
-              <span>{tile.emoji}</span>
-              {tile.name}
+            <h3 className="text-lg sm:text-xl font-black flex items-center gap-2 truncate">
+              <span aria-hidden="true">{tile.emoji}</span>
+              <span className="truncate">{tile.name}</span>
             </h3>
-            {tile.subtitle && <div className="text-xs font-bold opacity-90">{tile.subtitle}</div>}
+            {tile.subtitle && <div className="text-xs font-bold opacity-95 truncate">{tile.subtitle}</div>}
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-xl bg-black/15 hover:bg-black/25 transition cursor-pointer"
+            aria-label={`Đóng thông tin ô ${tile.name}`}
+            title="Đóng"
+            className="p-1.5 rounded-xl bg-black/15 hover:bg-black/25 transition cursor-pointer shrink-0"
           >
-            <X className="w-4 h-4" />
+            <X aria-hidden="true" className="w-4 h-4" />
           </button>
         </div>
 
-        <div className="p-5 space-y-4">
+        <div className="flex-1 min-h-0 overflow-y-auto p-4 sm:p-5 [@media(max-height:500px)]:p-3.5 space-y-3.5">
           {/* Ownership Info */}
           {isOwnableTile(tile) ? (
             <>
@@ -134,7 +151,7 @@ export function PropertyModal({
                     <span>🏨 Khách sạn</span>
                     <span>{tile.rents[5]} Xu</span>
                   </div>
-                  <div className="border-t border-rose-100 pt-2 flex justify-between text-[11px] font-bold text-slate-400">
+                  <div className="border-t border-rose-100 pt-2 flex justify-between text-[11px] font-bold text-slate-600">
                     <span>Giá xây mỗi nhà: {tile.houseCost} Xu</span>
                     <span>Thế chấp: {tile.mortgageValue} Xu</span>
                   </div>
@@ -159,7 +176,7 @@ export function PropertyModal({
                     <span>Sở hữu đủ 4 Nhà Ga</span>
                     <span>200 Xu</span>
                   </div>
-                  <div className="pt-2 border-t border-rose-100 text-[11px] text-slate-400 flex justify-between">
+                  <div className="pt-2 border-t border-rose-100 text-[11px] text-slate-600 flex justify-between">
                     <span>Giá mua: {tile.price} Xu</span>
                     <span>Thế chấp: {tile.mortgageValue} Xu</span>
                   </div>
@@ -175,7 +192,7 @@ export function PropertyModal({
                     • Sở hữu cả 2 Tiện Ích (Điện Mặt Trời + Suối Khoáng): Tiền thuê ={' '}
                     <strong className="text-rose-600">10 × tổng điểm xúc xắc</strong>.
                   </p>
-                  <div className="pt-2 border-t border-rose-100 text-[11px] text-slate-400 flex justify-between">
+                  <div className="pt-2 border-t border-rose-100 text-[11px] text-slate-600 flex justify-between">
                     <span>Giá mua: {tile.price} Xu</span>
                     <span>Thế chấp: {tile.mortgageValue} Xu</span>
                   </div>
@@ -191,12 +208,13 @@ export function PropertyModal({
                         type="button"
                         disabled={!buildCheck.ok}
                         title={buildCheck.reason}
+                        aria-label={`${prop?.houses === 4 ? 'Nâng cấp khách sạn' : 'Xây nhà'} tại ${tile.name} giá ${tile.houseCost} Xu`}
                         onClick={() =>
                           onAction({ type: 'BUILD_HOUSE', playerId: actingPlayerId, tileIndex })
                         }
-                        className="py-2.5 px-3 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold text-xs disabled:opacity-40 flex items-center justify-center gap-1.5 transition cursor-pointer"
+                        className="py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs disabled:opacity-40 flex items-center justify-center gap-1.5 transition cursor-pointer"
                       >
-                        <Building2 className="w-3.5 h-3.5" />
+                        <Building2 aria-hidden="true" className="w-3.5 h-3.5" />
                         {prop?.houses === 4 ? 'Lên KS' : 'Xây nhà'} ({tile.houseCost}đ)
                       </button>
 
@@ -204,12 +222,13 @@ export function PropertyModal({
                         type="button"
                         disabled={!sellCheck.ok}
                         title={sellCheck.reason}
+                        aria-label={`Bán nhà tại ${tile.name}`}
                         onClick={() =>
                           onAction({ type: 'SELL_HOUSE', playerId: actingPlayerId, tileIndex })
                         }
-                        className="py-2.5 px-3 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-800 font-extrabold text-xs disabled:opacity-40 flex items-center justify-center gap-1.5 transition cursor-pointer"
+                        className="py-2.5 px-3 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 font-extrabold text-xs disabled:opacity-40 flex items-center justify-center gap-1.5 transition cursor-pointer"
                       >
-                        <Trash2 className="w-3.5 h-3.5" />
+                        <Trash2 aria-hidden="true" className="w-3.5 h-3.5" />
                         Bán nhà (+{Math.floor((tile.houseCost ?? 0) / 2)}đ)
                       </button>
                     </div>
@@ -220,12 +239,13 @@ export function PropertyModal({
                       type="button"
                       disabled={!mortgageCheck.ok}
                       title={mortgageCheck.reason}
+                      aria-label={`Thế chấp ${tile.name} nhận ${tile.mortgageValue} Xu`}
                       onClick={() =>
                         onAction({ type: 'MORTGAGE_PROPERTY', playerId: actingPlayerId, tileIndex })
                       }
                       className="w-full py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold text-xs disabled:opacity-40 flex items-center justify-center gap-1.5 transition cursor-pointer"
                     >
-                      <Landmark className="w-3.5 h-3.5" />
+                      <Landmark aria-hidden="true" className="w-3.5 h-3.5" />
                       Thế chấp nhận +{tile.mortgageValue} Xu
                     </button>
                   ) : (
@@ -233,18 +253,19 @@ export function PropertyModal({
                       type="button"
                       disabled={!unmortgageCheck.ok}
                       title={unmortgageCheck.reason}
+                      aria-label={`Chuộc lại ${tile.name} với giá ${getUnmortgageCost(tile)} Xu`}
                       onClick={() =>
                         onAction({ type: 'UNMORTGAGE_PROPERTY', playerId: actingPlayerId, tileIndex })
                       }
-                      className="w-full py-2.5 px-3 rounded-xl bg-rose-500 hover:bg-rose-600 text-white font-extrabold text-xs disabled:opacity-40 flex items-center justify-center gap-1.5 transition cursor-pointer"
+                      className="w-full py-2.5 px-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-extrabold text-xs disabled:opacity-40 flex items-center justify-center gap-1.5 transition cursor-pointer"
                     >
-                      <RotateCcw className="w-3.5 h-3.5" />
+                      <RotateCcw aria-hidden="true" className="w-3.5 h-3.5" />
                       Chuộc lại đất (-{getUnmortgageCost(tile)} Xu)
                     </button>
                   )}
 
                   {!buildCheck.ok && tile.type === 'property' && buildCheck.reason && (
-                    <p className="text-[11px] font-semibold text-slate-400 text-center">
+                    <p className="text-[11px] font-semibold text-slate-600 text-center">
                       💡 {buildCheck.reason}
                     </p>
                   )}

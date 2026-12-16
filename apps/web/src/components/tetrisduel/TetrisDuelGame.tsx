@@ -677,6 +677,7 @@ export function TetrisDuelGame({
   }));
 
   const calloutTimerRef = useRef<number | null>(null);
+  const copiedTimerRef = useRef<number | null>(null);
   const repeatTimerRef = useRef<number | null>(null);
   const repeatIntervalRef = useRef<number | null>(null);
 
@@ -1171,11 +1172,30 @@ export function TetrisDuelGame({
     [stopRepeat]
   );
 
-  useEffect(() => stopRepeat, [stopRepeat]);
+  useEffect(() => {
+    return () => {
+      stopRepeat();
+      if (calloutTimerRef.current !== null) window.clearTimeout(calloutTimerRef.current);
+      if (copiedTimerRef.current !== null) window.clearTimeout(copiedTimerRef.current);
+    };
+  }, [stopRepeat]);
 
-  // Desktop keyboard bindings
+  // Desktop keyboard bindings + Escape modal/drawer close
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        if (showRules) {
+          e.preventDefault();
+          setShowRules(false);
+          return;
+        }
+        if (showDrawer) {
+          e.preventDefault();
+          setShowDrawer(false);
+          return;
+        }
+      }
+      if (showRules || showDrawer) return;
       const target = e.target as HTMLElement | null;
       if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA')) return;
       if (stateRef.current.phase !== 'playing') return;
@@ -1228,7 +1248,7 @@ export function TetrisDuelGame({
       window.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('keyup', onKeyUp);
     };
-  }, [hardDropPiece, holdActivePiece, moveHorizontal, rotatePiece, stepSoftDrop]);
+  }, [hardDropPiece, holdActivePiece, moveHorizontal, rotatePiece, stepSoftDrop, showRules, showDrawer]);
 
   // Unified 60fps requestAnimationFrame loop (My Board + Live Bot Board)
   useEffect(() => {
@@ -1397,7 +1417,11 @@ export function TetrisDuelGame({
       const url = buildInviteUrl(snapshot.roomCode, mode, customServerUrl);
       await navigator.clipboard.writeText(url);
       setCopiedInvite(true);
-      window.setTimeout(() => setCopiedInvite(false), 1800);
+      if (copiedTimerRef.current !== null) window.clearTimeout(copiedTimerRef.current);
+      copiedTimerRef.current = window.setTimeout(() => {
+        copiedTimerRef.current = null;
+        setCopiedInvite(false);
+      }, 1800);
     } catch {
       // ignore
     }
@@ -1502,6 +1526,7 @@ export function TetrisDuelGame({
             }}
             title="Mở trò chuyện & nhật ký"
             aria-label="Mở trò chuyện & nhật ký"
+            aria-expanded={showDrawer}
             className="relative flex items-center justify-center w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 text-white"
           >
             <MessageCircleHeart className="w-3.5 h-3.5" />
@@ -1532,8 +1557,8 @@ export function TetrisDuelGame({
           <button
             type="button"
             onClick={handleToggleFullscreen}
-            title="Toàn màn hình"
-            aria-label="Toàn màn hình"
+            title={isFullscreen ? 'Thoát toàn màn hình' : 'Toàn màn hình'}
+            aria-label={isFullscreen ? 'Thoát toàn màn hình' : 'Toàn màn hình'}
             className="hidden sm:flex items-center justify-center w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 text-white"
           >
             {isFullscreen ? <Minimize2 className="w-3.5 h-3.5" /> : <Maximize2 className="w-3.5 h-3.5" />}
@@ -1550,6 +1575,7 @@ export function TetrisDuelGame({
             type="button"
             onClick={holdActivePiece}
             title="Giữ khối (Phím C)"
+            aria-label="Giữ khối hiện tại (Phím C)"
             className="rounded-xl bg-slate-900/80 hover:bg-slate-800/90 border border-cyan-400/30 p-1.5 flex flex-col items-center justify-between h-[66px] sm:h-[82px] transition-colors"
           >
             <div className="w-full flex items-center justify-between text-[9px] sm:text-[10px] font-extrabold uppercase tracking-wider text-cyan-300">
@@ -1599,6 +1625,7 @@ export function TetrisDuelGame({
                 onClick={() => void onSendReaction(emoji)}
                 className="h-6 sm:h-7 rounded-md hover:bg-white/15 active:scale-90 text-xs sm:text-sm flex items-center justify-center transition-transform"
                 title={`Thả cảm xúc ${emoji}`}
+                aria-label={`Thả cảm xúc ${emoji}`}
               >
                 {emoji}
               </button>
@@ -1749,6 +1776,8 @@ export function TetrisDuelGame({
                     key={diff}
                     type="button"
                     onClick={() => setBotDifficulty(diff)}
+                    aria-label={`Chọn độ khó ${DIFFICULTY_LABELS[diff]}`}
+                    aria-pressed={botDifficulty === diff}
                     className={`rounded-lg py-1 text-[9px] sm:text-[10px] font-extrabold transition-colors ${
                       botDifficulty === diff
                         ? 'bg-gradient-to-r from-cyan-500 to-blue-500 text-slate-950'
@@ -1772,6 +1801,7 @@ export function TetrisDuelGame({
             <div className="grid grid-cols-2 gap-1.5">
               <button
                 type="button"
+                aria-label="Giữ khối"
                 onPointerDown={(e) => {
                   e.preventDefault();
                   holdActivePiece();
@@ -1783,6 +1813,7 @@ export function TetrisDuelGame({
               </button>
               <button
                 type="button"
+                aria-label="Xoay khối"
                 onPointerDown={(e) => {
                   e.preventDefault();
                   rotatePiece();
@@ -1835,6 +1866,7 @@ export function TetrisDuelGame({
             {/* Row 3: Big Hero Hard Drop Button */}
             <button
               type="button"
+              aria-label="Rơi nhanh lập tức"
               onPointerDown={(e) => {
                 e.preventDefault();
                 hardDropPiece();
@@ -1849,7 +1881,12 @@ export function TetrisDuelGame({
 
         {/* ROUND OVER OVERLAY (centered, clear of bottom-right Dare Wheel) */}
         {state.phase === 'round_over' && (
-          <div className="absolute inset-0 z-30 flex items-center justify-center bg-slate-950/75 p-3">
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label={`Kết quả ván ${state.roundNumber} Xếp Gạch`}
+            className="absolute inset-0 z-30 flex items-center justify-center bg-slate-950/75 p-3"
+          >
             <div className="w-full max-w-[330px] rounded-2xl bg-slate-900/95 border border-cyan-400/40 p-4 text-center shadow-2xl">
               <div className="text-2xl mb-1">✨</div>
               <h2 className="text-base sm:text-lg font-black text-cyan-200">
@@ -1873,6 +1910,7 @@ export function TetrisDuelGame({
               </div>
               <button
                 type="button"
+                aria-label="Chơi ván tiếp theo"
                 onClick={() =>
                   void onAction({ type: 'NEXT_ROUND', playerId: myPlayer?.id ?? myPlayerId })
                 }
@@ -1887,7 +1925,12 @@ export function TetrisDuelGame({
 
         {/* GAME OVER OVERLAY (centered, clear of bottom-right Dare Wheel) */}
         {state.phase === 'game_over' && (
-          <div className="absolute inset-0 z-30 flex items-center justify-center bg-slate-950/80 p-3">
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Kết quả chung cuộc Xếp Gạch Đối Kháng"
+            className="absolute inset-0 z-30 flex items-center justify-center bg-slate-950/80 p-3"
+          >
             <div className="w-full max-w-[350px] rounded-2xl bg-slate-900/95 border border-amber-400/50 p-4 text-center shadow-2xl">
               <div className="mx-auto w-11 h-11 rounded-full bg-amber-500/20 border border-amber-400/50 flex items-center justify-center mb-2">
                 <Trophy className="w-6 h-6 text-amber-300" />
@@ -1923,6 +1966,7 @@ export function TetrisDuelGame({
               <div className="flex gap-2">
                 <button
                   type="button"
+                  aria-label="Đấu lại Xếp Gạch"
                   onClick={() =>
                     void onAction({ type: 'REMATCH', playerId: myPlayer?.id ?? myPlayerId })
                   }
@@ -1934,6 +1978,7 @@ export function TetrisDuelGame({
                 {isHost && (
                   <button
                     type="button"
+                    aria-label="Quay về sảnh phòng"
                     onClick={() => void onBackToLobby()}
                     className="px-3.5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold text-sm"
                   >
@@ -1949,6 +1994,9 @@ export function TetrisDuelGame({
       {/* RULES MODAL */}
       {showRules && (
         <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Luật chơi Xếp Gạch Đối Kháng 60fps"
           className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/82 p-4"
           onClick={() => setShowRules(false)}
         >
@@ -1997,6 +2045,9 @@ export function TetrisDuelGame({
       {/* CHAT & LOGS SLIDE-OVER DRAWER */}
       {showDrawer && (
         <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Bảng trò chuyện và nhật ký Xếp Gạch"
           className="fixed inset-0 z-50 flex justify-end bg-slate-950/72"
           onClick={() => setShowDrawer(false)}
         >
@@ -2005,9 +2056,12 @@ export function TetrisDuelGame({
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between px-3 py-2.5 border-b border-white/10">
-              <div className="flex gap-1.5">
+              <div role="tablist" aria-label="Chuyển đổi trò chuyện và nhật ký" className="flex gap-1.5">
                 <button
                   type="button"
+                  role="tab"
+                  aria-selected={drawerTab === 'chat'}
+                  aria-label="Tab trò chuyện"
                   onClick={() => {
                     setDrawerTab('chat');
                     setUnreadChat(0);
@@ -2023,6 +2077,9 @@ export function TetrisDuelGame({
                 </button>
                 <button
                   type="button"
+                  role="tab"
+                  aria-selected={drawerTab === 'logs'}
+                  aria-label="Tab nhật ký"
                   onClick={() => setDrawerTab('logs')}
                   className={`px-2.5 py-1 rounded-lg text-xs font-bold flex items-center gap-1 ${
                     drawerTab === 'logs'
@@ -2072,6 +2129,7 @@ export function TetrisDuelGame({
                     value={chatText}
                     onChange={(e) => setChatText(e.target.value)}
                     placeholder="Nhắn tin..."
+                    aria-label="Nhập tin nhắn trò chuyện"
                     maxLength={140}
                     className="flex-1 rounded-lg bg-slate-950 border border-white/15 px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-cyan-400"
                   />
