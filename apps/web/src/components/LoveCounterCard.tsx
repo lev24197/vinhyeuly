@@ -14,6 +14,7 @@ import {
 export interface LoveCounterCardProps {
   defaultPartnerA?: string;
   className?: string;
+  onOpenPassport?: () => void;
 }
 
 const UPCOMING_MILESTONES: ReadonlyArray<{ days: number; label: string }> = [
@@ -57,7 +58,11 @@ function getUpcomingMilestoneCountdown(daysTogether: number): {
   };
 }
 
-export function LoveCounterCard({ defaultPartnerA, className = '' }: LoveCounterCardProps) {
+export function LoveCounterCard({
+  defaultPartnerA,
+  className = '',
+  onOpenPassport,
+}: LoveCounterCardProps) {
   const [memory, setMemory] = useState<LoveMemoryData>(() => {
     const loaded = loadLoveMemory();
     if (!loaded.startDate && defaultPartnerA?.trim() && loaded.partnerA === 'Vinh') {
@@ -182,30 +187,49 @@ export function LoveCounterCard({ defaultPartnerA, className = '' }: LoveCounter
                   </div>
                 </div>
 
-                <button
-                  type="button"
-                  onClick={openEditor}
-                  style={{ borderColor: 'var(--theme-border, #FECDD3)' }}
-                  className="p-1.5 rounded-xl border hover:bg-rose-500/10 transition cursor-pointer shrink-0"
-                  title="Chỉnh sửa ngày kỷ niệm"
-                  aria-label="Chỉnh sửa ngày kỷ niệm"
-                >
-                  <Pencil className="w-3.5 h-3.5 opacity-75" />
-                </button>
+                <div className="flex items-center gap-1.5 shrink-0">
+                  {onOpenPassport && (
+                    <button
+                      type="button"
+                      onClick={onOpenPassport}
+                      data-love-passport-shortcut="true"
+                      style={{ borderColor: 'var(--theme-border, #FECDD3)' }}
+                      className="inline-flex items-center gap-1 px-2 py-1 rounded-xl border bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 text-[10.5px] font-black transition cursor-pointer shrink-0 whitespace-nowrap"
+                      title="Mở Hộ Chiếu Tình Yêu 1080×600"
+                    >
+                      <span aria-hidden="true">🎫</span>
+                      <span>Hộ Chiếu</span>
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={openEditor}
+                    style={{ borderColor: 'var(--theme-border, #FECDD3)' }}
+                    className="p-1.5 rounded-xl border hover:bg-rose-500/10 transition cursor-pointer shrink-0"
+                    title="Chỉnh sửa ngày kỷ niệm"
+                    aria-label="Chỉnh sửa ngày kỷ niệm"
+                  >
+                    <Pencil className="w-3.5 h-3.5 opacity-75" />
+                  </button>
+                </div>
               </div>
 
-              {/* Next Milestone Progress Bar & Countdown Pill */}
+              {/* Next Milestone Progress Bar & Countdown / Celebration Pill */}
               <div className="space-y-1.5">
                 {upcomingMilestone && (
                   <div
                     data-love-milestone-pill="true"
-                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-500/15 border border-amber-400/45 text-[11px] font-black text-amber-600 dark:text-amber-300"
+                    data-love-milestone-today={upcomingMilestone.isToday ? 'true' : 'false'}
+                    className={
+                      upcomingMilestone.isToday
+                        ? 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gradient-to-r from-amber-400 via-yellow-300 to-rose-400 text-slate-950 border border-amber-500 text-[11px] font-black shadow-xs'
+                        : 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-500/15 border border-amber-400/55 text-[11px] font-black text-amber-700'
+                    }
                   >
-                    <span>🗓️</span>
                     <span>
                       {upcomingMilestone.isToday
-                        ? `🎉 Hôm nay là Mốc ${upcomingMilestone.label} bên nhau!`
-                        : `🎉 Còn ${upcomingMilestone.daysLeft} ngày tới Mốc ${upcomingMilestone.label} bên nhau!`}
+                        ? `🎉 Chúc mừng cột mốc ${stats.daysTogether.toLocaleString('vi-VN')} ngày!`
+                        : `💕 Còn ${upcomingMilestone.daysLeft} ngày tới mốc ${upcomingMilestone.label}!`}
                     </span>
                   </div>
                 )}

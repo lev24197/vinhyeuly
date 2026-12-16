@@ -241,4 +241,108 @@ describe('Thả Xu 4 Hàng — Alpha-Beta Bot AI Tactics & 20-Game Simulation', 
     // 20 full games should run well under 5 seconds total (avg < 5ms per move!)
     expect(elapsedMs).toBeLessThan(5000);
   });
+
+  it('takes immediate 1-move wins on vertical, horizontal, and diagonal axes over blocking and runs < 5ms', () => {
+    const rng = createSeededRng(42);
+    const base = createInitialConnect4State(twoBots, undefined, rng);
+
+    // 1. Vertical 1-move win (col 4) beats blocking opponent vertical threat (col 0)
+    const vertWinBoard = new Array<Connect4Cell>(42).fill(0);
+    vertWinBoard[5 * 7 + 4] = 1;
+    vertWinBoard[4 * 7 + 4] = 1;
+    vertWinBoard[3 * 7 + 4] = 1;
+    vertWinBoard[5 * 7 + 0] = 2;
+    vertWinBoard[4 * 7 + 0] = 2;
+    vertWinBoard[3 * 7 + 0] = 2;
+    expect(
+      getNextConnect4BotAction({
+        ...base,
+        board: vertWinBoard,
+        moveCount: 6,
+        currentPlayerIndex: 0,
+      })
+    ).toEqual({ type: 'DROP_DISC', playerId: 'bot1', col: 4 });
+
+    // 2. Horizontal 1-move win (col 5) while opponent also threatens col 6 vertically
+    const horizWinBoard = new Array<Connect4Cell>(42).fill(0);
+    horizWinBoard[5 * 7 + 1] = 2;
+    horizWinBoard[5 * 7 + 2] = 1;
+    horizWinBoard[5 * 7 + 3] = 1;
+    horizWinBoard[5 * 7 + 4] = 1;
+    horizWinBoard[5 * 7 + 6] = 2;
+    horizWinBoard[4 * 7 + 6] = 2;
+    horizWinBoard[3 * 7 + 6] = 2;
+    expect(
+      getNextConnect4BotAction({
+        ...base,
+        board: horizWinBoard,
+        moveCount: 7,
+        currentPlayerIndex: 0,
+      })
+    ).toEqual({ type: 'DROP_DISC', playerId: 'bot1', col: 5 });
+
+    // 3. Diagonal up-right 1-move win at (2,4) via col 4
+    const diagWinBoard = new Array<Connect4Cell>(42).fill(0);
+    diagWinBoard[5 * 7 + 1] = 1;
+    diagWinBoard[5 * 7 + 2] = 2;
+    diagWinBoard[4 * 7 + 2] = 1;
+    diagWinBoard[5 * 7 + 3] = 2;
+    diagWinBoard[4 * 7 + 3] = 2;
+    diagWinBoard[3 * 7 + 3] = 1;
+    diagWinBoard[5 * 7 + 4] = 1;
+    diagWinBoard[4 * 7 + 4] = 2;
+    diagWinBoard[3 * 7 + 4] = 2;
+    expect(
+      getNextConnect4BotAction({
+        ...base,
+        board: diagWinBoard,
+        moveCount: 9,
+        currentPlayerIndex: 0,
+      })
+    ).toEqual({ type: 'DROP_DISC', playerId: 'bot1', col: 4 });
+
+    // 4. Anti-diagonal down-right 1-move win at (5,3) via col 3 for bot2
+    const antiDiagBoard = new Array<Connect4Cell>(42).fill(0);
+    antiDiagBoard[5 * 7 + 0] = 1;
+    antiDiagBoard[4 * 7 + 0] = 1;
+    antiDiagBoard[3 * 7 + 0] = 1;
+    antiDiagBoard[2 * 7 + 0] = 2;
+    antiDiagBoard[5 * 7 + 1] = 1;
+    antiDiagBoard[4 * 7 + 1] = 2;
+    antiDiagBoard[3 * 7 + 1] = 2;
+    antiDiagBoard[5 * 7 + 2] = 1;
+    antiDiagBoard[4 * 7 + 2] = 2;
+    expect(
+      getNextConnect4BotAction({
+        ...base,
+        board: antiDiagBoard,
+        moveCount: 9,
+        currentPlayerIndex: 1,
+      })
+    ).toEqual({ type: 'DROP_DISC', playerId: 'bot2', col: 3 });
+
+    // 5. Speed proof: warm up then measure every move of a full Bot-vs-Bot match (< 5ms max, < 2ms avg)
+    let state = createInitialConnect4State(twoBots, DEFAULT_CONNECT4_SETTINGS, createSeededRng(303));
+    for (let w = 0; w < 2 && state.phase === 'playing'; w++) {
+      const a = getNextConnect4BotAction(state)!;
+      state = applyConnect4Action(state, a, rng).state;
+    }
+
+    const moveTimes: number[] = [];
+    while (state.phase === 'playing' && moveTimes.length < 42) {
+      const t0 = performance.now();
+      const action = getNextConnect4BotAction(state);
+      const dt = performance.now() - t0;
+      expect(action).not.toBeNull();
+      moveTimes.push(dt);
+      state = applyConnect4Action(state, action!, rng).state;
+    }
+
+    const totalMs = moveTimes.reduce((sum, t) => sum + t, 0);
+    const sorted = [...moveTimes].sort((a, b) => a - b);
+    const p95Ms = sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * 0.95))];
+    expect(moveTimes.length).toBeGreaterThan(4);
+    expect(totalMs / moveTimes.length).toBeLessThan(2);
+    expect(p95Ms).toBeLessThan(5);
+  });
 });

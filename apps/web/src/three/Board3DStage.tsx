@@ -648,6 +648,46 @@ export function Board3DStage({
           roughness: 0.25,
         });
 
+    const reusableMaterials = new Set<Material>([
+      sideAMat,
+      sideBMat,
+      sideAAccent,
+      sideBAccent,
+      validRingMat,
+      validCoreMat,
+      selectedRingMat,
+      originPadMat,
+      destPadMat,
+      originRingMat,
+      destRingMat,
+      destPulseRingMat,
+    ]);
+    const reusableGeoms = [
+      validRingGeom,
+      validCoreGeom,
+      selectedRingGeom,
+      lastMoveGeom,
+      originRingGeom,
+      destRingGeom,
+      destPulseRingGeom,
+    ];
+    const disposeRemovedPieceGroup = (group: Group) => {
+      group.traverse((child) => {
+        if (child instanceof Mesh) {
+          const mat = child.material;
+          if (Array.isArray(mat)) {
+            for (const m of mat) {
+              if (m && !reusableMaterials.has(m) && !m.userData?.sharedCache) {
+                m.dispose();
+              }
+            }
+          } else if (mat && !reusableMaterials.has(mat) && !mat.userData?.sharedCache) {
+            mat.dispose();
+          }
+        }
+      });
+    };
+
     const piecesGroup = new Group();
     stage.scene.add(piecesGroup);
     const trackedPieces = new Map<string, TrackedPieceNode>();
@@ -780,6 +820,7 @@ export function Board3DStage({
 
           if (existing) {
             piecesGroup.remove(existing.group);
+            disposeRemovedPieceGroup(existing.group);
             trackedPieces.delete(p.id);
           }
 
@@ -839,6 +880,7 @@ export function Board3DStage({
       for (const [id, node] of trackedPieces.entries()) {
         if (!activeIds.has(id)) {
           piecesGroup.remove(node.group);
+          disposeRemovedPieceGroup(node.group);
           trackedPieces.delete(id);
         }
       }
@@ -1026,6 +1068,9 @@ export function Board3DStage({
       container.removeEventListener('pointerdown', handlePointerDown);
       container.removeEventListener('pointerup', handlePointerUp);
       stage.dispose();
+      // Explicitly dispose reusable overlay & piece GPU resources even if detached on unmount
+      for (const g of reusableGeoms) g.dispose();
+      for (const m of reusableMaterials) m.dispose();
     };
   }, [rows, cols, lightColor, darkColor, sideAColor, sideBColor, profile.enableInteractive3D, profile.quality, profile.useLiteMaterials]);
 

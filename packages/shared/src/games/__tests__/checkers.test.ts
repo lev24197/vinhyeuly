@@ -203,4 +203,103 @@ describe('Cờ Đam Quốc Tế (checkers)', () => {
       expect(state.winnerId).not.toBeNull();
     }
   });
+
+  it('Bot obeys mandatory multi-jump continuation and prefers multi-capture over single capture', () => {
+    const rng = createSeededRng(91);
+    const state = createInitialCheckersState(makePlayers(true), undefined, rng);
+    // Bot (side 0) has TWO disjoint capturing pieces:
+    // - Piece A at (5,0) can double-jump: (5,0)->(3,2) capturing (4,1), then (3,2)->(1,4) capturing (2,3)
+    // - Piece B at (7,4) can only single-jump: (7,4)->(5,6) capturing (6,5)
+    state.board = new Array<CheckersCell>(64).fill(0);
+    state.board[5 * 8 + 0] = 1;
+    state.board[7 * 8 + 4] = 1;
+    state.board[4 * 8 + 1] = 2;
+    state.board[2 * 8 + 3] = 2;
+    state.board[6 * 8 + 5] = 2;
+    state.board[0 * 8 + 7] = 2; // safe anchor so game continues
+    state.currentPlayerIndex = 0;
+    const legal = getCheckersValidMoves(state.board, 0, null);
+    state.validMoves = legal.moves;
+    state.mustCapture = legal.mustCapture;
+    state.pieceCounts = countCheckersPieces(state.board).pieceCounts;
+
+    // Bot MUST choose the double-jump starter (5,0)->(3,2) over single-jump (7,4)->(5,6)
+    const firstJump = getNextCheckersBotAction(state);
+    expect(firstJump).toEqual({
+      type: 'move_piece',
+      playerId: 'p1',
+      fromR: 5,
+      fromC: 0,
+      toR: 3,
+      toC: 2,
+    });
+
+    const afterFirst = applyCheckersAction(state, firstJump!, rng);
+    expect(afterFirst.ok).toBe(true);
+    expect(afterFirst.state.currentPlayerIndex).toBe(0);
+    expect(afterFirst.state.mustContinueFrom).toEqual({ r: 3, c: 2 });
+
+    // Bot MUST obey mandatory multi-jump continuation (3,2)->(1,4)
+    const secondJump = getNextCheckersBotAction(afterFirst.state);
+    expect(secondJump).toEqual({
+      type: 'move_piece',
+      playerId: 'p1',
+      fromR: 3,
+      fromC: 2,
+      toR: 1,
+      toC: 4,
+    });
+  });
+
+  it('Bot prioritizes safe King promotion over ordinary quiet moves', () => {
+    const rng = createSeededRng(92);
+    const state = createInitialCheckersState(makePlayers(true), undefined, rng);
+    state.board = new Array<CheckersCell>(64).fill(0);
+    state.board[1 * 8 + 2] = 1; // 1 step away from crowning on row 0
+    state.board[5 * 8 + 4] = 1; // ordinary quiet mover
+    state.board[2 * 8 + 7] = 2; // far opponent piece
+    state.currentPlayerIndex = 0;
+    const legal = getCheckersValidMoves(state.board, 0, null);
+    state.validMoves = legal.moves;
+    state.mustCapture = legal.mustCapture;
+    state.pieceCounts = countCheckersPieces(state.board).pieceCounts;
+
+    const action = getNextCheckersBotAction(state);
+    expect(action).not.toBeNull();
+    expect(action?.type).toBe('move_piece');
+    if (action?.type === 'move_piece') {
+      expect(action.fromR).toBe(1);
+      expect(action.fromC).toBe(2);
+      expect(action.toR).toBe(0);
+    }
+  });
+
+  it('computes every Checkers Bot move in < 5ms (average < 2ms across full match)', () => {
+    const rng = createSeededRng(177);
+    let state = createInitialCheckersState(makePlayers(true), undefined, rng);
+
+    // Warm up JIT on first 2 moves
+    for (let w = 0; w < 2 && state.phase === 'playing'; w++) {
+      const a = getNextCheckersBotAction(state)!;
+      state = applyCheckersAction(state, a, rng).state;
+    }
+
+    const moveTimes: number[] = [];
+    while (state.phase === 'playing' && moveTimes.length < 240) {
+      const t0 = performance.now();
+      const action = getNextCheckersBotAction(state);
+      const dt = performance.now() - t0;
+      expect(action).not.toBeNull();
+      moveTimes.push(dt);
+      state = applyCheckersAction(state, action!, rng).state;
+    }
+
+    const totalMs = moveTimes.reduce((sum, t) => sum + t, 0);
+    const sorted = [...moveTimes].sort((a, b) => a - b);
+    const p95Ms = sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * 0.95))];
+    expect(state.phase).toBe('game_over');
+    expect(moveTimes.length).toBeGreaterThan(5);
+    expect(totalMs / moveTimes.length).toBeLessThan(2);
+    expect(p95Ms).toBeLessThan(5);
+  });
 });

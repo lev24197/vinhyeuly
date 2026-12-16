@@ -19,24 +19,39 @@ describe('Couple Dare Wheel — presets & custom storage', () => {
     resetCustomDares();
   });
 
-  it('provides 3 curated Vietnamese presets with 8 slices each and zero Unicode 13+ emojis', () => {
+  it('provides 3 curated Vietnamese presets totaling 32 unique slices with zero tofu emojis', () => {
     expect(DARE_PACKS).toHaveLength(4);
 
-    for (const packId of ['romantic', 'funny', 'food'] as const) {
-      const slices = PRESET_DARE_SLICES[packId];
-      expect(slices).toHaveLength(8);
-      expect(getPackSlices(packId)).toHaveLength(8);
+    const expectedCounts = { romantic: 11, funny: 11, food: 10 } as const;
+    let totalPresets = 0;
+    const allIds = new Set<string>();
+    const allTexts = new Set<string>();
 
-      const ids = new Set(slices.map((s) => s.id));
-      expect(ids.size).toBe(8);
+    for (const packId of ['romantic', 'funny', 'food'] as const) {
+      const expectedCount = expectedCounts[packId];
+      const slices = PRESET_DARE_SLICES[packId];
+      expect(slices).toHaveLength(expectedCount);
+      expect(getPackSlices(packId)).toHaveLength(expectedCount);
+      totalPresets += slices.length;
 
       for (const slice of slices) {
+        expect(allIds.has(slice.id)).toBe(false);
+        expect(allTexts.has(slice.text)).toBe(false);
+        allIds.add(slice.id);
+        allTexts.add(slice.text);
         expect(slice.text.trim().length).toBeGreaterThan(2);
         expect(slice.emoji.trim().length).toBeGreaterThan(0);
-        // Guard against Unicode 13+ symbols such as U+1FA99 (coin)
-        expect(slice.emoji).not.toMatch(/[\uD83E][\uDE70-\uDFFF]/);
+        // Guard against Unicode 13+ / tofu codepoints
+        for (const ch of `${slice.emoji}${slice.text}`) {
+          const cp = ch.codePointAt(0) ?? 0;
+          expect(cp >= 0x1f000 && cp <= 0x1f0ce).toBe(false);
+          expect(cp >= 0x1f9c0 && cp <= 0x1f9ff).toBe(false);
+          expect(cp >= 0x1fa00).toBe(false);
+        }
       }
     }
+
+    expect(totalPresets).toBe(32);
   });
 
   it('supports adding, removing, enforcing min/max bounds, and resetting custom dares', () => {
@@ -95,7 +110,7 @@ describe('Couple Dare Wheel — pickSpinOutcome mathematical accuracy', () => {
       -0.5, // clamped safely to slice 0
     ];
 
-    for (const sliceCount of [2, 3, 5, 8, 12]) {
+    for (const sliceCount of [2, 3, 5, 8, 10, 11, 12]) {
       let rotation = 0;
       for (const f of edgeFloats) {
         const outcome = pickSpinOutcome(sliceCount, rotation, f);

@@ -44,7 +44,7 @@ export function AuctionModal({ state, actingPlayerId, onAction }: AuctionModalPr
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-[#2D1B2E]/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div className="fixed inset-0 z-50 bg-[#2D1B2E]/75 flex items-center justify-center p-4">
       <div className="bg-white rounded-3xl max-w-md w-full shadow-2xl border-2 border-amber-200 overflow-hidden animate-pop-in">
         <div
           className="px-6 py-4 text-white flex items-center justify-between"

@@ -22,7 +22,7 @@ import {
   X,
 } from 'lucide-react';
 import { getCoupleThemeById, type CoupleThemeId } from '../utils/themes';
-import { loadScoreboard } from '../utils/scoreboard';
+import { getScoreboardSummary, loadScoreboard } from '../utils/scoreboard';
 import {
   AVATAR_FRAMES,
   getAvatarFrameById,
@@ -398,14 +398,27 @@ export function HubPage({
     [availableGames],
   );
 
-  const playCountsByGame = useMemo(() => {
+  const { playCountsByGame, unlockedBadgeCount } = useMemo(() => {
     const counts = new Map<string, number>();
     const sb = loadScoreboard();
     for (const match of sb.matches) {
       counts.set(match.gameId, (counts.get(match.gameId) ?? 0) + 1);
     }
-    return counts;
+    const sbSummary = getScoreboardSummary(sb);
+    return {
+      playCountsByGame: counts,
+      unlockedBadgeCount: sbSummary.unlockedAchievementCount,
+    };
   }, [totalMatchesRecorded]);
+
+  const avatarFrameStats = useMemo(
+    () => ({
+      totalMatches: totalMatchesRecorded,
+      uniqueGamesPlayed: playCountsByGame.size,
+      unlockedBadges: unlockedBadgeCount,
+    }),
+    [totalMatchesRecorded, playCountsByGame.size, unlockedBadgeCount],
+  );
 
   const filteredGames = useMemo(() => {
     const matched = availableGames.filter((g) => {
@@ -475,7 +488,7 @@ export function HubPage({
   return (
     <div className="min-h-[100dvh] flex flex-col">
       {/* Top Navbar — engineered for 0 overflow at 667x375, 844x390, and 1440x900 */}
-      <header className="sticky top-0 z-30 backdrop-blur-md bg-[#FFF8F3]/90 border-b border-rose-200/60">
+      <header className="sticky top-0 z-30 bg-[#FFF8F3]/95 border-b border-rose-200/60">
         <div className="max-w-7xl mx-auto safe-px h-12 sm:h-15 flex items-center justify-between gap-1.5 sm:gap-2">
           {/* Brand */}
           <div className="flex items-center gap-2 min-w-0 flex-1 overflow-hidden">
@@ -498,7 +511,7 @@ export function HubPage({
                     : 'bg-gradient-to-r from-amber-100 to-rose-100 text-rose-800 border border-amber-300/80'
                 }`}
               >
-                5.3 • 3D 👑
+                5.4 • 3D 👑
               </span>
             </div>
           </div>
@@ -631,7 +644,7 @@ export function HubPage({
                   <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gradient-to-r from-amber-950/85 via-rose-950/80 to-amber-900/85 border border-amber-300/80 text-[11px] sm:text-xs font-black tracking-wide text-amber-200 shadow-sm">
                     <Sparkles className="w-3.5 h-3.5 text-amber-300 shrink-0" />
                     <span>
-                      👑 GÓC GAME HAI ĐỨA 5.3 · {availableGames.length} GAMES
+                      👑 GÓC GAME HAI ĐỨA 5.4 · {availableGames.length} GAMES
                     </span>
                   </div>
                   <div
@@ -1042,13 +1055,13 @@ export function HubPage({
                       }`}
                     >
                       {previewLockedFrame
-                        ? `🔒 Xem trước · Mở ở Lv.${getAvatarFrameById(previewLockedFrame).unlockLevel}`
+                        ? `🔒 Xem trước · ${getAvatarFrameById(previewLockedFrame).unlockHint}`
                         : `${activeAvatarFrame.emoji} ${activeAvatarFrame.shortName}`}
                     </span>
                   </div>
                   <div className="flex items-center gap-1.5 flex-wrap">
                     {AVATAR_FRAMES.map((frame) => {
-                      const unlocked = isAvatarFrameUnlocked(frame.id, coupleLevel);
+                      const unlocked = isAvatarFrameUnlocked(frame.id, coupleLevel, avatarFrameStats);
                       const active = selectedFrameId === frame.id && !previewLockedFrame;
                       const previewing = previewLockedFrame === frame.id;
                       return (
@@ -1069,7 +1082,7 @@ export function HubPage({
                           title={
                             unlocked
                               ? `${frame.name} — ${frame.description}`
-                              : `${frame.name} (Mở khóa ở Lv.${frame.unlockLevel} — nhấn để xem trước)`
+                              : `${frame.name} (${frame.unlockHint} — nhấn để xem trước)`
                           }
                           className={`relative w-7 h-7 rounded-full flex items-center justify-center text-xs transition-all cursor-pointer ${
                             active || previewing
@@ -1161,7 +1174,7 @@ export function HubPage({
 
         {/* Couple Love Counter & Daily Sweet Prompt */}
         <section>
-          <LoveCounterCard defaultPartnerA={profile.name} />
+          <LoveCounterCard defaultPartnerA={profile.name} onOpenPassport={onOpenPassport} />
         </section>
 
         {/* Couple Arcade Grid — Search + 7 Category Filter Pills + Favorites */}

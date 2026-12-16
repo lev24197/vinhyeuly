@@ -1,5 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
+import type { GameCategory } from '@couple-games/shared';
 import {
+  DAILY_QUEST_POOL,
   claimDailyQuest,
   generateDailyQuests,
   getCoupleRankInfo,
@@ -21,6 +23,50 @@ describe('coupleProgress — Love XP, Ranks, Streaks & Daily Quests', () => {
     resetCoupleProgress(day1);
   });
 
+  it('exposes an enriched 14-template quest pool spanning all 5 game categories with zero tofu emojis', () => {
+    expect(DAILY_QUEST_POOL).toHaveLength(14);
+    const seenIds = new Set<string>();
+    const seenTitles = new Set<string>();
+    const coveredCategories = new Set<GameCategory>();
+
+    for (const tpl of DAILY_QUEST_POOL) {
+      expect(seenIds.has(tpl.id)).toBe(false);
+      expect(seenTitles.has(tpl.title)).toBe(false);
+      seenIds.add(tpl.id);
+      seenTitles.add(tpl.title);
+
+      if (tpl.kind === 'play_category') {
+        expect(tpl.category).toBeDefined();
+        if (tpl.category) coveredCategories.add(tpl.category);
+      }
+
+      for (const ch of `${tpl.emoji}${tpl.title}${tpl.description}`) {
+        const cp = ch.codePointAt(0) ?? 0;
+        expect(cp >= 0x1f000 && cp <= 0x1f0ce).toBe(false);
+        expect(cp >= 0x1f9c0 && cp <= 0x1f9ff).toBe(false);
+        expect(cp >= 0x1fa00).toBe(false);
+      }
+    }
+
+    expect(coveredCategories).toEqual(new Set(['card', 'board', 'folk', 'arcade', 'couple']));
+
+    // Across 60 consecutive dates, all 5 game categories appear in generated daily quests
+    const seenGeneratedCategories = new Set<GameCategory>();
+    for (let day = 1; day <= 60; day++) {
+      const d = new Date(2026, 4, day);
+      const dateKey = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      const quests = generateDailyQuests(dateKey);
+      expect(quests).toHaveLength(3);
+      expect(new Set(quests.map((q) => q.kind)).size).toBe(3);
+      for (const q of quests) {
+        if (q.kind === 'play_category' && q.category) {
+          seenGeneratedCategories.add(q.category);
+        }
+      }
+    }
+    expect(seenGeneratedCategories).toEqual(new Set(['card', 'board', 'folk', 'arcade', 'couple']));
+  });
+
   it('generates 3 deterministic distinct-kind daily quests per date', () => {
     const qA = generateDailyQuests('2026-05-10');
     const qB = generateDailyQuests('2026-05-10');
@@ -30,7 +76,7 @@ describe('coupleProgress — Love XP, Ranks, Streaks & Daily Quests', () => {
     expect(qA).toEqual(qB);
     expect(new Set(qA.map((q) => q.kind)).size).toBe(3);
     expect(qNext).toHaveLength(3);
-    expect(qNext[0].id).not.toBe(qA[0].id);
+    expect(qNext.map((q) => q.id)).not.toEqual(qA.map((q) => q.id));
   });
 
   it('calculates levels (1..50) and Vietnamese Couple Rank titles accurately', () => {
@@ -60,8 +106,12 @@ describe('coupleProgress — Love XP, Ranks, Streaks & Daily Quests', () => {
     expect(state.streakDays).toBe(1);
     expect(state.xp).toBe(25);
 
+    // Play games covering all 5 categories so any rolled play_category / try_unique / win_match quest completes
     state = recordGamePlayed('chess', false, day1);
     state = recordGamePlayed('uno', true, day1);
+    state = recordGamePlayed('oanquan', false, day1);
+    state = recordGamePlayed('airhockey', false, day1);
+    state = recordGamePlayed('lanternsky', true, day1);
     for (let i = 0; i < 5; i++) {
       state = recordReactionSent(day1);
     }
@@ -85,6 +135,55 @@ describe('coupleProgress — Love XP, Ranks, Streaks & Daily Quests', () => {
     const afterCup = recordTournamentWon(day1);
     expect(afterCup.totalTournamentsWon).toBe(1);
     expect(afterCup.xp).toBe(claim1.state.xp + 80);
+  });
+
+  it('advances play_category quests strictly when a matching GameCategory game is played', () => {
+    const sampleByCategory: Record<GameCategory, string> = {
+      card: 'spades',
+      board: 'caro',
+      folk: 'vietriddles',
+      arcade: 'crossyroad',
+      couple: 'lanternsky',
+    };
+
+    for (const targetCategory of ['card', 'board', 'folk', 'arcade', 'couple'] as const) {
+      // Find a real date whose deterministic daily quests include this category
+      let matchingDate: Date | null = null;
+      let matchingQuestId = '';
+      let expectedRewardXp = 0;
+      for (let offset = 0; offset < 120; offset++) {
+        const candidate = new Date(2026, 4, 1 + offset, 12, 0, 0);
+        const dateKey = `${candidate.getFullYear()}-${String(candidate.getMonth() + 1).padStart(2, '0')}-${String(candidate.getDate()).padStart(2, '0')}`;
+        const found = generateDailyQuests(dateKey).find(
+          (q) => q.kind === 'play_category' && q.category === targetCategory,
+        );
+        if (found) {
+          matchingDate = candidate;
+          matchingQuestId = found.id;
+          expectedRewardXp = found.rewardXp;
+          break;
+        }
+      }
+      expect(matchingDate, `Expected a daily quest for category ${targetCategory}`).not.toBeNull();
+      if (!matchingDate) continue;
+
+      resetCoupleProgress(matchingDate);
+
+      // Playing a different category must NOT advance the category quest
+      const wrongCategory: GameCategory = targetCategory === 'card' ? 'board' : 'card';
+      const afterWrong = recordGamePlayed(sampleByCategory[wrongCategory], false, matchingDate);
+      const questAfterWrong = afterWrong.dailyQuests.find((q) => q.id === matchingQuestId);
+      expect(questAfterWrong?.progress).toBe(0);
+
+      // Playing a matching category MUST complete the category quest
+      const afterMatch = recordGamePlayed(sampleByCategory[targetCategory], false, matchingDate);
+      const questAfterMatch = afterMatch.dailyQuests.find((q) => q.id === matchingQuestId);
+      expect(questAfterMatch?.progress).toBe(1);
+
+      const claimed = claimDailyQuest(matchingQuestId, matchingDate);
+      expect(claimed.claimed).toBe(true);
+      expect(claimed.rewardXp).toBe(expectedRewardXp);
+    }
   });
 
   it('increments streak on consecutive days, resets on missed day, and rolls over daily quests cleanly', () => {

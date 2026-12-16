@@ -38,7 +38,11 @@ function findHighUnicodeTofu(text: string): string[] {
   const hits: string[] = [];
   for (const ch of text) {
     const cp = ch.codePointAt(0) ?? 0;
-    if ((cp >= 0x1f9c0 && cp <= 0x1f9ff) || cp >= 0x1fa70) {
+    if (
+      (cp >= 0x1f000 && cp <= 0x1f0ce) ||
+      (cp >= 0x1f9c0 && cp <= 0x1f9ff) ||
+      cp >= 0x1fa00
+    ) {
       hits.push(`U+${cp.toString(16).toUpperCase()}`);
     }
   }
@@ -55,17 +59,22 @@ describe('Daily Lucky Couple Fortune Store', () => {
     });
   });
 
-  it('defines 24 unique Vietnamese couple fortune slips with valid GameIds and zero tofu emojis', () => {
-    expect(COUPLE_FORTUNE_SLIPS).toHaveLength(24);
+  it('defines 36 unique Vietnamese couple fortune slips with valid GameIds and zero tofu emojis', () => {
+    expect(COUPLE_FORTUNE_SLIPS).toHaveLength(36);
     const validIds = new Set(COUPLE_GAMES.map((g) => g.id));
     const seenIds = new Set<string>();
     const seenNumbers = new Set<number>();
+    const seenTitles = new Set<string>();
+    const seenGames = new Set<string>();
 
     for (const slip of COUPLE_FORTUNE_SLIPS) {
       expect(seenIds.has(slip.id)).toBe(false);
       expect(seenNumbers.has(slip.number)).toBe(false);
+      expect(seenTitles.has(slip.title)).toBe(false);
       seenIds.add(slip.id);
       seenNumbers.add(slip.number);
+      seenTitles.add(slip.title);
+      seenGames.add(slip.luckyGameId);
 
       expect(validIds.has(slip.luckyGameId), `Invalid luckyGameId ${slip.luckyGameId}`).toBe(true);
       expect(slip.title.trim().length).toBeGreaterThan(3);
@@ -75,6 +84,12 @@ describe('Daily Lucky Couple Fortune Store', () => {
       const combined = `${slip.emoji} ${slip.tierLabel} ${slip.title} ${slip.verse} ${slip.advice} ${slip.luckyColor}`;
       expect(findHighUnicodeTofu(combined), `Tofu found in ${slip.id}`).toEqual([]);
     }
+
+    expect(seenGames.size).toBe(36);
+    expect(seenGames.has('lanternsky')).toBe(true);
+    expect(seenGames.has('crossyroad')).toBe(true);
+    expect(seenGames.has('cribbage')).toBe(true);
+    expect(seenGames.has('mahjongsol')).toBe(true);
   });
 
   it('awards +20 Love XP and +2 pet treats once per day, enforces same-day anti-farm lock, and resets next day', () => {

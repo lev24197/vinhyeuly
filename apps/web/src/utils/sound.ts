@@ -632,6 +632,43 @@ class SoundManager {
     this.tone(880.0, 0.13, 'sine', 0.085, 0.08);
     this.tone(1318.51, 0.24, 'triangle', 0.09, 0.16);
   }
+
+  /** Sparkling ascending 4-note pentatonic harp arpeggio ("Đỉnh Quá!") */
+  playWowChime(): void {
+    const notes = [523.25, 659.25, 783.99, 1046.5, 1318.51];
+    notes.forEach((freq, idx) => {
+      this.tone(freq, 0.24, 'sine', 0.075, idx * 0.055);
+      this.tone(freq * 2, 0.14, 'triangle', 0.025, idx * 0.055 + 0.01);
+    });
+  }
+
+  /** Playful comical descending triangle slide whistle ("Ối Giời Ơi!") */
+  playOopsSlide(): void {
+    if (this.sfxVolume <= 0.001) return;
+    const ctx = this.getCtx();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(920, now);
+    osc.frequency.exponentialRampToValueAtTime(240, now + 0.36);
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.linearRampToValueAtTime(Math.max(0.0002, 0.12 * this.sfxVolume), now + 0.025);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.38);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.4);
+  }
+
+  /** Warm dreamy 3-note music-box major-7th chord ("Yêu Quá Đi!") */
+  playHeartBloom(): void {
+    const chord = [523.25, 659.25, 783.99, 987.77];
+    chord.forEach((freq, idx) => {
+      this.tone(freq, 0.42, 'sine', 0.065, idx * 0.065);
+    });
+  }
 }
 
 export const soundManager = new SoundManager();

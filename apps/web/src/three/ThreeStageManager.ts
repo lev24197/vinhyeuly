@@ -1,5 +1,8 @@
 import {
   ACESFilmicToneMapping,
+  InstancedMesh,
+  Line,
+  LineSegments,
   Material,
   Mesh,
   NoToneMapping,
@@ -8,6 +11,7 @@ import {
   Points,
   SRGBColorSpace,
   Scene,
+  Sprite,
   Texture,
   WebGLRenderer,
 } from 'three';
@@ -77,37 +81,75 @@ const TEXTURE_PROP_KEYS = [
   'emissiveMap',
   'alphaMap',
   'aoMap',
+  'envMap',
+  'lightMap',
+  'displacementMap',
+  'specularMap',
 ] as const;
 
-function disposeMaterialResources(material: Material): void {
+function disposeMaterialResources(
+  material: Material,
+  disposedMats: Set<Material>,
+  disposedTextures: Set<Texture>,
+): void {
+  if (disposedMats.has(material) || material.userData?.sharedCache) return;
+  disposedMats.add(material);
   const record = material as unknown as Record<string, unknown>;
   for (const key of TEXTURE_PROP_KEYS) {
     const maybeTex = record[key];
-    if (maybeTex instanceof Texture && !maybeTex.userData?.sharedCache) {
+    if (
+      maybeTex instanceof Texture &&
+      !maybeTex.userData?.sharedCache &&
+      !disposedTextures.has(maybeTex)
+    ) {
+      disposedTextures.add(maybeTex);
       maybeTex.dispose();
     }
   }
   material.dispose();
 }
 
-function disposeSceneGraph(root: Object3D): void {
+export function disposeObject3DResources(root: Object3D): void {
+  const disposedGeoms = new Set<unknown>();
+  const disposedMats = new Set<Material>();
+  const disposedTextures = new Set<Texture>();
+
   root.traverse((obj) => {
-    if (obj instanceof Mesh || obj instanceof Points) {
-      if (obj.geometry && !obj.geometry.userData?.sharedCache) {
-        obj.geometry.dispose();
+    if (
+      obj instanceof Mesh ||
+      obj instanceof Points ||
+      obj instanceof Line ||
+      obj instanceof LineSegments ||
+      obj instanceof Sprite
+    ) {
+      const geom = (obj as Mesh).geometry;
+      if (geom && !geom.userData?.sharedCache && !disposedGeoms.has(geom)) {
+        disposedGeoms.add(geom);
+        geom.dispose();
       }
-      const mat = obj.material;
+      const mat = (obj as Mesh).material;
       if (Array.isArray(mat)) {
         for (const m of mat) {
-          if (m && !m.userData?.sharedCache) {
-            disposeMaterialResources(m);
-          }
+          if (m) disposeMaterialResources(m, disposedMats, disposedTextures);
         }
-      } else if (mat && !mat.userData?.sharedCache) {
-        disposeMaterialResources(mat);
+      } else if (mat) {
+        disposeMaterialResources(mat, disposedMats, disposedTextures);
+      }
+      if (obj instanceof InstancedMesh) {
+        obj.dispose();
       }
     }
   });
+}
+
+function disposeSceneGraph(scene: Scene): void {
+  disposeObject3DResources(scene);
+  if (scene.background instanceof Texture && !scene.background.userData?.sharedCache) {
+    scene.background.dispose();
+  }
+  if (scene.environment instanceof Texture && !scene.environment.userData?.sharedCache) {
+    scene.environment.dispose();
+  }
 }
 
 /**
@@ -528,10 +570,14 @@ export class ThreeStageManager {
 
     disposeSceneGraph(this.scene);
     this.scene.clear();
+    this.renderer.renderLists?.dispose();
     this.renderer.dispose();
     if (canvas.parentElement === this.container) {
       this.container.removeChild(canvas);
     }
+    // Release backing-store GPU VRAM immediately on iOS Safari without firing context-lost warnings
+    canvas.width = 0;
+    canvas.height = 0;
 
     perfStats.activeWebGLContexts = Math.max(0, perfStats.activeWebGLContexts - 1);
     syncWindowPerfStats();

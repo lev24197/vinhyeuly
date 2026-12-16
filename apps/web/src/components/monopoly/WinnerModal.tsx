@@ -41,7 +41,7 @@ export function WinnerModal({ state, isHost, onPlayAgain, onLeave }: WinnerModal
   const winner = ranked[0]?.player;
 
   return (
-    <div className="fixed inset-0 z-50 bg-[#2D1B2E]/55 backdrop-blur-xs flex items-center justify-center p-4">
+    <div className="fixed inset-0 z-50 bg-[#2D1B2E]/75 flex items-center justify-center p-4">
       <div className="bg-white rounded-3xl max-w-md w-full p-6 text-center shadow-2xl border-4 border-amber-200 animate-pop-in space-y-5">
         <div className="w-16 h-16 mx-auto rounded-3xl bg-gradient-to-br from-amber-300 to-rose-400 flex items-center justify-center text-white shadow-lg">
           <Trophy className="w-9 h-9" />

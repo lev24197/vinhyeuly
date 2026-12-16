@@ -1,4 +1,4 @@
-const CACHE_NAME = 'goc-game-hai-dua-v5-3';
+const CACHE_NAME = 'goc-game-hai-dua-v5-4';
 const PRECACHE_URLS = ['./', './index.html', './manifest.webmanifest', './icon.svg'];
 
 function isExcludedPath(pathname) {
@@ -8,6 +8,10 @@ function isExcludedPath(pathname) {
     pathname.includes('/socket.io') ||
     pathname.includes('/peerjs')
   );
+}
+
+function isImmutableHashedAsset(pathname) {
+  return pathname.includes('/assets/');
 }
 
 function isStaticAsset(pathname) {
@@ -96,7 +100,25 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Stale-while-revalidate for hashed static assets, icons, and manifest
+  // Cache-first for immutable content-hashed Vite bundles under /assets/
+  if (isImmutableHashedAsset(url.pathname)) {
+    event.respondWith(
+      caches.open(CACHE_NAME).then((cache) =>
+        cache.match(request).then((cached) => {
+          if (cached) return cached;
+          return fetch(request).then((networkRes) => {
+            if (networkRes && networkRes.ok && networkRes.type === 'basic') {
+              cache.put(request, networkRes.clone()).catch(() => {});
+            }
+            return networkRes;
+          });
+        })
+      )
+    );
+    return;
+  }
+
+  // Stale-while-revalidate for unhashed static assets (icons, manifest)
   if (isStaticAsset(url.pathname)) {
     event.respondWith(
       caches.open(CACHE_NAME).then((cache) =>

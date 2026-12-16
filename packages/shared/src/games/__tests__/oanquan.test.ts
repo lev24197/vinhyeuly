@@ -256,4 +256,74 @@ describe('Ô Ăn Quan (oanquan) engine', () => {
     expect(Number.isFinite(state.players[0].score)).toBe(true);
     expect(Number.isFinite(state.players[1].score)).toBe(true);
   });
+
+  it('Bot evaluates both cw and ccw directions and picks Quan (10 pt) capture over smaller captures', () => {
+    const base = createInitialOanQuanState(BOT_PLAYERS);
+
+    // Case 1: Sowing cell 3 CW captures Quan at cell 6 (+10 pts), while CCW only captures 3 small stones at cell 0
+    const cwQuanBoard: OanQuanState = {
+      ...base,
+      cells: base.cells.map((c) => {
+        if (c.index === 0) return { ...c, hasQuan: false, smallStones: 3 };
+        if (c.index === 3) return { ...c, hasQuan: false, smallStones: 1 };
+        if (c.index === 6) return { ...c, hasQuan: true, smallStones: 0 };
+        if (c.index === 9) return { ...c, hasQuan: false, smallStones: 4 };
+        return { ...c, hasQuan: false, smallStones: 0 };
+      }),
+    };
+    const cwChoice = getNextOanQuanBotAction(cwQuanBoard);
+    expect(cwChoice).toEqual({
+      type: 'sow',
+      playerId: 'b1',
+      cellIndex: 3,
+      direction: 'cw',
+    });
+
+    // Case 2: Mirror — sowing cell 3 CCW captures Quan at cell 0 (+10 pts), while CW only captures 2 small stones at cell 6
+    const ccwQuanBoard: OanQuanState = {
+      ...base,
+      cells: base.cells.map((c) => {
+        if (c.index === 0) return { ...c, hasQuan: true, smallStones: 0 };
+        if (c.index === 3) return { ...c, hasQuan: false, smallStones: 1 };
+        if (c.index === 6) return { ...c, hasQuan: false, smallStones: 2 };
+        if (c.index === 9) return { ...c, hasQuan: false, smallStones: 4 };
+        return { ...c, hasQuan: false, smallStones: 0 };
+      }),
+    };
+    const ccwChoice = getNextOanQuanBotAction(ccwQuanBoard);
+    expect(ccwChoice).toEqual({
+      type: 'sow',
+      playerId: 'b1',
+      cellIndex: 3,
+      direction: 'ccw',
+    });
+  });
+
+  it('computes every O An Quan Bot move in < 5ms (average < 2ms across full match)', () => {
+    let state = createInitialOanQuanState(BOT_PLAYERS);
+
+    // Warm up JIT on first 2 opening moves
+    for (let w = 0; w < 2 && state.phase === 'playing'; w++) {
+      const a = getNextOanQuanBotAction(state)!;
+      state = applyOanQuanAction(state, a).state;
+    }
+
+    const moveTimes: number[] = [];
+    while (state.phase === 'playing' && moveTimes.length < 150) {
+      const t0 = performance.now();
+      const action = getNextOanQuanBotAction(state);
+      const dt = performance.now() - t0;
+      expect(action).not.toBeNull();
+      moveTimes.push(dt);
+      state = applyOanQuanAction(state, action!).state;
+    }
+
+    const totalMs = moveTimes.reduce((sum, t) => sum + t, 0);
+    const sorted = [...moveTimes].sort((a, b) => a - b);
+    const p95Ms = sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * 0.95))];
+    expect(state.phase).toBe('game_over');
+    expect(moveTimes.length).toBeGreaterThan(2);
+    expect(totalMs / moveTimes.length).toBeLessThan(2);
+    expect(p95Ms).toBeLessThan(5);
+  });
 });

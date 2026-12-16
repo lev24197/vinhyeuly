@@ -12,7 +12,7 @@ export function CardPopup({ activeCard, state, onDismiss }: CardPopupProps) {
 
   return (
     <div
-      className="fixed inset-0 z-40 bg-[#2D1B2E]/35 backdrop-blur-[2px] flex items-center justify-center p-4"
+      className="fixed inset-0 z-40 bg-[#2D1B2E]/65 flex items-center justify-center p-4"
       onClick={onDismiss}
     >
       <div

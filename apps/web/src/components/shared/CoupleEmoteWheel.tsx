@@ -32,7 +32,10 @@ export const WHEEL_SOUNDBOARD_BUTTONS: readonly WheelSoundboardButton[] = [
   { id: 'sb_laugh', effectId: 'laugh', emoji: '😂', label: 'Cười giòn' },
   { id: 'sb_drumroll', effectId: 'drumroll', emoji: '🥁', label: 'Hồi hộp' },
   { id: 'sb_fanfare', effectId: 'fanfare', emoji: '🎉', label: 'Pháo hoa' },
-  { id: 'sb_plead', effectId: 'gasp', emoji: '🥺', label: 'Năn nỉ' },
+  { id: 'sb_plead', effectId: 'gasp', emoji: '😲', label: 'Hết hồn' },
+  { id: 'sb_wow', effectId: 'wow_chime', emoji: '🌟', label: 'Đỉnh Quá!' },
+  { id: 'sb_oops', effectId: 'oops_slide', emoji: '😱', label: 'Ối Giời Ơi!' },
+  { id: 'sb_bloom', effectId: 'heart_bloom', emoji: '💖', label: 'Yêu Quá Đi!' },
 ] as const;
 
 const QUICK_WHEEL_REACTIONS: readonly ReactionEmoji[] = ['❤️', '😘', '🔥', '😂', '🎉', '😭'];
@@ -180,7 +183,7 @@ export function CoupleEmoteWheel({
           role="dialog"
           aria-label="Tin nhắn nhanh và âm thanh cặp đôi"
           data-couple-emote-popover="true"
-          className={`absolute ${positionClass} z-[65] w-[268px] sm:w-[296px] max-w-[calc(100vw-20px)] rounded-2xl border border-rose-300/45 bg-[#1B1330] text-white shadow-2xl p-2.5 space-y-2`}
+          className={`absolute ${positionClass} z-[65] w-[276px] sm:w-[308px] max-w-[calc(100vw-20px)] rounded-2xl border border-rose-300/45 bg-[#1B1330] text-white shadow-2xl p-2 space-y-2`}
         >
           {/* Compact 2-Tab Header: Phrases vs Soundboard */}
           <div className="flex items-center justify-between gap-1.5 pb-1.5 border-b border-white/10">
@@ -262,7 +265,7 @@ export function CoupleEmoteWheel({
           ) : (
             <div
               data-couple-soundboard-panel="true"
-              className="grid grid-cols-2 gap-1.5 max-h-[210px] overflow-y-auto"
+              className="grid grid-cols-3 gap-1 max-h-[210px] overflow-y-auto"
             >
               {WHEEL_SOUNDBOARD_BUTTONS.map((btn) => {
                 const playing = lastPlayedSfxId === btn.id;
@@ -272,7 +275,7 @@ export function CoupleEmoteWheel({
                     type="button"
                     onClick={() => handlePlaySoundboard(btn)}
                     data-wheel-sfx-id={btn.effectId}
-                    className={`flex items-center gap-1.5 px-2.5 py-2 rounded-xl border text-[11px] font-extrabold transition active:scale-95 cursor-pointer ${
+                    className={`flex flex-col items-center justify-center gap-0.5 px-1.5 py-1.5 rounded-xl border text-center text-[10px] font-extrabold transition active:scale-95 cursor-pointer min-w-0 ${
                       playing
                         ? 'bg-amber-400 text-slate-950 border-amber-200 shadow-sm'
                         : 'bg-white/8 hover:bg-amber-500/25 border-white/12 hover:border-amber-300/60 text-amber-50'
@@ -281,7 +284,7 @@ export function CoupleEmoteWheel({
                     <span aria-hidden="true" className="text-sm leading-none shrink-0">
                       {btn.emoji}
                     </span>
-                    <span className="truncate">{btn.label}</span>
+                    <span className="truncate max-w-full leading-tight">{btn.label}</span>
                   </button>
                 );
               })}

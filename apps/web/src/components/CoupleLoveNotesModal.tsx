@@ -2,7 +2,6 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { Heart, Mail, Pin, Send, Sparkles, Trash2, X } from 'lucide-react';
 import {
   LOVE_NOTE_COLORS,
-  LOVE_NOTE_QUICK_IDEAS,
   addLoveNote,
   deleteLoveNote,
   getLoveNoteColorMeta,
@@ -12,6 +11,17 @@ import {
   type LoveNoteColor,
 } from '../utils/loveNotesStore';
 import { soundManager, triggerHaptic } from '../utils/sound';
+
+const SWEET_QUICK_TEMPLATES: readonly string[] = [
+  'Anh nhớ em quá 💕',
+  'Tối nay làm kèo BO3 nha 🎮',
+  'Thắng ván tới dẫn đi ăn ốc nha 🍜',
+  'Cảm ơn em luôn bên anh 🌸',
+  'Chúc người thương ngủ ngon 🌙',
+  'Hôm nay em siêu đỉnh 🌟',
+  'Cuối tuần hẹn hò Đà Lạt nhé 🌲',
+  'Mãi bên nhau nhé hai đứa 💖',
+] as const;
 
 export interface CoupleLoveNotesModalProps {
   isOpen: boolean;
@@ -45,6 +55,7 @@ export function CoupleLoveNotesModal({
   const notes = useLoveNotes();
   const [draft, setDraft] = useState('');
   const [selectedColor, setSelectedColor] = useState<LoveNoteColor>('rose');
+  const [instantSendMode, setInstantSendMode] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
 
@@ -82,6 +93,26 @@ export function CoupleLoveNotesModal({
     soundManager.playWin();
     triggerHaptic('success');
     setToast('💌 Đã dán thư tình lên bảng kỷ niệm!');
+  };
+
+  const handleUseTemplate = (templateText: string) => {
+    setErrorMsg(null);
+    if (instantSendMode) {
+      const res = addLoveNote({
+        text: templateText,
+        author: playerName || 'Người thương',
+        color: selectedColor,
+      });
+      if (res.ok) {
+        soundManager.playWin();
+        triggerHaptic('success');
+        setToast(`💌 Đã gửi nhanh: "${templateText}"`);
+      }
+      return;
+    }
+    setDraft(templateText);
+    soundManager.playReaction();
+    triggerHaptic('light');
   };
 
   const handlePin = (id: string) => {
@@ -204,25 +235,40 @@ export function CoupleLoveNotesModal({
                 <p className="text-[11px] font-extrabold text-rose-500">{errorMsg}</p>
               )}
 
-              {/* Quick Romantic Prompt Chips */}
-              <div className="space-y-1">
-                <div className={`text-[10px] font-extrabold uppercase ${mutedTextClass}`}>
-                  Gợi ý nhắn nhanh:
+              {/* 8 Curated Quick-Send Sweet Templates */}
+              <div data-lovenote-templates="true" className="space-y-1.5">
+                <div className="flex items-center justify-between gap-2">
+                  <span className={`text-[10px] font-black uppercase tracking-wider ${mutedTextClass}`}>
+                    ✨ Mẫu Tin Ngọt Ngào ({SWEET_QUICK_TEMPLATES.length})
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setInstantSendMode((prev) => !prev)}
+                    aria-pressed={instantSendMode}
+                    className={`px-2 py-0.5 rounded-full text-[9.5px] font-black border cursor-pointer transition ${
+                      instantSendMode
+                        ? 'bg-rose-500 text-white border-rose-400'
+                        : isDark
+                          ? 'bg-slate-900 border-white/15 text-slate-300'
+                          : 'bg-white border-rose-200 text-rose-700'
+                    }`}
+                  >
+                    ⚡ {instantSendMode ? '1 chạm gửi luôn' : 'Chạm để điền'}
+                  </button>
                 </div>
                 <div className="flex flex-wrap gap-1">
-                  {LOVE_NOTE_QUICK_IDEAS.map((idea) => (
+                  {SWEET_QUICK_TEMPLATES.map((idea, idx) => (
                     <button
                       key={idea}
                       type="button"
-                      onClick={() => {
-                        setDraft(idea);
-                        setErrorMsg(null);
-                        soundManager.playReaction();
-                      }}
-                      className={`text-left text-[10px] font-bold px-2 py-1 rounded-lg border cursor-pointer truncate max-w-full ${
-                        isDark
-                          ? 'bg-slate-900/75 border-white/15 text-slate-200 hover:border-rose-400'
-                          : 'bg-white border-rose-200 text-rose-900 hover:bg-rose-50'
+                      data-lovenote-template={idx}
+                      onClick={() => handleUseTemplate(idea)}
+                      className={`text-left text-[10px] font-bold px-2 py-1 rounded-lg border cursor-pointer truncate max-w-full transition ${
+                        draft === idea
+                          ? 'bg-rose-500 text-white border-rose-400'
+                          : isDark
+                            ? 'bg-slate-900/75 border-white/15 text-slate-200 hover:border-rose-400'
+                            : 'bg-white border-rose-200 text-rose-900 hover:bg-rose-50'
                       }`}
                     >
                       {idea}

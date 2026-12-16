@@ -356,7 +356,7 @@ export function CenterPanel({
       </div>
 
       {/* Bottom Mini Activity Ticker */}
-      <div className="relative z-10 shrink-0 bg-white/85 backdrop-blur-xs rounded-xl @sm:rounded-2xl p-1 @sm:p-2 border border-rose-100 space-y-0.5">
+      <div className="relative z-10 shrink-0 bg-white/95 rounded-xl @sm:rounded-2xl p-1 @sm:p-2 border border-rose-100 space-y-0.5">
         {state.logs.slice(0, 2).map((log, i) => (
           <div
             key={log.id}

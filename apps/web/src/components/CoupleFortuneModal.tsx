@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { COUPLE_GAMES, type GameId } from '@couple-games/shared';
 import { Gamepad2, Sparkles, X } from 'lucide-react';
 import {
+  COUPLE_FORTUNE_SLIPS,
   FORTUNE_REWARD_TREATS,
   FORTUNE_REWARD_XP,
   drawTodayFortune,
@@ -256,7 +257,7 @@ export function CoupleFortuneModal({
                 <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-500/15 border border-amber-400/45 text-[11px] font-extrabold">
                   <Sparkles className="w-3.5 h-3.5 text-amber-500 shrink-0" />
                   <span className={isDark ? 'text-amber-200' : 'text-amber-800'}>
-                    24 Quẻ Thơ Tình Duyên · Lần gieo #{fortune.totalDraws + 1}
+                    {COUPLE_FORTUNE_SLIPS.length} Quẻ Thơ Tình Duyên · Lần gieo #{fortune.totalDraws + 1}
                   </span>
                 </div>
 
@@ -307,7 +308,7 @@ export function CoupleFortuneModal({
 
                 <div className="relative z-10 flex items-center justify-between gap-2">
                   <span className="text-[11px] font-black uppercase tracking-wider text-red-800">
-                    Quẻ Số #{String(slip.number).padStart(2, '0')}/24
+                    Quẻ Số #{String(slip.number).padStart(2, '0')}/{COUPLE_FORTUNE_SLIPS.length}
                   </span>
                   <span
                     data-fortune-tier={slip.tier}

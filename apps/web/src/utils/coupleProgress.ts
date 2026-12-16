@@ -1,14 +1,21 @@
 import { useEffect, useState } from 'react';
+import { COUPLE_GAMES, type GameCategory } from '@couple-games/shared';
 
 export const COUPLE_PROGRESS_STORAGE_KEY = 'gg2d_couple_progress_v1';
 const PROGRESS_CHANGE_EVENT = 'gg2d-couple-progress-change';
 const MAX_COUPLE_LEVEL = 50;
 
-export type CoupleQuestKind = 'play_matches' | 'try_unique' | 'send_reactions' | 'win_match';
+export type CoupleQuestKind =
+  | 'play_matches'
+  | 'try_unique'
+  | 'send_reactions'
+  | 'win_match'
+  | 'play_category';
 
 export interface CoupleQuest {
   id: string;
   kind: CoupleQuestKind;
+  category?: GameCategory;
   title: string;
   description: string;
   emoji: string;
@@ -43,9 +50,10 @@ export interface CoupleProgressState {
   dailyQuests: CoupleQuest[];
 }
 
-interface QuestTemplate {
+export interface QuestTemplate {
   id: string;
   kind: CoupleQuestKind;
+  category?: GameCategory;
   title: string;
   description: string;
   emoji: string;
@@ -53,7 +61,31 @@ interface QuestTemplate {
   rewardXp: number;
 }
 
-const DAILY_QUEST_POOL: readonly QuestTemplate[] = [
+const GAME_CATEGORY_BY_ID: ReadonlyMap<string, GameCategory> = new Map(
+  COUPLE_GAMES.map((game) => [game.id, game.category]),
+);
+
+function isValidGameCategory(value: unknown): value is GameCategory {
+  return (
+    value === 'card' ||
+    value === 'board' ||
+    value === 'folk' ||
+    value === 'arcade' ||
+    value === 'couple'
+  );
+}
+
+function isValidQuestKind(value: unknown): value is CoupleQuestKind {
+  return (
+    value === 'play_matches' ||
+    value === 'try_unique' ||
+    value === 'send_reactions' ||
+    value === 'win_match' ||
+    value === 'play_category'
+  );
+}
+
+export const DAILY_QUEST_POOL: readonly QuestTemplate[] = [
   {
     id: 'play_2_matches',
     kind: 'play_matches',
@@ -107,6 +139,83 @@ const DAILY_QUEST_POOL: readonly QuestTemplate[] = [
     emoji: '🥰',
     target: 5,
     rewardXp: 40,
+  },
+  {
+    id: 'try_3_unique',
+    kind: 'try_unique',
+    title: 'Khám phá 3 tựa game mới',
+    description: 'Thử sức 3 trò chơi khác nhau trong kho 100 game hôm nay',
+    emoji: '🌟',
+    target: 3,
+    rewardXp: 65,
+  },
+  {
+    id: 'win_2_matches',
+    kind: 'win_match',
+    title: 'Song kiếm hợp bích — thắng 2 ván',
+    description: 'Ghi dấu ấn với 2 chiến thắng rực rỡ trong ngày',
+    emoji: '👑',
+    target: 2,
+    rewardXp: 65,
+  },
+  {
+    id: 'win_love_duel',
+    kind: 'win_match',
+    title: 'Chinh phục 1 chiến thắng ngọt ngào',
+    description: 'Thắng 1 trận giao lưu vui vẻ bất kỳ cùng nửa kia',
+    emoji: '🎉',
+    target: 1,
+    rewardXp: 45,
+  },
+  {
+    id: 'cat_card',
+    kind: 'play_category',
+    category: 'card',
+    title: 'Đấu 1 ván Game Bài',
+    description: 'Chơi 1 ván thuộc mục Game Bài (Tiến Lên, UNO, Phỏm, Bài Bích...)',
+    emoji: '♠️',
+    target: 1,
+    rewardXp: 45,
+  },
+  {
+    id: 'cat_board',
+    kind: 'play_category',
+    category: 'board',
+    title: 'Thử tài 1 ván Cờ & Trí Tuệ',
+    description: 'Hoàn thành 1 ván mục Cờ & Trí Tuệ (Caro, Cờ Vua, Cờ Tướng, Othello...)',
+    emoji: '♟️',
+    target: 1,
+    rewardXp: 45,
+  },
+  {
+    id: 'cat_folk',
+    kind: 'play_category',
+    category: 'folk',
+    title: 'Chơi 1 trò Dân Gian Việt',
+    description: 'Trải nghiệm 1 ván mục Dân Gian (Ô Ăn Quan, Bầu Cua, Đố Vui, Xóc Đĩa...)',
+    emoji: '🏮',
+    target: 1,
+    rewardXp: 45,
+  },
+  {
+    id: 'cat_arcade',
+    kind: 'play_category',
+    category: 'arcade',
+    title: 'Quẩy 1 ván Arcade tốc độ',
+    description: 'Chơi 1 ván mục Arcade (Air Hockey, Ném Rổ, Nhảy Lên Trời, Qua Đường...)',
+    emoji: '🚀',
+    target: 1,
+    rewardXp: 45,
+  },
+  {
+    id: 'cat_couple',
+    kind: 'play_category',
+    category: 'couple',
+    title: 'Hẹn hò 1 trò Cặp Đôi',
+    description: 'Thử ngay 1 trò mục Cặp Đôi (Đèn Trời Ước Nguyện, Trắc Nghiệm, Vẽ & Đoán...)',
+    emoji: '💕',
+    target: 1,
+    rewardXp: 45,
   },
 ];
 
@@ -187,10 +296,10 @@ export function generateDailyQuests(dateKey: string): CoupleQuest[] {
   let seed = hashDateString(dateKey);
   const indices = DAILY_QUEST_POOL.map((_, idx) => idx);
 
-  // Deterministic Fisher-Yates shuffle
+  // Deterministic Fisher-Yates shuffle (using high LCG bits to avoid low-bit parity bias)
   for (let i = indices.length - 1; i > 0; i--) {
     seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
-    const j = seed % (i + 1);
+    const j = Math.floor((seed / 0x100000000) * (i + 1));
     const tmp = indices[i];
     indices[i] = indices[j];
     indices[j] = tmp;
@@ -282,14 +391,19 @@ function sanitizeQuests(raw: unknown, dateKey: string): CoupleQuest[] {
   for (const item of raw) {
     if (!item || typeof item !== 'object') continue;
     const q = item as Partial<CoupleQuest>;
-    if (typeof q.id !== 'string' || typeof q.title !== 'string' || typeof q.kind !== 'string') {
+    if (typeof q.id !== 'string' || typeof q.title !== 'string' || !isValidQuestKind(q.kind)) {
       continue;
     }
     const target = Math.max(1, Math.floor(Number(q.target) || 1));
     const progress = Math.max(0, Math.min(target, Math.floor(Number(q.progress) || 0)));
+    const category = isValidGameCategory(q.category) ? q.category : undefined;
+    if (q.kind === 'play_category' && !category) {
+      continue;
+    }
     valid.push({
       id: q.id,
-      kind: q.kind as CoupleQuestKind,
+      kind: q.kind,
+      ...(category ? { category } : {}),
       title: q.title,
       description: typeof q.description === 'string' ? q.description : '',
       emoji: typeof q.emoji === 'string' ? q.emoji : '💖',
@@ -373,6 +487,7 @@ export function recordGamePlayed(
   }
 
   const cleanGameId = typeof gameId === 'string' ? gameId.trim() : '';
+  const playedCategory = cleanGameId ? GAME_CATEGORY_BY_ID.get(cleanGameId) : undefined;
   const nextUniqueGames =
     cleanGameId && !current.dailyUniqueGames.includes(cleanGameId)
       ? [...current.dailyUniqueGames, cleanGameId]
@@ -387,6 +502,9 @@ export function recordGamePlayed(
       return { ...q, progress: Math.min(q.target, nextUniqueGames.length) };
     }
     if (q.kind === 'win_match' && won) {
+      return { ...q, progress: Math.min(q.target, q.progress + 1) };
+    }
+    if (q.kind === 'play_category' && q.category && playedCategory === q.category) {
       return { ...q, progress: Math.min(q.target, q.progress + 1) };
     }
     return q;

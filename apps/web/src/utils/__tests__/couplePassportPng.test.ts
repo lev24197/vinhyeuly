@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { toggleBucketItem } from '../bucketListStore';
+import { DEFAULT_BUCKET_ITEMS, toggleBucketItem } from '../bucketListStore';
 import { adoptCouplePet } from '../couplePetStore';
 import { saveSelectedAvatarFrame } from '../avatarFrames';
 import { saveLoveMemory } from '../loveMemory';
@@ -101,7 +101,7 @@ describe('couplePassportPng (1080x600 Couple Gaming Passport)', () => {
     expect(data.topGames[0].playCount).toBe(2);
     expect(data.petLabel).toContain('Mochi');
     expect(data.bucketCompleted).toBe(1);
-    expect(data.bucketTotal).toBe(12);
+    expect(data.bucketTotal).toBe(DEFAULT_BUCKET_ITEMS.length);
     expect(data.totalBadges).toBeGreaterThanOrEqual(100);
     expect(data.style).toBe('midnight');
   });

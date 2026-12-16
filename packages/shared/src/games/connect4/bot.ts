@@ -7,7 +7,12 @@ import {
 
 const CENTER_ORDER = [3, 2, 4, 1, 5, 0, 6] as const;
 const SEARCH_DEPTH = 5;
+const MAX_NODES = 1600;
 const WIN_SCORE = 100_000;
+
+interface SearchBudget {
+  nodes: number;
+}
 
 function hasWinAt(
   board: Int8Array,
@@ -23,6 +28,7 @@ function hasWinAt(
 
   // Vertical
   count = 1;
+  for (let r = row - 1; r >= 0 && board[r * 7 + col] === mark; r--) count++;
   for (let r = row + 1; r < 6 && board[r * 7 + col] === mark; r++) count++;
   if (count >= 4) return true;
 
@@ -39,7 +45,7 @@ function hasWinAt(
   return count >= 4;
 }
 
-function scoreWindow(
+function scoreFour(
   c0: number,
   c1: number,
   c2: number,
@@ -49,30 +55,26 @@ function scoreWindow(
 ): number {
   let botCount = 0;
   let oppCount = 0;
-  let emptyCount = 0;
 
   if (c0 === botMark) botCount++;
   else if (c0 === oppMark) oppCount++;
-  else emptyCount++;
 
   if (c1 === botMark) botCount++;
   else if (c1 === oppMark) oppCount++;
-  else emptyCount++;
 
   if (c2 === botMark) botCount++;
   else if (c2 === oppMark) oppCount++;
-  else emptyCount++;
 
   if (c3 === botMark) botCount++;
   else if (c3 === oppMark) oppCount++;
-  else emptyCount++;
 
+  if (botCount > 0 && oppCount > 0) return 0;
   if (botCount === 4) return 10_000;
   if (oppCount === 4) return -10_000;
-  if (botCount === 3 && emptyCount === 1) return 18;
-  if (botCount === 2 && emptyCount === 2) return 4;
-  if (oppCount === 3 && emptyCount === 1) return -22;
-  if (oppCount === 2 && emptyCount === 2) return -4;
+  if (botCount === 3) return 18;
+  if (botCount === 2) return 4;
+  if (oppCount === 3) return -22;
+  if (oppCount === 2) return -4;
   return 0;
 }
 
@@ -81,15 +83,16 @@ function evaluateBoard(board: Int8Array, botMark: number, oppMark: number): numb
 
   // Center column dominance bonus
   for (let r = 0; r < 6; r++) {
-    const center = board[r * 7 + 3];
+    const rowOff = r * 7;
+    const center = board[rowOff + 3];
     if (center === botMark) score += 5;
     else if (center === oppMark) score -= 5;
 
-    const leftMid = board[r * 7 + 2];
+    const leftMid = board[rowOff + 2];
     if (leftMid === botMark) score += 2;
     else if (leftMid === oppMark) score -= 2;
 
-    const rightMid = board[r * 7 + 4];
+    const rightMid = board[rowOff + 4];
     if (rightMid === botMark) score += 2;
     else if (rightMid === oppMark) score -= 2;
   }
@@ -98,56 +101,34 @@ function evaluateBoard(board: Int8Array, botMark: number, oppMark: number): numb
   for (let r = 0; r < 6; r++) {
     const rowOff = r * 7;
     for (let c = 0; c < 4; c++) {
-      score += scoreWindow(
-        board[rowOff + c],
-        board[rowOff + c + 1],
-        board[rowOff + c + 2],
-        board[rowOff + c + 3],
-        botMark,
-        oppMark
-      );
+      const i = rowOff + c;
+      score += scoreFour(board[i], board[i + 1], board[i + 2], board[i + 3], botMark, oppMark);
     }
   }
 
   // Vertical windows (7 * 3 = 21)
   for (let c = 0; c < 7; c++) {
     for (let r = 0; r < 3; r++) {
-      score += scoreWindow(
-        board[r * 7 + c],
-        board[(r + 1) * 7 + c],
-        board[(r + 2) * 7 + c],
-        board[(r + 3) * 7 + c],
-        botMark,
-        oppMark
-      );
+      const i = r * 7 + c;
+      score += scoreFour(board[i], board[i + 7], board[i + 14], board[i + 21], botMark, oppMark);
     }
   }
 
   // Diagonal down-right windows (3 * 4 = 12)
   for (let r = 0; r < 3; r++) {
+    const rowOff = r * 7;
     for (let c = 0; c < 4; c++) {
-      score += scoreWindow(
-        board[r * 7 + c],
-        board[(r + 1) * 7 + c + 1],
-        board[(r + 2) * 7 + c + 2],
-        board[(r + 3) * 7 + c + 3],
-        botMark,
-        oppMark
-      );
+      const i = rowOff + c;
+      score += scoreFour(board[i], board[i + 8], board[i + 16], board[i + 24], botMark, oppMark);
     }
   }
 
   // Diagonal down-left windows (3 * 4 = 12)
   for (let r = 0; r < 3; r++) {
+    const rowOff = r * 7;
     for (let c = 3; c < 7; c++) {
-      score += scoreWindow(
-        board[r * 7 + c],
-        board[(r + 1) * 7 + c - 1],
-        board[(r + 2) * 7 + c - 2],
-        board[(r + 3) * 7 + c - 3],
-        botMark,
-        oppMark
-      );
+      const i = rowOff + c;
+      score += scoreFour(board[i], board[i + 6], board[i + 12], board[i + 18], botMark, oppMark);
     }
   }
 
@@ -163,10 +144,30 @@ function alphabeta(
   maximizing: boolean,
   botMark: number,
   oppMark: number,
-  movesPlayed: number
+  movesPlayed: number,
+  budget: SearchBudget
 ): number {
+  budget.nodes++;
   if (movesPlayed >= 42) return 0;
-  if (depth === 0) return evaluateBoard(board, botMark, oppMark);
+  if (depth === 0 || budget.nodes >= MAX_NODES) {
+    return evaluateBoard(board, botMark, oppMark);
+  }
+
+  const activeMark = maximizing ? botMark : oppMark;
+
+  // Immediate win cutoff before descending: dramatically prunes tactical subtrees
+  for (let i = 0; i < 7; i++) {
+    const col = CENTER_ORDER[i];
+    const row = heights[col];
+    if (row < 0) continue;
+    const idx = row * 7 + col;
+    board[idx] = activeMark;
+    const wins = hasWinAt(board, row, col, activeMark);
+    board[idx] = 0;
+    if (wins) {
+      return maximizing ? WIN_SCORE + depth * 100 : -WIN_SCORE - depth * 100;
+    }
+  }
 
   if (maximizing) {
     let value = -Infinity;
@@ -179,22 +180,18 @@ function alphabeta(
       board[idx] = botMark;
       heights[col] = row - 1;
 
-      let childScore: number;
-      if (hasWinAt(board, row, col, botMark)) {
-        childScore = WIN_SCORE + depth * 100;
-      } else {
-        childScore = alphabeta(
-          board,
-          heights,
-          depth - 1,
-          alpha,
-          beta,
-          false,
-          botMark,
-          oppMark,
-          movesPlayed + 1
-        );
-      }
+      const childScore = alphabeta(
+        board,
+        heights,
+        depth - 1,
+        alpha,
+        beta,
+        false,
+        botMark,
+        oppMark,
+        movesPlayed + 1,
+        budget
+      );
 
       board[idx] = 0;
       heights[col] = row;
@@ -215,22 +212,18 @@ function alphabeta(
       board[idx] = oppMark;
       heights[col] = row - 1;
 
-      let childScore: number;
-      if (hasWinAt(board, row, col, oppMark)) {
-        childScore = -WIN_SCORE - depth * 100;
-      } else {
-        childScore = alphabeta(
-          board,
-          heights,
-          depth - 1,
-          alpha,
-          beta,
-          true,
-          botMark,
-          oppMark,
-          movesPlayed + 1
-        );
-      }
+      const childScore = alphabeta(
+        board,
+        heights,
+        depth - 1,
+        alpha,
+        beta,
+        true,
+        botMark,
+        oppMark,
+        movesPlayed + 1,
+        budget
+      );
 
       board[idx] = 0;
       heights[col] = row;
@@ -244,8 +237,9 @@ function alphabeta(
 }
 
 /**
- * Strong, fast (<15ms/move) Connect 4 Bot AI using Depth-5 Alpha-Beta Minimax
- * with center-column move ordering, instant win/block checks, and threat scoring.
+ * Strong, ultra-fast (<2ms/move) Connect 4 Bot AI using Alpha-Beta Minimax
+ * with immediate 1-move win/block priority across all 4 axes, immediate-win
+ * internal cutoffs, center-column move ordering, and bounded search budget.
  */
 export function getNextConnect4BotAction(state: Connect4State): Connect4Action | null {
   if (state.phase !== 'playing') return null;
@@ -262,13 +256,20 @@ export function getNextConnect4BotAction(state: Connect4State): Connect4Action |
   // Precompute drop row for each column (5 = empty column, -1 = full)
   const heights = new Int8Array(7);
   let validCount = 0;
+  let lastValidCol = 3;
   for (let c = 0; c < 7; c++) {
     let r = 5;
     while (r >= 0 && board[r * 7 + c] !== 0) r--;
     heights[c] = r;
-    if (r >= 0) validCount++;
+    if (r >= 0) {
+      validCount++;
+      lastValidCol = c;
+    }
   }
   if (validCount === 0) return null;
+  if (validCount === 1) {
+    return { type: 'DROP_DISC', playerId: actor.id, col: lastValidCol };
+  }
 
   const botMark = actor.mark;
   const oppMark = botMark === 1 ? 2 : 1;
@@ -282,7 +283,7 @@ export function getNextConnect4BotAction(state: Connect4State): Connect4Action |
     }
   }
 
-  // 1. Take immediate winning move right away
+  // 1. ALWAYS take immediate 1-move winning move right away (H, V, Diag, Anti-Diag)
   for (let i = 0; i < 7; i++) {
     const col = CENTER_ORDER[i];
     const row = heights[col];
@@ -295,7 +296,7 @@ export function getNextConnect4BotAction(state: Connect4State): Connect4Action |
     }
   }
 
-  // 2. Block immediate opponent winning threat right away
+  // 2. ALWAYS block immediate 1-move opponent winning threat right away
   for (let i = 0; i < 7; i++) {
     const col = CENTER_ORDER[i];
     const row = heights[col];
@@ -308,11 +309,13 @@ export function getNextConnect4BotAction(state: Connect4State): Connect4Action |
     }
   }
 
-  // 3. Depth-5 Alpha-Beta Minimax search
+  // 3. Bounded Alpha-Beta Minimax search (strictly <2ms even on dense midgame boards)
   let bestCol: number = CENTER_ORDER.find((c) => heights[c] >= 0) ?? 3;
   let bestScore = -Infinity;
   let alpha = -Infinity;
   const beta = Infinity;
+  const searchDepth = validCount <= 5 ? SEARCH_DEPTH : SEARCH_DEPTH - 1;
+  const budget: SearchBudget = { nodes: 0 };
 
   for (let i = 0; i < 7; i++) {
     const col = CENTER_ORDER[i];
@@ -326,13 +329,14 @@ export function getNextConnect4BotAction(state: Connect4State): Connect4Action |
     const score = alphabeta(
       board,
       heights,
-      SEARCH_DEPTH - 1,
+      searchDepth - 1,
       alpha,
       beta,
       false,
       botMark,
       oppMark,
-      state.moveCount + 1
+      state.moveCount + 1,
+      budget
     );
 
     board[idx] = 0;

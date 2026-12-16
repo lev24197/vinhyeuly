@@ -3,6 +3,7 @@ import { awardPetTreats } from './couplePetStore';
 import { COUPLE_PROGRESS_STORAGE_KEY, loadCoupleProgress } from './coupleProgress';
 
 export const BUCKET_LIST_STORAGE_KEY = 'gg2d_bucket_list_v1';
+export const BUCKET_LIST_DISMISSED_KEY = 'gg2d_bucket_list_dismissed_v1';
 export const BUCKET_LIST_CHANGE_EVENT = 'gg2d-bucket-list-change';
 const PROGRESS_CHANGE_EVENT = 'gg2d-couple-progress-change';
 
@@ -76,6 +77,26 @@ export const DEFAULT_BUCKET_ITEMS: readonly BucketItem[] = [
     isCustom: false,
   },
   {
+    id: 'travel_hoian',
+    title: 'Dạo phố cổ Hội An thả đèn hoa đăng đêm rằm',
+    category: 'travel',
+    emoji: '🏮',
+    completed: false,
+    completedAt: null,
+    rewardClaimed: false,
+    isCustom: false,
+  },
+  {
+    id: 'travel_camp',
+    title: 'Cắm trại qua đêm giữa rừng thông đón bình minh',
+    category: 'travel',
+    emoji: '⛺',
+    completed: false,
+    completedAt: null,
+    rewardClaimed: false,
+    isCustom: false,
+  },
+  {
     id: 'food_candle',
     title: 'Nấu một bữa tối tự làm dưới ánh nến',
     category: 'food',
@@ -100,6 +121,26 @@ export const DEFAULT_BUCKET_ITEMS: readonly BucketItem[] = [
     title: 'Tự tay làm một chiếc bánh ngọt tặng nhau',
     category: 'food',
     emoji: '🍰',
+    completed: false,
+    completedAt: null,
+    rewardClaimed: false,
+    isCustom: false,
+  },
+  {
+    id: 'food_coffee',
+    title: 'Ngồi quán cà phê rooftop trò chuyện suốt buổi chiều',
+    category: 'food',
+    emoji: '☕',
+    completed: false,
+    completedAt: null,
+    rewardClaimed: false,
+    isCustom: false,
+  },
+  {
+    id: 'food_hotpot',
+    title: 'Quây quần bên nồi lẩu nóng hổi vào một tối trời mưa',
+    category: 'food',
+    emoji: '🍲',
     completed: false,
     completedAt: null,
     rewardClaimed: false,
@@ -136,6 +177,26 @@ export const DEFAULT_BUCKET_ITEMS: readonly BucketItem[] = [
     isCustom: false,
   },
   {
+    id: 'romance_lantern',
+    title: 'Cùng thả đèn trời ước nguyện cho chặng đường sắp tới',
+    category: 'romance',
+    emoji: '✨',
+    completed: false,
+    completedAt: null,
+    rewardClaimed: false,
+    isCustom: false,
+  },
+  {
+    id: 'romance_sunrise',
+    title: 'Thức dậy thật sớm ngắm bình minh và ôm nhau thật chặt',
+    category: 'romance',
+    emoji: '☀️',
+    completed: false,
+    completedAt: null,
+    rewardClaimed: false,
+    isCustom: false,
+  },
+  {
     id: 'fun_cinema',
     title: 'Cùng đi xem phim suất chiếu đêm muộn',
     category: 'fun',
@@ -165,6 +226,26 @@ export const DEFAULT_BUCKET_ITEMS: readonly BucketItem[] = [
     rewardClaimed: false,
     isCustom: false,
   },
+  {
+    id: 'fun_bike',
+    title: 'Đạp xe dạo quanh hồ lúc chiều mát cùng nghe nhạc',
+    category: 'fun',
+    emoji: '🚲',
+    completed: false,
+    completedAt: null,
+    rewardClaimed: false,
+    isCustom: false,
+  },
+  {
+    id: 'fun_boardnight',
+    title: 'Tổ chức đêm chơi board game thâu đêm đầy tiếng cười',
+    category: 'fun',
+    emoji: '🎲',
+    completed: false,
+    completedAt: null,
+    rewardClaimed: false,
+    isCustom: false,
+  },
 ] as const;
 
 function isValidCategory(value: unknown): value is BucketCategory {
@@ -176,12 +257,49 @@ export function getBucketCategoryEmoji(category: BucketCategory): string {
   return found ? found.emoji : '✨';
 }
 
+const DEFAULT_BUCKET_ID_SET: ReadonlySet<string> = new Set(
+  DEFAULT_BUCKET_ITEMS.map((item) => item.id),
+);
+
 function cloneDefaultItems(): BucketItem[] {
   return DEFAULT_BUCKET_ITEMS.map((item) => ({ ...item }));
 }
 
-function normalizeItems(raw: unknown): BucketItem[] {
-  if (!Array.isArray(raw)) return cloneDefaultItems();
+function loadDismissedDefaultIds(): Set<string> {
+  try {
+    if (typeof localStorage === 'undefined') return new Set();
+    const raw = localStorage.getItem(BUCKET_LIST_DISMISSED_KEY);
+    if (!raw) return new Set();
+    const parsed: unknown = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return new Set();
+    return new Set(
+      parsed.filter((id): id is string => typeof id === 'string' && DEFAULT_BUCKET_ID_SET.has(id)),
+    );
+  } catch {
+    return new Set();
+  }
+}
+
+function saveDismissedDefaultIds(ids: ReadonlySet<string>): void {
+  try {
+    if (typeof localStorage === 'undefined') return;
+    if (ids.size === 0) {
+      localStorage.removeItem(BUCKET_LIST_DISMISSED_KEY);
+    } else {
+      localStorage.setItem(BUCKET_LIST_DISMISSED_KEY, JSON.stringify(Array.from(ids)));
+    }
+  } catch {
+    // Ignore storage quota or private browsing errors
+  }
+}
+
+function normalizeItems(raw: unknown, dismissedDefaults: ReadonlySet<string>): {
+  items: BucketItem[];
+  mergedNewDefaults: boolean;
+} {
+  if (!Array.isArray(raw)) {
+    return { items: cloneDefaultItems(), mergedNewDefaults: false };
+  }
   const seen = new Set<string>();
   const out: BucketItem[] = [];
 
@@ -190,11 +308,12 @@ function normalizeItems(raw: unknown): BucketItem[] {
     const obj = entry as Partial<BucketItem>;
     if (typeof obj.id !== 'string' || !obj.id.trim()) continue;
     if (typeof obj.title !== 'string' || !obj.title.trim()) continue;
-    if (seen.has(obj.id)) continue;
-    seen.add(obj.id);
+    const cleanId = obj.id.trim();
+    if (seen.has(cleanId)) continue;
+    seen.add(cleanId);
     const category: BucketCategory = isValidCategory(obj.category) ? obj.category : 'romance';
     out.push({
-      id: obj.id.trim(),
+      id: cleanId,
       title: obj.title.trim().slice(0, 120),
       category,
       emoji:
@@ -212,7 +331,17 @@ function normalizeItems(raw: unknown): BucketItem[] {
     if (out.length >= MAX_BUCKET_ITEMS) break;
   }
 
-  return out;
+  // Seamlessly merge newly introduced default goals without resetting existing progress
+  let mergedNewDefaults = false;
+  for (const def of DEFAULT_BUCKET_ITEMS) {
+    if (out.length >= MAX_BUCKET_ITEMS) break;
+    if (seen.has(def.id) || dismissedDefaults.has(def.id)) continue;
+    seen.add(def.id);
+    out.push({ ...def });
+    mergedNewDefaults = true;
+  }
+
+  return { items: out, mergedNewDefaults };
 }
 
 function persistBucketList(items: BucketItem[]): void {
@@ -252,7 +381,16 @@ export function loadBucketList(): BucketItem[] {
     if (typeof localStorage === 'undefined') return cloneDefaultItems();
     const raw = localStorage.getItem(BUCKET_LIST_STORAGE_KEY);
     if (!raw) return cloneDefaultItems();
-    return normalizeItems(JSON.parse(raw));
+    const dismissed = loadDismissedDefaultIds();
+    const { items, mergedNewDefaults } = normalizeItems(JSON.parse(raw), dismissed);
+    if (mergedNewDefaults) {
+      try {
+        localStorage.setItem(BUCKET_LIST_STORAGE_KEY, JSON.stringify(items));
+      } catch {
+        // Ignore storage write errors during passive merge
+      }
+    }
+    return items;
   } catch {
     return cloneDefaultItems();
   }
@@ -340,12 +478,18 @@ export function removeBucketItem(id: string): BucketItem[] {
   const current = loadBucketList();
   const next = current.filter((item) => item.id !== id);
   if (next.length !== current.length) {
+    if (DEFAULT_BUCKET_ID_SET.has(id)) {
+      const dismissed = loadDismissedDefaultIds();
+      dismissed.add(id);
+      saveDismissedDefaultIds(dismissed);
+    }
     persistBucketList(next);
   }
   return next;
 }
 
 export function resetBucketList(): BucketItem[] {
+  saveDismissedDefaultIds(new Set());
   const fresh = cloneDefaultItems();
   persistBucketList(fresh);
   return fresh;

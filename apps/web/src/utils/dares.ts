@@ -59,6 +59,9 @@ export const PRESET_DARE_SLICES: Record<Exclude<DarePackId, 'custom'>, readonly 
     { id: 'rom_6', text: 'Nhìn vào mắt nhau 10 giây không cười', emoji: '👀' },
     { id: 'rom_7', text: 'Hát tặng 1 đoạn bài hát', emoji: '🎤' },
     { id: 'rom_8', text: 'Viết 1 lời chúc dễ thương', emoji: '✨' },
+    { id: 'rom_9', text: 'Gọi tên thân mật suốt 1 tiếng', emoji: '🍯' },
+    { id: 'rom_10', text: 'Hứa hẹn 1 buổi đi chơi cuối tuần', emoji: '🌹' },
+    { id: 'rom_11', text: 'Nói cảm ơn vì luôn ở bên nhau', emoji: '💖' },
   ],
   funny: [
     { id: 'fun_1', text: 'Người thua khao trà sữa', emoji: '🍵' },
@@ -69,6 +72,9 @@ export const PRESET_DARE_SLICES: Record<Exclude<DarePackId, 'custom'>, readonly 
     { id: 'fun_6', text: 'Gọi món ăn người thắng chọn', emoji: '🍜' },
     { id: 'fun_7', text: 'Kể 1 bí mật nhỏ hồi xưa', emoji: '🤫' },
     { id: 'fun_8', text: 'Làm theo 1 yêu cầu nhẹ nhàng', emoji: '🎀' },
+    { id: 'fun_9', text: 'Bắt chước dáng đi người yêu 10 giây', emoji: '🐧' },
+    { id: 'fun_10', text: 'Đọc 1 câu thả thính không được cười', emoji: '😆' },
+    { id: 'fun_11', text: 'Chụp ảnh tạo dáng siêu anh hùng', emoji: '⚡' },
   ],
   food: [
     { id: 'food_1', text: 'Lẩu nóng hổi', emoji: '🍲' },
@@ -79,6 +85,8 @@ export const PRESET_DARE_SLICES: Record<Exclude<DarePackId, 'custom'>, readonly 
     { id: 'food_6', text: 'Bánh tráng trộn & Trà sữa', emoji: '🍵' },
     { id: 'food_7', text: 'Cơm nhà ấm cúng', emoji: '🍚' },
     { id: 'food_8', text: 'Cà phê & Bánh ngọt', emoji: '🍰' },
+    { id: 'food_9', text: 'Bánh mì chảo / Bún đậu', emoji: '🥖' },
+    { id: 'food_10', text: 'Kem mát lạnh & Chè ngọt', emoji: '🍨' },
   ],
 };
 
