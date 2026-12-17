@@ -41,6 +41,7 @@ interface LobbyModalProps {
   initialRoomCode?: string;
   initialServerUrl?: string;
   serverAvailable: boolean;
+  connectionMessage?: string;
   profile: PlayerProfile;
   onUpdateProfile: (profile: PlayerProfile) => void;
   onClose: () => void;
@@ -65,6 +66,7 @@ export function LobbyModal({
   initialRoomCode = '',
   initialServerUrl,
   serverAvailable,
+  connectionMessage,
   profile,
   onUpdateProfile,
   onClose,
@@ -72,7 +74,13 @@ export function LobbyModal({
   onJoinRoom,
 }: LobbyModalProps) {
   const [tab, setTab] = useState<'create' | 'join'>(initialTab);
-  const [mode, setMode] = useState<TransportMode>(initialMode);
+  const [mode, setMode] = useState<TransportMode>(
+    initialTab === 'join' && initialMode === 'local'
+      ? serverAvailable
+        ? 'socket'
+        : 'p2p'
+      : initialMode
+  );
   const [selectedGameId, setSelectedGameId] = useState<GameId>(initialGameId);
   const [gameFilter, setGameFilter] = useState<ModalGameFilter>('all');
   const [gameQuery, setGameQuery] = useState('');
@@ -586,6 +594,13 @@ export function LobbyModal({
                 }}
                 className="w-full px-4 py-2.5 rounded-2xl border-2 focus:outline-none text-center font-black text-2xl tracking-[0.55em]"
               />
+              <p
+                style={{ color: 'var(--theme-muted-ink, #64748B)' }}
+                className="text-[11px] font-semibold mt-1.5 text-center"
+              >
+                💡 Chủ phòng cần mở chế độ <strong>Online P2P</strong> (không phải 1 Máy/Bot) và giữ
+                màn hình web đang mở nhé!
+              </p>
             </div>
           )}
 
@@ -608,8 +623,8 @@ export function LobbyModal({
           >
             {loading ? (
               <>
-                <Loader2 className="w-4 h-4 animate-spin" />
-                Đang kết nối...
+                <Loader2 className="w-4 h-4 animate-spin shrink-0" />
+                <span className="truncate">{connectionMessage || 'Đang kết nối...'}</span>
               </>
             ) : tab === 'create' ? (
               `Mở Phòng ${selectedMeta.emoji} ${selectedMeta.name} 💕`

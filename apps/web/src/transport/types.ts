@@ -37,6 +37,7 @@ export interface GameTransport {
   sendChat(text: string): Promise<{ ok: boolean; error?: string }>;
   sendReaction(emoji: ReactionEmoji): Promise<{ ok: boolean; error?: string }>;
   leaveRoom(): void;
+  reconnectRoom?(): Promise<void>;
   onSnapshot(cb: (snapshot: RoomSnapshot) => void): () => void;
   onStatus(cb: (status: ConnectionStatus, message?: string) => void): () => void;
 }

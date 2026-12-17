@@ -816,6 +816,7 @@ export function App() {
   const [snapshot, setSnapshot] = useState<RoomSnapshot | null>(null);
   snapshotRef.current = snapshot;
   const [connectionStatus, setConnectionStatus] = useState<ConnectionStatus>('idle');
+  const [connectionMessage, setConnectionMessage] = useState<string | undefined>(undefined);
 
   // Apply persisted Couple Theme on mount & whenever changed
   useEffect(() => {
@@ -1136,7 +1137,10 @@ export function App() {
   const attachTransport = (transport: GameTransport) => {
     transportRef.current = transport;
     const u1 = transport.onSnapshot((snap) => setSnapshot(snap));
-    const u2 = transport.onStatus((status) => setConnectionStatus(status));
+    const u2 = transport.onStatus((status, msg) => {
+      setConnectionStatus(status);
+      setConnectionMessage(msg);
+    });
     unsubsRef.current = [u1, u2];
   };
 
@@ -1212,6 +1216,28 @@ export function App() {
     }
   };
 
+  const handleUpgradeLocalToOnline = async (gameId: GameId) => {
+    const targetMode: TransportMode = defaultMode;
+    const nextTransport = await buildTransport(targetMode, activeServerUrl);
+    try {
+      const session = await nextTransport.createRoom(
+        profile,
+        { botDifficulty: getBotDifficulty() },
+        gameId
+      );
+      cleanupTransport();
+      attachTransport(nextTransport);
+      setActiveMode(targetMode);
+      setMyPlayerId(session.playerId);
+      setSnapshot(session.snapshot);
+      setConnectionStatus('connected');
+      setConnectionMessage(undefined);
+    } catch (err) {
+      nextTransport.leaveRoom();
+      throw err;
+    }
+  };
+
   const handleLeaveRoom = () => {
     if (confettiTimerRef.current) {
       clearTimeout(confettiTimerRef.current);
@@ -1222,6 +1248,7 @@ export function App() {
     setSnapshot(null);
     setMyPlayerId(null);
     setConnectionStatus('idle');
+    setConnectionMessage(undefined);
     setInviteNotice(null);
     clearRoomInviteFromUrl();
   };
@@ -2319,6 +2346,16 @@ export function App() {
               myPlayerId={myPlayerId}
               mode={activeMode}
               customServerUrl={activeServerUrl}
+              connectionStatus={connectionStatus}
+              connectionMessage={connectionMessage}
+              onReconnectRoom={
+                activeMode === 'p2p' && t.reconnectRoom ? () => t.reconnectRoom!() : undefined
+              }
+              onUpgradeToOnline={
+                activeMode === 'local'
+                  ? () => handleUpgradeLocalToOnline(snapshot.gameId)
+                  : undefined
+              }
               onUpdateSettings={(s: PartialGameSettings) => t.updateSettings(s)}
               onSwitchGame={(gameId: GameId) => t.switchGame(gameId)}
               onAddBot={() => t.addBot()}
@@ -2474,6 +2511,7 @@ export function App() {
             initialRoomCode={modalState.roomCode}
             initialServerUrl={modalState.serverUrl}
             serverAvailable={serverAvailable}
+            connectionMessage={connectionMessage}
             profile={profile}
             onUpdateProfile={handleUpdateProfile}
             onClose={() => {

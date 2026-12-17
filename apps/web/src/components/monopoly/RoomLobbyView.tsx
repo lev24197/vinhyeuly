@@ -58,8 +58,11 @@ import {
   Copy,
   Crown,
   Gamepad2,
+  Globe,
   Link2,
+  Loader2,
   Play,
+  RefreshCw,
   Search,
   Send,
   Settings2,
@@ -68,6 +71,7 @@ import {
   Wifi,
   X,
 } from 'lucide-react';
+import type { ConnectionStatus } from '../../transport/types';
 import { useGamePace } from '../../utils/gamePace';
 import { openGameRulesGuide } from '../../utils/gameRulesEvent';
 import { soundManager } from '../../utils/sound';
@@ -99,6 +103,10 @@ interface RoomLobbyViewProps {
   myPlayerId: string;
   mode: TransportMode;
   customServerUrl?: string;
+  connectionStatus?: ConnectionStatus;
+  connectionMessage?: string;
+  onReconnectRoom?: () => Promise<void>;
+  onUpgradeToOnline?: () => Promise<void>;
   onUpdateSettings: (settings: PartialGameSettings) => Promise<{ ok: boolean; error?: string }>;
   onSwitchGame: (gameId: GameId) => Promise<{ ok: boolean; error?: string }>;
   onAddBot: () => Promise<{ ok: boolean; error?: string }>;
@@ -115,6 +123,10 @@ export function RoomLobbyView({
   myPlayerId,
   mode,
   customServerUrl,
+  connectionStatus,
+  connectionMessage,
+  onReconnectRoom,
+  onUpgradeToOnline,
   onUpdateSettings,
   onSwitchGame,
   onAddBot,
@@ -135,6 +147,8 @@ export function RoomLobbyView({
   const [partnerName, setPartnerName] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [starting, setStarting] = useState(false);
+  const [upgradingOnline, setUpgradingOnline] = useState(false);
+  const [reconnecting, setReconnecting] = useState(false);
   const [switchingGameId, setSwitchingGameId] = useState<GameId | null>(null);
   const [gameSearch, setGameSearch] = useState('');
   const [lobbyCategory, setLobbyCategory] = useState<LobbyCategoryFilter>('all');
@@ -144,11 +158,17 @@ export function RoomLobbyView({
   const lastSyncedDifficultyKeyRef = useRef<string>('');
   const randomToastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const nativeShareTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const copyLinkTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const copyCodeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const copyInviteTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     return () => {
       if (randomToastTimerRef.current) clearTimeout(randomToastTimerRef.current);
       if (nativeShareTimerRef.current) clearTimeout(nativeShareTimerRef.current);
+      if (copyLinkTimerRef.current) clearTimeout(copyLinkTimerRef.current);
+      if (copyCodeTimerRef.current) clearTimeout(copyCodeTimerRef.current);
+      if (copyInviteTimerRef.current) clearTimeout(copyInviteTimerRef.current);
     };
   }, []);
   const [floatingReactions, setFloatingReactions] = useState<
@@ -184,11 +204,8 @@ export function RoomLobbyView({
   const isHost = snapshot.hostId === myPlayerId;
   const canNativeShare =
     typeof navigator !== 'undefined' && typeof navigator.share === 'function';
-  const inviteUrl = buildInviteUrl(
-    snapshot.roomCode,
-    mode === 'local' ? 'p2p' : mode,
-    customServerUrl
-  );
+  const isOnlineRoom = mode !== 'local';
+  const inviteUrl = isOnlineRoom ? buildInviteUrl(snapshot.roomCode, mode, customServerUrl) : '';
 
   // Sync host's chosen Bot pace into room settings so Socket.IO rooms honor it
   useEffect(() => {
@@ -256,14 +273,45 @@ export function RoomLobbyView({
     }
     if (which === 'link') {
       setCopiedLink(true);
-      setTimeout(() => setCopiedLink(false), 2000);
+      if (copyLinkTimerRef.current) clearTimeout(copyLinkTimerRef.current);
+      copyLinkTimerRef.current = setTimeout(() => setCopiedLink(false), 2000);
     } else if (which === 'code') {
       setCopiedCode(true);
-      setTimeout(() => setCopiedCode(false), 2000);
+      if (copyCodeTimerRef.current) clearTimeout(copyCodeTimerRef.current);
+      copyCodeTimerRef.current = setTimeout(() => setCopiedCode(false), 2000);
     } else {
       soundManager.playCorrect();
       setCopiedInviteMsg(true);
-      setTimeout(() => setCopiedInviteMsg(false), 2600);
+      if (copyInviteTimerRef.current) clearTimeout(copyInviteTimerRef.current);
+      copyInviteTimerRef.current = setTimeout(() => setCopiedInviteMsg(false), 2600);
+    }
+  };
+
+  const handleUpgradeToOnline = async () => {
+    if (!onUpgradeToOnline || upgradingOnline) return;
+    setError(null);
+    setUpgradingOnline(true);
+    try {
+      await onUpgradeToOnline();
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : 'Không thể mở phòng Online ngay lúc này. Hãy thử lại sau vài giây nhé!'
+      );
+    } finally {
+      setUpgradingOnline(false);
+    }
+  };
+
+  const handleReconnectRoom = async () => {
+    if (!onReconnectRoom || reconnecting) return;
+    setError(null);
+    setReconnecting(true);
+    try {
+      await onReconnectRoom();
+    } finally {
+      setReconnecting(false);
     }
   };
 
@@ -557,20 +605,99 @@ export function RoomLobbyView({
           backgroundImage: `linear-gradient(135deg, ${activeMeta.accentFrom}, ${activeMeta.accentTo})`,
         }}
       >
-        <div className="space-y-1 text-center sm:text-left">
+        <div className="space-y-1.5 text-center sm:text-left min-w-0">
           <div className="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-white/90">
             Sảnh chờ • {activeMeta.emoji} {activeMeta.name} — {activeMeta.subtitle}
           </div>
-          <div className="flex items-center justify-center sm:justify-start gap-2.5">
-            <span className="text-xs sm:text-sm font-bold text-white/90">Mã phòng 3 số:</span>
-            <span className="text-2xl sm:text-3xl font-black tracking-[0.35em] bg-white/25 px-4 py-1 rounded-2xl border border-white/30">
-              {snapshot.roomCode}
-            </span>
-          </div>
-          {mode !== 'local' && (
-            <p className="text-[11px] sm:text-xs text-white/90 font-medium pt-0.5">
-              Gửi link mời hoặc đọc mã phòng cho người thương vào chơi cùng ngay!
-            </p>
+
+          {isOnlineRoom ? (
+            <>
+              <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2.5">
+                <span className="text-xs sm:text-sm font-bold text-white/90">Mã phòng 3 số:</span>
+                <span
+                  data-lobby-room-code="true"
+                  className="text-2xl sm:text-3xl font-black tracking-[0.35em] bg-white/25 px-4 py-1 rounded-2xl border border-white/30"
+                >
+                  {snapshot.roomCode}
+                </span>
+              </div>
+
+              {/* Live Online Room Signaling Status Pill */}
+              <div className="flex flex-wrap items-center justify-center sm:justify-start gap-1.5 pt-0.5">
+                {connectionStatus === 'error' ? (
+                  <span
+                    role="alert"
+                    data-lobby-p2p-status="error"
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-red-950/75 border border-red-200/70 text-[11px] font-extrabold text-red-50"
+                  >
+                    <span>🔴</span>
+                    <span>
+                      {connectionMessage ||
+                        'Phòng tạm mất kết nối P2P — bấm "Kết nối lại phòng" để người thương vào được nhé!'}
+                    </span>
+                  </span>
+                ) : connectionStatus === 'connecting' || connectionStatus === 'reconnecting' ? (
+                  <span
+                    role="status"
+                    data-lobby-p2p-status={connectionStatus}
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-amber-950/65 border border-amber-200/60 text-[11px] font-extrabold text-amber-50"
+                  >
+                    <Loader2 className="w-3 h-3 animate-spin shrink-0" />
+                    <span>{connectionMessage || 'Đang tự nối lại máy chủ phòng Online...'}</span>
+                  </span>
+                ) : (
+                  <span
+                    data-lobby-p2p-status="connected"
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-emerald-950/50 border border-emerald-200/50 text-[11px] font-extrabold text-emerald-50"
+                  >
+                    <span>🟢</span>
+                    <span>
+                      Đang trực tuyến — giữ trang web mở sau khi gửi mã để người thương vào ngay!
+                    </span>
+                  </span>
+                )}
+
+                {onReconnectRoom && (
+                  <button
+                    type="button"
+                    data-lobby-reconnect="true"
+                    disabled={reconnecting}
+                    onClick={() => void handleReconnectRoom()}
+                    title="Làm mới kết nối phòng P2P (dùng khi vừa chuyển từ Zalo/Messenger quay lại)"
+                    className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-xl font-extrabold text-[11px] transition cursor-pointer disabled:opacity-60 whitespace-nowrap ${
+                      connectionStatus === 'error'
+                        ? 'bg-white text-red-600 shadow-md hover:scale-[1.02]'
+                        : 'bg-white/20 hover:bg-white/30 text-white border border-white/35'
+                    }`}
+                  >
+                    <RefreshCw className={`w-3 h-3 ${reconnecting ? 'animate-spin' : ''}`} />
+                    <span>
+                      {reconnecting
+                        ? 'Đang nối lại...'
+                        : connectionStatus === 'error'
+                        ? 'Kết nối lại phòng'
+                        : 'Làm mới P2P'}
+                    </span>
+                  </button>
+                )}
+              </div>
+            </>
+          ) : (
+            <div className="space-y-1">
+              <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2">
+                <span
+                  data-lobby-offline-badge="true"
+                  className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-amber-950/55 border border-amber-200/60 text-xs sm:text-sm font-black text-amber-50"
+                >
+                  <span>📱</span>
+                  <span>Chế độ Offline (1 Máy / Bot AI)</span>
+                </span>
+              </div>
+              <p className="text-[11px] sm:text-xs text-white/95 font-semibold">
+                Phòng này chỉ chơi trên 1 máy nên chưa có mã Online. Muốn mời người thương vào từ máy
+                khác, bấm nút <strong>Mở Phòng Online</strong> bên cạnh!
+              </p>
+            </div>
           )}
         </div>
 
@@ -588,7 +715,27 @@ export function RoomLobbyView({
             </span>
             <span>Luật Chơi</span>
           </button>
-          {mode !== 'local' && (
+
+          {!isOnlineRoom && onUpgradeToOnline && (
+            <button
+              type="button"
+              data-lobby-upgrade-online="true"
+              disabled={upgradingOnline}
+              onClick={() => void handleUpgradeToOnline()}
+              className="inline-flex items-center gap-1.5 px-4 py-2 sm:py-2.5 rounded-2xl bg-white text-rose-600 border-2 border-white font-black text-xs sm:text-sm shadow-lg hover:scale-[1.02] active:scale-[0.98] transition cursor-pointer whitespace-nowrap disabled:opacity-65"
+            >
+              {upgradingOnline ? (
+                <Loader2 className="w-4 h-4 animate-spin shrink-0" />
+              ) : (
+                <Globe className="w-4 h-4 shrink-0" />
+              )}
+              <span>
+                {upgradingOnline ? 'Đang mở phòng Online...' : 'Mở Phòng Online (Lấy Mã 3 Số)'}
+              </span>
+            </button>
+          )}
+
+          {isOnlineRoom && (
             <>
               <button
                 type="button"
@@ -610,57 +757,74 @@ export function RoomLobbyView({
                 {copiedCode ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
                 {copiedCode ? 'Đã chép mã' : 'Chép mã'}
               </button>
+              <button
+                type="button"
+                data-lobby-copy-invite="true"
+                onClick={() =>
+                  void copyText(
+                    `💕 Vào chơi ${activeMeta.name} cùng anh/em trên Góc Game Hai Đứa nhé! Mã phòng: ${snapshot.roomCode} · ${inviteUrl}`,
+                    'invite'
+                  )
+                }
+                className="inline-flex items-center gap-1.5 px-3 py-2 sm:px-3.5 sm:py-2.5 rounded-2xl bg-white/25 hover:bg-white/35 text-white border border-white/40 font-extrabold text-xs sm:text-sm transition cursor-pointer shadow-sm whitespace-nowrap"
+              >
+                {copiedInviteMsg ? (
+                  <Check className="w-4 h-4 text-emerald-200 shrink-0" />
+                ) : (
+                  <span aria-hidden="true" className="leading-none">
+                    💌
+                  </span>
+                )}
+                <span>{copiedInviteMsg ? 'Đã copy lời mời!' : 'Copy Lời Mời'}</span>
+              </button>
+              {canNativeShare && (
+                <button
+                  type="button"
+                  data-lobby-native-share="true"
+                  onClick={() => void handleNativeShare()}
+                  className="inline-flex items-center gap-1.5 px-3 py-2 sm:px-3.5 sm:py-2.5 rounded-2xl bg-white/25 hover:bg-white/35 text-white border border-white/40 font-extrabold text-xs sm:text-sm transition cursor-pointer shadow-sm whitespace-nowrap"
+                >
+                  {sharedNativeInvite ? (
+                    <Check className="w-4 h-4 text-emerald-200 shrink-0" />
+                  ) : (
+                    <span aria-hidden="true" className="leading-none">
+                      📤
+                    </span>
+                  )}
+                  <span>{sharedNativeInvite ? 'Đã chia sẻ!' : 'Chia Sẻ'}</span>
+                </button>
+              )}
+              <button
+                type="button"
+                data-lobby-qr-btn="true"
+                onClick={() => setShowQrModal(true)}
+                className="inline-flex items-center gap-1.5 px-3 py-2 sm:px-3.5 sm:py-2.5 rounded-2xl bg-white/25 hover:bg-white/35 text-white border border-white/40 font-extrabold text-xs sm:text-sm transition cursor-pointer shadow-sm whitespace-nowrap"
+              >
+                <span className="leading-none">📱</span>
+                <span>Mã QR</span>
+              </button>
             </>
           )}
-          <button
-            type="button"
-            data-lobby-copy-invite="true"
-            onClick={() =>
-              void copyText(
-                `💕 Vào chơi ${activeMeta.name} cùng anh/em trên Góc Game Hai Đứa nhé! Mã phòng: ${snapshot.roomCode} · ${inviteUrl}`,
-                'invite'
-              )
-            }
-            className="inline-flex items-center gap-1.5 px-3 py-2 sm:px-3.5 sm:py-2.5 rounded-2xl bg-white/25 hover:bg-white/35 text-white border border-white/40 font-extrabold text-xs sm:text-sm transition cursor-pointer shadow-sm whitespace-nowrap"
-          >
-            {copiedInviteMsg ? (
-              <Check className="w-4 h-4 text-emerald-200 shrink-0" />
-            ) : (
-              <span aria-hidden="true" className="leading-none">
-                💌
-              </span>
-            )}
-            <span>{copiedInviteMsg ? 'Đã copy lời mời!' : 'Copy Lời Mời'}</span>
-          </button>
-          {canNativeShare && (
-            <button
-              type="button"
-              data-lobby-native-share="true"
-              onClick={() => void handleNativeShare()}
-              className="inline-flex items-center gap-1.5 px-3 py-2 sm:px-3.5 sm:py-2.5 rounded-2xl bg-white/25 hover:bg-white/35 text-white border border-white/40 font-extrabold text-xs sm:text-sm transition cursor-pointer shadow-sm whitespace-nowrap"
-            >
-              {sharedNativeInvite ? (
-                <Check className="w-4 h-4 text-emerald-200 shrink-0" />
-              ) : (
-                <span aria-hidden="true" className="leading-none">
-                  📤
-                </span>
-              )}
-              <span>{sharedNativeInvite ? 'Đã chia sẻ!' : 'Chia Sẻ'}</span>
-            </button>
-          )}
-          <button
-            type="button"
-            data-lobby-qr-btn="true"
-            onClick={() => setShowQrModal(true)}
-            className="inline-flex items-center gap-1.5 px-3 py-2 sm:px-3.5 sm:py-2.5 rounded-2xl bg-white/25 hover:bg-white/35 text-white border border-white/40 font-extrabold text-xs sm:text-sm transition cursor-pointer shadow-sm whitespace-nowrap"
-          >
-            <span className="leading-none">📱</span>
-            <span>Mã QR</span>
-          </button>
           <CoupleSoundboard compact align="right" direction="down" />
         </div>
       </div>
+
+      {error && (
+        <div
+          role="alert"
+          className="rounded-2xl px-3.5 py-2.5 bg-red-500/15 border border-red-400/50 text-red-600 text-xs font-extrabold flex items-center justify-between gap-2"
+        >
+          <span>⚠️ {error}</span>
+          <button
+            type="button"
+            onClick={() => setError(null)}
+            aria-label="Đóng thông báo lỗi"
+            className="px-1.5 py-0.5 rounded-lg hover:bg-red-500/15 cursor-pointer shrink-0"
+          >
+            ✕
+          </button>
+        </div>
+      )}
 
       {(copiedInviteMsg || sharedNativeInvite) && (
         <div
@@ -677,7 +841,7 @@ export function RoomLobbyView({
       )}
 
       {/* Offline Pure-SVG QR Code Invite Modal */}
-      {showQrModal && (
+      {isOnlineRoom && showQrModal && (
         <div
           className="fixed inset-0 z-50 bg-slate-950/75 flex items-center justify-center p-3"
           role="dialog"

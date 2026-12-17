@@ -462,6 +462,74 @@ describe('PeerJSTransport — Host/Guest Flow, Token Reconnect, Adversarial Resi
     expect(host.getActiveTimerCount()).toBe(0);
     expect(mockPeerRegistry.size).toBe(0);
   });
+
+  it('re-registers the SAME 3-digit room code after iOS Safari peer drop, auto-retries guest join on peer-unavailable, and cleans up mid-retry timers', async () => {
+    const host = new PeerJSTransport('tok_host_ios', { hostReregisterDelayMs: 15 });
+    const guest = new PeerJSTransport('tok_guest_ios', {
+      joinRetryDelayMs: 25,
+      joinAttemptTimeoutMs: 400,
+    });
+    transports.push(host, guest);
+
+    const hostStatuses: string[] = [];
+    host.onStatus((st) => hostStatuses.push(st));
+
+    // 1. Host creates room & gets a 3-digit roomCode
+    const hostSession = await host.createRoom(
+      { name: 'Vinh', avatarId: 'bear', color: '#E11D48' },
+      undefined,
+      'caro'
+    );
+    const originalCode = hostSession.roomCode;
+    const originalPeerId = `gg2d-vinhly-r3-${originalCode}`;
+    expect(mockPeerRegistry.has(originalPeerId)).toBe(true);
+
+    // 2. Simulate iOS Safari killing background WebSocket when Host switches to Zalo/Messenger
+    const deadPeer = mockPeerRegistry.get(originalPeerId)!;
+    deadPeer.destroy();
+    expect(mockPeerRegistry.has(originalPeerId)).toBe(false);
+
+    // 3. Guest starts joining WHILE Host is still away -> Attempt 1 gets peer-unavailable and auto-retries!
+    const guestJoinPromise = guest.joinRoom(originalCode, {
+      name: 'Ly',
+      avatarId: 'bunny',
+      color: '#EA580C',
+    });
+
+    // 4. Host returns from Zalo & recovers the EXACT SAME 3-digit room code before Guest exhausts retries
+    await new Promise((r) => setTimeout(r, 10));
+    await host.reconnectRoom();
+    expect(mockPeerRegistry.has(originalPeerId)).toBe(true);
+    expect(hostStatuses).toContain('connected');
+
+    // 5. Guest's automatic retry succeeds seamlessly into the recovered room!
+    const guestSession = await guestJoinPromise;
+    expect(guestSession.roomCode).toBe(originalCode);
+    expect(guestSession.snapshot.players).toHaveLength(2);
+    expect(guestSession.snapshot.players.map((p) => p.name)).toEqual(['Vinh', 'Ly']);
+
+    // 6. Aborting a joining guest mid-retry cancels all pending timers immediately
+    const abortedGuest = new PeerJSTransport('tok_guest_abort', {
+      joinRetryDelayMs: 5000,
+      joinAttemptTimeoutMs: 5000,
+    });
+    transports.push(abortedGuest);
+    const abortPromise = abortedGuest.joinRoom('999', {
+      name: 'Test',
+      avatarId: 'fox',
+      color: '#0EA5E9',
+    });
+    await flushMicrotasks(8);
+    abortedGuest.leaveRoom();
+    await expect(abortPromise).rejects.toThrow();
+    expect(abortedGuest.getActiveTimerCount()).toBe(0);
+
+    guest.destroy();
+    host.destroy();
+    expect(guest.getActiveTimerCount()).toBe(0);
+    expect(host.getActiveTimerCount()).toBe(0);
+    expect(mockPeerRegistry.size).toBe(0);
+  });
 });
 
 describe('SocketIOTransport — Create/Join, Sanitization, Reconnect & Clean Disposal', () => {
