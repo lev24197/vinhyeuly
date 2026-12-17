@@ -57,6 +57,7 @@ import { getCanvas2DMaxDpr } from '../../three/quality';
 import type { ConnectionStatus } from '../../transport/types';
 import { soundManager } from '../../utils/sound';
 import { buildInviteUrl } from '../../utils/storage';
+import { openGameRulesGuide } from '../../utils/gameRulesEvent';
 
 export interface SpaceInvadersGameProps {
   snapshot: RoomSnapshot;
@@ -762,7 +763,6 @@ export function SpaceInvadersGame({
     oppUfos: 0,
   });
 
-  const [showRules, setShowRules] = useState(false);
   const [showDrawer, setShowDrawer] = useState(false);
   const [drawerTab, setDrawerTab] = useState<'chat' | 'logs'>('chat');
   const [chatText, setChatText] = useState('');
@@ -1445,9 +1445,9 @@ export function SpaceInvadersGame({
           </button>
           <button
             type="button"
-            onClick={() => setShowRules(true)}
-            title="Luật chơi Bắn Phi Thuyền Đôi"
-            aria-label="Luật chơi Bắn Phi Thuyền Đôi"
+            onClick={() => openGameRulesGuide('spaceinvaders')}
+            title="Luật chơi (Hình ảnh & Chữ)"
+            aria-label="Mở bảng hướng dẫn luật chơi bằng hình ảnh và chữ"
             className="flex items-center justify-center w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 text-white"
           >
             <HelpCircle className="w-3.5 h-3.5" />
@@ -1808,55 +1808,6 @@ export function SpaceInvadersGame({
           </div>
         )}
       </div>
-
-      {/* RULES MODAL */}
-      {showRules && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-4"
-          onClick={() => setShowRules(false)}
-        >
-          <div
-            className="w-full max-w-md rounded-2xl bg-slate-900 border border-cyan-400/40 p-4 text-white shadow-2xl max-h-[88dvh] overflow-y-auto"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex items-center justify-between border-b border-white/10 pb-2 mb-3">
-              <h3 className="text-base font-black text-cyan-200">
-                🚀 Luật Chơi Bắn Phi Thuyền Đôi 60fps
-              </h3>
-              <button
-                type="button"
-                onClick={() => setShowRules(false)}
-                aria-label="Đóng luật chơi"
-                className="w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-            <ul className="space-y-2 text-xs sm:text-sm text-slate-200 leading-relaxed">
-              <li>
-                <strong className="text-cyan-300">1. Chiến dịch {durationSec} giây:</strong> Kéo phi
-                thuyền trực tiếp trên màn hình (hoặc phím <strong>← → / A D</strong>,{' '}
-                <strong>Space</strong>) để tiêu diệt hạm đội quái hành tinh nhiều điểm hơn đối thủ!
-              </li>
-              <li>
-                <strong className="text-amber-300">2. Bảng điểm:</strong> Quái xanh{' '}
-                <strong>+10đ</strong>, Quái cua xanh lam <strong>+20đ</strong>, Quái hồng vương miện{' '}
-                <strong>+30đ</strong>, Quét sạch cả đợt <strong>+100đ</strong>!
-              </li>
-              <li>
-                <strong className="text-yellow-300">3. 🛸 UFO Vàng &amp; ⚡ Đạn Đôi:</strong> Bắn hạ
-                UFO bay ngang nhận ngay <strong>+50đ</strong> và thả viên năng lượng{' '}
-                <strong>⚡ Đạn Đôi Laser</strong> siêu mạnh trong 7 giây!
-              </li>
-              <li>
-                <strong className="text-rose-300">4. Lá chắn &amp; ♥ Mạng sống:</strong> Núp sau 3
-                lá chắn năng lượng để chặn đạn địch. Mỗi phi công có{' '}
-                <strong>{startLives} mạng ♥</strong>!
-              </li>
-            </ul>
-          </div>
-        </div>
-      )}
 
       {/* CHAT & LOGS SLIDE-OVER DRAWER */}
       {showDrawer && (

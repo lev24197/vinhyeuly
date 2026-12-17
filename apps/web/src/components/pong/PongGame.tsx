@@ -55,6 +55,7 @@ import { getCanvas2DMaxDpr } from '../../three/quality';
 import type { ConnectionStatus } from '../../transport/types';
 import { soundManager } from '../../utils/sound';
 import { buildInviteUrl } from '../../utils/storage';
+import { openGameRulesGuide } from '../../utils/gameRulesEvent';
 
 export interface PongGameProps {
   snapshot: RoomSnapshot;
@@ -461,7 +462,6 @@ export function PongGame({
   const [canvasDims, setCanvasDims] = useState<{ w: number; h: number }>({ w: 600, h: 336 });
   const [liveRally, setLiveRally] = useState(0);
 
-  const [showRulesModal, setShowRulesModal] = useState(false);
   const [showChatDrawer, setShowChatDrawer] = useState(false);
   const [drawerTab, setDrawerTab] = useState<'chat' | 'logs'>('chat');
   const [chatText, setChatText] = useState('');
@@ -951,22 +951,18 @@ export function PongGame({
     };
   }, []);
 
-  // Dismiss Rules modal or Chat drawer cleanly via Escape key
+  // Dismiss Chat drawer cleanly via Escape key
   useEffect(() => {
-    if (!showRulesModal && !showChatDrawer) return;
+    if (!showChatDrawer) return;
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         e.preventDefault();
-        if (showRulesModal) {
-          setShowRulesModal(false);
-        } else if (showChatDrawer) {
-          setShowChatDrawer(false);
-        }
+        setShowChatDrawer(false);
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [showRulesModal, showChatDrawer]);
+  }, [showChatDrawer]);
 
   useEffect(() => {
     const onFsChange = () => setIsFullscreen(Boolean(document.fullscreenElement));
@@ -1083,9 +1079,10 @@ export function PongGame({
           </button>
           <button
             type="button"
-            onClick={() => setShowRulesModal(true)}
+            onClick={() => openGameRulesGuide('pong')}
+            title="Luật chơi (Hình ảnh & Chữ)"
             className="flex items-center justify-center rounded-lg bg-white/10 hover:bg-white/20 p-1.5 transition cursor-pointer"
-            aria-label="Luật chơi"
+            aria-label="Mở bảng hướng dẫn luật chơi bằng hình ảnh và chữ"
           >
             <HelpCircle className="w-3.5 h-3.5" />
           </button>
@@ -1277,40 +1274,6 @@ export function PongGame({
           )}
         </div>
       </div>
-
-      {/* Rules Modal */}
-      {showRulesModal && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label="Luật chơi Bóng Bàn Neon 60fps"
-          onClick={() => setShowRulesModal(false)}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/82 p-3"
-        >
-          <div
-            onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-md max-h-[90dvh] overflow-y-auto rounded-2xl bg-slate-900 border border-cyan-300/35 p-4 text-white shadow-2xl"
-          >
-            <div className="flex items-center justify-between mb-2">
-              <h3 className="text-base font-black text-cyan-300">🏓 Luật Chơi Bóng Bàn Neon 60fps</h3>
-              <button
-                type="button"
-                onClick={() => setShowRulesModal(false)}
-                className="rounded-lg bg-white/10 hover:bg-white/20 p-1 cursor-pointer"
-                aria-label="Đóng luật chơi"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-            <ul className="space-y-1.5 text-xs text-white/85 leading-relaxed">
-              <li>• Trượt ngón tay lên/xuống ở phía sân của bạn (hỗ trợ <strong>cảm ứng đa điểm 2 người cùng lúc</strong> trên điện thoại ngang!) hoặc dùng chuột / phím <strong>W/S</strong> &amp; <strong>↑/↓</strong>.</li>
-              <li>• Đánh trúng mép vợt hoặc quẹt nhanh khi đón bóng sẽ tạo <strong>bóng xoáy &amp; tăng tốc cực đại</strong>!</li>
-              <li>• Ai ghi đủ <strong>{state.settings.targetScore} điểm</strong> trước sẽ giành chiến thắng chung cuộc!</li>
-              <li>• Khi chơi với Bot, chạm nút <strong>🤖 Bot</strong> ở góc trên phải để đổi giữa Nhẹ / Chuẩn / Pro ngay lập tức!</li>
-            </ul>
-          </div>
-        </div>
-      )}
 
       {/* Chat & Logs Drawer */}
       {showChatDrawer && (

@@ -41,6 +41,7 @@ import {
 } from 'lucide-react';
 import type { ConnectionStatus } from '../../transport/types';
 import { soundManager } from '../../utils/sound';
+import { openGameRulesGuide } from '../../utils/gameRulesEvent';
 import { buildInviteUrl } from '../../utils/storage';
 import { GameTable3DBackdrop } from '../../three';
 import { GraphicsQualityToggle } from '../shared/GraphicsQualityToggle';
@@ -196,7 +197,6 @@ export function LiengGame({
   const [chatTab, setChatTab] = useState<'chat' | 'logs'>('chat');
   const [chatText, setChatText] = useState('');
   const [unreadChat, setUnreadChat] = useState(0);
-  const [showRulesModal, setShowRulesModal] = useState(false);
   const [toastError, setToastError] = useState<string | null>(null);
   const [hintToast, setHintToast] = useState<string | null>(null);
   const [hintAction, setHintAction] = useState<LiengAction['type'] | null>(null);
@@ -567,7 +567,8 @@ export function LiengGame({
 
           <button
             type="button"
-            onClick={() => setShowRulesModal(true)}
+            onClick={() => openGameRulesGuide('lieng')}
+            aria-label="Mở bảng hướng dẫn luật chơi bằng hình ảnh và chữ"
             className="p-1.5 sm:p-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-rose-100 transition cursor-pointer"
             title="Luật chơi Liêng"
           >
@@ -1137,70 +1138,6 @@ export function LiengGame({
               </div>
             )}
           </aside>
-        </div>
-      )}
-
-      {/* Rules Modal */}
-      {showRulesModal && (
-        <div
-          className="fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4"
-          onClick={() => setShowRulesModal(false)}
-        >
-          <div
-            className="bg-[#290F1E] text-white rounded-3xl max-w-md w-full p-5 shadow-2xl border-2 border-amber-400/45 animate-pop-in space-y-3"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex items-center justify-between">
-              <h2 className="text-base sm:text-lg font-black text-amber-200">
-                🃏 Luật Chơi Liêng 3 Lá Chuẩn Việt
-              </h2>
-              <button
-                type="button"
-                onClick={() => setShowRulesModal(false)}
-                className="p-1.5 rounded-xl bg-white/10 text-rose-100 hover:bg-white/20 cursor-pointer"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-
-            <div className="space-y-2 text-xs sm:text-sm font-semibold text-rose-100/90">
-              <p>
-                Mỗi người bỏ gà <strong>{state.settings.ante} xu</strong> và nhận 3 lá bài. Thứ tự
-                độ mạnh từ cao xuống thấp:
-              </p>
-              <ol className="space-y-1.5 pl-4 list-decimal">
-                <li>
-                  <strong className="text-amber-300">🔥 Sáp</strong>: 3 lá cùng số (Sáp A mạnh nhất
-                  → Sáp 2).
-                </li>
-                <li>
-                  <strong className="text-pink-300">⚡ Liêng</strong>: 3 lá liên tiếp (
-                  <strong>Q-K-A</strong> cao nhất → 2-3-4 → <strong>A-2-3</strong> thấp nhất).
-                </li>
-                <li>
-                  <strong className="text-yellow-300">👑 Ảnh (Ba Tây)</strong>: Cả 3 lá đều là hình
-                  J, Q, K (không phải Sáp/Liêng).
-                </li>
-                <li>
-                  <strong className="text-emerald-300">✨ Điểm</strong>: Tổng 3 lá lấy hàng đơn vị
-                  (A=1, 2–9=mặt số, 10/J/Q/K=0). Cùng điểm xét lá lớn nhất & chất{' '}
-                  <strong>♠ &lt; ♣ &lt; ♦ &lt; ♥</strong>.
-                </li>
-              </ol>
-              <p className="text-[11px] text-amber-200/80 pt-1">
-                💖 Nếu hết xu khi chia ván mới, hệ thống tự động tiếp sức 1,000 xu để hai bạn chơi
-                vui không gián đoạn!
-              </p>
-            </div>
-
-            <button
-              type="button"
-              onClick={() => setShowRulesModal(false)}
-              className="w-full py-2.5 rounded-2xl bg-gradient-to-r from-amber-400 via-orange-500 to-rose-500 text-white font-black text-sm cursor-pointer"
-            >
-              Sẵn sàng tố gà!
-            </button>
-          </div>
         </div>
       )}
     </div>

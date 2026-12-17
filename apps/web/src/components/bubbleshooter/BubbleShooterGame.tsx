@@ -47,6 +47,7 @@ import { getCanvas2DMaxDpr } from '../../three/quality';
 import { GameChromeV3 } from '../shared';
 import { soundManager } from '../../utils/sound';
 import { buildInviteUrl } from '../../utils/storage';
+import { openGameRulesGuide } from '../../utils/gameRulesEvent';
 
 export interface BubbleShooterGameProps {
   snapshot: RoomSnapshot;
@@ -447,7 +448,6 @@ export function BubbleShooterGame({
   onBackToLobby,
   onLeave,
 }: BubbleShooterGameProps) {
-  const [showRules, setShowRules] = useState(false);
   const [showChat, setShowChat] = useState(false);
   const [chatText, setChatText] = useState('');
   const [copiedInvite, setCopiedInvite] = useState(false);
@@ -1489,9 +1489,10 @@ export function BubbleShooterGame({
           </button>
           <button
             type="button"
-            onClick={() => setShowRules(true)}
+            onClick={() => openGameRulesGuide('bubbleshooter')}
+            aria-label="Mở bảng hướng dẫn luật chơi bằng hình ảnh và chữ"
             className="h-7 w-7 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 flex items-center justify-center transition cursor-pointer"
-            title="Luật Bắn Bóng Đôi"
+            title="Luật chơi (Hình ảnh & Chữ)"
           >
             <HelpCircle className="w-3.5 h-3.5 text-amber-200" />
           </button>
@@ -1788,35 +1789,6 @@ export function BubbleShooterGame({
         </div>
       )}
 
-      {/* Rules Modal */}
-      {showRules && (
-        <div
-          className="fixed inset-0 z-50 bg-slate-950/78 flex items-center justify-center p-4"
-          onClick={() => setShowRules(false)}
-        >
-          <div
-            className="bg-slate-950/95 rounded-2xl max-w-md w-full p-4 border border-fuchsia-300/40 shadow-2xl space-y-2.5 text-xs text-white/90"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex items-center justify-between">
-              <h3 className="text-sm font-black text-fuchsia-200">🔮 Luật Bắn Bóng Đôi 60fps</h3>
-              <button
-                type="button"
-                onClick={() => setShowRules(false)}
-                className="p-1 rounded-lg hover:bg-white/15 cursor-pointer"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-            <ul className="space-y-1.5 list-disc pl-4 leading-relaxed">
-              <li><b>Kéo ngắm & thả tay</b> (hoặc chạm trực tiếp lên bảng) để bắn bóng. Tia laser chấm đứt hỗ trợ nảy tường siêu chuẩn!</li>
-              <li>Ghép từ <b>3 bóng cùng màu</b> trở lên để nổ. Các chùm bóng bị tách rời trần sẽ <b>rơi rụng dây chuyền (+45đ/bóng)</b>!</li>
-              <li><b>Tấn công đối thủ</b>: Nổ <b>5+ bóng</b> cùng lúc hoặc tạo chuỗi <b>Combo</b> sẽ đẩy hàng bóng cản sang bảng đối thủ (hoặc hóa giải hàng bóng cản đang hướng về bạn!).</li>
-              <li>Bấm <b>🔄 Đổi bóng</b> (hoặc phím <b>C / chuột phải</b>) để tráo bóng đang nạp với bóng tiếp theo. Đạt <b>{state.settings.targetScore} điểm</b> trước hoặc khiến đối thủ tràn vạch đỏ sẽ thắng ván!</li>
-            </ul>
-          </div>
-        </div>
-      )}
     </GameChromeV3>
   );
 }

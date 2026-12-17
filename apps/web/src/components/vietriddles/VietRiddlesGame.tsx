@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import confetti from 'canvas-confetti';
+import { openGameRulesGuide } from '../../utils/gameRulesEvent';
 import {
   REACTION_EMOJIS,
   getAvatarById,
@@ -69,7 +70,6 @@ export function VietRiddlesGame({
   onLeave,
 }: VietRiddlesGameProps) {
   const [errorToast, setErrorToast] = useState<string | null>(null);
-  const [showRules, setShowRules] = useState(false);
   const [showChat, setShowChat] = useState(false);
   const [chatInput, setChatInput] = useState('');
   const [isFullscreen, setIsFullscreen] = useState(false);
@@ -195,18 +195,13 @@ export function VietRiddlesGame({
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
-        if (showRules) {
-          e.preventDefault();
-          setShowRules(false);
-          return;
-        }
         if (showChat) {
           e.preventDefault();
           setShowChat(false);
           return;
         }
       }
-      if (showChat || showRules || !canAnswer) return;
+      if (showChat || !canAnswer) return;
       const target = e.target as HTMLElement | null;
       if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA')) return;
       const key = e.key.toLowerCase();
@@ -229,7 +224,7 @@ export function VietRiddlesGame({
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [showChat, showRules, canAnswer, handleSubmitOption, handleUseFiftyFifty]);
+  }, [showChat, canAnswer, handleSubmitOption, handleUseFiftyFifty]);
 
   const toggleFullscreen = async () => {
     try {
@@ -320,10 +315,10 @@ export function VietRiddlesGame({
           )}
           <button
             type="button"
-            onClick={() => setShowRules(true)}
+            onClick={() => openGameRulesGuide('vietriddles')}
             className="h-7 w-7 rounded-lg bg-white/10 hover:bg-white/20 text-white border border-white/15 flex items-center justify-center transition-colors cursor-pointer"
-            title="Luật chơi"
-            aria-label="Xem luật chơi Đố Vui Dân Gian"
+            title="Luật chơi (Hình ảnh & Chữ)"
+            aria-label="Mở bảng hướng dẫn luật chơi bằng hình ảnh và chữ"
           >
             <HelpCircle className="w-3.5 h-3.5" />
           </button>
@@ -741,56 +736,6 @@ export function VietRiddlesGame({
           className="fixed bottom-12 left-1/2 -translate-x-1/2 z-50 px-4 py-1.5 rounded-full bg-slate-900 text-white text-xs sm:text-sm font-bold shadow-lg"
         >
           {errorToast}
-        </div>
-      )}
-
-      {/* RULES MODAL (ZERO BACKDROP-BLUR) */}
-      {showRules && (
-        <div
-          className="fixed inset-0 z-50 bg-slate-900/55 flex items-center justify-center p-3"
-          role="dialog"
-          aria-modal="true"
-          aria-label="Luật chơi Đố Vui Dân Gian Việt Nam"
-          onClick={(e) => {
-            if (e.target === e.currentTarget) setShowRules(false);
-          }}
-        >
-          <div className="w-full max-w-md max-h-[92dvh] overflow-y-auto rounded-2xl bg-white border-2 border-amber-300 p-4 shadow-2xl space-y-3">
-            <div className="flex items-center justify-between">
-              <h3 className="font-black text-base text-slate-900 flex items-center gap-1.5">
-                <span>🎋</span>
-                <span>Luật chơi Đố Vui Dân Gian Việt Nam</span>
-              </h3>
-              <button
-                type="button"
-                onClick={() => setShowRules(false)}
-                className="p-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 cursor-pointer"
-                aria-label="Đóng luật chơi Đố Vui Dân Gian"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-            <ul className="space-y-1.5 text-xs sm:text-sm text-slate-700 font-medium list-disc pl-5">
-              <li>Hai thí sinh thi đấu 8 câu đố dân gian, trái cây, con vật &amp; đố mẹo!</li>
-              <li>
-                Trả lời đúng nhận <strong>+100đ</strong> và thưởng thêm <strong>+25đ</strong> cho
-                mỗi chuỗi trả lời đúng liên tiếp!
-              </li>
-              <li>
-                Phân vân? Dùng trợ giúp <strong>💡 50/50 (-20đ)</strong> để loại ngay 2 phương án
-                sai!
-              </li>
-              <li>Tự do chuyển đổi giữa 4 kho câu đố ({VIET_RIDDLES_BANK.length} câu chọn lọc không lặp lại).</li>
-            </ul>
-            <button
-              type="button"
-              onClick={() => setShowRules(false)}
-              aria-label="Đã hiểu luật chơi, sẵn sàng ứng thí Trạng Nguyên"
-              className="w-full py-2 rounded-xl bg-gradient-to-r from-red-600 to-amber-500 text-white font-black text-sm cursor-pointer"
-            >
-              Sẵn sàng ứng thí Trạng Nguyên!
-            </button>
-          </div>
         </div>
       )}
 

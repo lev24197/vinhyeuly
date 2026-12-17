@@ -64,6 +64,7 @@ import { getCanvas2DMaxDpr } from '../../three/quality';
 import type { ConnectionStatus } from '../../transport/types';
 import { soundManager, triggerHaptic } from '../../utils/sound';
 import { buildInviteUrl } from '../../utils/storage';
+import { openGameRulesGuide } from '../../utils/gameRulesEvent';
 
 export interface PlinkoGameProps {
   snapshot: RoomSnapshot;
@@ -212,7 +213,6 @@ export function PlinkoGame({
     rivalFinished: false,
   });
   const [calloutRibbon, setCalloutRibbon] = useState<string | null>(null);
-  const [showRules, setShowRules] = useState(false);
   const [showChat, setShowChat] = useState(false);
   const [chatText, setChatText] = useState('');
   const [readChatCount, setReadChatCount] = useState(snapshot.chat.length);
@@ -386,7 +386,7 @@ export function PlinkoGame({
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       const tag = (e.target as HTMLElement | null)?.tagName;
-      if (tag === 'INPUT' || tag === 'TEXTAREA' || showRules || showChat) return;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || showChat) return;
       if (e.code === 'Space' || e.key === 'Enter' || e.key === 'ArrowDown') {
         if (statePhaseRef.current === 'playing' && boardRef.current.droppedCount < boardRef.current.totalMarbles) {
           e.preventDefault();
@@ -400,7 +400,7 @@ export function PlinkoGame({
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [handleDropAt, showChat, showRules]);
+  }, [handleDropAt, showChat]);
 
   const clientToLogicalX = (clientX: number): number => {
     const canvas = canvasRef.current;
@@ -829,8 +829,9 @@ export function PlinkoGame({
           </button>
           <button
             type="button"
-            onClick={() => setShowRules(true)}
-            title="Luật Thả Bi Plinko"
+            onClick={() => openGameRulesGuide('plinko')}
+            aria-label="Mở bảng hướng dẫn luật chơi bằng hình ảnh và chữ"
+            title="Luật chơi (Hình ảnh & Chữ)"
             className="h-7 w-7 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 flex items-center justify-center cursor-pointer"
           >
             <HelpCircle className="w-3.5 h-3.5" />
@@ -1113,43 +1114,6 @@ export function PlinkoGame({
                   </button>
                 )}
               </div>
-            </div>
-          </div>
-        )}
-
-        {/* RULES MODAL */}
-        {showRules && (
-          <div className="fixed inset-0 z-50 bg-slate-950/90 flex items-center justify-center p-3">
-            <div className="w-full max-w-lg max-h-[88dvh] overflow-y-auto rounded-3xl border border-fuchsia-300/40 bg-[#140b29] p-4 sm:p-5 text-white shadow-2xl">
-              <div className="flex items-center justify-between mb-2.5">
-                <h3 className="text-base sm:text-lg font-black text-amber-200">
-                  🎰 Luật Thả Bi May Mắn Plinko 60fps
-                </h3>
-                <button
-                  type="button"
-                  onClick={() => setShowRules(false)}
-                  className="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center cursor-pointer"
-                >
-                  <X className="w-4 h-4" />
-                </button>
-              </div>
-              <ul className="space-y-1.5 text-xs sm:text-sm text-slate-200 list-disc pl-4">
-                <li>
-                  Mỗi người có <strong className="text-amber-200">{totalMarbles} viên bi may mắn</strong> (có thể thả liên tiếp nhiều bi cùng lúc!).
-                </li>
-                <li>
-                  Chạm trực tiếp vào bảng Plinko, kéo thanh <strong>Điểm thả</strong> hoặc nhấn{' '}
-                  <strong className="text-white">THẢ BI!</strong> / <strong className="text-white">Space</strong> để thả bi qua tháp 10 hàng đinh.
-                </li>
-                <li>
-                  9 ô thưởng ở đáy: <strong className="text-amber-300">10× (1000đ)</strong> ·{' '}
-                  <strong className="text-orange-300">5× (500đ)</strong> ·{' '}
-                  <strong className="text-fuchsia-300">2× (200đ)</strong> · 1× (100đ) · 0.5× (50đ).
-                </li>
-                <li>
-                  Thả khéo về hai bên mép để săn ô <strong className="text-amber-300">💎 JACKPOT 10×</strong> — ai tổng điểm cao hơn sẽ vô địch!
-                </li>
-              </ul>
             </div>
           </div>
         )}

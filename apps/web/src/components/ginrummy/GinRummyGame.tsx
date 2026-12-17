@@ -39,6 +39,7 @@ import {
 import type { ConnectionStatus } from '../../transport/types';
 import { GameChromeV3 } from '../shared';
 import { soundManager } from '../../utils/sound';
+import { openGameRulesGuide } from '../../utils/gameRulesEvent';
 import { buildInviteUrl } from '../../utils/storage';
 
 export interface GinRummyGameProps {
@@ -190,7 +191,6 @@ export function GinRummyGame({
     null
   );
   const [busy, setBusy] = useState(false);
-  const [showRules, setShowRules] = useState(false);
   const [showChat, setShowChat] = useState(false);
   const [chatInput, setChatInput] = useState('');
   const [copiedInvite, setCopiedInvite] = useState(false);
@@ -259,13 +259,11 @@ export function GinRummyGame({
     };
   }, []);
 
-  // Escape dismissal for Rules modal, Chat drawer, or selected discard card
+  // Escape dismissal for Chat drawer or selected discard card
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return;
-      if (showRules) {
-        setShowRules(false);
-      } else if (showChat) {
+      if (showChat) {
         setShowChat(false);
       } else if (selectedCardId !== null) {
         setSelectedCardId(null);
@@ -273,7 +271,7 @@ export function GinRummyGame({
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [showRules, showChat, selectedCardId]);
+  }, [showChat, selectedCardId]);
 
   useEffect(() => {
     const reactions = snapshot.recentReactions;
@@ -555,10 +553,10 @@ export function GinRummyGame({
           )}
           <button
             type="button"
-            onClick={() => setShowRules(true)}
+            onClick={() => openGameRulesGuide('ginrummy')}
             className="inline-flex items-center justify-center rounded-lg bg-white/10 p-1 text-white/90 hover:bg-white/20 transition cursor-pointer"
             title="Luật chơi"
-            aria-label="Mở luật chơi Gin Rummy 10 Lá"
+            aria-label="Mở bảng hướng dẫn luật chơi bằng hình ảnh và chữ"
           >
             <HelpCircle className="h-3.5 w-3.5" />
           </button>
@@ -1073,62 +1071,6 @@ export function GinRummyGame({
                 <Send className="h-3.5 w-3.5" />
               </button>
             </form>
-          </div>
-        </div>
-      )}
-
-      {/* Rules Modal */}
-      {showRules && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label="Luật chơi Gin Rummy 10 Lá"
-          onClick={() => setShowRules(false)}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/75 p-3"
-        >
-          <div
-            onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-md max-h-[92dvh] overflow-y-auto rounded-2xl bg-[#063A2C] border border-amber-300/45 p-4 shadow-2xl"
-          >
-            <div className="flex items-center justify-between pb-2 border-b border-emerald-300/20">
-              <h3 className="text-sm font-black text-amber-100">🃏 Luật Chơi Gin Rummy 10 Lá</h3>
-              <button
-                type="button"
-                onClick={() => setShowRules(false)}
-                aria-label="Đóng luật chơi Gin Rummy 10 Lá"
-                className="rounded-lg bg-white/10 p-1 text-white/80 hover:bg-white/20 cursor-pointer"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-            <ul className="mt-2.5 space-y-1.5 text-xs text-emerald-100/90 leading-relaxed">
-              <li>
-                • Mỗi người cầm <strong>10 lá bài</strong>. Điểm bài rác: <strong>A = 1đ</strong>,{' '}
-                <strong>2–10 = đúng số</strong>, <strong>J/Q/K = 10đ</strong>.
-              </li>
-              <li>
-                • Ghép các lá thành <strong>Sáp</strong> (3–4 lá cùng số) hoặc{' '}
-                <strong>Sảnh</strong> (3+ lá liên tiếp cùng chất) — hệ thống tự tìm cách xếp giảm
-                điểm rác thấp nhất giúp bạn!
-              </li>
-              <li>
-                • Mỗi lượt: <strong>Bốc 1 lá</strong> (từ Bộ Bài hoặc Bài Đánh), rồi{' '}
-                <strong>Bỏ 1 lá</strong> (chạm 2 lần vào lá bài hoặc bấm 📤 Đánh Lá).
-              </li>
-              <li>
-                • Khi 10 lá còn lại có <strong>Rác ≤ 10đ</strong>, bạn có thể bấm{' '}
-                <strong>🔔 Gõ Bài</strong> (hoặc <strong>🏆 Ù GIN +25đ</strong> nếu Rác = 0đ!). Nếu
-                đối thủ có điểm rác thấp hơn hoặc bằng bạn, đối thủ sẽ <strong>Undercut +25đ</strong>!
-              </li>
-            </ul>
-            <button
-              type="button"
-              onClick={() => setShowRules(false)}
-              aria-label="Đã hiểu luật chơi Gin Rummy và quay lại bàn"
-              className="mt-3 w-full rounded-xl bg-gradient-to-r from-amber-300 to-emerald-300 py-2 text-xs font-black text-slate-950 hover:brightness-110 cursor-pointer"
-            >
-              Đã hiểu — Vào sòng Gin Rummy! 🃏
-            </button>
           </div>
         </div>
       )}

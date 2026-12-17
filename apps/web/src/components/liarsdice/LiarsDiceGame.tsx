@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import confetti from 'canvas-confetti';
+import { openGameRulesGuide } from '../../utils/gameRulesEvent';
 import {
   REACTION_EMOJIS,
   getAvatarById,
@@ -150,7 +151,6 @@ export function LiarsDiceGame({
   const [bidFace, setBidFace] = useState<LiarsDiceFace>(5);
   const [hintToast, setHintToast] = useState<string | null>(null);
   const [errorToast, setErrorToast] = useState<string | null>(null);
-  const [showRules, setShowRules] = useState(false);
   const [showChat, setShowChat] = useState(false);
   const [chatInput, setChatInput] = useState('');
   const [isFullscreen, setIsFullscreen] = useState(false);
@@ -354,7 +354,7 @@ export function LiarsDiceGame({
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if (showChat || showRules) return;
+      if (showChat) return;
       const target = e.target as HTMLElement | null;
       if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA')) return;
       if (state.phase === 'reveal' && (e.key === 'Enter' || e.key === ' ')) {
@@ -364,7 +364,7 @@ export function LiarsDiceGame({
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [showChat, showRules, state.phase, handleNextRound]);
+  }, [showChat, state.phase, handleNextRound]);
 
   const toggleFullscreen = async () => {
     try {
@@ -457,10 +457,10 @@ export function LiarsDiceGame({
           )}
           <button
             type="button"
-            onClick={() => setShowRules(true)}
+            onClick={() => openGameRulesGuide('liarsdice')}
             className="h-7 w-7 rounded-lg bg-white/10 hover:bg-white/20 text-white border border-white/15 flex items-center justify-center transition-colors cursor-pointer"
-            title="Luật chơi"
-            aria-label="Luật chơi"
+            title="Luật chơi (Hình ảnh & Chữ)"
+            aria-label="Mở bảng hướng dẫn luật chơi bằng hình ảnh và chữ"
           >
             <HelpCircle className="w-3.5 h-3.5" />
           </button>
@@ -948,52 +948,6 @@ export function LiarsDiceGame({
       {errorToast && (
         <div className="fixed bottom-12 left-1/2 -translate-x-1/2 z-50 px-4 py-1.5 rounded-full bg-slate-900 text-white text-xs sm:text-sm font-bold shadow-lg">
           {errorToast}
-        </div>
-      )}
-
-      {/* RULES MODAL (ZERO BACKDROP-BLUR) */}
-      {showRules && (
-        <div className="fixed inset-0 z-50 bg-slate-900/55 flex items-center justify-center p-3">
-          <div className="w-full max-w-md rounded-2xl bg-white border-2 border-amber-300 p-4 shadow-2xl space-y-3">
-            <div className="flex items-center justify-between">
-              <h3 className="font-black text-base text-slate-900 flex items-center gap-1.5">
-                <span>🎲</span>
-                <span>Luật chơi Xúc Xắc Nói Dối (Perudo)</span>
-              </h3>
-              <button
-                type="button"
-                onClick={() => setShowRules(false)}
-                className="p-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 cursor-pointer"
-                aria-label="Đóng"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-            <ul className="space-y-1.5 text-xs sm:text-sm text-slate-700 font-medium list-disc pl-5">
-              <li>Mỗi người có <strong>4 viên xúc xắc bí mật</strong> giấu trong cốc da.</li>
-              <li>
-                <strong>★ Mặt 1 là Sao Đa Năng (Wild)</strong> — được tính thay cho bất kỳ mặt 2–6
-                nào khi mở cốc!
-              </li>
-              <li>
-                Đến lượt, bạn chọn <strong>📢 Khai Giá cao hơn</strong> (tăng số lượng viên hoặc giữ
-                số lượng và tăng mặt) HOẶC bấm <strong>🚨 Lật Tẩy!</strong> nếu nghi đối thủ chém
-                gió!
-              </li>
-              <li>
-                Mở toàn bộ cốc: nếu số viên khớp trên bàn <strong>&lt; giá khai</strong>, người khai
-                mất 1 viên; nếu <strong>&gt;= giá khai</strong>, người lật tẩy mất 1 viên!
-              </li>
-              <li>Người trụ vững cuối cùng còn xúc xắc sẽ giành chiến thắng!</li>
-            </ul>
-            <button
-              type="button"
-              onClick={() => setShowRules(false)}
-              className="w-full py-2 rounded-xl bg-gradient-to-r from-amber-500 to-rose-600 text-white font-black text-sm cursor-pointer"
-            >
-              Sẵn sàng đấu trí cân não!
-            </button>
-          </div>
         </div>
       )}
 

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import confetti from 'canvas-confetti';
+import { openGameRulesGuide } from '../../utils/gameRulesEvent';
 import {
   REACTION_EMOJIS,
   getAvatarById,
@@ -95,7 +96,6 @@ export function XocDiaGame({
   const [selectedChip, setSelectedChip] = useState<number>(100);
   const [bowlShaking, setBowlShaking] = useState(false);
   const [errorToast, setErrorToast] = useState<string | null>(null);
-  const [showRules, setShowRules] = useState(false);
   const [showChat, setShowChat] = useState(false);
   const [chatInput, setChatInput] = useState('');
   const [isFullscreen, setIsFullscreen] = useState(false);
@@ -246,7 +246,7 @@ export function XocDiaGame({
   // Keyboard shortcuts: Space/Enter for Open Bowl or Next Round
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if (showChat || showRules) return;
+      if (showChat) return;
       const target = e.target as HTMLElement | null;
       if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA')) return;
       if (e.key === 'Enter' || e.key === ' ') {
@@ -261,7 +261,7 @@ export function XocDiaGame({
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [showChat, showRules, state.phase, canBet, handleConfirmAndShake, handleNextRound]);
+  }, [showChat, state.phase, canBet, handleConfirmAndShake, handleNextRound]);
 
   const toggleFullscreen = async () => {
     try {
@@ -367,10 +367,10 @@ export function XocDiaGame({
           )}
           <button
             type="button"
-            onClick={() => setShowRules(true)}
+            onClick={() => openGameRulesGuide('xocdia')}
             className="h-7 w-7 rounded-lg bg-white/10 hover:bg-white/20 text-white border border-white/15 flex items-center justify-center transition-colors cursor-pointer"
-            title="Luật chơi"
-            aria-label="Luật chơi"
+            title="Luật chơi (Hình ảnh & Chữ)"
+            aria-label="Mở bảng hướng dẫn luật chơi bằng hình ảnh và chữ"
           >
             <HelpCircle className="w-3.5 h-3.5" />
           </button>
@@ -928,46 +928,6 @@ export function XocDiaGame({
       {errorToast && (
         <div className="fixed bottom-12 left-1/2 -translate-x-1/2 z-50 px-4 py-1.5 rounded-full bg-slate-900 text-white text-xs sm:text-sm font-bold shadow-lg">
           {errorToast}
-        </div>
-      )}
-
-      {/* RULES MODAL (ZERO BACKDROP-BLUR) */}
-      {showRules && (
-        <div className="fixed inset-0 z-50 bg-slate-900/55 flex items-center justify-center p-3">
-          <div className="w-full max-w-md rounded-2xl bg-white border-2 border-amber-300 p-4 shadow-2xl space-y-3">
-            <div className="flex items-center justify-between">
-              <h3 className="font-black text-base text-slate-900 flex items-center gap-1.5">
-                <span>🥣</span>
-                <span>Luật chơi Xóc Đĩa 4 Vị Tết</span>
-              </h3>
-              <button
-                type="button"
-                onClick={() => setShowRules(false)}
-                className="p-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 cursor-pointer"
-                aria-label="Đóng"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-            <ul className="space-y-1.5 text-xs sm:text-sm text-slate-700 font-medium list-disc pl-5">
-              <li>Bắt đầu với <strong>1,000 Xu lộc xuân</strong>, thi đấu qua 8 ván mở bát kịch tính!</li>
-              <li>
-                Chọn mệnh giá Xu (<strong>50 / 100 / 250 / 500</strong>) và chạm vào 6 cửa cược:
-                <strong> Chẵn / Lẻ (1:1)</strong>, <strong>3 Đỏ / 3 Trắng (×3)</strong>, hoặc{' '}
-                <strong>Tứ Tử 4 Đỏ / 4 Trắng (×12)</strong>!
-              </li>
-              <li>Dùng <strong>⚡ Cược lại</strong> để đặt nhanh y như ván trước.</li>
-              <li>Bấm <strong>🥣 Mở Bát!</strong> để xóc 4 quân vị Đỏ/Trắng và nhận thưởng ngay!</li>
-              <li>Sau 8 ván, ai sở hữu nhiều Xu lộc xuân nhất sẽ giành chiến thắng!</li>
-            </ul>
-            <button
-              type="button"
-              onClick={() => setShowRules(false)}
-              className="w-full py-2 rounded-xl bg-gradient-to-r from-red-600 to-amber-500 text-white font-black text-sm cursor-pointer"
-            >
-              Khai xuân mở bát ngay!
-            </button>
-          </div>
         </div>
       )}
 

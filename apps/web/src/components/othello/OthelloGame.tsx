@@ -31,6 +31,7 @@ import {
 import type { ConnectionStatus } from '../../transport/types';
 import { Board3DStage, type Board3DPiece } from '../../three';
 import { soundManager } from '../../utils/sound';
+import { openGameRulesGuide } from '../../utils/gameRulesEvent';
 import { GameChromeV3 } from '../shared';
 
 export interface OthelloGameProps {
@@ -73,7 +74,6 @@ export function OthelloGame({
   } | null>(null);
   const [busy, setBusy] = useState(false);
   const [toastError, setToastError] = useState<string | null>(null);
-  const [showRules, setShowRules] = useState(false);
   const [showChat, setShowChat] = useState(false);
   const [chatText, setChatText] = useState('');
   const [unreadChat, setUnreadChat] = useState(0);
@@ -307,10 +307,6 @@ export function OthelloGame({
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
-        if (showRules) {
-          setShowRules(false);
-          return;
-        }
         if (showChat) {
           setShowChat(false);
           return;
@@ -402,9 +398,9 @@ export function OthelloGame({
           </button>
           <button
             type="button"
-            onClick={() => setShowRules(true)}
-            title="Luật Cờ Lật Othello"
-            aria-label="Luật Cờ Lật Othello"
+            onClick={() => openGameRulesGuide('othello')}
+            title="Luật Cờ Lật Othello (Hình ảnh & Chữ)"
+            aria-label="Mở bảng hướng dẫn luật chơi bằng hình ảnh và chữ"
             className="h-7 w-7 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 flex items-center justify-center cursor-pointer"
           >
             <HelpCircle className="w-3.5 h-3.5" />
@@ -763,40 +759,6 @@ export function OthelloGame({
                 Ván tiếp theo!
               </button>
             </div>
-          </div>
-        </div>
-      )}
-
-      {/* Rules Modal */}
-      {showRules && (
-        <div
-          className="fixed inset-0 z-40 flex items-center justify-center bg-slate-950/80 p-3"
-          onClick={() => setShowRules(false)}
-        >
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-label="Luật Cờ Lật Othello"
-            onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-md max-h-[90dvh] overflow-y-auto rounded-2xl bg-slate-900 border border-emerald-400/30 p-4 text-white"
-          >
-            <div className="flex items-center justify-between mb-2">
-              <h3 className="text-sm font-black text-emerald-200">⚫ Luật Cờ Lật Othello</h3>
-              <button
-                type="button"
-                onClick={() => setShowRules(false)}
-                aria-label="Đóng luật Cờ Lật Othello"
-                className="w-7 h-7 rounded-lg bg-white/10 flex items-center justify-center cursor-pointer"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-            <ul className="space-y-1.5 text-xs text-slate-200 list-disc pl-4 leading-relaxed">
-              <li>Đặt quân vào ô có chấm sáng sao cho kẹp chặt ít nhất 1 quân đối thủ theo 8 hướng (ngang, dọc, chéo).</li>
-              <li>Tất cả quân đối thủ bị kẹp sẽ tự động lật sang màu của bạn!</li>
-              <li>Chiếm <strong>4 góc bàn cờ</strong> cực kỳ lợi thế vì quân ở góc không bao giờ bị lật.</li>
-              <li>Nếu không có nước đi hợp lệ, lượt sẽ tự động nhường lại đối thủ. Hết nước cho cả 2 bên, ai nhiều quân hơn sẽ thắng!</li>
-            </ul>
           </div>
         </div>
       )}

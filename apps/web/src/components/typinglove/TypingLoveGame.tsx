@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import confetti from 'canvas-confetti';
+import { openGameRulesGuide } from '../../utils/gameRulesEvent';
 import {
   REACTION_EMOJIS,
   getAvatarById,
@@ -70,7 +71,6 @@ export function TypingLoveGame({
   onLeave,
 }: TypingLoveGameProps) {
   const [errorToast, setErrorToast] = useState<string | null>(null);
-  const [showRules, setShowRules] = useState(false);
   const [showChat, setShowChat] = useState(false);
   const [chatInput, setChatInput] = useState('');
   const [isFullscreen, setIsFullscreen] = useState(false);
@@ -319,18 +319,13 @@ export function TypingLoveGame({
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
-        if (showRules) {
-          e.preventDefault();
-          setShowRules(false);
-          return;
-        }
         if (showChat) {
           e.preventDefault();
           setShowChat(false);
           return;
         }
       }
-      if (showChat || showRules || !canInteract || submittingRef.current || !targetWord) return;
+      if (showChat || !canInteract || submittingRef.current || !targetWord) return;
       const targetEl = e.target as HTMLElement | null;
       if (targetEl && (targetEl.tagName === 'INPUT' || targetEl.tagName === 'TEXTAREA')) return;
 
@@ -386,7 +381,6 @@ export function TypingLoveGame({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [
     showChat,
-    showRules,
     canInteract,
     targetWord,
     typedBuffer,
@@ -490,10 +484,10 @@ export function TypingLoveGame({
           )}
           <button
             type="button"
-            onClick={() => setShowRules(true)}
+            onClick={() => openGameRulesGuide('typinglove')}
             className="h-7 w-7 rounded-lg bg-white/10 hover:bg-white/20 text-white border border-white/15 flex items-center justify-center transition-colors cursor-pointer"
-            title="Luật chơi"
-            aria-label="Xem luật chơi Đua Gõ Thơ Tình"
+            title="Luật chơi (Hình ảnh & Chữ)"
+            aria-label="Mở bảng hướng dẫn luật chơi bằng hình ảnh và chữ"
           >
             <HelpCircle className="w-3.5 h-3.5" />
           </button>
@@ -908,59 +902,6 @@ export function TypingLoveGame({
           className="fixed bottom-12 left-1/2 -translate-x-1/2 z-50 px-4 py-1.5 rounded-full bg-slate-900 text-white text-xs sm:text-sm font-bold shadow-lg"
         >
           {errorToast}
-        </div>
-      )}
-
-      {/* RULES MODAL (ZERO BACKDROP-BLUR) */}
-      {showRules && (
-        <div
-          className="fixed inset-0 z-50 bg-slate-900/55 flex items-center justify-center p-3"
-          role="dialog"
-          aria-modal="true"
-          aria-label="Luật chơi Đua Gõ Thơ Tình"
-          onClick={(e) => {
-            if (e.target === e.currentTarget) setShowRules(false);
-          }}
-        >
-          <div className="w-full max-w-md max-h-[92dvh] overflow-y-auto rounded-2xl bg-white border-2 border-rose-200 p-4 shadow-2xl space-y-3">
-            <div className="flex items-center justify-between">
-              <h3 className="font-black text-base text-slate-900 flex items-center gap-1.5">
-                <span>⌨️</span>
-                <span>Luật chơi Đua Gõ Thơ Tình</span>
-              </h3>
-              <button
-                type="button"
-                onClick={() => setShowRules(false)}
-                className="p-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 cursor-pointer"
-                aria-label="Đóng luật chơi Đua Gõ Thơ Tình"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-            <ul className="space-y-1.5 text-xs sm:text-sm text-slate-700 font-medium list-disc pl-5">
-              <li>Hai người thi đấu 5 vòng ghép câu thơ tình & lời ngọt tiếng Việt siêu tốc!</li>
-              <li>
-                Trên điện thoại: chạm lần lượt các <strong>thẻ từ</strong> khớp với từ đang sáng
-                hồng ở khung thơ phía trên!
-              </li>
-              <li>
-                Trên máy tính: bạn có thể <strong>gõ thẳng bàn phím</strong> (có dấu hoặc không
-                dấu) cực nhanh!
-              </li>
-              <li>
-                Hoàn thành nhận ngay <strong>+120đ + thưởng tốc độ WPM + thưởng chuỗi</strong>!
-              </li>
-              <li>Đổi tự do 4 tuyển tập (Ngọt Ngào, Hài Hước, Thơ Tình, Lời Chúc) với {TYPING_LOVE_QUOTES.length} câu!</li>
-            </ul>
-            <button
-              type="button"
-              onClick={() => setShowRules(false)}
-              aria-label="Đã hiểu luật chơi, sẵn sàng đua gõ thơ tình"
-              className="w-full py-2 rounded-xl bg-gradient-to-r from-rose-500 to-pink-500 text-white font-black text-sm cursor-pointer"
-            >
-              Sẵn sàng đua gõ thơ tình!
-            </button>
-          </div>
         </div>
       )}
 

@@ -38,6 +38,7 @@ import type { ConnectionStatus } from '../../transport/types';
 import { GameChromeV3 } from '../shared';
 import { soundManager } from '../../utils/sound';
 import { buildInviteUrl } from '../../utils/storage';
+import { openGameRulesGuide } from '../../utils/gameRulesEvent';
 
 export interface PikachuConnectGameProps {
   snapshot: RoomSnapshot;
@@ -142,7 +143,6 @@ export function PikachuConnectGame({
     null
   );
   const [busy, setBusy] = useState(false);
-  const [showRules, setShowRules] = useState(false);
   const [showChat, setShowChat] = useState(false);
   const [chatInput, setChatInput] = useState('');
   const [copiedInvite, setCopiedInvite] = useState(false);
@@ -441,9 +441,10 @@ export function PikachuConnectGame({
           )}
           <button
             type="button"
-            onClick={() => setShowRules(true)}
+            onClick={() => openGameRulesGuide('pikachuconnect')}
             className="inline-flex items-center justify-center rounded-lg bg-white/10 p-1 text-white/90 hover:bg-white/20 transition cursor-pointer"
-            title="Luật chơi"
+            title="Luật chơi Nối Hình Pikachu (Hình ảnh & Chữ)"
+            aria-label="Mở bảng hướng dẫn luật chơi bằng hình ảnh và chữ"
           >
             <HelpCircle className="h-3.5 w-3.5" />
           </button>
@@ -900,51 +901,6 @@ export function PikachuConnectGame({
                 <Send className="h-3.5 w-3.5" />
               </button>
             </form>
-          </div>
-        </div>
-      )}
-
-      {/* Rules Modal */}
-      {showRules && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/75 p-3">
-          <div className="w-full max-w-md max-h-[90dvh] overflow-y-auto rounded-2xl bg-[#2B0F20] border border-pink-300/45 p-4 shadow-2xl">
-            <div className="flex items-center justify-between pb-2 border-b border-pink-300/20">
-              <h3 className="text-sm font-black text-pink-100">
-                🔗 Luật Chơi Nối Hình Pikachu Đôi
-              </h3>
-              <button
-                type="button"
-                onClick={() => setShowRules(false)}
-                className="rounded-lg bg-white/10 p-1 text-white/80 hover:bg-white/20 cursor-pointer"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-            <ul className="mt-2.5 space-y-1.5 text-xs text-pink-100/90 leading-relaxed">
-              <li>
-                • Bảng <strong>6×10</strong> gồm <strong>30 cặp hình ngọt ngào</strong>. Tới lượt,
-                chạm 2 ô giống nhau để nối tia sét và ăn điểm!
-              </li>
-              <li>
-                • Đường nối hợp lệ có <strong>tối đa 2 góc gập</strong> (tối đa 3 đoạn thẳng) đi qua
-                các ô trống hoặc <strong>vòng ra viền ngoài</strong> của bảng.
-              </li>
-              <li>
-                • Mỗi cặp nối được thưởng <strong>+20đ</strong>, cộng thêm điểm chuỗi combo &amp;
-                <strong> +5đ</strong> cho pha nối 2 góc gập khéo léo!
-              </li>
-              <li>
-                • Khi bảng hết nước nối, hệ thống <strong>tự động xáo lại</strong>. Bấm{' '}
-                <strong>💡 Gợi ý</strong> để xem ngay 1 cặp nối được!
-              </li>
-            </ul>
-            <button
-              type="button"
-              onClick={() => setShowRules(false)}
-              className="mt-3 w-full rounded-xl bg-gradient-to-r from-pink-300 to-amber-200 py-2 text-xs font-black text-slate-950 hover:brightness-110 cursor-pointer"
-            >
-              Đã hiểu — Nối hình ngay! 🔗
-            </button>
           </div>
         </div>
       )}

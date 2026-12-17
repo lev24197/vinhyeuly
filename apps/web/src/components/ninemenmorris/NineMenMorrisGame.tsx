@@ -52,6 +52,7 @@ import { GameChromeV3 } from '../shared';
 import type { ConnectionStatus } from '../../transport/types';
 import { soundManager, triggerHaptic } from '../../utils/sound';
 import { buildInviteUrl } from '../../utils/storage';
+import { openGameRulesGuide } from '../../utils/gameRulesEvent';
 
 export interface NineMenMorrisGameProps {
   snapshot: RoomSnapshot;
@@ -110,7 +111,6 @@ export function NineMenMorrisGame({
   const [selectedFrom, setSelectedFrom] = useState<number | null>(null);
   const [activeHint, setActiveHint] = useState<NineMenMorrisMoveHint | null>(null);
   const [calloutRibbon, setCalloutRibbon] = useState<string | null>(null);
-  const [showRules, setShowRules] = useState(false);
   const [showChat, setShowChat] = useState(false);
   const [chatText, setChatText] = useState('');
   const [readChatCount, setReadChatCount] = useState(snapshot.chat.length);
@@ -577,8 +577,9 @@ export function NineMenMorrisGame({
           </button>
           <button
             type="button"
-            onClick={() => setShowRules(true)}
-            title="Luật Cờ Chín Quân"
+            onClick={() => openGameRulesGuide('ninemenmorris')}
+            title="Luật Cờ Chín Quân (Hình ảnh & Chữ)"
+            aria-label="Mở bảng hướng dẫn luật chơi bằng hình ảnh và chữ"
             className="h-7 w-7 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 flex items-center justify-center cursor-pointer"
           >
             <HelpCircle className="w-3.5 h-3.5" />
@@ -1206,40 +1207,6 @@ export function NineMenMorrisGame({
                   </button>
                 )}
               </div>
-            </div>
-          </div>
-        )}
-
-        {/* RULES MODAL */}
-        {showRules && (
-          <div className="fixed inset-0 z-50 bg-slate-950/90 flex items-center justify-center p-3">
-            <div className="w-full max-w-lg max-h-[88dvh] overflow-y-auto rounded-3xl border border-amber-300/40 bg-[#23120c] p-4 sm:p-5 text-white shadow-2xl">
-              <div className="flex items-center justify-between mb-2.5">
-                <h3 className="text-base sm:text-lg font-black text-amber-200">
-                  🔷 Luật Cờ Chín Quân Hoàng Gia
-                </h3>
-                <button
-                  type="button"
-                  onClick={() => setShowRules(false)}
-                  className="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center cursor-pointer"
-                >
-                  <X className="w-4 h-4" />
-                </button>
-              </div>
-              <ul className="space-y-1.5 text-xs sm:text-sm text-amber-50/90 list-disc pl-4">
-                <li>
-                  <strong className="text-amber-300">📍 Giai đoạn 1 — Đặt Quân:</strong> Hai người lần lượt đặt đủ <strong>9 viên ngọc</strong> (Hồng vs Xanh) lên bất kỳ nút trống nào trong 24 giao điểm.
-                </li>
-                <li>
-                  <strong className="text-sky-300">🔄 Giai đoạn 2 — Di Chuyển:</strong> Khi đặt xong 9 quân, chạm chọn quân của mình rồi trượt sang nút trống nối kề cạnh.
-                </li>
-                <li>
-                  <strong className="text-orange-300">⚡ Lập Cối Xay (Mill) &amp; Bắt Quân:</strong> Xếp thẳng hàng <strong>3 quân liên tiếp</strong> trên 1 đường kẻ sẽ phát tia vàng và cho phép <strong>bắt ngay 1 quân đối thủ</strong> (ưu tiên bắt quân lẻ ngoài Cối Xay trừ khi mọi quân địch đều nằm trong Cối Xay!).
-                </li>
-                <li>
-                  <strong className="text-emerald-300">✨ Bay Tự Do (3 quân) &amp; Thắng Cuộc:</strong> Khi chỉ còn đúng <strong>3 quân</strong>, bạn được phép <strong>bay nhảy tới mọi nút trống</strong>! Thắng ngay khi đối thủ chỉ còn <strong>2 quân</strong> hoặc bị <strong>khóa sạch nước đi</strong>!
-                </li>
-              </ul>
             </div>
           </div>
         )}

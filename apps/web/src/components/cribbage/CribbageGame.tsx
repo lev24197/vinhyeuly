@@ -51,6 +51,7 @@ import {
 import { GameChromeV3 } from '../shared';
 import type { ConnectionStatus } from '../../transport/types';
 import { soundManager, triggerHaptic } from '../../utils/sound';
+import { openGameRulesGuide } from '../../utils/gameRulesEvent';
 import { buildInviteUrl } from '../../utils/storage';
 
 export interface CribbageGameProps {
@@ -179,7 +180,6 @@ export function CribbageGame({
   const [hintCardIds, setHintCardIds] = useState<readonly string[]>([]);
   const [hintToast, setHintToast] = useState<string | null>(null);
   const [calloutRibbon, setCalloutRibbon] = useState<string | null>(null);
-  const [showRules, setShowRules] = useState(false);
   const [showChat, setShowChat] = useState(false);
   const [chatText, setChatText] = useState('');
   const [readChatCount, setReadChatCount] = useState(snapshot.chat.length);
@@ -645,7 +645,8 @@ export function CribbageGame({
           </button>
           <button
             type="button"
-            onClick={() => setShowRules(true)}
+            onClick={() => openGameRulesGuide('cribbage')}
+            aria-label="Mở bảng hướng dẫn luật chơi bằng hình ảnh và chữ"
             title="Luật Cribbage 61 Điểm"
             className="h-7 w-7 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 flex items-center justify-center cursor-pointer"
           >
@@ -1138,40 +1139,6 @@ export function CribbageGame({
                   </button>
                 )}
               </div>
-            </div>
-          </div>
-        )}
-
-        {/* RULES MODAL */}
-        {showRules && (
-          <div className="fixed inset-0 z-50 bg-slate-950/90 flex items-center justify-center p-3">
-            <div className="w-full max-w-lg max-h-[88dvh] overflow-y-auto rounded-3xl border border-amber-300/40 bg-[#23120c] p-4 sm:p-5 text-white shadow-2xl">
-              <div className="flex items-center justify-between mb-2.5">
-                <h3 className="text-base sm:text-lg font-black text-amber-200">
-                  🎴 Luật Cribbage 61 Điểm
-                </h3>
-                <button
-                  type="button"
-                  onClick={() => setShowRules(false)}
-                  className="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center cursor-pointer"
-                >
-                  <X className="w-4 h-4" />
-                </button>
-              </div>
-              <ul className="space-y-1.5 text-xs sm:text-sm text-amber-50/90 list-disc pl-4">
-                <li>
-                  <strong className="text-amber-300">Giá trị lá bài:</strong> Át = 1, 2–10 giữ nguyên, J/Q/K = 10 khi cộng 15 &amp; Đếm 31. Ai cán mốc <strong>61 điểm</strong> trên bảng chốt gỗ trước thắng ngay lập tức!
-                </li>
-                <li>
-                  <strong className="text-orange-300">📥 1. Chọn Crib:</strong> Mỗi người nhận 6 lá, chọn <strong>2 lá gửi vào Crib</strong> của người Chia bài, sau đó lật <strong>✂️ Lá Cắt</strong> (nếu là J, người Chia bài nhận ngay +2đ!).
-                </li>
-                <li>
-                  <strong className="text-emerald-300">⚡ 2. Đếm 31 (Pegging):</strong> Lần lượt đánh bài không để tổng vượt 31: chạm đúng <strong>15 (+2đ)</strong>, <strong>31 (+2đ)</strong>, Đôi/Bộ ba/Tứ quý (<strong>+2/+6/+12đ</strong>), Sảnh 3+ lá (<strong>+3..5đ</strong>), hoặc đánh lá cuối/Go (<strong>+1đ</strong>).
-                </li>
-                <li>
-                  <strong className="text-sky-300">🏆 3. Chấm Điểm (Show):</strong> Người đi trước chấm tay trước → Người chia bài chấm tay → Chấm Crib (kết hợp cùng Lá Cắt): mỗi tổ hợp tổng 15 (+2đ), Đôi (+2đ), Sảnh (+3..5đ), Đồng chất (+4/+5đ), và Nobs J cùng chất lá cắt (+1đ)!
-                </li>
-              </ul>
             </div>
           </div>
         )}

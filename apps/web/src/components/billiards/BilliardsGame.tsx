@@ -40,6 +40,7 @@ import { GameChromeV3 } from '../shared';
 import { getCanvas2DMaxDpr, useGraphicsQuality } from '../../three/quality';
 import { soundManager } from '../../utils/sound';
 import { buildInviteUrl } from '../../utils/storage';
+import { openGameRulesGuide } from '../../utils/gameRulesEvent';
 
 export interface BilliardsGameProps {
   snapshot: RoomSnapshot;
@@ -439,7 +440,6 @@ export function BilliardsGame({
   const [hoverPlacement, setHoverPlacement] = useState<{ x: number; y: number } | null>(null);
   const [busy, setBusy] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
-  const [showRules, setShowRules] = useState(false);
   const [showChat, setShowChat] = useState(false);
   const [chatText, setChatText] = useState('');
   const [copiedInvite, setCopiedInvite] = useState(false);
@@ -470,22 +470,18 @@ export function BilliardsGame({
     };
   }, []);
 
-  // Dismiss Rules modal or Chat drawer cleanly via Escape key
+  // Dismiss Chat drawer cleanly via Escape key
   useEffect(() => {
-    if (!showRules && !showChat) return;
+    if (!showChat) return;
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         e.preventDefault();
-        if (showRules) {
-          setShowRules(false);
-        } else if (showChat) {
-          setShowChat(false);
-        }
+        setShowChat(false);
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [showRules, showChat]);
+  }, [showChat]);
 
   const currentPlayer = state.players[state.currentPlayerIndex] ?? state.players[0];
   const actingPlayerId = useMemo(() => {
@@ -1108,9 +1104,9 @@ export function BilliardsGame({
           </button>
           <button
             type="button"
-            onClick={() => setShowRules(true)}
-            title="Luật chơi Bi-a 8 Bi"
-            aria-label="Luật chơi Bi-a 8 Bi"
+            onClick={() => openGameRulesGuide('billiards')}
+            title="Luật chơi (Hình ảnh & Chữ)"
+            aria-label="Mở bảng hướng dẫn luật chơi bằng hình ảnh và chữ"
             className="h-7 w-7 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 flex items-center justify-center transition cursor-pointer"
           >
             <HelpCircle className="w-3.5 h-3.5 text-amber-200" />
@@ -1452,39 +1448,6 @@ export function BilliardsGame({
         </div>
       )}
 
-      {/* Rules Modal */}
-      {showRules && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label="Luật chơi Bi-a 8 Bi Mini"
-          className="fixed inset-0 z-50 bg-slate-950/80 flex items-center justify-center p-4"
-          onClick={() => setShowRules(false)}
-        >
-          <div
-            className="bg-slate-900/95 rounded-2xl max-w-md w-full p-4 border border-emerald-300/40 shadow-2xl space-y-2.5 text-xs text-white/90"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex items-center justify-between">
-              <h3 className="text-sm font-black text-amber-200">🎱 Luật Bi-a 8 Bi Mini</h3>
-              <button
-                type="button"
-                onClick={() => setShowRules(false)}
-                aria-label="Đóng luật chơi"
-                className="p-1 rounded-lg hover:bg-white/15 cursor-pointer"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-            <ul className="space-y-1.5 list-disc pl-4 leading-relaxed">
-              <li><b>Điều khiển siêu dễ</b>: Kéo trực tiếp trên bàn để căn đường ngắm & lực đánh rồi thả tay, HOẶC chạm ngắm rồi chỉnh thanh lực và bấm <b>🎱 Đánh Bi!</b></li>
-              <li><b>Chia nhóm Bi</b>: Khi đánh vào lỗ hợp lệ bi đầu tiên, bạn nhận nhóm <b>Bi Trơn (1–7)</b> hoặc <b>Bi Sọc (9–15)</b>.</li>
-              <li>Đưa hết nhóm bi của mình vào lỗ rồi đánh <b>Bi số 8</b> vào lỗ để thắng!</li>
-              <li><b>Phạm lỗi</b>: Bi Trắng rơi lỗ hoặc đánh hụt nhóm bi sẽ trao quyền <b>Đặt Bi Tự Do (Ball in Hand)</b> cho đối thủ. Rơi Bi 8 sớm sẽ thua ngay!</li>
-            </ul>
-          </div>
-        </div>
-      )}
     </GameChromeV3>
   );
 }

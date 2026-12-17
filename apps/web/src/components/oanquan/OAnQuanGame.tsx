@@ -31,6 +31,7 @@ import {
 } from 'lucide-react';
 import type { ConnectionStatus } from '../../transport/types';
 import { soundManager } from '../../utils/sound';
+import { openGameRulesGuide } from '../../utils/gameRulesEvent';
 import { GameChromeV3 } from '../shared';
 
 export interface OAnQuanGameProps {
@@ -118,7 +119,6 @@ export function OAnQuanGame({
     actorName: string;
   } | null>(null);
   const [errorToast, setErrorToast] = useState<string | null>(null);
-  const [showRules, setShowRules] = useState(false);
   const [showChat, setShowChat] = useState(false);
   const [chatInput, setChatInput] = useState('');
   const [isFullscreen, setIsFullscreen] = useState(false);
@@ -231,10 +231,6 @@ export function OAnQuanGame({
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
-        if (showRules) {
-          setShowRules(false);
-          return;
-        }
         if (showChat) {
           setShowChat(false);
           return;
@@ -543,10 +539,10 @@ export function OAnQuanGame({
         <>
           <button
             type="button"
-            onClick={() => setShowRules(true)}
+            onClick={() => openGameRulesGuide('oanquan')}
             className="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white cursor-pointer"
-            title="Luật chơi"
-            aria-label="Luật chơi Ô Ăn Quan"
+            title="Luật chơi Ô Ăn Quan (Hình ảnh & Chữ)"
+            aria-label="Mở bảng hướng dẫn luật chơi bằng hình ảnh và chữ"
           >
             <HelpCircle className="w-3.5 h-3.5" />
           </button>
@@ -779,41 +775,6 @@ export function OAnQuanGame({
                 </button>
               )}
             </div>
-          </div>
-        </div>
-      )}
-
-      {/* Rules Modal */}
-      {showRules && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-3"
-          onClick={() => setShowRules(false)}
-        >
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-label="Luật chơi Ô Ăn Quan"
-            onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-md max-h-[90dvh] overflow-y-auto rounded-3xl bg-slate-950/96 border border-white/20 p-4 space-y-2.5 text-left shadow-2xl"
-          >
-            <div className="flex items-center justify-between">
-              <h3 className="font-black text-base text-amber-200">💎 Luật Chơi Ô Ăn Quan</h3>
-              <button
-                type="button"
-                onClick={() => setShowRules(false)}
-                aria-label="Đóng luật chơi Ô Ăn Quan"
-                className="p-1 rounded-lg bg-white/10 hover:bg-white/20 cursor-pointer"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-            <ul className="text-xs text-white/90 space-y-1.5 list-disc pl-4 leading-relaxed">
-              <li>Mỗi người sở hữu 5 ô dân (5 sỏi/ô); 2 đầu bán nguyệt là 2 Ô Quan (10 điểm/Quan).</li>
-              <li>Đến lượt, chọn 1 ô dân có quân của bạn rồi bấm <strong>Rải Trái</strong> hoặc <strong>Rải Phải</strong>.</li>
-              <li>Rải hết viên cuối: nếu ô tiếp theo có dân thì bốc rải tiếp; nếu gặp ô trống và ô sau có quân thì <strong>ăn trọn</strong> (ăn liên hoàn nếu tiếp tục cách 1 ô trống!).</li>
-              <li>Gặp ô Quan có quân hoặc 2 ô trống liên tiếp sẽ dừng lượt. Hết quân bên mình sẽ tự rải lại 5 quân.</li>
-              <li>Khi cả 2 Ô Quan bị ăn hết, dân còn bên nào thuộc người đó — ai cao điểm nhất thắng!</li>
-            </ul>
           </div>
         </div>
       )}

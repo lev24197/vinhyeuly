@@ -59,6 +59,7 @@ import { getCanvas2DMaxDpr } from '../../three/quality';
 import type { ConnectionStatus } from '../../transport/types';
 import { soundManager } from '../../utils/sound';
 import { buildInviteUrl } from '../../utils/storage';
+import { openGameRulesGuide } from '../../utils/gameRulesEvent';
 
 export interface Tanks2DGameProps {
   snapshot: RoomSnapshot;
@@ -537,7 +538,6 @@ export function Tanks2DGame({
     }, 1400);
   }, []);
 
-  const [showRules, setShowRules] = useState(false);
   const [showDrawer, setShowDrawer] = useState(false);
   const [drawerTab, setDrawerTab] = useState<'chat' | 'logs'>('chat');
   const [chatText, setChatText] = useState('');
@@ -1236,9 +1236,9 @@ export function Tanks2DGame({
           </button>
           <button
             type="button"
-            onClick={() => setShowRules(true)}
-            title="Luật chơi Pháo Binh Gió Lượn"
-            aria-label="Luật chơi Pháo Binh Gió Lượn"
+            onClick={() => openGameRulesGuide('tanks2d')}
+            title="Luật chơi (Hình ảnh & Chữ)"
+            aria-label="Mở bảng hướng dẫn luật chơi bằng hình ảnh và chữ"
             className="flex items-center justify-center w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 text-white"
           >
             <HelpCircle className="w-3.5 h-3.5" />
@@ -1545,56 +1545,6 @@ export function Tanks2DGame({
           </div>
         )}
       </div>
-
-      {/* RULES MODAL */}
-      {showRules && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-4"
-          onClick={() => setShowRules(false)}
-        >
-          <div
-            className="w-full max-w-md rounded-2xl bg-slate-900 border border-amber-400/40 p-4 text-white shadow-2xl max-h-[88dvh] overflow-y-auto"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex items-center justify-between border-b border-white/10 pb-2 mb-3">
-              <h3 className="text-base font-black text-amber-200">
-                💣 Luật Chơi Pháo Binh Gió Lượn 60fps
-              </h3>
-              <button
-                type="button"
-                onClick={() => setShowRules(false)}
-                aria-label="Đóng luật chơi"
-                className="w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-            <ul className="space-y-2 text-xs sm:text-sm text-slate-200 leading-relaxed">
-              <li>
-                <strong className="text-amber-300">1. Căn góc, lực &amp; gió:</strong> Hai xe tăng
-                bắt đầu với <strong>100 HP</strong>. Mỗi lượt <strong>Gió (-12 đến +12)</strong> đổi
-                chiều — chỉnh <strong>Góc (10°–85°)</strong> và <strong>Lực (20–100%)</strong> rồi
-                nhấn <strong>🔥 BẮN!</strong> (hoặc phím <strong>Space</strong>)!
-              </li>
-              <li>
-                <strong className="text-rose-300">2. Kho đạn 3 loại:</strong> 💣{' '}
-                <strong>Pháo Chuẩn</strong> (vô hạn, 34 dmg), 🔥 <strong>Đạn Đôi</strong> (2 lượt,
-                bắn 2 quả × 22 dmg), 🌟 <strong>Siêu Pháo Tim</strong> (1 lượt, 50 dmg &amp; hố nổ
-                khổng lồ!).
-              </li>
-              <li>
-                <strong className="text-emerald-300">3. 💡 Gợi ý góc bắn:</strong> Bấm{' '}
-                <strong>💡 Gợi ý góc bắn</strong> để máy tính giải quỹ đạo theo gió &amp; địa hình
-                hiện tại và vẽ đường đạn chấm vàng siêu chuẩn!
-              </li>
-              <li>
-                <strong className="text-cyan-300">4. Hạ gục 0 HP thắng:</strong> Bắn trúng tâm gây
-                100% sát thương và khoét sâu đồi đất. Người giữ xe tăng sống sót cuối cùng thắng!
-              </li>
-            </ul>
-          </div>
-        </div>
-      )}
 
       {/* CHAT & LOGS SLIDE-OVER DRAWER */}
       {showDrawer && (

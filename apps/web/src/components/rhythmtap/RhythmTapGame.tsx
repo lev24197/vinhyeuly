@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import confetti from 'canvas-confetti';
+import { openGameRulesGuide } from '../../utils/gameRulesEvent';
 import {
   REACTION_EMOJIS,
   getAvatarById,
@@ -329,7 +330,6 @@ export function RhythmTapGame({
 }: RhythmTapGameProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const backdropRef = useRef<HTMLCanvasElement | null>(null);
-  const [showRules, setShowRules] = useState(false);
   const [showChat, setShowChat] = useState(false);
   const [chatInput, setChatInput] = useState('');
   const [isFullscreen, setIsFullscreen] = useState(false);
@@ -943,10 +943,10 @@ export function RhythmTapGame({
           <div className="flex items-center gap-1 shrink-0">
             <button
               type="button"
-              onClick={() => setShowRules(true)}
+              onClick={() => openGameRulesGuide('rhythmtap')}
               className="p-1.5 rounded-xl bg-white/15 hover:bg-white/25 border border-white/20 cursor-pointer"
-              aria-label="Hướng dẫn"
-              title="Hướng dẫn"
+              aria-label="Mở bảng hướng dẫn luật chơi bằng hình ảnh và chữ"
+              title="Luật chơi (Hình ảnh & Chữ)"
             >
               <HelpCircle className="w-3.5 h-3.5" />
             </button>
@@ -1244,35 +1244,6 @@ export function RhythmTapGame({
           )}
         </aside>
       </div>
-
-      {/* Rules Modal */}
-      {showRules && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-3"
-          onClick={(e) => {
-            if (e.target === e.currentTarget) setShowRules(false);
-          }}
-        >
-          <div className="w-full max-w-md rounded-2xl border-2 border-pink-400/40 bg-[#1B1233] text-white p-4 space-y-2.5 shadow-2xl">
-            <div className="flex items-center justify-between">
-              <h3 className="font-black text-base">🎵 Cách Chơi Giai Điệu Đôi Ta</h3>
-              <button
-                type="button"
-                onClick={() => setShowRules(false)}
-                className="p-1 rounded-lg bg-white/10 hover:bg-white/20 cursor-pointer"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-            <ul className="text-xs font-semibold space-y-1.5 text-slate-200 list-disc pl-4">
-              <li>Các nốt trái tim sẽ rơi xuống 4 làn màu tương ứng 4 phím gõ ở dưới.</li>
-              <li>Chạm đúng lúc nốt chạm vạch hồng (hoặc bấm phím <b>D · F · J · K</b>) để phát giai điệu và ghi điểm <b>PERFECT! ✨</b>!</li>
-              <li>Giữ chuỗi <b>Combo</b> liên tiếp để nhân thêm điểm thưởng và vượt điểm người thương!</li>
-              <li>Thử sức cả 3 bản nhạc: 🌸 Vũ Điệu Anh Đào, 🌙 Đêm Sao Lấp Lánh và 🔥 Nhịp Tim Siêu Tốc!</li>
-            </ul>
-          </div>
-        </div>
-      )}
 
       {/* Compact Chat Drawer */}
       {showChat && onSendChat && (

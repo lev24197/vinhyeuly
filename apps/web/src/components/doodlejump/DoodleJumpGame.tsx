@@ -55,6 +55,7 @@ import { getCanvas2DMaxDpr } from '../../three/quality';
 import type { ConnectionStatus } from '../../transport/types';
 import { soundManager } from '../../utils/sound';
 import { buildInviteUrl } from '../../utils/storage';
+import { openGameRulesGuide } from '../../utils/gameRulesEvent';
 
 export interface DoodleJumpGameProps {
   snapshot: RoomSnapshot;
@@ -651,7 +652,6 @@ export function DoodleJumpGame({
   }, [botDifficulty]);
 
   const [pressDir, setPressDir] = useState<-1 | 0 | 1>(0);
-  const [showRules, setShowRules] = useState(false);
   const [showDrawer, setShowDrawer] = useState(false);
   const [drawerTab, setDrawerTab] = useState<'chat' | 'logs'>('chat');
   const [chatText, setChatText] = useState('');
@@ -1505,9 +1505,9 @@ export function DoodleJumpGame({
           </button>
           <button
             type="button"
-            onClick={() => setShowRules(true)}
-            title="Luật chơi Nhảy Mây Đôi"
-            aria-label="Luật chơi Nhảy Mây Đôi"
+            onClick={() => openGameRulesGuide('doodlejump')}
+            title="Luật chơi (Hình ảnh & Chữ)"
+            aria-label="Mở bảng hướng dẫn luật chơi bằng hình ảnh và chữ"
             className="flex items-center justify-center w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 text-white"
           >
             <HelpCircle className="w-3.5 h-3.5" />
@@ -1829,52 +1829,6 @@ export function DoodleJumpGame({
           </div>
         )}
       </div>
-
-      {/* RULES MODAL */}
-      {showRules && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-4"
-          onClick={() => setShowRules(false)}
-        >
-          <div
-            className="w-full max-w-md rounded-2xl bg-slate-900 border border-amber-400/40 p-4 text-white shadow-2xl max-h-[88dvh] overflow-y-auto"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex items-center justify-between border-b border-white/10 pb-2 mb-3">
-              <h3 className="text-base font-black text-amber-200">
-                🚀 Luật Chơi Nhảy Mây Đôi 60fps
-              </h3>
-              <button
-                type="button"
-                onClick={() => setShowRules(false)}
-                aria-label="Đóng luật chơi"
-                className="w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-            <ul className="space-y-2 text-xs sm:text-sm text-slate-200 leading-relaxed">
-              <li>
-                <strong className="text-amber-300">1. Đua leo trời {durationSec} giây:</strong> Bé
-                Gấu tự bật lên mỗi khi chạm mây! Giữ <strong>◀ Trái / Phải ▶</strong>, vuốt ngang
-                trên màn hình hoặc dùng phím <strong>← → / A D</strong> — có thể đi xuyên cạnh trái
-                ↔ phải cực mượt!
-              </li>
-              <li>
-                <strong className="text-sky-300">2. 4 loại mây kỳ diệu:</strong> Mây trắng cố định,
-                mây xanh da trời trượt ngang, mây cam nứt vỡ sau 1 lần bật, và{' '}
-                <strong>Mây Lò Xo Vàng 🚀</strong> phóng vọt siêu cao!
-              </li>
-              <li>
-                <strong className="text-rose-300">3. Tính điểm:</strong> Mỗi mét độ cao đỉnh cộng{' '}
-                <strong>+5đ</strong>, ăn mỗi <strong>Sao Tim ⭐</strong> cộng ngay{' '}
-                <strong>+30đ</strong>. Hết {durationSec}s hoặc rơi khỏi đáy màn hình sẽ chốt điểm —
-                ai cao điểm hơn thắng!
-              </li>
-            </ul>
-          </div>
-        </div>
-      )}
 
       {/* CHAT & LOGS SLIDE-OVER DRAWER */}
       {showDrawer && (

@@ -45,6 +45,7 @@ import {
 } from '@couple-games/shared';
 import type { ConnectionStatus } from '../../transport/types';
 import { soundManager } from '../../utils/sound';
+import { openGameRulesGuide } from '../../utils/gameRulesEvent';
 import { buildInviteUrl } from '../../utils/storage';
 import { GameTable3DBackdrop } from '../../three';
 import { GraphicsQualityToggle } from '../shared/GraphicsQualityToggle';
@@ -206,7 +207,6 @@ export function XiToGame({
   const [chatTab, setChatTab] = useState<'chat' | 'logs'>('chat');
   const [chatText, setChatText] = useState('');
   const [unreadChat, setUnreadChat] = useState(0);
-  const [showRulesModal, setShowRulesModal] = useState(false);
   const [toastError, setToastError] = useState<string | null>(null);
   const [hintToast, setHintToast] = useState<string | null>(null);
   const [hintAction, setHintAction] = useState<XiToAction['type'] | null>(null);
@@ -564,7 +564,8 @@ export function XiToGame({
 
           <button
             type="button"
-            onClick={() => setShowRulesModal(true)}
+            onClick={() => openGameRulesGuide('xito')}
+            aria-label="Mở bảng hướng dẫn luật chơi bằng hình ảnh và chữ"
             className="p-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-sky-100 transition cursor-pointer"
             title="Luật chơi Xì Tố 5 Lá"
           >
@@ -1161,58 +1162,6 @@ export function XiToGame({
               </div>
             )}
           </aside>
-        </div>
-      )}
-
-      {/* Rules Modal — 32-Card Vietnamese Xì Tố Cheat Sheet */}
-      {showRulesModal && (
-        <div
-          className="fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-3"
-          onClick={() => setShowRulesModal(false)}
-        >
-          <div
-            className="bg-[#091A3E] text-white rounded-3xl max-w-md w-full max-h-[90dvh] overflow-y-auto p-4 sm:p-5 shadow-2xl border-2 border-amber-400/45 animate-pop-in space-y-2.5"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex items-center justify-between">
-              <h2 className="text-sm sm:text-base font-black text-amber-200">
-                ♥️ Luật Xì Tố 5 Lá Chuẩn Việt (32 Lá)
-              </h2>
-              <button
-                type="button"
-                onClick={() => setShowRulesModal(false)}
-                className="p-1.5 rounded-xl bg-white/10 text-sky-100 hover:bg-white/20 cursor-pointer"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-
-            <p className="text-xs font-semibold text-sky-100/85">
-              Dùng bộ bài <strong>32 lá (7 → A)</strong>. Mỗi người có <strong>1 lá Tẩy úp</strong>{' '}
-              và lần lượt nhận <strong>4 lá ngửa</strong> qua 4 vòng tố. Người có bài ngửa mạnh nhất
-              đi trước mỗi vòng. Cùng bộ xét chất <strong>♠ &lt; ♣ &lt; ♦ &lt; ♥</strong>!
-            </p>
-
-            <div className="grid grid-cols-2 gap-1 text-[11px] font-bold">
-              <div className="px-2 py-1 rounded-lg bg-white/5">1. 👑 Thùng Phá Sảnh</div>
-              <div className="px-2 py-1 rounded-lg bg-white/5">2. ⚡ Tứ Quý</div>
-              <div className="px-2 py-1 rounded-lg bg-white/5">3. 💎 Cù Lũ (3 + 2)</div>
-              <div className="px-2 py-1 rounded-lg bg-white/5">4. 🌊 Thùng (5 đồng chất)</div>
-              <div className="px-2 py-1 rounded-lg bg-white/5">5. ✨ Sảnh (7..A)</div>
-              <div className="px-2 py-1 rounded-lg bg-white/5">6. 🔥 Sám Cô</div>
-              <div className="px-2 py-1 rounded-lg bg-white/5">7. ✨ Thú (Hai Đôi)</div>
-              <div className="px-2 py-1 rounded-lg bg-white/5">8. ✨ Đôi</div>
-              <div className="px-2 py-1 rounded-lg bg-white/5 col-span-2">9. 🃏 Mậu Thầu (Lá cao)</div>
-            </div>
-
-            <button
-              type="button"
-              onClick={() => setShowRulesModal(false)}
-              className="w-full py-2 rounded-2xl bg-gradient-to-r from-amber-400 via-orange-500 to-rose-500 text-white font-black text-xs sm:text-sm cursor-pointer"
-            >
-              Sẵn sàng đấu trí!
-            </button>
-          </div>
         </div>
       )}
     </div>

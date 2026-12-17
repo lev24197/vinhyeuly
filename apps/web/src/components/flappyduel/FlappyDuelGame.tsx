@@ -45,6 +45,7 @@ import { getCanvas2DMaxDpr } from '../../three/quality';
 import { GameChromeV3 } from '../shared';
 import { soundManager } from '../../utils/sound';
 import { buildInviteUrl } from '../../utils/storage';
+import { openGameRulesGuide } from '../../utils/gameRulesEvent';
 
 export interface FlappyDuelGameProps {
   snapshot: RoomSnapshot;
@@ -502,7 +503,6 @@ export function FlappyDuelGame({
   const [liveMyPipes, setLiveMyPipes] = useState(0);
   const [liveMyScore, setLiveMyScore] = useState(0);
   const [liveRivalScore, setLiveRivalScore] = useState(0);
-  const [showRules, setShowRules] = useState(false);
   const [showChat, setShowChat] = useState(false);
   const [chatInput, setChatInput] = useState('');
   const [copiedInvite, setCopiedInvite] = useState(false);
@@ -719,18 +719,13 @@ export function FlappyDuelGame({
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
-        if (showRules) {
-          e.preventDefault();
-          setShowRules(false);
-          return;
-        }
         if (showChat) {
           e.preventDefault();
           setShowChat(false);
           return;
         }
       }
-      if (showRules || showChat) return;
+      if (showChat) return;
       const target = e.target as HTMLElement | null;
       if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA')) return;
       if (e.code === 'Space' || e.key === 'w' || e.key === 'W' || (!isLocalHotseat && e.key === 'ArrowUp')) {
@@ -743,7 +738,7 @@ export function FlappyDuelGame({
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [isLocalHotseat, performFlap, showRules, showChat]);
+  }, [isLocalHotseat, performFlap, showChat]);
 
   // Responsive Canvas 2D DPR sizing clamped to real CSS rect via ResizeObserver
   useEffect(() => {
@@ -1186,10 +1181,10 @@ export function FlappyDuelGame({
           )}
           <button
             type="button"
-            onClick={() => setShowRules(true)}
+            onClick={() => openGameRulesGuide('flappyduel')}
             className="inline-flex items-center justify-center rounded-lg bg-white/10 p-1 text-white/90 hover:bg-white/20 transition"
-            title="Luật chơi"
-            aria-label="Luật chơi Chim Vỗ Cánh"
+            title="Luật chơi (Hình ảnh & Chữ)"
+            aria-label="Mở bảng hướng dẫn luật chơi bằng hình ảnh và chữ"
           >
             <HelpCircle className="h-3.5 w-3.5" />
           </button>
@@ -1554,46 +1549,6 @@ export function FlappyDuelGame({
         </div>
       )}
 
-      {/* Rules Modal */}
-      {showRules && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label="Luật chơi Chim Vỗ Cánh Đối Kháng"
-          onClick={() => setShowRules(false)}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/75 p-3"
-        >
-          <div
-            onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-md max-h-[90dvh] overflow-y-auto rounded-2xl bg-[#271238] border border-pink-300/40 p-4 shadow-2xl"
-          >
-            <div className="flex items-center justify-between pb-2 border-b border-pink-300/20">
-              <h3 className="text-sm font-black text-pink-100">🐥 Luật Chơi Chim Vỗ Cánh Đối Kháng</h3>
-              <button
-                type="button"
-                onClick={() => setShowRules(false)}
-                aria-label="Đóng luật chơi"
-                className="rounded-lg bg-white/10 p-1 text-white/80 hover:bg-white/20 cursor-pointer"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-            <ul className="mt-2.5 space-y-1.5 text-xs text-pink-100/90 leading-relaxed">
-              <li>• Chạm màn hình, bấm nút <strong>🐥 Vỗ Cánh!</strong> hoặc nhấn <strong>Space / ↑</strong> để bay lên.</li>
-              <li>• Hai chú chim bay <strong>song song qua cùng một chuỗi ống</strong> — vượt mỗi ống +1đ, ăn Xu Tim Vàng 💖 +2đ!</li>
-              <li>• Người cán đích <strong>{state.settings.targetPipes} ống</strong> đầu tiên hoặc sống sót khi đối thủ va chạm sẽ thắng ván (BO{state.settings.targetWins * 2 - 1})!</li>
-            </ul>
-            <button
-              type="button"
-              onClick={() => setShowRules(false)}
-              aria-label="Đã hiểu luật chơi và đóng hộp thoại"
-              className="mt-3 w-full rounded-xl bg-gradient-to-r from-pink-500 to-amber-400 py-2 text-xs font-black text-slate-950 hover:brightness-110 cursor-pointer"
-            >
-              Đã hiểu — Cất cánh thôi! 🚀
-            </button>
-          </div>
-        </div>
-      )}
     </GameChromeV3>
   );
 }

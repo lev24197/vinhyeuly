@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import confetti from 'canvas-confetti';
+import { openGameRulesGuide } from '../../utils/gameRulesEvent';
 import {
   REACTION_EMOJIS,
   getAvatarById,
@@ -65,7 +66,6 @@ export function ColorMatchGame({
 }: ColorMatchGameProps) {
   const [errorToast, setErrorToast] = useState<string | null>(null);
   const [cardFlash, setCardFlash] = useState<'correct' | 'wrong' | null>(null);
-  const [showRules, setShowRules] = useState(false);
   const [showChat, setShowChat] = useState(false);
   const [chatInput, setChatInput] = useState('');
   const [isFullscreen, setIsFullscreen] = useState(false);
@@ -162,7 +162,7 @@ export function ColorMatchGame({
   // Keyboard shortcuts 1..6
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if (showChat || showRules || !canPickColor) return;
+      if (showChat || !canPickColor) return;
       const target = e.target as HTMLElement | null;
       if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA')) return;
       const item = COLOR_MATCH_PALETTE.find((c) => c.hotkey === e.key);
@@ -173,7 +173,7 @@ export function ColorMatchGame({
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [showChat, showRules, canPickColor, handlePickColor]);
+  }, [showChat, canPickColor, handlePickColor]);
 
   const toggleFullscreen = async () => {
     try {
@@ -265,10 +265,10 @@ export function ColorMatchGame({
           )}
           <button
             type="button"
-            onClick={() => setShowRules(true)}
+            onClick={() => openGameRulesGuide('colormatch')}
             className="h-7 w-7 rounded-lg bg-white/10 hover:bg-white/20 text-white border border-white/15 flex items-center justify-center transition-colors cursor-pointer"
-            title="Luật chơi"
-            aria-label="Luật chơi"
+            title="Luật chơi (Hình ảnh & Chữ)"
+            aria-label="Mở bảng hướng dẫn luật chơi bằng hình ảnh và chữ"
           >
             <HelpCircle className="w-3.5 h-3.5" />
           </button>
@@ -658,51 +658,6 @@ export function ColorMatchGame({
       {errorToast && (
         <div className="fixed bottom-12 left-1/2 -translate-x-1/2 z-50 px-4 py-1.5 rounded-full bg-slate-900 text-white text-xs sm:text-sm font-bold shadow-lg">
           {errorToast}
-        </div>
-      )}
-
-      {/* RULES MODAL (ZERO BACKDROP-BLUR) */}
-      {showRules && (
-        <div className="fixed inset-0 z-50 bg-slate-900/55 flex items-center justify-center p-3">
-          <div className="w-full max-w-md rounded-2xl bg-white border-2 border-rose-200 p-4 shadow-2xl space-y-3">
-            <div className="flex items-center justify-between">
-              <h3 className="font-black text-base text-slate-900 flex items-center gap-1.5">
-                <span>🎨</span>
-                <span>Luật chơi Phản Xạ Sắc Màu Stroop</span>
-              </h3>
-              <button
-                type="button"
-                onClick={() => setShowRules(false)}
-                className="p-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 cursor-pointer"
-                aria-label="Đóng"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-            <ul className="space-y-1.5 text-xs sm:text-sm text-slate-700 font-medium list-disc pl-5">
-              <li>Hai người thi đấu 12 vòng luân phiên thử tài phản xạ não bộ Stroop!</li>
-              <li>
-                <strong>🖌️ CHỌN MÀU MỰC</strong>: chọn đúng màu sắc đang tô chữ (đừng để nghĩa của
-                chữ đánh lừa!).
-              </li>
-              <li>
-                <strong>📝 CHỌN NGHĨA CHỮ</strong>: đọc đúng tên màu viết trên thẻ (bỏ qua màu mực
-                đánh lạc hướng!).
-              </li>
-              <li>
-                Chọn chuẩn nhận <strong>+100đ</strong> (+20đ thưởng chuỗi liên tiếp); dính bẫy bị
-                trừ <strong>-20đ</strong> (không âm).
-              </li>
-              <li>Hỗ trợ chạm cực nhanh hoặc nhấn phím số <strong>1–6</strong> trên bàn phím!</li>
-            </ul>
-            <button
-              type="button"
-              onClick={() => setShowRules(false)}
-              className="w-full py-2 rounded-xl bg-gradient-to-r from-rose-500 to-purple-600 text-white font-black text-sm cursor-pointer"
-            >
-              Sẵn sàng đấu mắt thần!
-            </button>
-          </div>
         </div>
       )}
 

@@ -31,6 +31,7 @@ import {
   type AvatarFrameId,
 } from '../utils/avatarFrames';
 import { useRecentGameIds } from '../utils/recentGames';
+import { openGameRulesGuide } from '../utils/gameRulesEvent';
 import { useEffectiveGraphicsProfile } from '../three/quality';
 import { BgmTrackPicker } from './shared/BgmTrackPicker';
 import { BotDifficultyToggle } from './shared/BotDifficultyToggle';
@@ -566,7 +567,7 @@ export function HubPage({
                     : 'bg-gradient-to-r from-amber-100 to-rose-100 text-rose-800 border border-amber-300/80'
                 }`}
               >
-                6.0 • 3D 👑
+                6.1 • 3D 👑
               </span>
             </div>
           </div>
@@ -764,7 +765,7 @@ export function HubPage({
                   <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gradient-to-r from-amber-950/85 via-rose-950/80 to-amber-900/85 border border-amber-300/80 text-[11px] sm:text-xs font-black tracking-wide text-amber-200 shadow-sm">
                     <Sparkles className="w-3.5 h-3.5 text-amber-300 shrink-0" />
                     <span>
-                      👑 GÓC GAME HAI ĐỨA 6.0 · {availableGames.length} GAMES
+                      👑 GÓC GAME HAI ĐỨA 6.1 · {availableGames.length} GAMES
                     </span>
                   </div>
                   <div
@@ -1615,6 +1616,24 @@ export function HubPage({
                         className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-slate-950/85 via-slate-950/45 to-transparent"
                       />
 
+                      {/* Illustrated Visual + Text Rules Guide Trigger */}
+                      <button
+                        type="button"
+                        data-hub-game-rules={game.id}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          openGameRulesGuide(game.id);
+                        }}
+                        aria-label={`Xem hướng dẫn luật chơi bằng hình ảnh và chữ: ${game.name}`}
+                        title="Xem luật chơi bằng hình ảnh & chữ"
+                        className="absolute top-2.5 left-2.5 z-10 inline-flex items-center gap-1 px-2.5 h-7 rounded-full bg-slate-950/75 hover:bg-rose-600 text-amber-100 hover:text-white border border-amber-300/50 hover:border-white/60 text-[11px] font-black shadow-sm transition active:scale-95 cursor-pointer"
+                      >
+                        <span aria-hidden="true" className="leading-none">
+                          📖
+                        </span>
+                        <span>Luật</span>
+                      </button>
+
                       {/* Favorite Star Toggle */}
                       <button
                         type="button"
@@ -1811,7 +1830,7 @@ export function HubPage({
           isDark ? 'text-violet-200/85' : 'text-slate-600'
         }`}
       >
-        Làm bằng tất cả sự yêu thương cho Góc Game Hai Đứa 6.0 💕 • {availableGames.length} Trò
+        Làm bằng tất cả sự yêu thương cho Góc Game Hai Đứa 6.1 💕 • {availableGames.length} Trò
         Chơi 3D Online Miễn Phí trên GitHub Pages &amp; Socket.IO
       </footer>
 

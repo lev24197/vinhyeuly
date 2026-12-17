@@ -36,6 +36,7 @@ import {
 import type { ConnectionStatus } from '../../transport/types';
 import { Board3DStage, type Board3DPiece } from '../../three';
 import { soundManager } from '../../utils/sound';
+import { openGameRulesGuide } from '../../utils/gameRulesEvent';
 import { GameChromeV3 } from '../shared';
 
 export interface CheckersGameProps {
@@ -78,7 +79,6 @@ export function CheckersGame({
   } | null>(null);
   const [busy, setBusy] = useState(false);
   const [toastError, setToastError] = useState<string | null>(null);
-  const [showRules, setShowRules] = useState(false);
   const [showChat, setShowChat] = useState(false);
   const [chatText, setChatText] = useState('');
   const [unreadChat, setUnreadChat] = useState(0);
@@ -360,10 +360,6 @@ export function CheckersGame({
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
-        if (showRules) {
-          setShowRules(false);
-          return;
-        }
         if (showChat) {
           setShowChat(false);
           return;
@@ -465,9 +461,9 @@ export function CheckersGame({
           </button>
           <button
             type="button"
-            onClick={() => setShowRules(true)}
-            title="Luật Cờ Đam Quốc Tế"
-            aria-label="Luật Cờ Đam Quốc Tế"
+            onClick={() => openGameRulesGuide('checkers')}
+            title="Luật Cờ Đam Quốc Tế (Hình ảnh & Chữ)"
+            aria-label="Mở bảng hướng dẫn luật chơi bằng hình ảnh và chữ"
             className="h-7 w-7 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 flex items-center justify-center cursor-pointer"
           >
             <HelpCircle className="w-3.5 h-3.5" />
@@ -837,41 +833,6 @@ export function CheckersGame({
                 Ván tiếp theo!
               </button>
             </div>
-          </div>
-        </div>
-      )}
-
-      {/* Rules Modal */}
-      {showRules && (
-        <div
-          className="fixed inset-0 z-40 flex items-center justify-center bg-slate-950/80 p-3"
-          onClick={() => setShowRules(false)}
-        >
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-label="Luật Cờ Đam Quốc Tế"
-            onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-md max-h-[90dvh] overflow-y-auto rounded-2xl bg-slate-900 border border-amber-400/35 p-4 text-white"
-          >
-            <div className="flex items-center justify-between mb-2">
-              <h3 className="text-sm font-black text-amber-200">👑 Luật Cờ Đam Quốc Tế</h3>
-              <button
-                type="button"
-                onClick={() => setShowRules(false)}
-                aria-label="Đóng luật Cờ Đam Quốc Tế"
-                className="w-7 h-7 rounded-lg bg-white/10 flex items-center justify-center cursor-pointer"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-            <ul className="space-y-1.5 text-xs text-slate-200 list-disc pl-4 leading-relaxed">
-              <li>Quân thường đi chéo 1 ô về phía trước trên các ô tối màu.</li>
-              <li><strong>Bắt buộc ăn quân:</strong> Nếu có thể nhảy qua quân đối thủ vào ô trống phía sau, bạn phải thực hiện cú ăn quân!</li>
-              <li><strong>Nhảy liên hoàn (Multi-jump):</strong> Sau khi ăn quân, nếu quân đó có thể ăn tiếp, bạn bắt buộc nhảy liên hoàn trong cùng 1 lượt.</li>
-              <li><strong>Phong Vua (👑):</strong> Chạm hàng cuối bên đối thủ sẽ phong Vua — được đi và ăn quân theo cả 4 hướng chéo (tiến & lùi)!</li>
-              <li>Ăn sạch quân hoặc khóa hết nước đi của đối thủ để giành chiến thắng.</li>
-            </ul>
           </div>
         </div>
       )}

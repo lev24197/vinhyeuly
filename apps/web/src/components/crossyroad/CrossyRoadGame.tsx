@@ -60,6 +60,7 @@ import { getCanvas2DMaxDpr } from '../../three/quality';
 import type { ConnectionStatus } from '../../transport/types';
 import { soundManager } from '../../utils/sound';
 import { buildInviteUrl } from '../../utils/storage';
+import { openGameRulesGuide } from '../../utils/gameRulesEvent';
 
 export interface CrossyRoadGameProps {
   snapshot: RoomSnapshot;
@@ -511,7 +512,6 @@ export function CrossyRoadGame({
     botDifficultyRef.current = botDifficulty;
   }, [botDifficulty]);
 
-  const [showRules, setShowRules] = useState(false);
   const [showDrawer, setShowDrawer] = useState(false);
   const [drawerTab, setDrawerTab] = useState<'chat' | 'logs'>('chat');
   const [chatText, setChatText] = useState('');
@@ -677,18 +677,13 @@ export function CrossyRoadGame({
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
-        if (showRules) {
-          e.preventDefault();
-          setShowRules(false);
-          return;
-        }
         if (showDrawer) {
           e.preventDefault();
           setShowDrawer(false);
           return;
         }
       }
-      if (showRules || showDrawer) return;
+      if (showDrawer) return;
       const tag = (e.target as HTMLElement | null)?.tagName;
       if (tag === 'INPUT' || tag === 'TEXTAREA') return;
       if (e.code === 'ArrowUp' || e.code === 'KeyW' || e.code === 'Space') {
@@ -707,7 +702,7 @@ export function CrossyRoadGame({
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [triggerPlayerHop, showRules, showDrawer]);
+  }, [triggerPlayerHop, showDrawer]);
 
   // Clear callout & copy-invite timers on unmount
   useEffect(() => {
@@ -1319,9 +1314,9 @@ export function CrossyRoadGame({
           </button>
           <button
             type="button"
-            onClick={() => setShowRules(true)}
-            title="Luật chơi Vượt Đường Đôi"
-            aria-label="Luật chơi Vượt Đường Đôi"
+            onClick={() => openGameRulesGuide('crossyroad')}
+            title="Luật chơi (Hình ảnh & Chữ)"
+            aria-label="Mở bảng hướng dẫn luật chơi bằng hình ảnh và chữ"
             className="flex items-center justify-center w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 text-white"
           >
             <HelpCircle className="w-3.5 h-3.5" />
@@ -1646,53 +1641,6 @@ export function CrossyRoadGame({
           </div>
         )}
       </div>
-
-      {/* RULES MODAL */}
-      {showRules && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label="Luật chơi Vượt Đường Đôi 60fps"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-4"
-          onClick={() => setShowRules(false)}
-        >
-          <div
-            className="w-full max-w-md rounded-2xl bg-slate-900 border border-amber-400/40 p-4 text-white shadow-2xl max-h-[88dvh] overflow-y-auto"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex items-center justify-between border-b border-white/10 pb-2 mb-3">
-              <h3 className="text-base font-black text-amber-200">
-                🐥 Luật Chơi Vượt Đường Đôi 60fps
-              </h3>
-              <button
-                type="button"
-                onClick={() => setShowRules(false)}
-                aria-label="Đóng luật chơi"
-                className="w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-            <ul className="space-y-2 text-xs sm:text-sm text-slate-200 leading-relaxed">
-              <li>
-                <strong className="text-emerald-300">1. Đua tiến xa trong {durationSec} giây:</strong>{' '}
-                Chạm trực tiếp vào sân chơi (hoặc bấm <strong>▲ Tiến</strong>, vuốt 4 hướng, phím{' '}
-                <strong>↑↓←→ / WASD / Space</strong>) để nhảy băng qua đường nhựa & dòng sông!
-              </li>
-              <li>
-                <strong className="text-amber-300">2. Né xe & nhảy lên khúc gỗ:</strong> Chờ khoảng
-                trống an toàn giữa các xe 🚗 trên đường nhựa, và nhảy trúng các khúc gỗ trôi ngang
-                trên sông xanh 🌊 — đừng để gỗ trôi khỏi mép màn hình!
-              </li>
-              <li>
-                <strong className="text-rose-300">3. Tính điểm:</strong> Mỗi làn đường tiến thêm
-                cộng <strong>+10đ</strong>, gom mỗi <strong>Sao Tim ⭐</strong> cộng ngay{' '}
-                <strong>+20đ</strong>. Ai đạt tổng điểm cao hơn sau chặng đua sẽ vô địch!
-              </li>
-            </ul>
-          </div>
-        </div>
-      )}
 
       {/* CHAT & LOGS SLIDE-OVER DRAWER */}
       {showDrawer && (

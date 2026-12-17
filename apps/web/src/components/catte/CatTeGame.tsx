@@ -41,6 +41,7 @@ import {
 } from 'lucide-react';
 import type { ConnectionStatus } from '../../transport/types';
 import { soundManager } from '../../utils/sound';
+import { openGameRulesGuide } from '../../utils/gameRulesEvent';
 import { buildInviteUrl } from '../../utils/storage';
 import { GameTable3DBackdrop } from '../../three';
 import { GraphicsQualityToggle } from '../shared/GraphicsQualityToggle';
@@ -181,7 +182,6 @@ export function CatTeGame({
   const [drawerTab, setDrawerTab] = useState<'chat' | 'logs'>('chat');
   const [chatText, setChatText] = useState('');
   const [unreadChat, setUnreadChat] = useState(0);
-  const [showRulesModal, setShowRulesModal] = useState(false);
   const [copiedInvite, setCopiedInvite] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [toastError, setToastError] = useState<string | null>(null);
@@ -523,7 +523,8 @@ export function CatTeGame({
 
           <button
             type="button"
-            onClick={() => setShowRulesModal(true)}
+            onClick={() => openGameRulesGuide('catte')}
+            aria-label="Mở bảng hướng dẫn luật chơi bằng hình ảnh và chữ"
             title="Luật Cát Tê 6 Lá"
             className="p-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-amber-100 transition cursor-pointer"
           >
@@ -1116,48 +1117,6 @@ export function CatTeGame({
                 ))}
               </div>
             )}
-          </div>
-        </div>
-      )}
-
-      {/* Rules Modal */}
-      {showRulesModal && (
-        <div
-          className="fixed inset-0 z-50 bg-[#160526]/80 flex items-center justify-center p-3 sm:p-4"
-          onClick={() => setShowRulesModal(false)}
-        >
-          <div
-            onClick={(e) => e.stopPropagation()}
-            className="bg-white rounded-3xl max-w-lg w-full p-5 sm:p-6 shadow-2xl border-2 border-purple-200 space-y-3 animate-pop-in max-h-[90dvh] overflow-y-auto text-[#2D1B2E]"
-          >
-            <div className="flex items-center justify-between">
-              <h3 className="font-black text-base sm:text-lg">🃏 Luật Cát Tê / Sắc Tê 6 Lá</h3>
-              <button
-                type="button"
-                onClick={() => setShowRulesModal(false)}
-                aria-label="Đóng"
-                className="p-1.5 rounded-xl hover:bg-purple-50 cursor-pointer"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-            <ul className="text-xs sm:text-sm font-semibold text-slate-600 space-y-2 leading-relaxed list-disc pl-5">
-              <li>
-                <strong>Thắng Trắng</strong>: Vừa chia có <strong>Tứ quý</strong>,{' '}
-                <strong>6 lá đồng chất</strong>, hoặc <strong>5+ lá nhỏ hơn 6</strong> thắng ngay!
-              </li>
-              <li>
-                <strong>Vòng 1–4 (Săn Tồn)</strong>: Người sau phải đánh lá{' '}
-                <strong>cùng chất &amp; lớn hơn</strong> để ăn vòng (giữ <strong>Tồn</strong>), hoặc{' '}
-                <strong>Úp (🙈)</strong> 1 lá bất kỳ xuống bàn.
-              </li>
-              <li>
-                <strong>💀 Chết Tùng &amp; Thắng Tùng</strong>: Sau Vòng 4, ai không ăn được vòng nào sẽ bị <strong>Chết Tùng</strong> (loại ngay). Nếu chỉ còn 1 người sống sót → <strong>Thắng Tùng</strong>!
-              </li>
-              <li>
-                <strong>👑 Vòng 5 (Chưng Bài) &amp; Vòng 6 (Lật Lá Cuối)</strong>: Người thắng Vòng 4 ra bài Chưng; người thắng Vòng 5 được dẫn chất ở lá bài thứ 6 cuối cùng — ai giữ lá cao nhất cùng chất thắng cả ván!
-              </li>
-            </ul>
           </div>
         </div>
       )}

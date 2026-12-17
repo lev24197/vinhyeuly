@@ -35,6 +35,7 @@ import {
 } from 'lucide-react';
 import type { ConnectionStatus } from '../../transport/types';
 import { soundManager } from '../../utils/sound';
+import { openGameRulesGuide } from '../../utils/gameRulesEvent';
 import { GameChromeV3, PlayingCardV3 } from '../shared';
 
 export interface Crazy8GameProps {
@@ -109,7 +110,6 @@ export function Crazy8Game({
     text: string;
     tone: 'gold' | 'rose' | 'purple';
   } | null>(null);
-  const [showRules, setShowRules] = useState(false);
   const [showChat, setShowChat] = useState(false);
   const [chatInput, setChatInput] = useState('');
   const [isFullscreen, setIsFullscreen] = useState(false);
@@ -286,13 +286,11 @@ export function Crazy8Game({
     return () => document.removeEventListener('fullscreenchange', onFsChange);
   }, []);
 
-  // Escape dismissal for Rules modal, Wild-8 suit picker, and Chat drawer
+  // Escape dismissal for Wild-8 suit picker and Chat drawer
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return;
-      if (showRules) {
-        setShowRules(false);
-      } else if (pendingWildCard) {
+      if (pendingWildCard) {
         setPendingWildCard(null);
       } else if (showChat) {
         setShowChat(false);
@@ -300,7 +298,7 @@ export function Crazy8Game({
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [showRules, pendingWildCard, showChat]);
+  }, [pendingWildCard, showChat]);
 
   const toggleFullscreen = () => {
     if (!document.fullscreenElement) {
@@ -416,10 +414,10 @@ export function Crazy8Game({
         <>
           <button
             type="button"
-            onClick={() => setShowRules(true)}
+            onClick={() => openGameRulesGuide('crazy8')}
             className="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white cursor-pointer"
             title="Luật chơi"
-            aria-label="Mở luật chơi Bài Tám Điên"
+            aria-label="Mở bảng hướng dẫn luật chơi bằng hình ảnh và chữ"
           >
             <HelpCircle className="w-3.5 h-3.5" />
           </button>
@@ -863,41 +861,6 @@ export function Crazy8Game({
                 </button>
               )}
             </div>
-          </div>
-        </div>
-      )}
-
-      {/* Rules Modal */}
-      {showRules && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label="Luật chơi Bài Tám Điên (Crazy Eights)"
-          onClick={() => setShowRules(false)}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/85 p-3"
-        >
-          <div
-            onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-md max-h-[92dvh] overflow-y-auto rounded-3xl bg-slate-950/96 border border-white/20 p-4 space-y-2.5 text-left"
-          >
-            <div className="flex items-center justify-between">
-              <h3 className="font-black text-base text-fuchsia-200">🎱 Luật Bài Tám Điên (Crazy Eights)</h3>
-              <button
-                type="button"
-                onClick={() => setShowRules(false)}
-                aria-label="Đóng luật chơi Bài Tám Điên"
-                className="p-1 rounded-lg bg-white/10 hover:bg-white/20 cursor-pointer"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-            <ul className="text-xs text-white/90 space-y-1.5 list-disc pl-4 leading-relaxed">
-              <li>Mỗi người được chia 7 lá. Đánh lá trùng <strong>Chất</strong> hoặc trùng <strong>Số</strong> với lá trên bàn.</li>
-              <li><strong>Lá 8 (Wild):</strong> Đánh bất kỳ lúc nào (khi không bị phạt +2) và chọn chất mới!</li>
-              <li><strong>Lá 2:</strong> Cộng phạt <strong>+2 lá</strong> cho người kế tiếp (có thể chồng thêm lá 2 để cộng dồn +4, +6!).</li>
-              <li><strong>Lá J:</strong> Bỏ lượt người kế tiếp. <strong>Lá Q:</strong> Đảo chiều vòng chơi (trong 2 người được đi tiếp).</li>
-              <li>Ai hết bài trên tay đầu tiên sẽ giành chiến thắng và cộng điểm từ bài còn lại của đối thủ!</li>
-            </ul>
           </div>
         </div>
       )}

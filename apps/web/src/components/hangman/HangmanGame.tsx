@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import confetti from 'canvas-confetti';
+import { openGameRulesGuide } from '../../utils/gameRulesEvent';
 import {
   REACTION_EMOJIS,
   getAvatarById,
@@ -162,7 +163,6 @@ export function HangmanGame({
   const [customWord, setCustomWord] = useState('');
   const [customHint, setCustomHint] = useState('');
   const [errorToast, setErrorToast] = useState<string | null>(null);
-  const [showRules, setShowRules] = useState(false);
   const [showChat, setShowChat] = useState(false);
   const [chatInput, setChatInput] = useState('');
   const [isFullscreen, setIsFullscreen] = useState(false);
@@ -252,22 +252,17 @@ export function HangmanGame({
     }
   };
 
-  // Physical A-Z keyboard shortcut when playing & Escape dismissal for rules/chat
+  // Physical A-Z keyboard shortcut when playing & Escape dismissal for chat
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
-        if (showRules) {
-          e.preventDefault();
-          setShowRules(false);
-          return;
-        }
         if (showChat) {
           e.preventDefault();
           setShowChat(false);
           return;
         }
       }
-      if (!isMyTurn || showRules || showChat) return;
+      if (!isMyTurn || showChat) return;
       const tag = (e.target as HTMLElement | null)?.tagName;
       if (tag === 'INPUT' || tag === 'TEXTAREA') return;
       const key = e.key.toUpperCase();
@@ -282,7 +277,7 @@ export function HangmanGame({
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [isMyTurn, showRules, showChat, guessedSet, wrongSet, effectiveActorId]);
+  }, [isMyTurn, showChat, guessedSet, wrongSet, effectiveActorId]);
 
   const toggleFullscreen = () => {
     if (!document.fullscreenElement) {
@@ -385,10 +380,10 @@ export function HangmanGame({
         <>
           <button
             type="button"
-            onClick={() => setShowRules(true)}
+            onClick={() => openGameRulesGuide('hangman')}
             className="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white cursor-pointer"
-            title="Luật chơi"
-            aria-label="Xem luật chơi Đuổi Chữ Tiếng Việt"
+            title="Luật chơi (Hình ảnh & Chữ)"
+            aria-label="Mở bảng hướng dẫn luật chơi bằng hình ảnh và chữ"
           >
             <HelpCircle className="w-3.5 h-3.5" />
           </button>
@@ -739,39 +734,6 @@ export function HangmanGame({
           className="fixed top-12 left-1/2 -translate-x-1/2 z-50 px-4 py-1.5 rounded-full bg-rose-600 text-white text-xs font-extrabold shadow-lg"
         >
           {errorToast}
-        </div>
-      )}
-
-      {/* Rules Modal */}
-      {showRules && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-3"
-          role="dialog"
-          aria-modal="true"
-          aria-label="Luật Đuổi Chữ Tiếng Việt"
-          onClick={(e) => {
-            if (e.target === e.currentTarget) setShowRules(false);
-          }}
-        >
-          <div className="w-full max-w-md max-h-[92dvh] overflow-y-auto rounded-3xl bg-slate-950/95 border border-white/20 p-4 space-y-2.5 text-left shadow-2xl">
-            <div className="flex items-center justify-between">
-              <h3 className="font-black text-base text-rose-200">🎋 Luật Đuổi Chữ Tiếng Việt</h3>
-              <button
-                type="button"
-                onClick={() => setShowRules(false)}
-                aria-label="Đóng luật chơi Đuổi Chữ"
-                className="p-1 rounded-lg bg-white/10 hover:bg-white/20 cursor-pointer"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-            <ul className="text-xs text-white/90 space-y-1.5 list-disc pl-4 leading-relaxed">
-              <li>Đoán từng chữ cái A–Z không cần dấu: chọn <strong>A</strong> sẽ tự mở mọi chữ A, Á, À, Ă, Â...; chọn <strong>D</strong> mở cả D và Đ!</li>
-              <li>Mở đúng chữ được <strong>+15đ/ký tự</strong>; đoán sai mất 1 trái tim bóng bay (tối đa 6 mạng).</li>
-              <li>Bạn có thể nhập đoán trọn cụm từ (không cần dấu) để nhận thưởng lớn và chốt vòng ngay!</li>
-              <li>Thi đua qua nhiều vòng — ai ghi tổng điểm cao nhất sẽ vô địch!</li>
-            </ul>
-          </div>
         </div>
       )}
 

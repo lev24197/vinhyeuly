@@ -41,6 +41,7 @@ import type { ConnectionStatus } from '../../transport/types';
 import { GameChromeV3 } from '../shared';
 import { soundManager } from '../../utils/sound';
 import { buildInviteUrl } from '../../utils/storage';
+import { openGameRulesGuide } from '../../utils/gameRulesEvent';
 
 export interface XiangqiGameProps {
   snapshot: RoomSnapshot;
@@ -154,7 +155,6 @@ export function XiangqiGame({
   } | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const [showRules, setShowRules] = useState(false);
   const [showChat, setShowChat] = useState(false);
   const [chatText, setChatText] = useState('');
   const [copiedInvite, setCopiedInvite] = useState(false);
@@ -464,10 +464,6 @@ export function XiangqiGame({
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
-        if (showRules) {
-          setShowRules(false);
-          return;
-        }
         if (showChat) {
           setShowChat(false);
           return;
@@ -490,7 +486,7 @@ export function XiangqiGame({
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [busy, handleRequestHint, isGameOver, isMyTurn, selectedCell, showChat, showRules, tacticalHint]);
+  }, [busy, handleRequestHint, isGameOver, isMyTurn, selectedCell, showChat, tacticalHint]);
 
   return (
     <GameChromeV3
@@ -577,10 +573,10 @@ export function XiangqiGame({
           </button>
           <button
             type="button"
-            onClick={() => setShowRules(true)}
+            onClick={() => openGameRulesGuide('xiangqi')}
             className="h-7 w-7 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 flex items-center justify-center transition cursor-pointer"
-            title="Luật Cờ Tướng"
-            aria-label="Luật Cờ Tướng Việt Nam"
+            title="Luật Cờ Tướng (Hình ảnh & Chữ)"
+            aria-label="Mở bảng hướng dẫn luật chơi bằng hình ảnh và chữ"
           >
             <HelpCircle className="w-3.5 h-3.5 text-amber-200" />
           </button>
@@ -1292,40 +1288,6 @@ export function XiangqiGame({
               <Send className="w-3.5 h-3.5" />
             </button>
           </form>
-        </div>
-      )}
-
-      {/* Rules Modal */}
-      {showRules && (
-        <div
-          className="fixed inset-0 z-50 bg-slate-950/80 flex items-center justify-center p-4"
-          onClick={() => setShowRules(false)}
-        >
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-label="Luật Cờ Tướng Việt Nam"
-            className="bg-slate-900/95 rounded-2xl max-w-md w-full max-h-[90dvh] overflow-y-auto p-4 border border-amber-300/40 shadow-2xl space-y-2.5 text-xs text-white/90"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex items-center justify-between">
-              <h3 className="text-sm font-black text-amber-200">🏮 Luật Cờ Tướng Việt Nam</h3>
-              <button
-                type="button"
-                onClick={() => setShowRules(false)}
-                aria-label="Đóng luật Cờ Tướng"
-                className="p-1 rounded-lg hover:bg-white/15 cursor-pointer"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-            <ul className="space-y-1.5 list-disc pl-4 leading-relaxed">
-              <li><b>Quân Đỏ</b> đi trước. Quân đi theo các giao điểm trên bàn cờ 9×10.</li>
-              <li><b>Tướng & Sĩ</b> chỉ đi trong Cung 3×3; hai Tướng không được nhìn mặt nhau (<b>Lộ mặt Tướng</b>).</li>
-              <li><b>Tượng</b> đi chéo 2 ô không sang sông (bị cản mắt Tượng); <b>Mã</b> đi chữ L (bị cản chân Mã); <b>Pháo</b> nhảy qua đúng 1 ngòi để ăn quân; <b>Tốt</b> qua sông đi thêm sang ngang.</li>
-              <li><b>Chiếu bí</b> hoặc làm đối phương <b>khốn bí</b> (hết nước đi hợp lệ) sẽ giành chiến thắng!</li>
-            </ul>
-          </div>
         </div>
       )}
     </GameChromeV3>

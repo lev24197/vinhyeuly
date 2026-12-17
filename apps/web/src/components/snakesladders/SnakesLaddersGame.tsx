@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import confetti from 'canvas-confetti';
+import { openGameRulesGuide } from '../../utils/gameRulesEvent';
 import {
   REACTION_EMOJIS,
   SNAKES_LADDERS_LADDERS,
@@ -261,7 +262,6 @@ export function SnakesLaddersGame({
     key: number;
   } | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
-  const [showRulesModal, setShowRulesModal] = useState(false);
   const [showChatDrawer, setShowChatDrawer] = useState(false);
   const [drawerTab, setDrawerTab] = useState<'chat' | 'logs'>('chat');
   const [chatText, setChatText] = useState('');
@@ -308,18 +308,17 @@ export function SnakesLaddersGame({
     }
   }, []);
 
-  // Keyboard accessibility: Esc closes Rules modal or Chat drawer
+  // Keyboard accessibility: Esc closes Chat drawer
   useEffect(() => {
-    if (!showRulesModal && !showChatDrawer) return;
+    if (!showChatDrawer) return;
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
-        if (showRulesModal) setShowRulesModal(false);
-        else if (showChatDrawer) setShowChatDrawer(false);
+        setShowChatDrawer(false);
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [showRulesModal, showChatDrawer]);
+  }, [showChatDrawer]);
 
   // Immediately clear any roll animation or callout ribbon on phase exit or rematch/reset
   useEffect(() => {
@@ -587,9 +586,10 @@ export function SnakesLaddersGame({
           </button>
           <button
             type="button"
-            onClick={() => setShowRulesModal(true)}
+            onClick={() => openGameRulesGuide('snakesladders')}
             className="flex items-center justify-center rounded-lg bg-white/10 hover:bg-white/20 p-1.5 transition cursor-pointer"
-            aria-label="Luật chơi"
+            aria-label="Mở bảng hướng dẫn luật chơi bằng hình ảnh và chữ"
+            title="Luật chơi (Hình ảnh & Chữ)"
           >
             <HelpCircle className="w-3.5 h-3.5" />
           </button>
@@ -966,41 +966,6 @@ export function SnakesLaddersGame({
           )}
         </aside>
       </div>
-
-      {/* Rules Modal */}
-      {showRulesModal && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-3"
-          onClick={() => setShowRulesModal(false)}
-        >
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-label="Luật chơi Rắn Leo Thang Tình Yêu"
-            onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-md max-h-[90dvh] overflow-y-auto rounded-2xl bg-slate-900 border border-pink-300/35 p-4 text-white shadow-2xl"
-          >
-            <div className="flex items-center justify-between mb-2">
-              <h3 className="text-base font-black text-pink-300">🐍 Luật Chơi Rắn Leo Thang Tình Yêu</h3>
-              <button
-                type="button"
-                onClick={() => setShowRulesModal(false)}
-                className="rounded-lg bg-white/10 hover:bg-white/20 p-1 cursor-pointer"
-                aria-label="Đóng luật chơi Rắn Leo Thang"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-            <ul className="space-y-1.5 text-xs text-white/85 leading-relaxed">
-              <li>• Luân phiên đổ xúc xắc 3D để tiến quân từ ô <strong>1</strong> đến ô đích <strong>100 👑</strong>.</li>
-              <li>• Đáp trúng chân <strong className="text-amber-300">Thang Tình Yêu</strong> sẽ bay thẳng lên ô cao hơn!</li>
-              <li>• Chạm đầu <strong className="text-rose-300">Rắn Dỗi Hờn</strong> sẽ bị trượt xuống đuôi rắn!</li>
-              <li>• Đổ ra <strong>6 nút</strong> được thưởng thêm 1 lượt tung (tối đa 2 lần liên tiếp; 3 lần 6 liên tiếp mất lượt).</li>
-              <li>• Nếu vượt quá ô 100 sẽ nảy ngược lại phần dư (VD: ở 98 đổ 5 → nảy về 97). Ai chạm đúng ô 100 trước thắng ngay!</li>
-            </ul>
-          </div>
-        </div>
-      )}
 
       {/* Chat & Logs Drawer */}
       {showChatDrawer && (

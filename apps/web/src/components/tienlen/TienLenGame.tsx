@@ -50,6 +50,7 @@ import {
 import type { ConnectionStatus } from '../../transport/types';
 import { GameTable3DBackdrop } from '../../three';
 import { soundManager } from '../../utils/sound';
+import { openGameRulesGuide } from '../../utils/gameRulesEvent';
 import { buildInviteUrl } from '../../utils/storage';
 import { GraphicsQualityToggle } from '../shared';
 
@@ -256,7 +257,6 @@ export function TienLenGame({
   const [sortMode, setSortMode] = useState<'value' | 'suit' | 'groups'>('value');
   const [hintToast, setHintToast] = useState<string | null>(null);
   const [comboRibbon, setComboRibbon] = useState<{ id: string; text: string } | null>(null);
-  const [showRulesModal, setShowRulesModal] = useState(false);
   const [showChatDrawer, setShowChatDrawer] = useState(false);
   const [chatTab, setChatTab] = useState<'chat' | 'logs'>('chat');
   const [chatInput, setChatInput] = useState('');
@@ -587,14 +587,10 @@ export function TienLenGame({
     void dispatchAction({ type: 'NEXT_ROUND', playerId: actingPlayerId });
   };
 
-  // Keyboard shortcuts on desktop (Escape closes modals/drawer or clears selection; Enter plays)
+  // Keyboard shortcuts on desktop (Escape closes drawer or clears selection; Enter plays)
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
-        if (showRulesModal) {
-          setShowRulesModal(false);
-          return;
-        }
         if (showChatDrawer) {
           setShowChatDrawer(false);
           return;
@@ -610,7 +606,7 @@ export function TienLenGame({
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [showRulesModal, showChatDrawer, selectedIds.length, selectionStatus.canPlay, handlePlaySelected]);
+  }, [showChatDrawer, selectedIds.length, selectionStatus.canPlay, handlePlaySelected]);
 
   const handleToggleFullscreen = async () => {
     try {
@@ -735,9 +731,9 @@ export function TienLenGame({
 
           <button
             type="button"
-            onClick={() => setShowRulesModal(true)}
+            onClick={() => openGameRulesGuide('tienlen')}
             title="Luật Tiến Lên Miền Nam"
-            aria-label="Mở luật chơi Tiến Lên Miền Nam"
+            aria-label="Mở bảng hướng dẫn luật chơi bằng hình ảnh và chữ"
             className="p-1.5 rounded-lg bg-white border border-rose-200 text-slate-600 hover:bg-rose-50 transition cursor-pointer"
           >
             <HelpCircle className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
@@ -1421,56 +1417,6 @@ export function TienLenGame({
                 Thoát
               </button>
             </div>
-          </div>
-        </div>
-      )}
-
-      {/* QUICK RULES MODAL */}
-      {showRulesModal && (
-        <div
-          className="fixed inset-0 z-50 bg-[#2D1B2E]/65 flex items-center justify-center p-3"
-          onClick={() => setShowRulesModal(false)}
-        >
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-label="Luật Tiến Lên Miền Nam Chuẩn"
-            onClick={(e) => e.stopPropagation()}
-            className="bg-white rounded-3xl max-w-lg w-full max-h-[88dvh] overflow-y-auto p-5 shadow-2xl border-2 border-rose-200 space-y-3 animate-pop-in"
-          >
-            <div className="flex items-center justify-between">
-              <h3 className="font-black text-base sm:text-lg text-[#2D1B2E]">
-                📖 Luật Tiến Lên Miền Nam Chuẩn
-              </h3>
-              <button
-                type="button"
-                onClick={() => setShowRulesModal(false)}
-                aria-label="Đóng luật chơi Tiến Lên Miền Nam"
-                className="p-1.5 rounded-xl hover:bg-rose-50 cursor-pointer"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-            <ul className="text-xs sm:text-sm font-semibold text-slate-600 space-y-2 leading-relaxed list-disc pl-5">
-              <li>
-                <strong>Thứ tự bài</strong>: 3 nhỏ nhất → 4..K → A → <strong>2 (Heo)</strong> lớn nhất. Chất: <strong>♠ &lt; ♣ &lt; ♦ &lt; ♥</strong> (3♠ nhỏ nhất, 2♥ lớn nhất).
-              </li>
-              <li>
-                <strong>Lượt mở màn</strong>: Vòng 1 người giữ lá nhỏ nhất (3♠) đi trước và phải đánh kèm lá đó. Từ Vòng 2 trở đi, người thắng vòng trước đánh tự do!
-              </li>
-              <li>
-                <strong>Các bộ hợp lệ</strong>: Lẻ (Rác), Đôi, Sám cô, Sảnh (từ 3 lá liên tiếp trở lên, <em>không chứa 2</em>), Tứ quý, và Đôi thông (3+ đôi liên tiếp, <em>không chứa 2</em>).
-              </li>
-              <li>
-                <strong>🔥 Luật Chặt Heo (+1 điểm thưởng)</strong>:
-                <br />• <strong>3 đôi thông</strong> chặt được 1 lá 2 (hoặc 3 đôi thông nhỏ hơn).
-                <br />• <strong>Tứ quý</strong> chặt được 1 lá 2, đôi 2, 3 đôi thông, hoặc tứ quý nhỏ hơn.
-                <br />• <strong>4 đôi thông</strong> chặt được 1 lá 2, đôi 2, 3 đôi thông, tứ quý, hoặc 4 đôi thông nhỏ hơn!
-              </li>
-              <li>
-                <strong>👑 Tới Trắng (+5 điểm)</strong>: Thắng ngay khi chia bài nếu có Sảnh Rồng (3–A), 6 đôi, 5 đôi thông, hoặc Tứ quý 2!
-              </li>
-            </ul>
           </div>
         </div>
       )}

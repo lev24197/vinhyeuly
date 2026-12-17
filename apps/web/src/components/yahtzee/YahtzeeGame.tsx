@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import confetti from 'canvas-confetti';
+import { openGameRulesGuide } from '../../utils/gameRulesEvent';
 import {
   REACTION_EMOJIS,
   YAHTZEE_CATEGORY_META,
@@ -106,7 +107,6 @@ export function YahtzeeGame({
     category?: YahtzeeCategory;
     key: number;
   } | null>(null);
-  const [showRulesModal, setShowRulesModal] = useState(false);
   const [showChatDrawer, setShowChatDrawer] = useState(false);
   const [drawerTab, setDrawerTab] = useState<'chat' | 'logs'>('chat');
   const [chatText, setChatText] = useState('');
@@ -562,9 +562,10 @@ export function YahtzeeGame({
           </button>
           <button
             type="button"
-            onClick={() => setShowRulesModal(true)}
+            onClick={() => openGameRulesGuide('yahtzee')}
             className="flex items-center justify-center rounded-lg bg-white/10 hover:bg-white/20 p-1.5 transition cursor-pointer"
-            aria-label="Luật chơi"
+            aria-label="Mở bảng hướng dẫn luật chơi bằng hình ảnh và chữ"
+            title="Luật chơi (Hình ảnh & Chữ)"
           >
             <HelpCircle className="w-3.5 h-3.5" />
           </button>
@@ -857,32 +858,6 @@ export function YahtzeeGame({
           </div>
         </section>
       </div>
-
-      {/* Rules Modal */}
-      {showRulesModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/82 p-3">
-          <div className="w-full max-w-md max-h-[90dvh] overflow-y-auto rounded-2xl bg-slate-900 border border-sky-300/35 p-4 text-white shadow-2xl">
-            <div className="flex items-center justify-between mb-2">
-              <h3 className="text-base font-black text-sky-300">🎯 Luật Chơi Yahtzee 5 Viên 3D</h3>
-              <button
-                type="button"
-                onClick={() => setShowRulesModal(false)}
-                className="rounded-lg bg-white/10 hover:bg-white/20 p-1 cursor-pointer"
-                aria-label="Đóng"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-            <ul className="space-y-1.5 text-xs text-white/85 leading-relaxed">
-              <li>• Mỗi lượt bạn có tối đa <strong>3 lần tung</strong> 5 viên xúc xắc 3D.</li>
-              <li>• Sau lần tung đầu, chạm vào bất kỳ viên xúc xắc nào để <strong>🔒 GIỮ</strong> lại, rồi tung tiếp các viên còn lại!</li>
-              <li>• Sau đó chọn <strong>1 trong 13 ô điểm</strong> chưa ghi ở bảng bên phải (hệ thống tự tính sẵn điểm xem trước + gợi ý ✨).</li>
-              <li>• <strong>Thưởng Phần Trên</strong>: Tổng 6 mặt (1–6) đạt từ <strong>63 điểm</strong> trở lên được thưởng ngay <strong>+35 điểm</strong>!</li>
-              <li>• <strong>Yahtzee (5 mặt giống nhau)</strong> ghi thẳng <strong>50 điểm</strong>! Sau 13 lượt, ai cao điểm nhất thắng!</li>
-            </ul>
-          </div>
-        </div>
-      )}
 
       {/* Chat & Logs Drawer */}
       {showChatDrawer && (

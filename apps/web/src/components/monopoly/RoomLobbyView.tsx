@@ -69,6 +69,7 @@ import {
   X,
 } from 'lucide-react';
 import { useGamePace } from '../../utils/gamePace';
+import { openGameRulesGuide } from '../../utils/gameRulesEvent';
 import { soundManager } from '../../utils/sound';
 import { buildInviteUrl } from '../../utils/storage';
 import { FullscreenButton } from '../LandscapeGuard';
@@ -574,6 +575,19 @@ export function RoomLobbyView({
         </div>
 
         <div className="flex flex-wrap items-center justify-center gap-2">
+          <button
+            type="button"
+            data-lobby-game-rules="true"
+            onClick={() => openGameRulesGuide(snapshot.gameId)}
+            aria-label={`Xem luật chơi bằng hình ảnh và chữ: ${activeMeta.name}`}
+            title={`Xem luật chơi bằng hình ảnh & chữ: ${activeMeta.name}`}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-2xl bg-white text-slate-900 border border-white/80 font-extrabold text-xs sm:text-sm shadow-lg hover:scale-[1.02] active:scale-[0.98] transition cursor-pointer whitespace-nowrap"
+          >
+            <span aria-hidden="true" className="leading-none">
+              📖
+            </span>
+            <span>Luật Chơi</span>
+          </button>
           {mode !== 'local' && (
             <>
               <button

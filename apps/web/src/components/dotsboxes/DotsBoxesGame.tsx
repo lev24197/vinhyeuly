@@ -33,6 +33,7 @@ import type { ConnectionStatus } from '../../transport/types';
 import { GameChromeV3 } from '../shared';
 import { soundManager } from '../../utils/sound';
 import { buildInviteUrl } from '../../utils/storage';
+import { openGameRulesGuide } from '../../utils/gameRulesEvent';
 
 export interface DotsBoxesGameProps {
   snapshot: RoomSnapshot;
@@ -101,7 +102,6 @@ export function DotsBoxesGame({
   } | null>(null);
   const [busy, setBusy] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
-  const [showRules, setShowRules] = useState(false);
   const [showChat, setShowChat] = useState(false);
   const [chatText, setChatText] = useState('');
   const [copiedInvite, setCopiedInvite] = useState(false);
@@ -446,7 +446,9 @@ export function DotsBoxesGame({
           </button>
           <button
             type="button"
-            onClick={() => setShowRules(true)}
+            onClick={() => openGameRulesGuide('dotsboxes')}
+            title="Luật chơi (Hình ảnh & Chữ)"
+            aria-label="Mở bảng hướng dẫn luật chơi bằng hình ảnh và chữ"
             className="h-7 w-7 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 flex items-center justify-center transition cursor-pointer"
           >
             <HelpCircle className="w-3.5 h-3.5 text-amber-200" />
@@ -1061,35 +1063,6 @@ export function DotsBoxesGame({
         </div>
       )}
 
-      {/* Rules Modal */}
-      {showRules && (
-        <div
-          className="fixed inset-0 z-50 bg-slate-950/80 flex items-center justify-center p-4"
-          onClick={() => setShowRules(false)}
-        >
-          <div
-            className="bg-slate-950/96 rounded-2xl max-w-md w-full p-4 border border-pink-300/40 shadow-2xl space-y-2.5 text-xs text-white/90"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex items-center justify-between">
-              <h3 className="text-sm font-black text-pink-200">🟦 Luật Nối Ô Chiếm Đất</h3>
-              <button
-                type="button"
-                onClick={() => setShowRules(false)}
-                className="p-1 rounded-lg hover:bg-white/15 cursor-pointer"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-            <ul className="space-y-1.5 list-disc pl-4 leading-relaxed">
-              <li>Mỗi lượt, chạm vào khoảng trống giữa 2 chấm liền kề để nối 1 đoạn thẳng.</li>
-              <li>Hoàn thành cạnh thứ 4 của 1 ô vuông (hoặc 2 ô cùng lúc!) sẽ <b>chiếm trọn ô đó</b> bằng màu & avatar của bạn, đồng thời được <b>thưởng thêm 1 lượt đi liên tiếp</b>!</li>
-              <li>Mẹo chiến thuật: Tránh vẽ cạnh thứ 3 của một ô nếu không muốn tặng chuỗi ô dài cho đối thủ.</li>
-              <li>Khi toàn bộ {totalBoxes} ô được phủ kín, ai chiếm nhiều ô nhất sẽ chiến thắng!</li>
-            </ul>
-          </div>
-        </div>
-      )}
     </GameChromeV3>
   );
 }

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import confetti from 'canvas-confetti';
+import { openGameRulesGuide } from '../../utils/gameRulesEvent';
 import {
   REACTION_EMOJIS,
   getAvatarById,
@@ -107,7 +108,6 @@ export function LanternSkyGame({
   const [customWish, setCustomWish] = useState('');
   const [inspectedLanternId, setInspectedLanternId] = useState<string | null>(null);
   const [errorToast, setErrorToast] = useState<string | null>(null);
-  const [showRules, setShowRules] = useState(false);
   const [showChat, setShowChat] = useState(false);
   const [chatInput, setChatInput] = useState('');
   const [isFullscreen, setIsFullscreen] = useState(false);
@@ -211,20 +211,19 @@ export function LanternSkyGame({
     };
   }, []);
 
-  // Dismiss rules modal, chat drawer, or inspected lantern popup cleanly on Escape
+  // Dismiss chat drawer or inspected lantern popup cleanly on Escape
   useEffect(() => {
-    if (!showRules && !showChat && !inspectedLanternId) return;
+    if (!showChat && !inspectedLanternId) return;
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         e.preventDefault();
-        if (showRules) setShowRules(false);
-        else if (showChat) setShowChat(false);
+        if (showChat) setShowChat(false);
         else if (inspectedLanternId) setInspectedLanternId(null);
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [showRules, showChat, inspectedLanternId]);
+  }, [showChat, inspectedLanternId]);
 
   const showTempError = useCallback((msg: string) => {
     setErrorToast(msg);
@@ -417,10 +416,10 @@ export function LanternSkyGame({
           )}
           <button
             type="button"
-            onClick={() => setShowRules(true)}
+            onClick={() => openGameRulesGuide('lanternsky')}
             className="h-7 w-7 rounded-lg bg-white/10 hover:bg-white/20 text-white border border-white/15 flex items-center justify-center transition-colors cursor-pointer"
-            title="Luật lễ hội"
-            aria-label="Xem luật Đêm Hội Đèn Trời 100"
+            title="Luật chơi (Hình ảnh & Chữ)"
+            aria-label="Mở bảng hướng dẫn luật chơi bằng hình ảnh và chữ"
           >
             <HelpCircle className="w-3.5 h-3.5" />
           </button>
@@ -1157,58 +1156,6 @@ export function LanternSkyGame({
           className="fixed bottom-14 left-1/2 -translate-x-1/2 z-50 px-3.5 py-1.5 rounded-full bg-rose-600 text-white text-xs font-black shadow-lg"
         >
           {errorToast}
-        </div>
-      )}
-
-      {/* RULES MODAL (solid opaque scrim) */}
-      {showRules && (
-        <div
-          className="fixed inset-0 z-50 bg-slate-950/75 flex items-center justify-center p-3"
-          role="dialog"
-          aria-modal="true"
-          aria-label="Luật Đêm Hội Đèn Trời 100"
-          onClick={(e) => {
-            if (e.target === e.currentTarget) setShowRules(false);
-          }}
-        >
-          <div className="w-full max-w-md max-h-[92dvh] overflow-y-auto rounded-2xl bg-indigo-950 border-2 border-amber-300/80 p-4 text-indigo-50 shadow-2xl">
-            <div className="flex items-center justify-between mb-2">
-              <h3 className="text-sm sm:text-base font-black text-amber-200 flex items-center gap-1.5">
-                <span>🏮</span>
-                <span>Luật Đêm Hội Đèn Trời #100</span>
-              </h3>
-              <button
-                type="button"
-                onClick={() => setShowRules(false)}
-                className="w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center cursor-pointer"
-                aria-label="Đóng luật Đêm Hội Đèn Trời"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-            <ul className="space-y-1.5 text-xs font-semibold text-indigo-100 leading-relaxed">
-              <li>
-                • <strong className="text-amber-200">6 vòng lễ hội:</strong> Mỗi vòng, cả hai cùng bí mật chọn 1 trong 4 màu đèn & 1 lời ước (từ {LANTERN_WISHES.length} ước nguyện tiếng Việt hoặc tự viết tối đa 48 ký tự).
-              </li>
-              <li>
-                • <strong className="text-amber-200">Thả đèn lên bầu trời sao:</strong> Khi cả hai thả đèn, đôi đèn giấy phát sáng bay lên bầu trời Hội An và tỏa sáng suốt đêm hội (đủ 12 ngọn đèn!).
-              </li>
-              <li>
-                • <strong className="text-amber-200">Thưởng Hòa Hợp Đôi Lứa:</strong> +100đ mỗi vòng, thêm <strong className="text-amber-300">+60đ</strong> nếu trùng màu đèn và <strong className="text-rose-300">+80đ</strong> nếu trùng chủ đề ước nguyện!
-              </li>
-              <li>
-                • <strong className="text-amber-200">Mẹo nhỏ:</strong> Chạm vào bất kỳ chiếc đèn nào đang bay trên bầu trời để đọc lại điều ước của vòng đó.
-              </li>
-            </ul>
-            <button
-              type="button"
-              onClick={() => setShowRules(false)}
-              aria-label="Đã hiểu luật Đêm Hội Đèn Trời, bắt đầu thắp đèn"
-              className="mt-3 w-full py-1.5 rounded-xl bg-gradient-to-r from-amber-400 to-rose-500 text-indigo-950 font-black text-xs cursor-pointer"
-            >
-              Đã hiểu — Thắp đèn thôi! 🏮
-            </button>
-          </div>
         </div>
       )}
 

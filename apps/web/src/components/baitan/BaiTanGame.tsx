@@ -47,6 +47,7 @@ import {
 import type { ConnectionStatus } from '../../transport/types';
 import { GameTable3DBackdrop } from '../../three';
 import { soundManager } from '../../utils/sound';
+import { openGameRulesGuide } from '../../utils/gameRulesEvent';
 import { buildInviteUrl } from '../../utils/storage';
 import { GraphicsQualityToggle } from '../shared';
 
@@ -276,7 +277,6 @@ export function BaiTanGame({
   const isMyDefendTurn = state.phase === 'defending' && amIDefender;
 
   const [selectedCardId, setSelectedCardId] = useState<number | null>(null);
-  const [showRulesModal, setShowRulesModal] = useState(false);
   const [showChatDrawer, setShowChatDrawer] = useState(false);
   const [chatTab, setChatTab] = useState<'chat' | 'logs'>('chat');
   const [chatInput, setChatInput] = useState('');
@@ -683,7 +683,8 @@ export function BaiTanGame({
 
           <button
             type="button"
-            onClick={() => setShowRulesModal(true)}
+            onClick={() => openGameRulesGuide('baitan')}
+            aria-label="Mở bảng hướng dẫn luật chơi bằng hình ảnh và chữ"
             title="Luật Bài Tấn"
             className="p-1.5 rounded-lg bg-white border border-rose-200 text-slate-600 hover:bg-rose-50 transition cursor-pointer"
           >
@@ -1345,47 +1346,6 @@ export function BaiTanGame({
                 Thoát
               </button>
             </div>
-          </div>
-        </div>
-      )}
-
-      {/* QUICK RULES MODAL */}
-      {showRulesModal && (
-        <div
-          className="fixed inset-0 z-50 bg-[#2D1B2E]/65 flex items-center justify-center p-3"
-          onClick={() => setShowRulesModal(false)}
-        >
-          <div
-            onClick={(e) => e.stopPropagation()}
-            className="bg-white rounded-3xl max-w-lg w-full max-h-[88dvh] overflow-y-auto p-5 shadow-2xl border-2 border-rose-200 space-y-3 animate-pop-in"
-          >
-            <div className="flex items-center justify-between">
-              <h3 className="font-black text-base sm:text-lg text-[#2D1B2E]">
-                📖 Luật Bài Tấn (Tấn &amp; Đỡ)
-              </h3>
-              <button
-                type="button"
-                onClick={() => setShowRulesModal(false)}
-                aria-label="Đóng"
-                className="p-1.5 rounded-xl hover:bg-rose-50 cursor-pointer"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-            <ul className="text-xs sm:text-sm font-semibold text-slate-600 space-y-2 leading-relaxed list-disc pl-5">
-              <li>
-                <strong>Chia 8 lá &amp; Chất Chưởng (★)</strong>: Lá dưới cùng của Nọc được lật ngửa để chọn <strong>Chất Chưởng</strong> (và là lá cuối cùng được bốc). Thứ tự lá bài: <strong>2 nhỏ nhất → A lớn nhất</strong>.
-              </li>
-              <li>
-                <strong>⚔️ Tấn &amp; Tấn thêm</strong>: Người Tấn đánh bất kỳ lá nào. Sau khi đối thủ đỡ, bạn có thể <strong>Tấn thêm</strong> bất kỳ lá nào <strong>cùng số</strong> với các lá đã có trên bàn (tối đa 6 lá), hoặc bấm <em>Thôi Tấn</em>!
-              </li>
-              <li>
-                <strong>🛡️ Đỡ bài &amp; 😅 Ôm bài</strong>: Người Thủ đỡ bằng lá <strong>cùng chất lớn hơn</strong>, hoặc dùng <strong>Chất Chưởng (★)</strong> chặn lá khác chất! Nếu đỡ hết → bốc bù đủ 8 lá và đổi lượt tấn. Không đỡ nổi → <em>Ôm Bài</em> (ôm hết bài trên bàn vào tay, người Tấn tiếp tục giữ lượt!).
-              </li>
-              <li>
-                <strong>🏆 Chiến thắng</strong>: Khi Nọc đã hết bài (0 lá), ai đánh hết bài trên tay đầu tiên sẽ thắng ngay!
-              </li>
-            </ul>
           </div>
         </div>
       )}

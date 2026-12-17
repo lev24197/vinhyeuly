@@ -36,6 +36,7 @@ import type { ConnectionStatus } from '../../transport/types';
 import { GameChromeV3 } from '../shared';
 import { soundManager } from '../../utils/sound';
 import { buildInviteUrl } from '../../utils/storage';
+import { openGameRulesGuide } from '../../utils/gameRulesEvent';
 
 export interface MastermindGameProps {
   snapshot: RoomSnapshot;
@@ -161,7 +162,6 @@ export function MastermindGame({
   );
   const [callout, setCallout] = useState<{ text: string; tone: 'emerald' | 'amber' } | null>(null);
   const [busy, setBusy] = useState(false);
-  const [showRules, setShowRules] = useState(false);
   const [showChat, setShowChat] = useState(false);
   const [chatInput, setChatInput] = useState('');
   const [copiedInvite, setCopiedInvite] = useState(false);
@@ -511,9 +511,10 @@ export function MastermindGame({
           )}
           <button
             type="button"
-            onClick={() => setShowRules(true)}
+            onClick={() => openGameRulesGuide('mastermind')}
             className="inline-flex items-center justify-center rounded-lg bg-white/10 p-1 text-white/90 hover:bg-white/20 transition cursor-pointer"
-            title="Luật chơi"
+            title="Luật chơi Giải Mã Két Sắt (Hình ảnh & Chữ)"
+            aria-label="Mở bảng hướng dẫn luật chơi bằng hình ảnh và chữ"
           >
             <HelpCircle className="h-3.5 w-3.5" />
           </button>
@@ -964,52 +965,6 @@ export function MastermindGame({
                 <Send className="h-3.5 w-3.5" />
               </button>
             </form>
-          </div>
-        </div>
-      )}
-
-      {/* Rules Modal */}
-      {showRules && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/75 p-3">
-          <div className="w-full max-w-md max-h-[90dvh] overflow-y-auto rounded-2xl bg-[#111734] border border-cyan-300/45 p-4 shadow-2xl">
-            <div className="flex items-center justify-between pb-2 border-b border-indigo-300/20">
-              <h3 className="text-sm font-black text-cyan-100">
-                🔐 Luật Chơi Giải Mã Két Sắt Màu
-              </h3>
-              <button
-                type="button"
-                onClick={() => setShowRules(false)}
-                className="rounded-lg bg-white/10 p-1 text-white/80 hover:bg-white/20 cursor-pointer"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-            <ul className="mt-2.5 space-y-1.5 text-xs text-indigo-100/90 leading-relaxed">
-              <li>
-                • Mỗi người có <strong>8 lượt</strong> để giải <strong>mật mã 4 viên ngọc</strong>{' '}
-                (6 màu có thể lặp lại; mỗi màu có biểu tượng hình học riêng dễ nhìn).
-              </li>
-              <li>
-                • Sau mỗi lần bấm <strong>🔐 Thử Mã</strong>, bảng chốt báo manh mối:
-                <strong> chấm Đen viền ngọc</strong> = đúng cả màu &amp; đúng vị trí;{' '}
-                <strong>chấm Trắng</strong> = đúng màu nhưng sai vị trí.
-              </li>
-              <li>
-                • Ai phá được két với <strong>ít lượt hơn</strong> sẽ thắng! Nếu người đi trước phá
-                két trước, đối thủ luôn có 1 lượt gỡ hòa công bằng.
-              </li>
-              <li>
-                • Bấm <strong>💡 Gợi ý</strong> để chạy thuật toán lọc 1.296 mã điền sẵn nước tối
-                ưu nhất, hoặc dùng phím <strong>1–6 / Backspace / Enter</strong>!
-              </li>
-            </ul>
-            <button
-              type="button"
-              onClick={() => setShowRules(false)}
-              className="mt-3 w-full rounded-xl bg-gradient-to-r from-cyan-300 to-fuchsia-300 py-2 text-xs font-black text-slate-950 hover:brightness-110 cursor-pointer"
-            >
-              Đã hiểu — Phá két ngay! 🔐
-            </button>
           </div>
         </div>
       )}

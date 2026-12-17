@@ -55,6 +55,7 @@ import { getCanvas2DMaxDpr } from '../../three/quality';
 import type { ConnectionStatus } from '../../transport/types';
 import { soundManager } from '../../utils/sound';
 import { buildInviteUrl } from '../../utils/storage';
+import { openGameRulesGuide } from '../../utils/gameRulesEvent';
 
 export interface SnakeBattleGameProps {
   snapshot: RoomSnapshot;
@@ -527,7 +528,6 @@ export function SnakeBattleGame({
     cyanShieldSec: 0,
   });
 
-  const [showRules, setShowRules] = useState(false);
   const [showDrawer, setShowDrawer] = useState(false);
   const [drawerTab, setDrawerTab] = useState<'chat' | 'logs'>('chat');
   const [chatText, setChatText] = useState('');
@@ -668,18 +668,13 @@ export function SnakeBattleGame({
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
-        if (showRules) {
-          e.preventDefault();
-          setShowRules(false);
-          return;
-        }
         if (showDrawer) {
           e.preventDefault();
           setShowDrawer(false);
           return;
         }
       }
-      if (showRules || showDrawer) return;
+      if (showDrawer) return;
       const target = e.target as HTMLElement | null;
       if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA')) return;
       if (stateRef.current.phase !== 'playing') return;
@@ -726,7 +721,7 @@ export function SnakeBattleGame({
 
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [enqueueDirection, showRules, showDrawer]);
+  }, [enqueueDirection, showDrawer]);
 
   // Victory confetti on match win
   useEffect(() => {
@@ -1196,9 +1191,9 @@ export function SnakeBattleGame({
           </button>
           <button
             type="button"
-            onClick={() => setShowRules(true)}
-            title="Luật chơi Rắn Neon"
-            aria-label="Luật chơi Rắn Neon"
+            onClick={() => openGameRulesGuide('snakebattle')}
+            title="Luật chơi (Hình ảnh & Chữ)"
+            aria-label="Mở bảng hướng dẫn luật chơi bằng hình ảnh và chữ"
             className="flex items-center justify-center w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 text-white"
           >
             <HelpCircle className="w-3.5 h-3.5" />
@@ -1528,58 +1523,6 @@ export function SnakeBattleGame({
           </div>
         )}
       </div>
-
-      {/* RULES MODAL */}
-      {showRules && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label="Luật chơi Rắn Neon Đối Kháng 60fps"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-4"
-          onClick={() => setShowRules(false)}
-        >
-          <div
-            className="w-full max-w-md rounded-2xl bg-slate-900 border border-cyan-400/35 p-4 text-white shadow-2xl max-h-[88dvh] overflow-y-auto"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex items-center justify-between border-b border-white/10 pb-2 mb-3">
-              <h3 className="text-base font-black text-cyan-200">
-                🐍 Luật Chơi Rắn Neon Đối Kháng 60fps
-              </h3>
-              <button
-                type="button"
-                onClick={() => setShowRules(false)}
-                aria-label="Đóng luật chơi"
-                className="w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-            <ul className="space-y-2 text-xs sm:text-sm text-slate-200 leading-relaxed">
-              <li>
-                <strong className="text-rose-300">1. Mục tiêu BO3:</strong> Cắt đầu, ép đối thủ đâm
-                tường neon hoặc thân rắn. Ai thắng trước{' '}
-                <strong>{state.settings.targetWins} ván</strong> sẽ vô địch!
-              </li>
-              <li>
-                <strong className="text-amber-300">2. Vật phẩm Đấu Trường:</strong> Ăn{' '}
-                <strong>🍓 Dâu Tây</strong> (+10đ, +1 đốt dài) và tranh{' '}
-                <strong>⭐ Sao Vàng</strong> (+25đ + <strong>Khiên 3 giây</strong> giúp xuyên tường
-                &amp; xuyên thân an toàn!).
-              </li>
-              <li>
-                <strong className="text-cyan-300">3. Va trực diện:</strong> Khi hai đầu rắn chạm
-                nhau cùng lúc, rắn đang có Khiên ⭐ (hoặc rắn <strong>dài hơn</strong>) sẽ thắng!
-              </li>
-              <li>
-                <strong className="text-violet-300">4. Điều khiển:</strong> Vuốt trực tiếp trên sàn
-                đấu, bấm cụm phím <strong>▲ ◀ ▶ ▼</strong> bên phải, hoặc dùng{' '}
-                <strong>WASD / Phím Mũi Tên</strong>!
-              </li>
-            </ul>
-          </div>
-        </div>
-      )}
 
       {/* CHAT & LOGS SLIDE-OVER DRAWER */}
       {showDrawer && (

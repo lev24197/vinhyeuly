@@ -35,6 +35,7 @@ import {
 } from 'lucide-react';
 import type { ConnectionStatus } from '../../transport/types';
 import { soundManager } from '../../utils/sound';
+import { openGameRulesGuide } from '../../utils/gameRulesEvent';
 import { GameChromeV3, PlayingCardV3 } from '../shared';
 
 export interface CardWarGameProps {
@@ -74,7 +75,6 @@ export function CardWarGame({
     tone: 'war' | 'gold';
   } | null>(null);
   const [winStreak, setWinStreak] = useState(0);
-  const [showRules, setShowRules] = useState(false);
   const [showChat, setShowChat] = useState(false);
   const [chatText, setChatText] = useState('');
   const [unreadChat, setUnreadChat] = useState(0);
@@ -368,7 +368,8 @@ export function CardWarGame({
         <>
           <button
             type="button"
-            onClick={() => setShowRules(true)}
+            onClick={() => openGameRulesGuide('cardwar')}
+            aria-label="Mở bảng hướng dẫn luật chơi bằng hình ảnh và chữ"
             className="h-7 w-7 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 flex items-center justify-center cursor-pointer"
           >
             <HelpCircle className="w-3.5 h-3.5" />
@@ -777,30 +778,6 @@ export function CardWarGame({
                 Trận mới!
               </button>
             </div>
-          </div>
-        </div>
-      )}
-
-      {/* Rules Modal */}
-      {showRules && (
-        <div className="fixed inset-0 z-40 flex items-center justify-center bg-slate-950/82 p-3">
-          <div className="w-full max-w-md max-h-[85dvh] overflow-y-auto rounded-2xl bg-slate-900 border border-rose-400/35 p-4 text-white">
-            <div className="flex items-center justify-between mb-2">
-              <h3 className="text-sm font-black text-amber-200">⚔️ Luật Chiến Trận Bài 3 Làn</h3>
-              <button
-                type="button"
-                onClick={() => setShowRules(false)}
-                className="w-7 h-7 rounded-lg bg-white/10 flex items-center justify-center cursor-pointer"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-            <ul className="space-y-1.5 text-xs text-slate-200 list-disc pl-4 leading-relaxed">
-              <li>Bộ bài 52 lá chia đều cho các người chơi. Mỗi người luôn cầm <strong>3 lá bài chiến thuật</strong> trên tay.</li>
-              <li>Mỗi hiệp, mọi người bí mật chọn 1 lá xuất trận cùng lúc (2 yếu nhất → A mạnh nhất). Ai có lá cao nhất thắng hiệp và thu toàn bộ bài trên bàn!</li>
-              <li><strong>⚔️ CHIẾN TRANH (WAR):</strong> Khi có 2+ người hòa điểm cao nhất, mỗi người úp thêm 2 lá bài cược rồi chọn lá tiếp theo để quyết chiến — người thắng gom SẠCH cả kho!</li>
-              <li>Ai đạt {state.settings.targetWins} hiệp thắng trước (hoặc thắng nhiều hiệp nhất sau {state.settings.maxRounds} hiệp / đối thủ hết bài) sẽ vô địch!</li>
-            </ul>
           </div>
         </div>
       )}

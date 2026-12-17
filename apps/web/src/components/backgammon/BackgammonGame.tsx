@@ -49,6 +49,7 @@ import { GameChromeV3 } from '../shared';
 import type { ConnectionStatus } from '../../transport/types';
 import { soundManager, triggerHaptic } from '../../utils/sound';
 import { buildInviteUrl } from '../../utils/storage';
+import { openGameRulesGuide } from '../../utils/gameRulesEvent';
 
 export interface BackgammonGameProps {
   snapshot: RoomSnapshot;
@@ -131,7 +132,6 @@ export function BackgammonGame({
   const [hintMove, setHintMove] = useState<BackgammonMove | null>(null);
   const [hintToast, setHintToast] = useState<string | null>(null);
   const [calloutRibbon, setCalloutRibbon] = useState<string | null>(null);
-  const [showRules, setShowRules] = useState(false);
   const [showChat, setShowChat] = useState(false);
   const [chatText, setChatText] = useState('');
   const [readChatCount, setReadChatCount] = useState(snapshot.chat.length);
@@ -423,7 +423,7 @@ export function BackgammonGame({
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       const tag = (e.target as HTMLElement | null)?.tagName;
-      if (tag === 'INPUT' || tag === 'TEXTAREA' || showRules || showChat) return;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || showChat) return;
       if (e.code === 'Space' && isMyTurn && state.turnStage === 'rolling') {
         e.preventDefault();
         handleRollDice();
@@ -431,7 +431,7 @@ export function BackgammonGame({
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [handleRollDice, isMyTurn, showChat, showRules, state.turnStage]);
+  }, [handleRollDice, isMyTurn, showChat, state.turnStage]);
 
   const handleCopyInvite = async () => {
     const url = buildInviteUrl(snapshot.roomCode, mode, customServerUrl);
@@ -668,8 +668,9 @@ export function BackgammonGame({
           </button>
           <button
             type="button"
-            onClick={() => setShowRules(true)}
-            title="Luật Cờ Backgammon"
+            onClick={() => openGameRulesGuide('backgammon')}
+            title="Luật Cờ Backgammon (Hình ảnh & Chữ)"
+            aria-label="Mở bảng hướng dẫn luật chơi bằng hình ảnh và chữ"
             className="h-7 w-7 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 flex items-center justify-center cursor-pointer"
           >
             <HelpCircle className="w-3.5 h-3.5" />
@@ -977,41 +978,6 @@ export function BackgammonGame({
                   </button>
                 )}
               </div>
-            </div>
-          </div>
-        )}
-
-        {/* RULES MODAL */}
-        {showRules && (
-          <div className="fixed inset-0 z-50 bg-slate-950/90 flex items-center justify-center p-3">
-            <div className="w-full max-w-lg max-h-[88dvh] overflow-y-auto rounded-3xl border border-amber-300/40 bg-[#23120c] p-4 sm:p-5 text-white shadow-2xl">
-              <div className="flex items-center justify-between mb-2.5">
-                <h3 className="text-base sm:text-lg font-black text-amber-200">
-                  🏛️ Luật Cờ Backgammon (10 Quân)
-                </h3>
-                <button
-                  type="button"
-                  onClick={() => setShowRules(false)}
-                  className="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center cursor-pointer"
-                >
-                  <X className="w-4 h-4" />
-                </button>
-              </div>
-              <ul className="space-y-1.5 text-xs sm:text-sm text-amber-50/90 list-disc pl-4">
-                <li>
-                  <strong className="text-rose-300">Quân Hồng</strong> đi theo chiều <strong>24 → 1</strong> về khu nhà góc dưới-phải;{' '}
-                  <strong className="text-sky-300">Quân Xanh</strong> đi theo chiều <strong>1 → 24</strong> về góc trên-phải.
-                </li>
-                <li>
-                  Tung 2 xúc xắc (nếu ra <strong className="text-amber-300">Đôi</strong> sẽ được đi <strong>4 nước</strong>!). Chạm vào ô có quân của mình để hiện các ô đích màu xanh lá.
-                </li>
-                <li>
-                  <strong className="text-orange-300">💥 Đá quân (Hit):</strong> Không thể đi vào ô có từ <strong>2 quân địch trở lên</strong>, nhưng nếu ô chỉ có <strong>1 quân địch</strong>, bạn sẽ đá quân đó lên <strong>Thanh Bar</strong> (đối thủ buộc phải đưa quân từ Bar vào lại trước!).
-                </li>
-                <li>
-                  <strong className="text-emerald-300">🏁 Về Đích:</strong> Khi cả 10 quân đã tụ về khu nhà (6 ô cuối), chạm vào khay <strong>ĐÍCH</strong> để đưa quân ra ngoài — ai về đủ <strong>10/10 quân</strong> trước thắng!
-                </li>
-              </ul>
             </div>
           </div>
         )}

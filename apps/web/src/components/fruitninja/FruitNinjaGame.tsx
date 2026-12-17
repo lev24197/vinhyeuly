@@ -54,6 +54,7 @@ import { getCanvas2DMaxDpr } from '../../three/quality';
 import type { ConnectionStatus } from '../../transport/types';
 import { soundManager } from '../../utils/sound';
 import { buildInviteUrl } from '../../utils/storage';
+import { openGameRulesGuide } from '../../utils/gameRulesEvent';
 
 export interface FruitNinjaGameProps {
   snapshot: RoomSnapshot;
@@ -605,7 +606,6 @@ export function FruitNinjaGame({
     oppSliced: 0,
   });
 
-  const [showRules, setShowRules] = useState(false);
   const [showDrawer, setShowDrawer] = useState(false);
   const [drawerTab, setDrawerTab] = useState<'chat' | 'logs'>('chat');
   const [chatText, setChatText] = useState('');
@@ -752,18 +752,13 @@ export function FruitNinjaGame({
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
-        if (showRules) {
-          e.preventDefault();
-          setShowRules(false);
-          return;
-        }
         if (showDrawer) {
           e.preventDefault();
           setShowDrawer(false);
           return;
         }
       }
-      if (showRules || showDrawer) return;
+      if (showDrawer) return;
       const target = e.target as HTMLElement | null;
       if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA')) return;
       if (e.code === 'Space') {
@@ -773,7 +768,7 @@ export function FruitNinjaGame({
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [handleQuickSlash, showRules, showDrawer]);
+  }, [handleQuickSlash, showDrawer]);
 
   // Reset arenas cleanly whenever a new round starts
   const roundKey = `${state.roundNumber}-${state.phase}`;
@@ -1342,9 +1337,9 @@ export function FruitNinjaGame({
           </button>
           <button
             type="button"
-            onClick={() => setShowRules(true)}
-            title="Luật chơi Chém Hoa Quả Đôi"
-            aria-label="Luật chơi Chém Hoa Quả Đôi"
+            onClick={() => openGameRulesGuide('fruitninja')}
+            title="Luật chơi (Hình ảnh & Chữ)"
+            aria-label="Mở bảng hướng dẫn luật chơi bằng hình ảnh và chữ"
             className="flex items-center justify-center w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 text-white"
           >
             <HelpCircle className="w-3.5 h-3.5" />
@@ -1631,53 +1626,6 @@ export function FruitNinjaGame({
           </div>
         )}
       </div>
-
-      {/* RULES MODAL */}
-      {showRules && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label="Luật chơi Chém Hoa Quả Đôi 60fps"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-4"
-          onClick={() => setShowRules(false)}
-        >
-          <div
-            className="w-full max-w-md rounded-2xl bg-slate-900 border border-amber-400/40 p-4 text-white shadow-2xl max-h-[88dvh] overflow-y-auto"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex items-center justify-between border-b border-white/10 pb-2 mb-3">
-              <h3 className="text-base font-black text-amber-200">
-                🍉 Luật Chơi Chém Hoa Quả Đôi 60fps
-              </h3>
-              <button
-                type="button"
-                onClick={() => setShowRules(false)}
-                aria-label="Đóng luật chơi"
-                className="w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-            <ul className="space-y-2 text-xs sm:text-sm text-slate-200 leading-relaxed">
-              <li>
-                <strong className="text-amber-300">1. Rút kiếm trong {durationSec} giây:</strong>{' '}
-                Vuốt trực tiếp trên bảng gỗ võ đường (hoặc bấm <strong>⚔️ Chém Nhanh</strong> /
-                phím <strong>Space</strong>) để chém đôi thật nhiều hoa quả!
-              </li>
-              <li>
-                <strong className="text-emerald-300">2. Bảng điểm &amp; ⚡ COMBO:</strong> Hoa quả
-                thường <strong>+10đ</strong>, Khế Sao Vàng ⭐ <strong>+30đ</strong>! Vuốt 1 đường
-                kiếm trúng <strong>3 quả trở lên</strong> nhận ngay thưởng <strong>⚡ COMBO ×N</strong>!
-              </li>
-              <li>
-                <strong className="text-rose-300">3. Né Bom Đen 💣:</strong> Chém nhầm Bom mất ngay{' '}
-                <strong>1 tim ♥</strong> (mất hết {startLives} tim sẽ dừng ván sớm)! Ai cao điểm
-                hơn giành chiến thắng!
-              </li>
-            </ul>
-          </div>
-        </div>
-      )}
 
       {/* CHAT & LOGS SLIDE-OVER DRAWER */}
       {showDrawer && (

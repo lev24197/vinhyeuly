@@ -49,6 +49,7 @@ import { getCanvas2DMaxDpr } from '../../three/quality';
 import { GameChromeV3 } from '../shared';
 import { soundManager } from '../../utils/sound';
 import { buildInviteUrl } from '../../utils/storage';
+import { openGameRulesGuide } from '../../utils/gameRulesEvent';
 
 export interface SuikaDuelGameProps {
   snapshot: RoomSnapshot;
@@ -544,7 +545,6 @@ export function SuikaDuelGame({
   const [nextTierUi, setNextTierUi] = useState<SuikaFruitTier>(1);
   const [dangerUi, setDangerUi] = useState(false);
   const dangerUiRef = useRef(false);
-  const [showRules, setShowRules] = useState(false);
   const [showChat, setShowChat] = useState(false);
   const [chatInput, setChatInput] = useState('');
   const [copiedInvite, setCopiedInvite] = useState(false);
@@ -840,18 +840,13 @@ export function SuikaDuelGame({
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
-        if (showRules) {
-          e.preventDefault();
-          setShowRules(false);
-          return;
-        }
         if (showChat) {
           e.preventDefault();
           setShowChat(false);
           return;
         }
       }
-      if (showRules || showChat) return;
+      if (showChat) return;
       const target = e.target as HTMLElement | null;
       if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA')) return;
       if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') {
@@ -876,7 +871,7 @@ export function SuikaDuelGame({
       window.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('keyup', onKeyUp);
     };
-  }, [performPlayerDrop, showRules, showChat]);
+  }, [performPlayerDrop, showChat]);
 
   // Responsive Canvas 2D DPR sizing clamped to real CSS rect via ResizeObserver
   useEffect(() => {
@@ -1578,10 +1573,10 @@ export function SuikaDuelGame({
           )}
           <button
             type="button"
-            onClick={() => setShowRules(true)}
+            onClick={() => openGameRulesGuide('suikaduel')}
             className="inline-flex items-center justify-center rounded-lg bg-white/10 p-1 text-white/90 hover:bg-white/20 transition"
-            title="Luật chơi"
-            aria-label="Luật chơi Ghép Hoa Quả Suika"
+            title="Luật chơi (Hình ảnh & Chữ)"
+            aria-label="Mở bảng hướng dẫn luật chơi bằng hình ảnh và chữ"
           >
             <HelpCircle className="h-3.5 w-3.5" />
           </button>
@@ -1944,47 +1939,6 @@ export function SuikaDuelGame({
         </div>
       )}
 
-      {/* Rules Modal */}
-      {showRules && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label="Luật chơi Suika Đối Kháng"
-          onClick={() => setShowRules(false)}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/75 p-3"
-        >
-          <div
-            onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-md max-h-[90dvh] overflow-y-auto rounded-2xl bg-[#2B1710] border border-amber-300/40 p-4 shadow-2xl"
-          >
-            <div className="flex items-center justify-between pb-2 border-b border-amber-300/20">
-              <h3 className="text-sm font-black text-amber-100">🍉 Luật Chơi Suika Đối Kháng</h3>
-              <button
-                type="button"
-                onClick={() => setShowRules(false)}
-                aria-label="Đóng luật chơi"
-                className="rounded-lg bg-white/10 p-1 text-white/80 hover:bg-white/20"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-            <ul className="mt-2.5 space-y-1.5 text-xs text-amber-100/90 leading-relaxed">
-              <li>• Kéo tay trên thùng (hoặc dùng phím ◀ ▶ / Space) để chọn vị trí và thả hoa quả.</li>
-              <li>• Hai quả <strong>cùng loại</strong> chạm nhau sẽ hòa thành quả cấp cao hơn và cộng điểm!</li>
-              <li>• Chuỗi tiến hóa 9 cấp: 🍒 → 🍓 → 🍇 → 🍊 → 🍑 → 🍎 → 🍐 → 🍍 → 🍉 (+400đ!).</li>
-              <li>• Ai đạt <strong>{state.settings.targetScore} điểm</strong> trước hoặc làm đối thủ tràn vạch đỏ sẽ thắng ván (BO{state.settings.targetWins * 2 - 1})!</li>
-            </ul>
-            <button
-              type="button"
-              onClick={() => setShowRules(false)}
-              aria-label="Đã hiểu luật chơi và đóng hộp thoại"
-              className="mt-3 w-full rounded-xl bg-amber-400 py-2 text-xs font-black text-slate-950 hover:brightness-110"
-            >
-              Đã hiểu — Vào ghép Dưa Hấu thôi! 🍉
-            </button>
-          </div>
-        </div>
-      )}
     </GameChromeV3>
   );
 }

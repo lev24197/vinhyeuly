@@ -7,6 +7,7 @@ import {
   type FormEvent,
 } from 'react';
 import confetti from 'canvas-confetti';
+import { openGameRulesGuide } from '../../utils/gameRulesEvent';
 import {
   REACTION_EMOJIS,
   getAvatarById,
@@ -166,7 +167,6 @@ export function FarkleGame({
   const [rollingAnim, setRollingAnim] = useState(false);
   const [calloutRibbon, setCalloutRibbon] = useState<string | null>(null);
   const [toastError, setToastError] = useState<string | null>(null);
-  const [showRules, setShowRules] = useState(false);
   const [showChat, setShowChat] = useState(false);
   const [chatText, setChatText] = useState('');
   const [readChatCount, setReadChatCount] = useState(snapshot.chat.length);
@@ -397,7 +397,7 @@ export function FarkleGame({
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       const tag = (e.target as HTMLElement | null)?.tagName;
-      if (tag === 'INPUT' || tag === 'TEXTAREA' || showRules || showChat || !isMyTurn) return;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || showChat || !isMyTurn) return;
 
       if (e.code === 'Space') {
         e.preventDefault();
@@ -419,7 +419,7 @@ export function FarkleGame({
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [handleBank, handleRoll, handleSelectBest, handleToggleDie, isMyTurn, showChat, showRules, state.turnStage]);
+  }, [handleBank, handleRoll, handleSelectBest, handleToggleDie, isMyTurn, showChat, state.turnStage]);
 
   const handleCopyInvite = async () => {
     const url = buildInviteUrl(snapshot.roomCode, mode, customServerUrl);
@@ -548,8 +548,9 @@ export function FarkleGame({
           </button>
           <button
             type="button"
-            onClick={() => setShowRules(true)}
-            title="Luật Farkle 3000"
+            onClick={() => openGameRulesGuide('farkle')}
+            aria-label="Mở bảng hướng dẫn luật chơi bằng hình ảnh và chữ"
+            title="Luật chơi (Hình ảnh & Chữ)"
             className="h-7 w-7 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 flex items-center justify-center cursor-pointer"
           >
             <HelpCircle className="w-3.5 h-3.5" />
@@ -886,42 +887,6 @@ export function FarkleGame({
                   </button>
                 )}
               </div>
-            </div>
-          </div>
-        )}
-
-        {/* RULES MODAL */}
-        {showRules && (
-          <div className="fixed inset-0 z-50 bg-slate-950/90 flex items-center justify-center p-3">
-            <div className="w-full max-w-lg max-h-[88dvh] overflow-y-auto rounded-3xl border border-amber-300/40 bg-[#210f17] p-4 sm:p-5 text-white shadow-2xl">
-              <div className="flex items-center justify-between mb-2.5">
-                <h3 className="text-base sm:text-lg font-black text-amber-200">
-                  🎲 Luật Đổ Xí Ngầu Tham Lam (Farkle 3000)
-                </h3>
-                <button
-                  type="button"
-                  onClick={() => setShowRules(false)}
-                  className="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center cursor-pointer"
-                >
-                  <X className="w-4 h-4" />
-                </button>
-              </div>
-              <ul className="space-y-1.5 text-xs sm:text-sm text-amber-50/90 list-disc pl-4">
-                <li>
-                  Đổ 6 xí ngầu, chọn ít nhất 1 tổ hợp ăn điểm rồi quyết định{' '}
-                  <strong className="text-emerald-300">💰 Lưu Điểm</strong> an toàn hoặc mạo hiểm{' '}
-                  <strong className="text-amber-300">🎲 Đổ Tiếp</strong> các viên còn lại!
-                </li>
-                <li>
-                  <strong className="text-rose-300">💥 FARKLE:</strong> Nếu lần đổ không có viên nào ăn điểm, bạn mất toàn bộ điểm tích lũy trong lượt đó và đổi lượt!
-                </li>
-                <li>
-                  <strong className="text-orange-300">🔥 HOT DICE:</strong> Nếu cả 6 viên đều ăn điểm, bạn được đổ lại cả 6 viên mới mà vẫn giữ nguyên điểm lượt!
-                </li>
-                <li>
-                  Bảng điểm: <strong>1 = 100</strong> · <strong>5 = 50</strong> · <strong>Bộ 3 (111=1000, NNN=N×100)</strong> · <strong>Tứ quý = 1000</strong> · <strong>Ngũ quý = 2000</strong> · <strong>Lục quý = 3000</strong> · <strong>Sảnh 1–6 / 3 Đôi = 1500</strong> · <strong>2 Bộ Ba = 2500</strong>. Ai chạm <strong>{state.targetScore}đ</strong> trước thắng!
-                </li>
-              </ul>
             </div>
           </div>
         )}

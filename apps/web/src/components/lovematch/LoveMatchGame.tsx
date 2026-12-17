@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import confetti from 'canvas-confetti';
+import { openGameRulesGuide } from '../../utils/gameRulesEvent';
 import {
   REACTION_EMOJIS,
   getAvatarById,
@@ -9,7 +10,6 @@ import {
 } from '@couple-games/shared';
 import {
   LOVE_MATCH_PACK_META,
-  LOVE_MATCH_PROMPTS,
   type LoveMatchAction,
   type LoveMatchState,
 } from '../../../../../packages/shared/src/games/lovematch/index';
@@ -67,7 +67,6 @@ export function LoveMatchGame({
   onLeave,
 }: LoveMatchGameProps) {
   const [errorToast, setErrorToast] = useState<string | null>(null);
-  const [showRules, setShowRules] = useState(false);
   const [showChat, setShowChat] = useState(false);
   const [chatInput, setChatInput] = useState('');
   const [isFullscreen, setIsFullscreen] = useState(false);
@@ -121,19 +120,18 @@ export function LoveMatchGame({
     return () => document.removeEventListener('fullscreenchange', onFsChange);
   }, []);
 
-  // Dismiss rules modal or chat drawer cleanly on Escape
+  // Dismiss chat drawer cleanly on Escape
   useEffect(() => {
-    if (!showRules && !showChat) return;
+    if (!showChat) return;
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         e.preventDefault();
-        if (showRules) setShowRules(false);
-        else if (showChat) setShowChat(false);
+        setShowChat(false);
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [showRules, showChat]);
+  }, [showChat]);
 
   const toggleFullscreen = () => {
     if (!document.fullscreenElement) {
@@ -224,10 +222,10 @@ export function LoveMatchGame({
         <>
           <button
             type="button"
-            onClick={() => setShowRules(true)}
+            onClick={() => openGameRulesGuide('lovematch')}
             className="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white cursor-pointer"
-            title="Luật chơi"
-            aria-label="Xem luật chơi Đoán Ý Người Thương"
+            title="Luật chơi (Hình ảnh & Chữ)"
+            aria-label="Mở bảng hướng dẫn luật chơi bằng hình ảnh và chữ"
           >
             <HelpCircle className="w-3.5 h-3.5" />
           </button>
@@ -624,42 +622,6 @@ export function LoveMatchGame({
           className="fixed top-12 left-1/2 -translate-x-1/2 z-50 px-4 py-1.5 rounded-full bg-rose-600 text-white text-xs font-extrabold shadow-lg"
         >
           {errorToast}
-        </div>
-      )}
-
-      {/* Rules Modal */}
-      {showRules && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/75 p-3"
-          role="dialog"
-          aria-modal="true"
-          aria-label="Luật Đoán Ý Người Thương"
-          onClick={(e) => {
-            if (e.target === e.currentTarget) setShowRules(false);
-          }}
-        >
-          <div className="w-full max-w-md max-h-[92dvh] overflow-y-auto rounded-3xl bg-slate-900 border border-white/20 p-4 space-y-2.5 text-left shadow-2xl">
-            <div className="flex items-center justify-between">
-              <h3 className="font-black text-base text-rose-200 flex items-center gap-1.5">
-                <Heart className="w-4 h-4 fill-rose-400 text-rose-400" />
-                <span>Luật Đoán Ý Người Thương</span>
-              </h3>
-              <button
-                type="button"
-                onClick={() => setShowRules(false)}
-                aria-label="Đóng luật chơi Đoán Ý Người Thương"
-                className="p-1 rounded-lg bg-white/10 hover:bg-white/20 cursor-pointer"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-            <ul className="text-xs text-white/90 space-y-1.5 list-disc pl-4 leading-relaxed">
-              <li>Mỗi câu hỏi cả hai chọn <strong>bí mật</strong> đáp án của riêng mình (không thấy lựa chọn của đối phương trước khi chốt!).</li>
-              <li>Khi cả hai cùng chốt xong, đáp án sẽ mở đồng thời — chọn trùng khớp nhận ngay <strong>+100đ</strong> (+thưởng chuỗi đồng điệu)!</li>
-              <li>Bộ {LOVE_MATCH_PROMPTS.length} câu hỏi pha trộn giữa <strong>&ldquo;Ai hay... hơn?&rdquo;</strong> và <strong>&ldquo;Đoán gu người thương&rdquo;</strong> thuộc 3 gói Ngọt Ngào, Tấu Hài và Sâu Sắc.</li>
-              <li>Hoàn thành đủ vòng để nhận <strong>Chứng Nhận % Đồng Điệu</strong> của riêng hai đứa!</li>
-            </ul>
-          </div>
         </div>
       )}
 

@@ -63,6 +63,7 @@ import { getCanvas2DMaxDpr } from '../../three/quality';
 import type { ConnectionStatus } from '../../transport/types';
 import { soundManager } from '../../utils/sound';
 import { buildInviteUrl } from '../../utils/storage';
+import { openGameRulesGuide } from '../../utils/gameRulesEvent';
 
 export interface TetrisDuelGameProps {
   snapshot: RoomSnapshot;
@@ -681,7 +682,6 @@ export function TetrisDuelGame({
   const repeatTimerRef = useRef<number | null>(null);
   const repeatIntervalRef = useRef<number | null>(null);
 
-  const [showRules, setShowRules] = useState(false);
   const [showDrawer, setShowDrawer] = useState(false);
   const [drawerTab, setDrawerTab] = useState<'chat' | 'logs'>('chat');
   const [chatText, setChatText] = useState('');
@@ -1184,18 +1184,13 @@ export function TetrisDuelGame({
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
-        if (showRules) {
-          e.preventDefault();
-          setShowRules(false);
-          return;
-        }
         if (showDrawer) {
           e.preventDefault();
           setShowDrawer(false);
           return;
         }
       }
-      if (showRules || showDrawer) return;
+      if (showDrawer) return;
       const target = e.target as HTMLElement | null;
       if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA')) return;
       if (stateRef.current.phase !== 'playing') return;
@@ -1248,7 +1243,7 @@ export function TetrisDuelGame({
       window.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('keyup', onKeyUp);
     };
-  }, [hardDropPiece, holdActivePiece, moveHorizontal, rotatePiece, stepSoftDrop, showRules, showDrawer]);
+  }, [hardDropPiece, holdActivePiece, moveHorizontal, rotatePiece, stepSoftDrop, showDrawer]);
 
   // Unified 60fps requestAnimationFrame loop (My Board + Live Bot Board)
   useEffect(() => {
@@ -1538,9 +1533,9 @@ export function TetrisDuelGame({
           </button>
           <button
             type="button"
-            onClick={() => setShowRules(true)}
-            title="Luật chơi Xếp Gạch"
-            aria-label="Luật chơi Xếp Gạch"
+            onClick={() => openGameRulesGuide('tetrisduel')}
+            title="Luật chơi (Hình ảnh & Chữ)"
+            aria-label="Mở bảng hướng dẫn luật chơi bằng hình ảnh và chữ"
             className="flex items-center justify-center w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 text-white"
           >
             <HelpCircle className="w-3.5 h-3.5" />
@@ -1990,57 +1985,6 @@ export function TetrisDuelGame({
           </div>
         )}
       </div>
-
-      {/* RULES MODAL */}
-      {showRules && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label="Luật chơi Xếp Gạch Đối Kháng 60fps"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/82 p-4"
-          onClick={() => setShowRules(false)}
-        >
-          <div
-            className="w-full max-w-md rounded-2xl bg-slate-900 border border-cyan-400/35 p-4 text-white shadow-2xl max-h-[88dvh] overflow-y-auto"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex items-center justify-between border-b border-white/10 pb-2 mb-3">
-              <h3 className="text-base font-black text-cyan-200">
-                💠 Luật Chơi Xếp Gạch Đối Kháng 60fps
-              </h3>
-              <button
-                type="button"
-                onClick={() => setShowRules(false)}
-                aria-label="Đóng luật chơi"
-                className="w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-            <ul className="space-y-2 text-xs sm:text-sm text-slate-200 leading-relaxed">
-              <li>
-                <strong className="text-cyan-300">1. Mục tiêu BO3:</strong> Xếp đầy hàng ngang để
-                xóa gạch và ép đối thủ chạm trần. Ai thắng trước{' '}
-                <strong>{state.settings.targetWins} ván</strong> sẽ vô địch!
-              </li>
-              <li>
-                <strong className="text-rose-300">2. Bắn Hàng Tim (Heart Garbage):</strong> Xóa 2
-                hàng gửi <strong>+1 💖</strong>, 3 hàng gửi <strong>+2 💖</strong>, TETRIS 4 hàng
-                gửi <strong>+4 💖</strong> cộng thêm thưởng Combo liên hoàn!
-              </li>
-              <li>
-                <strong className="text-amber-300">3. Chặn đòn (Counter-Cancel):</strong> Khi thanh
-                cảnh báo bên trái dâng đỏ, hãy xóa ngay 2–4 hàng để trung hòa bớt hàng tim trước khi
-                chúng đẩy từ đáy lên!
-              </li>
-              <li>
-                <strong className="text-violet-300">4. Phím & Cảm ứng:</strong> Dùng cụm nút bên
-                phải trên điện thoại hoặc phím <strong>← → ↑ ↓ Space C</strong> trên máy tính.
-              </li>
-            </ul>
-          </div>
-        </div>
-      )}
 
       {/* CHAT & LOGS SLIDE-OVER DRAWER */}
       {showDrawer && (

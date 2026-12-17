@@ -42,11 +42,11 @@ import {
   Trophy,
   Volume2,
   VolumeX,
-  X,
 } from 'lucide-react';
 import type { ConnectionStatus } from '../../transport/types';
 import { soundManager } from '../../utils/sound';
 import { buildInviteUrl } from '../../utils/storage';
+import { openGameRulesGuide } from '../../utils/gameRulesEvent';
 import { DiceRoller3D, GameTable3DBackdrop } from '../../three';
 import { GraphicsQualityToggle } from '../shared/GraphicsQualityToggle';
 
@@ -203,7 +203,6 @@ export function LudoGame({
   const isHost = snapshot.hostId === myPlayerId;
   const [rightTab, setRightTab] = useState<'chat' | 'logs'>('chat');
   const [chatText, setChatText] = useState('');
-  const [showRulesModal, setShowRulesModal] = useState(false);
   const [toastError, setToastError] = useState<string | null>(null);
   const [copiedInvite, setCopiedInvite] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
@@ -308,19 +307,6 @@ export function LudoGame({
       hopTimersRef.current.forEach(clearTimeout);
     };
   }, []);
-
-  // Dismiss Rules modal cleanly via Escape key
-  useEffect(() => {
-    if (!showRulesModal) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        e.preventDefault();
-        setShowRulesModal(false);
-      }
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [showRulesModal]);
 
   // Ensure rolling visual & hops always reset cleanly on game over or rematch/round reset
   useEffect(() => {
@@ -791,9 +777,9 @@ export function LudoGame({
 
           <button
             type="button"
-            onClick={() => setShowRulesModal(true)}
-            title="Luật chơi Cờ Cá Ngựa"
-            aria-label="Luật chơi Cờ Cá Ngựa"
+            onClick={() => openGameRulesGuide('ludo')}
+            title="Luật chơi Cờ Cá Ngựa (Hình ảnh & Chữ)"
+            aria-label="Mở bảng hướng dẫn luật chơi bằng hình ảnh và chữ"
             className="p-1.5 sm:p-2 rounded-xl bg-white border border-rose-200 text-slate-600 hover:bg-rose-50 transition cursor-pointer"
           >
             <HelpCircle className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
@@ -1778,57 +1764,6 @@ export function LudoGame({
                 Thoát
               </button>
             </div>
-          </div>
-        </div>
-      )}
-
-      {/* Rules Modal */}
-      {showRulesModal && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label="Luật chơi Cờ Cá Ngựa Hẹn Hò"
-          className="fixed inset-0 z-50 bg-[#2D1B2E]/70 flex items-center justify-center p-3 sm:p-4"
-          onClick={() => setShowRulesModal(false)}
-        >
-          <div
-            onClick={(e) => e.stopPropagation()}
-            className="bg-white rounded-3xl max-w-lg w-full p-5 sm:p-6 shadow-2xl border-2 border-rose-200 space-y-3 animate-pop-in max-h-[90dvh] overflow-y-auto"
-          >
-            <div className="flex items-center justify-between">
-              <h3 className="font-black text-base sm:text-lg text-[#2D1B2E]">
-                🦄 Luật Cờ Cá Ngựa Hẹn Hò
-              </h3>
-              <button
-                type="button"
-                onClick={() => setShowRulesModal(false)}
-                aria-label="Đóng luật chơi"
-                className="p-1.5 rounded-xl hover:bg-rose-50 cursor-pointer"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-            <ul className="text-xs sm:text-sm font-semibold text-slate-600 space-y-2 leading-relaxed list-disc pl-5">
-              <li>
-                <strong>Xuất chuồng</strong>:{' '}
-                {state.settings.spawnOnOneAndSix
-                  ? 'Tung ra 1 hoặc 6 để đưa ngựa từ chuồng lên ô xuất phát!'
-                  : 'Tung ra 6 để đưa ngựa từ chuồng lên ô xuất phát!'}
-              </li>
-              <li>
-                <strong>Tung 6 được thêm lượt</strong>: Nhưng nếu tung <strong>3 lần số 6 liên tiếp</strong> sẽ bị mất lượt ngay lập tức!
-              </li>
-              <li>
-                <strong>💥 Đá ngựa về chuồng</strong>: Đáp đúng ô có ngựa đối thủ (ngoài 8 ô Sao An Toàn ⭐) sẽ đá ngựa đó về chuồng và thưởng thêm 1 lượt tung!
-              </li>
-              <li>
-                <strong>⭐ 8 Ô Sao An Toàn</strong>: Ngựa đứng tại 4 ô xuất phát hoặc 4 ô Sao Vàng sẽ được bảo vệ an toàn, không thể bị đá.
-              </li>
-              <li>
-                <strong>🏁 Về đích chính xác</strong>: Đi trọn 1 vòng rồi tiến vào 6 bậc màu riêng của bạn; cần tung đúng số bước để chạm đỉnh vương miện (ô 56) và được thưởng thêm 1 lượt. Đưa đủ{' '}
-                <strong>{state.settings.tokensToWin} chú ngựa</strong> về đích là thắng!
-              </li>
-            </ul>
           </div>
         </div>
       )}

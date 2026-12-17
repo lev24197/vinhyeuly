@@ -46,6 +46,7 @@ import {
 import type { ConnectionStatus } from '../../transport/types';
 import { soundManager } from '../../utils/sound';
 import { buildInviteUrl } from '../../utils/storage';
+import { openGameRulesGuide } from '../../utils/gameRulesEvent';
 import { GameTable3DBackdrop } from '../../three';
 import { GraphicsQualityToggle } from '../shared/GraphicsQualityToggle';
 
@@ -120,7 +121,6 @@ export function BattleshipGame({
   const [chatTab, setChatTab] = useState<'chat' | 'logs'>('chat');
   const [chatText, setChatText] = useState('');
   const [unreadChat, setUnreadChat] = useState(0);
-  const [showRulesModal, setShowRulesModal] = useState(false);
   const [dismissedWinRound, setDismissedWinRound] = useState<number | null>(null);
   const [toastError, setToastError] = useState<string | null>(null);
   const [hintTarget, setHintTarget] = useState<{
@@ -211,10 +211,6 @@ export function BattleshipGame({
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
-        if (showRulesModal) {
-          setShowRulesModal(false);
-          return;
-        }
         if (showChatDrawer) {
           setShowChatDrawer(false);
           return;
@@ -614,10 +610,10 @@ export function BattleshipGame({
 
           <button
             type="button"
-            onClick={() => setShowRulesModal(true)}
+            onClick={() => openGameRulesGuide('battleship')}
             className="p-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-sky-100 transition cursor-pointer"
-            title="Luật chơi Bắn Tàu"
-            aria-label="Luật chơi Bắn Tàu Hải Chiến"
+            title="Luật chơi Bắn Tàu (Hình ảnh & Chữ)"
+            aria-label="Mở bảng hướng dẫn luật chơi bằng hình ảnh và chữ"
           >
             <HelpCircle className="w-3.5 h-3.5" />
           </button>
@@ -1453,68 +1449,6 @@ export function BattleshipGame({
                 Xem Bàn
               </button>
             </div>
-          </div>
-        </div>
-      )}
-
-      {/* Rules Modal */}
-      {showRulesModal && (
-        <div
-          className="fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4"
-          onClick={() => setShowRulesModal(false)}
-        >
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-label="Luật chơi Bắn Tàu Hải Chiến"
-            className="bg-[#08223A] text-white rounded-3xl max-w-md w-full max-h-[92dvh] overflow-y-auto p-5 shadow-2xl border-2 border-sky-400/45 animate-pop-in space-y-3"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex items-center justify-between">
-              <h2 className="text-base sm:text-lg font-black text-sky-200">
-                🚢 Luật Chơi Bắn Tàu Hải Chiến
-              </h2>
-              <button
-                type="button"
-                onClick={() => setShowRulesModal(false)}
-                aria-label="Đóng luật chơi Bắn Tàu"
-                className="p-1.5 rounded-xl bg-white/10 text-sky-100 hover:bg-white/20 cursor-pointer"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-
-            <ul className="space-y-2 text-xs sm:text-sm font-semibold text-sky-100/90">
-              <li>
-                • Mỗi người bố trí <strong>5 chiến hạm</strong> trên vùng biển 10×10: 🛳️ Tàu Sân
-                Bay (5), 🚢 Thiết Giáp Hạm (4), ⛴️ Tuần Dương Hạm (3), 🚤 Tàu Ngầm (3), ⛵ Tàu Khu
-                Trục (2).
-              </li>
-              <li>
-                • Đến lượt mình, chạm vào ô bất kỳ trên <strong>🎯 Radar Đối Phương</strong> để khai
-                hỏa: <strong>🔥 Trúng địch</strong> hoặc <strong>💧 Trượt xuống biển</strong>.
-              </li>
-              <li>
-                •{' '}
-                <strong>
-                  Bắn trúng được bắn tiếp ({state.settings.bonusTurnOnHit ? 'Đang bật' : 'Đang tắt'})
-                </strong>
-                : Khi trúng tàu, bạn giữ lượt bắn liên tiếp cho đến khi bắn trượt hoặc hạ gục toàn
-                bộ hạm đội!
-              </li>
-              <li>
-                • Ai đánh chìm đủ cả 5 tàu đối phương trước sẽ giành chiến thắng!
-              </li>
-            </ul>
-
-            <button
-              type="button"
-              onClick={() => setShowRulesModal(false)}
-              aria-label="Đóng hướng dẫn và tiếp tục chơi"
-              className="w-full py-2.5 rounded-2xl bg-gradient-to-r from-sky-500 to-teal-500 text-white font-black text-sm cursor-pointer"
-            >
-              Rõ thưa thuyền trưởng!
-            </button>
           </div>
         </div>
       )}

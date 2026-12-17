@@ -31,6 +31,7 @@ import {
 import type { ConnectionStatus } from '../../transport/types';
 import { soundManager } from '../../utils/sound';
 import { GameChromeV3 } from '../shared';
+import { openGameRulesGuide } from '../../utils/gameRulesEvent';
 
 export interface MinesweeperGameProps {
   snapshot: RoomSnapshot;
@@ -81,7 +82,6 @@ export function MinesweeperGame({
   const [busy, setBusy] = useState(false);
   const [mineFlash, setMineFlash] = useState(false);
   const [toastError, setToastError] = useState<string | null>(null);
-  const [showRules, setShowRules] = useState(false);
   const [showChat, setShowChat] = useState(false);
   const [chatText, setChatText] = useState('');
   const [unreadChat, setUnreadChat] = useState(0);
@@ -342,7 +342,9 @@ export function MinesweeperGame({
         <>
           <button
             type="button"
-            onClick={() => setShowRules(true)}
+            onClick={() => openGameRulesGuide('minesweeper')}
+            title="Luật chơi (Hình ảnh & Chữ)"
+            aria-label="Mở bảng hướng dẫn luật chơi bằng hình ảnh và chữ"
             className="h-7 w-7 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 flex items-center justify-center cursor-pointer"
           >
             <HelpCircle className="w-3.5 h-3.5" />
@@ -697,31 +699,6 @@ export function MinesweeperGame({
                 Ván tiếp theo!
               </button>
             </div>
-          </div>
-        </div>
-      )}
-
-      {/* Rules Modal */}
-      {showRules && (
-        <div className="fixed inset-0 z-40 flex items-center justify-center bg-slate-950/80 p-3">
-          <div className="w-full max-w-md max-h-[85dvh] overflow-y-auto rounded-2xl bg-slate-900 border border-cyan-400/35 p-4 text-white">
-            <div className="flex items-center justify-between mb-2">
-              <h3 className="text-sm font-black text-cyan-200">💣 Luật Dò Mìn Đối Kháng</h3>
-              <button
-                type="button"
-                onClick={() => setShowRules(false)}
-                className="w-7 h-7 rounded-lg bg-white/10 flex items-center justify-center cursor-pointer"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-            <ul className="space-y-1.5 text-xs text-slate-200 list-disc pl-4 leading-relaxed">
-              <li>Bàn cờ chung <strong>12×8</strong> có <strong>16 quả mìn</strong>. Cú mở ô đầu tiên luôn đảm bảo an toàn và mở rộng vùng 0 mìn!</li>
-              <li><strong>⛏️ Mở ô an toàn:</strong> +1 điểm cho mỗi ô mở được (tự động loang vùng trống!).</li>
-              <li><strong>💥 Giẫm trúng mìn:</strong> Bị trừ <strong>-5 điểm</strong> nhưng ván đấu vẫn tiếp tục!</li>
-              <li><strong>🚩 Cắm cờ nghi ngờ:</strong> Tổng kết cuối ván thưởng <strong>+3 điểm</strong> mỗi cờ cắm đúng mìn, phạt <strong>-2 điểm</strong> mỗi cờ sai. (Chuột phải trên máy tính cũng cắm cờ nhanh!)</li>
-              <li>Khi mở hết ô an toàn hoặc hết {state.settings.maxTurns} lượt, người nhiều điểm nhất chiến thắng!</li>
-            </ul>
           </div>
         </div>
       )}

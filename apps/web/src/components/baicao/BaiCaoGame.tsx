@@ -42,6 +42,7 @@ import {
 } from 'lucide-react';
 import type { ConnectionStatus } from '../../transport/types';
 import { soundManager } from '../../utils/sound';
+import { openGameRulesGuide } from '../../utils/gameRulesEvent';
 import { buildInviteUrl } from '../../utils/storage';
 import { GameTable3DBackdrop } from '../../three';
 import { GraphicsQualityToggle } from '../shared/GraphicsQualityToggle';
@@ -171,7 +172,6 @@ export function BaiCaoGame({
   const [drawerTab, setDrawerTab] = useState<'chat' | 'logs'>('chat');
   const [chatText, setChatText] = useState('');
   const [unreadChat, setUnreadChat] = useState(0);
-  const [showRulesModal, setShowRulesModal] = useState(false);
   const [copiedInvite, setCopiedInvite] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [toastError, setToastError] = useState<string | null>(null);
@@ -471,7 +471,8 @@ export function BaiCaoGame({
 
           <button
             type="button"
-            onClick={() => setShowRulesModal(true)}
+            onClick={() => openGameRulesGuide('baicao')}
+            aria-label="Mở bảng hướng dẫn luật chơi bằng hình ảnh và chữ"
             title="Luật Bài Cào / Ba Cây"
             className="p-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-amber-100 transition cursor-pointer"
           >
@@ -1045,50 +1046,6 @@ export function BaiCaoGame({
                 ))}
               </div>
             )}
-          </div>
-        </div>
-      )}
-
-      {/* Rules Modal */}
-      {showRulesModal && (
-        <div
-          className="fixed inset-0 z-50 bg-[#2A0810]/80 flex items-center justify-center p-3 sm:p-4"
-          onClick={() => setShowRulesModal(false)}
-        >
-          <div
-            onClick={(e) => e.stopPropagation()}
-            className="bg-white rounded-3xl max-w-lg w-full p-5 sm:p-6 shadow-2xl border-2 border-amber-200 space-y-3 animate-pop-in max-h-[90dvh] overflow-y-auto text-[#2D1B2E]"
-          >
-            <div className="flex items-center justify-between">
-              <h3 className="font-black text-base sm:text-lg">🎴 Luật Bài Cào / Ba Cây</h3>
-              <button
-                type="button"
-                onClick={() => setShowRulesModal(false)}
-                aria-label="Đóng"
-                className="p-1.5 rounded-xl hover:bg-rose-50 cursor-pointer"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-            <ul className="text-xs sm:text-sm font-semibold text-slate-600 space-y-2 leading-relaxed list-disc pl-5">
-              <li>
-                <strong>Thứ tự mạnh nhất</strong>: <strong>🔥 Sáp</strong> (3 lá cùng số, x3 thưởng) &gt;{' '}
-                <strong>👑 Ba Tây</strong> (3 lá hình J/Q/K, x2 thưởng) &gt;{' '}
-                <strong>✨ 9 Nút → 0 Nút (Bù)</strong>.
-              </li>
-              <li>
-                <strong>Cách tính nút</strong>: Át = 1, 2..9 = đúng số, 10/J/Q/K = 0. Cộng 3 lá lấy hàng đơn vị! Nếu bằng điểm sẽ so lá lớn nhất và chất (♠ &lt; ♣ &lt; ♦ &lt; ♥).
-              </li>
-              <li>
-                <strong>🐢 Cào Rùa</strong>: Mọi người góp Gà vào giữa, ai bài lớn nhất hốt trọn Gà!
-              </li>
-              <li>
-                <strong>👑 Cào Cái</strong>: Luân phiên làm Nhà Cái so điểm 1v1 từng Nhà Con — ăn Sáp x3, Ba Tây x2!
-              </li>
-              <li>
-                <strong>👆 Nặn từng lá</strong>: Bấm từng lá bài úp để lật mở từ từ tạo hồi hộp, hoặc bấm <strong>Lật Hết 3 Lá</strong>!
-              </li>
-            </ul>
           </div>
         </div>
       )}

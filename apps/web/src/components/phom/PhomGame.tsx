@@ -29,6 +29,7 @@ import {
   ArrowUpDown,
   Check,
   Flame,
+  HelpCircle,
   Home,
   Layers,
   Lightbulb,
@@ -47,6 +48,7 @@ import {
 } from 'lucide-react';
 import type { ConnectionStatus } from '../../transport/types';
 import { soundManager } from '../../utils/sound';
+import { openGameRulesGuide } from '../../utils/gameRulesEvent';
 import { buildInviteUrl } from '../../utils/storage';
 import { GameTable3DBackdrop } from '../../three';
 import { GraphicsQualityToggle } from '../shared/GraphicsQualityToggle';
@@ -647,6 +649,16 @@ export function PhomGame({
           )}
 
           <GraphicsQualityToggle compact />
+
+          <button
+            type="button"
+            onClick={() => openGameRulesGuide('phom')}
+            className="p-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-amber-200 transition cursor-pointer"
+            title="Luật chơi Phỏm (Hình ảnh & Chữ)"
+            aria-label="Mở bảng hướng dẫn luật chơi Phỏm bằng hình ảnh và chữ"
+          >
+            <HelpCircle className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+          </button>
 
           <button
             type="button"

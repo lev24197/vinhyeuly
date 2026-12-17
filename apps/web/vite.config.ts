@@ -102,6 +102,14 @@ export default defineConfig({
           ) {
             return 'three-stage';
           }
+          if (
+            normalized.includes('/apps/web/src/data/gameRules') ||
+            normalized.includes('/apps/web/src/data/rules') ||
+            normalized.includes('/apps/web/src/components/shared/GameRulesVisuals') ||
+            normalized.includes('/apps/web/src/components/GameRulesGuideModal')
+          ) {
+            return 'game-rules-guide';
+          }
           if (!normalized.includes('/node_modules/')) return undefined;
           if (normalized.includes('/node_modules/three/build/three.core')) {
             return 'vendor-three-core';

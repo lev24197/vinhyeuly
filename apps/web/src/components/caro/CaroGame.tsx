@@ -32,11 +32,11 @@ import {
   Undo2,
   Volume2,
   VolumeX,
-  X,
 } from 'lucide-react';
 import type { ConnectionStatus } from '../../transport/types';
 import { soundManager } from '../../utils/sound';
 import { buildInviteUrl } from '../../utils/storage';
+import { openGameRulesGuide } from '../../utils/gameRulesEvent';
 import { GameTable3DBackdrop } from '../../three';
 import { GraphicsQualityToggle } from '../shared/GraphicsQualityToggle';
 
@@ -76,7 +76,6 @@ export function CaroGame({
   const isHost = snapshot.hostId === myPlayerId;
   const boardSize = state.settings.boardSize;
 
-  const [showRulesModal, setShowRulesModal] = useState(false);
   const [toastError, setToastError] = useState<string | null>(null);
   const [copiedInvite, setCopiedInvite] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
@@ -425,10 +424,6 @@ export function CaroGame({
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
-        if (showRulesModal) {
-          setShowRulesModal(false);
-          return;
-        }
         if (tacticalHint) {
           clearHint();
           return;
@@ -548,10 +543,10 @@ export function CaroGame({
 
           <button
             type="button"
-            onClick={() => setShowRulesModal(true)}
+            onClick={() => openGameRulesGuide('caro')}
             className="p-1.5 sm:p-2 rounded-xl bg-white border border-rose-200 text-slate-600 hover:bg-rose-50 hover:text-rose-600 transition cursor-pointer"
-            title="Luật chơi Cờ Caro"
-            aria-label="Luật chơi Cờ Caro"
+            title="Luật chơi Cờ Caro (Hình ảnh & Chữ)"
+            aria-label="Mở bảng hướng dẫn luật chơi bằng hình ảnh và chữ"
           >
             <HelpCircle className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
           </button>
@@ -1098,68 +1093,6 @@ export function CaroGame({
           </div>
         </aside>
       </main>
-
-      {/* Rules Modal */}
-      {showRulesModal && (
-        <div
-          className="fixed inset-0 z-50 bg-[#2D1B2E]/75 flex items-center justify-center p-4"
-          onClick={() => setShowRulesModal(false)}
-        >
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-label="Luật chơi Cờ Caro Tim Đôi"
-            className="bg-white rounded-3xl max-w-md w-full max-h-[92dvh] overflow-y-auto p-5 shadow-2xl border-2 border-rose-200 animate-pop-in space-y-3"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex items-center justify-between">
-              <h2 className="text-base sm:text-lg font-black text-[#2D1B2E]">
-                💝 Luật Chơi Cờ Caro Tim Đôi
-              </h2>
-              <button
-                type="button"
-                onClick={() => setShowRulesModal(false)}
-                aria-label="Đóng luật chơi Cờ Caro"
-                className="p-1.5 rounded-xl bg-rose-50 text-rose-600 hover:bg-rose-100 cursor-pointer"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-
-            <ul className="space-y-2 text-xs sm:text-sm font-semibold text-slate-600">
-              <li>
-                • Bàn cờ <strong>{boardSize}×{boardSize}</strong>: Người 1 cầm <strong>❤️</strong>,
-                Người 2 cầm <strong>💙</strong> thay phiên nhau đánh vào các ô trống.
-              </li>
-              <li>
-                • Ai xếp được <strong>5 quân liên tiếp</strong> theo hàng ngang, hàng dọc hoặc đường
-                chéo sẽ giành chiến thắng ván đó!
-              </li>
-              <li>
-                • <strong>Chế độ Chặn 2 đầu</strong> ({state.settings.blockTwoEnds ? 'Đang bật' : 'Đang tắt'}
-                ): Khi bật, chuỗi đúng 5 quân bị quân đối phương chặn cả 2 đầu sẽ chưa tính thắng.
-              </li>
-              <li>
-                • <strong>🥺 Xin đi lại</strong>: Bấm nhầm có thể năn nỉ nửa kia cho đi lại! Nếu
-                chơi với Bot AI, Bot siêu chiều lòng sẽ đồng ý tối đa 3 lần mỗi ván.
-              </li>
-              <li>
-                • <strong>🔄 Ván mới</strong>: Giữ nguyên tỉ số hai đứa và tự động đổi người đi
-                trước cho công bằng!
-              </li>
-            </ul>
-
-            <button
-              type="button"
-              onClick={() => setShowRulesModal(false)}
-              aria-label="Đóng hướng dẫn và tiếp tục chơi"
-              className="w-full py-2.5 rounded-2xl bg-gradient-to-r from-[#FF6B8B] to-[#FF8E72] text-white font-black text-sm cursor-pointer"
-            >
-              Đã hiểu, chiến thôi!
-            </button>
-          </div>
-        </div>
-      )}
     </div>
   );
 }

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import confetti from 'canvas-confetti';
+import { openGameRulesGuide } from '../../utils/gameRulesEvent';
 import {
   REACTION_EMOJIS,
   getAvatarById,
@@ -31,7 +32,6 @@ import {
   Trophy,
   Volume2,
   VolumeX,
-  X,
 } from 'lucide-react';
 import type { ConnectionStatus } from '../../transport/types';
 import { soundManager } from '../../utils/sound';
@@ -114,7 +114,6 @@ export function MemoryGame({
 
   const [rightTab, setRightTab] = useState<'chat' | 'logs'>('chat');
   const [chatInput, setChatInput] = useState('');
-  const [showRulesModal, setShowRulesModal] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [copiedInvite, setCopiedInvite] = useState(false);
   const [toastError, setToastError] = useState<string | null>(null);
@@ -146,18 +145,6 @@ export function MemoryGame({
       if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
     };
   }, []);
-
-  useEffect(() => {
-    if (!showRulesModal) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        e.preventDefault();
-        setShowRulesModal(false);
-      }
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [showRulesModal]);
 
   // Auto-resolve mismatch after 950ms when a human player caused the mismatch!
   useEffect(() => {
@@ -443,9 +430,9 @@ export function MemoryGame({
 
           <button
             type="button"
-            onClick={() => setShowRulesModal(true)}
-            title="Hướng dẫn chơi"
-            aria-label="Xem luật chơi Lật Thẻ Ký Ức"
+            onClick={() => openGameRulesGuide('memory')}
+            title="Luật chơi (Hình ảnh & Chữ)"
+            aria-label="Mở bảng hướng dẫn luật chơi bằng hình ảnh và chữ"
             className="p-1.5 rounded-lg bg-white border border-rose-200 text-slate-600 hover:bg-rose-50 transition cursor-pointer"
           >
             <HelpCircle className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
@@ -963,50 +950,6 @@ export function MemoryGame({
                 </button>
               )}
             </div>
-          </div>
-        </div>
-      )}
-
-      {/* QUICK RULES MODAL */}
-      {showRulesModal && (
-        <div
-          className="fixed inset-0 z-50 bg-[#2D1B2E]/70 flex items-center justify-center p-3"
-          role="dialog"
-          aria-modal="true"
-          aria-label="Luật Lật Thẻ Ký Ức Đối Kháng"
-          onClick={() => setShowRulesModal(false)}
-        >
-          <div
-            onClick={(e) => e.stopPropagation()}
-            className="bg-white rounded-3xl max-w-lg w-full max-h-[92dvh] overflow-y-auto p-5 shadow-2xl border-2 border-rose-200 space-y-3 animate-pop-in"
-          >
-            <div className="flex items-center justify-between">
-              <h3 className="font-black text-base sm:text-lg text-[#2D1B2E]">
-                📖 Luật Lật Thẻ Ký Ức Đối Kháng
-              </h3>
-              <button
-                type="button"
-                onClick={() => setShowRulesModal(false)}
-                aria-label="Đóng luật chơi Lật Thẻ Ký Ức"
-                className="p-1.5 rounded-xl hover:bg-rose-50 cursor-pointer"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-            <ul className="text-xs sm:text-sm font-semibold text-slate-600 space-y-2 leading-relaxed list-disc pl-5">
-              <li>
-                <strong>Lật 2 thẻ mỗi lượt</strong>: Chọn 2 thẻ úp bất kỳ để tìm cặp biểu tượng giống nhau!
-              </li>
-              <li>
-                <strong>🔥 Chuỗi Combo &amp; Giữ Lượt</strong>: Ghép đúng nhận ngay <strong>+100 điểm</strong> (+25 điểm thưởng mỗi bậc Combo liên tiếp!) và <strong>được đi tiếp</strong>!
-              </li>
-              <li>
-                <strong>Lật lệch</strong>: Hai thẻ sẽ mở trong tích tắc để cả hai cùng ghi nhớ, rồi tự động úp lại và chuyển lượt cho đối phương.
-              </li>
-              <li>
-                <strong>Chiến thắng</strong>: Khi toàn bộ cặp thẻ được ghép hết, người có điểm cao nhất sẽ giành cúp Ván!
-              </li>
-            </ul>
           </div>
         </div>
       )}

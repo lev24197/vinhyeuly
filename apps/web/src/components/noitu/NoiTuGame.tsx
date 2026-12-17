@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import confetti from 'canvas-confetti';
+import { openGameRulesGuide } from '../../utils/gameRulesEvent';
 import {
   REACTION_EMOJIS,
   getAvatarById,
@@ -26,10 +27,8 @@ import {
   Trophy,
   Volume2,
   VolumeX,
-  X,
 } from 'lucide-react';
 import {
-  NOITU_DICTIONARY,
   type NoiTuAction,
   type NoiTuState,
 } from '@couple-games/shared';
@@ -105,7 +104,6 @@ export function NoiTuGame({
     tone: 'warm' | 'super' | 'master';
     key: number;
   } | null>(null);
-  const [showRulesModal, setShowRulesModal] = useState(false);
   const [copiedInvite, setCopiedInvite] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [remainingMs, setRemainingMs] = useState<number>(() =>
@@ -200,19 +198,6 @@ export function NoiTuGame({
       if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
     };
   }, []);
-
-  // Dismiss rules modal cleanly on Escape
-  useEffect(() => {
-    if (!showRulesModal) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        e.preventDefault();
-        setShowRulesModal(false);
-      }
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [showRulesModal]);
 
   useEffect(() => {
     if (state.phase !== 'playing') {
@@ -490,10 +475,10 @@ export function NoiTuGame({
 
           <button
             type="button"
-            onClick={() => setShowRulesModal(true)}
+            onClick={() => openGameRulesGuide('noitu')}
             className="p-1.5 rounded-xl bg-white hover:bg-rose-50 border border-rose-200/80 text-slate-600 transition cursor-pointer"
-            title="Luật chơi Nối Từ"
-            aria-label="Xem luật chơi Nối Từ"
+            title="Luật chơi (Hình ảnh & Chữ)"
+            aria-label="Mở bảng hướng dẫn luật chơi bằng hình ảnh và chữ"
           >
             <HelpCircle className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
           </button>
@@ -878,54 +863,6 @@ export function NoiTuGame({
           </div>
         </aside>
       </main>
-
-      {/* Rules Modal */}
-      {showRulesModal && (
-        <div
-          className="fixed inset-0 z-50 bg-[#2D1B2E]/72 flex items-center justify-center p-2 sm:p-4"
-          role="dialog"
-          aria-modal="true"
-          aria-label="Luật Chơi Nối Từ Tiếng Việt"
-          onClick={(e) => {
-            if (e.target === e.currentTarget) setShowRulesModal(false);
-          }}
-        >
-          <div className="w-full max-w-md max-h-[92dvh] overflow-y-auto bg-white rounded-2xl sm:rounded-3xl border-2 border-rose-200 shadow-2xl p-4 sm:p-5 space-y-2.5 animate-pop-in">
-            <div className="flex items-center justify-between">
-              <h3 className="font-black text-base text-rose-600">🔤 Luật Chơi Nối Từ Tiếng Việt</h3>
-              <button
-                type="button"
-                onClick={() => setShowRulesModal(false)}
-                className="p-1 rounded-lg hover:bg-rose-50 text-slate-400 cursor-pointer"
-                aria-label="Đóng luật chơi Nối Từ"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-            <ul className="space-y-1.5 text-xs sm:text-sm font-semibold text-slate-700 list-disc pl-5">
-              <li>
-                Nhập <strong>từ ghép 2 tiếng</strong> bắt đầu bằng tiếng cuối của từ liền trước (VD:{' '}
-                <em>Hạnh phúc → Phúc hậu → Hậu đậu → Đậu xanh</em>).
-              </li>
-              <li>
-                Từ điển chuẩn <strong>{NOITU_DICTIONARY.length.toLocaleString('vi-VN')} từ</strong> hỗ trợ gõ{' '}
-                <strong>không dấu</strong> trên điện thoại — hệ thống tự nhận diện từ tiếng Việt chuẩn!
-              </li>
-              <li>
-                Không được lặp lại từ đã dùng. Chuỗi càng dài điểm mỗi từ càng cao (+10 đến +30đ).
-              </li>
-              <li>
-                <strong>💥 Từ Độc (+50đ)</strong>: nối trúng từ không còn đường nối tiếp sẽ nhận thưởng
-                nóng +50đ và tự khởi động chuỗi mới!
-              </li>
-              <li>
-                Hết giờ hoặc bấm <strong>Bỏ qua</strong> mất 1 trái tim ❤️ — người trụ lại cuối cùng
-                chiến thắng!
-              </li>
-            </ul>
-          </div>
-        </div>
-      )}
 
       {/* GAME OVER Modal */}
       {state.phase === 'game_over' && (

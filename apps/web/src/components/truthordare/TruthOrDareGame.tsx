@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import confetti from 'canvas-confetti';
+import { openGameRulesGuide } from '../../utils/gameRulesEvent';
 import {
   REACTION_EMOJIS,
   TRUTH_OR_DARE_MOODS,
-  TRUTH_OR_DARE_PROMPTS,
   getAvatarById,
   type ReactionEmoji,
   type RoomSnapshot,
@@ -73,7 +73,6 @@ export function TruthOrDareGame({
   const [customMood, setCustomMood] = useState<TruthOrDareMood>('Lãng Mạn 💘');
   const [customText, setCustomText] = useState('');
   const [errorToast, setErrorToast] = useState<string | null>(null);
-  const [showRules, setShowRules] = useState(false);
   const [showChat, setShowChat] = useState(false);
   const [chatInput, setChatInput] = useState('');
   const [isFullscreen, setIsFullscreen] = useState(false);
@@ -136,18 +135,17 @@ export function TruthOrDareGame({
 
   // Dismiss open modal or chat drawer cleanly on Escape
   useEffect(() => {
-    if (!showCustomModal && !showRules && !showChat) return;
+    if (!showCustomModal && !showChat) return;
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         e.preventDefault();
         if (showCustomModal) setShowCustomModal(false);
-        else if (showRules) setShowRules(false);
         else if (showChat) setShowChat(false);
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [showCustomModal, showRules, showChat]);
+  }, [showCustomModal, showChat]);
 
   const toggleFullscreen = () => {
     if (!document.fullscreenElement) {
@@ -292,10 +290,10 @@ export function TruthOrDareGame({
           </button>
           <button
             type="button"
-            onClick={() => setShowRules(true)}
+            onClick={() => openGameRulesGuide('truthordare')}
             className="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white cursor-pointer"
-            title="Luật chơi"
-            aria-label="Xem luật chơi Thật Hay Thách 3D"
+            title="Luật chơi (Hình ảnh & Chữ)"
+            aria-label="Mở bảng hướng dẫn luật chơi bằng hình ảnh và chữ"
           >
             <HelpCircle className="w-3.5 h-3.5" />
           </button>
@@ -739,39 +737,6 @@ export function TruthOrDareGame({
           className="fixed top-12 left-1/2 -translate-x-1/2 z-50 px-4 py-1.5 rounded-full bg-rose-600 text-white text-xs font-extrabold shadow-lg"
         >
           {errorToast}
-        </div>
-      )}
-
-      {/* Rules Modal */}
-      {showRules && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-3"
-          role="dialog"
-          aria-modal="true"
-          aria-label="Luật Thật Lòng Hay Thử Thách 3D"
-          onClick={(e) => {
-            if (e.target === e.currentTarget) setShowRules(false);
-          }}
-        >
-          <div className="w-full max-w-md max-h-[92dvh] overflow-y-auto rounded-3xl bg-slate-950/95 border border-white/25 p-4 space-y-2.5 text-left shadow-2xl">
-            <div className="flex items-center justify-between">
-              <h3 className="font-black text-base text-rose-200">🍾 Luật Thật Lòng Hay Thử Thách 3D</h3>
-              <button
-                type="button"
-                onClick={() => setShowRules(false)}
-                aria-label="Đóng luật chơi Thật Hay Thách"
-                className="p-1 rounded-lg bg-white/10 hover:bg-white/20 cursor-pointer"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-            <ul className="text-xs text-white/90 space-y-1.5 list-disc pl-4 leading-relaxed">
-              <li>Bấm <strong>Quay Chai 3D</strong> — chai thủy tinh xoay ngẫu nhiên và chỉ vào một người chơi.</li>
-              <li>Người được chọn bấm <strong>💗 Thật Lòng</strong> hoặc <strong>🔥 Thử Thách</strong> từ bộ {TRUTH_OR_DARE_PROMPTS.length} thẻ Việt hóa.</li>
-              <li>Người bên cạnh chấm điểm: <strong>Hoàn Thành (+10đ)</strong> hoặc <strong>Bỏ Qua (-2đ)</strong>.</li>
-              <li>Bấm nút <strong>➕ Thẻ Riêng</strong> bất kỳ lúc nào để thêm câu hỏi bí mật của riêng hai bạn!</li>
-            </ul>
-          </div>
         </div>
       )}
 

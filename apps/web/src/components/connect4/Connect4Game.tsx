@@ -33,11 +33,11 @@ import {
   Trophy,
   Volume2,
   VolumeX,
-  X,
 } from 'lucide-react';
 import type { ConnectionStatus } from '../../transport/types';
 import { soundManager } from '../../utils/sound';
 import { buildInviteUrl } from '../../utils/storage';
+import { openGameRulesGuide } from '../../utils/gameRulesEvent';
 import { GameTable3DBackdrop } from '../../three';
 import { GraphicsQualityToggle } from '../shared/GraphicsQualityToggle';
 
@@ -104,7 +104,6 @@ export function Connect4Game({
   const [hintCol, setHintCol] = useState<number | null>(null);
   const [rightTab, setRightTab] = useState<'chat' | 'logs'>('chat');
   const [chatInput, setChatInput] = useState('');
-  const [showRulesModal, setShowRulesModal] = useState(false);
   const [dismissedWinModalRound, setDismissedWinModalRound] = useState<number | null>(null);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [copiedInvite, setCopiedInvite] = useState(false);
@@ -365,10 +364,6 @@ export function Connect4Game({
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
-        if (showRulesModal) {
-          setShowRulesModal(false);
-          return;
-        }
         if (showWinModal) {
           setDismissedWinModalRound(state.round);
           return;
@@ -482,9 +477,9 @@ export function Connect4Game({
 
           <button
             type="button"
-            onClick={() => setShowRulesModal(true)}
-            title="Luật chơi"
-            aria-label="Luật chơi Thả Xu 4 Hàng"
+            onClick={() => openGameRulesGuide('connect4')}
+            title="Luật chơi Thả Xu 4 Hàng (Hình ảnh & Chữ)"
+            aria-label="Mở bảng hướng dẫn luật chơi bằng hình ảnh và chữ"
             className="p-1.5 rounded-lg bg-white border border-rose-200 text-slate-600 hover:bg-rose-50 transition cursor-pointer"
           >
             <HelpCircle className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
@@ -1043,47 +1038,6 @@ export function Connect4Game({
                 </button>
               )}
             </div>
-          </div>
-        </div>
-      )}
-
-      {/* QUICK RULES MODAL */}
-      {showRulesModal && (
-        <div
-          className="fixed inset-0 z-50 bg-[#2D1B2E]/70 flex items-center justify-center p-3"
-          onClick={() => setShowRulesModal(false)}
-        >
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-label="Luật Thả Xu 4 Hàng"
-            onClick={(e) => e.stopPropagation()}
-            className="bg-white rounded-3xl max-w-lg w-full max-h-[88dvh] overflow-y-auto p-5 shadow-2xl border-2 border-rose-200 space-y-3 animate-pop-in"
-          >
-            <div className="flex items-center justify-between">
-              <h3 className="font-black text-base sm:text-lg text-[#2D1B2E]">
-                📖 Luật Thả Xu 4 Hàng (Connect 4)
-              </h3>
-              <button
-                type="button"
-                onClick={() => setShowRulesModal(false)}
-                aria-label="Đóng luật chơi Thả Xu 4 Hàng"
-                className="p-1.5 rounded-xl hover:bg-rose-50 cursor-pointer"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-            <ul className="text-xs sm:text-sm font-semibold text-slate-600 space-y-2 leading-relaxed list-disc pl-5">
-              <li>
-                <strong>Thả xu theo trọng lực</strong>: Hai người lần lượt chọn 1 trong 7 cột để thả xu (❤️ Xu Hồng vs 💛 Xu Vàng) rơi xuống ô trống thấp nhất trong cột.
-              </li>
-              <li>
-                <strong>Nối 4 thẳng hàng để thắng</strong>: Ai tạo được <strong>4 xu cùng màu liên tiếp</strong> theo hàng ngang, cột dọc hoặc đường chéo trước sẽ chiến thắng ngay!
-              </li>
-              <li>
-                <strong>Hòa &amp; Đổi lượt đi trước</strong>: Nếu cả 42 ô đầy mà chưa có 4 hàng thì hai người hòa nhau. Mỗi ván mới sẽ tự động luân phiên người đi trước!
-              </li>
-            </ul>
           </div>
         </div>
       )}

@@ -52,6 +52,7 @@ import { getCanvas2DMaxDpr } from '../../three/quality';
 import type { ConnectionStatus } from '../../transport/types';
 import { soundManager, triggerHaptic } from '../../utils/sound';
 import { buildInviteUrl } from '../../utils/storage';
+import { openGameRulesGuide } from '../../utils/gameRulesEvent';
 
 export interface DartsGameProps {
   snapshot: RoomSnapshot;
@@ -361,7 +362,6 @@ export function DartsGame({
   const [calloutRibbon, setCalloutRibbon] = useState<{ id: number; text: string; tone: 'gold' | 'rose' | 'emerald' } | null>(null);
   const [hintTarget, setHintTarget] = useState<DartCheckoutTarget | null>(null);
   const [hintToast, setHintToast] = useState<string | null>(null);
-  const [showRules, setShowRules] = useState(false);
   const [showChat, setShowChat] = useState(false);
   const [chatText, setChatText] = useState('');
   const [unreadChat, setUnreadChat] = useState(0);
@@ -676,7 +676,7 @@ export function DartsGame({
   // Keyboard support (Space / Enter to lock X / Throw, Escape to re-aim X)
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if (showChat || showRules) return;
+      if (showChat) return;
       const tag = (e.target as HTMLElement | null)?.tagName;
       if (tag === 'INPUT' || tag === 'TEXTAREA') return;
       if (e.code === 'Space' || e.code === 'Enter') {
@@ -691,7 +691,7 @@ export function DartsGame({
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [handleTimingTap, handleCancelAimX, showChat, showRules]);
+  }, [handleTimingTap, handleCancelAimX, showChat]);
 
   // 60fps Canvas 2D Loop (clamped DPR <= 1.50 via getCanvas2DMaxDpr, flat crisp vector paint)
   useEffect(() => {
@@ -1089,8 +1089,9 @@ export function DartsGame({
           </button>
           <button
             type="button"
-            onClick={() => setShowRules(true)}
-            title="Luật Phi Tiêu 301/501"
+            onClick={() => openGameRulesGuide('darts')}
+            aria-label="Mở bảng hướng dẫn luật chơi bằng hình ảnh và chữ"
+            title="Luật chơi (Hình ảnh & Chữ)"
             className="h-7 w-7 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 flex items-center justify-center cursor-pointer"
           >
             <HelpCircle className="w-3.5 h-3.5" />
@@ -1457,33 +1458,6 @@ export function DartsGame({
                 <span>Chơi lại 301!</span>
               </button>
             </div>
-          </div>
-        </div>
-      )}
-
-      {/* Rules Modal */}
-      {showRules && (
-        <div className="fixed inset-0 z-40 flex items-center justify-center bg-slate-950/75 p-3">
-          <div className="w-full max-w-md max-h-[85dvh] overflow-y-auto rounded-2xl bg-slate-900 border border-emerald-400/35 p-4 text-white shadow-2xl">
-            <div className="flex items-center justify-between mb-2">
-              <h3 className="text-sm font-black text-emerald-200">
-                🎯 Luật Phi Tiêu Tình Yêu 301 / 501
-              </h3>
-              <button
-                type="button"
-                onClick={() => setShowRules(false)}
-                className="w-7 h-7 rounded-lg bg-white/10 flex items-center justify-center cursor-pointer"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-            <ul className="space-y-1.5 text-xs text-slate-200 leading-relaxed list-disc pl-4">
-              <li>Mỗi người bắt đầu từ <strong>301</strong> (hoặc <strong>501</strong>) điểm và ném <strong>3 phi tiêu</strong> mỗi lượt để trừ điểm về đúng <strong>0</strong>.</li>
-              <li><strong>Cách ném 2 nhịp cực đã:</strong> Chạm 1 lần (hoặc Space) để khóa <strong>trục ngang X</strong>, chạm lần 2 để khóa <strong>trục dọc Y</strong> và phóng phi tiêu!</li>
-              <li><strong>Vòng điểm chuẩn quốc tế:</strong> Hồng tâm trong <strong>BULL 50</strong>, Hồng tâm ngoài <strong>25</strong>, Vòng trong nhỏ <strong>Triple (×3)</strong> (T20 = 60đ!), Vòng ngoài cùng <strong>Double (×2)</strong>.</li>
-              <li><strong>💥 BUST (Quá điểm):</strong> Nếu điểm trừ xuống dưới 0, toàn bộ lượt ném bị hủy, hoàn điểm về đầu lượt và chuyển lượt cho đối thủ!</li>
-              <li><strong>💡 Gợi ý ngắm:</strong> Nhấn nút Gợi ý để hiện vòng ngắm tối ưu trực tiếp trên bảng!</li>
-            </ul>
           </div>
         </div>
       )}

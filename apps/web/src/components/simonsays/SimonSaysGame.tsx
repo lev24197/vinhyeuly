@@ -45,6 +45,7 @@ import { GameChromeV3 } from '../shared';
 import type { ConnectionStatus } from '../../transport/types';
 import { getSfxVolume, soundManager, triggerHaptic } from '../../utils/sound';
 import { buildInviteUrl } from '../../utils/storage';
+import { openGameRulesGuide } from '../../utils/gameRulesEvent';
 
 export interface SimonSaysGameProps {
   snapshot: RoomSnapshot;
@@ -149,7 +150,6 @@ export function SimonSaysGame({
     text: string;
     tone: 'gold' | 'rose' | 'emerald';
   } | null>(null);
-  const [showRules, setShowRules] = useState(false);
   const [showChat, setShowChat] = useState(false);
   const [chatText, setChatText] = useState('');
   const [unreadChat, setUnreadChat] = useState(0);
@@ -462,7 +462,7 @@ export function SimonSaysGame({
   // Keyboard support: 1 / 2 / 3 / 4 map directly to the 4 musical pads!
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if (showChat || showRules) return;
+      if (showChat) return;
       const tag = (e.target as HTMLElement | null)?.tagName;
       if (tag === 'INPUT' || tag === 'TEXTAREA') return;
       if (e.key === '1') void handlePadInput(0);
@@ -472,7 +472,7 @@ export function SimonSaysGame({
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [handlePadInput, showChat, showRules]);
+  }, [handlePadInput, showChat]);
 
   const toggleFullscreen = useCallback(() => {
     if (!document.fullscreenElement) {
@@ -576,8 +576,9 @@ export function SimonSaysGame({
           </button>
           <button
             type="button"
-            onClick={() => setShowRules(true)}
-            title="Luật Ghi Nhớ Sắc Màu"
+            onClick={() => openGameRulesGuide('simonsays')}
+            aria-label="Mở bảng hướng dẫn luật chơi bằng hình ảnh và chữ"
+            title="Luật chơi (Hình ảnh & Chữ)"
             className="h-7 w-7 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 flex items-center justify-center cursor-pointer"
           >
             <HelpCircle className="w-3.5 h-3.5" />
@@ -920,33 +921,6 @@ export function SimonSaysGame({
                 <span>Chơi lại ngay!</span>
               </button>
             </div>
-          </div>
-        </div>
-      )}
-
-      {/* Rules Modal */}
-      {showRules && (
-        <div className="fixed inset-0 z-40 flex items-center justify-center bg-slate-950/75 p-3">
-          <div className="w-full max-w-md max-h-[85dvh] overflow-y-auto rounded-2xl bg-slate-900 border border-fuchsia-400/35 p-4 text-white shadow-2xl">
-            <div className="flex items-center justify-between mb-2">
-              <h3 className="text-sm font-black text-fuchsia-200">
-                🎨 Luật Ghi Nhớ Sắc Màu Âm Nhạc
-              </h3>
-              <button
-                type="button"
-                onClick={() => setShowRules(false)}
-                className="w-7 h-7 rounded-lg bg-white/10 flex items-center justify-center cursor-pointer"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-            <ul className="space-y-1.5 text-xs text-slate-200 leading-relaxed list-disc pl-4">
-              <li>Quan sát và lắng nghe chuỗi 4 ô màu phát sáng (<strong>❤️ Hồng C4 · ⭐ Vàng E4 · 💎 Xanh G4 · 🎵 Tím C5</strong>).</li>
-              <li>Chạm trực tiếp 4 ô màu (hoặc bấm phím <strong>1 / 2 / 3 / 4</strong>) theo đúng thứ tự vừa phát.</li>
-              <li>Mỗi khi cả hai vượt qua vòng hiện tại, chuỗi <strong>tăng thêm +1 nốt</strong> và <strong>tốc độ nhanh dần</strong>!</li>
-              <li>Mỗi người có <strong>1 lần trợ giúp 🔁 Xem lại chuỗi</strong> mỗi ván trước khi bắt đầu gõ.</li>
-              <li>Ai bấm nhầm màu trước sẽ thua vòng — trụ vững đến cùng hoặc hoàn thành 12 vòng để vô địch!</li>
-            </ul>
           </div>
         </div>
       )}

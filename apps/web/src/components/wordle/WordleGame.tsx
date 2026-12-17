@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import confetti from 'canvas-confetti';
+import { openGameRulesGuide } from '../../utils/gameRulesEvent';
 import {
   REACTION_EMOJIS,
   getAvatarById,
@@ -8,7 +9,6 @@ import {
   type TransportMode,
 } from '@couple-games/shared';
 import {
-  WORDLE_WORD_BANK,
   WORDLE_WORD_LENGTH,
   normalizeWordleInput,
   type WordleAction,
@@ -111,7 +111,6 @@ export function WordleGame({
 }: WordleGameProps) {
   const [draft, setDraft] = useState('');
   const [errorToast, setErrorToast] = useState<string | null>(null);
-  const [showRules, setShowRules] = useState(false);
   const [showChat, setShowChat] = useState(false);
   const [chatInput, setChatInput] = useState('');
   const [isFullscreen, setIsFullscreen] = useState(false);
@@ -240,22 +239,17 @@ export function WordleGame({
     [canType, handleSubmitGuess, soundEnabled]
   );
 
-  // Physical keyboard support (A-Z, Enter, Backspace) + Escape modal/drawer dismissal
+  // Physical keyboard support (A-Z, Enter, Backspace) + Escape chat drawer dismissal
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
-        if (showRules) {
-          e.preventDefault();
-          setShowRules(false);
-          return;
-        }
         if (showChat) {
           e.preventDefault();
           setShowChat(false);
           return;
         }
       }
-      if (showRules || showChat) return;
+      if (showChat) return;
       if (
         e.target instanceof HTMLInputElement ||
         e.target instanceof HTMLTextAreaElement
@@ -279,7 +273,7 @@ export function WordleGame({
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [handleKeyPress, showRules, showChat]);
+  }, [handleKeyPress, showChat]);
 
   useEffect(() => {
     const onFsChange = () => setIsFullscreen(Boolean(document.fullscreenElement));
@@ -401,10 +395,10 @@ export function WordleGame({
             </button>
             <button
               type="button"
-              onClick={() => setShowRules(true)}
+              onClick={() => openGameRulesGuide('wordle')}
               className="p-1.5 rounded-xl bg-white/15 hover:bg-white/25 border border-white/20 cursor-pointer"
-              aria-label="Xem luật chơi Wordle Đôi 5 Chữ"
-              title="Luật chơi"
+              aria-label="Mở bảng hướng dẫn luật chơi bằng hình ảnh và chữ"
+              title="Luật chơi (Hình ảnh & Chữ)"
             >
               <HelpCircle className="w-3.5 h-3.5" />
             </button>
@@ -738,40 +732,6 @@ export function WordleGame({
           )}
         </aside>
       </div>
-
-      {/* Rules Modal */}
-      {showRules && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-3"
-          role="dialog"
-          aria-modal="true"
-          aria-label="Cách Chơi Wordle Đôi 5 Chữ"
-          onClick={(e) => {
-            if (e.target === e.currentTarget) setShowRules(false);
-          }}
-        >
-          <div className="w-full max-w-md max-h-[92dvh] overflow-y-auto rounded-2xl border-2 border-pink-400/45 bg-[#241638] text-white p-4 space-y-2.5 shadow-2xl">
-            <div className="flex items-center justify-between">
-              <h3 className="font-black text-base">🔤 Cách Chơi Wordle Đôi 5 Chữ</h3>
-              <button
-                type="button"
-                onClick={() => setShowRules(false)}
-                aria-label="Đóng hướng dẫn chơi Wordle"
-                className="p-1 rounded-lg bg-white/10 hover:bg-white/20 cursor-pointer"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-            <ul className="text-xs font-semibold space-y-1.5 text-slate-200 list-disc pl-4">
-              <li>Đoán từ tiếng Việt không dấu gồm đúng <b>5 chữ cái (A–Z)</b> từ kho <b>{WORDLE_WORD_BANK.length} từ</b> (VD: <b>TRANG</b> = Trăng, <b>CHUOI</b> = Chuối, <b>NGUOI</b> = Người) trong tối đa 6 lượt!</li>
-              <li><b className="text-emerald-400">Ô Xanh lá</b>: Chữ đúng và nằm đúng vị trí!</li>
-              <li><b className="text-amber-300">Ô Vàng cam</b>: Có chữ này trong từ bí mật nhưng khác vị trí!</li>
-              <li><b className="text-slate-400">Ô Xám</b>: Chữ không có trong từ bí mật.</li>
-              <li>Bạn có thể bấm <b>💡 Gợi ý</b> để xem mô tả tiếng Việt, đồng thời theo dõi bảng màu trực tiếp của đối phương! Ai thắng trước <b>2 ván (BO3)</b> sẽ vô địch!</li>
-            </ul>
-          </div>
-        </div>
-      )}
 
       {/* Compact Chat Drawer */}
       {showChat && onSendChat && (

@@ -43,6 +43,7 @@ import {
 import type { ConnectionStatus } from '../../transport/types';
 import { GameTable3DBackdrop } from '../../three';
 import { soundManager } from '../../utils/sound';
+import { openGameRulesGuide } from '../../utils/gameRulesEvent';
 import { buildInviteUrl } from '../../utils/storage';
 import { GraphicsQualityToggle } from '../shared';
 
@@ -172,7 +173,6 @@ export function UnoGame({
   onLeave,
 }: UnoGameProps) {
   const isHost = snapshot.hostId === myPlayerId;
-  const [showRulesModal, setShowRulesModal] = useState(false);
   const [showChatDrawer, setShowChatDrawer] = useState(false);
   const [drawerTab, setDrawerTab] = useState<'chat' | 'logs'>('chat');
   const [chatText, setChatText] = useState('');
@@ -246,18 +246,17 @@ export function UnoGame({
     };
   }, []);
 
-  // Escape closes Wild Picker, Rules modal, or Chat drawer cleanly
+  // Escape closes Wild Picker or Chat drawer cleanly
   useEffect(() => {
-    if (!pendingWildCard && !showRulesModal && !showChatDrawer) return;
+    if (!pendingWildCard && !showChatDrawer) return;
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return;
       if (pendingWildCard) setPendingWildCard(null);
-      else if (showRulesModal) setShowRulesModal(false);
       else if (showChatDrawer) setShowChatDrawer(false);
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [pendingWildCard, showRulesModal, showChatDrawer]);
+  }, [pendingWildCard, showChatDrawer]);
 
   // Fullscreen status sync
   useEffect(() => {
@@ -622,9 +621,9 @@ export function UnoGame({
 
           <button
             type="button"
-            onClick={() => setShowRulesModal(true)}
+            onClick={() => openGameRulesGuide('uno')}
             title="Luật Uno Tình Yêu"
-            aria-label="Mở luật chơi Uno Tình Yêu"
+            aria-label="Mở bảng hướng dẫn luật chơi bằng hình ảnh và chữ"
             className="p-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white transition cursor-pointer"
           >
             <HelpCircle className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
@@ -1287,57 +1286,6 @@ export function UnoGame({
             >
               Hủy chọn
             </button>
-          </div>
-        </div>
-      )}
-
-      {/* Quick Rules Modal */}
-      {showRulesModal && (
-        <div
-          className="fixed inset-0 z-50 bg-[#2D1B2E]/70 flex items-center justify-center p-3 sm:p-4"
-          onClick={() => setShowRulesModal(false)}
-        >
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-label="Luật chơi Uno Tình Yêu"
-            onClick={(e) => e.stopPropagation()}
-            className="bg-white rounded-3xl max-w-lg w-full p-5 sm:p-6 shadow-2xl border-2 border-rose-200 space-y-3 animate-pop-in max-h-[90dvh] overflow-y-auto text-[#2D1B2E]"
-          >
-            <div className="flex items-center justify-between">
-              <h3 className="font-black text-base sm:text-lg">🃏 Luật Uno Tình Yêu</h3>
-              <button
-                type="button"
-                aria-label="Đóng luật chơi Uno Tình Yêu"
-                onClick={() => setShowRulesModal(false)}
-                className="p-1.5 rounded-xl hover:bg-rose-50 cursor-pointer"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-            <ul className="text-xs sm:text-sm font-semibold text-slate-600 space-y-2 leading-relaxed list-disc pl-5">
-              <li>
-                <strong>Cách đánh</strong>: Đánh lá bài <strong>cùng màu</strong>,{' '}
-                <strong>cùng số/ký hiệu</strong> với lá trên bàn, hoặc dùng lá{' '}
-                <strong>Đổi Màu (🌈 / +4)</strong>.
-              </li>
-              <li>
-                <strong>Luật 2 người</strong>: Lá <strong>Đổi Chiều (🔄)</strong> có tác dụng như{' '}
-                <strong>Cấm Lượt (🚫)</strong> — bạn được đánh thêm lượt ngay lập tức!
-              </li>
-              <li>
-                <strong>Chồng +2</strong>:{' '}
-                {state.settings.stackDrawTwo
-                  ? 'Khi đối thủ đánh +2, bạn có thể chồng thêm +2 để dồn phạt (+4, +6...) sang người kế tiếp!'
-                  : 'Lá +2 khiến người kế tiếp rút 2 lá và mất lượt.'}
-              </li>
-              <li>
-                <strong>🔥 Hô UNO & Bắt Lỗi</strong>: Khi còn 1–2 lá, bấm nút <strong>UNO!</strong> để báo trước. Quên hô UNO có thể bị đối thủ bấm <strong>Bắt Lỗi UNO! 😈</strong> phạt rút 2 lá!
-              </li>
-              <li>
-                <strong>Tính điểm</strong>: Người hết bài đầu tiên thắng ván và nhận tổng điểm các lá bài còn lại trên tay đối thủ (số = 0–9đ, chức năng = 20đ, Đổi Màu = 50đ).
-              </li>
-            </ul>
           </div>
         </div>
       )}

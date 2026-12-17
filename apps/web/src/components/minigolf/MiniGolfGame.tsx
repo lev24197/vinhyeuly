@@ -63,6 +63,7 @@ import { getCanvas2DMaxDpr } from '../../three/quality';
 import type { ConnectionStatus } from '../../transport/types';
 import { soundManager } from '../../utils/sound';
 import { buildInviteUrl } from '../../utils/storage';
+import { openGameRulesGuide } from '../../utils/gameRulesEvent';
 
 export interface MiniGolfGameProps {
   snapshot: RoomSnapshot;
@@ -741,7 +742,6 @@ export function MiniGolfGame({
     oppRelPar: 0,
   });
 
-  const [showRules, setShowRules] = useState(false);
   const [showDrawer, setShowDrawer] = useState(false);
   const [drawerTab, setDrawerTab] = useState<'chat' | 'logs'>('chat');
   const [chatText, setChatText] = useState('');
@@ -1592,9 +1592,9 @@ export function MiniGolfGame({
           </button>
           <button
             type="button"
-            onClick={() => setShowRules(true)}
-            title="Luật chơi Đánh Gôn Mini"
-            aria-label="Luật chơi Đánh Gôn Mini"
+            onClick={() => openGameRulesGuide('minigolf')}
+            title="Luật chơi (Hình ảnh & Chữ)"
+            aria-label="Mở bảng hướng dẫn luật chơi bằng hình ảnh và chữ"
             className="flex items-center justify-center w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 text-white"
           >
             <HelpCircle className="w-3.5 h-3.5" />
@@ -1931,54 +1931,6 @@ export function MiniGolfGame({
           </div>
         )}
       </div>
-
-      {/* RULES MODAL */}
-      {showRules && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-4"
-          onClick={() => setShowRules(false)}
-        >
-          <div
-            className="w-full max-w-md rounded-2xl bg-slate-900 border border-emerald-400/40 p-4 text-white shadow-2xl max-h-[88dvh] overflow-y-auto"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex items-center justify-between border-b border-white/10 pb-2 mb-3">
-              <h3 className="text-base font-black text-emerald-200">
-                ⛳ Luật Chơi Đánh Gôn Mini 60fps
-              </h3>
-              <button
-                type="button"
-                onClick={() => setShowRules(false)}
-                aria-label="Đóng luật chơi"
-                className="w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-            <ul className="space-y-2 text-xs sm:text-sm text-slate-200 leading-relaxed">
-              <li>
-                <strong className="text-emerald-300">1. Chinh phục 6 hố gôn (Par {state.totalPar}):</strong>{' '}
-                Chạm và <strong>kéo ngược</strong> trên sân để căn hướng (có đường chấm bật thành!) và lực đánh, hoặc nhấn{' '}
-                <strong>🎯 Đánh Gợi Ý</strong> (hoặc phím <strong>Space</strong>) để đánh nhanh!
-              </li>
-              <li>
-                <strong className="text-amber-300">2. Ít gậy nhất thắng:</strong> Người hoàn thành đủ{' '}
-                <strong>6 hố</strong> với tổng số gậy <strong>THẤP NHẤT</strong> giành cúp vô địch! Mỗi hố tối đa{' '}
-                <strong>{maxStrokes} gậy</strong>.
-              </li>
-              <li>
-                <strong className="text-yellow-300">3. Thành tích nổi bật:</strong> 1 gậy vào hố ={' '}
-                <strong>🦅 HOLE-IN-ONE</strong>, dưới Par 1 gậy = <strong>🐦 BIRDIE</strong>, đúng chuẩn ={' '}
-                <strong>⛳ PAR</strong>!
-              </li>
-              <li>
-                <strong className="text-cyan-300">4. Địa hình đặc biệt:</strong> Né bẫy cát vàng (hãm bóng mạnh),
-                tận dụng thảm mũi tên <strong>⚡ Tăng Tốc</strong> và canh nhịp cổng xoay ở Hố 4 &amp; Hố 6!
-              </li>
-            </ul>
-          </div>
-        </div>
-      )}
 
       {/* CHAT & LOGS SLIDE-OVER DRAWER */}
       {showDrawer && (

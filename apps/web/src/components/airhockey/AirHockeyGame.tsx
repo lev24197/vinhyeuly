@@ -46,6 +46,7 @@ import { buildInviteUrl } from '../../utils/storage';
 import { GameTable3DBackdrop } from '../../three';
 import { getCanvas2DMaxDpr } from '../../three/quality';
 import { GraphicsQualityToggle } from '../shared/GraphicsQualityToggle';
+import { openGameRulesGuide } from '../../utils/gameRulesEvent';
 
 export interface AirHockeyGameProps {
   snapshot: RoomSnapshot;
@@ -508,7 +509,6 @@ export function AirHockeyGame({
   const [drawerTab, setDrawerTab] = useState<'chat' | 'logs'>('chat');
   const [chatText, setChatText] = useState('');
   const [unreadChat, setUnreadChat] = useState(0);
-  const [showRulesModal, setShowRulesModal] = useState(false);
   const [copiedInvite, setCopiedInvite] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [activeBanner, setActiveBanner] = useState<string | null>(null);
@@ -561,22 +561,18 @@ export function AirHockeyGame({
     };
   }, []);
 
-  // Dismiss Rules modal or Chat drawer cleanly via Escape key
+  // Dismiss Chat drawer cleanly via Escape key
   useEffect(() => {
-    if (!showRulesModal && !showChatDrawer) return;
+    if (!showChatDrawer) return;
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         e.preventDefault();
-        if (showRulesModal) {
-          setShowRulesModal(false);
-        } else if (showChatDrawer) {
-          setShowChatDrawer(false);
-        }
+        setShowChatDrawer(false);
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [showRulesModal, showChatDrawer]);
+  }, [showChatDrawer]);
 
   // Sync live refs
   stateRef.current = state;
@@ -1116,9 +1112,9 @@ export function AirHockeyGame({
 
           <button
             type="button"
-            onClick={() => setShowRulesModal(true)}
-            title="Hướng dẫn chơi"
-            aria-label="Luật chơi Khúc Côn Cầu Bàn"
+            onClick={() => openGameRulesGuide('airhockey')}
+            title="Luật chơi (Hình ảnh & Chữ)"
+            aria-label="Mở bảng hướng dẫn luật chơi bằng hình ảnh và chữ"
             className="p-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white transition cursor-pointer"
           >
             <HelpCircle className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
@@ -1466,45 +1462,6 @@ export function AirHockeyGame({
         </div>
       )}
 
-      {/* Rules Modal */}
-      {showRulesModal && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label="Luật chơi Khúc Côn Cầu Bàn"
-          className="fixed inset-0 z-50 bg-[#140F24]/78 flex items-center justify-center p-3 sm:p-4"
-          onClick={() => setShowRulesModal(false)}
-        >
-          <div
-            onClick={(e) => e.stopPropagation()}
-            className="bg-white rounded-3xl max-w-lg w-full p-5 sm:p-6 shadow-2xl border-2 border-rose-200 space-y-3 animate-pop-in max-h-[90dvh] overflow-y-auto text-[#2D1B2E]"
-          >
-            <div className="flex items-center justify-between">
-              <h3 className="font-black text-base sm:text-lg">🏒 Luật Khúc Côn Cầu Bàn</h3>
-              <button
-                type="button"
-                onClick={() => setShowRulesModal(false)}
-                aria-label="Đóng luật chơi"
-                className="p-1.5 rounded-xl hover:bg-rose-50 cursor-pointer"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-            <ul className="text-xs sm:text-sm font-semibold text-slate-600 space-y-2 leading-relaxed list-disc pl-5">
-              <li>
-                <strong>Điều khiển mượt 60fps</strong>: Chạm và kéo gậy đẩy (hoặc rê chuột) bên nửa sân của bạn để đỡ và sút đĩa phát sáng vào khung thành đối thủ.
-              </li>
-              <li>
-                <strong>Chơi 2 người trên 1 điện thoại</strong>: Xoay ngang máy — hai người dùng 2 ngón tay chạm cùng lúc hai nửa sân trái/phải để đấu trực tiếp siêu gay cấn!
-              </li>
-              <li>
-                <strong>Chiến thắng</strong>: Người đầu tiên chạm mốc{' '}
-                <strong>{state.settings.targetScore} bàn</strong> sẽ giành chiến thắng ván đấu!
-              </li>
-            </ul>
-          </div>
-        </div>
-      )}
     </div>
   );
 }

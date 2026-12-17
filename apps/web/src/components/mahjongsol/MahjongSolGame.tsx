@@ -44,6 +44,7 @@ import type { ConnectionStatus } from '../../transport/types';
 import { GameChromeV3 } from '../shared';
 import { soundManager } from '../../utils/sound';
 import { buildInviteUrl } from '../../utils/storage';
+import { openGameRulesGuide } from '../../utils/gameRulesEvent';
 
 export interface MahjongSolGameProps {
   snapshot: RoomSnapshot;
@@ -134,7 +135,6 @@ export function MahjongSolGame({
   const [bursts, setBursts] = useState<MatchBurst[]>([]);
   const [timeLeftSec, setTimeLeftSec] = useState<number>(state.durationSec);
   const [busy, setBusy] = useState(false);
-  const [showRules, setShowRules] = useState(false);
   const [showChat, setShowChat] = useState(false);
   const [chatInput, setChatInput] = useState('');
   const [copiedInvite, setCopiedInvite] = useState(false);
@@ -644,9 +644,10 @@ export function MahjongSolGame({
           )}
           <button
             type="button"
-            onClick={() => setShowRules(true)}
+            onClick={() => openGameRulesGuide('mahjongsol')}
             className="inline-flex items-center justify-center rounded-lg bg-white/10 p-1 text-white/90 hover:bg-white/20 transition cursor-pointer"
-            title="Luật chơi"
+            title="Luật chơi Mạt Chược Xếp Tầng (Hình ảnh & Chữ)"
+            aria-label="Mở bảng hướng dẫn luật chơi bằng hình ảnh và chữ"
           >
             <HelpCircle className="h-3.5 w-3.5" />
           </button>
@@ -1055,43 +1056,6 @@ export function MahjongSolGame({
           </div>
         </aside>
       </div>
-
-      {/* Rules Modal */}
-      {showRules && (
-        <div className="fixed inset-0 z-50 bg-slate-950/75 flex items-center justify-center p-3">
-          <div className="w-full max-w-md max-h-[88dvh] overflow-y-auto rounded-2xl bg-[#042A21] border-2 border-emerald-300/50 p-4 text-emerald-50 shadow-2xl">
-            <div className="flex items-center justify-between mb-2">
-              <h2 className="text-sm font-black text-amber-200">
-                🎋 Luật Chơi Mạt Chược Xếp Tầng
-              </h2>
-              <button
-                type="button"
-                onClick={() => setShowRules(false)}
-                className="rounded-lg bg-white/10 p-1 hover:bg-white/20 cursor-pointer"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-            <ul className="space-y-1.5 text-xs text-emerald-100/90 leading-relaxed list-disc pl-4">
-              <li>
-                Kim tự tháp 2 tầng gồm <b>36 quân (18 cặp)</b> trên 9 mặt Mạt Chược kinh điển — cả
-                2 người chơi cùng giải <b>một thế bài công bằng 100% có lời giải</b>!
-              </li>
-              <li>
-                <b>Quân bài Mở (Sáng màu)</b> là quân <b>không bị đè bởi Tầng 2</b> và{' '}
-                <b>thoáng ít nhất 1 bên Trái hoặc Phải</b>. Quân bị chặn sẽ tối màu hơn.
-              </li>
-              <li>
-                Chạm 2 quân mở giống nhau để xóa cặp: <b>+25đ + thưởng Combo liên tiếp</b>!
-              </li>
-              <li>
-                Phá đảo sạch cả <b>18/18 cặp</b> thưởng nóng <b>+120đ</b>! Nếu lỡ kẹt thế bài, bấm{' '}
-                <b>🔀 Xáo lại</b> để mở ngay cặp mới.
-              </li>
-            </ul>
-          </div>
-        </div>
-      )}
 
       {/* Chat Drawer Modal */}
       {showChat && (

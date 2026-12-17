@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import confetti from 'canvas-confetti';
+import { openGameRulesGuide } from '../../utils/gameRulesEvent';
 import {
   REACTION_EMOJIS,
   getAvatarById,
@@ -68,7 +69,6 @@ export function ThisOrThatGame({
   onLeave,
 }: ThisOrThatGameProps) {
   const [errorToast, setErrorToast] = useState<string | null>(null);
-  const [showRules, setShowRules] = useState(false);
   const [showChat, setShowChat] = useState(false);
   const [chatInput, setChatInput] = useState('');
   const [isFullscreen, setIsFullscreen] = useState(false);
@@ -195,18 +195,13 @@ export function ThisOrThatGame({
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
-        if (showRules) {
-          e.preventDefault();
-          setShowRules(false);
-          return;
-        }
         if (showChat) {
           e.preventDefault();
           setShowChat(false);
           return;
         }
       }
-      if (showChat || showRules) return;
+      if (showChat) return;
       const target = e.target as HTMLElement | null;
       if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA')) return;
       const key = e.key.toLowerCase();
@@ -225,7 +220,7 @@ export function ThisOrThatGame({
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [showChat, showRules, state.phase, canPickSide, handlePickSide, handleNextRound]);
+  }, [showChat, state.phase, canPickSide, handlePickSide, handleNextRound]);
 
   const toggleFullscreen = async () => {
     try {
@@ -326,10 +321,10 @@ export function ThisOrThatGame({
           )}
           <button
             type="button"
-            onClick={() => setShowRules(true)}
+            onClick={() => openGameRulesGuide('thisorthat')}
             className="h-7 w-7 rounded-lg bg-white/10 hover:bg-white/20 text-white border border-white/15 flex items-center justify-center transition-colors cursor-pointer"
-            title="Luật chơi"
-            aria-label="Xem luật chơi Chọn Một Trong Hai"
+            title="Luật chơi (Hình ảnh & Chữ)"
+            aria-label="Mở bảng hướng dẫn luật chơi bằng hình ảnh và chữ"
           >
             <HelpCircle className="w-3.5 h-3.5" />
           </button>
@@ -926,54 +921,6 @@ export function ThisOrThatGame({
           className="fixed bottom-12 left-1/2 -translate-x-1/2 z-50 px-4 py-1.5 rounded-full bg-slate-900 text-white text-xs sm:text-sm font-bold shadow-lg"
         >
           {errorToast}
-        </div>
-      )}
-
-      {/* RULES MODAL (ZERO BACKDROP-BLUR) */}
-      {showRules && (
-        <div
-          className="fixed inset-0 z-50 bg-slate-900/55 flex items-center justify-center p-3"
-          role="dialog"
-          aria-modal="true"
-          aria-label="Luật chơi Chọn Một Trong Hai"
-          onClick={(e) => {
-            if (e.target === e.currentTarget) setShowRules(false);
-          }}
-        >
-          <div className="w-full max-w-md max-h-[92dvh] overflow-y-auto rounded-2xl bg-white border-2 border-rose-200 p-4 shadow-2xl space-y-3">
-            <div className="flex items-center justify-between">
-              <h3 className="font-black text-base text-slate-900 flex items-center gap-1.5">
-                <span>⚖️</span>
-                <span>Luật chơi Chọn Một Trong Hai</span>
-              </h3>
-              <button
-                type="button"
-                onClick={() => setShowRules(false)}
-                className="p-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 cursor-pointer"
-                aria-label="Đóng luật chơi Chọn Một Trong Hai"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-            <ul className="space-y-1.5 text-xs sm:text-sm text-slate-700 font-medium list-disc pl-5">
-              <li>Mỗi vòng có 1 kèo chọn A (Đỏ Hồng) hoặc B (Xanh Biển) siêu khó đỡ.</li>
-              <li>Hai người chọn bí mật cùng lúc — đáp án chỉ mở khi cả hai đã chốt 🔒!</li>
-              <li>
-                Chọn giống nhau đạt <strong>💕 CÙNG GU 100% (+100đ)</strong> và cộng thêm điểm chuỗi
-                liên tiếp!
-              </li>
-              <li>Khác nhau vẫn vui với <strong>😄 TRÁI NGƯỢC DỄ THƯƠNG (+20đ)</strong>.</li>
-              <li>Tự do đổi giữa 4 gói chủ đề (Tình Yêu, Ăn Uống, Du Lịch, Siêu Hài) với {THIS_OR_THAT_PROMPTS.length} kèo!</li>
-            </ul>
-            <button
-              type="button"
-              onClick={() => setShowRules(false)}
-              aria-label="Đã hiểu luật chơi, bắt đầu chọn kèo"
-              className="w-full py-2 rounded-xl bg-gradient-to-r from-rose-500 to-sky-500 text-white font-black text-sm cursor-pointer"
-            >
-              Đã hiểu, chốt kèo thôi!
-            </button>
-          </div>
         </div>
       )}
 

@@ -7,6 +7,7 @@ import {
   type FormEvent,
 } from 'react';
 import confetti from 'canvas-confetti';
+import { openGameRulesGuide } from '../../utils/gameRulesEvent';
 import {
   REACTION_EMOJIS,
   getAvatarById,
@@ -18,7 +19,6 @@ import {
 import {
   RPSLS_BLUFF_PRESETS_CLASSIC,
   RPSLS_BLUFF_PRESETS_ELEMENTS,
-  RPSLS_CHOICES,
   getAllowedRpslsChoices,
   getRpslsChoiceMeta,
   getRpslsPlayer,
@@ -118,7 +118,6 @@ export function RpslsGame({
   const [busy, setBusy] = useState(false);
   const [countdownStep, setCountdownStep] = useState<0 | 1 | 2 | 3>(3);
   const [calloutRibbon, setCalloutRibbon] = useState<string | null>(null);
-  const [showRules, setShowRules] = useState(false);
   const [showChat, setShowChat] = useState(false);
   const [chatText, setChatText] = useState('');
   const [readChatCount, setReadChatCount] = useState(snapshot.chat.length);
@@ -423,7 +422,7 @@ export function RpslsGame({
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       const tag = (e.target as HTMLElement | null)?.tagName;
-      if (tag === 'INPUT' || tag === 'TEXTAREA' || showRules || showChat) return;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || showChat) return;
 
       if (state.phase === 'choosing') {
         const idx = Number(e.key) - 1;
@@ -438,7 +437,7 @@ export function RpslsGame({
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [allowedChoices, handleChoose, handleNextRound, showChat, showRules, state.phase]);
+  }, [allowedChoices, handleChoose, handleNextRound, showChat, state.phase]);
 
   const handleCopyInvite = async () => {
     const url = buildInviteUrl(snapshot.roomCode, mode, customServerUrl);
@@ -700,8 +699,9 @@ export function RpslsGame({
           </button>
           <button
             type="button"
-            onClick={() => setShowRules(true)}
-            title="Luật chơi 5 Nguyên Tố"
+            onClick={() => openGameRulesGuide('rpsls')}
+            aria-label="Mở bảng hướng dẫn luật chơi bằng hình ảnh và chữ"
+            title="Luật chơi (Hình ảnh & Chữ)"
             className="h-7 w-7 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 flex items-center justify-center cursor-pointer"
           >
             <HelpCircle className="w-3.5 h-3.5" />
@@ -1098,49 +1098,6 @@ export function RpslsGame({
                     Về sảnh
                   </button>
                 )}
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* RULES MODAL */}
-        {showRules && (
-          <div className="fixed inset-0 z-50 bg-slate-950/90 flex items-center justify-center p-3">
-            <div className="w-full max-w-lg max-h-[88dvh] overflow-y-auto rounded-3xl border border-fuchsia-300/40 bg-[#140b29] p-4 sm:p-5 text-white shadow-2xl">
-              <div className="flex items-center justify-between mb-3">
-                <h3 className="text-base sm:text-lg font-black text-amber-200">
-                  ✌️ Luật Kéo Búa Bao Siêu Cấp
-                </h3>
-                <button
-                  type="button"
-                  onClick={() => setShowRules(false)}
-                  className="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center cursor-pointer"
-                >
-                  <X className="w-4 h-4" />
-                </button>
-              </div>
-              <p className="text-xs sm:text-sm text-slate-200 mb-3">
-                Hai người khóa chiêu bí mật cùng lúc (có thể tung hỏa mù tâm lý 😏). Ai chạm{' '}
-                <strong className="text-amber-300">{state.targetWins} điểm</strong> trước sẽ vô địch!
-              </p>
-
-              <div className="space-y-1.5 mb-3">
-                {RPSLS_CHOICES.map((c) => (
-                  <div
-                    key={c.id}
-                    className="flex items-center justify-between rounded-xl bg-white/5 border border-white/10 px-3 py-1.5 text-xs sm:text-sm"
-                  >
-                    <span className="font-black text-white">
-                      {c.emoji} {c.name}
-                    </span>
-                    <span className="text-fuchsia-200 font-semibold">{c.shortRule}</span>
-                  </div>
-                ))}
-              </div>
-
-              <div className="text-[11px] text-slate-300 bg-white/5 rounded-xl p-2.5 border border-white/10">
-                Phím tắt máy tính: nhấn <strong className="text-white">1–5</strong> để khóa chiêu cực nhanh,{' '}
-                <strong className="text-white">Enter / Space</strong> để sang hiệp mới.
               </div>
             </div>
           </div>

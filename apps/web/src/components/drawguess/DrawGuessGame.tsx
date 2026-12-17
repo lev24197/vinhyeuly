@@ -21,6 +21,7 @@ import {
   Eraser,
   Eye,
   EyeOff,
+  HelpCircle,
   Home,
   Lightbulb,
   Link2,
@@ -40,6 +41,7 @@ import {
 import type { ConnectionStatus } from '../../transport/types';
 import { soundManager } from '../../utils/sound';
 import { buildInviteUrl } from '../../utils/storage';
+import { openGameRulesGuide } from '../../utils/gameRulesEvent';
 import { GameTable3DBackdrop } from '../../three';
 import { getCanvas2DMaxDpr } from '../../three/quality';
 import { GraphicsQualityToggle } from '../shared/GraphicsQualityToggle';
@@ -745,6 +747,16 @@ export function DrawGuessGame({
           </div>
 
           <GraphicsQualityToggle compact />
+
+          <button
+            type="button"
+            onClick={() => openGameRulesGuide('drawguess')}
+            className="p-1.5 sm:p-2 rounded-xl bg-white hover:bg-rose-50 border border-rose-200/80 text-slate-600 transition cursor-pointer"
+            title="Luật chơi (Hình ảnh & Chữ)"
+            aria-label="Mở bảng hướng dẫn luật chơi bằng hình ảnh và chữ"
+          >
+            <HelpCircle className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+          </button>
 
           <button
             type="button"

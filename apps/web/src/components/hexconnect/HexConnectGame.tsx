@@ -46,6 +46,7 @@ import { GameChromeV3 } from '../shared';
 import type { ConnectionStatus } from '../../transport/types';
 import { soundManager, triggerHaptic } from '../../utils/sound';
 import { buildInviteUrl } from '../../utils/storage';
+import { openGameRulesGuide } from '../../utils/gameRulesEvent';
 
 export interface HexConnectGameProps {
   snapshot: RoomSnapshot;
@@ -112,7 +113,6 @@ export function HexConnectGame({
   const [hintIdx, setHintIdx] = useState<number | null>(null);
   const [hintToast, setHintToast] = useState<string | null>(null);
   const [calloutRibbon, setCalloutRibbon] = useState<string | null>(null);
-  const [showRules, setShowRules] = useState(false);
   const [showChat, setShowChat] = useState(false);
   const [chatText, setChatText] = useState('');
   const [readChatCount, setReadChatCount] = useState(snapshot.chat.length);
@@ -494,8 +494,9 @@ export function HexConnectGame({
           </button>
           <button
             type="button"
-            onClick={() => setShowRules(true)}
-            title="Luật Cờ Nối Đảo Hex"
+            onClick={() => openGameRulesGuide('hexconnect')}
+            title="Luật Cờ Nối Đảo Hex (Hình ảnh & Chữ)"
+            aria-label="Mở bảng hướng dẫn luật chơi bằng hình ảnh và chữ"
             className="h-7 w-7 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 flex items-center justify-center cursor-pointer"
           >
             <HelpCircle className="w-3.5 h-3.5" />
@@ -981,40 +982,6 @@ export function HexConnectGame({
                   </button>
                 )}
               </div>
-            </div>
-          </div>
-        )}
-
-        {/* RULES MODAL */}
-        {showRules && (
-          <div className="fixed inset-0 z-50 bg-slate-950/90 flex items-center justify-center p-3">
-            <div className="w-full max-w-lg max-h-[88dvh] overflow-y-auto rounded-3xl border border-indigo-300/40 bg-[#140d2b] p-4 sm:p-5 text-white shadow-2xl">
-              <div className="flex items-center justify-between mb-2.5">
-                <h3 className="text-base sm:text-lg font-black text-cyan-200">
-                  🔷 Luật Cờ Nối Đảo Hex 7×7
-                </h3>
-                <button
-                  type="button"
-                  onClick={() => setShowRules(false)}
-                  className="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center cursor-pointer"
-                >
-                  <X className="w-4 h-4" />
-                </button>
-              </div>
-              <ul className="space-y-1.5 text-xs sm:text-sm text-slate-200 list-disc pl-4">
-                <li>
-                  Hai người luân phiên đặt 1 viên đá màu của mình vào bất kỳ ô lục giác trống nào trên bàn <strong>7×7</strong>.
-                </li>
-                <li>
-                  <strong className="text-rose-300">Quân Đỏ (Người 1):</strong> tạo chuỗi liên tiếp nối <strong>Bờ Trên ↔ Bờ Dưới</strong>.
-                </li>
-                <li>
-                  <strong className="text-cyan-300">Quân Xanh (Người 2):</strong> tạo chuỗi liên tiếp nối <strong>Bờ Trái ↔ Bờ Phải</strong>.
-                </li>
-                <li>
-                  Mỗi ô lục giác kết nối với đúng <strong>6 ô chung cạnh</strong> xung quanh. Theo định lý toán học Hex, bàn cờ <strong>KHÔNG BAO GIỜ HÒA</strong> — luôn có đúng một người nối được cầu chiến thắng!
-                </li>
-              </ul>
             </div>
           </div>
         )}

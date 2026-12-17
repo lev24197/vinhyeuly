@@ -44,6 +44,7 @@ import {
 } from '@couple-games/shared';
 import type { ConnectionStatus } from '../../transport/types';
 import { soundManager } from '../../utils/sound';
+import { openGameRulesGuide } from '../../utils/gameRulesEvent';
 import { buildInviteUrl } from '../../utils/storage';
 import { GameTable3DBackdrop } from '../../three';
 import { GraphicsQualityToggle } from '../shared/GraphicsQualityToggle';
@@ -183,7 +184,6 @@ export function PokerGame({
   const [chatTab, setChatTab] = useState<'chat' | 'logs'>('chat');
   const [chatText, setChatText] = useState('');
   const [unreadChat, setUnreadChat] = useState(0);
-  const [showRulesModal, setShowRulesModal] = useState(false);
   const [toastError, setToastError] = useState<string | null>(null);
   const [hintToast, setHintToast] = useState<string | null>(null);
   const [hintAction, setHintAction] = useState<PokerAction['type'] | null>(null);
@@ -297,17 +297,16 @@ export function PokerGame({
     };
   }, []);
 
-  // Escape closes Rules modal or Chat drawer cleanly
+  // Escape closes Chat drawer cleanly
   useEffect(() => {
-    if (!showRulesModal && !showChatDrawer) return;
+    if (!showChatDrawer) return;
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return;
-      if (showRulesModal) setShowRulesModal(false);
-      else if (showChatDrawer) setShowChatDrawer(false);
+      setShowChatDrawer(false);
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [showRulesModal, showChatDrawer]);
+  }, [showChatDrawer]);
 
   // On-demand Smart Advice — runs getNextPokerBotAction STRICTLY on button click (0 render-time AI!)
   const handleSmartHint = useCallback(() => {
@@ -639,10 +638,10 @@ export function PokerGame({
 
           <button
             type="button"
-            onClick={() => setShowRulesModal(true)}
+            onClick={() => openGameRulesGuide('poker')}
             className="p-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-emerald-100 transition cursor-pointer"
             title="Luật chơi Texas Hold'em"
-            aria-label="Mở luật chơi Poker Texas Hold'em"
+            aria-label="Mở bảng hướng dẫn luật chơi bằng hình ảnh và chữ"
           >
             <HelpCircle className="w-3.5 h-3.5" />
           </button>
@@ -1267,67 +1266,6 @@ export function PokerGame({
               </div>
             )}
           </aside>
-        </div>
-      )}
-
-      {/* Rules Modal — 10 Hand Rankings Cheat Sheet */}
-      {showRulesModal && (
-        <div
-          className="fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-3"
-          onClick={() => setShowRulesModal(false)}
-        >
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-label="Luật chơi Poker Texas Hold'em"
-            className="bg-[#08251B] text-white rounded-3xl max-w-md w-full max-h-[90dvh] overflow-y-auto p-4 sm:p-5 shadow-2xl border-2 border-amber-400/45 animate-pop-in space-y-2.5"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex items-center justify-between">
-              <h2 className="text-sm sm:text-base font-black text-amber-200">
-                ♠️ Luật Poker Texas Hold&apos;em
-              </h2>
-              <button
-                type="button"
-                aria-label="Đóng luật chơi Poker"
-                onClick={() => setShowRulesModal(false)}
-                className="p-1.5 rounded-xl bg-white/10 text-emerald-100 hover:bg-white/20 cursor-pointer"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-
-            <p className="text-xs font-semibold text-emerald-100/85">
-              Ghép 2 lá bài tẩy trên tay với 5 lá bài chung (Flop → Turn → River) tạo ra bộ 5 lá mạnh
-              nhất. Thứ tự từ mạnh tới yếu:
-            </p>
-
-            <div className="grid grid-cols-2 gap-1 text-[11px] font-bold">
-              <div className="px-2 py-1 rounded-lg bg-white/5">1. 👑 Sảnh Chúa (10-A đồng chất)</div>
-              <div className="px-2 py-1 rounded-lg bg-white/5">2. 🔥 Thùng Phá Sảnh</div>
-              <div className="px-2 py-1 rounded-lg bg-white/5">3. ⚡ Tứ Quý</div>
-              <div className="px-2 py-1 rounded-lg bg-white/5">4. 💎 Cù Lũ (3 + 2)</div>
-              <div className="px-2 py-1 rounded-lg bg-white/5">5. 🌊 Thùng (5 đồng chất)</div>
-              <div className="px-2 py-1 rounded-lg bg-white/5">6. ✨ Sảnh (5 liên tiếp)</div>
-              <div className="px-2 py-1 rounded-lg bg-white/5">7. 🔥 Sám Cô (3 lá giống)</div>
-              <div className="px-2 py-1 rounded-lg bg-white/5">8. ✨ Hai Đôi</div>
-              <div className="px-2 py-1 rounded-lg bg-white/5">9. ✨ Một Đôi</div>
-              <div className="px-2 py-1 rounded-lg bg-white/5">10. 🃏 Mậu Thầu (Lá cao)</div>
-            </div>
-
-            <p className="text-[11px] text-amber-200/80">
-              💖 Nếu hết xu khi chia ván mới, hệ thống tự động tiếp sức 1,000 xu để cả hai chơi vui
-              liên tục!
-            </p>
-
-            <button
-              type="button"
-              onClick={() => setShowRulesModal(false)}
-              className="w-full py-2 rounded-2xl bg-gradient-to-r from-amber-400 via-orange-500 to-rose-500 text-white font-black text-xs sm:text-sm cursor-pointer"
-            >
-              Vào bàn tố ngay!
-            </button>
-          </div>
         </div>
       )}
     </div>

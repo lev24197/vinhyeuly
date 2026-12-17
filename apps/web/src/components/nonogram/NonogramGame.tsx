@@ -38,6 +38,7 @@ import {
 } from 'lucide-react';
 import type { ConnectionStatus } from '../../transport/types';
 import { soundManager, triggerHaptic } from '../../utils/sound';
+import { openGameRulesGuide } from '../../utils/gameRulesEvent';
 import { GameChromeV3 } from '../shared';
 
 export interface NonogramGameProps {
@@ -99,7 +100,6 @@ export function NonogramGame({
   const [toolMode, setToolMode] = useState<NonogramToggleMode>('fill');
   const [errorToast, setErrorToast] = useState<string | null>(null);
   const [revealBanner, setRevealBanner] = useState<NonogramSolvedArtwork | null>(null);
-  const [showRules, setShowRules] = useState(false);
   const [showChat, setShowChat] = useState(false);
   const [chatInput, setChatInput] = useState('');
   const [isFullscreen, setIsFullscreen] = useState(false);
@@ -257,7 +257,7 @@ export function NonogramGame({
   // Keyboard shortcuts: F = Fill, X = Mark, H = Hint
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if (showChat || showRules || !canInteract) return;
+      if (showChat || !canInteract) return;
       const target = e.target as HTMLElement | null;
       if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA')) return;
       const k = e.key.toLowerCase();
@@ -271,7 +271,7 @@ export function NonogramGame({
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [showChat, showRules, canInteract, handleUseHint]);
+  }, [showChat, canInteract, handleUseHint]);
 
   const toggleFullscreen = async () => {
     try {
@@ -360,10 +360,10 @@ export function NonogramGame({
           )}
           <button
             type="button"
-            onClick={() => setShowRules(true)}
+            onClick={() => openGameRulesGuide('nonogram')}
             className="h-7 w-7 rounded-lg bg-white/10 hover:bg-white/20 text-white border border-white/15 flex items-center justify-center transition-colors cursor-pointer"
-            title="Luật chơi"
-            aria-label="Luật chơi"
+            title="Luật chơi Nonogram 5×5 (Hình ảnh & Chữ)"
+            aria-label="Mở bảng hướng dẫn luật chơi bằng hình ảnh và chữ"
           >
             <HelpCircle className="w-3.5 h-3.5" />
           </button>
@@ -827,56 +827,6 @@ export function NonogramGame({
       {errorToast && (
         <div className="fixed bottom-12 left-1/2 -translate-x-1/2 z-50 px-4 py-1.5 rounded-full bg-slate-900 text-white text-xs sm:text-sm font-bold shadow-lg">
           {errorToast}
-        </div>
-      )}
-
-      {/* RULES MODAL (ZERO BACKDROP-BLUR) */}
-      {showRules && (
-        <div className="fixed inset-0 z-50 bg-slate-900/55 flex items-center justify-center p-3">
-          <div className="w-full max-w-md rounded-2xl bg-white border-2 border-rose-200 p-4 shadow-2xl space-y-3">
-            <div className="flex items-center justify-between">
-              <h3 className="font-black text-base text-slate-900 flex items-center gap-1.5">
-                <span>🖼️</span>
-                <span>Luật chơi Tranh Mật Mã Nonogram 5×5</span>
-              </h3>
-              <button
-                type="button"
-                onClick={() => setShowRules(false)}
-                className="p-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 cursor-pointer"
-                aria-label="Đóng"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-            <ul className="space-y-1.5 text-xs sm:text-sm text-slate-700 font-medium list-disc pl-5">
-              <li>
-                Các con số ở đầu mỗi hàng và cột cho biết độ dài các nhóm ô tô liên tiếp (ví dụ:{' '}
-                <strong>2 2</strong> nghĩa là có 2 ô tô, cách ít nhất 1 ô trống, rồi 2 ô tô).
-              </li>
-              <li>
-                Khi một hàng hoặc cột khớp hoàn toàn mật mã, ô số sẽ tự động đổi sang{' '}
-                <strong className="text-emerald-700">màu xanh lá</strong>!
-              </li>
-              <li>
-                Dùng <strong>Tô ô</strong> để tô đen và <strong>Đánh X</strong> (hoặc chuột phải) để
-                loại trừ ô trống.
-              </li>
-              <li>
-                Giải đúng toàn bộ bức tranh sẽ tự động mở khóa tranh pixel + nhận ngay{' '}
-                <strong>+150đ</strong> (+30đ thưởng chuỗi)!
-              </li>
-              <li>
-                Cần trợ giúp? Bấm <strong>💡 Gợi ý (-15đ)</strong> để mở chính xác 1 ô!
-              </li>
-            </ul>
-            <button
-              type="button"
-              onClick={() => setShowRules(false)}
-              className="w-full py-2 rounded-xl bg-gradient-to-r from-rose-500 to-amber-500 text-white font-black text-sm cursor-pointer"
-            >
-              Hiểu rồi, giải tranh ngay!
-            </button>
-          </div>
         </div>
       )}
 

@@ -59,6 +59,7 @@ import { getCanvas2DMaxDpr } from '../../three/quality';
 import type { ConnectionStatus } from '../../transport/types';
 import { soundManager } from '../../utils/sound';
 import { buildInviteUrl } from '../../utils/storage';
+import { openGameRulesGuide } from '../../utils/gameRulesEvent';
 
 export interface MiniSoccerGameProps {
   snapshot: RoomSnapshot;
@@ -692,7 +693,6 @@ export function MiniSoccerGame({
   } | null>(null);
   const [canvasDims, setCanvasDims] = useState<{ w: number; h: number }>({ w: 600, h: 336 });
 
-  const [showRulesModal, setShowRulesModal] = useState(false);
   const [showChatDrawer, setShowChatDrawer] = useState(false);
   const [drawerTab, setDrawerTab] = useState<'chat' | 'logs'>('chat');
   const [chatText, setChatText] = useState('');
@@ -1356,9 +1356,10 @@ export function MiniSoccerGame({
           </button>
           <button
             type="button"
-            onClick={() => setShowRulesModal(true)}
+            onClick={() => openGameRulesGuide('minisoccer')}
+            title="Luật chơi (Hình ảnh & Chữ)"
             className="flex items-center justify-center rounded-lg bg-white/10 hover:bg-white/20 p-1.5 transition cursor-pointer"
-            aria-label="Luật chơi"
+            aria-label="Mở bảng hướng dẫn luật chơi bằng hình ảnh và chữ"
           >
             <HelpCircle className="w-3.5 h-3.5" />
           </button>
@@ -1552,31 +1553,6 @@ export function MiniSoccerGame({
           <div className="w-24 shrink-0" />
         )}
       </div>
-
-      {/* Rules Modal */}
-      {showRulesModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/75 p-3">
-          <div className="w-full max-w-md max-h-[90dvh] overflow-y-auto rounded-2xl bg-slate-900 border border-emerald-300/35 p-4 text-white shadow-2xl">
-            <div className="flex items-center justify-between mb-2">
-              <h3 className="text-base font-black text-emerald-300">⚽ Luật Chơi Bóng Đá Mini 60fps</h3>
-              <button
-                type="button"
-                onClick={() => setShowRulesModal(false)}
-                className="rounded-lg bg-white/10 hover:bg-white/20 p-1 cursor-pointer"
-                aria-label="Đóng"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-            <ul className="space-y-1.5 text-xs text-white/85 leading-relaxed">
-              <li>• Kéo ngón tay trực tiếp trên sân (hỗ trợ <strong>2 ngón cùng lúc</strong> khi chơi chung 1 điện thoại!) hoặc dùng <strong>WASD / Phím mũi tên</strong> để di chuyển cầu thủ.</li>
-              <li>• Bấm nút <strong className="text-amber-300">⚡ Sút Mạnh!</strong> (hoặc phím <strong>Space</strong>) để tăng tốc lướt và tung cú sút trái phá vào khung thành đối phương!</li>
-              <li>• Nhặt vật phẩm <strong className="text-pink-300">💖 Tăng Tốc</strong> xuất hiện giữa sân để nhận +32% tốc độ chạy trong 5.5 giây!</li>
-              <li>• Ai ghi đủ <strong>{state.settings.targetScore} bàn</strong> trước (hoặc dẫn tỉ số khi hết <strong>{formatMatchClock(state.settings.matchDurationSec)}</strong>) sẽ vô địch!</li>
-            </ul>
-          </div>
-        </div>
-      )}
 
       {/* Chat & Logs Drawer */}
       {showChatDrawer && (

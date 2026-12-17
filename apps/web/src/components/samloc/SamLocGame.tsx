@@ -53,6 +53,7 @@ import {
 import type { ConnectionStatus } from '../../transport/types';
 import { GameTable3DBackdrop } from '../../three';
 import { soundManager } from '../../utils/sound';
+import { openGameRulesGuide } from '../../utils/gameRulesEvent';
 import { buildInviteUrl } from '../../utils/storage';
 import { GraphicsQualityToggle } from '../shared';
 
@@ -248,7 +249,6 @@ export function SamLocGame({
   const [sortMode, setSortMode] = useState<'value' | 'suit' | 'groups'>('value');
   const [hintToast, setHintToast] = useState<string | null>(null);
   const [comboRibbon, setComboRibbon] = useState<{ id: string; text: string } | null>(null);
-  const [showRulesModal, setShowRulesModal] = useState(false);
   const [showChatDrawer, setShowChatDrawer] = useState(false);
   const [chatTab, setChatTab] = useState<'chat' | 'logs'>('chat');
   const [chatInput, setChatInput] = useState('');
@@ -594,14 +594,10 @@ export function SamLocGame({
     hintTimerRef.current = setTimeout(() => setHintToast(null), 3400);
   }, [isMyPlayTurn, isMySamTurn, state, actingPlayerId]);
 
-  // Desktop keyboard shortcuts & Escape modal/drawer dismissal
+  // Desktop keyboard shortcuts & Escape drawer dismissal
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
-        if (showRulesModal) {
-          setShowRulesModal(false);
-          return;
-        }
         if (showChatDrawer) {
           setShowChatDrawer(false);
           return;
@@ -613,14 +609,14 @@ export function SamLocGame({
       }
       const target = e.target as HTMLElement | null;
       if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA')) return;
-      if (showRulesModal || showChatDrawer) return;
+      if (showChatDrawer) return;
       if (e.key === 'Enter' && selectionStatus.canPlay && selectedIds.length > 0) {
         handlePlaySelected();
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [showRulesModal, showChatDrawer, selectedIds.length, selectionStatus.canPlay, handlePlaySelected]);
+  }, [showChatDrawer, selectedIds.length, selectionStatus.canPlay, handlePlaySelected]);
 
   const handleToggleFullscreen = async () => {
     try {
@@ -745,9 +741,9 @@ export function SamLocGame({
 
           <button
             type="button"
-            onClick={() => setShowRulesModal(true)}
+            onClick={() => openGameRulesGuide('samloc')}
             title="Luật Sâm Lốc"
-            aria-label="Mở luật chơi Sâm Lốc"
+            aria-label="Mở bảng hướng dẫn luật chơi bằng hình ảnh và chữ"
             className="p-1.5 rounded-lg bg-white border border-rose-200 text-slate-600 hover:bg-rose-50 transition cursor-pointer"
           >
             <HelpCircle className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
@@ -1540,53 +1536,6 @@ export function SamLocGame({
                 Thoát
               </button>
             </div>
-          </div>
-        </div>
-      )}
-
-      {/* QUICK RULES MODAL */}
-      {showRulesModal && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label="Luật chơi Sâm Lốc Chuẩn Miền Bắc"
-          className="fixed inset-0 z-50 bg-[#2D1B2E]/65 flex items-center justify-center p-3"
-          onClick={() => setShowRulesModal(false)}
-        >
-          <div
-            onClick={(e) => e.stopPropagation()}
-            className="bg-white rounded-3xl max-w-lg w-full max-h-[92dvh] overflow-y-auto p-5 shadow-2xl border-2 border-rose-200 space-y-3 animate-pop-in"
-          >
-            <div className="flex items-center justify-between">
-              <h3 className="font-black text-base sm:text-lg text-[#2D1B2E]">
-                📖 Luật Sâm Lốc Chuẩn Miền Bắc
-              </h3>
-              <button
-                type="button"
-                onClick={() => setShowRulesModal(false)}
-                aria-label="Đóng luật chơi Sâm Lốc"
-                className="p-1.5 rounded-xl hover:bg-rose-50 cursor-pointer"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-            <ul className="text-xs sm:text-sm font-semibold text-slate-600 space-y-2 leading-relaxed list-disc pl-5">
-              <li>
-                <strong>10 lá tốc độ — Chỉ so số, không so chất</strong>: Thứ tự <strong>3 &lt; 4..K &lt; A &lt; 2</strong>. Phải chặn bằng lá/bộ lớn số hơn (ví dụ 4♠ chặn được 3♥, nhưng 3♥ <em>không</em> chặn được 3♠!).
-              </li>
-              <li>
-                <strong>Bộ hợp lệ &amp; Sảnh thấp</strong>: Lẻ, Đôi, Sám, Tứ quý, và Sảnh ≥ 3 lá liên tiếp — hỗ trợ cả <strong>A-2-3</strong> (nhỏ nhất) và <strong>2-3-4</strong>! Tứ quý chặt được 1 lá 2 (Heo).
-              </li>
-              <li>
-                <strong>⚡ Báo Sâm (Cược x2)</strong>: Đầu ván ai tự tin đánh hết 10 lá không ai chặn nổi có thể hô <strong>Báo Sâm</strong> để đi trước (+6 điểm). Nhưng nếu bị bất kỳ ai chặn được → <strong>💥 Đền Sâm</strong> ngay lập tức!
-              </li>
-              <li>
-                <strong>🚨 Báo 1 Lá &amp; 🐷 Thối 2</strong>: Khi còn đúng 1 lá sẽ phát tín hiệu Báo 1 Lá để cả bàn chặn. Tránh giữ Heo (2) làm lá cuối kẻo dính Thối 2!
-              </li>
-              <li>
-                <strong>👑 Tới Trắng (+6 điểm)</strong>: Sảnh 10 lá, Tứ quý 2, 10 lá Đồng Màu (cùng đỏ hoặc cùng đen), hoặc 5 Đôi!
-              </li>
-            </ul>
           </div>
         </div>
       )}

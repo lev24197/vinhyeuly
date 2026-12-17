@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import confetti from 'canvas-confetti';
+import { openGameRulesGuide } from '../../utils/gameRulesEvent';
 import {
   BAUCUA_SYMBOLS,
   REACTION_EMOJIS,
@@ -111,7 +112,6 @@ export function BauCuaGame({
     key: number;
   } | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
-  const [showRulesModal, setShowRulesModal] = useState(false);
   const [showChatDrawer, setShowChatDrawer] = useState(false);
   const [drawerTab, setDrawerTab] = useState<'chat' | 'logs'>('chat');
   const [chatText, setChatText] = useState('');
@@ -161,19 +161,18 @@ export function BauCuaGame({
     clearCopyTimer();
   }, []);
 
-  // Dismiss rules modal or chat drawer cleanly on Escape
+  // Dismiss chat drawer cleanly on Escape
   useEffect(() => {
-    if (!showRulesModal && !showChatDrawer) return;
+    if (!showChatDrawer) return;
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         e.preventDefault();
-        if (showRulesModal) setShowRulesModal(false);
-        else if (showChatDrawer) setShowChatDrawer(false);
+        setShowChatDrawer(false);
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [showRulesModal, showChatDrawer]);
+  }, [showChatDrawer]);
 
   // Ensure spinning & callout ribbons stop cleanly whenever a fresh betting round begins
   useEffect(() => {
@@ -552,10 +551,10 @@ export function BauCuaGame({
           </button>
           <button
             type="button"
-            onClick={() => setShowRulesModal(true)}
+            onClick={() => openGameRulesGuide('baucua')}
             className="flex items-center justify-center rounded-lg bg-white/10 hover:bg-white/20 p-1.5 transition cursor-pointer"
-            aria-label="Luật chơi"
-            title="Luật chơi"
+            aria-label="Mở bảng hướng dẫn luật chơi bằng hình ảnh và chữ"
+            title="Luật chơi (Hình ảnh & Chữ)"
           >
             <HelpCircle className="w-3.5 h-3.5" />
           </button>
@@ -1005,39 +1004,6 @@ export function BauCuaGame({
           )}
         </aside>
       </div>
-
-      {/* Rules Modal (fixed z-50 so never clipped at 390px height) */}
-      {showRulesModal && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/82 p-3"
-          role="dialog"
-          aria-modal="true"
-          aria-label="Luật Chơi Bầu Cua Tôm Cá 3D"
-          onClick={(e) => {
-            if (e.target === e.currentTarget) setShowRulesModal(false);
-          }}
-        >
-          <div className="w-full max-w-md max-h-[92dvh] overflow-y-auto rounded-2xl bg-slate-900 border border-amber-300/30 p-4 text-white shadow-2xl">
-            <div className="flex items-center justify-between mb-2">
-              <h3 className="text-base font-black text-amber-300">🦀 Luật Chơi Bầu Cua Tôm Cá 3D</h3>
-              <button
-                type="button"
-                onClick={() => setShowRulesModal(false)}
-                className="rounded-lg bg-white/10 hover:bg-white/20 p-1 cursor-pointer"
-                aria-label="Đóng luật chơi Bầu Cua"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-            <ul className="space-y-1.5 text-xs text-white/85 leading-relaxed">
-              <li>• Chọn mức cược (<strong className="text-amber-300">10 / 50 / 100 / 250 Xu</strong>) rồi chạm vào 6 cửa: 🍈 Bầu, 🦀 Cua, 🦐 Tôm, 🐟 Cá, 🐓 Gà, 🦌 Nai.</li>
-              <li>• Nhấn <strong className="text-amber-300">Lắc Bát!</strong> để tung 3 viên xúc xắc Bầu Cua 3D.</li>
-              <li>• Cửa bạn đặt xuất hiện <strong>1 mặt → ×1</strong>, <strong>2 mặt → ×2</strong>, <strong>3 mặt (Tam Cùng) → ×3</strong> tiền cược + hoàn vốn!</li>
-              <li>• Hết Xu ở cuối ván sẽ được hệ thống tự động tiếp sức 1.000 Xu vui chơi thoải mái!</li>
-            </ul>
-          </div>
-        </div>
-      )}
 
       {/* Chat & Log Slide-Over Drawer */}
       {showChatDrawer && (

@@ -60,6 +60,7 @@ import { getCanvas2DMaxDpr } from '../../three/quality';
 import type { ConnectionStatus } from '../../transport/types';
 import { soundManager } from '../../utils/sound';
 import { buildInviteUrl } from '../../utils/storage';
+import { openGameRulesGuide } from '../../utils/gameRulesEvent';
 
 export interface BasketballGameProps {
   snapshot: RoomSnapshot;
@@ -598,7 +599,6 @@ export function BasketballGame({
     oppSwishes: 0,
   });
 
-  const [showRules, setShowRules] = useState(false);
   const [showDrawer, setShowDrawer] = useState(false);
   const [drawerTab, setDrawerTab] = useState<'chat' | 'logs'>('chat');
   const [chatText, setChatText] = useState('');
@@ -1284,9 +1284,9 @@ export function BasketballGame({
           </button>
           <button
             type="button"
-            onClick={() => setShowRules(true)}
-            title="Luật chơi Ném Bóng Rổ Đôi"
-            aria-label="Luật chơi Ném Bóng Rổ Đôi"
+            onClick={() => openGameRulesGuide('basketball')}
+            title="Luật chơi (Hình ảnh & Chữ)"
+            aria-label="Mở bảng hướng dẫn luật chơi bằng hình ảnh và chữ"
             className="flex items-center justify-center w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 text-white"
           >
             <HelpCircle className="w-3.5 h-3.5" />
@@ -1580,51 +1580,6 @@ export function BasketballGame({
           </div>
         )}
       </div>
-
-      {/* RULES MODAL */}
-      {showRules && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-4"
-          onClick={() => setShowRules(false)}
-        >
-          <div
-            className="w-full max-w-md rounded-2xl bg-slate-900 border border-amber-400/40 p-4 text-white shadow-2xl max-h-[88dvh] overflow-y-auto"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex items-center justify-between border-b border-white/10 pb-2 mb-3">
-              <h3 className="text-base font-black text-amber-200">
-                🏀 Luật Chơi Ném Bóng Rổ Đôi 60fps
-              </h3>
-              <button
-                type="button"
-                onClick={() => setShowRules(false)}
-                aria-label="Đóng luật chơi"
-                className="w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-            <ul className="space-y-2 text-xs sm:text-sm text-slate-200 leading-relaxed">
-              <li>
-                <strong className="text-amber-300">1. Thi ném rổ {durationSec} giây:</strong> Kéo
-                ngược trực tiếp trên sân để căn đường parabol chuẩn xác rồi thả tay ném, hoặc bấm{' '}
-                <strong>🎯 Ném Gợi Ý</strong> (phím <strong>Space</strong>) để ném cầu vồng cực
-                ngọt!
-              </li>
-              <li>
-                <strong className="text-orange-300">2. Bảng điểm:</strong> Bóng đập vành/bảng vào rổ{' '}
-                <strong>+2đ</strong>, ném gọn không chạm vành <strong>🔥 SWISH +3đ</strong>!
-              </li>
-              <li>
-                <strong className="text-yellow-300">3. ⭐ MONEY BALL ×2:</strong> Cứ mỗi quả thứ 5
-                là Bóng Vàng nhân đôi điểm (<strong>+4đ</strong> thường / <strong>+6đ</strong>{' '}
-                Swish)! Khi đạt chuỗi <strong>🔥 3 quả liên tiếp</strong>, rổ bắt đầu di chuyển
-                thử thách cực đã!
-              </li>
-            </ul>
-          </div>
-        </div>
-      )}
 
       {/* CHAT & LOGS SLIDE-OVER DRAWER */}
       {showDrawer && (

@@ -44,6 +44,7 @@ import { Board3DStage, type Board3DPiece } from '../../three';
 import { GameChromeV3 } from '../shared';
 import { soundManager } from '../../utils/sound';
 import { buildInviteUrl } from '../../utils/storage';
+import { openGameRulesGuide } from '../../utils/gameRulesEvent';
 
 export interface ChessGameProps {
   snapshot: RoomSnapshot;
@@ -192,7 +193,6 @@ export function ChessGame({
   } | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const [showRules, setShowRules] = useState(false);
   const [showChat, setShowChat] = useState(false);
   const [chatText, setChatText] = useState('');
   const [copiedInvite, setCopiedInvite] = useState(false);
@@ -577,10 +577,6 @@ export function ChessGame({
           setPendingPromotion(null);
           return;
         }
-        if (showRules) {
-          setShowRules(false);
-          return;
-        }
         if (showChat) {
           setShowChat(false);
           return;
@@ -603,7 +599,7 @@ export function ChessGame({
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [busy, handleRequestHint, isGameOver, isMyTurn, pendingPromotion, selectedCell, showChat, showRules, tacticalHint]);
+  }, [busy, handleRequestHint, isGameOver, isMyTurn, pendingPromotion, selectedCell, showChat, tacticalHint]);
 
   return (
     <GameChromeV3
@@ -704,10 +700,10 @@ export function ChessGame({
           </button>
           <button
             type="button"
-            onClick={() => setShowRules(true)}
+            onClick={() => openGameRulesGuide('chess')}
             className="h-7 w-7 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 flex items-center justify-center transition cursor-pointer"
-            title="Luật Cờ Vua"
-            aria-label="Luật Cờ Vua 3D"
+            title="Luật Cờ Vua (Hình ảnh & Chữ)"
+            aria-label="Mở bảng hướng dẫn luật chơi bằng hình ảnh và chữ"
           >
             <HelpCircle className="w-3.5 h-3.5 text-amber-200" />
           </button>
@@ -1185,40 +1181,6 @@ export function ChessGame({
               <Send className="w-3.5 h-3.5" />
             </button>
           </form>
-        </div>
-      )}
-
-      {/* Rules Modal */}
-      {showRules && (
-        <div
-          className="fixed inset-0 z-50 bg-slate-950/80 flex items-center justify-center p-4"
-          onClick={() => setShowRules(false)}
-        >
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-label="Luật Cờ Vua 3D Hoàng Gia"
-            className="bg-slate-900/95 rounded-2xl max-w-md w-full max-h-[90dvh] overflow-y-auto p-4 border border-amber-300/40 shadow-2xl space-y-2.5 text-xs text-white/90"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex items-center justify-between">
-              <h3 className="text-sm font-black text-amber-200">♟️ Luật Cờ Vua 3D Hoàng Gia</h3>
-              <button
-                type="button"
-                onClick={() => setShowRules(false)}
-                aria-label="Đóng luật Cờ Vua"
-                className="p-1 rounded-lg hover:bg-white/15 cursor-pointer"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-            <ul className="space-y-1.5 list-disc pl-4 leading-relaxed">
-              <li>Quân Trắng đi trước. Chạm quân cờ để xem các ô hợp lệ phát sáng màu ngọc lục bảo.</li>
-              <li>Hỗ trợ đầy đủ luật FIDE: <b>Nhập thành</b> (di chuyển Vua 2 ô), <b>Bắt Tốt qua đường</b> (En Passant), và <b>Phong Cấp</b> khi Tốt đi đến hàng cuối.</li>
-              <li><b>Chiếu bí</b> đối thủ để giành chiến thắng. Hết nước đi hợp lệ (Stalemate), 50 nước không ăn quân, hoặc thiếu quân sẽ hòa cờ.</li>
-              <li>Nhấn nút <b>3D / 2D</b> trên thanh HUD để chuyển đổi tức thì giữa bàn cờ Three.js 3D và bản 2D sắc nét!</li>
-            </ul>
-          </div>
         </div>
       )}
     </GameChromeV3>

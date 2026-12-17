@@ -39,6 +39,7 @@ import {
 import type { ConnectionStatus } from '../../transport/types';
 import { GameChromeV3, PlayingCardV3 } from '../shared';
 import { soundManager } from '../../utils/sound';
+import { openGameRulesGuide } from '../../utils/gameRulesEvent';
 import { buildInviteUrl } from '../../utils/storage';
 
 export interface BlackjackGameProps {
@@ -113,7 +114,6 @@ export function BlackjackGame({
     text: string;
     tone: 'gold' | 'rose' | 'indigo';
   } | null>(null);
-  const [showRules, setShowRules] = useState(false);
   const [showChat, setShowChat] = useState(false);
   const [chatText, setChatText] = useState('');
   const [copiedInvite, setCopiedInvite] = useState(false);
@@ -261,19 +261,17 @@ export function BlackjackGame({
     };
   }, []);
 
-  // Escape key dismissal for Rules modal and Chat drawer
+  // Escape key dismissal for Chat drawer
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return;
-      if (showRules) {
-        setShowRules(false);
-      } else if (showChat) {
+      if (showChat) {
         setShowChat(false);
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [showRules, showChat]);
+  }, [showChat]);
 
   // On-Demand Basic Strategy Advice — runs getNextBlackjackBotAction STRICTLY on tap (0 render-time AI!)
   const handleSmartHint = useCallback(() => {
@@ -495,9 +493,9 @@ export function BlackjackGame({
           </button>
           <button
             type="button"
-            onClick={() => setShowRules(true)}
+            onClick={() => openGameRulesGuide('blackjack')}
             title="Luật chơi Blackjack 21"
-            aria-label="Mở luật chơi Blackjack 21"
+            aria-label="Mở bảng hướng dẫn luật chơi bằng hình ảnh và chữ"
             className="h-7 w-7 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 flex items-center justify-center transition cursor-pointer"
           >
             <HelpCircle className="w-3.5 h-3.5 text-amber-200" />
@@ -1164,42 +1162,6 @@ export function BlackjackGame({
               <Send className="w-3.5 h-3.5" />
             </button>
           </form>
-        </div>
-      )}
-
-      {/* Rules Modal */}
-      {showRules && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label="Luật chơi Blackjack 21 Casino"
-          className="fixed inset-0 z-50 bg-slate-950/85 flex items-center justify-center p-4"
-          onClick={() => setShowRules(false)}
-        >
-          <div
-            className="bg-slate-950/96 rounded-2xl max-w-md w-full max-h-[92dvh] overflow-y-auto p-4 border border-amber-300/40 shadow-2xl space-y-2.5 text-xs text-white/90"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex items-center justify-between">
-              <h3 className="text-sm font-black text-amber-200">♠️ Luật Blackjack 21 Casino</h3>
-              <button
-                type="button"
-                onClick={() => setShowRules(false)}
-                aria-label="Đóng luật chơi Blackjack 21"
-                className="p-1 rounded-lg hover:bg-white/15 cursor-pointer"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-            <ul className="space-y-1.5 list-disc pl-4 leading-relaxed">
-              <li>Mục tiêu: Đạt tổng điểm gần <b>21</b> hơn Nhà Cái mà không vượt quá 21 (Quắc).</li>
-              <li><b>Blackjack tự nhiên</b> (Át + 10/J/Q/K ngay 2 lá đầu) trả thưởng <b>3:2</b>!</li>
-              <li><b>Nhân Đôi (Double ×2)</b>: Tăng gấp đôi tiền cược, rút thêm đúng 1 lá và tự động dừng.</li>
-              <li><b>Tách Bài (Split)</b>: Khi 2 lá đầu bằng giá trị, tách thành 2 tay riêng biệt để đấu độc lập!</li>
-              <li><b>Bảo Hiểm (Insurance)</b>: Khi Nhà Cái lật lá Át, có thể đặt nửa cược (trả 2:1 nếu Nhà Cái có Blackjack).</li>
-              <li>Hết xu sẽ được tự động nạp lại 1000 Xu miễn phí ở ván tiếp theo!</li>
-            </ul>
-          </div>
         </div>
       )}
     </GameChromeV3>

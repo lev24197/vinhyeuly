@@ -54,6 +54,7 @@ import { getCanvas2DMaxDpr } from '../../three/quality';
 import type { ConnectionStatus } from '../../transport/types';
 import { soundManager } from '../../utils/sound';
 import { buildInviteUrl } from '../../utils/storage';
+import { openGameRulesGuide } from '../../utils/gameRulesEvent';
 
 export interface BrickBreakerGameProps {
   snapshot: RoomSnapshot;
@@ -383,7 +384,6 @@ export function BrickBreakerGame({
     oppLives: 3,
   });
 
-  const [showRules, setShowRules] = useState(false);
   const [showDrawer, setShowDrawer] = useState(false);
   const [drawerTab, setDrawerTab] = useState<'chat' | 'logs'>('chat');
   const [chatText, setChatText] = useState('');
@@ -1131,9 +1131,9 @@ export function BrickBreakerGame({
           </button>
           <button
             type="button"
-            onClick={() => setShowRules(true)}
-            title="Luật chơi Phá Gạch Neon"
-            aria-label="Luật chơi Phá Gạch Neon"
+            onClick={() => openGameRulesGuide('brickbreaker')}
+            title="Luật chơi (Hình ảnh & Chữ)"
+            aria-label="Mở bảng hướng dẫn luật chơi bằng hình ảnh và chữ"
             className="flex items-center justify-center w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 text-white"
           >
             <HelpCircle className="w-3.5 h-3.5" />
@@ -1472,54 +1472,6 @@ export function BrickBreakerGame({
           </div>
         )}
       </div>
-
-      {/* RULES MODAL */}
-      {showRules && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-4"
-          onClick={() => setShowRules(false)}
-        >
-          <div
-            className="w-full max-w-md rounded-2xl bg-slate-900 border border-cyan-400/35 p-4 text-white shadow-2xl max-h-[88dvh] overflow-y-auto"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex items-center justify-between border-b border-white/10 pb-2 mb-3">
-              <h3 className="text-base font-black text-cyan-200">
-                💥 Luật Chơi Phá Gạch Neon 60fps
-              </h3>
-              <button
-                type="button"
-                onClick={() => setShowRules(false)}
-                aria-label="Đóng luật chơi"
-                className="w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-            <ul className="space-y-2 text-xs sm:text-sm text-slate-200 leading-relaxed">
-              <li>
-                <strong className="text-cyan-300">1. Đua điểm BO3:</strong> Chạm mốc{' '}
-                <strong>{targetScore} điểm</strong> trước (hoặc trụ vững hơn khi đối thủ hết 3 mạng
-                bóng) để thắng 1 ván. Chạm <strong>{state.settings.targetWins} ván</strong> vô địch!
-              </li>
-              <li>
-                <strong className="text-rose-300">2. Gạch Thép &amp; Gạch Tim:</strong> Gạch viền
-                bạc cần 2 cú đánh (+45đ), phá sạch toàn bộ tường gạch 6×8 thưởng ngay{' '}
-                <strong>+200 điểm</strong>!
-              </li>
-              <li>
-                <strong className="text-amber-300">3. Vật phẩm rơi:</strong> Hứng{' '}
-                <strong>×3 Bóng</strong> nhân ba bóng neon, <strong>↔ Thanh Dài</strong> mở rộng
-                thanh đỡ 10 giây, và <strong>💖 Tim Thưởng</strong> (+50đ + hồi mạng)!
-              </li>
-              <li>
-                <strong className="text-emerald-300">4. Điều khiển mượt:</strong> Kéo ngón tay trực
-                tiếp trên sân, bấm <strong>◀ / ▶</strong>, hoặc dùng <strong>← → / A D + Space</strong>!
-              </li>
-            </ul>
-          </div>
-        </div>
-      )}
 
       {/* CHAT & LOGS SLIDE-OVER DRAWER */}
       {showDrawer && (

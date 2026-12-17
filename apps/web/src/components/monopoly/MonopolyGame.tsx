@@ -24,11 +24,11 @@ import {
   Users,
   Volume2,
   VolumeX,
-  X,
 } from 'lucide-react';
 import type { ConnectionStatus } from '../../transport/types';
 import { soundManager } from '../../utils/sound';
 import { buildInviteUrl } from '../../utils/storage';
+import { openGameRulesGuide } from '../../utils/gameRulesEvent';
 import { FullscreenButton, LandscapeGuard } from '../LandscapeGuard';
 import { DiceRoller3D, GameTable3DBackdrop } from '../../three';
 import { CoupleEmoteWheel } from '../shared';
@@ -78,7 +78,6 @@ export function MonopolyGame({
   const [selectedTile, setSelectedTile] = useState<number | null>(null);
   const [showTradeModal, setShowTradeModal] = useState(false);
   const [showManageModal, setShowManageModal] = useState(false);
-  const [showRulesModal, setShowRulesModal] = useState(false);
   const [mobileRailTab, setMobileRailTab] = useState<'players' | 'chat'>('players');
   const [unreadChatCount, setUnreadChatCount] = useState(0);
   const [musicEnabled, setMusicEnabled] = useState(() => soundManager.isMusicEnabled());
@@ -504,8 +503,9 @@ export function MonopolyGame({
 
             <button
               type="button"
-              onClick={() => setShowRulesModal(true)}
-              title="Hướng dẫn luật chơi"
+              onClick={() => openGameRulesGuide('monopoly')}
+              title="Hướng dẫn luật chơi (Hình ảnh & Chữ)"
+              aria-label="Mở bảng hướng dẫn luật chơi bằng hình ảnh và chữ"
               className="p-1.5 sm:p-2 rounded-xl bg-white border border-rose-200 text-slate-600 hover:bg-rose-50 transition cursor-pointer"
             >
               <HelpCircle className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
@@ -788,52 +788,6 @@ export function MonopolyGame({
           }}
           onLeave={onLeave}
         />
-      )}
-
-      {/* Quick Rules Modal */}
-      {showRulesModal && (
-        <div
-          className="fixed inset-0 z-50 bg-[#2D1B2E]/70 flex items-center justify-center p-3 sm:p-4"
-          onClick={() => setShowRulesModal(false)}
-        >
-          <div
-            onClick={(e) => e.stopPropagation()}
-            className="bg-white rounded-3xl max-w-lg w-full max-h-[88dvh] overflow-y-auto p-5 sm:p-6 shadow-2xl border-2 border-rose-200 space-y-3 sm:space-y-4 animate-pop-in"
-          >
-            <div className="flex items-center justify-between">
-              <h3 className="font-black text-base sm:text-lg text-[#2D1B2E]">
-                📖 Luật Cờ Tỷ Phú Nhanh
-              </h3>
-              <button
-                type="button"
-                onClick={() => setShowRulesModal(false)}
-                className="p-1.5 rounded-xl hover:bg-rose-50 cursor-pointer"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-            <ul className="text-xs sm:text-sm font-semibold text-slate-600 space-y-2 leading-relaxed list-disc pl-5">
-              <li>
-                <strong>Khởi Hành (+200 Xu)</strong>: Mỗi vòng đi qua ô Khởi Hành nhận thưởng 200 Xu.
-              </li>
-              <li>
-                <strong>Tung đôi</strong>: Được tung thêm lượt! Nhưng tung đôi 3 lần liên tiếp sẽ ra Đảo Hoang.
-              </li>
-              <li>
-                <strong>Mua & Đấu giá</strong>: Dừng ở đất trống có thể mua ngay hoặc mở phiên đấu giá cho mọi người tranh mua.
-              </li>
-              <li>
-                <strong>Xây nhà & Khách sạn</strong>: Sở hữu trọn bộ cùng màu được nhân đôi tiền thuê và mở khóa xây nhà (phải xây đều nhau giữa các ô cùng màu). Bấm trực tiếp vào bất kỳ ô nào trên bàn cờ để xem giá thuê & xây nhà!
-              </li>
-              <li>
-                <strong>Thế chấp & Giao dịch</strong>: Bấm nút <em>Đất & Nhà</em> để cầm cố xoay vốn khi kẹt tiền, hoặc <em>Giao dịch</em> để thương lượng đổi đất cùng người thương.
-              </li>
-              <li>
-                <strong>Đảo Hoang</strong>: Rời đảo bằng cách tung ra đôi, dùng Thẻ Miễn Phí, hoặc trả 50 Xu.
-              </li>
-            </ul>
-          </div>
-        </div>
       )}
     </div>
   );

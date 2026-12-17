@@ -50,6 +50,7 @@ import {
 import type { ConnectionStatus } from '../../transport/types';
 import { GameTable3DBackdrop } from '../../three';
 import { soundManager } from '../../utils/sound';
+import { openGameRulesGuide } from '../../utils/gameRulesEvent';
 import { buildInviteUrl } from '../../utils/storage';
 import { GraphicsQualityToggle } from '../shared';
 
@@ -252,7 +253,6 @@ export function XiDachGame({
   const amIDealer = actingIdx === state.dealerIndex;
 
   const [selectedBet, setSelectedBet] = useState<number>(state.settings.defaultBet);
-  const [showRulesModal, setShowRulesModal] = useState(false);
   const [showChatDrawer, setShowChatDrawer] = useState(false);
   const [chatTab, setChatTab] = useState<'chat' | 'logs'>('chat');
   const [chatInput, setChatInput] = useState('');
@@ -453,17 +453,16 @@ export function XiDachGame({
     };
   }, []);
 
-  // Escape closes Rules modal or Chat drawer cleanly
+  // Escape closes Chat drawer cleanly
   useEffect(() => {
-    if (!showRulesModal && !showChatDrawer) return;
+    if (!showChatDrawer) return;
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return;
-      if (showRulesModal) setShowRulesModal(false);
-      else if (showChatDrawer) setShowChatDrawer(false);
+      setShowChatDrawer(false);
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [showRulesModal, showChatDrawer]);
+  }, [showChatDrawer]);
 
   const canStandNow = useMemo(
     () => canXiDachPlayerStand(actingPlayer.hand, amIDealer),
@@ -821,9 +820,9 @@ export function XiDachGame({
 
           <button
             type="button"
-            onClick={() => setShowRulesModal(true)}
+            onClick={() => openGameRulesGuide('xidach')}
             title="Luật Xì Dách"
-            aria-label="Mở luật chơi Xì Dách Việt Nam"
+            aria-label="Mở bảng hướng dẫn luật chơi bằng hình ảnh và chữ"
             className="p-1.5 rounded-lg bg-white border border-rose-200 text-slate-600 hover:bg-rose-50 transition cursor-pointer"
           >
             <HelpCircle className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
@@ -1453,50 +1452,6 @@ export function XiDachGame({
               </div>
             )}
           </aside>
-        </div>
-      )}
-
-      {/* QUICK RULES MODAL */}
-      {showRulesModal && (
-        <div
-          className="fixed inset-0 z-50 bg-[#2D1B2E]/65 flex items-center justify-center p-3"
-          onClick={() => setShowRulesModal(false)}
-        >
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-label="Luật Xì Dách Việt Nam Chuẩn"
-            onClick={(e) => e.stopPropagation()}
-            className="bg-white rounded-3xl max-w-lg w-full max-h-[88dvh] overflow-y-auto p-5 shadow-2xl border-2 border-rose-200 space-y-3 animate-pop-in"
-          >
-            <div className="flex items-center justify-between">
-              <h3 className="font-black text-base sm:text-lg text-[#2D1B2E]">
-                📖 Luật Xì Dách Việt Nam Chuẩn
-              </h3>
-              <button
-                type="button"
-                aria-label="Đóng luật chơi Xì Dách"
-                onClick={() => setShowRulesModal(false)}
-                className="p-1.5 rounded-xl hover:bg-rose-50 cursor-pointer"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-            <ul className="text-xs sm:text-sm font-semibold text-slate-600 space-y-2 leading-relaxed list-disc pl-5">
-              <li>
-                <strong>Thứ hạng bài (mạnh → yếu)</strong>: <strong>🔥 Xì Bàng</strong> (2 lá Át, ăn x2) → <strong>⚡ Xì Dách</strong> (Át + 10/J/Q/K, ăn x2) → <strong>🌟 Ngũ Linh</strong> (5 lá ≤ 21 điểm, ăn x2; tổng nhỏ hơn thắng!) → <strong>21..16 điểm</strong> → <strong>💥 Quắc</strong> (&gt; 21 điểm).
-              </li>
-              <li>
-                <strong>Tính điểm Át (A)</strong>: Với 2–3 lá bài, Át linh hoạt tính <strong>11, 10 hoặc 1</strong> để đạt tổng cao nhất ≤ 21. Từ 4–5 lá bài, Át tính <strong>1</strong> điểm (giúp dễ săn Ngũ Linh!).
-              </li>
-              <li>
-                <strong>Đủ tuổi dằn bài</strong>: <strong>Nhà Con</strong> cần ít nhất <strong>16 điểm</strong> mới được Dằn bài; <strong>Nhà Cái</strong> cần ít nhất <strong>15 điểm</strong> mới được Xét bài.
-              </li>
-              <li>
-                <strong>Hòa & Đổi Nhà Cái</strong>: Cả Nhà Cái và Nhà Con đều Quắc → <strong>Hòa</strong>! Sau mỗi ván bấm <em>Ván Tiếp Theo</em> sẽ luân phiên đổi vai <strong>👑 Nhà Cái</strong> cho mọi người cùng trải nghiệm. Hết xu tự động cấp lại 1.000 Xu!
-              </li>
-            </ul>
-          </div>
         </div>
       )}
     </div>

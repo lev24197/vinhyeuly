@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import confetti from 'canvas-confetti';
+import { openGameRulesGuide } from '../../utils/gameRulesEvent';
 import {
   REACTION_EMOJIS,
   TAIXIU_BET_CHIPS,
@@ -106,7 +107,6 @@ export function TaiXiuGame({
     key: number;
   } | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
-  const [showRulesModal, setShowRulesModal] = useState(false);
   const [showChatDrawer, setShowChatDrawer] = useState(false);
   const [drawerTab, setDrawerTab] = useState<'chat' | 'logs'>('chat');
   const [chatText, setChatText] = useState('');
@@ -152,18 +152,17 @@ export function TaiXiuGame({
     }
   }, []);
 
-  // Keyboard accessibility: Esc closes Rules modal or Chat drawer
+  // Keyboard accessibility: Esc closes Chat drawer
   useEffect(() => {
-    if (!showRulesModal && !showChatDrawer) return;
+    if (!showChatDrawer) return;
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
-        if (showRulesModal) setShowRulesModal(false);
-        else if (showChatDrawer) setShowChatDrawer(false);
+        setShowChatDrawer(false);
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [showRulesModal, showChatDrawer]);
+  }, [showChatDrawer]);
 
   // Ensure spinning & callout ribbons stop cleanly whenever a fresh betting round begins
   useEffect(() => {
@@ -500,9 +499,10 @@ export function TaiXiuGame({
           </button>
           <button
             type="button"
-            onClick={() => setShowRulesModal(true)}
+            onClick={() => openGameRulesGuide('taixiu')}
             className="flex items-center justify-center rounded-lg bg-white/10 hover:bg-white/20 p-1.5 transition cursor-pointer"
-            aria-label="Luật chơi"
+            aria-label="Mở bảng hướng dẫn luật chơi bằng hình ảnh và chữ"
+            title="Luật chơi (Hình ảnh & Chữ)"
           >
             <HelpCircle className="w-3.5 h-3.5" />
           </button>
@@ -1050,40 +1050,6 @@ export function TaiXiuGame({
           )}
         </aside>
       </div>
-
-      {/* Rules Modal */}
-      {showRulesModal && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/82 p-3"
-          onClick={() => setShowRulesModal(false)}
-        >
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-label="Luật chơi Tài Xỉu 3D Hoàng Gia"
-            onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-md max-h-[90dvh] overflow-y-auto rounded-2xl bg-slate-900 border border-purple-300/35 p-4 text-white shadow-2xl"
-          >
-            <div className="flex items-center justify-between mb-2">
-              <h3 className="text-base font-black text-amber-300">🎲 Luật Chơi Tài Xỉu 3D Hoàng Gia</h3>
-              <button
-                type="button"
-                onClick={() => setShowRulesModal(false)}
-                className="rounded-lg bg-white/10 hover:bg-white/20 p-1 cursor-pointer"
-                aria-label="Đóng luật chơi Tài Xỉu"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-            <ul className="space-y-1.5 text-xs text-white/85 leading-relaxed">
-              <li>• <strong className="text-sky-300">XỈU (×1)</strong>: Tổng 3 xúc xắc từ <strong>4 đến 10</strong> (không phải Bộ Ba).</li>
-              <li>• <strong className="text-rose-300">TÀI (×1)</strong>: Tổng 3 xúc xắc từ <strong>11 đến 17</strong> (không phải Bộ Ba).</li>
-              <li>• <strong className="text-emerald-300">CHẴN / LẺ (×1)</strong>: Tổng điểm là số chẵn hoặc lẻ (không phải Bộ Ba).</li>
-              <li>• <strong className="text-amber-300">⭐ BỘ BA ĐỒNG NHẤT (×10)</strong>: Cả 3 viên ra cùng 1 số (VD: 6-6-6)! Nổ hũ trả thưởng gấp 10 lần!</li>
-            </ul>
-          </div>
-        </div>
-      )}
 
       {/* Chat & Logs Drawer */}
       {showChatDrawer && (

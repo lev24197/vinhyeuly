@@ -58,6 +58,7 @@ import { getCanvas2DMaxDpr } from '../../three/quality';
 import type { ConnectionStatus } from '../../transport/types';
 import { soundManager, triggerHaptic } from '../../utils/sound';
 import { buildInviteUrl } from '../../utils/storage';
+import { openGameRulesGuide } from '../../utils/gameRulesEvent';
 
 export interface Bowling2DGameProps {
   snapshot: RoomSnapshot;
@@ -201,7 +202,6 @@ export function Bowling2DGame({
   const [hudBoard, setHudBoard] = useState(() => createBowlingLaneFrame(state.settings.totalFrames).scoreboard);
   const [botHudScore, setBotHudScore] = useState({ score: 0, strikes: 0, spares: 0, finished: false });
   const [calloutRibbon, setCalloutRibbon] = useState<string | null>(null);
-  const [showRules, setShowRules] = useState(false);
   const [showChat, setShowChat] = useState(false);
   const [chatText, setChatText] = useState('');
   const [readChatCount, setReadChatCount] = useState(snapshot.chat.length);
@@ -367,7 +367,7 @@ export function Bowling2DGame({
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       const tag = (e.target as HTMLElement | null)?.tagName;
-      if (tag === 'INPUT' || tag === 'TEXTAREA' || showRules || showChat) return;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || showChat) return;
       if (e.code === 'Space' || e.key === 'Enter') {
         if (statePhaseRef.current === 'playing' && !laneRef.current.ball.rolling) {
           e.preventDefault();
@@ -381,7 +381,7 @@ export function Bowling2DGame({
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [handleLaunch, showChat, showRules]);
+  }, [handleLaunch, showChat]);
 
   // Direct Canvas Pointer aiming & flick-up throw
   const clientToLogical = (clientX: number, clientY: number) => {
@@ -828,8 +828,9 @@ export function Bowling2DGame({
           </button>
           <button
             type="button"
-            onClick={() => setShowRules(true)}
-            title="Luật Bowling 5 Khung"
+            onClick={() => openGameRulesGuide('bowling2d')}
+            aria-label="Mở bảng hướng dẫn luật chơi bằng hình ảnh và chữ"
+            title="Luật chơi (Hình ảnh & Chữ)"
             className="h-7 w-7 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 flex items-center justify-center cursor-pointer"
           >
             <HelpCircle className="w-3.5 h-3.5" />
@@ -1131,42 +1132,6 @@ export function Bowling2DGame({
                   </button>
                 )}
               </div>
-            </div>
-          </div>
-        )}
-
-        {/* RULES MODAL */}
-        {showRules && (
-          <div className="fixed inset-0 z-50 bg-slate-950/90 flex items-center justify-center p-3">
-            <div className="w-full max-w-lg max-h-[88dvh] overflow-y-auto rounded-3xl border border-fuchsia-300/40 bg-[#140b29] p-4 sm:p-5 text-white shadow-2xl">
-              <div className="flex items-center justify-between mb-2.5">
-                <h3 className="text-base sm:text-lg font-black text-amber-200">
-                  🎳 Luật Bowling Đôi 60fps (5 Khung)
-                </h3>
-                <button
-                  type="button"
-                  onClick={() => setShowRules(false)}
-                  className="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center cursor-pointer"
-                >
-                  <X className="w-4 h-4" />
-                </button>
-              </div>
-              <ul className="space-y-1.5 text-xs sm:text-sm text-slate-200 list-disc pl-4">
-                <li>
-                  Chạm kéo trên đường băng (vuốt lên để ném) hoặc chỉnh 3 thanh{' '}
-                  <strong className="text-amber-200">Vị trí · Góc · Xoáy</strong> rồi nhấn{' '}
-                  <strong className="text-white">NÉM BÓNG!</strong> (hoặc phím <strong className="text-white">Space</strong>).
-                </li>
-                <li>
-                  <strong className="text-amber-300">🔥 STRIKE (X):</strong> hạ trọn 10 pin ngay cú ném đầu — cộng thưởng tổng 2 cú ném tiếp theo!
-                </li>
-                <li>
-                  <strong className="text-cyan-300">⚡ SPARE (/):</strong> dọn sạch 10 pin trong 2 cú ném — cộng thưởng cú ném kế tiếp!
-                </li>
-                <li>
-                  Ở <strong>Khung 5 (khung cuối)</strong>, nếu đạt Strike hoặc Spare bạn được thưởng thêm cú ném thứ 3 để bứt phá điểm tối đa (150 điểm)!
-                </li>
-              </ul>
             </div>
           </div>
         )}

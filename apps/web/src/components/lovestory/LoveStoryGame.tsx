@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import confetti from 'canvas-confetti';
+import { openGameRulesGuide } from '../../utils/gameRulesEvent';
 import {
   REACTION_EMOJIS,
   getAvatarById,
@@ -65,7 +66,6 @@ export function LoveStoryGame({
   onBackToLobby,
   onLeave,
 }: LoveStoryGameProps) {
-  const [showRules, setShowRules] = useState(false);
   const [showChat, setShowChat] = useState(false);
   const [chatInput, setChatInput] = useState('');
   const [isFullscreen, setIsFullscreen] = useState(false);
@@ -118,17 +118,16 @@ export function LoveStoryGame({
   }, []);
 
   useEffect(() => {
-    if (!showRules && !showChat) return;
+    if (!showChat) return;
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         e.preventDefault();
-        if (showRules) setShowRules(false);
-        else if (showChat) setShowChat(false);
+        setShowChat(false);
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [showRules, showChat]);
+  }, [showChat]);
 
   const handleSubmitTwist = (optionId: string) => {
     if (!activeWriter || state.phase !== 'choosing' || hasWriterSubmitted) return;
@@ -230,9 +229,10 @@ export function LoveStoryGame({
           <div className="flex items-center gap-1 shrink-0">
             <button
               type="button"
-              onClick={() => setShowRules(true)}
+              onClick={() => openGameRulesGuide('lovestory')}
               className="p-1.5 rounded-xl bg-white/15 hover:bg-white/25 border border-white/20 cursor-pointer"
-              aria-label="Xem cách chơi Chuyện Tình Hài Hước"
+              title="Luật chơi (Hình ảnh & Chữ)"
+              aria-label="Mở bảng hướng dẫn luật chơi bằng hình ảnh và chữ"
             >
               <HelpCircle className="w-3.5 h-3.5" />
             </button>
@@ -605,40 +605,6 @@ export function LoveStoryGame({
           )}
         </aside>
       </div>
-
-      {/* Rules Modal */}
-      {showRules && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-3"
-          role="dialog"
-          aria-modal="true"
-          aria-label="Cách Chơi Chuyện Tình Hài Hước"
-          onClick={(e) => {
-            if (e.target === e.currentTarget) setShowRules(false);
-          }}
-        >
-          <div className="w-full max-w-md max-h-[92dvh] overflow-y-auto rounded-2xl border-2 border-pink-400/45 bg-[#261638] text-white p-4 space-y-2.5 shadow-2xl">
-            <div className="flex items-center justify-between">
-              <h3 className="font-black text-base">📖 Cách Chơi Chuyện Tình Hài Hước</h3>
-              <button
-                type="button"
-                onClick={() => setShowRules(false)}
-                aria-label="Đóng hướng dẫn chơi Chuyện Tình Hài Hước"
-                className="p-1 rounded-lg bg-white/10 hover:bg-white/20 cursor-pointer"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-            <ul className="text-xs font-semibold space-y-1.5 text-slate-200 list-disc pl-4">
-              <li>Cả hai cùng viết nên một câu chuyện tình gồm <b>5 chương</b> siêu hài hước và dễ thương ({LOVE_STORY_SCENARIOS.length} tập kịch bản)!</li>
-              <li>Mỗi chương, hai bạn bí mật chọn 1 trong 4 tình tiết bất ngờ.</li>
-              <li>Nếu chọn <b>giống nhau</b>: nhận thưởng <b>💕 Thần Giao Cách Cảm (+20đ)</b>!</li>
-              <li>Nếu chọn <b>khác nhau</b>: hệ thống tự dệt cả 2 tình tiết thành một đoạn truyện cười bể bụng!</li>
-              <li>Hết 5 chương, mở <b>📖 Cuốn Truyện Hoàn Chỉnh</b> xem hai đứa thuộc hệ Ngôn Tình hay Sitcom Tấu Hài!</li>
-            </ul>
-          </div>
-        </div>
-      )}
 
       {/* Compact Chat Drawer */}
       {showChat && onSendChat && (

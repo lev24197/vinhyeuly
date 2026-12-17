@@ -62,6 +62,7 @@ import { getCanvas2DMaxDpr } from '../../three/quality';
 import type { ConnectionStatus } from '../../transport/types';
 import { soundManager } from '../../utils/sound';
 import { buildInviteUrl } from '../../utils/storage';
+import { openGameRulesGuide } from '../../utils/gameRulesEvent';
 
 export interface MiniRacerGameProps {
   snapshot: RoomSnapshot;
@@ -589,7 +590,6 @@ export function MiniRacerGame({
     myFinishMs: null,
   });
 
-  const [showRules, setShowRules] = useState(false);
   const [showDrawer, setShowDrawer] = useState(false);
   const [drawerTab, setDrawerTab] = useState<'chat' | 'logs'>('chat');
   const [chatText, setChatText] = useState('');
@@ -1196,9 +1196,9 @@ export function MiniRacerGame({
           </button>
           <button
             type="button"
-            onClick={() => setShowRules(true)}
-            title="Luật chơi Đua Xe Drift Mini"
-            aria-label="Luật chơi Đua Xe Drift Mini"
+            onClick={() => openGameRulesGuide('miniracer')}
+            title="Luật chơi (Hình ảnh & Chữ)"
+            aria-label="Mở bảng hướng dẫn luật chơi bằng hình ảnh và chữ"
             className="flex items-center justify-center w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 text-white"
           >
             <HelpCircle className="w-3.5 h-3.5" />
@@ -1522,50 +1522,6 @@ export function MiniRacerGame({
           </div>
         )}
       </div>
-
-      {/* RULES MODAL */}
-      {showRules && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-4"
-          onClick={() => setShowRules(false)}
-        >
-          <div
-            className="w-full max-w-md rounded-2xl bg-slate-900 border border-cyan-400/40 p-4 text-white shadow-2xl max-h-[88dvh] overflow-y-auto"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex items-center justify-between border-b border-white/10 pb-2 mb-3">
-              <h3 className="text-base font-black text-cyan-200">
-                🏎️ Luật Chơi Đua Xe Drift Mini 60fps
-              </h3>
-              <button
-                type="button"
-                onClick={() => setShowRules(false)}
-                aria-label="Đóng luật chơi"
-                className="w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-            <ul className="space-y-2 text-xs sm:text-sm text-slate-200 leading-relaxed">
-              <li>
-                <strong className="text-cyan-300">1. Đua 3 vòng tốc độ:</strong> Xe tự động nhấn ga!
-                Giữ <strong>◀ Trái / ▶ Phải</strong> (hoặc phím <strong>← → / A D</strong>, hoặc
-                chạm nửa trái/phải sân đua) để cua drift mượt mà quanh đường đua!
-              </li>
-              <li>
-                <strong className="text-amber-300">2. ⚡ NITRO &amp; Thảm Vàng:</strong> Giữ nút{' '}
-                <strong>⚡ NITRO</strong> (hoặc phím <strong>Space</strong>) để bứt tốc! Cua drift
-                tạo vệt lốp và chạy qua <strong>3 thảm mũi tên vàng</strong> sẽ nạp lại Nitro cực nhanh!
-              </li>
-              <li>
-                <strong className="text-rose-300">3. Chống đi tắt &amp; Về đích:</strong> Cần vượt
-                qua đủ 4 điểm kiểm soát quanh vòng đua trước khi qua vạch đích kẻ caro. Người hoàn
-                thành <strong>{totalLaps} vòng</strong> trong thời gian <strong>NHANH NHẤT</strong> thắng!
-              </li>
-            </ul>
-          </div>
-        </div>
-      )}
 
       {/* CHAT & LOGS SLIDE-OVER DRAWER */}
       {showDrawer && (

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type PointerEvent as ReactPointerEvent } from 'react';
 import confetti from 'canvas-confetti';
+import { openGameRulesGuide } from '../../utils/gameRulesEvent';
 import {
   REACTION_EMOJIS,
   getAvatarById,
@@ -240,7 +241,6 @@ export function Game2048Game({
     tier: 256 | 512 | 1024 | 2048;
   } | null>(null);
   const [errorToast, setErrorToast] = useState<string | null>(null);
-  const [showRules, setShowRules] = useState(false);
   const [showChat, setShowChat] = useState(false);
   const [chatInput, setChatInput] = useState('');
   const [isFullscreen, setIsFullscreen] = useState(false);
@@ -407,7 +407,7 @@ export function Game2048Game({
   // Arrow keys & WASD support (in local 2-human mode: WASD = P1, Arrows = P2!)
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if (state.phase !== 'playing' || showRules || showChat) return;
+      if (state.phase !== 'playing' || showChat) return;
       const tag = (e.target as HTMLElement | null)?.tagName;
       if (tag === 'INPUT' || tag === 'TEXTAREA') return;
 
@@ -440,7 +440,7 @@ export function Game2048Game({
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [state.phase, showRules, showChat, myPlayer, isLocalTwoHuman, state.players, dispatchSlide]);
+  }, [state.phase, showChat, myPlayer, isLocalTwoHuman, state.players, dispatchSlide]);
 
   const toggleFullscreen = () => {
     if (!document.fullscreenElement) {
@@ -526,9 +526,10 @@ export function Game2048Game({
         <>
           <button
             type="button"
-            onClick={() => setShowRules(true)}
+            onClick={() => openGameRulesGuide('game2048')}
             className="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white cursor-pointer"
-            title="Luật chơi"
+            title="Luật chơi (Hình ảnh & Chữ)"
+            aria-label="Mở bảng hướng dẫn luật chơi bằng hình ảnh và chữ"
           >
             <HelpCircle className="w-3.5 h-3.5" />
           </button>
@@ -860,30 +861,6 @@ export function Game2048Game({
       {errorToast && (
         <div className="fixed top-12 left-1/2 -translate-x-1/2 z-50 px-4 py-1.5 rounded-full bg-rose-600 text-white text-xs font-extrabold shadow-lg">
           {errorToast}
-        </div>
-      )}
-
-      {/* Rules Modal */}
-      {showRules && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-3">
-          <div className="w-full max-w-md rounded-3xl bg-slate-950/96 border border-white/20 p-4 shadow-2xl space-y-2.5 text-left">
-            <div className="flex items-center justify-between">
-              <h3 className="font-black text-base text-cyan-200">🔢 Luật Đấu Trường 2048 Song Song</h3>
-              <button
-                type="button"
-                onClick={() => setShowRules(false)}
-                className="p-1 rounded-lg bg-white/10 hover:bg-white/20 cursor-pointer"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-            <ul className="text-xs text-white/90 space-y-1.5 list-disc pl-4 leading-relaxed">
-              <li>Mọi người bắt đầu với cùng một bàn cờ 4×4 giống hệt nhau và thi đấu song song.</li>
-              <li>Vuốt màn hình, bấm phím mũi tên / WASD hoặc nút D-Pad để trượt và gộp hai ô giống số thành gấp đôi!</li>
-              <li>Ai ghép chạm ô <strong>{state.settings.targetTile}</strong> trước sẽ thắng tuyệt đối ngay lập tức!</li>
-              <li>Nếu hết <strong>{state.settings.targetMoves} bước</strong> (hoặc kín bàn cờ), người có tổng điểm cao nhất sẽ chiến thắng!</li>
-            </ul>
-          </div>
         </div>
       )}
 

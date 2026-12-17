@@ -45,6 +45,7 @@ import {
 import type { ConnectionStatus } from '../../transport/types';
 import { GameTable3DBackdrop } from '../../three';
 import { soundManager } from '../../utils/sound';
+import { openGameRulesGuide } from '../../utils/gameRulesEvent';
 import { buildInviteUrl } from '../../utils/storage';
 import { GraphicsQualityToggle } from '../shared';
 
@@ -207,7 +208,6 @@ export function MauBinhGame({
   const actingPlayer = getMauBinhPlayer(state, actingPlayerId) ?? state.players[0];
 
   const [selectedCardIdx, setSelectedCardIdx] = useState<number | null>(null);
-  const [showRulesModal, setShowRulesModal] = useState(false);
   const [showChatDrawer, setShowChatDrawer] = useState(false);
   const [chatTab, setChatTab] = useState<'chat' | 'logs'>('chat');
   const [chatInput, setChatInput] = useState('');
@@ -275,13 +275,11 @@ export function MauBinhGame({
     };
   }, []);
 
-  // Escape dismissal for Rules modal, Chat drawer, or selected arrange card
+  // Escape dismissal for Chat drawer or selected arrange card
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return;
-      if (showRulesModal) {
-        setShowRulesModal(false);
-      } else if (showChatDrawer) {
+      if (showChatDrawer) {
         setShowChatDrawer(false);
       } else if (selectedCardIdx !== null) {
         setSelectedCardIdx(null);
@@ -289,7 +287,7 @@ export function MauBinhGame({
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [showRulesModal, showChatDrawer, selectedCardIdx]);
+  }, [showChatDrawer, selectedCardIdx]);
 
   // Showdown celebration confetti
   useEffect(() => {
@@ -627,9 +625,9 @@ export function MauBinhGame({
 
           <button
             type="button"
-            onClick={() => setShowRulesModal(true)}
+            onClick={() => openGameRulesGuide('maubinh')}
             title="Luật Mậu Binh"
-            aria-label="Mở luật chơi Mậu Binh"
+            aria-label="Mở bảng hướng dẫn luật chơi bằng hình ảnh và chữ"
             className="p-1.5 rounded-lg bg-white border border-rose-200 text-slate-600 hover:bg-rose-50 transition cursor-pointer"
           >
             <HelpCircle className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
@@ -1289,53 +1287,6 @@ export function MauBinhGame({
               </div>
             )}
           </aside>
-        </div>
-      )}
-
-      {/* QUICK RULES MODAL */}
-      {showRulesModal && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label="Luật chơi Mậu Binh (Binh Xập Xám)"
-          className="fixed inset-0 z-50 bg-[#2D1B2E]/65 flex items-center justify-center p-3"
-          onClick={() => setShowRulesModal(false)}
-        >
-          <div
-            onClick={(e) => e.stopPropagation()}
-            className="bg-white rounded-3xl max-w-lg w-full max-h-[92dvh] overflow-y-auto p-5 shadow-2xl border-2 border-rose-200 space-y-3 animate-pop-in"
-          >
-            <div className="flex items-center justify-between">
-              <h3 className="font-black text-base sm:text-lg text-[#2D1B2E]">
-                📖 Luật Mậu Binh (Binh Xập Xám)
-              </h3>
-              <button
-                type="button"
-                onClick={() => setShowRulesModal(false)}
-                aria-label="Đóng luật chơi Mậu Binh"
-                className="p-1.5 rounded-xl hover:bg-rose-50 cursor-pointer"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-            <ul className="text-xs sm:text-sm font-semibold text-slate-600 space-y-2 leading-relaxed list-disc pl-5">
-              <li>
-                <strong>Xếp 13 lá thành 3 Chi</strong>: <strong>Chi Đầu (3 lá)</strong> · <strong>Chi Giữa (5 lá)</strong> · <strong>Chi Cuối (5 lá)</strong> sao cho <strong>Chi Cuối ≥ Chi Giữa ≥ Chi Đầu</strong>. Chạm 2 lá bất kỳ để đổi chỗ hoặc bấm <em>✨ Xếp Gợi Ý</em>!
-              </li>
-              <li>
-                <strong>Thứ hạng tay bài (mạnh → yếu)</strong>: Thùng phá sảnh → Tứ quý → Cù lũ → Thùng → Sảnh → Sám cô → Thú (2 đôi) → Đôi → Mậu thầu (Át lớn nhất, 2 nhỏ nhất).
-              </li>
-              <li>
-                <strong>⚠️ Binh Lủng</strong>: Nếu xếp sai thứ tự mạnh dần → bị tính Lủng và thua trắng 3 chi (nhân đôi Sập 3 Chi)!
-              </li>
-              <li>
-                <strong>🔥 Thưởng đặc biệt &amp; Sập 3 Chi</strong>: Sám Chi Đầu (+3), Cù Lũ Chi Giữa (+2), Tứ Quý (+4/+8), Thùng Phá Sảnh (+5/+10). Thắng cả 3 chi trước 1 đối thủ → <strong>Sập 3 Chi (×2 điểm!)</strong>.
-              </li>
-              <li>
-                <strong>👑 Mậu Binh Tới Trắng</strong>: Sảnh Rồng 2–A (+12 chi), 6 Đôi (+6 chi), 3 Thùng (+6 chi), hoặc 3 Sảnh (+6 chi)!
-              </li>
-            </ul>
-          </div>
         </div>
       )}
     </div>

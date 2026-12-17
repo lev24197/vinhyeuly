@@ -51,6 +51,7 @@ import { getCanvas2DMaxDpr } from '../../three/quality';
 import type { ConnectionStatus } from '../../transport/types';
 import { soundManager } from '../../utils/sound';
 import { buildInviteUrl } from '../../utils/storage';
+import { openGameRulesGuide } from '../../utils/gameRulesEvent';
 
 export interface HeartCatcherGameProps {
   snapshot: RoomSnapshot;
@@ -524,7 +525,6 @@ export function HeartCatcherGame({
     oppGolden: 0,
   });
 
-  const [showRules, setShowRules] = useState(false);
   const [showDrawer, setShowDrawer] = useState(false);
   const [drawerTab, setDrawerTab] = useState<'chat' | 'logs'>('chat');
   const [chatText, setChatText] = useState('');
@@ -1151,9 +1151,9 @@ export function HeartCatcherGame({
           </button>
           <button
             type="button"
-            onClick={() => setShowRules(true)}
-            title="Luật chơi Hứng Bánh & Tim"
-            aria-label="Luật chơi Hứng Bánh & Tim"
+            onClick={() => openGameRulesGuide('heartcatcher')}
+            title="Luật chơi (Hình ảnh & Chữ)"
+            aria-label="Mở bảng hướng dẫn luật chơi bằng hình ảnh và chữ"
             className="flex items-center justify-center w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 text-white"
           >
             <HelpCircle className="w-3.5 h-3.5" />
@@ -1441,53 +1441,6 @@ export function HeartCatcherGame({
           </div>
         )}
       </div>
-
-      {/* RULES MODAL */}
-      {showRules && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-4"
-          onClick={() => setShowRules(false)}
-        >
-          <div
-            className="w-full max-w-md rounded-2xl bg-slate-900 border border-pink-400/35 p-4 text-white shadow-2xl max-h-[88dvh] overflow-y-auto"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex items-center justify-between border-b border-white/10 pb-2 mb-3">
-              <h3 className="text-base font-black text-pink-200">
-                🍰 Luật Chơi Hứng Bánh &amp; Tim Rơi 60fps
-              </h3>
-              <button
-                type="button"
-                onClick={() => setShowRules(false)}
-                aria-label="Đóng luật chơi"
-                className="w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-            <ul className="space-y-2 text-xs sm:text-sm text-slate-200 leading-relaxed">
-              <li>
-                <strong className="text-pink-300">1. Đua điểm {durationSec} giây:</strong> Kéo giỏ
-                mây picnic bằng ngón tay trên sân (hoặc phím <strong>← → / A D</strong>) để hứng đồ
-                ngọt nhiều điểm hơn đối thủ!
-              </li>
-              <li>
-                <strong className="text-amber-300">2. Bảng điểm:</strong> 🍓 Dâu Tây{' '}
-                <strong>+10đ</strong>, 🍰 Bánh Kem <strong>+20đ</strong>, 💖 Tim Vàng{' '}
-                <strong>+35đ</strong>!
-              </li>
-              <li>
-                <strong className="text-rose-300">3. Né Bom 💣:</strong> Hứng nhầm Bom bị trừ{' '}
-                <strong>-25đ</strong> và mất chuỗi Combo!
-              </li>
-              <li>
-                <strong className="text-cyan-300">4. ⚡ MƯA TIM ×2 (12 giây cuối):</strong> Trời đổ
-                mưa Tim Vàng &amp; Bánh Kem siêu dày với <strong>ĐIỂM NHÂN ĐÔI ×2</strong>!
-              </li>
-            </ul>
-          </div>
-        </div>
-      )}
 
       {/* CHAT & LOGS SLIDE-OVER DRAWER */}
       {showDrawer && (

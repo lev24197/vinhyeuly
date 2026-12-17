@@ -302,16 +302,20 @@ describe('Web 60fps Safari iOS Performance Budget CI Guards', () => {
     const editorIndexSrc = readFileSync(join(COMPONENTS_DIR, 'editor', 'index.ts'), 'utf8');
     const viteConfigSrc = readFileSync(resolve(WEB_SRC_DIR, '../vite.config.ts'), 'utf8');
 
-    // 1. App.tsx must NEVER eagerly import PeerJSTransport, SocketIOTransport, or HubHero3D
+    // 1. App.tsx must NEVER eagerly import PeerJSTransport, SocketIOTransport, HubHero3D, or GameRulesGuideModal
     expect(appSrc).not.toMatch(/import\s+(?!type\b)[\s\S]*?\bPeerJSTransport\b[\s\S]*?from\s+['"]\.\/transport\/peerTransport['"]/);
     expect(appSrc).not.toMatch(/import\s+(?!type\b)[\s\S]*?\bSocketIOTransport\b[\s\S]*?from\s+['"]\.\/transport\/socketTransport['"]/);
     expect(appSrc).not.toMatch(/import\s+(?!type\b)[\s\S]*?\bHubHero3D\b/);
+    expect(appSrc).not.toMatch(/import\s+(?!type\b)[\s\S]*?\bGameRulesGuideModal\b[\s\S]*?from\s+['"][^'"]*GameRulesGuideModal['"]/);
+    expect(appSrc).not.toMatch(/from\s+['"][^'"]*gameRulesData['"]/);
+    expect(appSrc).toMatch(/import\(\s*['"]\.\/components\/GameRulesGuideModal['"]\s*\)/);
     expect(appSrc).toMatch(/import\(\s*['"]\.\/transport\/peerTransport['"]\s*\)/);
     expect(appSrc).toMatch(/import\(\s*['"]\.\/transport\/socketTransport['"]\s*\)/);
 
-    // 2. HubPage.tsx must NEVER eagerly import HubHero3D or RandomGameModal
+    // 2. HubPage.tsx must NEVER eagerly import HubHero3D, RandomGameModal, GameRulesGuideModal, or gameRulesData
     expect(hubSrc).not.toMatch(/import\s+(?!type\b)[\s\S]*?\bHubHero3D\b[\s\S]*?from\s+['"][^'"]*HubHero3D['"]/);
     expect(hubSrc).not.toMatch(/import\s+(?!type\b)[\s\S]*?\bRandomGameModal\b[\s\S]*?from\s+['"][^'"]*RandomGameModal['"]/);
+    expect(hubSrc).not.toMatch(/from\s+['"][^'"]*(?:GameRulesGuideModal|gameRulesData|GameRulesVisuals)['"]/);
     expect(hubSrc).toMatch(/import\(\s*['"]\.\.\/three\/HubHero3D['"]\s*\)/);
     expect(hubSrc).toMatch(/import\(\s*['"]\.\/RandomGameModal['"]\s*\)/);
 
@@ -324,10 +328,11 @@ describe('Web 60fps Safari iOS Performance Budget CI Guards', () => {
     expect(frameSrc).toMatch(/import\(\s*['"]\.\/UiLayoutEditorOverlay['"]\s*\)/);
     expect(editorIndexSrc).not.toMatch(/export\s+(?!type\b)[^;\n]*from\s+['"]\.\/UiLayoutEditorOverlay['"]/);
 
-    // 5. vite.config.ts must preserve isolated manualChunks so Rollup never hoists Three.js or HUD-Editor into index.js
+    // 5. vite.config.ts must preserve isolated manualChunks so Rollup never hoists Three.js, HUD-Editor, or GameRulesGuide into index.js
     expect(viteConfigSrc).toContain("return 'three-quality';");
     expect(viteConfigSrc).toContain("return 'three-stage';");
     expect(viteConfigSrc).toContain("return 'hud-layout-store';");
     expect(viteConfigSrc).toContain("return 'hud-editor';");
+    expect(viteConfigSrc).toContain("return 'game-rules-guide';");
   });
 });

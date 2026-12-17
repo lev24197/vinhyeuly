@@ -37,6 +37,7 @@ import type { ConnectionStatus } from '../../transport/types';
 import { GameChromeV3 } from '../shared';
 import { soundManager } from '../../utils/sound';
 import { buildInviteUrl } from '../../utils/storage';
+import { openGameRulesGuide } from '../../utils/gameRulesEvent';
 
 export interface MiniGoGameProps {
   snapshot: RoomSnapshot;
@@ -103,7 +104,6 @@ export function MiniGoGame({
   const [callout, setCallout] = useState<{ text: string; tone: 'gold' | 'rose' } | null>(null);
   const [inspectTerritory, setInspectTerritory] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [showRules, setShowRules] = useState(false);
   const [showChat, setShowChat] = useState(false);
   const [chatInput, setChatInput] = useState('');
   const [copiedInvite, setCopiedInvite] = useState(false);
@@ -399,9 +399,10 @@ export function MiniGoGame({
           )}
           <button
             type="button"
-            onClick={() => setShowRules(true)}
+            onClick={() => openGameRulesGuide('minigo')}
             className="inline-flex items-center justify-center rounded-lg bg-white/10 p-1 text-white/90 hover:bg-white/20 transition cursor-pointer"
-            title="Luật chơi"
+            title="Luật chơi Cờ Vây Mini 9×9 (Hình ảnh & Chữ)"
+            aria-label="Mở bảng hướng dẫn luật chơi bằng hình ảnh và chữ"
           >
             <HelpCircle className="h-3.5 w-3.5" />
           </button>
@@ -1056,52 +1057,6 @@ export function MiniGoGame({
                 <Send className="h-3.5 w-3.5" />
               </button>
             </form>
-          </div>
-        </div>
-      )}
-
-      {/* Rules Modal */}
-      {showRules && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/75 p-3">
-          <div className="w-full max-w-md max-h-[90dvh] overflow-y-auto rounded-2xl bg-[#271107] border border-amber-300/45 p-4 shadow-2xl">
-            <div className="flex items-center justify-between pb-2 border-b border-amber-300/20">
-              <h3 className="text-sm font-black text-amber-100">
-                ⚫ Luật Chơi Cờ Vây Mini 9×9
-              </h3>
-              <button
-                type="button"
-                onClick={() => setShowRules(false)}
-                className="rounded-lg bg-white/10 p-1 text-white/80 hover:bg-white/20 cursor-pointer"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-            <ul className="mt-2.5 space-y-1.5 text-xs text-amber-100/90 leading-relaxed">
-              <li>
-                • <strong>Quân Đen ⚫ đi trước</strong>, luân phiên đặt quân lên các giao điểm của
-                bàn 9×9 (81 giao điểm).
-              </li>
-              <li>
-                • <strong>Bắt quân</strong>: Nhóm quân cùng màu nối liền ngang/dọc sẽ bị bắt ngay
-                khi hết toàn bộ giao điểm trống liền kề (<em>0 khí</em>).
-              </li>
-              <li>
-                • <strong>Cấm Tự Sát & Luật Ko</strong>: Không được đặt quân khiến chính nhóm mình
-                hết khí (trừ khi ăn được quân địch) và không được lặp lại thế cờ ngay nước trước đó.
-              </li>
-              <li>
-                • <strong>Tính Đất (Luật Trung Quốc)</strong>: Khi cả 2 bên liên tiếp bấm{' '}
-                <strong>⏭️ Bỏ lượt</strong>, tổng điểm = <em>Quân trên bàn + Đất trống bao kín</em>.
-                Quân Trắng ⚪ được cộng <strong>+{state.komi} Komi</strong> (nên không bao giờ hòa!).
-              </li>
-            </ul>
-            <button
-              type="button"
-              onClick={() => setShowRules(false)}
-              className="mt-3 w-full rounded-xl bg-gradient-to-r from-amber-300 to-emerald-300 py-2 text-xs font-black text-slate-950 hover:brightness-110 cursor-pointer"
-            >
-              Đã hiểu — Ra quân ngay! ⚫⚪
-            </button>
           </div>
         </div>
       )}

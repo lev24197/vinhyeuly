@@ -50,6 +50,7 @@ import {
 import { GameChromeV3 } from '../shared';
 import type { ConnectionStatus } from '../../transport/types';
 import { soundManager, triggerHaptic } from '../../utils/sound';
+import { openGameRulesGuide } from '../../utils/gameRulesEvent';
 import { buildInviteUrl } from '../../utils/storage';
 
 export interface HeartsGameProps {
@@ -191,7 +192,6 @@ export function HeartsGame({
   const [hintCardId, setHintCardId] = useState<string | null>(null);
   const [hintToast, setHintToast] = useState<string | null>(null);
   const [calloutRibbon, setCalloutRibbon] = useState<string | null>(null);
-  const [showRules, setShowRules] = useState(false);
   const [showChat, setShowChat] = useState(false);
   const [chatText, setChatText] = useState('');
   const [readChatCount, setReadChatCount] = useState(snapshot.chat.length);
@@ -492,7 +492,8 @@ export function HeartsGame({
           </button>
           <button
             type="button"
-            onClick={() => setShowRules(true)}
+            onClick={() => openGameRulesGuide('hearts')}
+            aria-label="Mở bảng hướng dẫn luật chơi bằng hình ảnh và chữ"
             title="Luật Bắt Tim Tránh Q♠"
             className="h-7 w-7 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 flex items-center justify-center cursor-pointer"
           >
@@ -820,42 +821,6 @@ export function HeartsGame({
                   </button>
                 )}
               </div>
-            </div>
-          </div>
-        )}
-
-        {/* RULES MODAL */}
-        {showRules && (
-          <div className="fixed inset-0 z-50 bg-slate-950/90 flex items-center justify-center p-3">
-            <div className="w-full max-w-lg max-h-[88dvh] overflow-y-auto rounded-3xl border border-emerald-300/40 bg-[#0c291d] p-4 sm:p-5 text-white shadow-2xl">
-              <div className="flex items-center justify-between mb-2.5">
-                <h3 className="text-base sm:text-lg font-black text-rose-200">
-                  ♥️ Luật Bắt Tim Tránh Q♠ (Hearts)
-                </h3>
-                <button
-                  type="button"
-                  onClick={() => setShowRules(false)}
-                  className="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center cursor-pointer"
-                >
-                  <X className="w-4 h-4" />
-                </button>
-              </div>
-              <ul className="space-y-1.5 text-xs sm:text-sm text-emerald-100 list-disc pl-4">
-                <li>
-                  Mục tiêu: giành <strong className="text-amber-200">ÍT ĐIỂM PHẠT NHẤT</strong>! Mỗi lá{' '}
-                  <strong className="text-rose-300">Cơ (♥) = +1đ phạt</strong>, riêng{' '}
-                  <strong className="text-fuchsia-300">Đầm Bích (Q♠) = +{state.players.length === 2 ? 10 : 13}đ phạt</strong>!
-                </li>
-                <li>
-                  Phải đánh <strong>cùng chất</strong> với lá mở vòng nếu có. Nếu hết chất đó, bạn được tự do xả bài (cơ hội vàng để <strong>nhét Q♠</strong> cho đối thủ!).
-                </li>
-                <li>
-                  Không được mở đầu vòng bằng lá <strong>♥</strong> khi <strong>Cơ chưa mở</strong> (trừ khi trên tay chỉ còn Cơ).
-                </li>
-                <li>
-                  <strong className="text-amber-300">🌙 Bắn Trăng (Shoot the Moon):</strong> Nếu một người ăn TRỌN tất cả lá phạt trong ván, người đó được <strong>0đ</strong> còn đối thủ chịu toàn bộ điểm phạt!
-                </li>
-              </ul>
             </div>
           </div>
         )}

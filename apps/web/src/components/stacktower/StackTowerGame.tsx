@@ -53,6 +53,7 @@ import { getCanvas2DMaxDpr } from '../../three/quality';
 import type { ConnectionStatus } from '../../transport/types';
 import { soundManager, triggerHaptic } from '../../utils/sound';
 import { buildInviteUrl } from '../../utils/storage';
+import { openGameRulesGuide } from '../../utils/gameRulesEvent';
 
 export interface StackTowerGameProps {
   snapshot: RoomSnapshot;
@@ -229,7 +230,6 @@ export function StackTowerGame({
     rivalFinished: false,
   });
   const [calloutRibbon, setCalloutRibbon] = useState<string | null>(null);
-  const [showRules, setShowRules] = useState(false);
   const [showChat, setShowChat] = useState(false);
   const [chatText, setChatText] = useState('');
   const [readChatCount, setReadChatCount] = useState(snapshot.chat.length);
@@ -488,7 +488,7 @@ export function StackTowerGame({
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       const tag = (e.target as HTMLElement | null)?.tagName;
-      if (tag === 'INPUT' || tag === 'TEXTAREA' || showRules || showChat) return;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || showChat) return;
       if (e.code === 'Space' || e.key === 'Enter' || e.key === 'ArrowDown') {
         if (statePhaseRef.current === 'playing' && !arenaRef.current.finished) {
           e.preventDefault();
@@ -498,7 +498,7 @@ export function StackTowerGame({
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [handleDrop, showChat, showRules]);
+  }, [handleDrop, showChat]);
 
   // 60fps iOS Canvas 2D Main Loop (ResizeObserver DPR cap + opaque alpha:false)
   useEffect(() => {
@@ -867,8 +867,9 @@ export function StackTowerGame({
           </button>
           <button
             type="button"
-            onClick={() => setShowRules(true)}
-            title="Luật Xếp Tháp Chọc Trời"
+            onClick={() => openGameRulesGuide('stacktower')}
+            aria-label="Mở bảng hướng dẫn luật chơi bằng hình ảnh và chữ"
+            title="Luật chơi (Hình ảnh & Chữ)"
             className="h-7 w-7 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 flex items-center justify-center cursor-pointer"
           >
             <HelpCircle className="w-3.5 h-3.5" />
@@ -1156,43 +1157,6 @@ export function StackTowerGame({
                   </button>
                 )}
               </div>
-            </div>
-          </div>
-        )}
-
-        {/* RULES MODAL */}
-        {showRules && (
-          <div className="fixed inset-0 z-50 bg-slate-950/90 flex items-center justify-center p-3">
-            <div className="w-full max-w-lg max-h-[88dvh] overflow-y-auto rounded-3xl border border-fuchsia-300/40 bg-[#140b29] p-4 sm:p-5 text-white shadow-2xl">
-              <div className="flex items-center justify-between mb-2.5">
-                <h3 className="text-base sm:text-lg font-black text-amber-200">
-                  🏗️ Luật Xếp Tháp Chọc Trời 60fps
-                </h3>
-                <button
-                  type="button"
-                  onClick={() => setShowRules(false)}
-                  className="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center cursor-pointer"
-                >
-                  <X className="w-4 h-4" />
-                </button>
-              </div>
-              <ul className="space-y-1.5 text-xs sm:text-sm text-slate-200 list-disc pl-4">
-                <li>
-                  Chạm màn hình, nhấn nút <strong className="text-amber-200">THẢ KHỐI</strong> hoặc phím{' '}
-                  <strong className="text-white">Space</strong> khi khối màu trượt đúng tâm tầng dưới.
-                </li>
-                <li>
-                  <strong className="text-amber-300">✨ HOÀN HẢO (±6px):</strong> giữ nguyên 100% bề rộng khối, cộng điểm Combo tăng dần! Đạt chuỗi{' '}
-                  <strong className="text-emerald-300">×3 Hoàn Hảo liên tiếp</strong> sẽ được{' '}
-                  <strong className="text-emerald-300">mở rộng lại +6px</strong> bề rộng khối!
-                </li>
-                <li>
-                  Thả lệch sẽ bị <strong>cắt gọt phần thừa</strong> rơi xuống, khiến tầng tiếp theo hẹp hơn và trượt nhanh hơn. Thả trượt hoàn toàn sẽ kết thúc lượt!
-                </li>
-                <li>
-                  Ai đạt <strong>điểm cao hơn</strong> (xét phụ số tầng &amp; chuỗi Hoàn Hảo) sẽ vô địch!
-                </li>
-              </ul>
             </div>
           </div>
         )}

@@ -52,6 +52,7 @@ import {
 import type { ConnectionStatus } from '../../transport/types';
 import { GameChromeV3 } from '../shared';
 import { soundManager } from '../../utils/sound';
+import { openGameRulesGuide } from '../../utils/gameRulesEvent';
 import { buildInviteUrl } from '../../utils/storage';
 
 export interface SolitaireDuelGameProps {
@@ -119,7 +120,6 @@ export function SolitaireDuelGame({
   const [callout, setCallout] = useState<CalloutRibbon | null>(null);
   const [timeLeftSec, setTimeLeftSec] = useState<number>(state.durationSec);
   const [busy, setBusy] = useState(false);
-  const [showRules, setShowRules] = useState(false);
   const [showChat, setShowChat] = useState(false);
   const [chatInput, setChatInput] = useState('');
   const [copiedInvite, setCopiedInvite] = useState(false);
@@ -768,7 +768,8 @@ export function SolitaireDuelGame({
           )}
           <button
             type="button"
-            onClick={() => setShowRules(true)}
+            onClick={() => openGameRulesGuide('solitaireduel')}
+            aria-label="Mở bảng hướng dẫn luật chơi bằng hình ảnh và chữ"
             className="inline-flex items-center justify-center rounded-lg bg-white/10 p-1 text-white/90 hover:bg-white/20 transition cursor-pointer"
             title="Luật chơi"
           >
@@ -1338,48 +1339,6 @@ export function SolitaireDuelGame({
           </div>
         </aside>
       </div>
-
-      {/* Rules Modal */}
-      {showRules && (
-        <div className="fixed inset-0 z-50 bg-slate-950/75 flex items-center justify-center p-3">
-          <div className="w-full max-w-md max-h-[88dvh] overflow-y-auto rounded-2xl bg-[#042A21] border-2 border-emerald-300/50 p-4 text-emerald-50 shadow-2xl">
-            <div className="flex items-center justify-between mb-2">
-              <h2 className="text-sm font-black text-amber-200">
-                🃏 Luật Chơi Xếp Bài Klondike Tốc Độ
-              </h2>
-              <button
-                type="button"
-                onClick={() => setShowRules(false)}
-                className="rounded-lg bg-white/10 p-1 hover:bg-white/20 cursor-pointer"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-            <ul className="space-y-1.5 text-xs text-emerald-100/90 leading-relaxed list-disc pl-4">
-              <li>
-                Bộ bài rút gọn <b>28 lá (A → 7 × 4 chất)</b> chia thành 5 cột (1+2+3+4+5 = 15 lá) và
-                13 lá Bộ Rút. Cả 2 người chơi cùng đua trên <b>cùng một thế bài công bằng</b>!
-              </li>
-              <li>
-                <b>4 Quỹ chất (♠ ♥ ♦ ♣)</b>: xếp cùng chất tăng dần từ <b>A → 2 → ... → 7</b> (
-                <b>+15đ/lá</b>).
-              </li>
-              <li>
-                <b>5 Cột bài</b>: xếp <b>giảm dần và xen kẽ màu Đỏ / Đen</b> (ví dụ 6♥ lên 7♠). Cột
-                trống chỉ nhận lá <b>7</b>. Mở được lá bài úp thưởng <b>+10đ</b>!
-              </li>
-              <li>
-                Phá đảo đủ <b>28/28 lá</b> thưởng nóng <b>+100đ</b>! Hết {state.durationSec} giây
-                hoặc bấm <b>🏁 Chốt Điểm</b> để phân thắng bại.
-              </li>
-              <li>
-                Mẹo: Chạm trực tiếp bất kỳ lá bài mở nào để <b>tự động xếp nhanh 1 chạm</b>, hoặc
-                bấm <b>💡 Gợi ý</b> / <b>⚡ Lên Quỹ</b> để bứt tốc!
-              </li>
-            </ul>
-          </div>
-        </div>
-      )}
 
       {/* Chat Drawer Modal */}
       {showChat && (

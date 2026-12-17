@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import confetti from 'canvas-confetti';
+import { openGameRulesGuide } from '../../utils/gameRulesEvent';
 import {
   REACTION_EMOJIS,
   getAvatarById,
@@ -124,7 +125,6 @@ export function MathDuelGame({
     tier: 'combo3' | 'combo5' | 'genius';
   } | null>(null);
   const [busy, setBusy] = useState(false);
-  const [showRules, setShowRules] = useState(false);
   const [showChat, setShowChat] = useState(false);
   const [chatInput, setChatInput] = useState('');
   const [copiedInvite, setCopiedInvite] = useState(false);
@@ -514,9 +514,10 @@ export function MathDuelGame({
           )}
           <button
             type="button"
-            onClick={() => setShowRules(true)}
+            onClick={() => openGameRulesGuide('mathduel')}
             className="inline-flex items-center justify-center rounded-lg bg-white/10 p-1 text-white/90 hover:bg-white/20 transition cursor-pointer"
-            title="Luật chơi"
+            title="Luật chơi (Hình ảnh & Chữ)"
+            aria-label="Mở bảng hướng dẫn luật chơi bằng hình ảnh và chữ"
           >
             <HelpCircle className="h-3.5 w-3.5" />
           </button>
@@ -943,37 +944,6 @@ export function MathDuelGame({
                 <Send className="h-3.5 w-3.5" />
               </button>
             </form>
-          </div>
-        </div>
-      )}
-
-      {/* Rules Modal */}
-      {showRules && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/75 p-3">
-          <div className="w-full max-w-md max-h-[90dvh] overflow-y-auto rounded-2xl bg-[#101630] border border-cyan-300/40 p-4 shadow-2xl">
-            <div className="flex items-center justify-between pb-2 border-b border-cyan-300/20">
-              <h3 className="text-sm font-black text-cyan-100">🔢 Luật Chơi Tính Nhanh Siêu Tốc</h3>
-              <button
-                type="button"
-                onClick={() => setShowRules(false)}
-                className="rounded-lg bg-white/10 p-1 text-white/80 hover:bg-white/20 cursor-pointer"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-            <ul className="mt-2.5 space-y-1.5 text-xs text-cyan-100/90 leading-relaxed">
-              <li>• Cả hai cùng đua trên <strong>40 phép tính giống hệt nhau</strong> trong <strong>{state.durationSec} giây</strong>!</li>
-              <li>• Đáp đúng cộng <strong>+10 × Combo</strong> (tối đa ×5 = +50đ mỗi câu!). Trả lời sai bị đặt lại chuỗi Combo.</li>
-              <li>• Cán đích hết 40 câu nhận ngay <strong>+50đ thưởng tốc độ</strong>!</li>
-              <li>• Có thể bấm trực tiếp 4 ô đáp án hoặc nhấn phím <strong>1 / 2 / 3 / 4</strong> siêu nhanh!</li>
-            </ul>
-            <button
-              type="button"
-              onClick={() => setShowRules(false)}
-              className="mt-3 w-full rounded-xl bg-gradient-to-r from-cyan-400 to-emerald-400 py-2 text-xs font-black text-slate-950 hover:brightness-110 cursor-pointer"
-            >
-              Đã hiểu — Bứt tốc thôi! ⚡
-            </button>
           </div>
         </div>
       )}

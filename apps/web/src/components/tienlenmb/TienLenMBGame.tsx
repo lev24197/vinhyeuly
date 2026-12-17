@@ -46,6 +46,7 @@ import {
 } from 'lucide-react';
 import type { ConnectionStatus } from '../../transport/types';
 import { soundManager } from '../../utils/sound';
+import { openGameRulesGuide } from '../../utils/gameRulesEvent';
 import { buildInviteUrl } from '../../utils/storage';
 import { GameChromeV3, PlayingCardV3 } from '../shared';
 
@@ -197,7 +198,6 @@ export function TienLenMBGame({
   const [sortMode, setSortMode] = useState<HandSortMode>('value');
   const [busy, setBusy] = useState(false);
   const [toastError, setToastError] = useState<string | null>(null);
-  const [showRules, setShowRules] = useState(false);
   const [showChat, setShowChat] = useState(false);
   const [chatText, setChatText] = useState('');
   const [copiedLink, setCopiedLink] = useState(false);
@@ -633,7 +633,8 @@ export function TienLenMBGame({
           </button>
           <button
             type="button"
-            onClick={() => setShowRules(true)}
+            onClick={() => openGameRulesGuide('tienlenmb')}
+            aria-label="Mở bảng hướng dẫn luật chơi bằng hình ảnh và chữ"
             title="Luật Tiến Lên Miền Bắc"
             className="h-7 w-7 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 flex items-center justify-center cursor-pointer"
           >
@@ -1052,34 +1053,6 @@ export function TienLenMBGame({
                 <span>Chia ván tiếp!</span>
               </button>
             </div>
-          </div>
-        </div>
-      )}
-
-      {/* Rules Modal */}
-      {showRules && (
-        <div className="fixed inset-0 z-40 flex items-center justify-center bg-slate-950/82 p-3">
-          <div className="w-full max-w-md max-h-[85dvh] overflow-y-auto rounded-2xl bg-slate-900 border border-emerald-400/30 p-4 text-white shadow-2xl">
-            <div className="flex items-center justify-between mb-2">
-              <h3 className="text-sm font-black text-emerald-200">
-                🎴 Luật Tiến Lên Miền Bắc Chuẩn
-              </h3>
-              <button
-                type="button"
-                onClick={() => setShowRules(false)}
-                className="w-7 h-7 rounded-lg bg-white/10 flex items-center justify-center cursor-pointer"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-            <ul className="space-y-1.5 text-xs text-slate-200 leading-relaxed list-disc pl-4">
-              <li>Mỗi người được chia 13 lá. Vòng 1 ai giữ <strong>3♠</strong> đánh trước kèm 3♠.</li>
-              <li><strong>Đánh lẻ & Sảnh:</strong> Phải <strong>Đồng Chất</strong> (ví dụ 5♥ chỉ bị chặn bởi lá ♥ lớn hơn hoặc 2♥; sảnh ♥ chỉ chặn sảnh ♥ cùng độ dài).</li>
-              <li><strong>Đôi & Sám:</strong> Phải <strong>Đồng Màu</strong> (Đỏ ♥♦ chặn Đỏ, Đen ♠♣ chặn Đen).</li>
-              <li><strong>Chặt Heo:</strong> 3 Đôi Thông chặt 1 Heo; Tứ Quý chặt 1 Heo, Đôi Heo hoặc 3 Đôi Thông!</li>
-              <li><strong>Thối 2:</strong> Tránh giữ Heo đánh cuối vòng để không bị phạt điểm Thối 2.</li>
-              <li><strong>Tới Trắng:</strong> Tứ quý 2, Sảnh Rồng (3→A) hoặc 6 Đôi đồng màu thắng ngay!</li>
-            </ul>
           </div>
         </div>
       )}

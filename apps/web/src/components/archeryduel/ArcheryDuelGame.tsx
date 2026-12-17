@@ -59,6 +59,7 @@ import { getCanvas2DMaxDpr } from '../../three/quality';
 import type { ConnectionStatus } from '../../transport/types';
 import { soundManager } from '../../utils/sound';
 import { buildInviteUrl } from '../../utils/storage';
+import { openGameRulesGuide } from '../../utils/gameRulesEvent';
 
 export interface ArcheryDuelGameProps {
   snapshot: RoomSnapshot;
@@ -542,7 +543,6 @@ export function ArcheryDuelGame({
   } | null>(null);
   const ribbonTimerRef = useRef<number | null>(null);
 
-  const [showRules, setShowRules] = useState(false);
   const [showDrawer, setShowDrawer] = useState(false);
   const [drawerTab, setDrawerTab] = useState<'chat' | 'logs'>('chat');
   const [chatText, setChatText] = useState('');
@@ -1149,9 +1149,9 @@ export function ArcheryDuelGame({
           </button>
           <button
             type="button"
-            onClick={() => setShowRules(true)}
-            title="Luật chơi Bắn Cung Tình Yêu"
-            aria-label="Luật chơi Bắn Cung Tình Yêu"
+            onClick={() => openGameRulesGuide('archeryduel')}
+            title="Luật chơi (Hình ảnh & Chữ)"
+            aria-label="Mở bảng hướng dẫn luật chơi bằng hình ảnh và chữ"
             className="flex items-center justify-center w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 text-white"
           >
             <HelpCircle className="w-3.5 h-3.5" />
@@ -1438,54 +1438,6 @@ export function ArcheryDuelGame({
           </div>
         )}
       </div>
-
-      {/* RULES MODAL */}
-      {showRules && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-4"
-          onClick={() => setShowRules(false)}
-        >
-          <div
-            className="w-full max-w-md rounded-2xl bg-slate-900 border border-amber-400/35 p-4 text-white shadow-2xl max-h-[88dvh] overflow-y-auto"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex items-center justify-between border-b border-white/10 pb-2 mb-3">
-              <h3 className="text-base font-black text-amber-200">
-                🏹 Luật Chơi Bắn Cung Tình Yêu 60fps
-              </h3>
-              <button
-                type="button"
-                onClick={() => setShowRules(false)}
-                aria-label="Đóng luật chơi"
-                className="w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-            <ul className="space-y-2 text-xs sm:text-sm text-slate-200 leading-relaxed">
-              <li>
-                <strong className="text-amber-300">1. Đấu {state.arrowsPerPlayer} Mũi Tên:</strong>{' '}
-                Hai cung thủ luân phiên bắn {state.arrowsPerPlayer} mũi tên tình yêu. Ai có tổng
-                điểm cao hơn (ưu tiên số Hồng Tâm 🎯 nếu hòa) sẽ vô địch!
-              </li>
-              <li>
-                <strong className="text-rose-300">2. Chấm Điểm Vòng Olympic:</strong> Bắn trúng tâm
-                vàng ghi ngay <strong>10 điểm Hồng Tâm</strong>, các vòng ngoài từ 9 → 1 điểm.
-              </li>
-              <li>
-                <strong className="text-emerald-300">3. Đọc Gió Đổi Mỗi Lượt:</strong> Quan sát cánh
-                hoa bay &amp; bảng gió! <strong>Gió thuận (+)</strong> đẩy tên bay cao xa hơn;{' '}
-                <strong>Gió ngược (−)</strong> làm tên rơi sớm hơn — hãy nâng góc hoặc tăng lực!
-              </li>
-              <li>
-                <strong className="text-cyan-300">4. Điều Khiển Mượt:</strong> Kéo ngược trực tiếp
-                trên màn hình rồi thả tay để bắn, HOẶC chỉnh thanh Góc/Lực bên phải và bấm{' '}
-                <strong>🏹 Bắn Tên!</strong> (hoặc phím <strong>Space</strong>).
-              </li>
-            </ul>
-          </div>
-        </div>
-      )}
 
       {/* CHAT & LOGS SLIDE-OVER DRAWER */}
       {showDrawer && (

@@ -279,6 +279,12 @@ import {
   saveThemeId,
   type CoupleThemeId,
 } from './utils/themes';
+import {
+  OPEN_GAME_RULES_EVENT,
+  openGameRulesGuide,
+  type OpenGameRulesEventDetail,
+} from './utils/gameRulesEvent';
+import { useUiEditMode } from './utils/uiLayoutStore';
 
 const ActionSpotlightHUD = lazy(() =>
   import('./components/shared/ActionSpotlightHUD').then((m) => ({
@@ -313,6 +319,9 @@ const MatchScrapbookModal = lazy(() =>
 );
 const CoupleLoveNotesModal = lazy(() =>
   import('./components/CoupleLoveNotesModal').then((m) => ({ default: m.CoupleLoveNotesModal }))
+);
+const LazyGameRulesGuideModal = lazy(() =>
+  import('./components/GameRulesGuideModal').then((m) => ({ default: m.GameRulesGuideModal }))
 );
 const StudioSettingsModal = lazy(() =>
   import('./components/StudioSettingsModal').then((m) => ({ default: m.StudioSettingsModal }))
@@ -734,6 +743,8 @@ export function App() {
   const [showWeekly, setShowWeekly] = useState(false);
   const [showPassport, setShowPassport] = useState(false);
   const [showFortune, setShowFortune] = useState(false);
+  const [rulesGuideGameId, setRulesGuideGameId] = useState<GameId | null>(null);
+  const [isUiEditing] = useUiEditMode();
   const [showVictoryConfetti, setShowVictoryConfetti] = useState(false);
   const [dareWheelState, setDareWheelState] = useState<{
     open: boolean;
@@ -829,6 +840,18 @@ export function App() {
     };
     window.addEventListener(COUPLE_BACKUP_RESTORED_EVENT, onBackupRestored);
     return () => window.removeEventListener(COUPLE_BACKUP_RESTORED_EVENT, onBackupRestored);
+  }, []);
+
+  // Global illustrated visual + text Rules Guide modal trigger (lazy-loaded on demand)
+  useEffect(() => {
+    const onOpenGameRules = (event: Event) => {
+      const detail = (event as CustomEvent<OpenGameRulesEventDetail>).detail;
+      if (detail?.gameId) {
+        setRulesGuideGameId(detail.gameId);
+      }
+    };
+    window.addEventListener(OPEN_GAME_RULES_EVENT, onOpenGameRules);
+    return () => window.removeEventListener(OPEN_GAME_RULES_EVENT, onOpenGameRules);
   }, []);
 
   // Global '?' keyboard shortcut to toggle ShortcutsGuideModal (ignored inside text inputs)
@@ -2271,6 +2294,14 @@ export function App() {
           }}
         />
       )}
+      {rulesGuideGameId && (
+        <LazyGameRulesGuideModal
+          gameId={rulesGuideGameId}
+          onClose={() => setRulesGuideGameId(null)}
+          onSwitchGameGuide={(nextId) => setRulesGuideGameId(nextId)}
+          isDark={isDarkTheme}
+        />
+      )}
       <AchievementUnlockToast />
     </Suspense>
   );
@@ -2359,6 +2390,20 @@ export function App() {
           </Suspense>
         )}
         <UiEditorFloatingTrigger />
+        {snapshot.status === 'playing' && !isUiEditing && (
+          <button
+            type="button"
+            data-active-game-rules-trigger="true"
+            onClick={() => openGameRulesGuide(snapshot.gameId)}
+            aria-label="Mở bảng hướng dẫn luật chơi bằng hình ảnh và chữ"
+            title="Luật chơi (Hình ảnh & Chữ)"
+            className="fixed left-0 top-[calc(50%+26px)] z-[45] inline-flex items-center justify-center rounded-r-xl border border-l-0 border-white/25 bg-slate-900/95 hover:bg-rose-600 text-white px-1.5 py-2 shadow-lg transition-all active:scale-95 cursor-pointer"
+          >
+            <span aria-hidden="true" className="text-sm leading-none">
+              📖
+            </span>
+          </button>
+        )}
         <PerfMonitorPill />
 
         {studioModals}

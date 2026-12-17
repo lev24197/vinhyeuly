@@ -52,6 +52,7 @@ import { GameChromeV3 } from '../shared';
 import type { ConnectionStatus } from '../../transport/types';
 import { soundManager, triggerHaptic } from '../../utils/sound';
 import { buildInviteUrl } from '../../utils/storage';
+import { openGameRulesGuide } from '../../utils/gameRulesEvent';
 
 export interface JungleShowdownGameProps {
   snapshot: RoomSnapshot;
@@ -87,7 +88,6 @@ export function JungleShowdownGame({
   const [selectedCell, setSelectedCell] = useState<{ row: number; col: number } | null>(null);
   const [hintMove, setHintMove] = useState<JungleMove | null>(null);
   const [calloutRibbon, setCalloutRibbon] = useState<string | null>(null);
-  const [showRules, setShowRules] = useState(false);
   const [showChat, setShowChat] = useState(false);
   const [chatText, setChatText] = useState('');
   const [readChatCount, setReadChatCount] = useState(snapshot.chat.length);
@@ -493,8 +493,9 @@ export function JungleShowdownGame({
           </button>
           <button
             type="button"
-            onClick={() => setShowRules(true)}
-            title="Luật Cờ Thú Việt Nam"
+            onClick={() => openGameRulesGuide('jungleshowdown')}
+            title="Luật Cờ Thú Việt Nam (Hình ảnh & Chữ)"
+            aria-label="Mở bảng hướng dẫn luật chơi bằng hình ảnh và chữ"
             className="h-7 w-7 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 flex items-center justify-center cursor-pointer"
           >
             <HelpCircle className="w-3.5 h-3.5" />
@@ -862,44 +863,6 @@ export function JungleShowdownGame({
                   </button>
                 )}
               </div>
-            </div>
-          </div>
-        )}
-
-        {/* RULES MODAL */}
-        {showRules && (
-          <div className="fixed inset-0 z-50 bg-slate-950/90 flex items-center justify-center p-3">
-            <div className="w-full max-w-lg max-h-[88dvh] overflow-y-auto rounded-3xl border border-emerald-300/40 bg-[#0d261a] p-4 sm:p-5 text-white shadow-2xl">
-              <div className="flex items-center justify-between mb-2.5">
-                <h3 className="text-base sm:text-lg font-black text-amber-200">
-                  🦁 Luật Cờ Thú Việt Nam (Đấu Thú Kỳ 9×7)
-                </h3>
-                <button
-                  type="button"
-                  onClick={() => setShowRules(false)}
-                  className="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center cursor-pointer"
-                >
-                  <X className="w-4 h-4" />
-                </button>
-              </div>
-              <ul className="space-y-1.5 text-xs sm:text-sm text-emerald-100 list-disc pl-4">
-                <li>
-                  Thứ tự mạnh yếu:{' '}
-                  <strong className="text-amber-200">
-                    🐘 Voi (8) &gt; 🦁 Sư Tử (7) &gt; 🐯 Hổ (6) &gt; 🐆 Báo (5) &gt; 🐺 Sói (4) &gt; 🐶 Chó (3) &gt; 🐱 Mèo (2) &gt; 🐭 Chuột (1)
-                  </strong>
-                  . Quân lớn ăn quân nhỏ hoặc ngang cấp.
-                </li>
-                <li>
-                  <strong className="text-lime-300">🐭 Chuột khắc Voi:</strong> Chuột (1) ăn được Voi (8) khi cùng ở trên cạn; Voi KHÔNG thể ăn Chuột!
-                </li>
-                <li>
-                  <strong className="text-sky-300">🌊 Sông nước:</strong> Chỉ Chuột được bơi xuống sông (không được từ dưới nước tấn công thú trên bờ). 🦁 Sư Tử &amp; 🐯 Hổ nhảy vọt ngang/dọc qua sông nếu không có Chuột nào chặn giữa dòng!
-                </li>
-                <li>
-                  <strong className="text-amber-300">⚠️ Bẫy &amp; 👑 Hang:</strong> Thú địch bước vào Bẫy nhà bạn sẽ hạ cấp về <strong>0</strong> (mọi thú của bạn đều ăn được!). Không được đi vào Hang nhà mình; bước vào <strong>Hang địch = THẮNG NGAY!</strong>
-                </li>
-              </ul>
             </div>
           </div>
         )}
