@@ -24,11 +24,7 @@ import {
   type PitchFrame,
   type SpeakerBaseline,
 } from '@mandarin-studio/shared/audio';
-import {
-  getWeekPracticeChars,
-  type DayDeck,
-  type LessonCard,
-} from '@mandarin-studio/shared/deck60';
+import type { DayDeck, LessonCard } from '@mandarin-studio/shared/deck60';
 import type { HanziGradeResult, NormalizedHanziData, WritingMode } from '@mandarin-studio/shared/hanzi';
 import { stripToneMarks, type MandarinTone } from '@mandarin-studio/shared/pinyin';
 import {
@@ -291,6 +287,8 @@ export const LessonDeckPlayer: React.FC<LessonDeckPlayerProps> = ({
   const completionFiredRef = useRef<boolean>(false);
   const livePointsRef = useRef<Array<{ timeMs: number; chao: number }>>([]);
   const activeCardIdRef = useRef<string>('');
+  const onCardChangeRef = useRef(onCardChange);
+  onCardChangeRef.current = onCardChange;
   const writeResetGuardUntilRef = useRef<number>(0);
   const touchStartRef = useRef<{ x: number; y: number } | null>(null);
   const initialCardIndexRef = useRef<number>(initialCardIndex);
@@ -337,12 +335,13 @@ export const LessonDeckPlayer: React.FC<LessonDeckPlayerProps> = ({
     }
   }, [deck, clampCardIdx]);
 
-  // Notify caller whenever active card index changes so mid-lesson resume stays saved
+  // Notify caller whenever active card index changes so mid-lesson resume stays saved.
+  // Read onCardChange via ref and guard on completionFiredRef so clearing the bookmark
+  // on deck completion can NEVER re-run this effect and resurrect a stale bookmark.
   useEffect(() => {
-    if (!isCompleted) {
-      onCardChange?.(cardIndex);
-    }
-  }, [cardIndex, isCompleted, onCardChange]);
+    if (isCompleted || completionFiredRef.current) return;
+    onCardChangeRef.current?.(cardIndex);
+  }, [cardIndex, isCompleted]);
 
   // Stop any microphone recording cleanly on unmount or card switch
   useEffect(() => {
@@ -1039,16 +1038,18 @@ export const LessonDeckPlayer: React.FC<LessonDeckPlayerProps> = ({
             <button
               type="button"
               onClick={() => {
-                if (isMonthCapstone) {
-                  const slot = deck.day === 210 ? 10 : 9;
-                  onOpenPrintable(
-                    getWeekPracticeChars(slot),
-                    `Luyện viết Tháng ${capstoneMonth}`
-                  );
-                } else {
-                  const weekNum = Math.max(1, Math.min(8, deck.week || deck.day - 200));
-                  onOpenPrintable(getWeekPracticeChars(weekNum), `Luyện viết Tuần ${weekNum}`);
-                }
+                void import('@mandarin-studio/shared/deck60').then(({ getWeekPracticeChars }) => {
+                  if (isMonthCapstone) {
+                    const slot = deck.day === 210 ? 10 : 9;
+                    onOpenPrintable(
+                      getWeekPracticeChars(slot),
+                      `Luyện viết Tháng ${capstoneMonth}`
+                    );
+                  } else {
+                    const weekNum = Math.max(1, Math.min(8, deck.week || deck.day - 200));
+                    onOpenPrintable(getWeekPracticeChars(weekNum), `Luyện viết Tuần ${weekNum}`);
+                  }
+                });
               }}
               className="min-h-[44px] [@media(min-height:701px)]:min-h-[48px] w-full rounded-2xl border text-[14.5px] [@media(min-height:701px)]:text-[15px] font-bold inline-flex items-center justify-center gap-2 transition-transform active:scale-[0.98] cursor-pointer"
               style={{
@@ -1167,11 +1168,10 @@ export const LessonDeckPlayer: React.FC<LessonDeckPlayerProps> = ({
         const hasAudioSample = Boolean(card.audioSample);
         const hasExamples = Boolean(card.miniExamples && card.miniExamples.length > 0);
         const hasTip = Boolean(card.tip);
-        const isDenseTheory = (hasAudioSample && hasExamples) || (hasAudioSample && hasTip && card.body.length > 120);
-        const isLongAudioSample = Boolean(
-          card.audioSample &&
-            (card.audioSample.hanzi.length >= 5 || card.audioSample.pinyin.length >= 16)
-        );
+        const isDenseTheory =
+          (hasAudioSample && hasExamples) ||
+          (hasAudioSample && hasTip) ||
+          (isShortScreen && hasAudioSample);
         const examples = card.miniExamples ? card.miniExamples.slice(0, 2) : [];
         const useStackedExamples = examples.some(
           (ex) => ex.hanzi.length >= 4 || ex.pinyin.length >= 13
@@ -1202,7 +1202,7 @@ export const LessonDeckPlayer: React.FC<LessonDeckPlayerProps> = ({
 
             <CardIllustrationSvg
               id={card.illustrationId}
-              compact={isDenseTheory || isLongAudioSample}
+              compact={isDenseTheory}
               onSpeak={triggerSpeak}
             />
 
@@ -1229,11 +1229,7 @@ export const LessonDeckPlayer: React.FC<LessonDeckPlayerProps> = ({
 
             {hasAudioSample && card.audioSample && (
               <div
-                className={`rounded-2xl border px-3 py-2 flex ${
-                  isLongAudioSample
-                    ? 'flex-col gap-2'
-                    : 'items-center justify-between gap-2'
-                }`}
+                className="rounded-2xl border px-3 py-2 flex flex-col gap-1.5"
                 style={{
                   backgroundColor: 'var(--theme-surface-subtle)',
                   borderColor: 'var(--theme-border)',
@@ -1256,11 +1252,7 @@ export const LessonDeckPlayer: React.FC<LessonDeckPlayerProps> = ({
                   </div>
                 </div>
 
-                <div
-                  className={`flex items-center gap-1.5 shrink-0 ${
-                    isLongAudioSample ? 'w-full' : ''
-                  }`}
-                >
+                <div className="grid grid-cols-2 gap-2 w-full">
                   {(() => {
                     const sampleText = card.audioSample!.speakText ?? card.audioSample!.hanzi;
                     const normalActive = isSpeakingMatch(sampleText, false);
@@ -1270,9 +1262,7 @@ export const LessonDeckPlayer: React.FC<LessonDeckPlayerProps> = ({
                         <button
                           type="button"
                           onClick={() => triggerSpeak(sampleText, false)}
-                          className={`min-h-[40px] px-2.5 rounded-xl text-xs font-bold inline-flex items-center justify-center gap-1 whitespace-nowrap transition-transform active:scale-95 cursor-pointer ${
-                            isLongAudioSample ? 'flex-1' : 'min-w-[92px]'
-                          }`}
+                          className="min-h-[44px] w-full px-2 rounded-xl text-xs font-bold inline-flex items-center justify-center gap-1.5 whitespace-nowrap transition-transform active:scale-[0.98] cursor-pointer"
                           style={{
                             backgroundColor: 'var(--theme-accent)',
                             color: 'var(--theme-accent-ink)',
@@ -1286,9 +1276,7 @@ export const LessonDeckPlayer: React.FC<LessonDeckPlayerProps> = ({
                         <button
                           type="button"
                           onClick={() => triggerSpeak(sampleText, true)}
-                          className={`min-h-[40px] px-2.5 rounded-xl border text-xs font-bold inline-flex items-center justify-center gap-1 whitespace-nowrap transition-transform active:scale-95 cursor-pointer ${
-                            isLongAudioSample ? 'flex-1' : 'min-w-[82px]'
-                          }`}
+                          className="min-h-[44px] w-full px-2 rounded-xl border text-xs font-bold inline-flex items-center justify-center gap-1.5 whitespace-nowrap transition-transform active:scale-[0.98] cursor-pointer"
                           style={{
                             backgroundColor: slowActive
                               ? 'var(--theme-accent-soft)'
@@ -1299,9 +1287,9 @@ export const LessonDeckPlayer: React.FC<LessonDeckPlayerProps> = ({
                             color: slowActive ? 'var(--theme-accent)' : 'var(--theme-ink)',
                           }}
                         >
-                          {slowActive && (
-                            <Volume2 className="w-3.5 h-3.5 shrink-0 motion-safe:animate-pulse" />
-                          )}
+                          <Volume2
+                            className={`w-3.5 h-3.5 shrink-0 ${slowActive ? 'motion-safe:animate-pulse' : ''}`}
+                          />
                           <span>{slowActive ? 'Chậm…' : 'Nghe chậm'}</span>
                         </button>
                       </>

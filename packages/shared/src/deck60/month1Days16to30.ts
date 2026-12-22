@@ -352,7 +352,7 @@ export const MONTH1_DAYS_16_TO_30: readonly DayDeck[] = [
         badge: 'Lớn → Nhỏ',
         heading: 'Xếp thời gian ngược với tiếng Việt',
         body: 'Luôn đi từ lớn nhất đến nhỏ nhất: Năm → Tháng → Ngày → Buổi → Giờ! "8 giờ sáng mai" → 明天早上八点.',
-        illustrationId: 'sentence-time-place-train',
+        illustrationId: 'calendar-week-month',
         miniExamples: [
           { hanzi: '明天早上八点', pinyin: 'míngtiān zǎoshang bā diǎn', meaning: '8 giờ sáng mai' },
           { hanzi: '今天晚上', pinyin: 'jīntiān wǎnshang', meaning: 'tối nay' },
@@ -364,8 +364,8 @@ export const MONTH1_DAYS_16_TO_30: readonly DayDeck[] = [
         kind: 'theory',
         badge: 'Vị trí vàng',
         heading: 'Thời gian luôn đứng TRƯỚC hành động',
-        body: 'Tiếng Việt hay nói "Tôi đi ngày mai", nhưng tiếng Trung KHÔNG để thời gian ở cuối câu! Hãy nói: 我明天去 hoặc 明天我去.',
-        tip: 'Đặt ngay trước hoặc ngay sau chủ ngữ đều chuẩn — chỉ cần trước động từ.',
+        body: 'Đừng đẩy thời gian ra cuối câu như tiếng Việt! Hãy đặt trước hành động: 我明天去 hoặc 明天我去.',
+        tip: 'Đặt trước hay sau người làm, miễn trước động từ.',
         illustrationId: 'sentence-time-place-train',
         audioSample: {
           hanzi: '我明天去',
@@ -394,7 +394,7 @@ export const MONTH1_DAYS_16_TO_30: readonly DayDeck[] = [
         badge: 'Nói giờ',
         heading: 'Nói giờ cực gọn: 点 (giờ) · 半 (rưỡi)',
         body: 'Ghép Số + 点 (giờ): 八点 (8 giờ), riêng 2 giờ nói 两点 (không nói 二点!). Thêm 半 là rưỡi: 八点半.',
-        illustrationId: 'sentence-time-place-train',
+        illustrationId: 'time-clock-half-quarter',
         miniExamples: [
           { hanzi: '八点半', pinyin: 'bā diǎn bàn', meaning: '8 giờ 30' },
           { hanzi: '两点十分', pinyin: 'liǎng diǎn shí fēn', meaning: '2 giờ 10 phút' },
@@ -1171,7 +1171,7 @@ export const MONTH1_DAYS_16_TO_30: readonly DayDeck[] = [
         heading: '会: biết làm một kỹ năng qua học tập',
         body: 'Nói ngoại ngữ, nấu ăn, bơi lội hay viết chữ đều là thứ PHẢI HỌC mới làm được → luôn dùng 会! Ví dụ: 我会说汉语.',
         tip: 'Đừng nhầm 会 với 知道 (biết một thông tin hay sự thật).',
-        illustrationId: 'verb-want-can-may',
+        illustrationId: 'modal-hui-neng-keyi',
         audioSample: {
           hanzi: '我会说汉语',
           pinyin: 'wǒ huì shuō hànyǔ',
@@ -1186,7 +1186,7 @@ export const MONTH1_DAYS_16_TO_30: readonly DayDeck[] = [
         badge: 'Khả năng & Xin phép',
         heading: '能 (khả năng) vs 可以 (xin phép)',
         body: '能 nói khả năng thực tế (我明天能去). 可以 lịch sự nhất khi xin phép (我可以坐这儿吗？ — trả lời đồng ý: 可以!).',
-        illustrationId: 'verb-want-can-may',
+        illustrationId: 'modal-hui-neng-keyi',
         miniExamples: [
           { hanzi: '我明天能去', pinyin: 'wǒ míngtiān néng qù', meaning: 'Mai tôi đi được' },
           { hanzi: '我可以坐这儿吗？', pinyin: 'wǒ kěyǐ zuò zhèr ma?', meaning: 'Tôi ngồi đây được không?' },
@@ -1348,7 +1348,7 @@ export const MONTH1_DAYS_16_TO_30: readonly DayDeck[] = [
         badge: 'Nói "không đang..."',
         heading: 'Nói "không đang làm": dùng 没(在)',
         body: 'Dùng 没(在) và bỏ 呢 cuối câu: 我没在玩 hoặc 我没玩. Không dùng 不在 (不在 chỉ nơi chốn như 不在家).',
-        illustrationId: 'sentence-bu-vs-mei',
+        illustrationId: 'hobbies-sports-play',
         miniExamples: [
           { hanzi: '我没在玩', pinyin: 'wǒ méi zài wán', meaning: 'Tôi không đang chơi' },
           { hanzi: '他没睡觉', pinyin: 'tā méi shuìjiào', meaning: 'Anh ấy chưa/không ngủ' },
@@ -1498,7 +1498,7 @@ export const MONTH1_DAYS_16_TO_30: readonly DayDeck[] = [
         heading: 'Cuối câu + 了: tình huống vừa đổi ("rồi!")',
         body: 'Đặt 了 cuối câu báo trạng thái mới khác lúc trước: 下雨了 (Mưa rồi!), 天冷了 (Lạnh rồi!), 八点了 (8 giờ rồi!).',
         tip: 'Hoặc cảm thán quen miệng: 太好了! (Tuyệt quá rồi!).',
-        illustrationId: 'time-zai-le-guo',
+        illustrationId: 'weather-seasons-4',
         miniExamples: [
           { hanzi: '下雨了', pinyin: 'xiàyǔ le', meaning: 'Trời mưa rồi!' },
           { hanzi: '八点了', pinyin: 'bā diǎn le', meaning: '8 giờ rồi!' },
@@ -1643,7 +1643,7 @@ export const MONTH1_DAYS_16_TO_30: readonly DayDeck[] = [
           'Phân biệt sắc nét khác nhau giữa 了 và 过',
           'Nhớ luật quan trọng: nói "chưa từng" dùng 没 và GIỮ 过!',
         ],
-        illustrationId: 'time-zai-le-guo',
+        illustrationId: 'experience-ever-guo',
       },
       {
         id: 'd26-t1',
@@ -1653,7 +1653,7 @@ export const MONTH1_DAYS_16_TO_30: readonly DayDeck[] = [
         heading: 'Động từ + 过: đã TỪNG trải nghiệm qua',
         body: 'Đặt thanh nhẹ 过 (guo) ngay sau động từ để kể trải nghiệm từng có trong đời: 我去过中国 (Tôi từng đi Trung Quốc).',
         tip: '过 nhấn mạnh trải nghiệm đã khép lại trong quá khứ (từng đi và đã về).',
-        illustrationId: 'time-zai-le-guo',
+        illustrationId: 'experience-ever-guo',
         audioSample: {
           hanzi: '我去过中国',
           pinyin: 'wǒ qù guo Zhōngguó',
@@ -1668,7 +1668,7 @@ export const MONTH1_DAYS_16_TO_30: readonly DayDeck[] = [
         badge: 'So sánh dễ hiểu',
         heading: 'Khác nhau giữa 去了 và 去过',
         body: '他去了中国: đi Trung Quốc rồi (có thể vẫn đang ở đó). 他去过中国: từng đi và bây giờ đã về rồi!',
-        illustrationId: 'time-zai-le-guo',
+        illustrationId: 'experience-ever-guo',
         miniExamples: [
           { hanzi: '吃过中国菜', pinyin: 'chī guo Zhōngguó cài', meaning: 'từng ăn món Trung' },
           { hanzi: '看过这本书', pinyin: 'kàn guo zhè běn shū', meaning: 'từng đọc sách này' },
@@ -1681,7 +1681,7 @@ export const MONTH1_DAYS_16_TO_30: readonly DayDeck[] = [
         badge: 'Hỏi & "Chưa từng"',
         heading: 'Chưa từng làm: 没 + V + 过 (GIỮ 过!)',
         body: 'Hỏi: 你去过吗？ (Bạn từng đi chưa?). Trả lời "chưa từng": 我没去过 — nhớ GIỮ NGUYÊN chữ 过 ở lại!',
-        illustrationId: 'sentence-bu-vs-mei',
+        illustrationId: 'experience-ever-guo',
         miniExamples: [
           { hanzi: '我没去过', pinyin: 'wǒ méi qù guo', meaning: 'Tôi chưa từng đi' },
           { hanzi: '你吃过吗？', pinyin: 'nǐ chī guo ma?', meaning: 'Bạn từng ăn chưa?' },
@@ -1995,7 +1995,7 @@ export const MONTH1_DAYS_16_TO_30: readonly DayDeck[] = [
         heading: '虽然…但是… (Tuy… nhưng…)',
         body: 'Khi muốn nối hai ý ngược nhau, cũng dùng đủ cặp 虽然 (tuy) ở vế đầu và 但是 (nhưng) ở vế sau.',
         tip: 'Tiếng Trung rất chuộng giữ đủ cả hai chữ 虽然 và 但是 trong câu!',
-        illustrationId: 'sentence-de-bi-link',
+        illustrationId: 'concession-suiran-danshi',
         audioSample: {
           hanzi: '虽然很忙，但是很高兴',
           pinyin: 'suīrán hěn máng, dànshì hěn gāoxìng',

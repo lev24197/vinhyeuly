@@ -380,7 +380,7 @@ describe('Học Tiếng Trung 60fps Safari iOS Performance, Accessibility & Zero
     expect(manifest.categories).toContain('education');
 
     const swSrc = readFileSync(join(WEB_PUBLIC_DIR, 'sw.js'), 'utf8');
-    expect(swSrc).toContain("CACHE_NAME = 'hoc-tieng-trung-v3-8-0'");
+    expect(swSrc).toContain("CACHE_NAME = 'hoc-tieng-trung-v3-10-0'");
     expect(swSrc).toContain("key.startsWith('hoc-tieng-trung-')");
     expect(swSrc).toContain("key.startsWith('hanzi-studio-')");
     expect(swSrc).toContain("key.startsWith('goc-game-hai-dua-')");
@@ -415,10 +415,25 @@ describe('Học Tiếng Trung 60fps Safari iOS Performance, Accessibility & Zero
     }
   });
 
-  it('enforces Cold-Boot Lazy Architecture (zero eager deck player, practice tools, auth, stroke JSON, DSP/STT, or pinyin-pro in App.tsx)', () => {
+  it('enforces Cold-Boot Lazy Architecture (zero eager deck card bodies, deck player, practice tools, auth, stroke JSON, DSP/STT, or pinyin-pro in App.tsx)', () => {
     const appSrc = readFileSync(join(WEB_SRC_DIR, 'App.tsx'), 'utf8');
+    const deck60StoreSrc = readFileSync(join(WEB_SRC_DIR, 'utils', 'deck60Store.ts'), 'utf8');
     const homeSrc = readFileSync(join(COMPONENTS_DIR, 'deck', 'HomePathView.tsx'), 'utf8');
+    const playerSrc = readFileSync(join(COMPONENTS_DIR, 'deck', 'LessonDeckPlayer.tsx'), 'utf8');
     const viteConfigSrc = readFileSync(resolve(WEB_SRC_DIR, '../vite.config.ts'), 'utf8');
+
+    // Cold-boot modules AND LessonDeckPlayer MUST NEVER statically value-import barrel @mandarin-studio/shared/deck60
+    const barrelDeckImportRe = /^\s*import\s+(?!type\b)[^;]*?from\s+['"]@mandarin-studio\/shared\/deck60['"]/m;
+    expect(appSrc).not.toMatch(barrelDeckImportRe);
+    expect(deck60StoreSrc).not.toMatch(barrelDeckImportRe);
+    expect(homeSrc).not.toMatch(barrelDeckImportRe);
+    expect(playerSrc).not.toMatch(barrelDeckImportRe);
+    expect(appSrc).toContain('@mandarin-studio/shared/deck60/summaries');
+    expect(deck60StoreSrc).toContain('@mandarin-studio/shared/deck60/summaries');
+    // Per-month granular dynamic loaders in App.tsx (-270 kB+ off Day 1 tap!)
+    expect(appSrc).toMatch(/import\(\s*['"]@mandarin-studio\/shared\/deck60\/month1['"]\s*\)/);
+    expect(appSrc).toMatch(/import\(\s*['"]@mandarin-studio\/shared\/deck60\/month2['"]\s*\)/);
+    expect(appSrc).toMatch(/import\(\s*['"]@mandarin-studio\/shared\/deck60\/extra['"]\s*\)/);
 
     // App.tsx must NEVER statically import LessonDeckPlayer, SituationsListView, PracticeHubView, ProfileAccountView, practice tools, auth, or heavy datasets
     const forbiddenStaticImports = [
@@ -460,18 +475,21 @@ describe('Học Tiếng Trung 60fps Safari iOS Performance, Accessibility & Zero
     );
     expect(homeSrc).not.toMatch(/hanziCore|pinyin-pro/);
 
-    // vite.config.ts must preserve isolated manualChunks for v3.0
+    // vite.config.ts must preserve isolated manualChunks for v3.9+
     const requiredChunks = [
       'vendor-react',
       'vendor-ui',
       'vendor-pinyin-pro',
       'shared-core',
       'study-infra',
+      'shared-deck60-summaries',
       'data-deck60-m1',
       'data-deck60-m2',
       'data-deck60-extra',
       'shared-deck60',
+      'feature-home-path',
       'feature-deck-player',
+      'feature-quick-recap',
       'feature-practice-hub',
       'feature-auth',
       'feature-pinyin',
@@ -483,6 +501,52 @@ describe('Học Tiếng Trung 60fps Safari iOS Performance, Accessibility & Zero
     ];
     for (const chunk of requiredChunks) {
       expect(viteConfigSrc).toContain(`return '${chunk}';`);
+    }
+
+    // If production dist/index.html is built, enforce ZERO cold-boot preloads of heavy deck card chunks (~443 kB saved!)
+    // AND enforce Day-1 first-tap chunk isolation (feature-deck-player & data-deck60-m1 must NEVER statically pull m2, extra, or shared-deck60!)
+    const distHtmlPath = resolve(WEB_SRC_DIR, '../dist/index.html');
+    if (existsSync(distHtmlPath)) {
+      const distHtml = readFileSync(distHtmlPath, 'utf8');
+      expect(distHtml).not.toMatch(/data-deck60-m1|data-deck60-m2|data-deck60-extra/);
+      expect(distHtml).not.toMatch(/assets\/shared-deck60-(?!summaries-)/);
+      expect(distHtml).not.toMatch(
+        /data-hanzi-core|vendor-pinyin-pro|feature-deck-player|feature-quick-recap|feature-writing|feature-tones-dsp|feature-auth|feature-listening|feature-pinyin|feature-resources|feature-practice-hub/
+      );
+
+      const assetsDir = resolve(WEB_SRC_DIR, '../dist/assets');
+      if (existsSync(assetsDir)) {
+        const assets = readdirSync(assetsDir);
+        const m1File = assets.find((f) => /^data-deck60-m1-.*\.js$/.test(f));
+        const m2File = assets.find((f) => /^data-deck60-m2-.*\.js$/.test(f));
+        const extraFile = assets.find((f) => /^data-deck60-extra-.*\.js$/.test(f));
+        const playerFile = assets.find((f) => /^feature-deck-player-.*\.js$/.test(f));
+
+        expect(m1File).toBeTruthy();
+        expect(m2File).toBeTruthy();
+        expect(extraFile).toBeTruthy();
+        expect(playerFile).toBeTruthy();
+
+        const extractStaticImportHeader = (code: string) => {
+          const matches =
+            code.match(
+              /\bimport(?:\s*\{[^}]*\}|\s*[\w*$]+(?:\s*,\s*\{[^}]*\})?|\s*\*\s*as\s+\w+)?\s*from\s*["']\.\/[^"']+["']|\bimport\s*["']\.\/[^"']+["']/g
+            ) ?? [];
+          return matches.join('\n');
+        };
+
+        const m1Static = extractStaticImportHeader(readFileSync(join(assetsDir, m1File!), 'utf8'));
+        expect(m1Static).not.toMatch(/data-deck60-m2|data-deck60-extra|shared-deck60-(?!summaries-)/);
+
+        const m2Static = extractStaticImportHeader(readFileSync(join(assetsDir, m2File!), 'utf8'));
+        expect(m2Static).not.toMatch(/data-deck60-m1|data-deck60-extra|shared-deck60-(?!summaries-)/);
+
+        const extraStatic = extractStaticImportHeader(readFileSync(join(assetsDir, extraFile!), 'utf8'));
+        expect(extraStatic).not.toMatch(/data-deck60-m1|data-deck60-m2|shared-deck60-(?!summaries-)/);
+
+        const playerStatic = extractStaticImportHeader(readFileSync(join(assetsDir, playerFile!), 'utf8'));
+        expect(playerStatic).not.toMatch(/data-deck60-m1|data-deck60-m2|data-deck60-extra|shared-deck60-(?!summaries-)|feature-quick-recap/);
+      }
     }
   });
 });

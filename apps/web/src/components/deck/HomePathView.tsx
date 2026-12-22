@@ -79,6 +79,8 @@ export interface HomePathViewProps {
   onOpenDay: (day: number) => void;
   /** Open the 2-minute quick review deck for frequent mistakes */
   onOpenMistakeReview?: () => void;
+  /** Whether the user has completed at least one study session today */
+  studiedToday?: boolean;
 }
 
 const WEEK_TITLES: Record<number, string> = {
@@ -107,6 +109,7 @@ export const HomePathView: React.FC<HomePathViewProps> = ({
   onOpenCapstone,
   onOpenDay,
   onOpenMistakeReview,
+  studiedToday = false,
 }) => {
   const safeCurrentDay = Math.max(1, Math.min(60, progress.currentDay || 1));
   const [selectedMonth, setSelectedMonth] = useState<1 | 2>(() => (safeCurrentDay > 30 ? 2 : 1));
@@ -173,7 +176,9 @@ export const HomePathView: React.FC<HomePathViewProps> = ({
       resumeBookmark.day < 1 ||
       resumeBookmark.day > 60 ||
       resumeBookmark.cardIndex <= 0 ||
-      resumeBookmark.totalCards <= 1
+      resumeBookmark.totalCards <= 1 ||
+      (completedSet.has(resumeBookmark.day) &&
+        resumeBookmark.cardIndex >= resumeBookmark.totalCards - 1)
     ) {
       return null;
     }
@@ -184,7 +189,7 @@ export const HomePathView: React.FC<HomePathViewProps> = ({
       cardNumber: Math.min(resumeBookmark.cardIndex + 1, resumeBookmark.totalCards),
       totalCards: resumeBookmark.totalCards,
     };
-  }, [resumeBookmark, days]);
+  }, [resumeBookmark, days, completedSet]);
 
   const heroDeck = activeResume?.deck ?? todayDeck;
   const isTodayCompleted = heroDeck ? completedSet.has(heroDeck.day) : false;
@@ -313,6 +318,32 @@ export const HomePathView: React.FC<HomePathViewProps> = ({
         </div>
       )}
 
+      {/* Warm Daily Goal Completion Reward Pill */}
+      {studiedToday && (
+        <div
+          role="status"
+          className="rounded-2xl border px-3.5 py-2.5 flex items-center gap-2.5"
+          style={{
+            backgroundColor: 'var(--theme-success-soft)',
+            borderColor: 'var(--theme-success)',
+            color: 'var(--theme-ink)',
+          }}
+        >
+          <span
+            className="w-7 h-7 rounded-xl flex items-center justify-center shrink-0"
+            style={{
+              backgroundColor: 'var(--theme-success)',
+              color: 'var(--theme-accent-ink)',
+            }}
+          >
+            <Check className="w-4 h-4" strokeWidth={3} />
+          </span>
+          <p className="text-[13.5px] font-bold leading-snug">
+            Hôm nay bạn đã hoàn thành mục tiêu học — giữ nhịp này nhé!
+          </p>
+        </div>
+      )}
+
       {/* 1 Giant Hero Card: Today's Lesson or Auto-Resume */}
       {heroDeck && (
         <section
@@ -416,10 +447,10 @@ export const HomePathView: React.FC<HomePathViewProps> = ({
           >
             <Headphones className="w-4 h-4" />
           </span>
-          <span className="text-[14.5px] font-bold leading-snug line-clamp-1">
+          <span className="text-[14.5px] font-bold leading-snug">
             {lastCompletedDay >= 1
-              ? `Nghe nhanh 1 phút · Ôn câu Ngày ${lastCompletedDay}`
-              : 'Nghe thử 1 phút · 5 câu đầu tiên'}
+              ? `Nghe nhanh · Ôn Ngày ${lastCompletedDay}`
+              : 'Nghe thử · 5 câu đầu tiên'}
           </span>
         </div>
         <ChevronRight className="w-5 h-5 shrink-0" style={{ color: 'var(--theme-muted-ink)' }} />

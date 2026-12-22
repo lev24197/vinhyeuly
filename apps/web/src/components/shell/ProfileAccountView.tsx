@@ -13,7 +13,7 @@ import {
   Type,
   Volume2,
 } from 'lucide-react';
-import { getMistakeTagLabel } from '@mandarin-studio/shared/deck60';
+import { getMistakeTagLabel } from '@mandarin-studio/shared/deck60/summaries';
 import {
   loginAccount,
   logoutAccount,

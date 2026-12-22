@@ -1,8 +1,13 @@
 /**
- * Ultra-lightweight cold-boot metadata summaries for HomePathView & App.tsx.
- * Intentionally imports ZERO deck card arrays so cold-boot bundles never pull
- * full card bodies until the user actually opens a lesson or practice deck.
+ * Ultra-lightweight cold-boot metadata summaries + pure Deck60 progress & mistake engine.
+ * Intentionally contains ZERO runtime imports (types only!) so cold-boot bundles
+ * (`App.tsx`, `deck60Store.ts`, `ProfileAccountView.tsx`) never pull full card bodies
+ * (`month1`, `month2`, `situations`, `weeklyCheckpoints`) until a deck is actually opened.
  */
+
+import type { DayDeck, Deck60Progress } from './types.js';
+
+export type { DayDeck, Deck60Progress };
 
 export interface DeckSummaryItem {
   day: number;
@@ -94,3 +99,427 @@ export const MONTH_CAPSTONE_SUMMARIES: readonly DeckSummaryItem[] = [
   { day: 209, month: 1, week: 9, title: 'Tổng kết Tháng 1 · Sẵn sàng giao tiếp cơ bản', subtitle: 'Chốt trọn 30 ngày đầu: dấu giọng, âm khó, 不/没, 了/过/在, 的, viết chữ 家 và tự giới thiệu', minutes: 7, tag: 'Tổng kết Tháng 1' },
   { day: 210, month: 2, week: 10, title: 'Tổng kết Tháng 2 · Tự tin nói chuyện hằng ngày', subtitle: 'Chốt trọn 60 ngày: câu 把, bị động 被, 比/越来越, 着, câu ghép, viết 把 và nói câu dài', minutes: 7, tag: 'Tổng kết Tháng 2' },
 ];
+
+/**
+ * Plain, everyday Vietnamese labels for "Chỗ bạn hay nhầm" (zero tech jargon).
+ */
+export const MISTAKE_FRIENDLY_LABELS: Readonly<Record<string, string>> = {
+  // Month 1 — Phát âm, Dấu giọng & Nét chữ
+  'tone-1-4': 'Phân biệt dấu 1 ngang cao và dấu 4 dứt xuống',
+  'tone-2-3': 'Phân biệt dấu 2 đi lên và dấu 3 hạ trầm',
+  'tone-3-vs-4': 'Phân biệt dấu 3 trầm ngắn và dấu 4 rơi mạnh',
+  'tone-half-3': 'Đọc nửa dấu 3 gọn khi đứng trước tiếng khác',
+  'tone-change-33': 'Đổi dấu khi hai hoặc ba dấu 3 đi liền nhau',
+  'tone-change-bu-yi': 'Đổi dấu chữ 不 và chữ 一 khi đọc liền',
+  'round-u': 'Tròn môi khi đọc âm ü và nhóm j / q / x',
+  'puff-bp': 'Phân biệt âm bật hơi và không bật hơi (b/p, d/t, g/k)',
+  'curl-zh-z': 'Phân biệt lưỡi phẳng (z/c/s) và uốn lưỡi (zh/ch/sh)',
+  'flat-vs-curl': 'Nghe và đọc cặp lưỡi phẳng (z/c/s) – uốn lưỡi (zh/ch/sh)',
+  'jqx-confusion': 'Phân biệt âm cười mỉm j / q / x tốc độ tự nhiên',
+  'nasal-n-ng': 'Phân biệt vần mũi đầu lưỡi -n và cuối họng -ng',
+  'stroke-order': 'Thứ tự viết nét chữ Hán cơ bản',
+  'char-structure': 'Nhận diện bộ thủ và bố cục chữ Hán',
+  'write-balance': 'Căn tỉ lệ nét và bố cục chữ cân đối trong ô',
+  'typing-v-u': 'Gõ bàn phím tiếng Trung (phím v thay ü & dấu tách âm)',
+
+  // Month 1 — Ngữ pháp nền tảng
+  'shi-vs-hen': 'Phân biệt dùng 是 (là) và 很 trước tính từ',
+  'de-flip': 'Đảo ngược thứ tự cụm danh từ với 的',
+  'measure-word': 'Dùng đúng lượng từ giữa số đếm và danh từ',
+  'bu-vs-mei': 'Phân biệt 不 (không muốn / thói quen) và 没 (chưa / quá khứ / 有)',
+  'er-vs-liang': 'Phân biệt dùng 二 (số đếm) và 两 (trước lượng từ)',
+  'question-form': 'Đặt câu hỏi với 吗, 呢, từ để hỏi và mẫu "có…không"',
+  'time-place-order': 'Trật tự Thời gian và Địa điểm đứng trước động từ',
+  'modal-verbs': 'Phân biệt động từ ý muốn và khả năng (想 / 要 / 会 / 能)',
+  'zai-le-guo': 'Phân biệt mốc thời gian 正在 (đang), 了 (rồi) và 过 (từng)',
+  'de-bi-compare': 'Dùng 得 miêu tả hành động và so sánh hơn với 比',
+  'connector-pairs': 'Ghép câu với cặp 因为…所以… và 虽然…但是…',
+
+  // Month 2 — Kỹ năng nâng cao & Giao tiếp thực tế
+  'zhe-vs-zai': 'Phân biệt trạng thái giữ nguyên V + 着 và đang làm 正在',
+  'result-complement': 'Gắn từ chốt kết quả sau động từ (看见, 听懂, 做完, 买到)',
+  'ability-de-bu': 'Nói làm nổi / không nổi bằng V + 得/不 + kết quả',
+  'modal-neng-hui-keyi': 'Phân biệt tinh tế 能, 会 và 可以 trong câu dài',
+  'direction-lai-qu': 'Chọn hướng 来 (gần mình) / 去 (xa mình) và vị trí nơi chốn',
+  'ba-sentence': 'Cấu trúc câu chữ 把 (vị trí 没/别 và đuôi kết quả)',
+  'bei-passive': 'Câu bị động với 被 / 让 và khác biệt với tiếng Việt',
+  'compare-meiyou': 'So sánh không bằng (没有) và tăng dần (越来越 / 越…越…)',
+  'focus-shi-de': 'Khung nhấn mạnh 是 … 的 cho việc đã xảy ra',
+  'duration-order': 'Vị trí khoảng thời gian (thời lượng) và số lần 次 / 遍',
+  'distance-li-cong': 'Nói khoảng cách (离), lộ trình (从…到…) và chỉ hướng (往)',
+  'logic-connectors': 'Câu ghép điều kiện, tăng tiến và loại trừ (如果, 只要, 不但, 除了)',
+  'dialogue-context': 'Phản xạ giao tiếp tự nhiên trong tình huống đời sống',
+};
+
+export interface DayDeckCompletionResult {
+  day: number;
+  scorePercent: number;
+  durationSec?: number;
+  mistakes?: readonly string[];
+  writingScores?: ReadonlyArray<{ char: string; score: number }>;
+  toneScores?: ReadonlyArray<{ key: string; score: number }>;
+  studyDate?: string;
+}
+
+export interface MistakeTagSummary {
+  tag: string;
+  label: string;
+  count: number;
+}
+
+const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+
+function clampInt(value: number, min: number, max: number): number {
+  if (!Number.isFinite(value)) return min;
+  return Math.max(min, Math.min(max, Math.round(value)));
+}
+
+function formatLocalIsoDate(date: Date): string {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, '0');
+  const d = String(date.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+function parseIsoDateUtcMs(dateStr: string): number | null {
+  if (!ISO_DATE_RE.test(dateStr)) return null;
+  const [yStr, mStr, dStr] = dateStr.split('-');
+  const y = Number(yStr);
+  const m = Number(mStr);
+  const d = Number(dStr);
+  if (!Number.isInteger(y) || !Number.isInteger(m) || !Number.isInteger(d)) {
+    return null;
+  }
+  const utc = Date.UTC(y, m - 1, d);
+  const check = new Date(utc);
+  if (
+    check.getUTCFullYear() !== y ||
+    check.getUTCMonth() !== m - 1 ||
+    check.getUTCDate() !== d
+  ) {
+    return null;
+  }
+  return utc;
+}
+
+function diffCalendarDays(fromIso: string, toIso: string): number | null {
+  const fromMs = parseIsoDateUtcMs(fromIso);
+  const toMs = parseIsoDateUtcMs(toIso);
+  if (fromMs === null || toMs === null) return null;
+  return Math.round((toMs - fromMs) / 86_400_000);
+}
+
+function findFirstIncompleteDay(completedDays: readonly number[], startFrom = 1): number {
+  const doneSet = new Set(completedDays);
+  const safeStart = clampInt(startFrom, 1, 60);
+  for (let d = safeStart; d <= 60; d++) {
+    if (!doneSet.has(d)) return d;
+  }
+  for (let d = 1; d < safeStart; d++) {
+    if (!doneSet.has(d)) return d;
+  }
+  return 60;
+}
+
+export function getMistakeFriendlyLabel(tag: string): string {
+  const trimmed = tag.trim();
+  if (!trimmed) return 'Điểm cần ôn lại';
+  return MISTAKE_FRIENDLY_LABELS[trimmed] ?? 'Điểm ngữ pháp & phát âm cần ôn lại';
+}
+
+/**
+ * Plain everyday Vietnamese label for any mistakeTag (zero raw underscores or English).
+ */
+export function getMistakeTagLabel(tag: string): string {
+  return getMistakeFriendlyLabel(tag);
+}
+
+export function createEmptyDeck60Progress(): Deck60Progress {
+  return {
+    completedDays: [],
+    dayBestScores: {},
+    currentDay: 1,
+    streakDays: 0,
+    lastStudyDate: null,
+    totalMinutes: 0,
+    mistakeCounts: {},
+    writingBestScores: {},
+    toneBestScores: {},
+  };
+}
+
+export function normalizeDeck60Progress(raw: unknown): Deck60Progress {
+  const base = createEmptyDeck60Progress();
+  if (!raw || typeof raw !== 'object') return base;
+  const obj = raw as Record<string, unknown>;
+
+  // completedDays: unique sorted ints in 1..60
+  const completedSet = new Set<number>();
+  if (Array.isArray(obj.completedDays)) {
+    for (const item of obj.completedDays) {
+      if (typeof item === 'number' && Number.isInteger(item) && item >= 1 && item <= 60) {
+        completedSet.add(item);
+      }
+    }
+  }
+  const completedDays = Array.from(completedSet).sort((a, b) => a - b);
+
+  // dayBestScores: Record<1..60, 0..100>
+  const dayBestScores: Record<number, number> = {};
+  if (obj.dayBestScores && typeof obj.dayBestScores === 'object' && !Array.isArray(obj.dayBestScores)) {
+    for (const [key, val] of Object.entries(obj.dayBestScores as Record<string, unknown>)) {
+      const dayNum = Number(key);
+      if (
+        Number.isInteger(dayNum) &&
+        dayNum >= 1 &&
+        dayNum <= 60 &&
+        typeof val === 'number' &&
+        Number.isFinite(val)
+      ) {
+        dayBestScores[dayNum] = clampInt(val, 0, 100);
+      }
+    }
+  }
+
+  // currentDay: 1..60
+  const currentDay =
+    typeof obj.currentDay === 'number' && Number.isFinite(obj.currentDay)
+      ? clampInt(obj.currentDay, 1, 60)
+      : findFirstIncompleteDay(completedDays);
+
+  // streakDays
+  const streakDays =
+    typeof obj.streakDays === 'number' && Number.isFinite(obj.streakDays)
+      ? Math.max(0, Math.round(obj.streakDays))
+      : 0;
+
+  // lastStudyDate: YYYY-MM-DD or null
+  const lastStudyDate =
+    typeof obj.lastStudyDate === 'string' && parseIsoDateUtcMs(obj.lastStudyDate.trim()) !== null
+      ? obj.lastStudyDate.trim()
+      : null;
+
+  // totalMinutes
+  const totalMinutes =
+    typeof obj.totalMinutes === 'number' && Number.isFinite(obj.totalMinutes)
+      ? Math.max(0, Math.round(obj.totalMinutes))
+      : 0;
+
+  // mistakeCounts
+  const mistakeCounts: Record<string, number> = {};
+  if (obj.mistakeCounts && typeof obj.mistakeCounts === 'object' && !Array.isArray(obj.mistakeCounts)) {
+    for (const [key, val] of Object.entries(obj.mistakeCounts as Record<string, unknown>)) {
+      const cleanKey = key.trim();
+      if (cleanKey.length > 0 && typeof val === 'number' && Number.isFinite(val) && val > 0) {
+        mistakeCounts[cleanKey] = Math.round(val);
+      }
+    }
+  }
+
+  // writingBestScores
+  const writingBestScores: Record<string, number> = {};
+  if (
+    obj.writingBestScores &&
+    typeof obj.writingBestScores === 'object' &&
+    !Array.isArray(obj.writingBestScores)
+  ) {
+    for (const [key, val] of Object.entries(obj.writingBestScores as Record<string, unknown>)) {
+      const cleanKey = key.trim();
+      if (cleanKey.length > 0 && typeof val === 'number' && Number.isFinite(val)) {
+        writingBestScores[cleanKey] = clampInt(val, 0, 100);
+      }
+    }
+  }
+
+  // toneBestScores
+  const toneBestScores: Record<string, number> = {};
+  if (
+    obj.toneBestScores &&
+    typeof obj.toneBestScores === 'object' &&
+    !Array.isArray(obj.toneBestScores)
+  ) {
+    for (const [key, val] of Object.entries(obj.toneBestScores as Record<string, unknown>)) {
+      const cleanKey = key.trim();
+      if (cleanKey.length > 0 && typeof val === 'number' && Number.isFinite(val)) {
+        toneBestScores[cleanKey] = clampInt(val, 0, 100);
+      }
+    }
+  }
+
+  return {
+    completedDays,
+    dayBestScores,
+    currentDay,
+    streakDays,
+    lastStudyDate,
+    totalMinutes,
+    mistakeCounts,
+    writingBestScores,
+    toneBestScores,
+  };
+}
+
+export function recordMistakeTag(
+  progress: Deck60Progress,
+  tag: string,
+  delta = 1
+): Deck60Progress {
+  const safe = normalizeDeck60Progress(progress);
+  const cleanTag = tag.trim();
+  if (!cleanTag || !Number.isFinite(delta) || delta === 0) return safe;
+
+  const nextCounts: Record<string, number> = { ...safe.mistakeCounts };
+  const nextVal = Math.round((nextCounts[cleanTag] ?? 0) + delta);
+  if (nextVal <= 0) {
+    delete nextCounts[cleanTag];
+  } else {
+    nextCounts[cleanTag] = nextVal;
+  }
+
+  return {
+    ...safe,
+    mistakeCounts: nextCounts,
+  };
+}
+
+export function completeDayDeck(
+  progress: Deck60Progress,
+  result: DayDeckCompletionResult,
+  todayIsoDate?: string
+): Deck60Progress {
+  const safe = normalizeDeck60Progress(progress);
+  const isRegularDay =
+    Number.isInteger(result.day) && result.day >= 1 && result.day <= 60;
+  const score = clampInt(result.scorePercent, 0, 100);
+
+  // Completed days & best score
+  const completedSet = new Set<number>(safe.completedDays);
+  const nextDayBestScores: Record<number, number> = { ...safe.dayBestScores };
+  if (isRegularDay) {
+    completedSet.add(result.day);
+    nextDayBestScores[result.day] = Math.max(nextDayBestScores[result.day] ?? 0, score);
+  }
+  const nextCompletedDays = Array.from(completedSet).sort((a, b) => a - b);
+
+  // Advance currentDay smoothly without regressing when re-playing earlier days
+  let nextCurrentDay = safe.currentDay;
+  if (isRegularDay) {
+    if (result.day >= safe.currentDay) {
+      nextCurrentDay = findFirstIncompleteDay(
+        nextCompletedDays,
+        Math.min(60, result.day + 1)
+      );
+    } else if (completedSet.has(safe.currentDay)) {
+      nextCurrentDay = findFirstIncompleteDay(nextCompletedDays, safe.currentDay);
+    }
+  }
+
+  // Streak update
+  const candidateDate = todayIsoDate ?? result.studyDate ?? formatLocalIsoDate(new Date());
+  const studyDate =
+    parseIsoDateUtcMs(candidateDate) !== null
+      ? candidateDate
+      : formatLocalIsoDate(new Date());
+
+  let nextStreakDays = safe.streakDays;
+  let nextLastStudyDate: string | null = safe.lastStudyDate;
+
+  if (safe.lastStudyDate === null) {
+    nextStreakDays = 1;
+    nextLastStudyDate = studyDate;
+  } else {
+    const diff = diffCalendarDays(safe.lastStudyDate, studyDate);
+    if (diff === 0) {
+      nextStreakDays = Math.max(1, safe.streakDays);
+      nextLastStudyDate = studyDate;
+    } else if (diff === 1) {
+      nextStreakDays = Math.max(1, safe.streakDays) + 1;
+      nextLastStudyDate = studyDate;
+    } else if (diff !== null && diff > 1) {
+      nextStreakDays = 1;
+      nextLastStudyDate = studyDate;
+    } else {
+      // Backdated completion: preserve existing streak and latest date
+      nextStreakDays = Math.max(1, safe.streakDays);
+    }
+  }
+
+  // Total minutes
+  let addedMinutes = 0;
+  if (typeof result.durationSec === 'number' && Number.isFinite(result.durationSec)) {
+    addedMinutes = result.durationSec > 0 ? Math.max(1, Math.round(result.durationSec / 60)) : 0;
+  } else if (isRegularDay) {
+    addedMinutes = DECK_60_SUMMARIES[result.day - 1]?.minutes ?? 12;
+  }
+
+  // Mistakes
+  const nextMistakeCounts: Record<string, number> = { ...safe.mistakeCounts };
+  if (Array.isArray(result.mistakes)) {
+    for (const rawTag of result.mistakes) {
+      if (typeof rawTag === 'string') {
+        const cleanTag = rawTag.trim();
+        if (cleanTag.length > 0) {
+          nextMistakeCounts[cleanTag] = (nextMistakeCounts[cleanTag] ?? 0) + 1;
+        }
+      }
+    }
+  }
+
+  // Writing best scores
+  const nextWritingBest: Record<string, number> = { ...safe.writingBestScores };
+  if (Array.isArray(result.writingScores)) {
+    for (const item of result.writingScores) {
+      if (item && typeof item.char === 'string' && item.char.trim().length > 0) {
+        const key = item.char.trim();
+        const clamped = clampInt(item.score, 0, 100);
+        nextWritingBest[key] = Math.max(nextWritingBest[key] ?? 0, clamped);
+      }
+    }
+  }
+
+  // Tone best scores
+  const nextToneBest: Record<string, number> = { ...safe.toneBestScores };
+  if (Array.isArray(result.toneScores)) {
+    for (const item of result.toneScores) {
+      if (item && typeof item.key === 'string' && item.key.trim().length > 0) {
+        const key = item.key.trim();
+        const clamped = clampInt(item.score, 0, 100);
+        nextToneBest[key] = Math.max(nextToneBest[key] ?? 0, clamped);
+      }
+    }
+  }
+
+  return {
+    completedDays: nextCompletedDays,
+    dayBestScores: nextDayBestScores,
+    currentDay: nextCurrentDay,
+    streakDays: nextStreakDays,
+    lastStudyDate: nextLastStudyDate,
+    totalMinutes: safe.totalMinutes + addedMinutes,
+    mistakeCounts: nextMistakeCounts,
+    writingBestScores: nextWritingBest,
+    toneBestScores: nextToneBest,
+  };
+}
+
+export function getTopMistakeTags(
+  mistakeCounts: Record<string, number>,
+  limit = 5
+): MistakeTagSummary[] {
+  if (!mistakeCounts || typeof mistakeCounts !== 'object') return [];
+  const safeLimit = Math.max(0, Math.round(limit));
+  if (safeLimit === 0) return [];
+
+  return Object.entries(mistakeCounts)
+    .filter(([tag, count]) => tag.trim().length > 0 && typeof count === 'number' && Number.isFinite(count) && count > 0)
+    .sort((a, b) => {
+      if (b[1] !== a[1]) return b[1] - a[1];
+      return a[0].localeCompare(b[0]);
+    })
+    .slice(0, safeLimit)
+    .map(([tag, count]) => ({
+      tag: tag.trim(),
+      label: getMistakeFriendlyLabel(tag),
+      count: Math.round(count),
+    }));
+}

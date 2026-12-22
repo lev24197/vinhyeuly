@@ -7,7 +7,7 @@ import {
   WEEKLY_CHECKPOINT_SUMMARIES,
   getTopMistakeTags,
   type DayDeck,
-} from '@mandarin-studio/shared/deck60';
+} from '@mandarin-studio/shared/deck60/summaries';
 import { getTopWeakAreas } from '@mandarin-studio/shared/progress';
 import { HomePathView } from './components/deck/HomePathView';
 import type { LessonDeckCompleteResult } from './components/deck/LessonDeckPlayer';
@@ -15,6 +15,7 @@ import { MobileShell, type MainTabId } from './components/shell/MobileShell';
 import type { PracticeToolId } from './components/shell/PracticeHubView';
 import {
   getCurrentWeekStudyDays,
+  loadLessonBookmark,
   loadWelcomeDismissed,
   saveWelcomeDismissed,
   useDeck60Progress,
@@ -30,14 +31,14 @@ const LazyLessonDeckPlayer = lazy(() =>
   import('./components/deck/LessonDeckPlayer').then((m) => ({ default: m.LessonDeckPlayer }))
 );
 const LazySituationsListView = lazy(async () => {
-  const [viewMod, deckMod] = await Promise.all([
+  const [viewMod, extraMod] = await Promise.all([
     import('./components/deck/SituationsListView'),
-    import('@mandarin-studio/shared/deck60'),
+    import('@mandarin-studio/shared/deck60/extra'),
   ]);
   const SituationsView = viewMod.SituationsListView;
   const BoundSituationsListView: React.FC<
     Omit<React.ComponentProps<typeof SituationsView>, 'situations'>
-  > = (props) => <SituationsView {...props} situations={deckMod.REAL_LIFE_SITUATIONS} />;
+  > = (props) => <SituationsView {...props} situations={extraMod.REAL_LIFE_SITUATIONS} />;
   return { default: BoundSituationsListView };
 });
 const LazyPracticeHubView = lazy(() =>
@@ -267,26 +268,35 @@ export default function App() {
     [stopTtsIfUsed]
   );
 
+  const loadDayDeckSlice = useCallback(async (day: number): Promise<DayDeck> => {
+    if (day <= 30) {
+      const { getMonth1DayDeck } = await import('@mandarin-studio/shared/deck60/month1');
+      return getMonth1DayDeck(day);
+    }
+    const { getMonth2DayDeck } = await import('@mandarin-studio/shared/deck60/month2');
+    return getMonth2DayDeck(day);
+  }, []);
+
   const handleOpenDay = useCallback(
     (day: number) => {
       stopTtsIfUsed();
       ttsLoadedRef.current = true;
       const seq = ++deckLoadSeqRef.current;
-      void import('@mandarin-studio/shared/deck60').then(({ getDayDeck }) => {
+      void loadDayDeckSlice(day).then((deck) => {
         if (seq !== deckLoadSeqRef.current) return;
-        const deck = getDayDeck(day);
+        const latestBookmark = loadLessonBookmark();
         const resumeIdx =
-          bookmark &&
-          bookmark.day === deck.day &&
-          bookmark.cardIndex > 0 &&
-          bookmark.cardIndex < deck.cards.length
-            ? bookmark.cardIndex
+          latestBookmark &&
+          latestBookmark.day === deck.day &&
+          latestBookmark.cardIndex > 0 &&
+          latestBookmark.cardIndex < deck.cards.length
+            ? latestBookmark.cardIndex
             : 0;
         setActiveDeckInitialCard(resumeIdx);
         setActiveDeck(deck);
       });
     },
-    [bookmark, stopTtsIfUsed]
+    [loadDayDeckSlice, stopTtsIfUsed]
   );
 
   const handleOpenSpecialDeck = useCallback(
@@ -305,7 +315,7 @@ export default function App() {
       stopTtsIfUsed();
       ttsLoadedRef.current = true;
       const seq = ++deckLoadSeqRef.current;
-      void import('@mandarin-studio/shared/deck60').then(({ getWeeklyCheckpoint }) => {
+      void import('@mandarin-studio/shared/deck60/extra').then(({ getWeeklyCheckpoint }) => {
         if (seq !== deckLoadSeqRef.current) return;
         const cp = getWeeklyCheckpoint(week);
         if (!cp) return;
@@ -321,7 +331,7 @@ export default function App() {
       stopTtsIfUsed();
       ttsLoadedRef.current = true;
       const seq = ++deckLoadSeqRef.current;
-      void import('@mandarin-studio/shared/deck60').then(({ getMonthCapstone }) => {
+      void import('@mandarin-studio/shared/deck60/extra').then(({ getMonthCapstone }) => {
         if (seq !== deckLoadSeqRef.current) return;
         const capstone = getMonthCapstone(day);
         if (!capstone) return;
@@ -349,16 +359,22 @@ export default function App() {
     setWelcomeDismissed(true);
   }, []);
 
+  const activeDeckDay = activeDeck?.day ?? null;
+  const activeDeckLength = activeDeck?.cards.length ?? 0;
+
   const handleCardChange = useCallback(
     (cardIndex: number) => {
-      if (!activeDeck || activeDeck.day < 1 || activeDeck.day > 60) return;
+      if (activeDeckDay === null || activeDeckDay < 1 || activeDeckDay > 60) return;
       if (cardIndex > 0) {
-        setLessonBookmark(activeDeck.day, cardIndex, activeDeck.cards.length);
-      } else if (bookmark && bookmark.day === activeDeck.day) {
-        clearBookmark();
+        setLessonBookmark(activeDeckDay, cardIndex, activeDeckLength);
+      } else {
+        const existing = loadLessonBookmark();
+        if (existing && existing.day === activeDeckDay) {
+          clearBookmark();
+        }
       }
     },
-    [activeDeck, bookmark, clearBookmark, setLessonBookmark]
+    [activeDeckDay, activeDeckLength, clearBookmark, setLessonBookmark]
   );
 
   const handleExitDeck = useCallback(() => {
@@ -478,6 +494,11 @@ export default function App() {
     [studyDates, deckProgress.lastStudyDate]
   );
 
+  const studiedToday = useMemo(
+    () => currentWeekStudyDays.some((d) => d.isToday && d.studied),
+    [currentWeekStudyDays]
+  );
+
   const masteredWritingScores = useMemo(() => {
     const map: Record<string, number> = { ...deckProgress.writingBestScores };
     for (const [ch, stat] of Object.entries(progress.writingScores)) {
@@ -557,10 +578,10 @@ export default function App() {
                     stopTtsIfUsed();
                     const nextDayNum = activeDeck.day + 1;
                     const seq = ++deckLoadSeqRef.current;
-                    void import('@mandarin-studio/shared/deck60').then(({ getDayDeck }) => {
+                    void loadDayDeckSlice(nextDayNum).then((nextDeck) => {
                       if (seq !== deckLoadSeqRef.current) return;
                       setActiveDeckInitialCard(0);
-                      setActiveDeck(getDayDeck(nextDayNum));
+                      setActiveDeck(nextDeck);
                     });
                   }
                 : undefined
@@ -686,6 +707,7 @@ export default function App() {
           topMistakes={topMistakes}
           resumeBookmark={bookmark}
           showFirstTimeTip={!welcomeDismissed}
+          studiedToday={studiedToday}
           onDismissWelcome={handleDismissWelcome}
           weeklyCheckpoints={WEEKLY_CHECKPOINT_SUMMARIES}
           monthCapstones={MONTH_CAPSTONE_SUMMARIES}

@@ -37,12 +37,24 @@ import {
   normalizeDeck60Progress,
   recordMistakeTag,
 } from '../index.js';
+import { getMonth1DayDeck, MONTH1_DAYS } from '../loadMonth1.js';
+import { getMonth2DayDeck, MONTH2_DAYS } from '../loadMonth2.js';
+import {
+  getExtraDeckByDay,
+  getMonthCapstone as getExtraMonthCapstone,
+  getSituationDeck as getExtraSituationDeck,
+  getWeeklyCheckpoint as getExtraWeeklyCheckpoint,
+} from '../loadExtra.js';
 import type { LessonCard } from '../types.js';
 
 const THIS_DIR = dirname(fileURLToPath(import.meta.url));
 const HANZI_CORE_PATH = resolve(THIS_DIR, '../../../../../apps/web/src/data/hanziCore.json');
 const TYPES_FILE_PATH = resolve(THIS_DIR, '../types.ts');
 const SUMMARIES_FILE_PATH = resolve(THIS_DIR, '../summaries.ts');
+const LOAD_M1_PATH = resolve(THIS_DIR, '../loadMonth1.ts');
+const LOAD_M2_PATH = resolve(THIS_DIR, '../loadMonth2.ts');
+const LOAD_EXTRA_PATH = resolve(THIS_DIR, '../loadExtra.ts');
+const SHARED_PKG_JSON_PATH = resolve(THIS_DIR, '../../../package.json');
 const HANZI_CORE = JSON.parse(readFileSync(HANZI_CORE_PATH, 'utf8')) as Record<string, unknown>;
 
 const BANNED_JARGON_RE =
@@ -415,15 +427,15 @@ describe('86-Deck Zero-Scroll Curriculum Integrity (60 Days + 16 Situations + 8 
     }
   });
 
-  it('validates all 57 bespoke CardIllustrationId SVGs and exact cold-boot summaries.ts parity (zero card imports)', () => {
+  it('validates all 69 bespoke CardIllustrationId SVGs (69/69 used), zero-import summaries.ts, and zero cross-import per-month loaders', () => {
     const typesSrc = readFileSync(TYPES_FILE_PATH, 'utf8');
     const unionMatch = typesSrc.match(/export type CardIllustrationId =([\s\S]*?);/);
     expect(unionMatch).toBeTruthy();
     const declaredSvgIds = Array.from(unionMatch![1].matchAll(/'([a-z0-9-]+)'/g), (m) => m[1]);
-    expect(declaredSvgIds).toHaveLength(57);
+    expect(declaredSvgIds).toHaveLength(69);
 
     const declaredSet = new Set(declaredSvgIds);
-    expect(declaredSet.size).toBe(57);
+    expect(declaredSet.size).toBe(69);
 
     const usedSvgIds = new Set<string>();
     for (const deck of ALL_DECKS_86) {
@@ -438,30 +450,45 @@ describe('86-Deck Zero-Scroll Curriculum Integrity (60 Days + 16 Situations + 8 
       }
     }
 
-    // All 12 Wave 10 & Wave 11 bespoke interactive SVGs must be actively wired in decks
-    for (const bespokeId of [
-      'clinic-body-symptoms',
-      'hotel-room-wifi',
-      'train-ticket-gate',
-      'restaurant-order-menu',
-      'price-bargain-jin',
-      'month-graduation-seal',
-      'taxi-directions-turn',
-      'coffee-phone-wechat',
-      'polite-sorry-thanks',
-      'ask-repeat-slowly',
-      'family-dinner-warm',
-      'numbers-money-kuai',
-    ]) {
-      expect(
-        usedSvgIds.has(bespokeId),
-        `Expected bespoke SVG "${bespokeId}" to be wired in at least one deck`
-      ).toBe(true);
-    }
+    // ALL 69/69 declared SVGs must be actively wired across the 86 decks
+    const unusedSvgs = declaredSvgIds.filter((id) => !usedSvgIds.has(id));
+    expect(unusedSvgs, `Unused SVGs found: ${unusedSvgs.join(', ')}`).toEqual([]);
 
-    // Verify cold-boot summaries.ts has exact parity and imports zero card arrays
+    // Verify package.json exports "./deck60/{summaries,month1,month2,extra}" cleanly
+    const sharedPkg = JSON.parse(readFileSync(SHARED_PKG_JSON_PATH, 'utf8')) as {
+      exports?: Record<string, { import?: string; types?: string }>;
+    };
+    expect(sharedPkg.exports?.['./deck60/summaries']?.import).toBe('./dist/deck60/summaries.js');
+    expect(sharedPkg.exports?.['./deck60/summaries']?.types).toBe('./dist/deck60/summaries.d.ts');
+    expect(sharedPkg.exports?.['./deck60/month1']?.import).toBe('./dist/deck60/loadMonth1.js');
+    expect(sharedPkg.exports?.['./deck60/month2']?.import).toBe('./dist/deck60/loadMonth2.js');
+    expect(sharedPkg.exports?.['./deck60/extra']?.import).toBe('./dist/deck60/loadExtra.js');
+
+    // Verify per-month granular loaders have ZERO cross-imports between slices
+    const m1Src = readFileSync(LOAD_M1_PATH, 'utf8');
+    const m2Src = readFileSync(LOAD_M2_PATH, 'utf8');
+    const extraSrc = readFileSync(LOAD_EXTRA_PATH, 'utf8');
+    expect(m1Src).not.toMatch(/month2|situations|weeklyCheckpoints|\.\/index/);
+    expect(m2Src).not.toMatch(/month1|situations|weeklyCheckpoints|\.\/index/);
+    expect(extraSrc).not.toMatch(/month1|month2|\.\/index/);
+
+    expect(MONTH1_DAYS).toHaveLength(30);
+    expect(getMonth1DayDeck(1).day).toBe(1);
+    expect(getMonth1DayDeck(30).day).toBe(30);
+    expect(MONTH2_DAYS).toHaveLength(30);
+    expect(getMonth2DayDeck(31).day).toBe(31);
+    expect(getMonth2DayDeck(60).day).toBe(60);
+    expect(getExtraSituationDeck(101)?.day).toBe(101);
+    expect(getExtraWeeklyCheckpoint(1)?.day).toBe(201);
+    expect(getExtraMonthCapstone(1)?.day).toBe(209);
+    expect(getExtraDeckByDay(210)?.day).toBe(210);
+
+    // Verify cold-boot summaries.ts has ZERO runtime imports (only `import type`) and exact parity
     const summariesSrc = readFileSync(SUMMARIES_FILE_PATH, 'utf8');
-    expect(summariesSrc).not.toMatch(/month1|month2|situations|weeklyCheckpoints/);
+    const runtimeImportLines = summariesSrc
+      .split(/\r?\n/)
+      .filter((line) => /^\s*import\s+(?!type\b)/.test(line));
+    expect(runtimeImportLines).toEqual([]);
     expect(SITUATION_COUNT).toBe(REAL_LIFE_SITUATIONS.length);
 
     const pickMeta = (d: {

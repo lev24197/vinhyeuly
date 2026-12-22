@@ -174,4 +174,21 @@ describe('deck60Store per-user persistence', () => {
     setActiveAccountScope(null);
     expect(loadStudyDates()).toEqual(['2026-12-21', '2026-12-23']);
   });
+
+  it('defensively clears any stale final-card bookmark for an already-completed day (no bookmark resurrection)', () => {
+    // Save bookmark at final card (index 12 of 13) of Day 1, then mark Day 1 completed
+    saveLessonBookmark(1, 12, 13);
+    expect(loadLessonBookmark()).toMatchObject({ day: 1, cardIndex: 12, totalCards: 13 });
+
+    updateDeck60Progress((prev) =>
+      completeDayDeck(prev, { day: 1, scorePercent: 100, durationSec: 300 }, '2026-12-23')
+    );
+
+    // Even if a stale final-card bookmark existed in storage, loadLessonBookmark ignores & clears it
+    expect(loadLessonBookmark()).toBeNull();
+
+    // Replaying a completed day mid-lesson (e.g. card 3 of 13) is still allowed cleanly
+    saveLessonBookmark(1, 3, 13);
+    expect(loadLessonBookmark()).toMatchObject({ day: 1, cardIndex: 3, totalCards: 13 });
+  });
 });

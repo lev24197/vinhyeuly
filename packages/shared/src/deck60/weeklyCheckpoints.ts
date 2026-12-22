@@ -1293,7 +1293,7 @@ export const MONTH_CAPSTONES: readonly DayDeck[] = [
         heading: 'Nói câu dài mạch lạc như bản xứ',
         body: 'Ghép ý trôi chảy với 如果…就… (nếu…thì…) và 虽然…但是… (tuy…nhưng…); chủ ngữ vế 2 đứng TRƯỚC 就!',
         tip: 'Ngắt nhịp nhẹ ở dấu phẩy là câu dài nghe tự nhiên ngay!',
-        illustrationId: 'logic-if-notonly',
+        illustrationId: 'concession-suiran-danshi',
         audioSample: {
           hanzi: '虽然有点累，但是很开心。',
           pinyin: 'Suīrán yǒudiǎn lèi, dànshì hěn kāixīn.',

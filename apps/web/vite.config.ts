@@ -9,6 +9,22 @@ export default defineConfig({
   resolve: {
     alias: [
       {
+        find: '@mandarin-studio/shared/deck60/summaries',
+        replacement: path.resolve(__dirname, '../../packages/shared/src/deck60/summaries.ts'),
+      },
+      {
+        find: '@mandarin-studio/shared/deck60/month1',
+        replacement: path.resolve(__dirname, '../../packages/shared/src/deck60/loadMonth1.ts'),
+      },
+      {
+        find: '@mandarin-studio/shared/deck60/month2',
+        replacement: path.resolve(__dirname, '../../packages/shared/src/deck60/loadMonth2.ts'),
+      },
+      {
+        find: '@mandarin-studio/shared/deck60/extra',
+        replacement: path.resolve(__dirname, '../../packages/shared/src/deck60/loadExtra.ts'),
+      },
+      {
         find: /^@mandarin-studio\/shared\/(.+)$/,
         replacement: path.resolve(__dirname, '../../packages/shared/src/$1/index.ts'),
       },
@@ -40,16 +56,28 @@ export default defineConfig({
             return 'data-hanzi-core';
           }
 
-          // 60-Day Tap-Card Curriculum split cleanly by month so cold-boot index.js stays tiny (< 120 kB raw!)
-          if (normalized.includes('/packages/shared/src/deck60/month1')) {
+          // Ultra-lightweight cold-boot summaries & progress reducers (ZERO card bodies!)
+          if (normalized.includes('/packages/shared/src/deck60/summaries')) {
+            return 'shared-deck60-summaries';
+          }
+
+          // 60-Day Tap-Card Curriculum split cleanly by month (granular lazy-load on tap — NEVER bundled together!)
+          if (
+            normalized.includes('/packages/shared/src/deck60/month1') ||
+            normalized.includes('/packages/shared/src/deck60/loadMonth1')
+          ) {
             return 'data-deck60-m1';
           }
-          if (normalized.includes('/packages/shared/src/deck60/month2')) {
+          if (
+            normalized.includes('/packages/shared/src/deck60/month2') ||
+            normalized.includes('/packages/shared/src/deck60/loadMonth2')
+          ) {
             return 'data-deck60-m2';
           }
           if (
             normalized.includes('/packages/shared/src/deck60/situations') ||
-            normalized.includes('/packages/shared/src/deck60/weeklyCheckpoints')
+            normalized.includes('/packages/shared/src/deck60/weeklyCheckpoints') ||
+            normalized.includes('/packages/shared/src/deck60/loadExtra')
           ) {
             return 'data-deck60-extra';
           }
@@ -62,14 +90,18 @@ export default defineConfig({
             return 'feature-home-path';
           }
 
-          // Lazy tap-card player + bespoke SVG illustrations + real-life situations + quick audio recap modal
+          // Lazy tap-card player + bespoke SVG illustrations + real-life situations
           if (
             normalized.includes('/apps/web/src/components/deck/LessonDeckPlayer') ||
             normalized.includes('/apps/web/src/components/deck/CardIllustrationSvg') ||
-            normalized.includes('/apps/web/src/components/deck/SituationsListView') ||
-            normalized.includes('/apps/web/src/components/deck/QuickAudioRecapModal')
+            normalized.includes('/apps/web/src/components/deck/SituationsListView')
           ) {
             return 'feature-deck-player';
+          }
+
+          // Quick Audio Recap modal isolated into its own lazy chunk so Day 1 tap never loads shared-deck60
+          if (normalized.includes('/apps/web/src/components/deck/QuickAudioRecapModal')) {
+            return 'feature-quick-recap';
           }
 
           // Pure Pinyin data/rules + MouthDiagramSvg leaf chunk (eliminates circular chunk with feature-tones-dsp)

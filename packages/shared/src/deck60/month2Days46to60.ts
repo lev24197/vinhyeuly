@@ -381,7 +381,7 @@ export const MONTH2_DAYS_46_TO_60: readonly DayDeck[] = [
         heading: 'Mốc giờ TRƯỚC · Thời lượng SAU động từ',
         body: 'Mốc giờ (今天, 八点) đứng TRƯỚC động từ. Khoảng thời gian kéo dài (十分钟, 两个小时) đứng SAU động từ!',
         tip: '八点学习 (8h học) vs 学习了两小时 (học suốt 2 tiếng).',
-        illustrationId: 'duration-frequency',
+        illustrationId: 'time-clock-half-quarter',
         audioSample: {
           hanzi: '我等了二十分钟。',
           pinyin: 'Wǒ děng le èrshí fēnzhōng.',
@@ -396,7 +396,7 @@ export const MONTH2_DAYS_46_TO_60: readonly DayDeck[] = [
         heading: 'Khi động từ kèm vật (学中文): Chèn giữa!',
         body: 'Cách gọn đẹp nhất: đặt thời lượng giữa V + 了 và phần theo sau → 学了两个月中文 (hoặc lặp động từ).',
         tip: 'Nói cực nhanh: 看了半小时书, 吃了十分钟饭!',
-        illustrationId: 'duration-frequency',
+        illustrationId: 'duration-le-double',
         audioSample: {
           hanzi: '学了两个月中文。',
           pinyin: 'Xué le liǎng ge yuè Zhōngwén.',
@@ -411,7 +411,7 @@ export const MONTH2_DAYS_46_TO_60: readonly DayDeck[] = [
         heading: '1 chữ 了 (đã dừng) vs 2 chữ 了 (còn tiếp)',
         body: '我学了两个月 = từng học 2 tháng rồi dừng. Thêm chữ 了 cuối câu (学了两个月了) = tới nay được 2 tháng và VẪN ĐANG HỌC!',
         tip: 'Hãy tự hào nói: 我学了快两个月中文了!',
-        illustrationId: 'duration-frequency',
+        illustrationId: 'duration-le-double',
         audioSample: {
           hanzi: '在这里住了五年了。',
           pinyin: 'Zài zhèlǐ zhù le wǔ nián le.',
@@ -1242,7 +1242,7 @@ export const MONTH2_DAYS_46_TO_60: readonly DayDeck[] = [
         heading: '不但 … 而且 … = Không những … mà còn',
         body: 'Vế sau 而且 mang ý mạnh hơn vế 不但. Khi cùng một chủ ngữ, đặt chủ ngữ lên ĐẦU CÂU ngay trước 不但.',
         tip: 'Chú ý dấu giọng: 不但 đọc búdàn (vì 但 dấu 4 nên 不 lên dấu 2!).',
-        illustrationId: 'logic-if-notonly',
+        illustrationId: 'concession-suiran-danshi',
         audioSample: {
           hanzi: '不但好吃，而且不贵。',
           pinyin: 'Búdàn hǎochī, érqiě bú guì.',
@@ -1616,7 +1616,7 @@ export const MONTH2_DAYS_46_TO_60: readonly DayDeck[] = [
         heading: 'Gọi tính tiền nhanh gọn bằng 买单!',
         body: 'Gọi thanh toán: 你好，买单！(hoặc 结账!). Muốn hỏi trả quét mã: 可以扫码付款吗？',
         tip: 'Nếu ăn không hết (吃不完), nói luôn: 麻烦帮我打包!',
-        illustrationId: 'dialogue-shop-food',
+        illustrationId: 'money-change-qr',
         audioSample: {
           hanzi: '你好，买单！多少钱？',
           pinyin: 'Nǐhǎo, mǎidān! Duōshao qián?',
@@ -1935,7 +1935,7 @@ export const MONTH2_DAYS_46_TO_60: readonly DayDeck[] = [
         badge: 'Hẹn lịch',
         heading: 'Rủ hẹn mềm mại: 有空吗 · 方便吗',
         body: 'Hỏi thời gian rảnh trước bằng 有空吗 (có rảnh không?) hoặc 方便吗 (có tiện không?), rồi chốt lịch thật gọn.',
-        illustrationId: 'dialogue-travel-help',
+        illustrationId: 'calendar-week-month',
         miniExamples: [
           { hanzi: '周末有空吗？', pinyin: 'zhōumò yǒukòng ma?', meaning: 'cuối tuần rảnh không?' },
           { hanzi: '那就这么定了', pinyin: 'nà jiù zhème dìng le', meaning: 'vậy chốt thế nhé' },

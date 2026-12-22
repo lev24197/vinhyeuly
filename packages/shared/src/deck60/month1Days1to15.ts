@@ -1788,7 +1788,7 @@ export const MONTH1_DAYS_1_TO_15: readonly DayDeck[] = [
         heading: 'Người thân gần gũi thường lược bỏ 的',
         body: 'Khi nói về gia đình hay bạn thân, người Trung hay bỏ 的 cho ấm áp: 我妈妈 (mẹ tôi), 我朋友 (bạn tôi).',
         tip: 'Có 的 (我的妈妈) vẫn đúng, nhưng bỏ 的 nghe thân mật hơn.',
-        illustrationId: 'sentence-de-flip',
+        illustrationId: 'family-titles-tree',
         miniExamples: [
           { hanzi: '我妈妈', pinyin: 'wǒ māma', meaning: 'mẹ tôi' },
           { hanzi: '我朋友', pinyin: 'wǒ péngyou', meaning: 'bạn tôi' },
@@ -1938,7 +1938,7 @@ export const MONTH1_DAYS_1_TO_15: readonly DayDeck[] = [
         heading: 'Chữ 个 dùng được cho rất nhiều thứ',
         body: '个 (gè) dùng cho người, trái cây và rất nhiều đồ vật. Khi nói chuyện mà lỡ quên lượng từ, dùng 个 ai cũng hiểu!',
         tip: 'Đọc nhanh trong câu, 个 thường hạ nhẹ giọng thành ge.',
-        illustrationId: 'sentence-measure-bridge',
+        illustrationId: 'measure-ge-ben-bei',
         audioSample: {
           hanzi: '一个人',
           pinyin: 'yí gè rén',
@@ -2122,7 +2122,7 @@ export const MONTH1_DAYS_1_TO_15: readonly DayDeck[] = [
         badge: '二 vs 两',
         heading: 'Khi nào dùng 二, khi nào dùng 两?',
         body: 'Đếm số 1-2-3, đọc số phòng hay số 20 dùng 二. Đứng ngay trước lượng từ (个, 本, 杯) để đếm 2 người/vật thì PHẢI dùng 两!',
-        illustrationId: 'sentence-measure-bridge',
+        illustrationId: 'measure-ge-ben-bei',
         miniExamples: [
           { hanzi: '两个人', pinyin: 'liǎng gè rén', meaning: 'hai người (dùng 两)' },
           { hanzi: '两杯茶', pinyin: 'liǎng bēi chá', meaning: 'hai ly trà (dùng 两)' },

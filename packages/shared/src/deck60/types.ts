@@ -59,7 +59,21 @@ export type CardIllustrationId =
   | 'polite-sorry-thanks'
   | 'ask-repeat-slowly'
   | 'family-dinner-warm'
-  | 'numbers-money-kuai';
+  | 'numbers-money-kuai'
+  // Wave 12 Bespoke Weather, Classifier & Grammar SVGs (58..63)
+  | 'weather-seasons-4'
+  | 'measure-ge-ben-bei'
+  | 'modal-hui-neng-keyi'
+  | 'experience-ever-guo'
+  | 'duration-le-double'
+  | 'concession-suiran-danshi'
+  // Wave 13 Bespoke Daily-Life & Grammar SVGs (64..69)
+  | 'time-clock-half-quarter'
+  | 'money-change-qr'
+  | 'family-titles-tree'
+  | 'body-parts-ache'
+  | 'hobbies-sports-play'
+  | 'calendar-week-month';
 
 export type LessonCard =
   | {

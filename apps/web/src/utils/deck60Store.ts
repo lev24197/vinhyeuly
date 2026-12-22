@@ -6,7 +6,7 @@ import {
   recordMistakeTag,
   type DayDeckCompletionResult,
   type Deck60Progress,
-} from '@mandarin-studio/shared/deck60';
+} from '@mandarin-studio/shared/deck60/summaries';
 import { STUDY_BACKUP_RESTORED_EVENT } from './studyBackup';
 import {
   ACCOUNT_SCOPE_CHANGE_EVENT,
@@ -142,10 +142,19 @@ export function loadLessonBookmark(): LessonBookmark | null {
   const totalCards =
     typeof obj.totalCards === 'number' && Number.isInteger(obj.totalCards) ? obj.totalCards : 0;
   if (day < 1 || day > 60 || cardIndex <= 0) return null;
+  const normalizedTotal = Math.max(cardIndex + 1, totalCards);
+  // Defensively ignore/clear any stale final-card bookmark for an already-completed day
+  if (cardIndex >= normalizedTotal - 1) {
+    const progress = loadDeck60Progress();
+    if (progress.completedDays.includes(day)) {
+      removeStorageKey(DECK60_BOOKMARK_STORAGE_KEY);
+      return null;
+    }
+  }
   return {
     day,
     cardIndex,
-    totalCards: Math.max(cardIndex + 1, totalCards),
+    totalCards: normalizedTotal,
     updatedAt: typeof obj.updatedAt === 'number' && Number.isFinite(obj.updatedAt) ? obj.updatedAt : Date.now(),
   };
 }

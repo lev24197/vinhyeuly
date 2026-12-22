@@ -55,6 +55,26 @@
       "import": "./dist/deck60/index.js",
       "default": "./dist/deck60/index.js"
     },
+    "./deck60/summaries": {
+      "types": "./dist/deck60/summaries.d.ts",
+      "import": "./dist/deck60/summaries.js",
+      "default": "./dist/deck60/summaries.js"
+    },
+    "./deck60/month1": {
+      "types": "./dist/deck60/loadMonth1.d.ts",
+      "import": "./dist/deck60/loadMonth1.js",
+      "default": "./dist/deck60/loadMonth1.js"
+    },
+    "./deck60/month2": {
+      "types": "./dist/deck60/loadMonth2.d.ts",
+      "import": "./dist/deck60/loadMonth2.js",
+      "default": "./dist/deck60/loadMonth2.js"
+    },
+    "./deck60/extra": {
+      "types": "./dist/deck60/loadExtra.d.ts",
+      "import": "./dist/deck60/loadExtra.js",
+      "default": "./dist/deck60/loadExtra.js"
+    },
     "./resources": {
       "types": "./dist/resources/index.d.ts",
       "import": "./dist/resources/index.js",
