@@ -449,6 +449,97 @@ export const CHEAT_SHEETS: readonly CheatSheetDoc[] = [
       },
     ],
   },
+
+  // ==================== 7. 25 TRAVEL LIFESAVER PHRASES ====================
+  {
+    id: 'cs-travel-phrases',
+    title: '25 Câu Cứu Nguy Khi Đi Trung Quốc / Đài Loan',
+    shortTitle: '25 Câu Du Lịch',
+    subtitle: 'Sổ tay bỏ túi 1 chạm nghe liền: hỏi lại khi nghe chưa kịp, gọi món, đi đường, khách sạn và khám bệnh',
+    category: 'grammar',
+    badge: '25 Câu · 4 Tình huống',
+    readTimeMin: 4,
+    keywords: ['du lịch', 'cứu nguy', 'trung quốc', 'đài loan', 'gọi món', 'tính tiền', 'hỏi đường', 'khách sạn', 'khám bệnh', 'thuốc'],
+    sections: [
+      {
+        id: 'tr-listen-help',
+        heading: '1. Khi Nghe Không Kịp & Cần Giúp Đỡ (6 câu)',
+        summary: 'Người mới học đừng ngại nhờ nói chậm hoặc viết ra — người bản xứ rất sẵn lòng hỗ trợ khi bạn mở lời lịch sự.',
+        table: {
+          headers: ['Câu tiếng Trung', 'Phiên âm', 'Ý nghĩa', 'Mẹo dùng thực tế'],
+          rows: [
+            ['请说慢一点儿', 'qǐng shuō màn yìdiǎnr', 'Xin hãy nói chậm một chút', 'Cứ cười nói câu này, người bản xứ sẽ lập tức giảm tốc độ cho bạn nghe'],
+            ['请再说一遍', 'qǐng zài shuō yí biàn', 'Xin hãy nói lại một lượt nữa', 'Dùng khi câu vừa rồi hơi dài và bạn muốn nghe lại trọn từ đầu'],
+            ['不好意思，我没听懂', 'bù hǎoyìsi, wǒ méi tīngdǒng', 'Ngại quá, tôi nghe chưa hiểu', 'Câu mở đầu lịch sự khi nghe không kịp ở cả Trung Quốc lẫn Đài Loan'],
+            ['可以写给我看吗？', 'kěyǐ xiě gěi wǒ kàn ma?', 'Viết ra cho tôi xem được không?', 'Đưa điện thoại cho họ gõ chữ hoặc viết tay để dễ nhìn mặt chữ hơn'],
+            ['这个怎么说？', 'zhège zěnme shuō?', 'Cái này nói thế nào ạ?', 'Chỉ vào đồ vật hoặc chữ trên biển hiệu để hỏi ngay tại chỗ'],
+            ['请帮我一下', 'qǐng bāng wǒ yíxià', 'Làm ơn giúp tôi một chút', 'Nhờ mở cửa, mang hành lý hay hỏi đường đều rất nhẹ nhàng, thiện cảm'],
+          ],
+        },
+        practiceTarget: {
+          label: 'Tập nói trong 20 tình huống giao tiếp',
+          tab: 'practice',
+        },
+      },
+      {
+        id: 'tr-food-pay',
+        heading: '2. Ăn Uống, Mua Sắm & Tính Tiền (7 câu)',
+        summary: 'Vào quán ăn, tiệm trà sữa hay khu chợ nhỏ — chỉ cần vài cụm siêu gọn là bạn gọi đúng khẩu vị và hỏi giá chuẩn.',
+        table: {
+          headers: ['Câu tiếng Trung', 'Phiên âm', 'Ý nghĩa', 'Mẹo dùng thực tế'],
+          rows: [
+            ['我要这个', 'wǒ yào zhège', 'Tôi lấy món này / cái này', 'Vào quán ăn hay tiệm trà sữa, chỉ thẳng vào hình trên thực đơn rồi nói'],
+            ['少糖，少冰', 'shǎotáng, shǎobīng', 'Ít đường, ít đá', 'Rất hay dùng khi gọi trà sữa hoặc nước trái cây mát'],
+            ['不要辣', 'bú yào là', 'Không cay nhé', 'Nhớ dặn trước khi bếp nấu, nhất là khi đi Tứ Xuyên hay Trùng Khánh'],
+            ['买单！', 'mǎidān!', 'Tính tiền ạ!', 'Giơ tay gọi phục vụ sau bữa ăn; ở Đài Loan có thể ra quầy thanh toán'],
+            ['这个多少钱？', 'zhège duōshao qián?', 'Cái này bao nhiêu tiền?', 'Mua trái cây ở chợ nhớ chú ý đơn vị cân Trung Quốc bằng nửa ký Việt Nam'],
+            ['便宜一点儿吧', 'piányi yìdiǎnr ba', 'Rẻ hơn một chút đi ạ', 'Dùng khi mua đồ ở chợ đêm hoặc cửa hàng nhỏ, giữ giọng cười vui vẻ'],
+            ['可以刷卡吗？', 'kěyǐ shuākǎ ma?', 'Có thể quẹt thẻ được không?', 'Hỏi trước khi thanh toán; nếu quét mã điện thoại nhớ hỏi thêm quét WeChat'],
+          ],
+        },
+        trapNote:
+          'Mẹo mua trái cây ở Trung Quốc: 1 cân Trung Quốc chỉ bằng 0,5 kg Việt Nam — thấy ghi giá 10 tệ một cân tức là 20 tệ cho 1 kg đầy đủ!',
+      },
+      {
+        id: 'tr-road-hotel',
+        heading: '3. Đi Đường, Tàu Xe & Khách Sạn (6 câu)',
+        summary: 'Những câu hỏi đường, đi taxi, tìm cửa lên tàu và làm thủ tục khách sạn dùng nhiều nhất mỗi chuyến đi.',
+        table: {
+          headers: ['Câu tiếng Trung', 'Phiên âm', 'Ý nghĩa', 'Mẹo dùng thực tế'],
+          rows: [
+            ['请问，洗手间在哪儿？', 'qǐngwèn, xǐshǒujiān zài nǎr?', 'Xin hỏi, nhà vệ sinh ở đâu ạ?', 'Cách hỏi thanh lịch nhất ở nhà hàng, sân bay, bảo tàng và trung tâm thương mại'],
+            ['离这儿远吗？', 'lí zhèr yuǎn ma?', 'Cách đây có xa không?', 'Giúp bạn quyết định nên đi bộ thong thả hay bắt xe cho đỡ mệt'],
+            ['师傅，我去酒店', 'shīfu, wǒ qù jiǔdiàn', 'Bác tài ơi, tôi đi khách sạn', 'Lên xe gọi bác tài bằng danh xưng tôn trọng này sẽ rất được quý mến'],
+            ['检票口在哪儿？', 'jiǎnpiàokǒu zài nǎr?', 'Cửa soát vé ở đâu ạ?', 'Đưa vé tàu cao tốc hoặc vé xe khách cho nhân viên nhà ga chỉ ngay cửa lên'],
+            ['我订了房间', 'wǒ dìng le fángjiān', 'Tôi đã đặt phòng rồi', 'Nói ở quầy lễ tân khách sạn rồi chuẩn bị sẵn hộ chiếu để làm thủ tục nhanh'],
+            ['明天几点退房？', 'míngtiān jǐ diǎn tuìfáng?', 'Ngày mai mấy giờ trả phòng?', 'Hỏi ngay lúc nhận chìa khóa để chủ động sắp xếp lịch đi chơi hôm sau'],
+          ],
+        },
+        trapNote:
+          'Mẹo đọc số phòng & số điện thoại: người Trung hay đọc số 1 là "yāo" để tránh nhầm với số 7 (qī) — ví dụ phòng 108 đọc là yāo líng bā.',
+      },
+      {
+        id: 'tr-health-urgent',
+        heading: '4. Khám Bệnh, Mua Thuốc & Khẩn Cấp (6 câu)',
+        summary: 'Phòng lúc trái gió trở trời hoặc lạc đường, chỉ cần mở mục này và bấm nút loa cho người đối diện nghe cùng.',
+        table: {
+          headers: ['Câu tiếng Trung', 'Phiên âm', 'Ý nghĩa', 'Mẹo dùng thực tế'],
+          rows: [
+            ['我不舒服', 'wǒ bù shūfu', 'Tôi thấy không khỏe trong người', 'Câu ngắn gọn nhất để báo cho hướng dẫn viên, lễ tân hoặc dược sĩ biết ngay'],
+            ['我发烧了', 'wǒ fāshāo le', 'Tôi bị sốt rồi', 'Nói ngay khi đi khám bác sĩ hoặc ghé hiệu thuốc gần khách sạn'],
+            ['我想买感冒药', 'wǒ xiǎng mǎi gǎnmàoyào', 'Tôi muốn mua thuốc cảm', 'Nhớ hỏi thêm cách uống trước hay sau bữa ăn và số lần uống mỗi ngày'],
+            ['我没有过敏', 'wǒ méiyǒu guòmǐn', 'Tôi không bị dị ứng', 'Rất quan trọng khi bác sĩ hỏi trước lúc kê đơn thuốc'],
+            ['我迷路了', 'wǒ mílù le', 'Tôi bị lạc đường rồi', 'Đưa địa chỉ khách sạn trên điện thoại hoặc danh thiếp giấy cho người đi đường xem'],
+            ['请帮我叫医生', 'qǐng bāng wǒ jiào yīshēng', 'Làm ơn gọi giúp tôi bác sĩ', 'Dùng trong tình huống khẩn cấp; số gọi cảnh sát là 110 và cấp cứu là 120'],
+          ],
+        },
+        practiceTarget: {
+          label: 'Ôn lại trong Lộ trình 60 ngày',
+          tab: 'home',
+        },
+      },
+    ],
+  },
 ] as const;
 
 export function getCheatSheetById(id: string): CheatSheetDoc | undefined {

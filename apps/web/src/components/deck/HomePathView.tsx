@@ -11,6 +11,7 @@ import {
   Headphones,
   RefreshCw,
   Sparkles,
+  Trophy,
   WifiOff,
   X,
 } from 'lucide-react';
@@ -368,6 +369,44 @@ export const HomePathView: React.FC<HomePathViewProps> = ({
             Hôm nay bạn đã hoàn thành mục tiêu học — giữ nhịp này nhé!
           </p>
         </div>
+      )}
+
+      {/* 60/60 Full-Course Graduation Celebration Banner (zero clutter before Day 60) */}
+      {completedCount >= 60 && (
+        <section
+          role="status"
+          aria-label="Chúc mừng hoàn thành lộ trình 60 ngày"
+          className="motion-safe:animate-pop-in rounded-[22px] border-2 px-4 py-3.5 flex items-center gap-3"
+          style={{
+            backgroundColor: 'var(--theme-success-soft)',
+            borderColor: 'var(--theme-success)',
+            color: 'var(--theme-ink)',
+            boxShadow: 'var(--theme-shadow-sm)',
+          }}
+        >
+          <span
+            className="w-11 h-11 rounded-2xl border flex items-center justify-center shrink-0"
+            style={{
+              backgroundColor: 'var(--theme-warning-soft)',
+              borderColor: 'var(--theme-warning)',
+              color: 'var(--theme-warning)',
+            }}
+            aria-hidden="true"
+          >
+            <Trophy className="w-5 h-5" />
+          </span>
+          <div className="min-w-0 flex-1">
+            <div
+              className="text-xs font-extrabold tracking-wide uppercase"
+              style={{ color: 'var(--theme-success)' }}
+            >
+              Hoàn thành 60/60 ngày
+            </div>
+            <p className="text-[14.5px] font-extrabold leading-snug mt-0.5">
+              Chúc mừng bạn đã hoàn thành trọn vẹn lộ trình 60 ngày!
+            </p>
+          </div>
+        </section>
       )}
 
       {/* 1 Giant Hero Card: Today's Lesson or Auto-Resume */}

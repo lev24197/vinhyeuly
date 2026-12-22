@@ -79,6 +79,8 @@ const QUICK_PICK_CHARS: readonly {
   { char: '把', pinyin: 'bǎ', hint: 'đem', meaningVi: 'đem, cầm — dùng trong câu chữ 把 (bộ Tay 扌)' },
   { char: '着', pinyin: 'zhe', hint: 'đang', meaningVi: 'đang giữ nguyên trạng thái (như 坐着, 穿着)' },
   { char: '越', pinyin: 'yuè', hint: 'càng', meaningVi: 'càng ngày càng — dùng trong mẫu 越来越' },
+  { char: '药', pinyin: 'yào', hint: 'thuốc', meaningVi: 'thuốc uống — rất hữu ích khi cần mua thuốc hay khám bệnh' },
+  { char: '票', pinyin: 'piào', hint: 'vé', meaningVi: 'vé tàu, vé máy bay, vé vào cổng (门票, 车票)' },
 ];
 
 const QUICK_PICK_MAP: ReadonlyMap<string, (typeof QUICK_PICK_CHARS)[number]> = new Map(

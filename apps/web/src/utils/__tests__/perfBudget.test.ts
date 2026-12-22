@@ -414,7 +414,7 @@ describe('Học Tiếng Trung 60fps Safari iOS Performance, Accessibility & Zero
       resolve(WEB_SRC_DIR, '../../../.github/workflows/deploy-pages.yml'),
       'utf8'
     );
-    expect(swSrc).toContain("CACHE_NAME = 'hoc-tieng-trung-v3-17-0'");
+    expect(swSrc).toContain("CACHE_NAME = 'hoc-tieng-trung-v3-18-0'");
     expect(swSrc).toContain("pathname.includes('/assets/')");
     expect(swSrc).toContain("ignoreSearch: true");
     expect(swSrc).toContain("WARM_CORE_ASSETS");
@@ -447,10 +447,13 @@ describe('Học Tiếng Trung 60fps Safari iOS Performance, Accessibility & Zero
     const hanziServiceSrc = readFileSync(join(WEB_SRC_DIR, 'services', 'hanziDataService.ts'), 'utf8');
 
     const chars = Object.keys(data);
-    expect(chars.length).toBeGreaterThanOrEqual(250);
+    expect(chars.length).toBeGreaterThanOrEqual(415);
     expect(Object.keys(dataA).length + Object.keys(dataB).length).toBe(chars.length);
+    // Both lazy stroke chunks stay comfortably under 480 kB raw (0 Vite 500 kB warnings!)
+    expect(Buffer.byteLength(readFileSync(coreAPath, 'utf8'), 'utf8')).toBeLessThan(480 * 1024);
+    expect(Buffer.byteLength(readFileSync(coreBPath, 'utf8'), 'utf8')).toBeLessThan(480 * 1024);
 
-    for (const anchor of ['永', '一', '十', '国', '好', '你', '我', '是', '学', '习', '汉', '语']) {
+    for (const anchor of ['永', '一', '十', '国', '好', '你', '我', '是', '学', '习', '汉', '语', '药', '票']) {
       expect(data[anchor], `Missing core char ${anchor}`).toBeDefined();
     }
     // Starter & Days 1-5 write characters MUST live in hanziCoreA so Month 1 writing never fetches hanziCoreB (420 kB)!

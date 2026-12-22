@@ -53,6 +53,9 @@ const CHAR_GROUPS = {
   // Wave 4 Month-2 grammar, complements & real-life daily characters
   month2GrammarDaily:
     '把被着完懂错找放拿关离越次遍往向如除久扫擦洗坏破丢掉忘搬带借还寄修换退尝辣甜咸淡饱饿渴痛疼药休息帮忙谢抱歉怕急慢快错对准备',
+  // Wave 21 Travel, Real-Life Situations & Pocket Phrasebook characters (~435 total offline Hanzi)
+  travelSituations:
+    '外卖快递门票拍照发烧咳嗽药医生微扫找零刷卡现金换空调房密码退检火地辣糖冰斤便宜结账打包散步公园游泳篮球足球钢琴晴雨冷热祝愉快身体饱辛苦车路钱块茶水饭吃喝买快慢左右机航护签铁站李梯楼厕洗票单汤面鸡猪鲜酸急警',
 };
 
 // Deduplicate strictly to CJK Unified Ideographs + Extensions
@@ -111,18 +114,26 @@ const outPath = path.join(outDir, 'hanziCore.json');
 const jsonText = JSON.stringify(extracted);
 fs.writeFileSync(outPath, jsonText, 'utf8');
 
-// Split into two balanced lazy chunks (< 500 KB raw each) so Vite emits 0 chunk-size warnings
+// Split into two byte-balanced lazy chunks (< 480 KB raw each, keeping starter & Month-1 chars in A!)
 const keys = Object.keys(extracted);
-const mid = Math.ceil(keys.length / 2);
+const totalRawBytes = Buffer.byteLength(jsonText, 'utf8');
+const targetABytes = Math.floor(totalRawBytes * 0.5);
 const partA = {};
 const partB = {};
-keys.forEach((k, idx) => {
-  if (idx < mid) {
+let accABytes = 2;
+let inA = true;
+for (const k of keys) {
+  const entryBytes = Buffer.byteLength(`"${k}":${JSON.stringify(extracted[k])},`, 'utf8');
+  if (inA && accABytes + entryBytes <= targetABytes) {
     partA[k] = extracted[k];
+    accABytes += entryBytes;
   } else {
+    inA = false;
     partB[k] = extracted[k];
   }
-});
+}
+const countA = Object.keys(partA).length;
+const countB = Object.keys(partB).length;
 const partAText = JSON.stringify(partA);
 const partBText = JSON.stringify(partB);
 fs.writeFileSync(path.join(outDir, 'hanziCoreA.json'), partAText, 'utf8');
@@ -135,7 +146,7 @@ const count = keys.length;
 console.log(`Extracted ${count} Simplified Hanzi characters into ${path.relative(ROOT, outPath)}`);
 console.log(`Total Raw JSON: ${(rawBytes / 1024).toFixed(1)} KB | Gzipped: ${(gzBytes / 1024).toFixed(1)} KB`);
 console.log(
-  `Split chunks: hanziCoreA.json (${mid} chars, ${(Buffer.byteLength(partAText, 'utf8') / 1024).toFixed(1)} KB raw) + hanziCoreB.json (${count - mid} chars, ${(Buffer.byteLength(partBText, 'utf8') / 1024).toFixed(1)} KB raw)`
+  `Split chunks: hanziCoreA.json (${countA} chars, ${(Buffer.byteLength(partAText, 'utf8') / 1024).toFixed(1)} KB raw) + hanziCoreB.json (${countB} chars, ${(Buffer.byteLength(partBText, 'utf8') / 1024).toFixed(1)} KB raw)`
 );
 if (missing.length > 0) {
   console.log(`Skipped ${missing.length} stroke-only/unavailable codepoints: ${missing.join(', ')}`);

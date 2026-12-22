@@ -2351,17 +2351,22 @@ export const LessonDeckPlayer: React.FC<LessonDeckPlayerProps> = ({
         const sp = speakResults[card.id];
         const displayedPoints = isRecording ? livePoints : sp?.userPoints ?? [];
         const scoreStyle = sp && sp.enoughSpeech ? getScoreBadgeColors(sp.score) : null;
-        const speakPitchHeight = isShortScreen ? (micError ? 64 : 76) : 96;
+        const speakPitchHeight = isShortScreen ? (micError ? 58 : 72) : 96;
+        const normalActive = isSpeakingMatch(card.hanzi, false);
+        const slowActive = isSpeakingMatch(card.hanzi, true);
 
         return (
-          <div className={isShortScreen && micError ? 'flex flex-col gap-1.5' : 'flex flex-col gap-2'}>
-            <div className="text-[13.5px] font-bold" style={{ color: 'var(--theme-muted-ink)' }}>
+          <div className={isShortScreen ? 'flex flex-col gap-1.5' : 'flex flex-col gap-2'}>
+            <div
+              className="text-[13px] [@media(min-height:701px)]:text-[13.5px] font-bold leading-snug"
+              style={{ color: 'var(--theme-muted-ink)' }}
+            >
               {card.prompt}
             </div>
 
-            {/* Target phrase card */}
+            {/* Target phrase card: full-width Hanzi/Pinyin/Meaning + zero-jitter grid-stack audio row */}
             <div
-              className="rounded-2xl border px-3.5 py-2.5 flex items-center justify-between gap-2"
+              className="rounded-2xl border px-3 py-2 flex flex-col gap-1.5"
               style={{
                 backgroundColor: 'var(--theme-surface-subtle)',
                 borderColor: 'var(--theme-border)',
@@ -2369,62 +2374,62 @@ export const LessonDeckPlayer: React.FC<LessonDeckPlayerProps> = ({
             >
               <div className="min-w-0">
                 <div className="flex items-baseline gap-2 flex-wrap">
-                  <span className="font-hanzi text-[28px] font-bold leading-none">
+                  <span className="font-hanzi text-[22px] [@media(min-height:701px)]:text-[26px] font-bold leading-tight">
                     {card.hanzi}
                   </span>
-                  <span className="text-[16px] font-extrabold">
+                  <span className="text-[14.5px] [@media(min-height:701px)]:text-[15.5px] font-extrabold leading-snug">
                     {renderToneColoredPinyin(card.pinyin)}
                   </span>
                 </div>
-                <div className="text-xs mt-1 truncate" style={{ color: 'var(--theme-muted-ink)' }}>
+                <div
+                  className="text-xs leading-snug truncate mt-0.5"
+                  style={{ color: 'var(--theme-muted-ink)' }}
+                >
                   {card.meaning}
                 </div>
               </div>
 
-              {(() => {
-                const normalActive = isSpeakingMatch(card.hanzi, false);
-                const slowActive = isSpeakingMatch(card.hanzi, true);
-                return (
-                  <div className="flex flex-col gap-1.5 shrink-0">
-                    <button
-                      type="button"
-                      onClick={() => triggerSpeak(card.hanzi, false)}
-                      className="min-h-[36px] min-w-[94px] px-2.5 rounded-xl text-xs font-bold inline-flex items-center justify-center gap-1 whitespace-nowrap transition-transform active:scale-95 cursor-pointer"
-                      style={{
-                        backgroundColor: 'var(--theme-accent)',
-                        color: 'var(--theme-accent-ink)',
-                      }}
-                    >
-                      <Volume2
-                        className={`w-3.5 h-3.5 shrink-0 ${normalActive ? 'motion-safe:animate-pulse' : ''}`}
-                      />
-                      <span>{normalActive ? 'Đang đọc…' : 'Nghe mẫu'}</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => triggerSpeak(card.hanzi, true)}
-                      className="min-h-[32px] min-w-[94px] px-2.5 rounded-xl border text-[11.5px] font-bold inline-flex items-center justify-center gap-1 whitespace-nowrap cursor-pointer"
-                      style={{
-                        backgroundColor: slowActive
-                          ? 'var(--theme-accent-soft)'
-                          : 'var(--theme-surface)',
-                        borderColor: slowActive
-                          ? 'var(--theme-accent)'
-                          : 'var(--theme-border-strong)',
-                        color: slowActive ? 'var(--theme-accent)' : 'var(--theme-ink)',
-                      }}
-                    >
-                      {slowActive && (
-                        <Volume2 className="w-3 h-3 shrink-0 motion-safe:animate-pulse" />
-                      )}
-                      <span>{slowActive ? 'Chậm…' : 'Nghe chậm'}</span>
-                    </button>
-                  </div>
-                );
-              })()}
+              <div className="grid grid-cols-2 gap-2 w-full">
+                <button
+                  type="button"
+                  onClick={() => triggerSpeak(card.hanzi, false)}
+                  className="min-h-[42px] [@media(min-height:701px)]:min-h-[44px] w-full px-2 rounded-xl text-xs font-bold inline-flex items-center justify-center gap-1.5 whitespace-nowrap transition-transform active:scale-[0.98] cursor-pointer"
+                  style={{
+                    backgroundColor: 'var(--theme-accent)',
+                    color: 'var(--theme-accent-ink)',
+                  }}
+                >
+                  <Volume2
+                    className={`w-4 h-4 shrink-0 ${normalActive ? 'motion-safe:animate-pulse' : ''}`}
+                  />
+                  <span>{normalActive ? 'Đang đọc…' : 'Nghe mẫu'}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => triggerSpeak(card.hanzi, true)}
+                  className="min-h-[42px] [@media(min-height:701px)]:min-h-[44px] w-full px-2 rounded-xl border text-xs font-bold inline-flex items-center justify-center gap-1.5 whitespace-nowrap transition-transform active:scale-[0.98] cursor-pointer"
+                  style={{
+                    backgroundColor: slowActive
+                      ? 'var(--theme-accent-soft)'
+                      : 'var(--theme-surface)',
+                    borderColor: slowActive
+                      ? 'var(--theme-accent)'
+                      : 'var(--theme-border-strong)',
+                    color: slowActive ? 'var(--theme-accent)' : 'var(--theme-ink)',
+                  }}
+                >
+                  <Volume2
+                    className={`w-3.5 h-3.5 shrink-0 ${slowActive ? 'motion-safe:animate-pulse' : ''}`}
+                  />
+                  <span>{slowActive ? 'Chậm…' : 'Nghe chậm'}</span>
+                </button>
+              </div>
             </div>
 
-            <p className="text-[12.5px] leading-snug" style={{ color: 'var(--theme-muted-ink)' }}>
+            <p
+              className="text-[12px] [@media(min-height:701px)]:text-[12.5px] leading-snug line-clamp-2"
+              style={{ color: 'var(--theme-muted-ink)' }}
+            >
               Mẹo: {card.tip}
             </p>
 
@@ -2468,7 +2473,7 @@ export const LessonDeckPlayer: React.FC<LessonDeckPlayerProps> = ({
             <button
               type="button"
               onClick={() => void handleToggleSpeakRecord(card)}
-              className="min-h-[50px] w-full rounded-2xl text-[15px] font-bold inline-flex items-center justify-center gap-2 transition-transform active:scale-[0.98] cursor-pointer"
+              className="min-h-[46px] [@media(min-height:701px)]:min-h-[50px] w-full rounded-2xl text-[15px] font-bold inline-flex items-center justify-center gap-2 transition-transform active:scale-[0.98] cursor-pointer"
               style={{
                 backgroundColor: isRecording ? 'var(--theme-danger)' : 'var(--theme-accent)',
                 color: 'var(--theme-accent-ink)',
@@ -2480,7 +2485,7 @@ export const LessonDeckPlayer: React.FC<LessonDeckPlayerProps> = ({
 
             {micError && (
               <div
-                className="rounded-xl border px-3 py-2 text-xs font-semibold leading-snug"
+                className="rounded-xl border px-3 py-1.5 text-xs font-semibold leading-snug"
                 style={{
                   backgroundColor: 'var(--theme-warning-soft)',
                   borderColor: 'var(--theme-warning)',
@@ -2524,7 +2529,7 @@ export const LessonDeckPlayer: React.FC<LessonDeckPlayerProps> = ({
               className={
                 micError
                   ? 'min-h-[44px] w-full rounded-xl border text-[14px] font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer'
-                  : 'self-center min-h-[36px] px-3 text-[13px] font-medium underline underline-offset-2 cursor-pointer'
+                  : 'self-center min-h-[40px] px-3 text-[13px] font-medium underline underline-offset-2 cursor-pointer'
               }
               style={
                 micError

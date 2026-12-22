@@ -32,7 +32,7 @@ function hasStrictTofuEmoji(text: string): boolean {
 }
 
 describe('Resources Library — Cheat Sheets, Guides & Printable Worksheets', () => {
-  it('provides all 6 required reference cheat sheets with rich sections and Markdown export', () => {
+  it('provides all 7 required reference cheat sheets (incl. 25 Travel Lifesaver Phrases) with rich sections and Markdown export', () => {
     const expectedIds = [
       'cs-pinyin',
       'cs-sandhi',
@@ -40,7 +40,9 @@ describe('Resources Library — Cheat Sheets, Guides & Printable Worksheets', ()
       'cs-radicals',
       'cs-grammar',
       'cs-ime',
+      'cs-travel-phrases',
     ];
+    expect(CHEAT_SHEETS.length).toBeGreaterThanOrEqual(7);
     expect(CHEAT_SHEETS.map((s) => s.id)).toEqual(expectedIds);
 
     for (const sheet of CHEAT_SHEETS) {
@@ -55,6 +57,22 @@ describe('Resources Library — Cheat Sheets, Guides & Printable Worksheets', ()
       expect(md).toContain(`# ${sheet.title}`);
       expect(md).toContain(`## ${sheet.sections[0].heading}`);
       expect(hasStrictTofuEmoji(md)).toBe(false);
+    }
+
+    // Verify Sổ tay #7 (cs-travel-phrases) has 4 sections and 25 valid Hanzi + tone-marked Pinyin + Vietnamese rows
+    const travelSheet = getCheatSheetById('cs-travel-phrases');
+    expect(travelSheet).toBeDefined();
+    expect(travelSheet!.sections).toHaveLength(4);
+    const travelRows = travelSheet!.sections.flatMap((s) => s.table?.rows ?? []);
+    expect(travelRows).toHaveLength(25);
+    const TONE_MARK_RE = /[āáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ]/u;
+    for (const row of travelRows) {
+      expect(row.length).toBeGreaterThanOrEqual(4);
+      const [hanzi, pinyin, meaning, tip] = row;
+      expect(hanzi, `Travel row missing CJK Hanzi: "${hanzi}"`).toMatch(/[\u4e00-\u9fff]/u);
+      expect(pinyin, `Travel row missing tone-marked Pinyin: "${pinyin}"`).toMatch(TONE_MARK_RE);
+      expect(meaning.trim().length, `Travel row empty Vietnamese meaning for "${hanzi}"`).toBeGreaterThan(3);
+      expect(tip.trim().length, `Travel row empty practical tip for "${hanzi}"`).toBeGreaterThan(5);
     }
   });
 
@@ -199,16 +217,20 @@ describe('Resources Library — Cheat Sheets, Guides & Printable Worksheets', ()
     }
   });
 
-  it('provides all 6 printable worksheet presets with valid offline characters in hanziCore.json', () => {
+  it('provides all 7 printable worksheet presets (incl. 20 travel/life chars) with valid offline characters in hanziCore.json', () => {
     const expectedPresetIds = [
       'ws-strokes8',
       'ws-stage1',
       'ws-stage2',
       'ws-radicals-top20',
       'ws-hsk1-core',
+      'ws-travel-life',
       'ws-anki-custom',
     ];
     expect(WORKSHEET_PRESETS.map((w) => w.id)).toEqual(expectedPresetIds);
+
+    const travelPreset = getWorksheetPresetById('ws-travel-life');
+    expect(travelPreset?.chars).toHaveLength(20);
 
     for (const preset of WORKSHEET_PRESETS) {
       expect(getWorksheetPresetById(preset.id)?.id).toBe(preset.id);
