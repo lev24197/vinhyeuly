@@ -57,6 +57,11 @@ export default defineConfig({
             return 'shared-deck60';
           }
 
+          // Home path screen split cleanly from index.js bootstrap so cold-boot index.js stays ultra-lean (< 20 kB raw!)
+          if (normalized.includes('/apps/web/src/components/deck/HomePathView')) {
+            return 'feature-home-path';
+          }
+
           // Lazy tap-card player + bespoke SVG illustrations + real-life situations + quick audio recap modal
           if (
             normalized.includes('/apps/web/src/components/deck/LessonDeckPlayer') ||

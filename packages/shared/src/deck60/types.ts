@@ -52,7 +52,14 @@ export type CardIllustrationId =
   | 'train-ticket-gate'
   | 'restaurant-order-menu'
   | 'price-bargain-jin'
-  | 'month-graduation-seal';
+  | 'month-graduation-seal'
+  // Wave 11 Bespoke Real-Life Communication SVGs (52..57)
+  | 'taxi-directions-turn'
+  | 'coffee-phone-wechat'
+  | 'polite-sorry-thanks'
+  | 'ask-repeat-slowly'
+  | 'family-dinner-warm'
+  | 'numbers-money-kuai';
 
 export type LessonCard =
   | {

@@ -7,14 +7,18 @@ import {
   ALL_DECKS_84,
   ALL_DECKS_86,
   DECK_60_DAYS,
+  DECK_60_SUMMARIES,
   MISTAKE_FRIENDLY_LABELS,
   MONTH1_DAYS_1_TO_15,
   MONTH1_DAYS_16_TO_30,
   MONTH2_DAYS_31_TO_45,
   MONTH2_DAYS_46_TO_60,
   MONTH_CAPSTONES,
+  MONTH_CAPSTONE_SUMMARIES,
   REAL_LIFE_SITUATIONS,
+  SITUATION_COUNT,
   WEEKLY_CHECKPOINTS,
+  WEEKLY_CHECKPOINT_SUMMARIES,
   buildMistakeReviewCards,
   buildMistakeReviewDeck,
   completeDayDeck,
@@ -37,6 +41,8 @@ import type { LessonCard } from '../types.js';
 
 const THIS_DIR = dirname(fileURLToPath(import.meta.url));
 const HANZI_CORE_PATH = resolve(THIS_DIR, '../../../../../apps/web/src/data/hanziCore.json');
+const TYPES_FILE_PATH = resolve(THIS_DIR, '../types.ts');
+const SUMMARIES_FILE_PATH = resolve(THIS_DIR, '../summaries.ts');
 const HANZI_CORE = JSON.parse(readFileSync(HANZI_CORE_PATH, 'utf8')) as Record<string, unknown>;
 
 const BANNED_JARGON_RE =
@@ -292,11 +298,19 @@ describe('86-Deck Zero-Scroll Curriculum Integrity (60 Days + 16 Situations + 8 
             ).toBeLessThanOrEqual(2);
           }
 
-          // Never combine BOTH audioSample and miniExamples on any theory card across all 84 decks
+          // Never combine BOTH audioSample and miniExamples on any theory card across all 86 decks
           expect(
             Boolean(card.audioSample && card.miniExamples && card.miniExamples.length > 0),
             `Deck ${deck.day} ${card.id} must not combine BOTH audioSample and miniExamples`
           ).toBe(false);
+
+          // SE Large-Font margin guard: any audioSample theory card across all 86 decks must keep body <= 112
+          if (card.audioSample) {
+            expect(
+              card.body.length,
+              `Deck ${deck.day} ${card.id} audioSample theory.body too long for SE Large-Font (${card.body.length} > 112)`
+            ).toBeLessThanOrEqual(112);
+          }
 
           // Strict SE-safe density budget on Month 2, Real-Life Situations & Weekly Checkpoints
           if (isStrictSeDeck) {
@@ -378,8 +392,99 @@ describe('86-Deck Zero-Scroll Curriculum Integrity (60 Days + 16 Situations + 8 
           });
           expect(assembled.join('').length, `Deck ${deck.day} ${card.id} assembled sentence`).toBeGreaterThanOrEqual(3);
         }
+
+        if (card.kind === 'speak') {
+          expect(
+            card.hanzi.length,
+            `Deck ${deck.day} ${card.id} speak.hanzi too long for SE Large-Font (${card.hanzi.length} > 10)`
+          ).toBeLessThanOrEqual(10);
+          expect(
+            card.pinyin.length,
+            `Deck ${deck.day} ${card.id} speak.pinyin too long for SE Large-Font (${card.pinyin.length} > 34)`
+          ).toBeLessThanOrEqual(34);
+          expect(
+            card.prompt.length,
+            `Deck ${deck.day} ${card.id} speak.prompt too long (${card.prompt.length} > 56)`
+          ).toBeLessThanOrEqual(56);
+          expect(
+            card.tip.length,
+            `Deck ${deck.day} ${card.id} speak.tip too long (${card.tip.length} > 74)`
+          ).toBeLessThanOrEqual(74);
+        }
       }
     }
+  });
+
+  it('validates all 57 bespoke CardIllustrationId SVGs and exact cold-boot summaries.ts parity (zero card imports)', () => {
+    const typesSrc = readFileSync(TYPES_FILE_PATH, 'utf8');
+    const unionMatch = typesSrc.match(/export type CardIllustrationId =([\s\S]*?);/);
+    expect(unionMatch).toBeTruthy();
+    const declaredSvgIds = Array.from(unionMatch![1].matchAll(/'([a-z0-9-]+)'/g), (m) => m[1]);
+    expect(declaredSvgIds).toHaveLength(57);
+
+    const declaredSet = new Set(declaredSvgIds);
+    expect(declaredSet.size).toBe(57);
+
+    const usedSvgIds = new Set<string>();
+    for (const deck of ALL_DECKS_86) {
+      for (const card of deck.cards) {
+        if (card.kind === 'intro' || card.kind === 'theory') {
+          expect(
+            declaredSet.has(card.illustrationId),
+            `Deck ${deck.day} ${card.id} uses undeclared illustrationId "${card.illustrationId}"`
+          ).toBe(true);
+          usedSvgIds.add(card.illustrationId);
+        }
+      }
+    }
+
+    // All 12 Wave 10 & Wave 11 bespoke interactive SVGs must be actively wired in decks
+    for (const bespokeId of [
+      'clinic-body-symptoms',
+      'hotel-room-wifi',
+      'train-ticket-gate',
+      'restaurant-order-menu',
+      'price-bargain-jin',
+      'month-graduation-seal',
+      'taxi-directions-turn',
+      'coffee-phone-wechat',
+      'polite-sorry-thanks',
+      'ask-repeat-slowly',
+      'family-dinner-warm',
+      'numbers-money-kuai',
+    ]) {
+      expect(
+        usedSvgIds.has(bespokeId),
+        `Expected bespoke SVG "${bespokeId}" to be wired in at least one deck`
+      ).toBe(true);
+    }
+
+    // Verify cold-boot summaries.ts has exact parity and imports zero card arrays
+    const summariesSrc = readFileSync(SUMMARIES_FILE_PATH, 'utf8');
+    expect(summariesSrc).not.toMatch(/month1|month2|situations|weeklyCheckpoints/);
+    expect(SITUATION_COUNT).toBe(REAL_LIFE_SITUATIONS.length);
+
+    const pickMeta = (d: {
+      day: number;
+      month: 1 | 2;
+      week: number;
+      title: string;
+      subtitle: string;
+      minutes: number;
+      tag: string;
+    }) => ({
+      day: d.day,
+      month: d.month,
+      week: d.week,
+      title: d.title,
+      subtitle: d.subtitle,
+      minutes: d.minutes,
+      tag: d.tag,
+    });
+
+    expect(DECK_60_SUMMARIES).toEqual(DECK_60_DAYS.map(pickMeta));
+    expect(WEEKLY_CHECKPOINT_SUMMARIES).toEqual(WEEKLY_CHECKPOINTS.map(pickMeta));
+    expect(MONTH_CAPSTONE_SUMMARIES).toEqual(MONTH_CAPSTONES.map(pickMeta));
   });
 
   it('contains ZERO banned AI/tech jargon, ZERO dry academic grammar jargon, and ZERO strict-tofu emojis across all 86 decks & mistake labels', () => {

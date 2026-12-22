@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import { BookOpen, PenTool, User } from 'lucide-react';
 
 export type MainTabId = 'home' | 'practice' | 'profile';
@@ -26,6 +26,17 @@ export const MobileShell: React.FC<MobileShellProps> = ({
   hideBottomNav = false,
   children,
 }) => {
+  const mainRef = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    if (mainRef.current) {
+      mainRef.current.scrollTop = 0;
+    }
+    if (typeof window !== 'undefined') {
+      window.scrollTo(0, 0);
+    }
+  }, [activeTab]);
+
   return (
     <div
       className="portrait-shell flex flex-col sm:border-x"
@@ -35,7 +46,9 @@ export const MobileShell: React.FC<MobileShellProps> = ({
       }}
     >
       <main
+        ref={mainRef}
         id="main-content"
+        data-scroll-root="true"
         className={`flex-1 w-full ${
           hideBottomNav ? 'pb-6' : 'pb-[calc(78px+env(safe-area-inset-bottom))]'
         }`}

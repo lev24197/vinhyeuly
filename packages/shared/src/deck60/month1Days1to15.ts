@@ -412,7 +412,7 @@ export const MONTH1_DAYS_1_TO_15: readonly DayDeck[] = [
         kind: 'theory',
         badge: 'Quy tắc hay nhầm',
         heading: 'ü đứng sau j, q, x thì bỏ 2 dấu chấm',
-        body: 'Khi ü đi sau j, q, x hoặc y, người ta bỏ hai dấu chấm cho gọn: viết là ju, qu, xu, yu — nhưng miệng VẪN chu tròn đọc là ü!',
+        body: 'Khi ü đi sau j, q, x, y, người ta bỏ 2 dấu chấm cho gọn (ju, qu, xu, yu) — nhưng miệng VẪN chu tròn đọc là ü!',
         tip: 'Thấy qù (去) hãy đọc tròn môi như "chuy" bật hơi, tuyệt đối không đọc "cu".',
         illustrationId: 'mouth-u-round',
         audioSample: {
@@ -583,7 +583,7 @@ export const MONTH1_DAYS_1_TO_15: readonly DayDeck[] = [
         kind: 'theory',
         badge: 'Bẫy đọc hay gặp',
         heading: 'Âm i sau z/c/s và zh/ch/sh/r đọc gần "ư"',
-        body: 'Gặp zi, ci, si hay zhi, chi, shi, ri, giữ nguyên vị trí lưỡi rồi đọc thành tiếng gần "ư" ngắn — đừng kéo miệng đọc "i"!',
+        body: 'Gặp zi, ci, si hay zhi, chi, shi, ri, giữ nguyên lưỡi rồi đọc gần "ư" ngắn — đừng kéo miệng đọc "i"!',
         tip: 'Ví dụ chữ 是 (shì) đọc giống "sư" uốn lưỡi dấu 4, không đọc "si".',
         illustrationId: 'mouth-tongue-flat-vs-curl',
         audioSample: {
@@ -1253,7 +1253,7 @@ export const MONTH1_DAYS_1_TO_15: readonly DayDeck[] = [
         kind: 'theory',
         badge: 'Đổi dấu khi đọc liền',
         heading: 'Hai dấu 3 đứng liền → chữ trước đọc dấu 2',
-        body: 'Đọc liền hai chữ đều hạ thấp rất mỏi cổ. Vì vậy khi hai dấu 3 đứng cạnh nhau, chữ đầu tự động đổi thành dấu 2 đi lên!',
+        body: 'Đọc liền hai chữ hạ trầm rất mỏi cổ, nên hai dấu 3 đứng liền thì chữ trước tự đổi thành dấu 2 đi lên!',
         tip: 'Ví dụ kinh điển: 你好 (nǐ hǎo) khi nói đọc thành "ní hǎo".',
         illustrationId: 'tone-change-33',
         audioSample: {
@@ -1420,7 +1420,7 @@ export const MONTH1_DAYS_1_TO_15: readonly DayDeck[] = [
         kind: 'theory',
         badge: 'Đổi dấu 不',
         heading: '不 đứng trước dấu 4 đổi thành dấu 2 (bú)',
-        body: 'Bình thường 不 đọc dấu 4 (bù). Nhưng đứng trước chữ dấu 4 khác như 是, 去, hãy đọc lên nhẹ thành dấu 2: bú shì, bú qù!',
+        body: 'Gốc 不 đọc dấu 4 (bù). Nhưng đứng trước chữ dấu 4 khác (是, 去), hãy đọc lên nhẹ thành dấu 2: bú shì, bú qù!',
         tip: 'Đứng trước dấu 1, 2, 3 thì 不 giữ nguyên dấu 4 như cũ (bù hē, bù máng).',
         illustrationId: 'tone-change-bu-yi',
         audioSample: {
@@ -1589,7 +1589,7 @@ export const MONTH1_DAYS_1_TO_15: readonly DayDeck[] = [
         kind: 'theory',
         badge: 'Bí mật nói mượt',
         heading: 'Nửa dấu 3: chỉ hạ trầm, không móc lên!',
-        body: 'Khi chữ dấu 3 đứng trước dấu 1, 2 hoặc 4, người bản xứ chỉ hạ giọng xuống đáy trầm rồi chuyển ngay sang chữ sau — KHÔNG móc ngược lên.',
+        body: 'Dấu 3 đứng trước dấu 1, 2 hay 4 thì chỉ hạ giọng xuống đáy trầm rồi sang ngay chữ sau — KHÔNG móc ngược lên!',
         tip: 'Đọc gọn phần trầm giúp câu nói tự nhiên và nhanh hơn hẳn.',
         illustrationId: 'tone-half-3',
         audioSample: {
@@ -1756,7 +1756,7 @@ export const MONTH1_DAYS_1_TO_15: readonly DayDeck[] = [
         kind: 'theory',
         badge: 'Mẫu câu #4',
         heading: 'Chữ 的 đảo ngược hoàn toàn tiếng Việt',
-        body: 'Tiếng Việt nói "sách của tôi", tiếng Trung xoay ngược 180° thành "tôi + 的 + sách" (我的书). Danh từ chính luôn đứng SAU CÙNG!',
+        body: 'Ngược tiếng Việt 180°: "sách của tôi" → "tôi + 的 + sách" (我的书). Danh từ chính luôn đứng SAU CÙNG!',
         tip: 'Chữ 的 đọc thật nhẹ (de), không nhấn nặng.',
         illustrationId: 'sentence-de-flip',
         audioSample: {
@@ -1936,7 +1936,7 @@ export const MONTH1_DAYS_1_TO_15: readonly DayDeck[] = [
         kind: 'theory',
         badge: 'Lượng từ vạn năng',
         heading: 'Chữ 个 dùng được cho rất nhiều thứ',
-        body: '个 (gè) dùng cho người, trái cây, câu hỏi và hàng trăm đồ vật thường ngày. Bí quá khi nói chuyện, dùng 个 người bản xứ vẫn hiểu!',
+        body: '个 (gè) dùng cho người, trái cây và rất nhiều đồ vật. Khi nói chuyện mà lỡ quên lượng từ, dùng 个 ai cũng hiểu!',
         tip: 'Đọc nhanh trong câu, 个 thường hạ nhẹ giọng thành ge.',
         illustrationId: 'sentence-measure-bridge',
         audioSample: {
@@ -1954,7 +1954,7 @@ export const MONTH1_DAYS_1_TO_15: readonly DayDeck[] = [
         heading: '3 lượng từ siêu quen: 本, 杯, 块',
         body: '本 (běn) dùng cho sách vở; 杯 (bēi) dùng cho ly, cốc nước; 块 (kuài) dùng cho tiền tệ (đồng/tệ) khi mua đồ.',
         tip: 'Một ly trà = 一杯茶; năm đồng = 五块钱.',
-        illustrationId: 'sentence-measure-bridge',
+        illustrationId: 'numbers-money-kuai',
         miniExamples: [
           { hanzi: '一杯茶', pinyin: 'yì bēi chá', meaning: 'một ly trà' },
           { hanzi: '五块钱', pinyin: 'wǔ kuài qián', meaning: 'năm đồng' },
@@ -2420,7 +2420,7 @@ export const MONTH1_DAYS_1_TO_15: readonly DayDeck[] = [
         kind: 'theory',
         badge: 'Kiểu hỏi 1',
         heading: 'Thêm 吗 ở cuối câu kể',
-        body: 'Giữ nguyên câu kể bình thường rồi gắn chữ 吗 (ma) vào cuối là thành câu hỏi có/không! Ví dụ: 你忙 → 你忙吗？ (Bạn bận không?)',
+        body: 'Giữ nguyên câu kể rồi gắn 吗 (ma) vào cuối là thành câu hỏi có/không! Ví dụ: 你忙 → 你忙吗？ (Bạn bận không?)',
         tip: 'Không hề đảo trật tự từ, cực kỳ dễ nhớ.',
         illustrationId: 'sentence-questions-3',
         audioSample: {

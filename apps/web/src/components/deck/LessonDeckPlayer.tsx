@@ -1270,8 +1270,8 @@ export const LessonDeckPlayer: React.FC<LessonDeckPlayerProps> = ({
                         <button
                           type="button"
                           onClick={() => triggerSpeak(sampleText, false)}
-                          className={`min-h-[40px] px-3 rounded-xl text-xs font-bold inline-flex items-center justify-center gap-1 whitespace-nowrap transition-transform active:scale-95 cursor-pointer ${
-                            isLongAudioSample ? 'flex-1' : ''
+                          className={`min-h-[40px] px-2.5 rounded-xl text-xs font-bold inline-flex items-center justify-center gap-1 whitespace-nowrap transition-transform active:scale-95 cursor-pointer ${
+                            isLongAudioSample ? 'flex-1' : 'min-w-[92px]'
                           }`}
                           style={{
                             backgroundColor: 'var(--theme-accent)',
@@ -1279,15 +1279,15 @@ export const LessonDeckPlayer: React.FC<LessonDeckPlayerProps> = ({
                           }}
                         >
                           <Volume2
-                            className={`w-4 h-4 ${normalActive ? 'motion-safe:animate-pulse' : ''}`}
+                            className={`w-4 h-4 shrink-0 ${normalActive ? 'motion-safe:animate-pulse' : ''}`}
                           />
-                          <span>{normalActive ? 'Đang đọc...' : 'Nghe'}</span>
+                          <span>{normalActive ? 'Đang đọc…' : 'Nghe'}</span>
                         </button>
                         <button
                           type="button"
                           onClick={() => triggerSpeak(sampleText, true)}
                           className={`min-h-[40px] px-2.5 rounded-xl border text-xs font-bold inline-flex items-center justify-center gap-1 whitespace-nowrap transition-transform active:scale-95 cursor-pointer ${
-                            isLongAudioSample ? 'flex-1' : ''
+                            isLongAudioSample ? 'flex-1' : 'min-w-[82px]'
                           }`}
                           style={{
                             backgroundColor: slowActive
@@ -1300,9 +1300,9 @@ export const LessonDeckPlayer: React.FC<LessonDeckPlayerProps> = ({
                           }}
                         >
                           {slowActive && (
-                            <Volume2 className="w-3.5 h-3.5 motion-safe:animate-pulse" />
+                            <Volume2 className="w-3.5 h-3.5 shrink-0 motion-safe:animate-pulse" />
                           )}
-                          <span>{slowActive ? 'Đang đọc...' : 'Nghe chậm'}</span>
+                          <span>{slowActive ? 'Chậm…' : 'Nghe chậm'}</span>
                         </button>
                       </>
                     );
@@ -1378,9 +1378,9 @@ export const LessonDeckPlayer: React.FC<LessonDeckPlayerProps> = ({
                         }}
                       >
                         <Volume2
-                          className={`w-4 h-4 ${normalActive ? 'motion-safe:animate-pulse' : ''}`}
+                          className={`w-4 h-4 shrink-0 ${normalActive ? 'motion-safe:animate-pulse' : ''}`}
                         />
-                        <span>{normalActive ? 'Đang đọc...' : 'Nghe'}</span>
+                        <span>{normalActive ? 'Đang đọc…' : 'Nghe'}</span>
                       </button>
                       <button
                         type="button"
@@ -1397,9 +1397,9 @@ export const LessonDeckPlayer: React.FC<LessonDeckPlayerProps> = ({
                         }}
                       >
                         <Volume2
-                          className={`w-3.5 h-3.5 ${slowActive ? 'motion-safe:animate-pulse' : ''}`}
+                          className={`w-3.5 h-3.5 shrink-0 ${slowActive ? 'motion-safe:animate-pulse' : ''}`}
                         />
-                        <span>{slowActive ? 'Đang đọc...' : 'Nghe chậm'}</span>
+                        <span>{slowActive ? 'Chậm…' : 'Nghe chậm'}</span>
                       </button>
                     </div>
                   );
@@ -1493,16 +1493,16 @@ export const LessonDeckPlayer: React.FC<LessonDeckPlayerProps> = ({
                     <button
                       type="button"
                       onClick={() => triggerSpeak(card.speakText!, false)}
-                      className="min-h-[40px] px-3 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 whitespace-nowrap transition-transform active:scale-95 cursor-pointer"
+                      className="min-h-[40px] min-w-[92px] px-3 rounded-xl text-xs font-bold inline-flex items-center justify-center gap-1.5 whitespace-nowrap transition-transform active:scale-95 cursor-pointer"
                       style={{
                         backgroundColor: 'var(--theme-accent)',
                         color: 'var(--theme-accent-ink)',
                       }}
                     >
                       <Volume2
-                        className={`w-4 h-4 ${quizSpeaking ? 'motion-safe:animate-pulse' : ''}`}
+                        className={`w-4 h-4 shrink-0 ${quizSpeaking ? 'motion-safe:animate-pulse' : ''}`}
                       />
-                      <span>{quizSpeaking ? 'Đang đọc...' : 'Nghe'}</span>
+                      <span>{quizSpeaking ? 'Đang đọc…' : 'Nghe'}</span>
                     </button>
                   );
                 })()}
@@ -1631,15 +1631,15 @@ export const LessonDeckPlayer: React.FC<LessonDeckPlayerProps> = ({
                     }}
                   >
                     <Volume2
-                      className={`w-6 h-6 ${normalActive ? 'motion-safe:animate-pulse' : ''}`}
+                      className={`w-6 h-6 shrink-0 ${normalActive ? 'motion-safe:animate-pulse' : ''}`}
                     />
-                    <span>{normalActive ? 'Đang đọc...' : 'Nghe'}</span>
+                    <span>{normalActive ? 'Đang đọc…' : 'Nghe'}</span>
                   </button>
 
                   <button
                     type="button"
                     onClick={() => triggerSpeak(card.speakText, true)}
-                    className="min-h-[54px] px-4 rounded-2xl border-2 text-[14px] font-bold inline-flex items-center justify-center gap-1.5 whitespace-nowrap transition-transform active:scale-[0.98] cursor-pointer"
+                    className="min-h-[54px] min-w-[116px] px-4 rounded-2xl border-2 text-[14px] font-bold inline-flex items-center justify-center gap-1.5 whitespace-nowrap transition-transform active:scale-[0.98] cursor-pointer"
                     style={{
                       backgroundColor: slowActive
                         ? 'var(--theme-accent-soft)'
@@ -1651,9 +1651,9 @@ export const LessonDeckPlayer: React.FC<LessonDeckPlayerProps> = ({
                     }}
                   >
                     <Volume2
-                      className={`w-4 h-4 ${slowActive ? 'motion-safe:animate-pulse' : ''}`}
+                      className={`w-4 h-4 shrink-0 ${slowActive ? 'motion-safe:animate-pulse' : ''}`}
                     />
-                    <span>{slowActive ? 'Đang đọc...' : 'Nghe chậm'}</span>
+                    <span>{slowActive ? 'Chậm…' : 'Nghe chậm'}</span>
                   </button>
                 </div>
               );
@@ -1916,7 +1916,7 @@ export const LessonDeckPlayer: React.FC<LessonDeckPlayerProps> = ({
                     <button
                       type="button"
                       onClick={() => triggerSpeak(correctSentenceHanzi, false)}
-                      className="min-h-[38px] px-2.5 rounded-xl border text-xs font-bold shrink-0 inline-flex items-center gap-1 whitespace-nowrap cursor-pointer"
+                      className="min-h-[38px] min-w-[88px] px-2.5 rounded-xl border text-xs font-bold shrink-0 inline-flex items-center justify-center gap-1 whitespace-nowrap cursor-pointer"
                       style={{
                         backgroundColor: sentenceSpeaking
                           ? 'var(--theme-accent-soft)'
@@ -1928,9 +1928,9 @@ export const LessonDeckPlayer: React.FC<LessonDeckPlayerProps> = ({
                       }}
                     >
                       <Volume2
-                        className={`w-3.5 h-3.5 ${sentenceSpeaking ? 'motion-safe:animate-pulse' : ''}`}
+                        className={`w-3.5 h-3.5 shrink-0 ${sentenceSpeaking ? 'motion-safe:animate-pulse' : ''}`}
                       />
-                      <span>{sentenceSpeaking ? 'Đang đọc...' : 'Nghe'}</span>
+                      <span>{sentenceSpeaking ? 'Đang đọc…' : 'Nghe'}</span>
                     </button>
                   );
                 })()}
@@ -2221,21 +2221,21 @@ export const LessonDeckPlayer: React.FC<LessonDeckPlayerProps> = ({
                     <button
                       type="button"
                       onClick={() => triggerSpeak(card.hanzi, false)}
-                      className="min-h-[36px] px-3 rounded-xl text-xs font-bold inline-flex items-center justify-center gap-1 whitespace-nowrap transition-transform active:scale-95 cursor-pointer"
+                      className="min-h-[36px] min-w-[94px] px-2.5 rounded-xl text-xs font-bold inline-flex items-center justify-center gap-1 whitespace-nowrap transition-transform active:scale-95 cursor-pointer"
                       style={{
                         backgroundColor: 'var(--theme-accent)',
                         color: 'var(--theme-accent-ink)',
                       }}
                     >
                       <Volume2
-                        className={`w-3.5 h-3.5 ${normalActive ? 'motion-safe:animate-pulse' : ''}`}
+                        className={`w-3.5 h-3.5 shrink-0 ${normalActive ? 'motion-safe:animate-pulse' : ''}`}
                       />
-                      <span>{normalActive ? 'Đang đọc...' : 'Nghe mẫu'}</span>
+                      <span>{normalActive ? 'Đang đọc…' : 'Nghe mẫu'}</span>
                     </button>
                     <button
                       type="button"
                       onClick={() => triggerSpeak(card.hanzi, true)}
-                      className="min-h-[32px] px-3 rounded-xl border text-[11.5px] font-bold inline-flex items-center justify-center gap-1 whitespace-nowrap cursor-pointer"
+                      className="min-h-[32px] min-w-[94px] px-2.5 rounded-xl border text-[11.5px] font-bold inline-flex items-center justify-center gap-1 whitespace-nowrap cursor-pointer"
                       style={{
                         backgroundColor: slowActive
                           ? 'var(--theme-accent-soft)'
@@ -2247,9 +2247,9 @@ export const LessonDeckPlayer: React.FC<LessonDeckPlayerProps> = ({
                       }}
                     >
                       {slowActive && (
-                        <Volume2 className="w-3 h-3 motion-safe:animate-pulse" />
+                        <Volume2 className="w-3 h-3 shrink-0 motion-safe:animate-pulse" />
                       )}
-                      <span>{slowActive ? 'Đang đọc...' : 'Nghe chậm'}</span>
+                      <span>{slowActive ? 'Chậm…' : 'Nghe chậm'}</span>
                     </button>
                   </div>
                 );

@@ -1,15 +1,11 @@
-import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft, Loader2 } from 'lucide-react';
 import {
-  DECK_60_DAYS,
-  MONTH_CAPSTONES,
-  REAL_LIFE_SITUATIONS,
-  WEEKLY_CHECKPOINTS,
-  buildMistakeReviewDeck,
-  getDayDeck,
-  getMonthCapstone,
+  DECK_60_SUMMARIES,
+  MONTH_CAPSTONE_SUMMARIES,
+  SITUATION_COUNT,
+  WEEKLY_CHECKPOINT_SUMMARIES,
   getTopMistakeTags,
-  getWeeklyCheckpoint,
   type DayDeck,
 } from '@mandarin-studio/shared/deck60';
 import { getTopWeakAreas } from '@mandarin-studio/shared/progress';
@@ -33,9 +29,17 @@ import {
 const LazyLessonDeckPlayer = lazy(() =>
   import('./components/deck/LessonDeckPlayer').then((m) => ({ default: m.LessonDeckPlayer }))
 );
-const LazySituationsListView = lazy(() =>
-  import('./components/deck/SituationsListView').then((m) => ({ default: m.SituationsListView }))
-);
+const LazySituationsListView = lazy(async () => {
+  const [viewMod, deckMod] = await Promise.all([
+    import('./components/deck/SituationsListView'),
+    import('@mandarin-studio/shared/deck60'),
+  ]);
+  const SituationsView = viewMod.SituationsListView;
+  const BoundSituationsListView: React.FC<
+    Omit<React.ComponentProps<typeof SituationsView>, 'situations'>
+  > = (props) => <SituationsView {...props} situations={deckMod.REAL_LIFE_SITUATIONS} />;
+  return { default: BoundSituationsListView };
+});
 const LazyPracticeHubView = lazy(() =>
   import('./components/shell/PracticeHubView').then((m) => ({ default: m.PracticeHubView }))
 );
@@ -187,6 +191,7 @@ export default function App() {
   } | null>(null);
 
   const ttsLoadedRef = useRef<boolean>(false);
+  const deckLoadSeqRef = useRef<number>(0);
 
   const {
     deckProgress,
@@ -237,6 +242,13 @@ export default function App() {
     };
   }, [stopTtsIfUsed]);
 
+  // Reset scroll cleanly when switching sub-tools so users always land at the top
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      window.scrollTo(0, 0);
+    }
+  }, [activeTool]);
+
   const handleSpeak = useCallback((text: string, slow?: boolean) => {
     ttsLoadedRef.current = true;
     void import('./services/ttsService').then(({ speakMandarin }) => {
@@ -259,16 +271,20 @@ export default function App() {
     (day: number) => {
       stopTtsIfUsed();
       ttsLoadedRef.current = true;
-      const deck = getDayDeck(day);
-      const resumeIdx =
-        bookmark &&
-        bookmark.day === deck.day &&
-        bookmark.cardIndex > 0 &&
-        bookmark.cardIndex < deck.cards.length
-          ? bookmark.cardIndex
-          : 0;
-      setActiveDeckInitialCard(resumeIdx);
-      setActiveDeck(deck);
+      const seq = ++deckLoadSeqRef.current;
+      void import('@mandarin-studio/shared/deck60').then(({ getDayDeck }) => {
+        if (seq !== deckLoadSeqRef.current) return;
+        const deck = getDayDeck(day);
+        const resumeIdx =
+          bookmark &&
+          bookmark.day === deck.day &&
+          bookmark.cardIndex > 0 &&
+          bookmark.cardIndex < deck.cards.length
+            ? bookmark.cardIndex
+            : 0;
+        setActiveDeckInitialCard(resumeIdx);
+        setActiveDeck(deck);
+      });
     },
     [bookmark, stopTtsIfUsed]
   );
@@ -277,6 +293,7 @@ export default function App() {
     (deck: DayDeck) => {
       stopTtsIfUsed();
       ttsLoadedRef.current = true;
+      deckLoadSeqRef.current++;
       setActiveDeckInitialCard(0);
       setActiveDeck(deck);
     },
@@ -285,27 +302,46 @@ export default function App() {
 
   const handleOpenCheckpoint = useCallback(
     (week: number) => {
-      const cp = getWeeklyCheckpoint(week);
-      if (!cp) return;
-      handleOpenSpecialDeck(cp);
+      stopTtsIfUsed();
+      ttsLoadedRef.current = true;
+      const seq = ++deckLoadSeqRef.current;
+      void import('@mandarin-studio/shared/deck60').then(({ getWeeklyCheckpoint }) => {
+        if (seq !== deckLoadSeqRef.current) return;
+        const cp = getWeeklyCheckpoint(week);
+        if (!cp) return;
+        setActiveDeckInitialCard(0);
+        setActiveDeck(cp);
+      });
     },
-    [handleOpenSpecialDeck]
+    [stopTtsIfUsed]
   );
 
   const handleOpenCapstone = useCallback(
     (day: number) => {
-      const capstone = getMonthCapstone(day);
-      if (!capstone) return;
-      handleOpenSpecialDeck(capstone);
+      stopTtsIfUsed();
+      ttsLoadedRef.current = true;
+      const seq = ++deckLoadSeqRef.current;
+      void import('@mandarin-studio/shared/deck60').then(({ getMonthCapstone }) => {
+        if (seq !== deckLoadSeqRef.current) return;
+        const capstone = getMonthCapstone(day);
+        if (!capstone) return;
+        setActiveDeckInitialCard(0);
+        setActiveDeck(capstone);
+      });
     },
-    [handleOpenSpecialDeck]
+    [stopTtsIfUsed]
   );
 
   const handleOpenMistakeReview = useCallback(() => {
     stopTtsIfUsed();
     ttsLoadedRef.current = true;
-    setActiveDeckInitialCard(0);
-    setActiveDeck(buildMistakeReviewDeck(deckProgress.mistakeCounts, 6));
+    const seq = ++deckLoadSeqRef.current;
+    const counts = deckProgress.mistakeCounts;
+    void import('@mandarin-studio/shared/deck60').then(({ buildMistakeReviewDeck }) => {
+      if (seq !== deckLoadSeqRef.current) return;
+      setActiveDeckInitialCard(0);
+      setActiveDeck(buildMistakeReviewDeck(counts, 6));
+    });
   }, [deckProgress.mistakeCounts, stopTtsIfUsed]);
 
   const handleDismissWelcome = useCallback(() => {
@@ -493,7 +529,7 @@ export default function App() {
   if (activeDeck) {
     const deckKey =
       activeDeck.day === 0 ? 'mistake-review' : `day-${activeDeck.day}`;
-    const hasNextDay = activeDeck.day >= 1 && activeDeck.day < DECK_60_DAYS.length;
+    const hasNextDay = activeDeck.day >= 1 && activeDeck.day < DECK_60_SUMMARIES.length;
 
     return (
       <div
@@ -519,8 +555,13 @@ export default function App() {
               hasNextDay
                 ? () => {
                     stopTtsIfUsed();
-                    setActiveDeckInitialCard(0);
-                    setActiveDeck(getDayDeck(activeDeck.day + 1));
+                    const nextDayNum = activeDeck.day + 1;
+                    const seq = ++deckLoadSeqRef.current;
+                    void import('@mandarin-studio/shared/deck60').then(({ getDayDeck }) => {
+                      if (seq !== deckLoadSeqRef.current) return;
+                      setActiveDeckInitialCard(0);
+                      setActiveDeck(getDayDeck(nextDayNum));
+                    });
                   }
                 : undefined
             }
@@ -570,12 +611,11 @@ export default function App() {
           </div>
         </header>
 
-        <main className="max-w-5xl mx-auto px-3 sm:px-4 py-4 safe-pb">
+        <main data-scroll-root="true" className="max-w-5xl mx-auto px-3 sm:px-4 py-4 safe-pb">
           <Suspense fallback={<LoadingPanel label={PRACTICE_TOOL_TITLES[activeTool]} />}>
             {activeTool === 'situations' && (
               <div className="max-w-[460px] mx-auto">
                 <LazySituationsListView
-                  situations={REAL_LIFE_SITUATIONS}
                   completedSituationDays={completedSituationDays}
                   onSelectSituation={handleOpenSpecialDeck}
                 />
@@ -642,13 +682,13 @@ export default function App() {
         <HomePathView
           userName={userName}
           progress={deckProgress}
-          days={DECK_60_DAYS}
+          days={DECK_60_SUMMARIES}
           topMistakes={topMistakes}
           resumeBookmark={bookmark}
           showFirstTimeTip={!welcomeDismissed}
           onDismissWelcome={handleDismissWelcome}
-          weeklyCheckpoints={WEEKLY_CHECKPOINTS}
-          monthCapstones={MONTH_CAPSTONES}
+          weeklyCheckpoints={WEEKLY_CHECKPOINT_SUMMARIES}
+          monthCapstones={MONTH_CAPSTONE_SUMMARIES}
           completedCheckpointDays={completedSituationDays}
           onOpenCheckpoint={handleOpenCheckpoint}
           onOpenCapstone={handleOpenCapstone}
@@ -660,7 +700,7 @@ export default function App() {
       {activeTab === 'practice' && (
         <Suspense fallback={<LoadingPanel label="phần luyện thêm" />}>
           <LazyPracticeHubView
-            situationCount={REAL_LIFE_SITUATIONS.length}
+            situationCount={SITUATION_COUNT}
             onSelectTool={handleOpenTool}
           />
         </Suspense>

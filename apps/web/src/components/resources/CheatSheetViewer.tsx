@@ -166,10 +166,16 @@ export const CheatSheetViewer: React.FC<CheatSheetViewerProps> = ({
   };
 
   const handleScrollToTop = () => {
-    if (topRef.current && typeof topRef.current.scrollIntoView === 'function') {
-      topRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    } else if (typeof window !== 'undefined') {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+    const scrollRoot = topRef.current?.closest('[data-scroll-root]') as HTMLElement | null;
+    if (scrollRoot) {
+      scrollRoot.scrollTop = 0;
+    }
+    if (typeof window !== 'undefined') {
+      window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+    }
+    if (typeof document !== 'undefined') {
+      document.documentElement.scrollTop = 0;
+      document.body.scrollTop = 0;
     }
   };
 

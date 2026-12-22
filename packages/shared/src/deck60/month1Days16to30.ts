@@ -202,7 +202,7 @@ export const MONTH1_DAYS_16_TO_30: readonly DayDeck[] = [
         kind: 'theory',
         badge: 'Ví dụ thực tế',
         heading: 'Hôm qua không đi → dùng 没, không dùng 不',
-        body: 'Thấy chữ 昨天 (hôm qua) là việc đã qua rồi: nói 昨天我没去 (Hôm qua tôi đã không đi). Nói ngày mai không đi mới dùng 不: 明天我不去.',
+        body: '昨天 (hôm qua) là việc đã qua nên dùng 没: 昨天我没去. Nói ngày mai không đi mới dùng 不: 明天我不去.',
         tip: 'Nhìn mốc thời gian trong câu là chọn đúng ngay sau 1 giây.',
         illustrationId: 'sentence-bu-vs-mei',
         audioSample: {
@@ -1480,7 +1480,7 @@ export const MONTH1_DAYS_16_TO_30: readonly DayDeck[] = [
         kind: 'theory',
         badge: 'Vai trò 1',
         heading: 'Động từ + 了: hành động đã hoàn thành',
-        body: 'Đặt 了 ngay sau động từ khi muốn báo việc đã làm xong, thường kèm số lượng rõ ràng: 我喝了一杯茶 (Tôi đã uống một ly trà).',
+        body: 'Đặt 了 ngay sau động từ để báo việc đã làm xong, thường kèm số lượng: 我喝了一杯茶 (Tôi đã uống 1 ly trà).',
         tip: 'Chữ 了 đọc thanh nhẹ "lơ", đừng kéo dài hay nhấn nặng.',
         illustrationId: 'time-zai-le-guo',
         audioSample: {
@@ -1651,7 +1651,7 @@ export const MONTH1_DAYS_16_TO_30: readonly DayDeck[] = [
         kind: 'theory',
         badge: 'Trải nghiệm',
         heading: 'Động từ + 过: đã TỪNG trải nghiệm qua',
-        body: 'Đặt thanh nhẹ 过 (guo) ngay sau động từ để nói mình từng trải qua việc đó ít nhất một lần: 我去过中国 (Tôi từng đi Trung Quốc).',
+        body: 'Đặt thanh nhẹ 过 (guo) ngay sau động từ để kể trải nghiệm từng có trong đời: 我去过中国 (Tôi từng đi Trung Quốc).',
         tip: '过 nhấn mạnh trải nghiệm đã khép lại trong quá khứ (từng đi và đã về).',
         illustrationId: 'time-zai-le-guo',
         audioSample: {
@@ -1812,7 +1812,7 @@ export const MONTH1_DAYS_16_TO_30: readonly DayDeck[] = [
         kind: 'theory',
         badge: 'Nhận xét với 得',
         heading: 'Động từ + 得 + 很 + Tính từ ("làm rất...")',
-        body: 'Muốn khen "bạn nói rất tốt" hay "viết rất nhanh", ta dùng chữ 得 (de) làm cầu nối giữa hành động và lời nhận xét: 你说得很好!',
+        body: 'Muốn khen "nói rất tốt" hay "viết rất nhanh", dùng 得 (de) nối sau hành động và lời khen: 你说得很好!',
         tip: 'Chữ 得 ở đây đọc thanh nhẹ "tơ", giống 的 nhưng luôn đứng SAU động từ.',
         illustrationId: 'sentence-de-bi-link',
         audioSample: {
@@ -2010,7 +2010,7 @@ export const MONTH1_DAYS_16_TO_30: readonly DayDeck[] = [
         badge: 'Mua đồ & Gọi món',
         heading: '3 câu thực chiến ở quán và cửa hàng',
         body: 'Hỏi giá: 这个多少钱？ · Mặc cả nhẹ (thêm 吧 cho êm): 便宜一点儿吧！ · Chốt mua: 我要这个.',
-        illustrationId: 'dialogue-shop-food',
+        illustrationId: 'numbers-money-kuai',
         miniExamples: [
           { hanzi: '这个多少钱？', pinyin: 'zhège duōshao qián?', meaning: 'Cái này bao nhiêu tiền?' },
           { hanzi: '便宜一点儿吧', pinyin: 'piányi yìdiǎnr ba', meaning: 'Rẻ chút đi ạ!' },

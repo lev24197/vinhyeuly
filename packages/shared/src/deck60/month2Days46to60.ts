@@ -2319,7 +2319,7 @@ export const MONTH2_DAYS_46_TO_60: readonly DayDeck[] = [
         kind: 'theory',
         badge: 'Bẫy số 4',
         heading: 'Giữ sạch 4 dấu giọng và đổi dấu liền',
-        body: 'Dấu 1 cao ngang, dấu 2 vuốt lên, dấu 3 hạ ngắn trước tiếng khác, dấu 4 rơi dứt khoát. Đổi dấu tự nhiên ở 3+3, 不, 一!',
+        body: 'Dấu 1 ngang cao, dấu 2 vuốt lên, dấu 3 hạ ngắn, dấu 4 rơi dứt khoát. Đổi dấu tự nhiên ở cặp 3+3, 不 và 一!',
         tip: '不是一个 → bú shì yí gè (cả 不 và 一 đều lên dấu 2!).',
         illustrationId: 'tone-pairs-flow',
         audioSample: {

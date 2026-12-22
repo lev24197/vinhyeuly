@@ -214,7 +214,7 @@ export const REAL_LIFE_SITUATIONS: readonly DayDeck[] = [
         heading: 'Xong bữa gọi tính tiền: 买单！',
         body: 'Muốn thanh toán, giơ tay nói gọn 买单！(hoặc 结账!). Muốn hỏi tổng số tiền thì nói 请问，一共多少钱？.',
         tip: 'Chữ 买 (mǎi) đọc dấu 3 trầm gọn rồi nối ngay sang 单 (dān) ngang cao.',
-        illustrationId: 'dialogue-shop-food',
+        illustrationId: 'numbers-money-kuai',
         audioSample: {
           hanzi: '一共多少钱？',
           pinyin: 'yígòng duōshao qián?',
@@ -359,7 +359,7 @@ export const REAL_LIFE_SITUATIONS: readonly DayDeck[] = [
         badge: 'Chốt mua hoặc xem thêm',
         heading: 'Chưa mua ngay thì nói 我再看看',
         body: 'Ưng rồi thì nói 好，我买这个 (Được, tôi mua cái này). Chưa quyết ngay thì cười nói 我再看看，谢谢 (Để tôi xem thêm nhé).',
-        illustrationId: 'dialogue-shop-food',
+        illustrationId: 'numbers-money-kuai',
         miniExamples: [
           { hanzi: '我买这个', pinyin: 'wǒ mǎi zhège', meaning: 'Tôi mua cái này' },
           { hanzi: '我再看看', pinyin: 'wǒ zài kànkan', meaning: 'Để tôi xem thêm' },
@@ -462,7 +462,7 @@ export const REAL_LIFE_SITUATIONS: readonly DayDeck[] = [
           'Nghe hiểu ngay đi thẳng, rẽ trái, rẽ phải',
           'Gọi bác tài đúng cách và xin xuống xe lịch sự',
         ],
-        illustrationId: 'dialogue-travel-help',
+        illustrationId: 'taxi-directions-turn',
       },
       {
         id: 's104-t1',
@@ -487,7 +487,7 @@ export const REAL_LIFE_SITUATIONS: readonly DayDeck[] = [
         badge: 'Nghe hướng dẫn',
         heading: '3 cụm chỉ đường nghe nhiều nhất',
         body: '一直走 (đi thẳng), 往左拐 (rẽ trái), 往右拐 (rẽ phải). Lưu ý: người Bắc Kinh còn thích chỉ hướng Đông–Tây–Nam–Bắc!',
-        illustrationId: 'dialogue-travel-help',
+        illustrationId: 'taxi-directions-turn',
         miniExamples: [
           { hanzi: '一直走', pinyin: 'yìzhí zǒu', meaning: 'đi thẳng' },
           { hanzi: '往左拐', pinyin: 'wǎng zuǒ guǎi', meaning: 'rẽ trái' },
@@ -501,7 +501,7 @@ export const REAL_LIFE_SITUATIONS: readonly DayDeck[] = [
         heading: 'Gọi bác tài là 师傅 (shīfu)',
         body: 'Lên xe gọi bác tài là 师傅，我去… (Bác tài ơi, tôi đi…). Tới gần nơi dặn 就在前面停，谢谢！ (Dừng ngay phía trước nhé!).',
         tip: 'Gọi 师傅 vừa lịch sự vừa tạo thiện cảm ngay lập tức.',
-        illustrationId: 'dialogue-travel-help',
+        illustrationId: 'taxi-directions-turn',
         audioSample: {
           hanzi: '师傅，我去酒店',
           pinyin: 'shīfu, wǒ qù jiǔdiàn',
@@ -605,7 +605,7 @@ export const REAL_LIFE_SITUATIONS: readonly DayDeck[] = [
           'Chốt giờ và chỗ gặp đúng trật tự Lớn → Nhỏ',
           'Báo đến trễ hoặc hẹn hôm khác thật lịch sự',
         ],
-        illustrationId: 'sentence-time-place-train',
+        illustrationId: 'coffee-phone-wechat',
       },
       {
         id: 's105-t1',
@@ -615,7 +615,7 @@ export const REAL_LIFE_SITUATIONS: readonly DayDeck[] = [
         heading: 'Rủ bạn dùng 有空 tự nhiên hơn 有时间',
         body: 'Hỏi bạn "Ngày mai rảnh không?" nói 你明天有空吗？ (yǒukòng). Cách nói này nhẹ nhàng và gần gũi hơn khi rủ đi chơi.',
         tip: 'Đọc chữ 空 ở đây là dấu 4 (kòng — lúc rảnh), không đọc kōng!',
-        illustrationId: 'sentence-questions-3',
+        illustrationId: 'coffee-phone-wechat',
         audioSample: {
           hanzi: '你明天有空吗？',
           pinyin: 'nǐ míngtiān yǒukòng ma?',
@@ -631,7 +631,7 @@ export const REAL_LIFE_SITUATIONS: readonly DayDeck[] = [
         heading: 'Thời gian → Nơi chốn → 见 (gặp nhau)',
         body: 'Giữ đúng trật tự lớn trước nhỏ sau rồi khép bằng 见: 明天下午三点，在咖啡店见！ (3 giờ chiều mai gặp ở quán cà phê nhé!).',
         tip: 'Hẹn ngắn gọn chỉ cần nói 明天三点见 (3 giờ mai gặp nhé!).',
-        illustrationId: 'sentence-time-place-train',
+        illustrationId: 'coffee-phone-wechat',
         audioSample: {
           hanzi: '明天三点见',
           pinyin: 'míngtiān sān diǎn jiàn',
@@ -756,7 +756,7 @@ export const REAL_LIFE_SITUATIONS: readonly DayDeck[] = [
           'Mượn đồ lịch sự bằng 可以借我用一下吗',
           'Cảm ơn và đáp lại tự nhiên với 不客气',
         ],
-        illustrationId: 'verb-want-can-may',
+        illustrationId: 'polite-sorry-thanks',
       },
       {
         id: 's106-t1',
@@ -764,7 +764,7 @@ export const REAL_LIFE_SITUATIONS: readonly DayDeck[] = [
         kind: 'theory',
         badge: 'Bí quyết làm mềm câu',
         heading: 'Thêm 一下 (một chút) cho lời nhờ nhẹ tênh',
-        body: 'Nói 请帮我开一下门 (Nhờ mở giúp cửa chút ạ) nghe êm tai hơn hẳn nói trống không. 一下 làm mọi hành động trở nên nhẹ nhàng.',
+        body: 'Nói 请帮我开一下门 (Mở giúp cửa chút ạ) nghe êm tai hơn hẳn. 一下 làm mọi lời nhờ trở nên nhẹ nhàng.',
         tip: 'Đặt 一下 ngay sau động từ: 看一下 (xem chút), 等一下 (đợi chút).',
         illustrationId: 'duration-frequency',
         audioSample: {
@@ -797,7 +797,7 @@ export const REAL_LIFE_SITUATIONS: readonly DayDeck[] = [
         badge: 'Cảm ơn & đáp lại',
         heading: 'Đáp lại lời cảm ơn: 不客气 / 没事儿',
         body: 'Nhờ xong nói 太谢谢你了！(Cảm ơn bạn nhiều lắm!). Khi người khác cảm ơn mình, cười đáp 不客气！(Đừng khách sáo!).',
-        illustrationId: 'tone-change-bu-yi',
+        illustrationId: 'polite-sorry-thanks',
         miniExamples: [
           { hanzi: '太谢谢你了', pinyin: 'tài xièxie nǐ le', meaning: 'Cảm ơn bạn nhiều lắm' },
           { hanzi: '不客气', pinyin: 'bú kèqi', meaning: 'Đừng khách sáo' },
@@ -1042,7 +1042,7 @@ export const REAL_LIFE_SITUATIONS: readonly DayDeck[] = [
           'Từ chối lời mời khéo bằng lý do ngắn + 下次吧',
           'Đáp lại lời xin lỗi thật ấm áp với 没关系',
         ],
-        illustrationId: 'dialogue-travel-help',
+        illustrationId: 'polite-sorry-thanks',
       },
       {
         id: 's108-t1',
@@ -1052,7 +1052,7 @@ export const REAL_LIFE_SITUATIONS: readonly DayDeck[] = [
         heading: 'Việc nhỏ dùng 不好意思, lỗi lớn dùng 对不起',
         body: 'Đi qua chỗ hẹp, nhờ vả hay đến hơi trễ: dùng 不好意思 (ngại quá!). Chỉ khi mắc lỗi thật sự nghiêm trọng mới nói 对不起.',
         tip: 'Người Trung dùng 不好意思 nhiều gấp nhiều lần 对不起 hàng ngày.',
-        illustrationId: 'dialogue-travel-help',
+        illustrationId: 'polite-sorry-thanks',
         audioSample: {
           hanzi: '不好意思',
           pinyin: 'bù hǎoyìsi',
@@ -1083,7 +1083,7 @@ export const REAL_LIFE_SITUATIONS: readonly DayDeck[] = [
         badge: 'Đáp lại nhẹ lòng',
         heading: 'Ai đó xin lỗi → đáp 没关系 (Không sao!)',
         body: 'Khi nghe 对不起 hoặc 不好意思, chỉ cần cười đáp 没关系！(Không sao đâu!) hoặc thân mật hơn 没事儿！.',
-        illustrationId: 'dialogue-travel-help',
+        illustrationId: 'polite-sorry-thanks',
         miniExamples: [
           { hanzi: '没关系', pinyin: 'méi guānxi', meaning: 'Không sao đâu' },
           { hanzi: '没事儿', pinyin: 'méishìr', meaning: 'Chẳng sao cả (thân mật)' },
@@ -1193,9 +1193,9 @@ export const REAL_LIFE_SITUATIONS: readonly DayDeck[] = [
         kind: 'theory',
         badge: 'Tả triệu chứng',
         heading: 'Đau ở đâu cứ ghép: Bộ phận + 疼',
-        body: 'Rất dễ nhớ: 头疼 (đau đầu), 肚子疼 (đau bụng). Nếu thấy mệt chung chung trong người, cứ nói 我不舒服 (Tôi thấy không khỏe).',
+        body: 'Rất dễ nhớ: 头疼 (đau đầu), 肚子疼 (đau bụng). Thấy mệt chung chung trong người cứ nói 我不舒服 (không khỏe).',
         tip: '舒服 (shūfu) nghĩa là thoải mái; 不舒服 là không khỏe trong người.',
-        illustrationId: 'dialogue-travel-help',
+        illustrationId: 'clinic-body-symptoms',
         audioSample: {
           hanzi: '我头疼',
           pinyin: 'wǒ tóuténg',
@@ -1209,7 +1209,7 @@ export const REAL_LIFE_SITUATIONS: readonly DayDeck[] = [
         kind: 'theory',
         badge: 'Mua thuốc',
         heading: 'Tiếng Trung nói 吃药 ("ăn thuốc")!',
-        body: 'Ra hiệu thuốc nói 我感冒了，想买药 (Tôi bị cảm, muốn mua thuốc). Chú ý: thuốc viên luôn đi với động từ 吃 (吃药), không dùng 喝!',
+        body: 'Ra hiệu thuốc nói 我感冒了，想买药 (Tôi bị cảm, muốn mua thuốc). Thuốc viên luôn dùng 吃药, không dùng 喝!',
         tip: 'Chỉ thuốc nước dạng si-rô hay thuốc sắc mới có thể dùng 喝.',
         illustrationId: 'dialogue-shop-food',
         audioSample: {
@@ -1618,7 +1618,7 @@ export const REAL_LIFE_SITUATIONS: readonly DayDeck[] = [
           'Nhờ nói chậm lại một chút với 说慢一点儿',
           'Hỏi cách nói từ mới và nhờ viết ra dễ dàng',
         ],
-        illustrationId: 'ability-de-bu',
+        illustrationId: 'ask-repeat-slowly',
       },
       {
         id: 's112-t1',
@@ -1628,7 +1628,7 @@ export const REAL_LIFE_SITUATIONS: readonly DayDeck[] = [
         heading: 'Nhắc lại cả câu: 请再说一遍',
         body: 'Đừng ngại cười nói 不好意思，我没听懂，请再说一遍！(Ngại quá tôi chưa nghe kịp, nhờ nói lại một lượt nữa!).',
         tip: 'Dùng 遍 (biàn) để xin nhắc lại trọn câu từ đầu đến cuối nhé.',
-        illustrationId: 'duration-frequency',
+        illustrationId: 'ask-repeat-slowly',
         audioSample: {
           hanzi: '请再说一遍',
           pinyin: 'qǐng zài shuō yí biàn',
@@ -1642,9 +1642,9 @@ export const REAL_LIFE_SITUATIONS: readonly DayDeck[] = [
         kind: 'theory',
         badge: 'Nhờ nói chậm',
         heading: 'Cứu nguy tức thì: 请说慢一点儿',
-        body: 'Người bản xứ nói hơi nhanh? Chỉ cần nói 请说慢一点儿，好吗？ (Phiền bạn nói chậm lại một chút được không?), họ sẽ giảm tốc ngay!',
+        body: 'Người bản xứ nói hơi nhanh? Cứ nói 请说慢一点儿，好吗？ (Phiền bạn nói chậm chút nhé?), họ sẽ giảm tốc ngay!',
         tip: 'Gặp người mới học, người Trung rất vui vẻ nói chậm lại cho bạn nghe.',
-        illustrationId: 'ability-de-bu',
+        illustrationId: 'ask-repeat-slowly',
         audioSample: {
           hanzi: '请说慢一点儿',
           pinyin: 'qǐng shuō màn yìdiǎnr',
@@ -1773,7 +1773,7 @@ export const REAL_LIFE_SITUATIONS: readonly DayDeck[] = [
         kind: 'theory',
         badge: 'Tả bệnh rõ',
         heading: 'Nói bị sốt, ho và bị từ lúc nào',
-        body: 'Nói nhanh triệu chứng: 我发烧了 (Tôi bị sốt), 我咳嗽 (Tôi bị ho). Thêm thời gian ở đầu: 昨天开始发烧 (Sốt từ hôm qua).',
+        body: 'Tả nhanh triệu chứng: 我发烧了 (bị sốt), 我咳嗽 (bị ho). Thêm mốc giờ đầu câu: 昨天开始发烧 (sốt từ hôm qua).',
         tip: 'Bác sĩ hay hỏi 几天了？ (Bị mấy ngày rồi?).',
         illustrationId: 'clinic-body-symptoms',
         audioSample: {
@@ -2194,7 +2194,7 @@ export const REAL_LIFE_SITUATIONS: readonly DayDeck[] = [
           'Khen món ăn nhà làm và nói "tôi ăn no rồi"',
           'Gửi lời chúc cuối tuần vui vẻ và hẹn gặp lại',
         ],
-        illustrationId: 'milestone-trophy',
+        illustrationId: 'family-dinner-warm',
       },
       {
         id: 's116-t1',
@@ -2204,7 +2204,7 @@ export const REAL_LIFE_SITUATIONS: readonly DayDeck[] = [
         heading: 'Hỏi sức khỏe người lớn: 身体好吗？',
         body: 'Hỏi thăm ba mẹ bạn bè cực ấm áp: 爸爸妈妈身体好吗？ (Ba mẹ khỏe không?). Nhớ dặn giữ sức khỏe: 注意身体!.',
         tip: '身体 (shēntǐ) là sức khỏe — câu hỏi thăm người lớn rất quý.',
-        illustrationId: 'tone-pairs-flow',
+        illustrationId: 'family-dinner-warm',
         audioSample: {
           hanzi: '你身体好吗？',
           pinyin: 'nǐ shēntǐ hǎo ma?',
@@ -2219,7 +2219,7 @@ export const REAL_LIFE_SITUATIONS: readonly DayDeck[] = [
         badge: 'Trên bàn ăn',
         heading: 'Khen cơm nhà ngon & báo đã ăn no',
         body: 'Đến nhà bạn ăn cơm, nhớ khen 你做的菜真好吃！(Món bạn nấu ngon thật!). No rồi thì cười nói 我吃饱了！(Tôi ăn no rồi!).',
-        illustrationId: 'dialogue-shop-food',
+        illustrationId: 'family-dinner-warm',
         miniExamples: [
           { hanzi: '真好吃！', pinyin: 'zhēn hǎochī!', meaning: 'Ngon thật đấy!' },
           { hanzi: '我吃饱了', pinyin: 'wǒ chībǎo le', meaning: 'Tôi ăn no rồi' },
@@ -2233,7 +2233,7 @@ export const REAL_LIFE_SITUATIONS: readonly DayDeck[] = [
         heading: 'Chúc cuối tuần vui vẻ: 周末愉快！',
         body: 'Lúc chia tay bạn bè, gửi ngay lời chúc 祝你周末愉快！(Cuối tuần vui vẻ!) hoặc 路上小心 (Đi đường cẩn thận!).',
         tip: '路上小心 (lùshang xiǎoxīn) là câu tiễn bạn cực kỳ tình cảm.',
-        illustrationId: 'milestone-trophy',
+        illustrationId: 'family-dinner-warm',
         audioSample: {
           hanzi: '祝你周末愉快',
           pinyin: 'zhù nǐ zhōumò yúkuài',

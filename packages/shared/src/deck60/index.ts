@@ -4,9 +4,11 @@ import { MONTH2_DAYS_31_TO_45 } from './month2Days31to45.js';
 import { MONTH2_DAYS_46_TO_60 } from './month2Days46to60.js';
 import { REAL_LIFE_SITUATIONS } from './situations.js';
 import { MONTH_CAPSTONES, WEEKLY_CHECKPOINTS } from './weeklyCheckpoints.js';
+import { DECK_60_SUMMARIES } from './summaries.js';
 import type { DayDeck, Deck60Progress, LessonCard } from './types.js';
 
 export * from './types.js';
+export * from './summaries.js';
 export { MONTH1_DAYS_1_TO_15 } from './month1Days1to15.js';
 export { MONTH1_DAYS_16_TO_30 } from './month1Days16to30.js';
 export { MONTH2_DAYS_31_TO_45 } from './month2Days31to45.js';
@@ -14,7 +16,7 @@ export { MONTH2_DAYS_46_TO_60 } from './month2Days46to60.js';
 export { REAL_LIFE_SITUATIONS } from './situations.js';
 export { MONTH_CAPSTONES, WEEKLY_CHECKPOINTS } from './weeklyCheckpoints.js';
 
-export const DECK60_MODULE_VERSION = 4 as const;
+export const DECK60_MODULE_VERSION = 5 as const;
 
 export const DECK_60_DAYS: readonly DayDeck[] = [
   ...MONTH1_DAYS_1_TO_15,
@@ -34,36 +36,64 @@ export const ALL_DECKS_86: readonly DayDeck[] = [
 export const ALL_DECKS_84: readonly DayDeck[] = ALL_DECKS_86;
 export const ALL_DECKS_80: readonly DayDeck[] = ALL_DECKS_86;
 
-const DECK_BY_DAY = new Map<number, DayDeck>(
-  DECK_60_DAYS.map((deck) => [deck.day, deck])
-);
+let deckByDayCache: Map<number, DayDeck> | null = null;
+let situationByDayCache: Map<number, DayDeck> | null = null;
+let checkpointByWeekCache: Map<number, DayDeck> | null = null;
+let checkpointByDayCache: Map<number, DayDeck> | null = null;
+let capstoneByMonthCache: Map<number, DayDeck> | null = null;
+let capstoneByWeekCache: Map<number, DayDeck> | null = null;
+let capstoneByDayCache: Map<number, DayDeck> | null = null;
+let month1DecksCache: readonly DayDeck[] | null = null;
+let month2DecksCache: readonly DayDeck[] | null = null;
 
-const SITUATION_BY_DAY = new Map<number, DayDeck>(
-  REAL_LIFE_SITUATIONS.map((deck) => [deck.day, deck])
-);
+function getDeckByDayMap(): Map<number, DayDeck> {
+  if (!deckByDayCache) {
+    deckByDayCache = new Map<number, DayDeck>(DECK_60_DAYS.map((deck) => [deck.day, deck]));
+  }
+  return deckByDayCache;
+}
 
-const CHECKPOINT_BY_WEEK = new Map<number, DayDeck>(
-  WEEKLY_CHECKPOINTS.map((deck) => [deck.week, deck])
-);
+function getSituationByDayMap(): Map<number, DayDeck> {
+  if (!situationByDayCache) {
+    situationByDayCache = new Map<number, DayDeck>(REAL_LIFE_SITUATIONS.map((deck) => [deck.day, deck]));
+  }
+  return situationByDayCache;
+}
 
-const CHECKPOINT_BY_DAY = new Map<number, DayDeck>(
-  WEEKLY_CHECKPOINTS.map((deck) => [deck.day, deck])
-);
+function getCheckpointByWeekMap(): Map<number, DayDeck> {
+  if (!checkpointByWeekCache) {
+    checkpointByWeekCache = new Map<number, DayDeck>(WEEKLY_CHECKPOINTS.map((deck) => [deck.week, deck]));
+  }
+  return checkpointByWeekCache;
+}
 
-const CAPSTONE_BY_MONTH = new Map<number, DayDeck>(
-  MONTH_CAPSTONES.map((deck) => [deck.month, deck])
-);
+function getCheckpointByDayMap(): Map<number, DayDeck> {
+  if (!checkpointByDayCache) {
+    checkpointByDayCache = new Map<number, DayDeck>(WEEKLY_CHECKPOINTS.map((deck) => [deck.day, deck]));
+  }
+  return checkpointByDayCache;
+}
 
-const CAPSTONE_BY_WEEK = new Map<number, DayDeck>(
-  MONTH_CAPSTONES.map((deck) => [deck.week, deck])
-);
+function getCapstoneByMonthMap(): Map<number, DayDeck> {
+  if (!capstoneByMonthCache) {
+    capstoneByMonthCache = new Map<number, DayDeck>(MONTH_CAPSTONES.map((deck) => [deck.month, deck]));
+  }
+  return capstoneByMonthCache;
+}
 
-const CAPSTONE_BY_DAY = new Map<number, DayDeck>(
-  MONTH_CAPSTONES.map((deck) => [deck.day, deck])
-);
+function getCapstoneByWeekMap(): Map<number, DayDeck> {
+  if (!capstoneByWeekCache) {
+    capstoneByWeekCache = new Map<number, DayDeck>(MONTH_CAPSTONES.map((deck) => [deck.week, deck]));
+  }
+  return capstoneByWeekCache;
+}
 
-const MONTH1_DECKS: readonly DayDeck[] = DECK_60_DAYS.filter((d) => d.month === 1);
-const MONTH2_DECKS: readonly DayDeck[] = DECK_60_DAYS.filter((d) => d.month === 2);
+function getCapstoneByDayMap(): Map<number, DayDeck> {
+  if (!capstoneByDayCache) {
+    capstoneByDayCache = new Map<number, DayDeck>(MONTH_CAPSTONES.map((deck) => [deck.day, deck]));
+  }
+  return capstoneByDayCache;
+}
 
 /**
  * Plain, everyday Vietnamese labels for "Chỗ bạn hay nhầm" (zero tech jargon).
@@ -195,20 +225,30 @@ function findFirstIncompleteDay(completedDays: readonly number[], startFrom = 1)
 
 export function getDayDeck(day: number): DayDeck {
   const safeDay = clampInt(day, 1, DECK_60_DAYS.length || 60);
-  return DECK_BY_DAY.get(safeDay) ?? DECK_60_DAYS[0];
+  return getDeckByDayMap().get(safeDay) ?? DECK_60_DAYS[0];
 }
 
 export function getMonthDecks(month: 1 | 2): readonly DayDeck[] {
-  return month === 1 ? MONTH1_DECKS : MONTH2_DECKS;
+  if (month === 1) {
+    if (!month1DecksCache) {
+      month1DecksCache = DECK_60_DAYS.filter((d) => d.month === 1);
+    }
+    return month1DecksCache;
+  }
+  if (!month2DecksCache) {
+    month2DecksCache = DECK_60_DAYS.filter((d) => d.month === 2);
+  }
+  return month2DecksCache;
 }
 
 /**
- * Look up a Real-Life Situation deck by day id (101..112), 1-based index (1..12),
+ * Look up a Real-Life Situation deck by day id (101..116), 1-based index (1..16),
  * or string id ("101", "s101").
  */
 export function getSituationDeck(id: number | string): DayDeck | undefined {
   if (typeof id === 'number' && Number.isInteger(id)) {
-    if (SITUATION_BY_DAY.has(id)) return SITUATION_BY_DAY.get(id);
+    const map = getSituationByDayMap();
+    if (map.has(id)) return map.get(id);
     if (id >= 1 && id <= REAL_LIFE_SITUATIONS.length) {
       return REAL_LIFE_SITUATIONS[id - 1];
     }
@@ -236,10 +276,10 @@ export function getSituationDeck(id: number | string): DayDeck | undefined {
 export function getDeckByDay(day: number): DayDeck | undefined {
   if (!Number.isInteger(day)) return undefined;
   return (
-    DECK_BY_DAY.get(day) ??
-    SITUATION_BY_DAY.get(day) ??
-    CHECKPOINT_BY_DAY.get(day) ??
-    CAPSTONE_BY_DAY.get(day)
+    getDeckByDayMap().get(day) ??
+    getSituationByDayMap().get(day) ??
+    getCheckpointByDayMap().get(day) ??
+    getCapstoneByDayMap().get(day)
   );
 }
 
@@ -249,9 +289,9 @@ export function getDeckByDay(day: number): DayDeck | undefined {
 export function getMonthCapstone(monthOrDay: number): DayDeck | undefined {
   if (!Number.isInteger(monthOrDay)) return undefined;
   return (
-    CAPSTONE_BY_MONTH.get(monthOrDay) ??
-    CAPSTONE_BY_WEEK.get(monthOrDay) ??
-    CAPSTONE_BY_DAY.get(monthOrDay)
+    getCapstoneByMonthMap().get(monthOrDay) ??
+    getCapstoneByWeekMap().get(monthOrDay) ??
+    getCapstoneByDayMap().get(monthOrDay)
   );
 }
 
@@ -262,10 +302,10 @@ export function getMonthCapstone(monthOrDay: number): DayDeck | undefined {
 export function getWeeklyCheckpoint(week: number): DayDeck | undefined {
   if (!Number.isInteger(week)) return undefined;
   return (
-    CHECKPOINT_BY_WEEK.get(week) ??
-    CHECKPOINT_BY_DAY.get(week) ??
-    CAPSTONE_BY_WEEK.get(week) ??
-    CAPSTONE_BY_DAY.get(week)
+    getCheckpointByWeekMap().get(week) ??
+    getCheckpointByDayMap().get(week) ??
+    getCapstoneByWeekMap().get(week) ??
+    getCapstoneByDayMap().get(week)
   );
 }
 
@@ -565,7 +605,7 @@ export function getWeekPracticeChars(weekNumber: number): string[] {
     }
   }
 
-  const checkpoint = CHECKPOINT_BY_WEEK.get(safeWeek);
+  const checkpoint = getCheckpointByWeekMap().get(safeWeek);
   if (checkpoint) {
     for (const card of checkpoint.cards) {
       if (card.kind === 'write') addChar(card.char);
@@ -796,7 +836,7 @@ export function completeDayDeck(
   if (typeof result.durationSec === 'number' && Number.isFinite(result.durationSec)) {
     addedMinutes = result.durationSec > 0 ? Math.max(1, Math.round(result.durationSec / 60)) : 0;
   } else if (isRegularDay) {
-    addedMinutes = getDayDeck(result.day).minutes;
+    addedMinutes = DECK_60_SUMMARIES[result.day - 1]?.minutes ?? 12;
   }
 
   // Mistakes

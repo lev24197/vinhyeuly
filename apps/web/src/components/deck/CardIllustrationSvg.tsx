@@ -60,6 +60,12 @@ const ILLUSTRATION_LABELS: Record<CardIllustrationId, string> = {
   'restaurant-order-menu': 'Dặn quán ăn và trà sữa: ít đường, ít đá, không cay',
   'price-bargain-jin': 'So sánh cân Trung Quốc 1 cân bằng 500 gam và cách hỏi giá',
   'month-graduation-seal': 'Dấu ấn chúc mừng hoàn thành tổng kết chặng học',
+  'taxi-directions-turn': '3 hướng chỉ đường cơ bản: đi thẳng, rẽ trái, rẽ phải',
+  'coffee-phone-wechat': 'Hẹn giờ gặp bạn và chốt lịch thân thiện',
+  'polite-sorry-thanks': 'Cặp câu lịch sự thông dụng: cảm ơn, đáp lại và xin lỗi, không sao',
+  'ask-repeat-slowly': '2 câu cứu nguy khi nghe không kịp: nhờ nhắc lại và nói chậm',
+  'family-dinner-warm': '3 câu trò chuyện ấm áp bên bữa cơm và lúc tiễn bạn',
+  'numbers-money-kuai': 'Phân biệt đơn vị tiền tệ viết 元 và nói 块 khi thanh toán',
 };
 
 function makeSpeakProps(
@@ -2452,6 +2458,363 @@ function renderMonth2Svg(
           <text x="160" y="136" textAnchor="middle" fontSize="10.5" fontWeight="800" className="font-hanzi" fill="var(--theme-accent)">
             恭喜你完成了！ · Chúc mừng hoàn thành chặng lớn!
           </text>
+        </g>
+      );
+
+    case 'taxi-directions-turn':
+      return (
+        <g>
+          <text x="160" y="21" textAnchor="middle" fontSize="10.2" fontWeight="800" fill="var(--theme-accent)">
+            3 hướng đi cơ bản (chạm từng biển chỉ đường)
+          </text>
+
+          {[
+            {
+              zh: '直走',
+              py: 'zhí zǒu',
+              vi: 'Đi thẳng',
+              speak: '一直往前走',
+              color: 'var(--theme-success)',
+              fill: 'var(--theme-success-soft)',
+              dir: 'straight' as const,
+              x: 11,
+            },
+            {
+              zh: '左转',
+              py: 'zuǒ zhuǎn',
+              vi: 'Rẽ trái',
+              speak: '往左转',
+              color: 'var(--tone-4)',
+              fill: 'var(--theme-surface)',
+              dir: 'left' as const,
+              x: 113,
+            },
+            {
+              zh: '右转',
+              py: 'yòu zhuǎn',
+              vi: 'Rẽ phải',
+              speak: '往右转',
+              color: 'var(--theme-accent)',
+              fill: 'var(--theme-accent-soft)',
+              dir: 'right' as const,
+              x: 215,
+            },
+          ].map((item) => (
+            <g
+              key={item.zh}
+              transform={`translate(${item.x}, 31)`}
+              {...makeSpeakProps(onSpeak, item.speak, `Nghe chỉ đường ${item.vi}: ${item.speak}`)}
+            >
+              <rect width="94" height="106" rx="11" fill={item.fill} stroke={item.color} strokeWidth="1.4" />
+              {onSpeak && renderSpeakerCue(81, 8, item.color)}
+
+              {item.dir === 'straight' && (
+                <g fill="none" stroke={item.color} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M 47 41 L 47 18" />
+                  <path d="M 38 26 L 47 16 L 56 26" />
+                </g>
+              )}
+              {item.dir === 'left' && (
+                <g fill="none" stroke={item.color} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M 55 41 L 55 27 Q 55 21 49 21 L 34 21" />
+                  <path d="M 40 15 L 32 21 L 40 27" />
+                </g>
+              )}
+              {item.dir === 'right' && (
+                <g fill="none" stroke={item.color} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M 39 41 L 39 27 Q 39 21 45 21 L 60 21" />
+                  <path d="M 54 15 L 62 21 L 54 27" />
+                </g>
+              )}
+
+              <text x="47" y="64" textAnchor="middle" fontSize="18.5" fontWeight="800" className="font-hanzi" fill="var(--theme-ink)">
+                {item.zh}
+              </text>
+              <text x="47" y="81" textAnchor="middle" fontSize="9.8" fontWeight="700" fill={item.color}>
+                {item.py}
+              </text>
+              <text x="47" y="97" textAnchor="middle" fontSize="9.5" fontWeight="700" fill="var(--theme-muted-ink)">
+                {item.vi}
+              </text>
+            </g>
+          ))}
+        </g>
+      );
+
+    case 'coffee-phone-wechat':
+      return (
+        <g>
+          {/* Bubble 1: Ask free time (tap -> 你几点有空) */}
+          <g {...makeSpeakProps(onSpeak, '你几点有空', 'Nghe câu rủ hẹn giờ: 你几点有空？')}>
+            <rect x="14" y="12" width="222" height="58" rx="14" fill="var(--theme-surface)" stroke="var(--tone-4)" strokeWidth="1.4" />
+            {onSpeak && renderSpeakerCue(222, 19, 'var(--tone-4)')}
+            <circle cx="34" cy="41" r="11" fill="var(--theme-surface-subtle)" stroke="var(--tone-4)" strokeWidth="1.5" />
+            <line x1="34" y1="41" x2="34" y2="35" stroke="var(--tone-4)" strokeWidth="1.8" strokeLinecap="round" />
+            <line x1="34" y1="41" x2="40" y2="43" stroke="var(--theme-accent)" strokeWidth="1.8" strokeLinecap="round" />
+            <text x="54" y="30" fontSize="9.5" fontWeight="800" fill="var(--tone-4)">
+              Rủ bạn đi cà phê · hẹn giờ:
+            </text>
+            <text x="54" y="50" fontSize="14.5" fontWeight="800" className="font-hanzi" fill="var(--theme-ink)">
+              你几点有空？
+            </text>
+            <text x="54" y="64" fontSize="9.2" fill="var(--theme-muted-ink)">
+              Mấy giờ bạn rảnh?
+            </text>
+          </g>
+
+          {/* Bubble 2: See you soon (tap -> 一会儿见) */}
+          <g {...makeSpeakProps(onSpeak, '一会儿见', 'Nghe lời hẹn chốt: 一会儿见！')}>
+            <rect x="84" y="78" width="222" height="58" rx="14" fill="var(--theme-success-soft)" stroke="var(--theme-success)" strokeWidth="1.5" />
+            {onSpeak && renderSpeakerCue(292, 85, 'var(--theme-success)')}
+            <rect x="98" y="99" width="16" height="14" rx="3" fill="var(--theme-surface)" stroke="var(--theme-success)" strokeWidth="1.5" />
+            <path d="M 114 102 C 120 102, 120 110, 114 110" fill="none" stroke="var(--theme-success)" strokeWidth="1.5" />
+            <text x="128" y="96" fontSize="9.5" fontWeight="800" fill="var(--theme-success)">
+              Chốt hẹn thân thiện:
+            </text>
+            <text x="128" y="116" fontSize="14.5" fontWeight="800" className="font-hanzi" fill="var(--theme-ink)">
+              一会儿见！
+            </text>
+            <text x="128" y="130" fontSize="9.2" fill="var(--theme-muted-ink)">
+              Lát nữa gặp nhau nhé!
+            </text>
+          </g>
+        </g>
+      );
+
+    case 'polite-sorry-thanks':
+      return (
+        <g>
+          {/* Left: 谢谢 <-> 不客气 */}
+          <g {...makeSpeakProps(onSpeak, '谢谢，不客气', 'Nghe cặp cảm ơn và đáp lại: 谢谢，不客气')}>
+            <rect x="12" y="10" width="144" height="128" rx="12" fill="var(--theme-success-soft)" stroke="var(--theme-success)" strokeWidth="1.5" />
+            {onSpeak && renderSpeakerCue(143, 16, 'var(--theme-success)')}
+            <text x="79" y="29" textAnchor="middle" fontSize="10" fontWeight="800" fill="var(--theme-success)">
+              Cảm ơn ↔ Đáp lại
+            </text>
+            <rect x="24" y="37" width="120" height="36" rx="9" fill="var(--theme-surface)" />
+            <text x="84" y="53" textAnchor="middle" fontSize="15.5" fontWeight="800" className="font-hanzi" fill="var(--theme-ink)">
+              谢谢
+            </text>
+            <text x="84" y="67" textAnchor="middle" fontSize="9" fill="var(--theme-muted-ink)">
+              xièxie · Cảm ơn
+            </text>
+            <text x="84" y="85" textAnchor="middle" fontSize="10" fontWeight="800" fill="var(--theme-success)">
+              ↓
+            </text>
+            <rect x="24" y="90" width="120" height="38" rx="9" fill="var(--theme-surface)" stroke="var(--theme-success)" strokeWidth="1.1" />
+            <text x="84" y="107" textAnchor="middle" fontSize="15" fontWeight="800" className="font-hanzi" fill="var(--theme-success)">
+              不客气
+            </text>
+            <text x="84" y="121" textAnchor="middle" fontSize="9" fill="var(--theme-muted-ink)">
+              bú kèqi · Đừng khách sáo
+            </text>
+          </g>
+
+          {/* Right: 对不起 <-> 没关系 */}
+          <g {...makeSpeakProps(onSpeak, '对不起，没关系', 'Nghe cặp xin lỗi và không sao: 对不起，没关系')}>
+            <rect x="164" y="10" width="144" height="128" rx="12" fill="var(--theme-surface)" stroke="var(--theme-accent)" strokeWidth="1.4" />
+            {onSpeak && renderSpeakerCue(295, 16, 'var(--theme-accent)')}
+            <text x="231" y="29" textAnchor="middle" fontSize="10" fontWeight="800" fill="var(--theme-accent)">
+              Xin lỗi ↔ Xí xóa
+            </text>
+            <rect x="176" y="37" width="120" height="36" rx="9" fill="var(--theme-accent-soft)" />
+            <text x="236" y="53" textAnchor="middle" fontSize="15.5" fontWeight="800" className="font-hanzi" fill="var(--theme-accent)">
+              对不起
+            </text>
+            <text x="236" y="67" textAnchor="middle" fontSize="9" fill="var(--theme-ink)">
+              duìbuqǐ · Xin lỗi
+            </text>
+            <text x="236" y="85" textAnchor="middle" fontSize="10" fontWeight="800" fill="var(--theme-accent)">
+              ↓
+            </text>
+            <rect x="176" y="90" width="120" height="38" rx="9" fill="var(--theme-surface-subtle)" />
+            <text x="236" y="107" textAnchor="middle" fontSize="15" fontWeight="800" className="font-hanzi" fill="var(--theme-ink)">
+              没关系
+            </text>
+            <text x="236" y="121" textAnchor="middle" fontSize="9" fill="var(--theme-muted-ink)">
+              méi guānxi · Không sao đâu
+            </text>
+          </g>
+        </g>
+      );
+
+    case 'ask-repeat-slowly':
+      return (
+        <g>
+          {/* Row 1: Please say again (tap -> 请再说一遍) */}
+          <g {...makeSpeakProps(onSpeak, '请再说一遍', 'Nghe câu nhờ nhắc lại: 请再说一遍')}>
+            <rect x="12" y="12" width="296" height="58" rx="12" fill="var(--theme-surface)" stroke="var(--tone-4)" strokeWidth="1.4" />
+            {onSpeak && renderSpeakerCue(294, 19, 'var(--tone-4)')}
+            <circle cx="36" cy="41" r="14" fill="var(--theme-surface-subtle)" stroke="var(--tone-4)" strokeWidth="1.5" />
+            <path d="M 31 37 A 6 6 0 1 1 31 45" fill="none" stroke="var(--tone-4)" strokeWidth="2" strokeLinecap="round" />
+            <polygon points="28,35 33,35 31,40" fill="var(--tone-4)" />
+            <text x="60" y="34" fontSize="15" fontWeight="800" className="font-hanzi" fill="var(--theme-ink)">
+              请再说一遍
+            </text>
+            <text x="148" y="34" fontSize="10" fontWeight="700" fill="var(--tone-4)">
+              qǐng zài shuō yí biàn
+            </text>
+            <text x="60" y="54" fontSize="10.2" fill="var(--theme-muted-ink)">
+              Phiền bạn nói lại thêm một lần nữa
+            </text>
+          </g>
+
+          {/* Row 2: Please speak slower (tap -> 请说慢一点) */}
+          <g {...makeSpeakProps(onSpeak, '请说慢一点', 'Nghe câu nhờ nói chậm lại: 请说慢一点')}>
+            <rect x="12" y="78" width="296" height="58" rx="12" fill="var(--theme-success-soft)" stroke="var(--theme-success)" strokeWidth="1.5" />
+            {onSpeak && renderSpeakerCue(294, 85, 'var(--theme-success)')}
+            <circle cx="36" cy="107" r="14" fill="var(--theme-surface)" stroke="var(--theme-success)" strokeWidth="1.5" />
+            <text x="36" y="111" textAnchor="middle" fontSize="9.5" fontWeight="800" fill="var(--theme-success)">
+              0.7×
+            </text>
+            <text x="60" y="100" fontSize="15" fontWeight="800" className="font-hanzi" fill="var(--theme-ink)">
+              请说慢一点
+            </text>
+            <text x="148" y="100" fontSize="10" fontWeight="700" fill="var(--theme-success)">
+              qǐng shuō màn yìdiǎn
+            </text>
+            <text x="60" y="120" fontSize="10.2" fontWeight="600" fill="var(--theme-ink)">
+              Phiền bạn nói chậm lại một chút nhé
+            </text>
+          </g>
+        </g>
+      );
+
+    case 'family-dinner-warm':
+      return (
+        <g>
+          <text x="160" y="21" textAnchor="middle" fontSize="10.2" fontWeight="800" fill="var(--theme-accent)">
+            3 câu ấm áp bên bữa cơm &amp; lúc tiễn bạn
+          </text>
+
+          {[
+            {
+              zh: '真好吃!',
+              py: 'zhēn hǎochī',
+              vi: 'Ngon quá đi!',
+              speak: '真好吃',
+              color: 'var(--theme-accent)',
+              fill: 'var(--theme-accent-soft)',
+              icon: 'bowl' as const,
+              x: 11,
+            },
+            {
+              zh: '身体好吗',
+              py: 'shēntǐ hǎo ma',
+              vi: 'Có khỏe không?',
+              speak: '你身体好吗',
+              color: 'var(--theme-success)',
+              fill: 'var(--theme-surface)',
+              icon: 'heart' as const,
+              x: 113,
+            },
+            {
+              zh: '路上小心',
+              py: 'lùshang xiǎoxīn',
+              vi: 'Đi cẩn thận nhé!',
+              speak: '路上小心',
+              color: 'var(--tone-4)',
+              fill: 'var(--theme-success-soft)',
+              icon: 'home' as const,
+              x: 215,
+            },
+          ].map((item) => (
+            <g
+              key={item.zh}
+              transform={`translate(${item.x}, 31)`}
+              {...makeSpeakProps(onSpeak, item.speak, `Nghe câu trò chuyện ấm áp: ${item.speak}`)}
+            >
+              <rect width="94" height="106" rx="11" fill={item.fill} stroke={item.color} strokeWidth="1.4" />
+              {onSpeak && renderSpeakerCue(81, 8, item.color)}
+
+              {item.icon === 'bowl' && (
+                <g>
+                  <path d="M 35 28 L 59 28 Q 57 38 47 38 Q 37 38 35 28 Z" fill="var(--theme-surface)" stroke={item.color} strokeWidth="1.6" />
+                  <path d="M 42 23 Q 42 19 44 17 M 51 23 Q 51 19 53 17" fill="none" stroke={item.color} strokeWidth="1.4" strokeLinecap="round" />
+                </g>
+              )}
+              {item.icon === 'heart' && (
+                <path
+                  d="M 47 36 C 36 28 36 18 43 18 C 45.5 18 47 20.5 47 20.5 C 47 20.5 48.5 18 51 18 C 58 18 58 28 47 36 Z"
+                  fill="var(--theme-success-soft)"
+                  stroke={item.color}
+                  strokeWidth="1.6"
+                  strokeLinejoin="round"
+                />
+              )}
+              {item.icon === 'home' && (
+                <path
+                  d="M 36 27 L 47 17 L 58 27 L 58 37 L 36 37 Z"
+                  fill="var(--theme-surface)"
+                  stroke={item.color}
+                  strokeWidth="1.6"
+                  strokeLinejoin="round"
+                />
+              )}
+
+              <text x="47" y="62" textAnchor="middle" fontSize="15.5" fontWeight="800" className="font-hanzi" fill="var(--theme-ink)">
+                {item.zh}
+              </text>
+              <text x="47" y="79" textAnchor="middle" fontSize="9.2" fontWeight="700" fill={item.color}>
+                {item.py}
+              </text>
+              <text x="47" y="96" textAnchor="middle" fontSize="9.2" fill="var(--theme-muted-ink)">
+                {item.vi}
+              </text>
+            </g>
+          ))}
+        </g>
+      );
+
+    case 'numbers-money-kuai':
+      return (
+        <g>
+          {/* Left: RMB note + ask total (tap -> 一共多少钱) */}
+          <g {...makeSpeakProps(onSpeak, '一共多少钱', 'Nghe câu hỏi tổng tiền: 一共多少钱？')}>
+            <rect x="12" y="10" width="144" height="128" rx="12" fill="var(--theme-surface)" stroke="var(--theme-accent)" strokeWidth="1.4" />
+            {onSpeak && renderSpeakerCue(143, 16, 'var(--theme-accent)')}
+            <rect x="34" y="27" width="96" height="44" rx="8" fill="var(--theme-accent-soft)" stroke="var(--theme-accent)" strokeWidth="1.4" />
+            <text x="82" y="47" textAnchor="middle" fontSize="15" fontWeight="800" className="font-hanzi" fill="var(--theme-accent)">
+              ¥ 100 元
+            </text>
+            <text x="82" y="63" textAnchor="middle" fontSize="8.8" fontWeight="700" fill="var(--theme-ink)">
+              Viết: 元 · Nói: 块
+            </text>
+            <text x="84" y="93" textAnchor="middle" fontSize="14.5" fontWeight="800" className="font-hanzi" fill="var(--theme-ink)">
+              一共多少钱？
+            </text>
+            <text x="84" y="109" textAnchor="middle" fontSize="9.4" fontWeight="700" fill="var(--theme-accent)">
+              yígòng duōshao qián?
+            </text>
+            <text x="84" y="125" textAnchor="middle" fontSize="9.2" fill="var(--theme-muted-ink)">
+              Tổng cộng bao nhiêu tiền?
+            </text>
+          </g>
+
+          {/* Right: Spoken kuai example (tap -> 一百块) */}
+          <g {...makeSpeakProps(onSpeak, '一百块', 'Nghe nói giá tiền bằng 块: 一百块')}>
+            <rect x="164" y="10" width="144" height="128" rx="12" fill="var(--theme-success-soft)" stroke="var(--theme-success)" strokeWidth="1.5" />
+            {onSpeak && renderSpeakerCue(295, 16, 'var(--theme-success)')}
+            <text x="231" y="29" textAnchor="middle" fontSize="9.8" fontWeight="800" fill="var(--theme-success)">
+              Cách nói đời thường
+            </text>
+            <rect x="180" y="38" width="112" height="40" rx="10" fill="var(--theme-surface)" stroke="var(--theme-success)" strokeWidth="1.2" />
+            <text x="236" y="57" textAnchor="middle" fontSize="19" fontWeight="800" className="font-hanzi" fill="var(--theme-success)">
+              一百块
+            </text>
+            <text x="236" y="71" textAnchor="middle" fontSize="9.2" fontWeight="700" fill="var(--theme-ink)">
+              yì bǎi kuài
+            </text>
+            <text x="236" y="98" textAnchor="middle" fontSize="9.8" fontWeight="700" fill="var(--theme-ink)">
+              100 tệ (Nhân dân tệ)
+            </text>
+            <text x="236" y="114" textAnchor="middle" fontSize="9.2" fill="var(--theme-muted-ink)">
+              Nói chuyện hay dùng 块
+            </text>
+            <text x="236" y="127" textAnchor="middle" fontSize="9" fontWeight="700" fill="var(--theme-success)">
+              thay cho chữ viết 元
+            </text>
+          </g>
         </g>
       );
 
