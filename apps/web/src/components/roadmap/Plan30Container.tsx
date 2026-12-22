@@ -13,6 +13,8 @@ export interface Plan30ContainerProps {
     char?: string;
     lessonId?: string;
   }) => void;
+  onSpeak?: (text: string, slow?: boolean) => void;
+  onJumpToWriting?: (char: string) => void;
 }
 
 interface ResolvedAdaptiveBonus {
@@ -27,8 +29,10 @@ export function Plan30Container({
   progress,
   onLaunchTask,
   onLaunchAdaptiveTarget,
+  onSpeak,
+  onJumpToWriting,
 }: Plan30ContainerProps) {
-  const { planState, toggleTask, selectDay } = usePlan30Progress();
+  const { planState, toggleTask, markTheoryCompleted, selectDay } = usePlan30Progress();
   const [adaptive, setAdaptive] = useState<ResolvedAdaptiveBonus | null>(null);
 
   useEffect(() => {
@@ -72,6 +76,7 @@ export function Plan30Container({
       planState={planState}
       adaptiveBonus={adaptive?.mission ?? null}
       onToggleTask={toggleTask}
+      onMarkTheoryComplete={markTheoryCompleted}
       onSelectDay={selectDay}
       onLaunchTask={onLaunchTask}
       onLaunchAdaptive={
@@ -85,6 +90,8 @@ export function Plan30Container({
               })
           : undefined
       }
+      onSpeak={onSpeak}
+      onJumpToWriting={onJumpToWriting}
     />
   );
 }

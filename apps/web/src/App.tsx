@@ -856,6 +856,8 @@ export default function App() {
                 lessonId: t.lessonId,
               })
             }
+            onSpeak={handleSpeak}
+            onJumpToWriting={handleJumpToWriting}
           />
         </Suspense>
       )}

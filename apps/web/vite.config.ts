@@ -95,10 +95,12 @@ export default defineConfig({
           ) {
             return 'feature-analytics';
           }
+          if (normalized.includes('/packages/shared/src/roadmap30/')) {
+            return 'data-plan30';
+          }
           if (
             normalized.includes('/apps/web/src/components/roadmap/') ||
-            normalized.includes('/apps/web/src/utils/roadmap30Store') ||
-            normalized.includes('/packages/shared/src/roadmap30/')
+            normalized.includes('/apps/web/src/utils/roadmap30Store')
           ) {
             return 'feature-plan30';
           }

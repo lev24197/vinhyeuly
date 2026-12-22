@@ -1,4 +1,4 @@
-const CACHE_NAME = 'hanzi-studio-v2-0-0';
+const CACHE_NAME = 'hanzi-studio-v2-1-0';
 const PRECACHE_URLS = ['./', './index.html', './manifest.webmanifest', './icon.svg'];
 
 function isImmutableHashedAsset(pathname) {

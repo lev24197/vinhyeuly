@@ -291,7 +291,7 @@ describe('Hán Ngữ Studio 60fps Safari iOS Performance & Quality CI Guards', (
     expect(manifest.categories).toContain('education');
 
     const swSrc = readFileSync(join(WEB_PUBLIC_DIR, 'sw.js'), 'utf8');
-    expect(swSrc).toContain("CACHE_NAME = 'hanzi-studio-v2-0-0'");
+    expect(swSrc).toContain("CACHE_NAME = 'hanzi-studio-v2-1-0'");
     expect(swSrc).toContain("key.startsWith('hanzi-studio-')");
     expect(swSrc).toContain("key.startsWith('goc-game-hai-dua-')");
     expect(swSrc).toContain("key.startsWith('gg2d-cache-')");
@@ -395,6 +395,7 @@ describe('Hán Ngữ Studio 60fps Safari iOS Performance & Quality CI Guards', (
       'feature-practice',
       'feature-analytics',
       'feature-plan30',
+      'data-plan30',
       'feature-resources',
       'feature-auth',
     ];

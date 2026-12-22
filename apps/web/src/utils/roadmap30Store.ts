@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   createEmptyPlan30State,
   getOverallPlan30Stats,
+  markDayTheoryCompleted,
   normalizePlan30State,
   selectPlan30Day,
   togglePlan30Task,
@@ -74,6 +75,10 @@ export function usePlan30Progress() {
     setPlanState(updatePlan30State((prev) => selectPlan30Day(prev, day)));
   }, []);
 
+  const markTheoryCompleted = useCallback((day: number, completed = true) => {
+    setPlanState(updatePlan30State((prev) => markDayTheoryCompleted(prev, day, completed)));
+  }, []);
+
   const resetPlan = useCallback(() => {
     setPlanState(resetPlan30State());
   }, []);
@@ -85,6 +90,7 @@ export function usePlan30Progress() {
     stats,
     toggleTask,
     selectDay,
+    markTheoryCompleted,
     resetPlan,
   };
 }
