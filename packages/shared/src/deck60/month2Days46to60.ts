@@ -559,7 +559,7 @@ export const MONTH2_DAYS_46_TO_60: readonly DayDeck[] = [
         badge: 'Phân biệt',
         heading: '次 = số lượt chung · 遍 = trọn đầu cuối',
         body: 'Đi du lịch 3 lần đếm bằng 次. Đọc bài hay xem phim TRỌN VẸN từ đầu đến cuối mới dùng 遍 (mới xem dở không dùng 遍).',
-        illustrationId: 'frequency-always-never',
+        illustrationId: 'duration-frequency',
         miniExamples: [
           { hanzi: '去过三次', pinyin: 'qù guo sān cì', meaning: 'từng đi 3 lần' },
           { hanzi: '再读一遍', pinyin: 'zài dú yí biàn', meaning: 'đọc trọn 1 lượt nữa' },
@@ -606,6 +606,21 @@ export const MONTH2_DAYS_46_TO_60: readonly DayDeck[] = [
           hanzi: '能再说一遍吗？',
           pinyin: 'Néng zài shuō yí biàn ma?',
           meaning: 'Có thể nói lại một lượt không?',
+        },
+      },
+      {
+        id: 'd49-t5',
+        stage: 'theory',
+        kind: 'theory',
+        badge: 'Mức độ thường xuyên',
+        heading: 'Thang tần suất: 总是 · 常常 · 很少 · 从来不',
+        body: 'Đặt trước động từ: 总是 (100% luôn luôn), 常常 (thường xuyên), 很少 (ít khi), 从来不 (0% chưa bao giờ)!',
+        tip: '从来不 luôn đi cùng 不/没 ở phía sau: 我从来不喝咖啡.',
+        illustrationId: 'frequency-always-never',
+        audioSample: {
+          hanzi: '他总是早起，很少迟到。',
+          pinyin: 'Tā zǒngshì zǎoqǐ, hěn shǎo chídào.',
+          meaning: 'Anh ấy luôn dậy sớm, rất ít khi muộn.',
         },
       },
       {

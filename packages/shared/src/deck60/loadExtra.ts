@@ -3,7 +3,7 @@ import { MONTH_CAPSTONES, WEEKLY_CHECKPOINTS } from './weeklyCheckpoints.js';
 import type { DayDeck } from './types.js';
 
 /**
- * Granular Extra slice loader (16 Real-Life Situations, 8 Weekly Checkpoints, 2 Month Capstones).
+ * Granular Extra slice loader (20 Real-Life Situations, 8 Weekly Checkpoints, 2 Month Capstones).
  * Intentionally imports ZERO Month 1 or Month 2 daily lesson decks.
  */
 export { REAL_LIFE_SITUATIONS, WEEKLY_CHECKPOINTS, MONTH_CAPSTONES };

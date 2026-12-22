@@ -380,7 +380,9 @@ describe('Học Tiếng Trung 60fps Safari iOS Performance, Accessibility & Zero
     expect(manifest.categories).toContain('education');
 
     const swSrc = readFileSync(join(WEB_PUBLIC_DIR, 'sw.js'), 'utf8');
-    expect(swSrc).toContain("CACHE_NAME = 'hoc-tieng-trung-v3-11-0'");
+    expect(swSrc).toContain("CACHE_NAME = 'hoc-tieng-trung-v3-12-0'");
+    expect(swSrc).toContain("pathname.includes('/assets/')");
+    expect(swSrc).toContain("ignoreSearch: true");
     expect(swSrc).toContain("key.startsWith('hoc-tieng-trung-')");
     expect(swSrc).toContain("key.startsWith('hanzi-studio-')");
     expect(swSrc).toContain("key.startsWith('goc-game-hai-dua-')");

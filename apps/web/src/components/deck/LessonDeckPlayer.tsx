@@ -284,6 +284,7 @@ export const LessonDeckPlayer: React.FC<LessonDeckPlayerProps> = ({
   const completionFiredRef = useRef<boolean>(false);
   const livePointsRef = useRef<Array<{ timeMs: number; chao: number }>>([]);
   const activeCardIdRef = useRef<string>('');
+  const lastNavAtRef = useRef<number>(0);
   const onCardChangeRef = useRef(onCardChange);
   onCardChangeRef.current = onCardChange;
   const writeResetGuardUntilRef = useRef<number>(0);
@@ -328,6 +329,7 @@ export const LessonDeckPlayer: React.FC<LessonDeckPlayerProps> = ({
     setMicError(null);
     startedAtRef.current = Date.now();
     completionFiredRef.current = false;
+    lastNavAtRef.current = 0;
   }, [deck, clampCardIdx, stopAudioCaptureIfLoaded]);
 
   // Notify caller whenever active card index changes so mid-lesson resume stays saved.
@@ -547,6 +549,9 @@ export const LessonDeckPlayer: React.FC<LessonDeckPlayerProps> = ({
   }, [firstTapHintDone]);
 
   const handleAdvance = useCallback(() => {
+    const now = Date.now();
+    if (now - lastNavAtRef.current < 260) return;
+    lastNavAtRef.current = now;
     dismissFirstTapHint();
     if (cardIndex + 1 >= cards.length) {
       finishDeck();
@@ -556,6 +561,9 @@ export const LessonDeckPlayer: React.FC<LessonDeckPlayerProps> = ({
   }, [cardIndex, cards.length, dismissFirstTapHint, finishDeck]);
 
   const handleBack = useCallback(() => {
+    const now = Date.now();
+    if (now - lastNavAtRef.current < 260) return;
+    lastNavAtRef.current = now;
     if (cardIndex > 0) {
       setCardIndex((prev) => prev - 1);
     }
@@ -2230,9 +2238,10 @@ export const LessonDeckPlayer: React.FC<LessonDeckPlayerProps> = ({
         const sp = speakResults[card.id];
         const displayedPoints = isRecording ? livePoints : sp?.userPoints ?? [];
         const scoreStyle = sp && sp.enoughSpeech ? getScoreBadgeColors(sp.score) : null;
+        const speakPitchHeight = isShortScreen ? (micError ? 64 : 76) : 96;
 
         return (
-          <div className="flex flex-col gap-2">
+          <div className={isShortScreen && micError ? 'flex flex-col gap-1.5' : 'flex flex-col gap-2'}>
             <div className="text-[13.5px] font-bold" style={{ color: 'var(--theme-muted-ink)' }}>
               {card.prompt}
             </div>
@@ -2313,7 +2322,7 @@ export const LessonDeckPlayer: React.FC<LessonDeckPlayerProps> = ({
                   <div
                     className="w-full rounded-2xl border"
                     style={{
-                      height: isShortScreen ? 76 : 96,
+                      height: speakPitchHeight,
                       backgroundColor: 'var(--theme-surface-subtle)',
                       borderColor: 'var(--theme-border)',
                     }}
@@ -2326,7 +2335,7 @@ export const LessonDeckPlayer: React.FC<LessonDeckPlayerProps> = ({
                   userPoints={displayedPoints}
                   liveLevel={liveLevel}
                   isRecording={isRecording}
-                  height={isShortScreen ? 76 : 96}
+                  height={speakPitchHeight}
                   leftLabel={speakCurves.leftLabel}
                   rightLabel={speakCurves.rightLabel}
                 />
@@ -2335,7 +2344,7 @@ export const LessonDeckPlayer: React.FC<LessonDeckPlayerProps> = ({
               <div
                 className="w-full rounded-2xl border"
                 style={{
-                  height: isShortScreen ? 76 : 96,
+                  height: speakPitchHeight,
                   backgroundColor: 'var(--theme-surface-subtle)',
                   borderColor: 'var(--theme-border)',
                 }}

@@ -499,6 +499,11 @@ export default function App() {
     [currentWeekStudyDays]
   );
 
+  const completedSituationCount = useMemo(
+    () => completedSituationDays.filter((d) => d >= 101 && d <= 199).length,
+    [completedSituationDays]
+  );
+
   const masteredWritingScores = useMemo(() => {
     const map: Record<string, number> = { ...deckProgress.writingBestScores };
     for (const [ch, stat] of Object.entries(progress.writingScores)) {
@@ -723,6 +728,7 @@ export default function App() {
         <Suspense fallback={<LoadingPanel label="phần luyện thêm" />}>
           <LazyPracticeHubView
             situationCount={SITUATION_COUNT}
+            completedSituationCount={completedSituationCount}
             onSelectTool={handleOpenTool}
           />
         </Suspense>

@@ -16,7 +16,7 @@ export { MONTH2_DAYS_46_TO_60 } from './month2Days46to60.js';
 export { REAL_LIFE_SITUATIONS } from './situations.js';
 export { MONTH_CAPSTONES, WEEKLY_CHECKPOINTS } from './weeklyCheckpoints.js';
 
-export const DECK60_MODULE_VERSION = 6 as const;
+export const DECK60_MODULE_VERSION = 7 as const;
 
 export const DECK_60_DAYS: readonly DayDeck[] = [
   ...MONTH1_DAYS_1_TO_15,
@@ -25,16 +25,17 @@ export const DECK_60_DAYS: readonly DayDeck[] = [
   ...MONTH2_DAYS_46_TO_60,
 ];
 
-export const ALL_DECKS_86: readonly DayDeck[] = [
+export const ALL_DECKS_90: readonly DayDeck[] = [
   ...DECK_60_DAYS,
   ...REAL_LIFE_SITUATIONS,
   ...WEEKLY_CHECKPOINTS,
   ...MONTH_CAPSTONES,
 ];
 
-/** Backwards-compatible aliases pointing to all 86 tap-card decks. */
-export const ALL_DECKS_84: readonly DayDeck[] = ALL_DECKS_86;
-export const ALL_DECKS_80: readonly DayDeck[] = ALL_DECKS_86;
+/** Backwards-compatible aliases pointing to all 90 tap-card decks. */
+export const ALL_DECKS_86: readonly DayDeck[] = ALL_DECKS_90;
+export const ALL_DECKS_84: readonly DayDeck[] = ALL_DECKS_90;
+export const ALL_DECKS_80: readonly DayDeck[] = ALL_DECKS_90;
 
 let deckByDayCache: Map<number, DayDeck> | null = null;
 let situationByDayCache: Map<number, DayDeck> | null = null;
@@ -126,7 +127,7 @@ export function getMonthDecks(month: 1 | 2): readonly DayDeck[] {
 }
 
 /**
- * Look up a Real-Life Situation deck by day id (101..116), 1-based index (1..16),
+ * Look up a Real-Life Situation deck by day id (101..120), 1-based index (1..20),
  * or string id ("101", "s101").
  */
 export function getSituationDeck(id: number | string): DayDeck | undefined {
@@ -153,8 +154,8 @@ export function getSituationDeck(id: number | string): DayDeck | undefined {
 }
 
 /**
- * Look up ANY of the 86 tap-card decks by day id:
- * 1..60 (Daily lessons), 101..116 (Real-life situations),
+ * Look up ANY of the 90 tap-card decks by day id:
+ * 1..60 (Daily lessons), 101..120 (Real-life situations),
  * 201..208 (Weekly checkpoints), or 209..210 (Month capstones).
  */
 export function getDeckByDay(day: number): DayDeck | undefined {
@@ -330,8 +331,8 @@ function isSpokenMiniExample(ex: { hanzi: string; pinyin: string; meaning: strin
 }
 
 /**
- * Returns 4–6 real spoken multi-character phrases/sentences from ANY of the 86 decks
- * (60 Days, 16 Real-Life Situations, 8 Weekly Checkpoints, 2 Month Capstones) for "Nghe nhanh 1 phút".
+ * Returns 4–6 real spoken multi-character phrases/sentences from ANY of the 90 decks
+ * (60 Days, 20 Real-Life Situations, 8 Weekly Checkpoints, 2 Month Capstones) for "Nghe nhanh 1 phút".
  * Guarantees zero single-character fragments and falls back cleanly when day < 1.
  */
 export function getQuickRecapItems(day: number): QuickRecapItem[] {

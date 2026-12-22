@@ -19,7 +19,7 @@ export interface DeckSummaryItem {
   tag: string;
 }
 
-export const SITUATION_COUNT = 16 as const;
+export const SITUATION_COUNT = 20 as const;
 
 export const DECK_60_SUMMARIES: readonly DeckSummaryItem[] = [
   { day: 1, month: 1, week: 1, title: '6 nguyên âm đơn, 4 dấu giọng & 4 nét đầu', subtitle: 'Mở khẩu hình đúng, nghe rõ độ cao giọng và tập 4 nét viết cơ bản', minutes: 12, tag: 'Phát âm & Nét' },

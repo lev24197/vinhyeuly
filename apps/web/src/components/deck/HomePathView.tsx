@@ -241,7 +241,7 @@ export const HomePathView: React.FC<HomePathViewProps> = ({
       {/* Warm Greeting & Simple Progress Header */}
       <header className="flex flex-col gap-2">
         <div className="flex items-center justify-between gap-2">
-          <h1 className="text-[24px] font-extrabold leading-tight tracking-tight">
+          <h1 className="text-[24px] font-extrabold leading-tight tracking-tight line-clamp-2 break-words min-w-0">
             {greetingName ? `Chào ${greetingName}!` : 'Chào bạn!'}
           </h1>
           {progress.streakDays > 0 && (

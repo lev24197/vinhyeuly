@@ -19,6 +19,7 @@ export type PracticeToolId =
 
 export interface PracticeHubViewProps {
   situationCount?: number;
+  completedSituationCount?: number;
   onSelectTool: (tool: PracticeToolId) => void;
 }
 
@@ -67,9 +68,11 @@ const PRACTICE_TOOLS: readonly {
 ];
 
 export const PracticeHubView: React.FC<PracticeHubViewProps> = ({
-  situationCount = 16,
+  situationCount = 20,
+  completedSituationCount = 0,
   onSelectTool,
 }) => {
+  const safeCompletedCount = Math.max(0, Math.min(situationCount, completedSituationCount));
   const tools = PRACTICE_TOOLS.map((tool) =>
     tool.id === 'situations'
       ? {
@@ -113,11 +116,30 @@ export const PracticeHubView: React.FC<PracticeHubViewProps> = ({
               </div>
 
               <div className="flex-1 min-w-0">
-                <div
-                  className="text-[16px] font-bold leading-snug"
-                  style={{ color: 'var(--theme-ink)' }}
-                >
-                  {tool.title}
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                  <span
+                    className="text-[16px] font-bold leading-snug"
+                    style={{ color: 'var(--theme-ink)' }}
+                  >
+                    {tool.title}
+                  </span>
+                  {tool.id === 'situations' && (
+                    <span
+                      className="inline-flex items-center shrink-0 whitespace-nowrap rounded-full px-2.5 py-0.5 text-[12px] font-bold"
+                      style={{
+                        backgroundColor:
+                          safeCompletedCount > 0
+                            ? 'var(--theme-success-soft)'
+                            : 'var(--theme-surface-subtle)',
+                        color:
+                          safeCompletedCount > 0
+                            ? 'var(--theme-success)'
+                            : 'var(--theme-muted-ink)',
+                      }}
+                    >
+                      Đã tập {safeCompletedCount}/{situationCount}
+                    </span>
+                  )}
                 </div>
                 <p
                   className="text-[13px] leading-snug mt-0.5"

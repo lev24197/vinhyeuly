@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   AUTH_ACCOUNTS_STORAGE_KEY,
+  clampDisplayName,
   deleteAccount,
   getActiveStorageKey,
   getAuthSnapshot,
@@ -200,5 +201,25 @@ describe('Local Multi-Account Auth (PBKDF2 SHA-256), Guest Migration & Per-User 
     expect(regDuc.ok).toBe(true);
     expect(regDuc.user?.username).toBe('duc_anh');
     expect(regDuc.user?.displayName).toBe('Đức Anh');
+  });
+
+  it('clamps long Vietnamese display names cleanly at word boundaries without mid-word slicing', async () => {
+    expect(clampDisplayName('Bà Nguyễn Thị Thanh Hoa — Quận Bình Thạnh')).toBe(
+      'Bà Nguyễn Thị Thanh Hoa — Quận Bình'
+    );
+    expect(clampDisplayName('Cô Nguyễn Thị Lan Anh — Quận Thủ Đức')).toBe(
+      'Cô Nguyễn Thị Lan Anh — Quận Thủ Đức'
+    );
+    expect(clampDisplayName('Chú Bình — Thành phố Hồ Chí Minh, Việt Nam')).toBe(
+      'Chú Bình — Thành phố Hồ Chí Minh,'
+    );
+
+    const regLong = await registerAccount({
+      username: 'Bà Nguyễn Thị Thanh Hoa — Quận Bình Thạnh',
+      password: 'password789',
+    });
+    expect(regLong.ok).toBe(true);
+    expect(regLong.user?.displayName).toBe('Bà Nguyễn Thị Thanh Hoa — Quận Bình');
+    expect(regLong.user?.displayName).not.toContain('Thạn');
   });
 });

@@ -6,6 +6,7 @@ import {
   ALL_DECKS_80,
   ALL_DECKS_84,
   ALL_DECKS_86,
+  ALL_DECKS_90,
   DECK_60_DAYS,
   DECK_60_SUMMARIES,
   MISTAKE_FRIENDLY_LABELS,
@@ -125,19 +126,20 @@ function collectUserFacingStrings(card: LessonCard): string[] {
   }
 }
 
-describe('86-Deck Zero-Scroll Curriculum Integrity (60 Days + 16 Situations + 8 Checkpoints + 2 Month Capstones)', () => {
-  it('contains all 60 consecutive days, 16 situations (101..116), 8 checkpoints (201..208), and 2 month capstones (209..210)', () => {
+describe('90-Deck Zero-Scroll Curriculum Integrity (60 Days + 20 Situations + 8 Checkpoints + 2 Month Capstones)', () => {
+  it('contains all 60 consecutive days, 20 situations (101..120), 8 checkpoints (201..208), and 2 month capstones (209..210)', () => {
     expect(MONTH1_DAYS_1_TO_15).toHaveLength(15);
     expect(MONTH1_DAYS_16_TO_30).toHaveLength(15);
     expect(MONTH2_DAYS_31_TO_45).toHaveLength(15);
     expect(MONTH2_DAYS_46_TO_60).toHaveLength(15);
     expect(DECK_60_DAYS).toHaveLength(60);
-    expect(REAL_LIFE_SITUATIONS).toHaveLength(16);
+    expect(REAL_LIFE_SITUATIONS).toHaveLength(20);
     expect(WEEKLY_CHECKPOINTS).toHaveLength(8);
     expect(MONTH_CAPSTONES).toHaveLength(2);
-    expect(ALL_DECKS_86).toHaveLength(86);
-    expect(ALL_DECKS_84).toHaveLength(86);
-    expect(ALL_DECKS_80).toHaveLength(86);
+    expect(ALL_DECKS_90).toHaveLength(90);
+    expect(ALL_DECKS_86).toHaveLength(90);
+    expect(ALL_DECKS_84).toHaveLength(90);
+    expect(ALL_DECKS_80).toHaveLength(90);
     expect(getMonthDecks(1)).toHaveLength(30);
     expect(getMonthDecks(2)).toHaveLength(30);
 
@@ -161,7 +163,7 @@ describe('86-Deck Zero-Scroll Curriculum Integrity (60 Days + 16 Situations + 8 
       expect(deck.minutes).toBeGreaterThanOrEqual(5);
     });
 
-    // 16 Real-Life Situations (101..116)
+    // 20 Real-Life Situations (101..120)
     REAL_LIFE_SITUATIONS.forEach((deck, idx) => {
       expect(deck.day).toBe(101 + idx);
       expect(deck.title.trim().length).toBeGreaterThan(0);
@@ -204,18 +206,18 @@ describe('86-Deck Zero-Scroll Curriculum Integrity (60 Days + 16 Situations + 8 
     expect(getDayDeck(999).day).toBe(60);
 
     expect(getDeckByDay(1)?.day).toBe(1);
-    expect(getDeckByDay(116)?.day).toBe(116);
+    expect(getDeckByDay(120)?.day).toBe(120);
     expect(getDeckByDay(208)?.day).toBe(208);
     expect(getDeckByDay(209)?.day).toBe(209);
     expect(getDeckByDay(210)?.day).toBe(210);
     expect(getDeckByDay(999)).toBeUndefined();
 
     expect(getSituationDeck(101)?.day).toBe(101);
-    expect(getSituationDeck(116)?.day).toBe(116);
+    expect(getSituationDeck(120)?.day).toBe(120);
     expect(getSituationDeck(1)?.day).toBe(101);
-    expect(getSituationDeck(16)?.day).toBe(116);
+    expect(getSituationDeck(20)?.day).toBe(120);
     expect(getSituationDeck('105')?.day).toBe(105);
-    expect(getSituationDeck('s113')?.day).toBe(113);
+    expect(getSituationDeck('s120')?.day).toBe(120);
     expect(getSituationDeck(999)).toBeUndefined();
 
     expect(getWeeklyCheckpoint(1)?.day).toBe(201);
@@ -236,10 +238,10 @@ describe('86-Deck Zero-Scroll Curriculum Integrity (60 Days + 16 Situations + 8 
     expect(getMonthCapstone(3)).toBeUndefined();
   });
 
-  it('enforces strict Theory-first BEFORE bridge and Practice strictly AFTER bridge on ALL 86 decks', () => {
+  it('enforces strict Theory-first BEFORE bridge and Practice strictly AFTER bridge on ALL 90 decks', () => {
     const seenCardIds = new Set<string>();
 
-    for (const deck of ALL_DECKS_86) {
+    for (const deck of ALL_DECKS_90) {
       expect(deck.cards.length, `Deck ${deck.day} must have cards`).toBeGreaterThanOrEqual(7);
       expect(deck.cards[0].kind, `Deck ${deck.day} must start with intro`).toBe('intro');
 
@@ -288,8 +290,8 @@ describe('86-Deck Zero-Scroll Curriculum Integrity (60 Days + 16 Situations + 8 
     }
   });
 
-  it('enforces iPhone SE (375x667) Zero-Scroll Card Density Budget across ALL 86 decks', () => {
-    for (const deck of ALL_DECKS_86) {
+  it('enforces iPhone SE (375x667) Zero-Scroll Card Density Budget across ALL 90 decks', () => {
+    for (const deck of ALL_DECKS_90) {
       const isStrictSeDeck = deck.month === 2 || deck.day >= 101;
 
       for (const card of deck.cards) {
@@ -438,7 +440,7 @@ describe('86-Deck Zero-Scroll Curriculum Integrity (60 Days + 16 Situations + 8 
     expect(declaredSet.size).toBe(75);
 
     const usedSvgIds = new Set<string>();
-    for (const deck of ALL_DECKS_86) {
+    for (const deck of ALL_DECKS_90) {
       for (const card of deck.cards) {
         if (card.kind === 'intro' || card.kind === 'theory') {
           expect(
@@ -450,7 +452,7 @@ describe('86-Deck Zero-Scroll Curriculum Integrity (60 Days + 16 Situations + 8 
       }
     }
 
-    // ALL 75/75 declared SVGs must be actively wired across the 86 decks
+    // ALL 75/75 declared SVGs must be actively wired across the 90 decks
     const unusedSvgs = declaredSvgIds.filter((id) => !usedSvgIds.has(id));
     expect(unusedSvgs, `Unused SVGs found: ${unusedSvgs.join(', ')}`).toEqual([]);
 
@@ -479,8 +481,10 @@ describe('86-Deck Zero-Scroll Curriculum Integrity (60 Days + 16 Situations + 8 
     expect(getMonth2DayDeck(31).day).toBe(31);
     expect(getMonth2DayDeck(60).day).toBe(60);
     expect(getExtraSituationDeck(101)?.day).toBe(101);
+    expect(getExtraSituationDeck(120)?.day).toBe(120);
     expect(getExtraWeeklyCheckpoint(1)?.day).toBe(201);
     expect(getExtraMonthCapstone(1)?.day).toBe(209);
+    expect(getExtraDeckByDay(120)?.day).toBe(120);
     expect(getExtraDeckByDay(210)?.day).toBe(210);
 
     // Verify cold-boot summaries.ts has ZERO runtime imports (only `import type`) and exact parity
@@ -514,8 +518,8 @@ describe('86-Deck Zero-Scroll Curriculum Integrity (60 Days + 16 Situations + 8 
     expect(MONTH_CAPSTONE_SUMMARIES).toEqual(MONTH_CAPSTONES.map(pickMeta));
   });
 
-  it('contains ZERO banned AI/tech jargon, ZERO dry academic grammar jargon, and ZERO strict-tofu emojis across all 86 decks & mistake labels', () => {
-    for (const deck of ALL_DECKS_86) {
+  it('contains ZERO banned AI/tech jargon, ZERO dry academic grammar jargon, and ZERO strict-tofu emojis across all 90 decks & mistake labels', () => {
+    for (const deck of ALL_DECKS_90) {
       const deckStrings = [deck.title, deck.subtitle, deck.tag];
       for (const s of deckStrings) {
         expect(s, `Deck ${deck.day} meta jargon: "${s}"`).not.toMatch(BANNED_JARGON_RE);
@@ -545,7 +549,7 @@ describe('86-Deck Zero-Scroll Curriculum Integrity (60 Days + 16 Situations + 8 
     const month2WriteChars = new Set<string>();
     const unlabelledTags = new Set<string>();
 
-    for (const deck of ALL_DECKS_86) {
+    for (const deck of ALL_DECKS_90) {
       for (const card of deck.cards) {
         if (card.kind === 'write') {
           writeCount += 1;
@@ -747,7 +751,7 @@ describe('60-Day Progress Engine, Streak & Mistake Review', () => {
     expect(normalized.toneBestScores).toEqual({ ma1: 89 });
   });
 
-  it('provides 4–6 clean multi-character Quick Recap spoken phrases for ALL 86 decks (plus fallback) and 8–12 valid printable Hanzi per week/month', () => {
+  it('provides 4–6 clean multi-character Quick Recap spoken phrases for ALL 90 decks (plus fallback) and 8–12 valid printable Hanzi per week/month', () => {
     const starter = getQuickRecapItems(0);
     expect(starter).toHaveLength(5);
     for (const item of starter) {
@@ -759,7 +763,7 @@ describe('60-Day Progress Engine, Streak & Mistake Review', () => {
       expect(hasStrictTofuEmoji(item.vi)).toBe(false);
     }
 
-    for (const deck of ALL_DECKS_86) {
+    for (const deck of ALL_DECKS_90) {
       const items = getQuickRecapItems(deck.day);
       expect(items.length, `Deck ${deck.day} getQuickRecapItems must have >= 4 items`).toBeGreaterThanOrEqual(4);
       expect(items.length, `Deck ${deck.day} getQuickRecapItems must have <= 6 items`).toBeLessThanOrEqual(6);
@@ -802,9 +806,9 @@ describe('60-Day Progress Engine, Streak & Mistake Review', () => {
     expect(getWeekPracticeChars(210)).toEqual(getWeekPracticeChars(10));
   });
 
-  it('provides clean plain-Vietnamese getMistakeTagLabel and valid buildMistakeReviewDeck for every mistakeTag across all 86 decks', () => {
+  it('provides clean plain-Vietnamese getMistakeTagLabel and valid buildMistakeReviewDeck for every mistakeTag across all 90 decks', () => {
     const allTags = new Set<string>();
-    for (const deck of ALL_DECKS_86) {
+    for (const deck of ALL_DECKS_90) {
       for (const card of deck.cards) {
         if ('mistakeTag' in card && card.mistakeTag) {
           allTags.add(card.mistakeTag);

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'hoc-tieng-trung-v3-11-0';
+const CACHE_NAME = 'hoc-tieng-trung-v3-12-0';
 const PRECACHE_URLS = ['./', './index.html', './manifest.webmanifest', './icon.svg'];
 
 function isImmutableHashedAsset(pathname) {
@@ -22,7 +22,7 @@ self.addEventListener('install', (event) => {
           PRECACHE_URLS.map((url) =>
             fetch(url, { cache: 'no-cache' })
               .then((res) => {
-                if (res && res.ok) {
+                if (res && res.status === 200) {
                   return cache.put(url, res);
                 }
                 return undefined;
@@ -74,38 +74,55 @@ self.addEventListener('fetch', (event) => {
   const acceptHeader = request.headers.get('accept') || '';
   const isNavigation = request.mode === 'navigate' || acceptHeader.includes('text/html');
 
-  // Network-first for HTML navigations so GitHub Pages updates appear immediately
+  // Network-first for HTML navigations so GitHub Pages updates appear immediately,
+  // with rock-solid multi-key cache fallback for offline reopening (even with query params)
   if (isNavigation) {
     event.respondWith(
       fetch(request)
         .then((networkRes) => {
-          if (networkRes && networkRes.ok && networkRes.type === 'basic') {
-            const copy = networkRes.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(request, copy)).catch(() => {});
+          if (networkRes && networkRes.status === 200 && networkRes.type === 'basic') {
+            const copyForRequest = networkRes.clone();
+            const copyForShell = networkRes.clone();
+            caches
+              .open(CACHE_NAME)
+              .then((cache) => {
+                const writes = [cache.put(request, copyForRequest)];
+                if (url.pathname.endsWith('/') || url.pathname.endsWith('/index.html')) {
+                  writes.push(cache.put('./index.html', copyForShell));
+                }
+                return Promise.all(writes);
+              })
+              .catch(() => {});
           }
           return networkRes;
         })
-        .catch(() =>
-          caches
-            .match(request)
-            .then((cached) => cached || caches.match('./index.html') || caches.match('./'))
-        )
+        .catch(async () => {
+          const cache = await caches.open(CACHE_NAME);
+          const direct = await cache.match(request, { ignoreSearch: true });
+          if (direct) return direct;
+          const shell = await cache.match('./index.html');
+          if (shell) return shell;
+          const root = await cache.match('./');
+          return root || Response.error();
+        })
     );
     return;
   }
 
-  // Cache-first for immutable content-hashed Vite bundles & static stroke data packs
+  // Cache-first for immutable content-hashed Vite bundles (/assets/*) & static stroke data packs
   if (isImmutableHashedAsset(url.pathname)) {
     event.respondWith(
       caches.open(CACHE_NAME).then((cache) =>
         cache.match(request).then((cached) => {
           if (cached) return cached;
-          return fetch(request).then((networkRes) => {
-            if (networkRes && networkRes.ok && networkRes.type === 'basic') {
-              cache.put(request, networkRes.clone()).catch(() => {});
-            }
-            return networkRes;
-          });
+          return fetch(request)
+            .then((networkRes) => {
+              if (networkRes && networkRes.status === 200 && networkRes.type === 'basic') {
+                cache.put(request, networkRes.clone()).catch(() => {});
+              }
+              return networkRes;
+            })
+            .catch(() => Response.error());
         })
       )
     );
@@ -119,12 +136,12 @@ self.addEventListener('fetch', (event) => {
         cache.match(request).then((cached) => {
           const networkPromise = fetch(request)
             .then((networkRes) => {
-              if (networkRes && networkRes.ok && networkRes.type === 'basic') {
+              if (networkRes && networkRes.status === 200 && networkRes.type === 'basic') {
                 cache.put(request, networkRes.clone()).catch(() => {});
               }
               return networkRes;
             })
-            .catch(() => cached);
+            .catch(() => cached || Response.error());
 
           return cached || networkPromise;
         })

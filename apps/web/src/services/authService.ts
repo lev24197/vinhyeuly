@@ -386,6 +386,25 @@ export function subscribeAuth(cb: AuthListener): () => void {
   };
 }
 
+export function clampDisplayName(raw: string, maxLen = 36): string {
+  const cleaned = raw.trim().replace(/\s+/g, ' ');
+  if (cleaned.length <= maxLen) return cleaned;
+
+  const slice = cleaned.slice(0, maxLen + 1);
+  const lastSpace = slice.lastIndexOf(' ');
+  if (lastSpace >= Math.floor(maxLen * 0.45)) {
+    const trimmedAtWord = slice
+      .slice(0, lastSpace)
+      .replace(/[\s—–-]+$/u, '')
+      .trim();
+    if (trimmedAtWord.length > 0) {
+      return trimmedAtWord;
+    }
+  }
+
+  return cleaned.slice(0, maxLen).trim();
+}
+
 export function normalizeUsername(raw: string): string {
   return raw
     .trim()
@@ -428,8 +447,8 @@ export async function registerAccount(
 
   const displayName =
     input.displayName && input.displayName.trim().length > 0
-      ? input.displayName.trim().slice(0, 40)
-      : rawInputName.slice(0, 40) || cleanUsername;
+      ? clampDisplayName(input.displayName)
+      : clampDisplayName(rawInputName) || cleanUsername;
   const dailyGoalMin = clampDailyGoalMin(input.dailyGoalMin);
   const nowIso = new Date().toISOString();
   const salt = generateSaltHex(16);
@@ -516,7 +535,7 @@ export async function updateProfile(
   const updated: StoredAccountRecord = { ...accounts[idx] };
 
   if (typeof input.displayName === 'string' && input.displayName.trim().length > 0) {
-    updated.displayName = input.displayName.trim().slice(0, 40);
+    updated.displayName = clampDisplayName(input.displayName);
   }
   if (typeof input.dailyGoalMin === 'number') {
     updated.dailyGoalMin = clampDailyGoalMin(input.dailyGoalMin);

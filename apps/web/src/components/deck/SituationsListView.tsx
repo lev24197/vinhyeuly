@@ -14,20 +14,31 @@ const LazyQuickAudioRecapModal = React.lazy(() =>
 
 type SituationCategoryId = 'all' | 'food_shop' | 'travel_stay' | 'social_health';
 
-const FOOD_SHOP_DAYS = new Set([102, 103]);
-const TRAVEL_STAY_DAYS = new Set([104, 110, 111, 114, 115]);
+const FOOD_SHOP_DAYS = new Set([102, 103, 117, 120]);
+const TRAVEL_STAY_DAYS = new Set([104, 110, 111, 114, 115, 118]);
 
 function getSituationCategory(deck: DayDeck): Exclude<SituationCategoryId, 'all'> {
   if (FOOD_SHOP_DAYS.has(deck.day)) return 'food_shop';
   if (TRAVEL_STAY_DAYS.has(deck.day)) return 'travel_stay';
   const tagLower = deck.tag.toLowerCase();
-  if (tagLower.includes('ăn') || tagLower.includes('mua sắm')) return 'food_shop';
+  if (
+    tagLower.includes('ăn') ||
+    tagLower.includes('mua sắm') ||
+    tagLower.includes('giao') ||
+    tagLower.includes('bưu') ||
+    tagLower.includes('tiền') ||
+    tagLower.includes('thanh toán')
+  ) {
+    return 'food_shop';
+  }
   if (
     tagLower.includes('di chuyển') ||
     tagLower.includes('khách sạn') ||
     tagLower.includes('du lịch') ||
     tagLower.includes('phòng') ||
-    tagLower.includes('tàu')
+    tagLower.includes('tàu') ||
+    tagLower.includes('tham quan') ||
+    tagLower.includes('chụp ảnh')
   ) {
     return 'travel_stay';
   }
@@ -37,7 +48,7 @@ function getSituationCategory(deck: DayDeck): Exclude<SituationCategoryId, 'all'
 export interface SituationsListViewProps {
   /** Real-life communication tap-card decks (e.g., REAL_LIFE_SITUATIONS) */
   situations: readonly DayDeck[];
-  /** Optional list of completed situation day numbers (e.g., 101..116) */
+  /** Optional list of completed situation day numbers (e.g., 101..120) */
   completedSituationDays?: readonly number[];
   /** Called when the user taps a situation card to launch LessonDeckPlayer */
   onSelectSituation: (deck: DayDeck) => void;
