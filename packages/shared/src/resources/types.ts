@@ -8,7 +8,7 @@ export interface CheatSheetTable {
 
 export interface CheatSheetPracticeTarget {
   label: string;
-  tab: 'home' | 'pronunciation' | 'tones' | 'pinyin' | 'writing' | 'grammar' | 'listening' | 'practice';
+  tab: 'home' | 'pronunciation' | 'tones' | 'pinyin' | 'writing' | 'grammar' | 'listening' | 'practice' | 'situations';
   subTab?: string;
   char?: string;
   lessonId?: string;
@@ -43,7 +43,7 @@ export interface StudyGuideStep {
   toolLabel: string;
   description: string;
   tipVi?: string;
-  actionTab?: 'home' | 'pronunciation' | 'tones' | 'pinyin' | 'writing' | 'grammar' | 'listening' | 'practice' | 'plan30' | 'resources';
+  actionTab?: 'home' | 'pronunciation' | 'tones' | 'pinyin' | 'writing' | 'grammar' | 'listening' | 'practice' | 'situations' | 'plan30' | 'resources';
   actionSubTab?: string;
 }
 

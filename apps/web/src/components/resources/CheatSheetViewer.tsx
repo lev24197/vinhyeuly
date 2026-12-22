@@ -21,6 +21,7 @@ import {
 export interface CheatSheetViewerProps {
   sheets?: readonly CheatSheetDoc[];
   initialSheetId?: string;
+  onJumpToWriting?: (char: string) => void;
   onJumpToTab?: (tab: string) => void;
 }
 
@@ -97,6 +98,7 @@ function filterSectionByQuery(section: CheatSheetSection, q: string): CheatSheet
 export const CheatSheetViewer: React.FC<CheatSheetViewerProps> = ({
   sheets = CHEAT_SHEETS,
   initialSheetId,
+  onJumpToWriting,
   onJumpToTab,
 }) => {
   const [activeId, setActiveId] = useState<string>(
@@ -421,10 +423,21 @@ export const CheatSheetViewer: React.FC<CheatSheetViewerProps> = ({
                     {section.heading}
                   </h3>
 
-                  {section.practiceTarget && onJumpToTab && (
+                  {section.practiceTarget &&
+                    (onJumpToTab ||
+                      (section.practiceTarget.tab === 'writing' &&
+                        Boolean(section.practiceTarget.char) &&
+                        Boolean(onJumpToWriting))) && (
                     <button
                       type="button"
-                      onClick={() => onJumpToTab(section.practiceTarget!.tab)}
+                      onClick={() => {
+                        const target = section.practiceTarget!;
+                        if (target.tab === 'writing' && target.char && onJumpToWriting) {
+                          onJumpToWriting(target.char);
+                        } else if (onJumpToTab) {
+                          onJumpToTab(target.tab);
+                        }
+                      }}
                       className="print:hidden studio-press inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-semibold cursor-pointer"
                       style={{
                         backgroundColor: 'var(--theme-surface-subtle)',

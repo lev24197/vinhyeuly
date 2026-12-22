@@ -414,7 +414,7 @@ describe('Học Tiếng Trung 60fps Safari iOS Performance, Accessibility & Zero
       resolve(WEB_SRC_DIR, '../../../.github/workflows/deploy-pages.yml'),
       'utf8'
     );
-    expect(swSrc).toContain("CACHE_NAME = 'hoc-tieng-trung-v3-18-0'");
+    expect(swSrc).toContain("CACHE_NAME = 'hoc-tieng-trung-v3-19-0'");
     expect(swSrc).toContain("pathname.includes('/assets/')");
     expect(swSrc).toContain("ignoreSearch: true");
     expect(swSrc).toContain("WARM_CORE_ASSETS");

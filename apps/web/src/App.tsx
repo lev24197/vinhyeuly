@@ -526,6 +526,11 @@ export default function App() {
         handleOpenTool('pinyin');
       } else if (normalized === 'listening') {
         handleOpenTool('listening');
+      } else if (normalized === 'situations') {
+        handleOpenTool('situations');
+      } else if (normalized === 'practice') {
+        setActiveTool(null);
+        setActiveTab('practice');
       } else {
         setActiveTool(null);
         setActiveTab('home');

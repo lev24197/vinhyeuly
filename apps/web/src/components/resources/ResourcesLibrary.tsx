@@ -199,11 +199,12 @@ export const ResourcesLibrary: React.FC<ResourcesLibraryProps> = ({
         </div>
       </section>
 
-      {/* Tab 1: 6 Reference Cheat Sheets */}
+      {/* Tab 1: Reference Cheat Sheets */}
       {activeTab === 'cheatsheets' && (
         <CheatSheetViewer
           sheets={CHEAT_SHEETS}
           initialSheetId={initialSheetId}
+          onJumpToWriting={onJumpToWriting}
           onJumpToTab={onJumpToTab}
         />
       )}

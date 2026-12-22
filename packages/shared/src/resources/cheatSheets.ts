@@ -478,7 +478,7 @@ export const CHEAT_SHEETS: readonly CheatSheetDoc[] = [
         },
         practiceTarget: {
           label: 'Tập nói trong 20 tình huống giao tiếp',
-          tab: 'practice',
+          tab: 'situations',
         },
       },
       {

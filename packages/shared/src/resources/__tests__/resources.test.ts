@@ -14,6 +14,7 @@ import {
 
 const THIS_DIR = dirname(fileURLToPath(import.meta.url));
 const HANZI_CORE_PATH = resolve(THIS_DIR, '../../../../../apps/web/src/data/hanziCore.json');
+const APP_TSX_PATH = resolve(THIS_DIR, '../../../../../apps/web/src/App.tsx');
 const HANZI_CORE = JSON.parse(readFileSync(HANZI_CORE_PATH, 'utf8')) as Record<string, unknown>;
 
 function hasStrictTofuEmoji(text: string): boolean {
@@ -241,6 +242,49 @@ describe('Resources Library — Cheat Sheets, Guides & Printable Worksheets', ()
           `Worksheet preset ${preset.id} char "${entry.char}" missing from hanziCore.json`
         ).toBeDefined();
         expect(entry.pinyin.trim().length).toBeGreaterThan(0);
+      }
+    }
+  });
+
+  it('guarantees every CheatSheet practiceTarget.tab and StudyGuide actionTab is explicitly routed by App.tsx handleResourcesJumpToTab', () => {
+    const appSrc = readFileSync(APP_TSX_PATH, 'utf8');
+    const handlerMatch = appSrc.match(
+      /const handleResourcesJumpToTab\s*=\s*useCallback\([\s\S]*?\n\s*\);/
+    );
+    expect(handlerMatch, 'Could not find handleResourcesJumpToTab in apps/web/src/App.tsx').toBeTruthy();
+    const handlerBlock = handlerMatch![0];
+
+    expect(handlerBlock).toContain("normalized === 'situations'");
+    expect(handlerBlock).toContain("normalized === 'practice'");
+
+    const handledTabs = new Set<string>(['home']);
+    for (const m of handlerBlock.matchAll(/normalized\s*===\s*'([a-z-]+)'/g)) {
+      handledTabs.add(m[1]);
+    }
+
+    const travelSheet = getCheatSheetById('cs-travel-phrases');
+    const trListenHelp = travelSheet?.sections.find((sec) => sec.id === 'tr-listen-help');
+    expect(trListenHelp?.practiceTarget?.tab).toBe('situations');
+
+    for (const sheet of CHEAT_SHEETS) {
+      for (const sec of sheet.sections) {
+        if (!sec.practiceTarget) continue;
+        const tab = sec.practiceTarget.tab.trim().toLowerCase();
+        expect(
+          handledTabs.has(tab),
+          `CheatSheet "${sheet.id}" section "${sec.id}" practiceTarget.tab "${tab}" is NOT handled by App.tsx handleResourcesJumpToTab`
+        ).toBe(true);
+      }
+    }
+
+    for (const guide of STUDY_GUIDES) {
+      for (const step of guide.steps ?? []) {
+        if (!step.actionTab) continue;
+        const tab = step.actionTab.trim().toLowerCase();
+        expect(
+          handledTabs.has(tab),
+          `StudyGuide "${guide.id}" step "${step.title}" actionTab "${tab}" is NOT handled by App.tsx handleResourcesJumpToTab`
+        ).toBe(true);
       }
     }
   });
