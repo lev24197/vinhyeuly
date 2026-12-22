@@ -1,3 +1,4 @@
+import { toLocalDateKey } from '@mandarin-studio/shared/deck60/summaries';
 import { applyPerfModeToDocument, normalizePerfSetting } from './perfProfile';
 import { soundManager } from './sound';
 import { getLocalStorageSafe, HZS_STORAGE_KEYS, resolveScopedKey } from './studyStorage';
@@ -344,7 +345,7 @@ export function downloadStudyBackupFile(): { filename: string; keyCount: number 
   const json = exportStudyBackupJson();
   const parsed = parseStudyBackupJson(json);
   const keyCount = parsed.entries ? Object.keys(parsed.entries).length : 0;
-  const dateStamp = new Date().toISOString().slice(0, 10);
+  const dateStamp = toLocalDateKey(new Date());
   const filename = `hanzi_studio_backup_${dateStamp}.json`;
 
   if (typeof document !== 'undefined' && typeof URL !== 'undefined') {

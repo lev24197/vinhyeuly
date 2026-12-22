@@ -249,7 +249,7 @@ export const CheatSheetViewer: React.FC<CheatSheetViewerProps> = ({
             type="search"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Tìm nhanh trong sổ tay (ví dụ: ü, 不, 氵, STPVO, g12, iPhone...)"
+            placeholder="Tìm nhanh trong sổ tay (ví dụ: ü, 不, 氵, thanh 3, iPhone...)"
             aria-label="Tìm kiếm trong sổ tay tra cứu"
             className="w-full min-h-[44px] rounded-xl border py-2 pl-9 pr-11 text-xs sm:text-sm outline-none"
             style={{
@@ -382,18 +382,32 @@ export const CheatSheetViewer: React.FC<CheatSheetViewerProps> = ({
 
         {filteredSections.length === 0 ? (
           <div
-            className="rounded-xl border p-6 text-center space-y-2"
+            className="rounded-xl border p-6 text-center space-y-3"
             style={{
               backgroundColor: 'var(--theme-surface-subtle)',
               borderColor: 'var(--theme-border)',
             }}
           >
-            <p className="text-sm font-semibold" style={{ color: 'var(--theme-ink)' }}>
-              Không tìm thấy mục nào khớp "{searchQuery}" trong sổ tay này.
-            </p>
-            <p className="text-xs" style={{ color: 'var(--theme-muted-ink)' }}>
-              Thử từ khóa ngắn hơn hoặc chuyển sang một sổ tay khác ở phía trên.
-            </p>
+            <div className="space-y-1.5">
+              <p className="text-sm font-semibold" style={{ color: 'var(--theme-ink)' }}>
+                Không tìm thấy mục nào khớp "{searchQuery}" trong sổ tay này.
+              </p>
+              <p className="text-xs" style={{ color: 'var(--theme-muted-ink)' }}>
+                Thử từ khóa ngắn hơn hoặc chuyển sang một sổ tay khác ở phía trên.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setSearchQuery('')}
+              className="studio-press inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl px-4 py-2 text-xs font-bold cursor-pointer"
+              style={{
+                backgroundColor: 'var(--theme-accent)',
+                color: 'var(--theme-accent-ink)',
+              }}
+            >
+              <X size={14} aria-hidden="true" />
+              <span>Xóa từ tìm kiếm</span>
+            </button>
           </div>
         ) : (
           <div className="space-y-6">

@@ -409,12 +409,21 @@ describe('Học Tiếng Trung 60fps Safari iOS Performance, Accessibility & Zero
 
     const swSrc = readFileSync(join(WEB_PUBLIC_DIR, 'sw.js'), 'utf8');
     const regSwSrc = readFileSync(join(WEB_SRC_DIR, 'utils', 'registerSw.ts'), 'utf8');
-    expect(swSrc).toContain("CACHE_NAME = 'hoc-tieng-trung-v3-16-0'");
+    const backupSrc = readFileSync(join(WEB_SRC_DIR, 'utils', 'studyBackup.ts'), 'utf8');
+    const workflowSrc = readFileSync(
+      resolve(WEB_SRC_DIR, '../../../.github/workflows/deploy-pages.yml'),
+      'utf8'
+    );
+    expect(swSrc).toContain("CACHE_NAME = 'hoc-tieng-trung-v3-17-0'");
     expect(swSrc).toContain("pathname.includes('/assets/')");
     expect(swSrc).toContain("ignoreSearch: true");
     expect(swSrc).toContain("WARM_CORE_ASSETS");
     expect(regSwSrc).toContain("WARM_CORE_ASSETS");
     expect(regSwSrc).toContain("performance.getEntriesByType('resource')");
+    expect(backupSrc).toContain('toLocalDateKey');
+    expect(backupSrc).not.toMatch(/toISOString\s*\(\s*\)\s*\.slice\s*\(\s*0\s*,\s*10\s*\)/);
+    expect(workflowSrc).toContain('Deploy Học Tiếng Trung to GitHub Pages');
+    expect(workflowSrc.indexOf('npm run build:web')).toBeLessThan(workflowSrc.indexOf('npm test'));
     expect(swSrc).toContain("key.startsWith('hoc-tieng-trung-')");
     expect(swSrc).toContain("key.startsWith('hanzi-studio-')");
     expect(swSrc).toContain("key.startsWith('goc-game-hai-dua-')");

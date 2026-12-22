@@ -84,6 +84,11 @@ const TONE_SHORT_LABELS: Record<MandarinTone, string> = {
   5: 'Giọng nhẹ',
 };
 
+/** Bind Vietnamese unit words (Ngày/Tuần/Tháng/Tình huống) to their trailing number so a lone digit never orphans onto a wrapped line. */
+function bindNumberedUnits(text: string): string {
+  return text.replace(/(Ngày|Tuần|Tháng|huống)\s+(\d+)/g, '$1\u00A0$2');
+}
+
 function renderToneColoredPinyin(pinyin: string): React.ReactNode {
   const parts = pinyin.split(/(\s+)/);
   return parts.map((part, idx) => {
@@ -1031,6 +1036,8 @@ export const LessonDeckPlayer: React.FC<LessonDeckPlayerProps> = ({
     const secs = finalSummary.durationSec % 60;
     const durationText = mins > 0 ? `${mins} phút ${secs} giây` : `${secs} giây`;
     const isMonthCapstone = deck.day === 209 || deck.day === 210;
+    const isWeeklyCheckpoint = deck.day >= 201 && deck.day <= 208;
+    const weekNum = Math.max(1, Math.min(8, deck.week || deck.day - 200));
     const capstoneMonth = deck.day === 210 ? 2 : 1;
     const canGoNext = Boolean(onNextDay) && !titleOverride && deck.day >= 1 && deck.day < 60;
     const canReplayAudio =
@@ -1038,14 +1045,16 @@ export const LessonDeckPlayer: React.FC<LessonDeckPlayerProps> = ({
       (deck.day >= 101 && deck.day <= 199) ||
       isMonthCapstone;
     const completionTitle = titleOverride
-      ? `Xong ${titleOverride}!`
+      ? `Xong ${bindNumberedUnits(titleOverride)}!`
       : deck.day === 0
         ? 'Hoàn thành ôn nhanh!'
         : isMonthCapstone
-          ? `Hoàn thành Tổng kết Tháng ${capstoneMonth}!`
-          : deck.day >= 1 && deck.day <= 60
-            ? `Hoàn thành Ngày ${deck.day}!`
-            : 'Hoàn thành bài tập!';
+          ? `Hoàn thành Tổng kết Tháng\u00A0${capstoneMonth}!`
+          : isWeeklyCheckpoint
+            ? `Hoàn thành Ôn Tuần\u00A0${weekNum}!`
+            : deck.day >= 1 && deck.day <= 60
+              ? `Hoàn thành Ngày\u00A0${deck.day}!`
+              : 'Hoàn thành bài tập!';
 
     return (
       <div
@@ -1094,7 +1103,7 @@ export const LessonDeckPlayer: React.FC<LessonDeckPlayerProps> = ({
             </h1>
 
             <p className="text-[13.5px] [@media(min-height:701px)]:text-sm leading-snug line-clamp-2" style={{ color: 'var(--theme-muted-ink)' }}>
-              {deck.title}
+              {bindNumberedUnits(deck.title)}
             </p>
 
             <CardIllustrationSvg
@@ -1257,14 +1266,15 @@ export const LessonDeckPlayer: React.FC<LessonDeckPlayerProps> = ({
                   color: 'var(--theme-accent)',
                 }}
               >
-                {titleOverride ??
-                  (deck.day === 209
-                    ? 'Tổng kết Tháng 1'
+                {titleOverride
+                  ? bindNumberedUnits(titleOverride)
+                  : deck.day === 209
+                    ? 'Tổng kết Tháng\u00A01'
                     : deck.day === 210
-                      ? 'Tổng kết Tháng 2'
+                      ? 'Tổng kết Tháng\u00A02'
                       : deck.day >= 1 && deck.day <= 60
-                        ? `Ngày ${deck.day} · Tháng ${deck.month}`
-                        : deck.tag)}
+                        ? `Ngày\u00A0${deck.day} · Tháng\u00A0${deck.month}`
+                        : bindNumberedUnits(deck.tag)}
               </span>
               <span
                 className="text-xs font-semibold px-2.5 py-1 rounded-full"
@@ -1278,7 +1288,9 @@ export const LessonDeckPlayer: React.FC<LessonDeckPlayerProps> = ({
             </div>
 
             <div>
-              <h1 className="text-[20px] font-extrabold leading-tight">{card.heading}</h1>
+              <h1 className="text-[20px] font-extrabold leading-tight">
+                {bindNumberedUnits(card.heading)}
+              </h1>
               <p className="text-[14px] leading-snug mt-1" style={{ color: 'var(--theme-muted-ink)' }}>
                 {card.summary}
               </p>
@@ -1348,7 +1360,9 @@ export const LessonDeckPlayer: React.FC<LessonDeckPlayerProps> = ({
               </span>
             </div>
 
-            <h2 className="text-[17px] font-extrabold leading-snug">{card.heading}</h2>
+            <h2 className="text-[17px] font-extrabold leading-snug">
+              {bindNumberedUnits(card.heading)}
+            </h2>
 
             <CardIllustrationSvg
               id={card.illustrationId}

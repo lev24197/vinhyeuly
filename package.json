@@ -2,7 +2,7 @@
   "name": "hanzi-studio",
   "version": "1.0.0",
   "private": true,
-  "description": "Hán Ngữ Studio — Ứng dụng học tiếng Trung siêu cơ bản (0 → HSK 1–2) cho người Việt: Pinyin, Thanh điệu %, Viết chữ Hán %, Ngữ pháp, Luyện nghe & Hội thoại (Kèm Anki, 0 flashcard từ vựng)",
+  "description": "Học Tiếng Trung — Ứng dụng học tiếng Trung cơ bản dễ hiểu cho người mới theo lộ trình 60 ngày bấm thẻ: 80 minh họa chạm nghe, 20 tình huống đời sống, luyện nghe, tập nói thanh điệu %, tập viết chữ Hán % & học không cần mạng.",
   "workspaces": [
     "packages/*",
     "apps/*"
