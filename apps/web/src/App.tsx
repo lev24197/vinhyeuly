@@ -2,10 +2,12 @@ import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } fro
 import { ArrowLeft, Loader2 } from 'lucide-react';
 import {
   DECK_60_DAYS,
+  MONTH_CAPSTONES,
   REAL_LIFE_SITUATIONS,
   WEEKLY_CHECKPOINTS,
   buildMistakeReviewDeck,
   getDayDeck,
+  getMonthCapstone,
   getTopMistakeTags,
   getWeeklyCheckpoint,
   type DayDeck,
@@ -286,6 +288,15 @@ export default function App() {
       const cp = getWeeklyCheckpoint(week);
       if (!cp) return;
       handleOpenSpecialDeck(cp);
+    },
+    [handleOpenSpecialDeck]
+  );
+
+  const handleOpenCapstone = useCallback(
+    (day: number) => {
+      const capstone = getMonthCapstone(day);
+      if (!capstone) return;
+      handleOpenSpecialDeck(capstone);
     },
     [handleOpenSpecialDeck]
   );
@@ -637,8 +648,10 @@ export default function App() {
           showFirstTimeTip={!welcomeDismissed}
           onDismissWelcome={handleDismissWelcome}
           weeklyCheckpoints={WEEKLY_CHECKPOINTS}
+          monthCapstones={MONTH_CAPSTONES}
           completedCheckpointDays={completedSituationDays}
           onOpenCheckpoint={handleOpenCheckpoint}
+          onOpenCapstone={handleOpenCapstone}
           onOpenDay={handleOpenDay}
           onOpenMistakeReview={topMistakes.length > 0 ? handleOpenMistakeReview : undefined}
         />

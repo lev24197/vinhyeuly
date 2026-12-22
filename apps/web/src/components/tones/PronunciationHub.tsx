@@ -151,10 +151,10 @@ export const PronunciationHub: React.FC<PronunciationHubProps> = ({
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
             {(
               [
-                { id: 'single', label: 'Thanh Đơn %', icon: Mic },
-                { id: 'pairs', label: 'Bảng 16 Cặp Thanh', icon: Grid3X3 },
-                { id: 'traps', label: 'Bẫy Phụ Âm VN', icon: ShieldAlert },
-                { id: 'shadowing', label: 'Đọc Theo 20 Câu', icon: AudioLines },
+                { id: 'single', label: '4 Dấu Giọng %', icon: Mic },
+                { id: 'pairs', label: '16 Cặp Dấu', icon: Grid3X3 },
+                { id: 'traps', label: 'Âm Dễ Nhầm', icon: ShieldAlert },
+                { id: 'shadowing', label: 'Đọc 20 Câu', icon: AudioLines },
               ] as const
             ).map((item) => {
               const Icon = item.icon;

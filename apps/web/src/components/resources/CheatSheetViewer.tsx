@@ -1,7 +1,8 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
   ArrowRight,
+  ArrowUp,
   BookOpen,
   Download,
   FileText,
@@ -106,6 +107,7 @@ export const CheatSheetViewer: React.FC<CheatSheetViewerProps> = ({
   );
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [downloadStatus, setDownloadStatus] = useState<string | null>(null);
+  const topRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     if (initialSheetId && sheets.some((s) => s.id === initialSheetId)) {
@@ -163,10 +165,18 @@ export const CheatSheetViewer: React.FC<CheatSheetViewerProps> = ({
     }
   };
 
+  const handleScrollToTop = () => {
+    if (topRef.current && typeof topRef.current.scrollIntoView === 'function') {
+      topRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    } else if (typeof window !== 'undefined') {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  };
+
   if (!activeSheet) return null;
 
   return (
-    <div className="space-y-4">
+    <div ref={topRef} className="space-y-4">
       {/* Selector Grid for All 6 Cheat Sheets (hidden in print) */}
       <div
         className="print:hidden grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3"
@@ -607,6 +617,22 @@ export const CheatSheetViewer: React.FC<CheatSheetViewerProps> = ({
                 )}
               </section>
             ))}
+
+            <div className="print:hidden pt-2">
+              <button
+                type="button"
+                onClick={handleScrollToTop}
+                className="studio-press w-full min-h-[44px] inline-flex items-center justify-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-bold cursor-pointer"
+                style={{
+                  backgroundColor: 'var(--theme-surface-subtle)',
+                  borderColor: 'var(--theme-border-strong)',
+                  color: 'var(--theme-ink)',
+                }}
+              >
+                <ArrowUp size={16} />
+                <span>Lên đầu chọn sổ tay khác</span>
+              </button>
+            </div>
           </div>
         )}
       </article>

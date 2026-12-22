@@ -3,7 +3,7 @@ import { MONTH1_DAYS_16_TO_30 } from './month1Days16to30.js';
 import { MONTH2_DAYS_31_TO_45 } from './month2Days31to45.js';
 import { MONTH2_DAYS_46_TO_60 } from './month2Days46to60.js';
 import { REAL_LIFE_SITUATIONS } from './situations.js';
-import { WEEKLY_CHECKPOINTS } from './weeklyCheckpoints.js';
+import { MONTH_CAPSTONES, WEEKLY_CHECKPOINTS } from './weeklyCheckpoints.js';
 import type { DayDeck, Deck60Progress, LessonCard } from './types.js';
 
 export * from './types.js';
@@ -12,9 +12,9 @@ export { MONTH1_DAYS_16_TO_30 } from './month1Days16to30.js';
 export { MONTH2_DAYS_31_TO_45 } from './month2Days31to45.js';
 export { MONTH2_DAYS_46_TO_60 } from './month2Days46to60.js';
 export { REAL_LIFE_SITUATIONS } from './situations.js';
-export { WEEKLY_CHECKPOINTS } from './weeklyCheckpoints.js';
+export { MONTH_CAPSTONES, WEEKLY_CHECKPOINTS } from './weeklyCheckpoints.js';
 
-export const DECK60_MODULE_VERSION = 3 as const;
+export const DECK60_MODULE_VERSION = 4 as const;
 
 export const DECK_60_DAYS: readonly DayDeck[] = [
   ...MONTH1_DAYS_1_TO_15,
@@ -23,14 +23,16 @@ export const DECK_60_DAYS: readonly DayDeck[] = [
   ...MONTH2_DAYS_46_TO_60,
 ];
 
-export const ALL_DECKS_84: readonly DayDeck[] = [
+export const ALL_DECKS_86: readonly DayDeck[] = [
   ...DECK_60_DAYS,
   ...REAL_LIFE_SITUATIONS,
   ...WEEKLY_CHECKPOINTS,
+  ...MONTH_CAPSTONES,
 ];
 
-/** Backwards-compatible alias pointing to all 84 tap-card decks. */
-export const ALL_DECKS_80: readonly DayDeck[] = ALL_DECKS_84;
+/** Backwards-compatible aliases pointing to all 86 tap-card decks. */
+export const ALL_DECKS_84: readonly DayDeck[] = ALL_DECKS_86;
+export const ALL_DECKS_80: readonly DayDeck[] = ALL_DECKS_86;
 
 const DECK_BY_DAY = new Map<number, DayDeck>(
   DECK_60_DAYS.map((deck) => [deck.day, deck])
@@ -46,6 +48,18 @@ const CHECKPOINT_BY_WEEK = new Map<number, DayDeck>(
 
 const CHECKPOINT_BY_DAY = new Map<number, DayDeck>(
   WEEKLY_CHECKPOINTS.map((deck) => [deck.day, deck])
+);
+
+const CAPSTONE_BY_MONTH = new Map<number, DayDeck>(
+  MONTH_CAPSTONES.map((deck) => [deck.month, deck])
+);
+
+const CAPSTONE_BY_WEEK = new Map<number, DayDeck>(
+  MONTH_CAPSTONES.map((deck) => [deck.week, deck])
+);
+
+const CAPSTONE_BY_DAY = new Map<number, DayDeck>(
+  MONTH_CAPSTONES.map((deck) => [deck.day, deck])
 );
 
 const MONTH1_DECKS: readonly DayDeck[] = DECK_60_DAYS.filter((d) => d.month === 1);
@@ -215,11 +229,44 @@ export function getSituationDeck(id: number | string): DayDeck | undefined {
 }
 
 /**
- * Look up a Weekly Mini-Checkpoint deck by week number (1..8) or day id (201..208).
+ * Look up ANY of the 86 tap-card decks by day id:
+ * 1..60 (Daily lessons), 101..116 (Real-life situations),
+ * 201..208 (Weekly checkpoints), or 209..210 (Month capstones).
+ */
+export function getDeckByDay(day: number): DayDeck | undefined {
+  if (!Number.isInteger(day)) return undefined;
+  return (
+    DECK_BY_DAY.get(day) ??
+    SITUATION_BY_DAY.get(day) ??
+    CHECKPOINT_BY_DAY.get(day) ??
+    CAPSTONE_BY_DAY.get(day)
+  );
+}
+
+/**
+ * Look up a Month-End Capstone deck by month (1 | 2), week (9 | 10), or day id (209 | 210).
+ */
+export function getMonthCapstone(monthOrDay: number): DayDeck | undefined {
+  if (!Number.isInteger(monthOrDay)) return undefined;
+  return (
+    CAPSTONE_BY_MONTH.get(monthOrDay) ??
+    CAPSTONE_BY_WEEK.get(monthOrDay) ??
+    CAPSTONE_BY_DAY.get(monthOrDay)
+  );
+}
+
+/**
+ * Look up a Weekly Mini-Checkpoint (week 1..8 / day 201..208) or
+ * Month-End Capstone (week 9..10 / day 209..210).
  */
 export function getWeeklyCheckpoint(week: number): DayDeck | undefined {
   if (!Number.isInteger(week)) return undefined;
-  return CHECKPOINT_BY_WEEK.get(week) ?? CHECKPOINT_BY_DAY.get(week);
+  return (
+    CHECKPOINT_BY_WEEK.get(week) ??
+    CHECKPOINT_BY_DAY.get(week) ??
+    CAPSTONE_BY_WEEK.get(week) ??
+    CAPSTONE_BY_DAY.get(week)
+  );
 }
 
 export function getMistakeFriendlyLabel(tag: string): string {
@@ -277,6 +324,8 @@ const WEEK_SUPPLEMENT_CHARS: Readonly<Record<number, readonly string[]>> = {
   6: ['来', '进', '把', '放', '被', '送', '让', '去', '出', '关'],
   7: ['没', '越', '是', '时', '次', '离', '往', '遍', '远', '近'],
   8: ['如', '除', '都', '钱', '慢', '请', '快', '更', '谢', '就'],
+  9: ['家', '好', '学', '中', '国', '不', '没', '的', '在', '了', '过', '比'],
+  10: ['把', '被', '着', '懂', '完', '越', '次', '离', '往', '如', '除', '就'],
 };
 
 const DAY_SPOKEN_RECAP_SUPPLEMENTS: Readonly<Record<number, readonly QuickRecapItem[]>> = {
@@ -370,8 +419,8 @@ function isSpokenMiniExample(ex: { hanzi: string; pinyin: string; meaning: strin
 }
 
 /**
- * Returns 4–6 real spoken multi-character phrases/sentences from ANY of the 84 decks
- * (60 Days, 16 Real-Life Situations, 8 Weekly Checkpoints) for "Nghe nhanh 1 phút".
+ * Returns 4–6 real spoken multi-character phrases/sentences from ANY of the 86 decks
+ * (60 Days, 16 Real-Life Situations, 8 Weekly Checkpoints, 2 Month Capstones) for "Nghe nhanh 1 phút".
  * Guarantees zero single-character fragments and falls back cleanly when day < 1.
  */
 export function getQuickRecapItems(day: number): QuickRecapItem[] {
@@ -379,10 +428,7 @@ export function getQuickRecapItems(day: number): QuickRecapItem[] {
     return STARTER_QUICK_RECAP_ITEMS.map((item) => ({ ...item }));
   }
 
-  const deck =
-    DECK_BY_DAY.get(day) ??
-    SITUATION_BY_DAY.get(day) ??
-    CHECKPOINT_BY_DAY.get(day);
+  const deck = getDeckByDay(day);
 
   if (!deck) {
     return STARTER_QUICK_RECAP_ITEMS.map((item) => ({ ...item }));
@@ -489,11 +535,19 @@ export function getQuickRecapItems(day: number): QuickRecapItem[] {
 }
 
 /**
- * Returns 8–12 signature Hanzi practiced in Week `weekNumber` (1..8) for printable sheets.
+ * Returns 8–12 signature Hanzi practiced in Week `weekNumber` (1..8) or
+ * 12 signature Month-1 / Month-2 chars for Month Capstones (`9` / `209` and `10` / `210`).
  * Every returned character is guaranteed to exist in offline `hanziCore.json`.
  */
 export function getWeekPracticeChars(weekNumber: number): string[] {
-  const safeWeek = clampInt(weekNumber, 1, 8);
+  const normalizedWeek =
+    weekNumber === 209 ? 9 : weekNumber === 210 ? 10 : clampInt(weekNumber, 1, 10);
+
+  if (normalizedWeek === 9 || normalizedWeek === 10) {
+    return [...(WEEK_SUPPLEMENT_CHARS[normalizedWeek] ?? [])];
+  }
+
+  const safeWeek = normalizedWeek;
   const chars: string[] = [];
   const seen = new Set<string>();
 

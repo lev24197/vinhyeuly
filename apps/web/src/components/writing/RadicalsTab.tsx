@@ -10,6 +10,16 @@ export interface RadicalsTabProps {
 
 const FAMILIES: readonly RadicalFamilyId[] = ['human', 'nature', 'life', 'action'];
 
+function speakRadicalText(text: string, onSpeak?: (text: string, slow?: boolean) => void): void {
+  if (onSpeak) {
+    onSpeak(text, false);
+    return;
+  }
+  void import('../../services/ttsService').then(({ speakMandarin }) => {
+    speakMandarin(text);
+  });
+}
+
 export const RadicalsTab: React.FC<RadicalsTabProps> = ({ onPracticeChar, onSpeak }) => {
   // Default to first group ('human' = 12 compact items) so phone screens never become a 10,000px marathon scroll
   const [family, setFamily] = useState<RadicalFamilyId>('human');
@@ -130,21 +140,25 @@ export const RadicalsTab: React.FC<RadicalsTabProps> = ({ onPracticeChar, onSpea
                   )}
                 </button>
 
-                {onSpeak && (
-                  <button
-                    type="button"
-                    onClick={() => onSpeak(item.demoChar, false)}
-                    className="min-w-[44px] min-h-[44px] rounded-xl border flex items-center justify-center shrink-0 cursor-pointer"
-                    style={{
-                      backgroundColor: 'var(--theme-surface-subtle)',
-                      borderColor: 'var(--theme-border)',
-                      color: 'var(--theme-ink)',
-                    }}
-                    aria-label={`Nghe phát âm ${item.demoChar}`}
-                  >
-                    <Volume2 className="w-4 h-4" />
-                  </button>
-                )}
+                <button
+                  type="button"
+                  onClick={() =>
+                    speakRadicalText(
+                      Array.from(new Set([item.demoChar, ...item.examples.slice(0, 2)])).join('，'),
+                      onSpeak
+                    )
+                  }
+                  className="studio-press min-w-[44px] min-h-[44px] rounded-xl border flex items-center justify-center shrink-0 cursor-pointer"
+                  style={{
+                    backgroundColor: 'var(--theme-accent-soft)',
+                    borderColor: 'var(--theme-accent)',
+                    color: 'var(--theme-accent)',
+                  }}
+                  aria-label={`Nghe phát âm mẫu bộ ${item.hanViet}`}
+                  title={`Nghe mẫu ${item.demoChar}`}
+                >
+                  <Volume2 className="w-4 h-4" />
+                </button>
               </div>
 
               <div className="space-y-0.5">

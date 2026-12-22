@@ -269,7 +269,9 @@ export const WritingStudio: React.FC<WritingStudioProps> = ({
         })}
       </div>
 
-      {subTab === 'strokes' && <EightStrokesTab onPracticeChar={handleSelectChar} />}
+      {subTab === 'strokes' && (
+        <EightStrokesTab onPracticeChar={handleSelectChar} onSpeak={onSpeak} />
+      )}
       {subTab === 'rules' && <StrokeRulesTab onPracticeChar={handleSelectChar} />}
       {subTab === 'radicals' && (
         <RadicalsTab onPracticeChar={handleSelectChar} onSpeak={onSpeak} />

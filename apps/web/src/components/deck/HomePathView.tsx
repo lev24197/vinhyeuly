@@ -44,6 +44,7 @@ export interface HomePathResumeBookmark {
 export interface HomePathCheckpointItem {
   week: number;
   day: number;
+  month?: 1 | 2;
   title: string;
   subtitle: string;
   minutes: number;
@@ -66,10 +67,14 @@ export interface HomePathViewProps {
   onDismissWelcome?: () => void;
   /** Optional weekly mini-checkpoints (Tuần 1..8) shown at the end of each week section */
   weeklyCheckpoints?: readonly HomePathCheckpointItem[];
-  /** Optional list of completed checkpoint day numbers (e.g., 201..208) */
+  /** Optional grand month-end capstone decks (day 209 for Month 1, day 210 for Month 2) */
+  monthCapstones?: readonly HomePathCheckpointItem[];
+  /** Optional list of completed checkpoint/capstone day numbers (e.g., 201..210) */
   completedCheckpointDays?: readonly number[];
-  /** Called when the user taps a weekly checkpoint card */
+  /** Called when the user taps a weekly checkpoint (1..8) or capstone (9..10) card */
   onOpenCheckpoint?: (week: number) => void;
+  /** Optional dedicated callback when the user taps a month-end capstone (day 209 or 210) */
+  onOpenCapstone?: (day: number) => void;
   /** Open the tap-card lesson player for a specific day (1..60) */
   onOpenDay: (day: number) => void;
   /** Open the 2-minute quick review deck for frequent mistakes */
@@ -96,8 +101,10 @@ export const HomePathView: React.FC<HomePathViewProps> = ({
   showFirstTimeTip = true,
   onDismissWelcome,
   weeklyCheckpoints = [],
+  monthCapstones = [],
   completedCheckpointDays = [],
   onOpenCheckpoint,
+  onOpenCapstone,
   onOpenDay,
   onOpenMistakeReview,
 }) => {
@@ -120,10 +127,34 @@ export const HomePathView: React.FC<HomePathViewProps> = ({
   const checkpointByWeek = useMemo(() => {
     const map = new Map<number, HomePathCheckpointItem>();
     for (const cp of weeklyCheckpoints) {
-      map.set(cp.week, cp);
+      if (cp.day !== 209 && cp.day !== 210) {
+        map.set(cp.week, cp);
+      }
     }
     return map;
   }, [weeklyCheckpoints]);
+
+  const capstoneByMonth = useMemo(() => {
+    const map = new Map<1 | 2, HomePathCheckpointItem>();
+    const all = [...weeklyCheckpoints, ...monthCapstones];
+    for (const cp of all) {
+      if (cp.day === 209) map.set(1, cp);
+      else if (cp.day === 210) map.set(2, cp);
+    }
+    return map;
+  }, [weeklyCheckpoints, monthCapstones]);
+
+  const activeMonthCapstone = capstoneByMonth.get(selectedMonth) ?? null;
+  const activeCapstoneDone = activeMonthCapstone
+    ? completedCheckpointSet.has(activeMonthCapstone.day)
+    : false;
+  const showActiveMonthCapstone = Boolean(
+    activeMonthCapstone &&
+      (onOpenCapstone || onOpenCheckpoint) &&
+      (dayFilter === 'all' ||
+        (dayFilter === 'todo' && !activeCapstoneDone) ||
+        (dayFilter === 'done' && activeCapstoneDone))
+  );
   const completedCount = completedSet.size;
   const lastCompletedDay = useMemo(
     () => (progress.completedDays.length > 0 ? Math.max(...progress.completedDays) : 0),
@@ -589,7 +620,7 @@ export const HomePathView: React.FC<HomePathViewProps> = ({
         </div>
 
         {/* Scrollable Tap-Friendly Day List grouped cleanly by Week */}
-        {weekGroups.length === 0 ? (
+        {weekGroups.length === 0 && !showActiveMonthCapstone ? (
           <div
             className="rounded-2xl border p-5 text-center flex flex-col items-center gap-2.5"
             style={{
@@ -850,6 +881,95 @@ export const HomePathView: React.FC<HomePathViewProps> = ({
             </div>
             );
           })}
+
+          {/* Grand Month-End Capstone Card (day 209 for Month 1, day 210 for Month 2) */}
+          {showActiveMonthCapstone && activeMonthCapstone && (
+            <div className="flex flex-col gap-2 pt-1">
+              <div className="flex items-center justify-between gap-2 px-1">
+                <h3
+                  className="text-xs font-extrabold uppercase tracking-wide leading-snug"
+                  style={{ color: 'var(--theme-accent)' }}
+                >
+                  Tổng kết Tháng {selectedMonth}
+                </h3>
+                <span
+                  className="shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-extrabold whitespace-nowrap"
+                  style={
+                    activeCapstoneDone
+                      ? {
+                          backgroundColor: 'var(--theme-success-soft)',
+                          color: 'var(--theme-success)',
+                        }
+                      : {
+                          backgroundColor: 'var(--theme-accent-soft)',
+                          color: 'var(--theme-accent)',
+                        }
+                  }
+                >
+                  {activeCapstoneDone ? 'Đã tổng kết ✓' : 'Chặng cuối tháng'}
+                </span>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => {
+                  if (onOpenCapstone) {
+                    onOpenCapstone(activeMonthCapstone.day);
+                  } else if (onOpenCheckpoint) {
+                    onOpenCheckpoint(activeMonthCapstone.week || (selectedMonth === 2 ? 10 : 9));
+                  }
+                }}
+                className="min-h-[78px] w-full rounded-2xl border-2 p-4 text-left flex items-center gap-3.5 transition-transform active:scale-[0.985] cursor-pointer"
+                style={{
+                  backgroundColor: 'var(--theme-surface)',
+                  borderColor: activeCapstoneDone ? 'var(--theme-success)' : 'var(--theme-accent)',
+                  boxShadow: 'var(--theme-shadow-md)',
+                }}
+              >
+                <div
+                  className="w-12 h-12 rounded-2xl flex items-center justify-center shrink-0"
+                  style={{
+                    backgroundColor: activeCapstoneDone
+                      ? 'var(--theme-success-soft)'
+                      : 'var(--theme-accent)',
+                    color: activeCapstoneDone
+                      ? 'var(--theme-success)'
+                      : 'var(--theme-accent-ink)',
+                  }}
+                >
+                  {activeCapstoneDone ? (
+                    <CheckCircle2 className="w-6 h-6" />
+                  ) : (
+                    <Award className="w-6 h-6" />
+                  )}
+                </div>
+
+                <div className="flex-1 min-w-0">
+                  <div className="text-[15.5px] font-extrabold leading-snug line-clamp-2">
+                    {activeMonthCapstone.title}
+                  </div>
+                  <div
+                    className="text-[12.5px] font-medium mt-0.5 line-clamp-2"
+                    style={{ color: 'var(--theme-muted-ink)' }}
+                  >
+                    {activeMonthCapstone.subtitle} · ~{activeMonthCapstone.minutes} phút
+                  </div>
+                </div>
+
+                <span
+                  className="px-2.5 py-1 rounded-full text-[11px] font-extrabold shrink-0 whitespace-nowrap"
+                  style={{
+                    backgroundColor: activeCapstoneDone
+                      ? 'var(--theme-success-soft)'
+                      : 'var(--theme-accent-soft)',
+                    color: activeCapstoneDone ? 'var(--theme-success)' : 'var(--theme-accent)',
+                  }}
+                >
+                  {activeCapstoneDone ? 'Đã tổng kết ✓' : 'Tổng kết'}
+                </span>
+              </button>
+            </div>
+          )}
         </div>
         )}
       </section>

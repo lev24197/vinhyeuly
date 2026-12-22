@@ -794,11 +794,13 @@ export const LessonDeckPlayer: React.FC<LessonDeckPlayerProps> = ({
     switch (currentCard.kind) {
       case 'intro': {
         const introLabel =
-          deck.day >= 201
-            ? 'Bắt đầu ôn chốt'
-            : deck.day >= 101 && deck.day <= 199
-              ? 'Bắt đầu tình huống'
-              : 'Bắt đầu xem lý thuyết';
+          deck.day === 209 || deck.day === 210
+            ? 'Bắt đầu tổng kết'
+            : deck.day >= 201
+              ? 'Bắt đầu ôn chốt'
+              : deck.day >= 101 && deck.day <= 199
+                ? 'Bắt đầu tình huống'
+                : 'Bắt đầu xem lý thuyết';
         return { label: introLabel, disabled: false };
       }
       case 'theory':
@@ -879,16 +881,22 @@ export const LessonDeckPlayer: React.FC<LessonDeckPlayerProps> = ({
     const mins = Math.floor(finalSummary.durationSec / 60);
     const secs = finalSummary.durationSec % 60;
     const durationText = mins > 0 ? `${mins} phút ${secs} giây` : `${secs} giây`;
+    const isMonthCapstone = deck.day === 209 || deck.day === 210;
+    const capstoneMonth = deck.day === 210 ? 2 : 1;
     const canGoNext = Boolean(onNextDay) && !titleOverride && deck.day >= 1 && deck.day < 60;
     const canReplayAudio =
-      (deck.day >= 1 && deck.day <= 60) || (deck.day >= 101 && deck.day <= 199);
+      (deck.day >= 1 && deck.day <= 60) ||
+      (deck.day >= 101 && deck.day <= 199) ||
+      isMonthCapstone;
     const completionTitle = titleOverride
       ? `Xong ${titleOverride}!`
       : deck.day === 0
         ? 'Hoàn thành ôn nhanh!'
-        : deck.day >= 1 && deck.day <= 60
-          ? `Hoàn thành Ngày ${deck.day}!`
-          : 'Hoàn thành bài tập!';
+        : isMonthCapstone
+          ? `Hoàn thành Tổng kết Tháng ${capstoneMonth}!`
+          : deck.day >= 1 && deck.day <= 60
+            ? `Hoàn thành Ngày ${deck.day}!`
+            : 'Hoàn thành bài tập!';
 
     return (
       <div
@@ -941,7 +949,7 @@ export const LessonDeckPlayer: React.FC<LessonDeckPlayerProps> = ({
             </p>
 
             <CardIllustrationSvg
-              id="milestone-trophy"
+              id={isMonthCapstone ? 'month-graduation-seal' : 'milestone-trophy'}
               compact={isShortScreen}
               onSpeak={triggerSpeak}
             />
@@ -1031,10 +1039,18 @@ export const LessonDeckPlayer: React.FC<LessonDeckPlayerProps> = ({
             <button
               type="button"
               onClick={() => {
-                const weekNum = Math.max(1, Math.min(8, deck.week || deck.day - 200));
-                onOpenPrintable(getWeekPracticeChars(weekNum), `Luyện viết Tuần ${weekNum}`);
+                if (isMonthCapstone) {
+                  const slot = deck.day === 210 ? 10 : 9;
+                  onOpenPrintable(
+                    getWeekPracticeChars(slot),
+                    `Luyện viết Tháng ${capstoneMonth}`
+                  );
+                } else {
+                  const weekNum = Math.max(1, Math.min(8, deck.week || deck.day - 200));
+                  onOpenPrintable(getWeekPracticeChars(weekNum), `Luyện viết Tuần ${weekNum}`);
+                }
               }}
-              className="min-h-[48px] w-full rounded-2xl border text-[15px] font-bold inline-flex items-center justify-center gap-2 transition-transform active:scale-[0.98] cursor-pointer"
+              className="min-h-[44px] [@media(min-height:701px)]:min-h-[48px] w-full rounded-2xl border text-[14.5px] [@media(min-height:701px)]:text-[15px] font-bold inline-flex items-center justify-center gap-2 transition-transform active:scale-[0.98] cursor-pointer"
               style={{
                 backgroundColor: 'var(--theme-surface)',
                 borderColor: 'var(--theme-accent)',
@@ -1042,7 +1058,11 @@ export const LessonDeckPlayer: React.FC<LessonDeckPlayerProps> = ({
               }}
             >
               <Printer className="w-5 h-5" />
-              <span>In giấy luyện viết Tuần {Math.max(1, Math.min(8, deck.week || deck.day - 200))}</span>
+              <span>
+                {isMonthCapstone
+                  ? `In giấy luyện viết Tháng ${capstoneMonth}`
+                  : `In giấy luyện viết Tuần ${Math.max(1, Math.min(8, deck.week || deck.day - 200))}`}
+              </span>
             </button>
           )}
 
@@ -1087,9 +1107,13 @@ export const LessonDeckPlayer: React.FC<LessonDeckPlayerProps> = ({
                 }}
               >
                 {titleOverride ??
-                  (deck.day >= 1 && deck.day <= 60
-                    ? `Ngày ${deck.day} · Tháng ${deck.month}`
-                    : deck.tag)}
+                  (deck.day === 209
+                    ? 'Tổng kết Tháng 1'
+                    : deck.day === 210
+                      ? 'Tổng kết Tháng 2'
+                      : deck.day >= 1 && deck.day <= 60
+                        ? `Ngày ${deck.day} · Tháng ${deck.month}`
+                        : deck.tag)}
               </span>
               <span
                 className="text-xs font-semibold px-2.5 py-1 rounded-full"

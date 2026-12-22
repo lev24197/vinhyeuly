@@ -45,7 +45,14 @@ export type CardIllustrationId =
   | 'logic-if-notonly'
   | 'dialogue-shop-food'
   | 'dialogue-travel-help'
-  | 'milestone-trophy';
+  | 'milestone-trophy'
+  // Wave 10 Bespoke Situation & Graduation SVGs (46..51)
+  | 'clinic-body-symptoms'
+  | 'hotel-room-wifi'
+  | 'train-ticket-gate'
+  | 'restaurant-order-menu'
+  | 'price-bargain-jin'
+  | 'month-graduation-seal';
 
 export type LessonCard =
   | {

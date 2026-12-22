@@ -27,7 +27,7 @@ const FILTER_TABS: readonly { key: FilterKey; label: string }[] = [
   { key: 'palatal', label: 'j q x' },
   { key: 'dental', label: 'z c s' },
   { key: 'retroflex', label: 'zh ch sh r' },
-  { key: 'zero', label: 'y w / ∅' },
+  { key: 'zero', label: 'y, w & đứng riêng' },
 ];
 
 const TONE_LABELS: Record<1 | 2 | 3 | 4, { name: string; desc: string; colorVar: string }> = {
@@ -98,7 +98,7 @@ export const PinyinMatrix: React.FC<PinyinMatrixProps> = ({
     // Group by initial for crisp row display
     const rowMap = new Map<string, PinyinSyllableMeta[]>();
     for (const item of pool) {
-      const key = item.initial || '∅';
+      const key = item.initial || 'Âm đứng riêng (a, o, e…)';
       const arr = rowMap.get(key);
       if (arr) arr.push(item);
       else rowMap.set(key, [item]);

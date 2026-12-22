@@ -286,7 +286,7 @@ export const ToneLab: React.FC<ToneLabProps> = ({
             <p className="text-xs" style={{ color: 'var(--theme-muted-ink)' }}>
               {baseline.calibrated
                 ? `Đã nhận diện xong dải giọng của bạn (mức nền ${Math.round(baseline.fBaseHz)} Hz)`
-                : 'Chưa chỉnh theo giọng bạn — bấm nút bên cạnh rồi đọc tự nhiên "mā má mǎ mà" trong 2–3 giây để chấm độ cao chính xác nhất.'}
+                : 'Chưa chỉnh theo giọng bạn — bấm nút "Thử giọng 3 giây" rồi đọc tự nhiên "mā má mǎ mà" trong 2–3 giây để chấm độ cao chính xác nhất.'}
             </p>
           </div>
         </div>

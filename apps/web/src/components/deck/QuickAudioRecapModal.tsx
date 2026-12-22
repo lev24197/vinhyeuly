@@ -186,13 +186,17 @@ export const QuickAudioRecapModal: React.FC<QuickAudioRecapModalProps> = ({
   );
   const headingText = titleOverride
     ? titleOverride
-    : day >= 101 && day <= 199
-      ? `Nghe nhanh · Tình huống ${String(day - 100).padStart(2, '0')}`
-      : day >= 201
-        ? `Nghe nhanh · Ôn Tuần ${day - 200}`
-        : day >= 1
-          ? `Nghe nhanh · Ngày ${day}`
-          : 'Nghe thử · 5 câu đầu';
+    : day === 209
+      ? 'Nghe nhanh · Tháng 1'
+      : day === 210
+        ? 'Nghe nhanh · Tháng 2'
+        : day >= 101 && day <= 199
+          ? `Nghe nhanh · Tình huống ${String(day - 100).padStart(2, '0')}`
+          : day >= 201
+            ? `Nghe nhanh · Ôn Tuần ${day - 200}`
+            : day >= 1
+              ? `Nghe nhanh · Ngày ${day}`
+              : 'Nghe thử · 5 câu đầu';
 
   return (
     <div

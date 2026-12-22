@@ -1,17 +1,30 @@
 import React, { useMemo, useState } from 'react';
-import { PenTool, Sparkles } from 'lucide-react';
+import { PenTool, Sparkles, Volume2 } from 'lucide-react';
 import { FUNDAMENTAL_STROKES } from '@mandarin-studio/shared/hanzi';
 import type { FundamentalStroke } from '@mandarin-studio/shared/hanzi';
 
 export interface EightStrokesTabProps {
   onPracticeChar: (char: string) => void;
+  onSpeak?: (text: string, slow?: boolean) => void;
+}
+
+function speakStrokeExample(text: string, onSpeak?: (text: string, slow?: boolean) => void): void {
+  if (onSpeak) {
+    onSpeak(text, false);
+    return;
+  }
+  void import('../../services/ttsService').then(({ speakMandarin }) => {
+    speakMandarin(text);
+  });
 }
 
 const StrokePreviewCard: React.FC<{
   stroke: FundamentalStroke;
   onPracticeChar: (char: string) => void;
-}> = ({ stroke, onPracticeChar }) => {
+  onSpeak?: (text: string, slow?: boolean) => void;
+}> = ({ stroke, onPracticeChar, onSpeak }) => {
   const [ax, ay, rot] = stroke.arrowHead;
+  const demoSpeakText = stroke.demoChars.slice(0, 2).join('，');
 
   return (
     <div
@@ -112,6 +125,22 @@ const StrokePreviewCard: React.FC<{
           Chữ mẫu:
         </span>
         <div className="flex items-center gap-1.5 flex-wrap">
+          {demoSpeakText && (
+            <button
+              type="button"
+              onClick={() => speakStrokeExample(demoSpeakText, onSpeak)}
+              className="studio-press min-w-[44px] min-h-[44px] rounded-xl border flex items-center justify-center cursor-pointer"
+              style={{
+                backgroundColor: 'var(--theme-accent-soft)',
+                borderColor: 'var(--theme-accent)',
+                color: 'var(--theme-accent)',
+              }}
+              aria-label={`Nghe phát âm chữ mẫu ${stroke.demoChars.slice(0, 2).join(' và ')}`}
+              title={`Nghe chữ mẫu ${stroke.demoChars.slice(0, 2).join(', ')}`}
+            >
+              <Volume2 className="w-4 h-4" />
+            </button>
+          )}
           {stroke.demoChars.map((ch) => (
             <button
               key={ch}
@@ -134,7 +163,10 @@ const StrokePreviewCard: React.FC<{
   );
 };
 
-export const EightStrokesTab: React.FC<EightStrokesTabProps> = ({ onPracticeChar }) => {
+export const EightStrokesTab: React.FC<EightStrokesTabProps> = ({
+  onPracticeChar,
+  onSpeak,
+}) => {
   const [filter, setFilter] = useState<'basic8' | 'compound4' | 'all'>('basic8');
 
   const visibleStrokes = useMemo(() => {
@@ -177,18 +209,35 @@ export const EightStrokesTab: React.FC<EightStrokesTabProps> = ({ onPracticeChar
           </div>
         </div>
 
-        <button
-          type="button"
-          onClick={() => onPracticeChar('永')}
-          className="studio-press shrink-0 min-h-[44px] inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl font-bold text-xs cursor-pointer"
-          style={{
-            backgroundColor: 'var(--theme-accent)',
-            color: 'var(--theme-accent-ink)',
-          }}
-        >
-          <PenTool className="w-4 h-4" />
-          <span>Tập viết chữ 永</span>
-        </button>
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
+          <button
+            type="button"
+            onClick={() => speakStrokeExample('永', onSpeak)}
+            className="studio-press min-w-[44px] min-h-[44px] inline-flex items-center justify-center gap-1.5 px-3 rounded-xl border font-bold text-xs cursor-pointer"
+            style={{
+              backgroundColor: 'var(--theme-surface)',
+              borderColor: 'var(--theme-border-strong)',
+              color: 'var(--theme-ink)',
+            }}
+            aria-label="Nghe phát âm chữ 永"
+          >
+            <Volume2 className="w-4 h-4" />
+            <span>Nghe 永</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => onPracticeChar('永')}
+            className="studio-press shrink-0 min-h-[44px] inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl font-bold text-xs cursor-pointer"
+            style={{
+              backgroundColor: 'var(--theme-accent)',
+              color: 'var(--theme-accent-ink)',
+            }}
+          >
+            <PenTool className="w-4 h-4" />
+            <span>Tập viết chữ 永</span>
+          </button>
+        </div>
       </div>
 
       {/* Category Filter Pills */}
@@ -222,7 +271,12 @@ export const EightStrokesTab: React.FC<EightStrokesTabProps> = ({ onPracticeChar
       {/* Strokes Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
         {visibleStrokes.map((stroke) => (
-          <StrokePreviewCard key={stroke.id} stroke={stroke} onPracticeChar={onPracticeChar} />
+          <StrokePreviewCard
+            key={stroke.id}
+            stroke={stroke}
+            onPracticeChar={onPracticeChar}
+            onSpeak={onSpeak}
+          />
         ))}
       </div>
     </div>

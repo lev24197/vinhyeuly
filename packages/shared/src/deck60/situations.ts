@@ -175,7 +175,7 @@ export const REAL_LIFE_SITUATIONS: readonly DayDeck[] = [
           'Dặn ít đường, ít đá và không cay cực gọn',
           'Gọi tính tiền tự nhiên sau bữa ăn',
         ],
-        illustrationId: 'dialogue-shop-food',
+        illustrationId: 'restaurant-order-menu',
       },
       {
         id: 's102-t1',
@@ -185,7 +185,7 @@ export const REAL_LIFE_SITUATIONS: readonly DayDeck[] = [
         heading: 'Gọi phục vụ & chọn món bằng 我要…',
         body: 'Vào quán ở Trung Quốc gọi phục vụ là 服务员 (ở Đài Loan hay mở lời 不好意思). Chọn món cứ nói 我要 + số lượng + món.',
         tip: 'Đừng quên lượng từ 杯 (ly) hay 份 (phần/suất) sau số đếm!',
-        illustrationId: 'dialogue-shop-food',
+        illustrationId: 'restaurant-order-menu',
         audioSample: {
           hanzi: '我要一杯茶',
           pinyin: 'wǒ yào yì bēi chá',
@@ -200,7 +200,7 @@ export const REAL_LIFE_SITUATIONS: readonly DayDeck[] = [
         badge: 'Dặn khẩu vị',
         heading: 'Dặn ít đường, ít đá, không cay',
         body: 'Nói xong tên món, bạn chỉ cần thêm ngay khẩu vị: 少糖 (ít đường), 少冰 (ít đá), 不要辣 (không cay), 微辣 (cay nhẹ).',
-        illustrationId: 'dialogue-shop-food',
+        illustrationId: 'restaurant-order-menu',
         miniExamples: [
           { hanzi: '少糖少冰', pinyin: 'shǎotáng shǎobīng', meaning: 'ít đường, ít đá' },
           { hanzi: '不要辣', pinyin: 'bú yào là', meaning: 'không cay' },
@@ -318,7 +318,7 @@ export const REAL_LIFE_SITUATIONS: readonly DayDeck[] = [
           'Trả giá mềm mại với 便宜一点儿吧',
           'Chốt mua hoặc lịch sự cáo lui khi chưa chọn được',
         ],
-        illustrationId: 'dialogue-shop-food',
+        illustrationId: 'price-bargain-jin',
       },
       {
         id: 's103-t1',
@@ -328,7 +328,7 @@ export const REAL_LIFE_SITUATIONS: readonly DayDeck[] = [
         heading: 'Chú ý: 1 斤 Trung Quốc = 0,5 kg Việt!',
         body: 'Hỏi giá cứ chỉ món đồ nói 这个多少钱？. Khi mua trái cây, nhớ 1 斤 (cân Trung) chỉ bằng nửa ký Việt Nam nhé!',
         tip: 'Thấy ghi "10 đồng / 斤" tức là 20 đồng cho 1 kg đầy đủ.',
-        illustrationId: 'dialogue-shop-food',
+        illustrationId: 'price-bargain-jin',
         audioSample: {
           hanzi: '这个多少钱？',
           pinyin: 'zhège duōshao qián?',
@@ -1765,7 +1765,7 @@ export const REAL_LIFE_SITUATIONS: readonly DayDeck[] = [
           'Báo bác sĩ nếu có dị ứng thuốc hay đồ ăn',
           'Hỏi rõ thuốc uống trước ăn hay sau ăn',
         ],
-        illustrationId: 'dialogue-travel-help',
+        illustrationId: 'clinic-body-symptoms',
       },
       {
         id: 's113-t1',
@@ -1775,7 +1775,7 @@ export const REAL_LIFE_SITUATIONS: readonly DayDeck[] = [
         heading: 'Nói bị sốt, ho và bị từ lúc nào',
         body: 'Nói nhanh triệu chứng: 我发烧了 (Tôi bị sốt), 我咳嗽 (Tôi bị ho). Thêm thời gian ở đầu: 昨天开始发烧 (Sốt từ hôm qua).',
         tip: 'Bác sĩ hay hỏi 几天了？ (Bị mấy ngày rồi?).',
-        illustrationId: 'dialogue-travel-help',
+        illustrationId: 'clinic-body-symptoms',
         audioSample: {
           hanzi: '我发烧了',
           pinyin: 'wǒ fāshāo le',
@@ -1791,7 +1791,7 @@ export const REAL_LIFE_SITUATIONS: readonly DayDeck[] = [
         heading: 'Báo dị ứng trước khi lấy thuốc',
         body: 'Rất quan trọng khi đi khám: 我对…过敏 (Tôi bị dị ứng với…). Không dị ứng gì thì đáp gọn 我没有过敏.',
         tip: 'Gọi bác sĩ lịch sự là 医生 (yīshēng).',
-        illustrationId: 'dialogue-travel-help',
+        illustrationId: 'clinic-body-symptoms',
         audioSample: {
           hanzi: '医生，我咳嗽',
           pinyin: 'yīshēng, wǒ késou',
@@ -1806,7 +1806,7 @@ export const REAL_LIFE_SITUATIONS: readonly DayDeck[] = [
         badge: 'Hỏi cách uống',
         heading: 'Hỏi uống trước hay sau bữa ăn',
         body: 'Dùng 还是 để hỏi chọn rõ ràng: 饭前吃还是饭后吃？ (Uống trước ăn hay sau ăn?). 饭前 là trước ăn, 饭后 là sau ăn.',
-        illustrationId: 'sentence-questions-3',
+        illustrationId: 'clinic-body-symptoms',
         miniExamples: [
           { hanzi: '饭前吃', pinyin: 'fànqián chī', meaning: 'uống trước ăn' },
           { hanzi: '饭后吃', pinyin: 'fànhòu chī', meaning: 'uống sau ăn' },
@@ -1908,7 +1908,7 @@ export const REAL_LIFE_SITUATIONS: readonly DayDeck[] = [
           'Báo điều hòa hay nước nóng trong phòng gặp trục trặc',
           'Xin thêm nước uống, khăn sạch hoặc đổi phòng lịch sự',
         ],
-        illustrationId: 'dialogue-travel-help',
+        illustrationId: 'hotel-room-wifi',
       },
       {
         id: 's114-t1',
@@ -1918,7 +1918,7 @@ export const REAL_LIFE_SITUATIONS: readonly DayDeck[] = [
         heading: 'Báo mạng không vào được thật ngắn gọn',
         body: 'Nhấc máy gọi lễ tân (前台) nói: 房间连不上网 (Phòng không vào được mạng) hoặc hỏi lại 请再告诉我一下密码.',
         tip: '连不上 là ghép của 连 (kết nối) + 不上 (không nổi/không vào được).',
-        illustrationId: 'ability-de-bu',
+        illustrationId: 'hotel-room-wifi',
         audioSample: {
           hanzi: '房间连不上网',
           pinyin: 'fángjiān lián bu shàng wǎng',
@@ -1949,7 +1949,7 @@ export const REAL_LIFE_SITUATIONS: readonly DayDeck[] = [
         badge: 'Báo hỏng / Đổi phòng',
         heading: 'Báo đồ hỏng hoặc xin đổi phòng êm nhẹ',
         body: 'Thấy máy lạnh trục trặc, nói 空调坏了 (Điều hòa hỏng rồi). Muốn đổi phòng lịch sự: 可以换一个房间吗？.',
-        illustrationId: 'dialogue-travel-help',
+        illustrationId: 'hotel-room-wifi',
         miniExamples: [
           { hanzi: '空调坏了', pinyin: 'kōngtiáo huài le', meaning: 'Điều hòa hỏng rồi' },
           { hanzi: '换个房间', pinyin: 'huàn gè fángjiān', meaning: 'đổi một phòng khác' },
@@ -2051,7 +2051,7 @@ export const REAL_LIFE_SITUATIONS: readonly DayDeck[] = [
           'Hỏi cửa soát vé (检票口) và số ghế ngồi',
           'Hỏi giờ tàu chạy và mấy giờ tới nơi',
         ],
-        illustrationId: 'distance-li-cong',
+        illustrationId: 'train-ticket-gate',
       },
       {
         id: 's115-t1',
@@ -2076,7 +2076,7 @@ export const REAL_LIFE_SITUATIONS: readonly DayDeck[] = [
         badge: 'Hỏi giờ chạy',
         heading: 'Mấy giờ chạy (开车) & mấy giờ đến (到)?',
         body: 'Ở ga tàu chỉ cần hỏi hai câu siêu gọn: 几点开车？ (Mấy giờ tàu chạy?) và 几点到？ (Mấy giờ đến nơi?).',
-        illustrationId: 'sentence-time-place-train',
+        illustrationId: 'train-ticket-gate',
         miniExamples: [
           { hanzi: '几点开车？', pinyin: 'jǐ diǎn kāichē?', meaning: 'Mấy giờ xuất phát?' },
           { hanzi: '几点到？', pinyin: 'jǐ diǎn dào?', meaning: 'Mấy giờ đến nơi?' },
@@ -2090,7 +2090,7 @@ export const REAL_LIFE_SITUATIONS: readonly DayDeck[] = [
         heading: 'Hỏi cửa soát vé: 检票口在哪儿？',
         body: 'Ga tàu rất rộng, cứ đưa vé hỏi nhân viên: 请问，检票口在哪儿？ (Cửa soát vé ở đâu ạ?). Hỏi ghế ngồi dùng 座位.',
         tip: 'Nên đến ga tàu cao tốc sớm 30 phút để qua cửa kiểm tra.',
-        illustrationId: 'dialogue-travel-help',
+        illustrationId: 'train-ticket-gate',
         audioSample: {
           hanzi: '检票口在哪儿？',
           pinyin: 'jiǎnpiàokǒu zài nǎr?',
