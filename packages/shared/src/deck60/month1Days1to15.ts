@@ -2142,6 +2142,19 @@ export const MONTH1_DAYS_1_TO_15: readonly DayDeck[] = [
         ],
       },
       {
+        id: 'd13-t5',
+        stage: 'theory',
+        kind: 'theory',
+        badge: 'Mẹo đọc số',
+        heading: 'Đọc số phòng & số máy: 1 đọc là yāo!',
+        body: 'Đọc số phòng hay số điện thoại, số 1 đọc là yāo để khỏi lẫn với số 7 (qī): phòng 108 đọc yāo líng bā.',
+        illustrationId: 'phone-number-digits',
+        miniExamples: [
+          { hanzi: '一零八房间', pinyin: 'yāo líng bā fángjiān', meaning: 'Phòng 108' },
+          { hanzi: '一一零', pinyin: 'yāo yāo líng', meaning: 'Số khẩn cấp 110' },
+        ],
+      },
+      {
         id: 'd13-bridge',
         stage: 'practice',
         kind: 'bridge',

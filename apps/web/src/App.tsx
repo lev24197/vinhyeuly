@@ -1,4 +1,4 @@
-import React, { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft, Loader2 } from 'lucide-react';
 import {
   DECK_60_SUMMARIES,
@@ -12,6 +12,11 @@ import { getTopWeakAreas } from '@mandarin-studio/shared/progress';
 import { HomePathView } from './components/deck/HomePathView';
 import type { LessonDeckCompleteResult } from './components/deck/LessonDeckPlayer';
 import { MobileShell, type MainTabId } from './components/shell/MobileShell';
+import {
+  OfflineChunkBoundary,
+  OfflineChunkFallback,
+  lazyRecoverable,
+} from './components/shell/OfflineChunkBoundary';
 import type { PracticeToolId } from './components/shell/PracticeHubView';
 import {
   getCurrentWeekStudyDays,
@@ -27,10 +32,10 @@ import {
   setActiveAccountScope,
 } from './utils/studyStorage';
 
-const LazyLessonDeckPlayer = lazy(() =>
+const LazyLessonDeckPlayer = lazyRecoverable(() =>
   import('./components/deck/LessonDeckPlayer').then((m) => ({ default: m.LessonDeckPlayer }))
 );
-const LazySituationsListView = lazy(async () => {
+const LazySituationsListView = lazyRecoverable(async () => {
   const [viewMod, extraMod] = await Promise.all([
     import('./components/deck/SituationsListView'),
     import('@mandarin-studio/shared/deck60/extra'),
@@ -41,25 +46,25 @@ const LazySituationsListView = lazy(async () => {
   > = (props) => <SituationsView {...props} situations={extraMod.REAL_LIFE_SITUATIONS} />;
   return { default: BoundSituationsListView };
 });
-const LazyPracticeHubView = lazy(() =>
+const LazyPracticeHubView = lazyRecoverable(() =>
   import('./components/shell/PracticeHubView').then((m) => ({ default: m.PracticeHubView }))
 );
-const LazyProfileAccountView = lazy(() =>
+const LazyProfileAccountView = lazyRecoverable(() =>
   import('./components/shell/ProfileAccountView').then((m) => ({ default: m.ProfileAccountView }))
 );
-const LazyWritingStudio = lazy(() =>
+const LazyWritingStudio = lazyRecoverable(() =>
   import('./components/writing/WritingStudio').then((m) => ({ default: m.WritingStudio }))
 );
-const LazyPronunciationHub = lazy(() =>
+const LazyPronunciationHub = lazyRecoverable(() =>
   import('./components/tones/PronunciationHub').then((m) => ({ default: m.PronunciationHub }))
 );
-const LazyListeningLab = lazy(() =>
+const LazyListeningLab = lazyRecoverable(() =>
   import('./components/listening/ListeningLab').then((m) => ({ default: m.ListeningLab }))
 );
-const LazyPinyinStudio = lazy(() =>
+const LazyPinyinStudio = lazyRecoverable(() =>
   import('./components/pinyin/PinyinStudio').then((m) => ({ default: m.PinyinStudio }))
 );
-const LazyResourcesLibrary = lazy(() =>
+const LazyResourcesLibrary = lazyRecoverable(() =>
   import('./components/resources/ResourcesLibrary').then((m) => ({ default: m.ResourcesLibrary }))
 );
 
@@ -183,6 +188,7 @@ export default function App() {
   const [activeTool, setActiveTool] = useState<PracticeToolId | null>(initialRoute.tool);
   const [activeDeck, setActiveDeck] = useState<DayDeck | null>(null);
   const [activeDeckInitialCard, setActiveDeckInitialCard] = useState<number>(0);
+  const [offlineDeckRetry, setOfflineDeckRetry] = useState<(() => void) | null>(null);
   const [welcomeDismissed, setWelcomeDismissed] = useState<boolean>(() => loadWelcomeDismissed());
   const [writingChar, setWritingChar] = useState<string | undefined>(initialRoute.writingChar);
   const [toneInitialText, setToneInitialText] = useState<string | undefined>(undefined);
@@ -232,9 +238,13 @@ export default function App() {
 
   const stopTtsIfUsed = useCallback(() => {
     if (!ttsLoadedRef.current) return;
-    void import('./services/ttsService').then(({ stopSpeaking }) => {
-      stopSpeaking();
-    });
+    void import('./services/ttsService')
+      .then(({ stopSpeaking }) => {
+        stopSpeaking();
+      })
+      .catch(() => {
+        // Ignore dynamic chunk rejection if user switches views offline before TTS was cached
+      });
   }, []);
 
   useEffect(() => {
@@ -252,14 +262,29 @@ export default function App() {
 
   const handleSpeak = useCallback((text: string, slow?: boolean) => {
     ttsLoadedRef.current = true;
-    void import('./services/ttsService').then(({ speakMandarin }) => {
-      speakMandarin(text, { slow });
-    });
+    void import('./services/ttsService')
+      .then(({ speakMandarin }) => {
+        speakMandarin(text, { slow });
+      })
+      .catch(() => {
+        // Ignore offline TTS chunk load failure gracefully
+      });
   }, []);
+
+  const handleGoHome = useCallback(() => {
+    stopTtsIfUsed();
+    deckLoadSeqRef.current++;
+    setOfflineDeckRetry(null);
+    setActiveDeck(null);
+    setActiveTool(null);
+    setPrintablePayload(null);
+    setActiveTab('home');
+  }, [stopTtsIfUsed]);
 
   const handleSelectTab = useCallback(
     (nextTab: MainTabId) => {
       stopTtsIfUsed();
+      setOfflineDeckRetry(null);
       setActiveTab(nextTab);
       if (nextTab !== 'practice') {
         setActiveTool(null);
@@ -281,20 +306,27 @@ export default function App() {
     (day: number) => {
       stopTtsIfUsed();
       ttsLoadedRef.current = true;
+      setOfflineDeckRetry(null);
       const seq = ++deckLoadSeqRef.current;
-      void loadDayDeckSlice(day).then((deck) => {
-        if (seq !== deckLoadSeqRef.current) return;
-        const latestBookmark = loadLessonBookmark();
-        const resumeIdx =
-          latestBookmark &&
-          latestBookmark.day === deck.day &&
-          latestBookmark.cardIndex > 0 &&
-          latestBookmark.cardIndex < deck.cards.length
-            ? latestBookmark.cardIndex
-            : 0;
-        setActiveDeckInitialCard(resumeIdx);
-        setActiveDeck(deck);
-      });
+      void loadDayDeckSlice(day)
+        .then((deck) => {
+          if (seq !== deckLoadSeqRef.current) return;
+          const latestBookmark = loadLessonBookmark();
+          const resumeIdx =
+            latestBookmark &&
+            latestBookmark.day === deck.day &&
+            latestBookmark.cardIndex > 0 &&
+            latestBookmark.cardIndex < deck.cards.length
+              ? latestBookmark.cardIndex
+              : 0;
+          setActiveDeckInitialCard(resumeIdx);
+          setActiveDeck(deck);
+        })
+        .catch(() => {
+          if (seq !== deckLoadSeqRef.current) return;
+          setActiveDeck(null);
+          setOfflineDeckRetry(() => () => handleOpenDay(day));
+        });
     },
     [loadDayDeckSlice, stopTtsIfUsed]
   );
@@ -303,6 +335,7 @@ export default function App() {
     (deck: DayDeck) => {
       stopTtsIfUsed();
       ttsLoadedRef.current = true;
+      setOfflineDeckRetry(null);
       deckLoadSeqRef.current++;
       setActiveDeckInitialCard(0);
       setActiveDeck(deck);
@@ -314,14 +347,21 @@ export default function App() {
     (week: number) => {
       stopTtsIfUsed();
       ttsLoadedRef.current = true;
+      setOfflineDeckRetry(null);
       const seq = ++deckLoadSeqRef.current;
-      void import('@mandarin-studio/shared/deck60/extra').then(({ getWeeklyCheckpoint }) => {
-        if (seq !== deckLoadSeqRef.current) return;
-        const cp = getWeeklyCheckpoint(week);
-        if (!cp) return;
-        setActiveDeckInitialCard(0);
-        setActiveDeck(cp);
-      });
+      void import('@mandarin-studio/shared/deck60/extra')
+        .then(({ getWeeklyCheckpoint }) => {
+          if (seq !== deckLoadSeqRef.current) return;
+          const cp = getWeeklyCheckpoint(week);
+          if (!cp) return;
+          setActiveDeckInitialCard(0);
+          setActiveDeck(cp);
+        })
+        .catch(() => {
+          if (seq !== deckLoadSeqRef.current) return;
+          setActiveDeck(null);
+          setOfflineDeckRetry(() => () => handleOpenCheckpoint(week));
+        });
     },
     [stopTtsIfUsed]
   );
@@ -330,14 +370,21 @@ export default function App() {
     (day: number) => {
       stopTtsIfUsed();
       ttsLoadedRef.current = true;
+      setOfflineDeckRetry(null);
       const seq = ++deckLoadSeqRef.current;
-      void import('@mandarin-studio/shared/deck60/extra').then(({ getMonthCapstone }) => {
-        if (seq !== deckLoadSeqRef.current) return;
-        const capstone = getMonthCapstone(day);
-        if (!capstone) return;
-        setActiveDeckInitialCard(0);
-        setActiveDeck(capstone);
-      });
+      void import('@mandarin-studio/shared/deck60/extra')
+        .then(({ getMonthCapstone }) => {
+          if (seq !== deckLoadSeqRef.current) return;
+          const capstone = getMonthCapstone(day);
+          if (!capstone) return;
+          setActiveDeckInitialCard(0);
+          setActiveDeck(capstone);
+        })
+        .catch(() => {
+          if (seq !== deckLoadSeqRef.current) return;
+          setActiveDeck(null);
+          setOfflineDeckRetry(() => () => handleOpenCapstone(day));
+        });
     },
     [stopTtsIfUsed]
   );
@@ -345,13 +392,20 @@ export default function App() {
   const handleOpenMistakeReview = useCallback(() => {
     stopTtsIfUsed();
     ttsLoadedRef.current = true;
+    setOfflineDeckRetry(null);
     const seq = ++deckLoadSeqRef.current;
     const counts = deckProgress.mistakeCounts;
-    void import('@mandarin-studio/shared/deck60').then(({ buildMistakeReviewDeck }) => {
-      if (seq !== deckLoadSeqRef.current) return;
-      setActiveDeckInitialCard(0);
-      setActiveDeck(buildMistakeReviewDeck(counts, 6));
-    });
+    void import('@mandarin-studio/shared/deck60')
+      .then(({ buildMistakeReviewDeck }) => {
+        if (seq !== deckLoadSeqRef.current) return;
+        setActiveDeckInitialCard(0);
+        setActiveDeck(buildMistakeReviewDeck(counts, 6));
+      })
+      .catch(() => {
+        if (seq !== deckLoadSeqRef.current) return;
+        setActiveDeck(null);
+        setOfflineDeckRetry(() => () => handleOpenMistakeReview());
+      });
   }, [deckProgress.mistakeCounts, stopTtsIfUsed]);
 
   const handleDismissWelcome = useCallback(() => {
@@ -551,6 +605,20 @@ export default function App() {
     return Array.from(out);
   }, [progress]);
 
+  // Calm offline recovery view if a dynamic deck chunk could not be fetched while offline
+  if (offlineDeckRetry) {
+    return (
+      <OfflineChunkFallback
+        onRetry={() => {
+          const retryFn = offlineDeckRetry;
+          setOfflineDeckRetry(null);
+          retryFn();
+        }}
+        onGoHome={handleGoHome}
+      />
+    );
+  }
+
   // Full-screen Zero-Scroll Portrait Card Deck Player
   if (activeDeck) {
     const deckKey =
@@ -562,39 +630,47 @@ export default function App() {
         className="w-full min-h-[100dvh]"
         style={{ backgroundColor: 'var(--theme-bg)', color: 'var(--theme-ink)' }}
       >
-        <Suspense
-          fallback={
-            <div className="portrait-shell portrait-deck-stage flex items-center justify-center">
-              <LoadingPanel label="bài học" />
-            </div>
-          }
-        >
-          <LazyLessonDeckPlayer
-            key={deckKey}
-            deck={activeDeck}
-            titleOverride={activeDeck.day === 0 ? 'Ôn nhanh 2 phút' : undefined}
-            initialCardIndex={activeDeckInitialCard}
-            onCardChange={handleCardChange}
-            onComplete={handleCompleteDeck}
-            onExit={handleExitDeck}
-            onNextDay={
-              hasNextDay
-                ? () => {
-                    stopTtsIfUsed();
-                    const nextDayNum = activeDeck.day + 1;
-                    const seq = ++deckLoadSeqRef.current;
-                    void loadDayDeckSlice(nextDayNum).then((nextDeck) => {
-                      if (seq !== deckLoadSeqRef.current) return;
-                      setActiveDeckInitialCard(0);
-                      setActiveDeck(nextDeck);
-                    });
-                  }
-                : undefined
+        <OfflineChunkBoundary resetKey={deckKey} onGoHome={handleGoHome}>
+          <Suspense
+            fallback={
+              <div className="portrait-shell portrait-deck-stage flex items-center justify-center">
+                <LoadingPanel label="bài học" />
+              </div>
             }
-            onSpeak={handleSpeak}
-            onOpenPrintable={handleOpenPrintable}
-          />
-        </Suspense>
+          >
+            <LazyLessonDeckPlayer
+              key={deckKey}
+              deck={activeDeck}
+              titleOverride={activeDeck.day === 0 ? 'Ôn nhanh 2 phút' : undefined}
+              initialCardIndex={activeDeckInitialCard}
+              onCardChange={handleCardChange}
+              onComplete={handleCompleteDeck}
+              onExit={handleExitDeck}
+              onNextDay={
+                hasNextDay
+                  ? () => {
+                      stopTtsIfUsed();
+                      const nextDayNum = activeDeck.day + 1;
+                      const seq = ++deckLoadSeqRef.current;
+                      void loadDayDeckSlice(nextDayNum)
+                        .then((nextDeck) => {
+                          if (seq !== deckLoadSeqRef.current) return;
+                          setActiveDeckInitialCard(0);
+                          setActiveDeck(nextDeck);
+                        })
+                        .catch(() => {
+                          if (seq !== deckLoadSeqRef.current) return;
+                          setActiveDeck(null);
+                          setOfflineDeckRetry(() => () => handleOpenDay(nextDayNum));
+                        });
+                    }
+                  : undefined
+              }
+              onSpeak={handleSpeak}
+              onOpenPrintable={handleOpenPrintable}
+            />
+          </Suspense>
+        </OfflineChunkBoundary>
       </div>
     );
   }
@@ -638,64 +714,70 @@ export default function App() {
         </header>
 
         <main data-scroll-root="true" className="max-w-5xl mx-auto px-3 sm:px-4 py-4 safe-pb">
-          <Suspense fallback={<LoadingPanel label={PRACTICE_TOOL_TITLES[activeTool]} />}>
-            {activeTool === 'situations' && (
-              <div className="max-w-[460px] mx-auto">
-                <LazySituationsListView
-                  completedSituationDays={completedSituationDays}
-                  onSelectSituation={handleOpenSpecialDeck}
+          <OfflineChunkBoundary
+            resetKey={`tool-${activeTool}`}
+            onGoHome={handleGoHome}
+            compact
+          >
+            <Suspense fallback={<LoadingPanel label={PRACTICE_TOOL_TITLES[activeTool]} />}>
+              {activeTool === 'situations' && (
+                <div className="max-w-[460px] mx-auto">
+                  <LazySituationsListView
+                    completedSituationDays={completedSituationDays}
+                    onSelectSituation={handleOpenSpecialDeck}
+                  />
+                </div>
+              )}
+
+              {activeTool === 'writing' && (
+                <LazyWritingStudio
+                  initialChar={writingChar}
+                  ankiQueue={progress.ankiWritingQueue}
+                  masteredScores={masteredWritingScores}
+                  onUpdateAnkiQueue={setAnkiQueue}
+                  onRecordWritingResult={handleRecordWriting}
+                  onSpeak={handleSpeak}
+                  onJumpToPronunciation={handleJumpToTones}
                 />
-              </div>
-            )}
+              )}
 
-            {activeTool === 'writing' && (
-              <LazyWritingStudio
-                initialChar={writingChar}
-                ankiQueue={progress.ankiWritingQueue}
-                masteredScores={masteredWritingScores}
-                onUpdateAnkiQueue={setAnkiQueue}
-                onRecordWritingResult={handleRecordWriting}
-                onSpeak={handleSpeak}
-                onJumpToPronunciation={handleJumpToTones}
-              />
-            )}
+              {activeTool === 'tones' && (
+                <LazyPronunciationHub
+                  initialSubTab="tones"
+                  hidePinyinTab
+                  initialText={toneInitialText}
+                  tonePairScores={progress.tonePairScores}
+                  onRecordToneResult={handleRecordTone}
+                  onJumpToWriting={handleJumpToWriting}
+                />
+              )}
 
-            {activeTool === 'tones' && (
-              <LazyPronunciationHub
-                initialSubTab="tones"
-                hidePinyinTab
-                initialText={toneInitialText}
-                tonePairScores={progress.tonePairScores}
-                onRecordToneResult={handleRecordTone}
-                onJumpToWriting={handleJumpToWriting}
-              />
-            )}
+              {activeTool === 'listening' && (
+                <LazyListeningLab
+                  weakPairs={weakListeningPairs}
+                  onRecordListeningResult={recordListening}
+                />
+              )}
 
-            {activeTool === 'listening' && (
-              <LazyListeningLab
-                weakPairs={weakListeningPairs}
-                onRecordListeningResult={recordListening}
-              />
-            )}
+              {activeTool === 'pinyin' && (
+                <LazyPinyinStudio
+                  onJumpToWriting={handleJumpToWriting}
+                  onPracticeInToneLab={(syl) => handleJumpToTones(syl)}
+                />
+              )}
 
-            {activeTool === 'pinyin' && (
-              <LazyPinyinStudio
-                onJumpToWriting={handleJumpToWriting}
-                onPracticeInToneLab={(syl) => handleJumpToTones(syl)}
-              />
-            )}
-
-            {activeTool === 'resources' && (
-              <LazyResourcesLibrary
-                ankiChars={progress.ankiWritingQueue}
-                weakChars={weakWritingChars}
-                initialPrintableChars={printablePayload?.chars}
-                initialPrintableTitle={printablePayload?.title}
-                onJumpToWriting={handleJumpToWriting}
-                onJumpToTab={handleResourcesJumpToTab}
-              />
-            )}
-          </Suspense>
+              {activeTool === 'resources' && (
+                <LazyResourcesLibrary
+                  ankiChars={progress.ankiWritingQueue}
+                  weakChars={weakWritingChars}
+                  initialPrintableChars={printablePayload?.chars}
+                  initialPrintableTitle={printablePayload?.title}
+                  onJumpToWriting={handleJumpToWriting}
+                  onJumpToTab={handleResourcesJumpToTab}
+                />
+              )}
+            </Suspense>
+          </OfflineChunkBoundary>
         </main>
       </div>
     );
@@ -725,27 +807,31 @@ export default function App() {
       )}
 
       {activeTab === 'practice' && (
-        <Suspense fallback={<LoadingPanel label="phần luyện thêm" />}>
-          <LazyPracticeHubView
-            situationCount={SITUATION_COUNT}
-            completedSituationCount={completedSituationCount}
-            onSelectTool={handleOpenTool}
-          />
-        </Suspense>
+        <OfflineChunkBoundary resetKey="tab-practice" onGoHome={handleGoHome} compact>
+          <Suspense fallback={<LoadingPanel label="phần luyện thêm" />}>
+            <LazyPracticeHubView
+              situationCount={SITUATION_COUNT}
+              completedSituationCount={completedSituationCount}
+              onSelectTool={handleOpenTool}
+            />
+          </Suspense>
+        </OfflineChunkBoundary>
       )}
 
       {activeTab === 'profile' && (
-        <Suspense fallback={<LoadingPanel label="tài khoản" />}>
-          <LazyProfileAccountView
-            completedDaysCount={deckProgress.completedDays.length}
-            avgWritingScore={avgWritingScore}
-            avgPronunciationScore={avgPronunciationScore}
-            mistakeItems={topMistakes}
-            studyDays={currentWeekStudyDays}
-            onStartMistakeReview={topMistakes.length > 0 ? handleOpenMistakeReview : undefined}
-            onSpeak={handleSpeak}
-          />
-        </Suspense>
+        <OfflineChunkBoundary resetKey="tab-profile" onGoHome={handleGoHome} compact>
+          <Suspense fallback={<LoadingPanel label="tài khoản" />}>
+            <LazyProfileAccountView
+              completedDaysCount={deckProgress.completedDays.length}
+              avgWritingScore={avgWritingScore}
+              avgPronunciationScore={avgPronunciationScore}
+              mistakeItems={topMistakes}
+              studyDays={currentWeekStudyDays}
+              onStartMistakeReview={topMistakes.length > 0 ? handleOpenMistakeReview : undefined}
+              onSpeak={handleSpeak}
+            />
+          </Suspense>
+        </OfflineChunkBoundary>
       )}
     </MobileShell>
   );

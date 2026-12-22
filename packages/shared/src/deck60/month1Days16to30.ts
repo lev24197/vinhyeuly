@@ -401,6 +401,19 @@ export const MONTH1_DAYS_16_TO_30: readonly DayDeck[] = [
         ],
       },
       {
+        id: 'd18-t5',
+        stage: 'theory',
+        kind: 'theory',
+        badge: '4 buổi trong ngày',
+        heading: '4 buổi: 早上 · 中午 · 下午 · 晚上',
+        body: '4 buổi trong ngày: 早上 (sáng), 中午 (trưa), 下午 (chiều), 晚上 (tối) — luôn đặt sau Ngày và trước Giờ!',
+        illustrationId: 'time-morning-evening',
+        miniExamples: [
+          { hanzi: '早上好', pinyin: 'zǎoshang hǎo', meaning: 'Chào buổi sáng' },
+          { hanzi: '下午三点', pinyin: 'xiàwǔ sān diǎn', meaning: '3 giờ chiều' },
+        ],
+      },
+      {
         id: 'd18-bridge',
         stage: 'practice',
         kind: 'bridge',

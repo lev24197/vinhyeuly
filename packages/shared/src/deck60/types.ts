@@ -80,7 +80,13 @@ export type CardIllustrationId =
   | 'location-zhe-na-nar'
   | 'transport-bus-subway-walk'
   | 'comparison-bi-geng'
-  | 'frequency-always-never';
+  | 'frequency-always-never'
+  // Wave 16 Milestone 80/80 Daily-Life & Numbers SVGs (76..80)
+  | 'delivery-package-door'
+  | 'sightseeing-ticket-photo'
+  | 'park-tea-hobby-chat'
+  | 'phone-number-digits'
+  | 'time-morning-evening';
 
 export type LessonCard =
   | {

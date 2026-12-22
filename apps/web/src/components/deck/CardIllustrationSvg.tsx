@@ -84,6 +84,11 @@ const ILLUSTRATION_LABELS: Record<CardIllustrationId, string> = {
   'transport-bus-subway-walk': '3 cách đi lại phổ biến: tàu điện 坐地铁, bắt xe 打车, đi bộ 走路',
   'comparison-bi-geng': '3 mức so sánh hơn: cơ bản 比, hơn chút 一点 và hơn nhiều 得多',
   'frequency-always-never': 'Thang tần suất hành động từ luôn luôn 总是 đến chưa bao giờ 从来不',
+  'delivery-package-door': '3 câu nhận đồ giao và bưu kiện: đặt đồ ăn, bưu kiện, để trước cửa',
+  'sightseeing-ticket-photo': 'Đi tham quan tự tin: hỏi giá vé, giờ đóng cửa và nhờ chụp ảnh',
+  'park-tea-hobby-chat': 'Trò chuyện nhẹ nhàng ở quán trà và công viên: hỏi sở thích, uống trà, đi dạo',
+  'phone-number-digits': 'Mẹo đọc số 1 là yāo trong số phòng, số điện thoại và 2 số khẩn cấp 110, 120',
+  'time-morning-evening': '4 buổi trong ngày: buổi sáng 早上, buổi trưa 中午, buổi chiều 下午 và buổi tối 晚上',
 };
 
 function makeSpeakProps(
@@ -4039,6 +4044,413 @@ function renderMonth2Svg(
                 {row.pct}
               </text>
               {onSpeak && renderSpeakerCue(278, 10, row.color)}
+            </g>
+          ))}
+        </g>
+      );
+
+    case 'delivery-package-door':
+      return (
+        <g>
+          <text x="160" y="21" textAnchor="middle" fontSize="10.2" fontWeight="800" fill="var(--theme-accent)">
+            3 câu nhận đồ giao &amp; bưu kiện (chạm từng ô để nghe)
+          </text>
+
+          {[
+            {
+              zh: '点外卖',
+              py: 'diǎn wàimài',
+              vi: 'Đặt đồ ăn giao',
+              speak: '点外卖',
+              color: 'var(--theme-accent)',
+              fill: 'var(--theme-accent-soft)',
+              icon: 'bag' as const,
+              x: 11,
+            },
+            {
+              zh: '快递',
+              py: 'kuàidì',
+              vi: 'Bưu kiện giao tới',
+              speak: '我的快递到了',
+              color: 'var(--tone-4)',
+              fill: 'var(--theme-surface)',
+              icon: 'box' as const,
+              x: 113,
+            },
+            {
+              zh: '放门口',
+              py: 'fàng ménkǒu',
+              vi: 'Để trước cửa nhé',
+              speak: '放门口就行',
+              color: 'var(--theme-success)',
+              fill: 'var(--theme-success-soft)',
+              icon: 'door' as const,
+              x: 215,
+            },
+          ].map((item) => (
+            <g
+              key={item.zh}
+              transform={`translate(${item.x}, 31)`}
+              {...makeSpeakProps(onSpeak, item.speak, `Nghe câu giao hàng ${item.vi}: ${item.speak}`)}
+            >
+              <rect width="94" height="106" rx="11" fill={item.fill} stroke={item.color} strokeWidth="1.4" />
+              {onSpeak && renderSpeakerCue(81, 8, item.color)}
+
+              {item.icon === 'bag' && (
+                <g stroke={item.color} strokeWidth="1.6" fill="var(--theme-surface)" strokeLinejoin="round">
+                  <path d="M 42 21 C 42 15, 52 15, 52 21" fill="none" />
+                  <rect x="37" y="21" width="20" height="16" rx="3" />
+                </g>
+              )}
+              {item.icon === 'box' && (
+                <g stroke={item.color} strokeWidth="1.6" fill="var(--theme-surface-subtle)" strokeLinejoin="round">
+                  <rect x="36" y="18" width="22" height="19" rx="3" />
+                  <line x1="36" y1="24" x2="58" y2="24" />
+                  <line x1="47" y1="18" x2="47" y2="24" />
+                </g>
+              )}
+              {item.icon === 'door' && (
+                <g stroke={item.color} strokeWidth="1.6" fill="var(--theme-surface)">
+                  <rect x="39" y="16" width="16" height="21" rx="2" />
+                  <circle cx="51" cy="27" r="1.5" fill={item.color} stroke="none" />
+                </g>
+              )}
+
+              <text x="47" y="60" textAnchor="middle" fontSize="16.5" fontWeight="800" className="font-hanzi" fill="var(--theme-ink)">
+                {item.zh}
+              </text>
+              <text x="47" y="77" textAnchor="middle" fontSize="9.4" fontWeight="700" fill={item.color}>
+                {item.py}
+              </text>
+              <text x="47" y="95" textAnchor="middle" fontSize="9.2" fontWeight="700" fill="var(--theme-muted-ink)">
+                {item.vi}
+              </text>
+            </g>
+          ))}
+        </g>
+      );
+
+    case 'sightseeing-ticket-photo':
+      return (
+        <g>
+          <text x="160" y="21" textAnchor="middle" fontSize="10.2" fontWeight="800" fill="var(--theme-accent)">
+            Đi tham quan tự tin: Vé · Giờ đóng cửa · Chụp ảnh
+          </text>
+
+          {[
+            {
+              zh: '门票',
+              py: 'ménpiào',
+              vi: 'Vé vào cửa?',
+              speak: '门票多少钱',
+              color: 'var(--theme-accent)',
+              fill: 'var(--theme-accent-soft)',
+              icon: 'ticket' as const,
+              x: 11,
+            },
+            {
+              zh: '几点关门',
+              py: 'jǐ diǎn guānmén',
+              vi: 'Mấy giờ đóng?',
+              speak: '几点关门',
+              color: 'var(--tone-4)',
+              fill: 'var(--theme-surface)',
+              icon: 'clock' as const,
+              x: 113,
+            },
+            {
+              zh: '拍张照',
+              py: 'pāi zhāng zhào',
+              vi: 'Chụp giúp 1 tấm',
+              speak: '帮我拍张照',
+              color: 'var(--theme-success)',
+              fill: 'var(--theme-success-soft)',
+              icon: 'camera' as const,
+              x: 215,
+            },
+          ].map((item) => (
+            <g
+              key={item.zh}
+              transform={`translate(${item.x}, 31)`}
+              {...makeSpeakProps(onSpeak, item.speak, `Nghe câu tham quan ${item.vi}: ${item.speak}`)}
+            >
+              <rect width="94" height="106" rx="11" fill={item.fill} stroke={item.color} strokeWidth="1.4" />
+              {onSpeak && renderSpeakerCue(81, 8, item.color)}
+
+              {item.icon === 'ticket' && (
+                <g stroke={item.color} strokeWidth="1.5" fill="var(--theme-surface)">
+                  <rect x="34" y="19" width="26" height="15" rx="3" />
+                  <line x1="51" y1="19" x2="51" y2="34" strokeDasharray="2 2" />
+                </g>
+              )}
+              {item.icon === 'clock' && (
+                <g stroke={item.color} strokeWidth="1.6" fill="var(--theme-surface-subtle)">
+                  <circle cx="47" cy="26" r="9.5" />
+                  <line x1="47" y1="26" x2="47" y2="20" strokeLinecap="round" />
+                  <line x1="47" y1="26" x2="52" y2="28" strokeLinecap="round" />
+                </g>
+              )}
+              {item.icon === 'camera' && (
+                <g stroke={item.color} strokeWidth="1.5" fill="var(--theme-surface)">
+                  <path d="M 41 20 L 43 17 L 51 17 L 53 20 Z" strokeLinejoin="round" />
+                  <rect x="35" y="20" width="24" height="15" rx="3" />
+                  <circle cx="47" cy="27.5" r="4" fill="var(--theme-success-soft)" />
+                </g>
+              )}
+
+              <text x="47" y="59" textAnchor="middle" fontSize={item.zh.length > 3 ? '15' : '17'} fontWeight="800" className="font-hanzi" fill="var(--theme-ink)">
+                {item.zh}
+              </text>
+              <text x="47" y="76" textAnchor="middle" fontSize="9.1" fontWeight="700" fill={item.color}>
+                {item.py}
+              </text>
+              <text x="47" y="94" textAnchor="middle" fontSize="9.2" fontWeight="700" fill="var(--theme-muted-ink)">
+                {item.vi}
+              </text>
+            </g>
+          ))}
+        </g>
+      );
+
+    case 'park-tea-hobby-chat':
+      return (
+        <g>
+          <text x="160" y="21" textAnchor="middle" fontSize="10.2" fontWeight="800" fill="var(--theme-accent)">
+            Trò chuyện nhẹ nhàng ở quán trà &amp; công viên
+          </text>
+
+          {[
+            {
+              zh: '喜欢什么',
+              py: 'xǐhuan shénme',
+              vi: 'Hay thích làm gì?',
+              speak: '你平时喜欢做什么',
+              color: 'var(--tone-4)',
+              fill: 'var(--theme-surface)',
+              icon: 'chat' as const,
+              x: 11,
+            },
+            {
+              zh: '喝茶',
+              py: 'hē chá',
+              vi: 'Uống trà trò chuyện',
+              speak: '你喜欢喝茶吗',
+              color: 'var(--theme-accent)',
+              fill: 'var(--theme-accent-soft)',
+              icon: 'tea' as const,
+              x: 113,
+            },
+            {
+              zh: '去散步',
+              py: 'qù sànbù',
+              vi: 'Đi dạo công viên',
+              speak: '周末去公园散步',
+              color: 'var(--theme-success)',
+              fill: 'var(--theme-success-soft)',
+              icon: 'tree' as const,
+              x: 215,
+            },
+          ].map((item) => (
+            <g
+              key={item.zh}
+              transform={`translate(${item.x}, 31)`}
+              {...makeSpeakProps(onSpeak, item.speak, `Nghe câu trò chuyện ${item.vi}: ${item.speak}`)}
+            >
+              <rect width="94" height="106" rx="11" fill={item.fill} stroke={item.color} strokeWidth="1.4" />
+              {onSpeak && renderSpeakerCue(81, 8, item.color)}
+
+              {item.icon === 'chat' && (
+                <g stroke={item.color} strokeWidth="1.5" fill="var(--theme-surface-subtle)">
+                  <rect x="35" y="17" width="24" height="15" rx="6" />
+                  <circle cx="43" cy="24.5" r="1.4" fill={item.color} stroke="none" />
+                  <circle cx="47" cy="24.5" r="1.4" fill={item.color} stroke="none" />
+                  <circle cx="51" cy="24.5" r="1.4" fill={item.color} stroke="none" />
+                </g>
+              )}
+              {item.icon === 'tea' && (
+                <g stroke={item.color} strokeWidth="1.5" fill="var(--theme-surface)">
+                  <path d="M 43 19 Q 43 16 45 15 M 49 19 Q 49 16 51 15" fill="none" strokeLinecap="round" />
+                  <rect x="38" y="22" width="15" height="13" rx="3" />
+                  <path d="M 53 25 C 58 25, 58 31, 53 31" fill="none" />
+                </g>
+              )}
+              {item.icon === 'tree' && (
+                <g stroke={item.color} strokeWidth="1.5">
+                  <circle cx="47" cy="22" r="8" fill="var(--theme-surface)" />
+                  <line x1="47" y1="30" x2="47" y2="37" strokeWidth="2.4" strokeLinecap="round" />
+                </g>
+              )}
+
+              <text x="47" y="59" textAnchor="middle" fontSize={item.zh.length > 3 ? '15' : '17.5'} fontWeight="800" className="font-hanzi" fill="var(--theme-ink)">
+                {item.zh}
+              </text>
+              <text x="47" y="76" textAnchor="middle" fontSize="9.2" fontWeight="700" fill={item.color}>
+                {item.py}
+              </text>
+              <text x="47" y="94" textAnchor="middle" fontSize="9.1" fontWeight="700" fill="var(--theme-muted-ink)">
+                {item.vi}
+              </text>
+            </g>
+          ))}
+        </g>
+      );
+
+    case 'phone-number-digits':
+      return (
+        <g>
+          {/* Left: 1 -> yāo rule (tap -> 房间幺零八) */}
+          <g {...makeSpeakProps(onSpeak, '房间幺零八', 'Nghe đọc số phòng 108 là yāo líng bā')}>
+            <rect x="12" y="10" width="144" height="128" rx="12" fill="var(--theme-accent-soft)" stroke="var(--theme-accent)" strokeWidth="1.5" />
+            {onSpeak && renderSpeakerCue(143, 16, 'var(--theme-accent)')}
+            <text x="78" y="29" textAnchor="middle" fontSize="9.6" fontWeight="800" fill="var(--theme-accent)">
+              Mẹo đọc số 1 đặc biệt
+            </text>
+            <rect x="24" y="37" width="120" height="40" rx="10" fill="var(--theme-surface)" stroke="var(--theme-accent)" strokeWidth="1.2" />
+            <text x="84" y="56" textAnchor="middle" fontSize="14.5" fontWeight="800" className="font-hanzi" fill="var(--theme-accent)">
+              1 → yāo (幺)
+            </text>
+            <text x="84" y="70" textAnchor="middle" fontSize="8.8" fontWeight="700" fill="var(--theme-ink)">
+              Số phòng · Điện thoại
+            </text>
+            <text x="84" y="98" textAnchor="middle" fontSize="15.5" fontWeight="800" className="font-hanzi" fill="var(--theme-ink)">
+              房间 108
+            </text>
+            <text x="84" y="113" textAnchor="middle" fontSize="10" fontWeight="700" fill="var(--theme-accent)">
+              yāo líng bā
+            </text>
+            <text x="84" y="128" textAnchor="middle" fontSize="8.6" fill="var(--theme-muted-ink)">
+              Tránh nhầm 1 (yī) với 7 (qī)!
+            </text>
+          </g>
+
+          {/* Right: Emergency digits 110 & 120 (tap -> 幺幺零，幺二零) */}
+          <g {...makeSpeakProps(onSpeak, '幺幺零，幺二零', 'Nghe hai số khẩn cấp 110 và 120')}>
+            <rect x="164" y="10" width="144" height="128" rx="12" fill="var(--theme-surface)" stroke="var(--tone-4)" strokeWidth="1.4" />
+            {onSpeak && renderSpeakerCue(295, 16, 'var(--tone-4)')}
+            <text x="230" y="29" textAnchor="middle" fontSize="9.6" fontWeight="800" fill="var(--tone-4)">
+              2 số khẩn cấp cần biết
+            </text>
+
+            <rect x="176" y="40" width="120" height="38" rx="9" fill="var(--theme-surface-subtle)" />
+            <text x="200" y="64" textAnchor="middle" fontSize="15" fontWeight="800" fill="var(--tone-4)">
+              110
+            </text>
+            <text x="256" y="55" textAnchor="middle" fontSize="10" fontWeight="800" fill="var(--theme-ink)">
+              Cảnh sát
+            </text>
+            <text x="256" y="70" textAnchor="middle" fontSize="8.8" fontWeight="700" fill="var(--theme-muted-ink)">
+              yāo yāo líng
+            </text>
+
+            <rect x="176" y="86" width="120" height="38" rx="9" fill="var(--theme-success-soft)" />
+            <text x="200" y="110" textAnchor="middle" fontSize="15" fontWeight="800" fill="var(--theme-success)">
+              120
+            </text>
+            <text x="256" y="101" textAnchor="middle" fontSize="10" fontWeight="800" fill="var(--theme-ink)">
+              Cấp cứu
+            </text>
+            <text x="256" y="116" textAnchor="middle" fontSize="8.8" fontWeight="700" fill="var(--theme-success)">
+              yāo èr líng
+            </text>
+          </g>
+        </g>
+      );
+
+    case 'time-morning-evening':
+      return (
+        <g>
+          {[
+            {
+              zh: '早上',
+              py: 'zǎoshang',
+              vi: 'Buổi sáng (6–9h)',
+              speak: '早上好',
+              color: 'var(--theme-warning)',
+              fill: 'var(--theme-warning-soft)',
+              icon: 'morning' as const,
+              x: 12,
+              y: 10,
+            },
+            {
+              zh: '中午',
+              py: 'zhōngwǔ',
+              vi: 'Buổi trưa (11–13h)',
+              speak: '中午好',
+              color: 'var(--theme-accent)',
+              fill: 'var(--theme-surface)',
+              icon: 'noon' as const,
+              x: 164,
+              y: 10,
+            },
+            {
+              zh: '下午',
+              py: 'xiàwǔ',
+              vi: 'Buổi chiều (14–18h)',
+              speak: '下午好',
+              color: 'var(--tone-4)',
+              fill: 'var(--theme-surface)',
+              icon: 'afternoon' as const,
+              x: 12,
+              y: 78,
+            },
+            {
+              zh: '晚上',
+              py: 'wǎnshang',
+              vi: 'Buổi tối (19–23h)',
+              speak: '晚上好',
+              color: 'var(--theme-success)',
+              fill: 'var(--theme-success-soft)',
+              icon: 'evening' as const,
+              x: 164,
+              y: 78,
+            },
+          ].map((t) => (
+            <g
+              key={t.zh}
+              transform={`translate(${t.x}, ${t.y})`}
+              {...makeSpeakProps(onSpeak, t.speak, `Nghe chào ${t.vi}: ${t.speak}`)}
+            >
+              <rect width="144" height="60" rx="11" fill={t.fill} stroke={t.color} strokeWidth="1.4" />
+              {onSpeak && renderSpeakerCue(131, 8, t.color)}
+
+              {t.icon === 'morning' && (
+                <g stroke={t.color} strokeWidth="1.7" strokeLinecap="round">
+                  <line x1="16" y1="36" x2="40" y2="36" />
+                  <path d="M 20 36 A 8 8 0 0 1 36 36" fill="var(--theme-surface)" />
+                  <line x1="28" y1="21" x2="28" y2="24" />
+                </g>
+              )}
+              {t.icon === 'noon' && (
+                <g stroke={t.color} strokeWidth="1.7" strokeLinecap="round">
+                  <circle cx="28" cy="30" r="6.5" fill="var(--theme-accent-soft)" />
+                  <line x1="28" y1="18" x2="28" y2="21" />
+                  <line x1="28" y1="39" x2="28" y2="42" />
+                  <line x1="16" y1="30" x2="19" y2="30" />
+                  <line x1="37" y1="30" x2="40" y2="30" />
+                </g>
+              )}
+              {t.icon === 'afternoon' && (
+                <g stroke={t.color} strokeWidth="1.7" strokeLinecap="round">
+                  <circle cx="24" cy="27" r="6" fill="var(--theme-surface-subtle)" />
+                  <path d="M 22 36 Q 22 30 28 30 Q 30 27 35 28 Q 40 29 39 36 Z" fill="var(--theme-surface)" />
+                </g>
+              )}
+              {t.icon === 'evening' && (
+                <g>
+                  <path d="M 32 21 A 9 9 0 1 0 36 35 A 7 7 0 1 1 32 21 Z" fill={t.color} />
+                  <circle cx="37" cy="23" r="1.6" fill={t.color} />
+                </g>
+              )}
+
+              <text x="50" y="27" fontSize="15.5" fontWeight="800" className="font-hanzi" fill="var(--theme-ink)">
+                {t.zh}
+              </text>
+              <text x="50" y="41" fontSize="9.4" fontWeight="700" fill={t.color}>
+                {t.py}
+              </text>
+              <text x="50" y="53" fontSize="8.8" fill="var(--theme-muted-ink)">
+                {t.vi}
+              </text>
             </g>
           ))}
         </g>

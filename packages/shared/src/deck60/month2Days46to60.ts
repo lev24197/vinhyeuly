@@ -613,7 +613,7 @@ export const MONTH2_DAYS_46_TO_60: readonly DayDeck[] = [
         stage: 'theory',
         kind: 'theory',
         badge: 'Mức độ thường xuyên',
-        heading: 'Thang tần suất: 总是 · 常常 · 很少 · 从来不',
+        heading: 'Tần suất: 总是 · 常常 · 很少 · 从来不',
         body: 'Đặt trước động từ: 总是 (100% luôn luôn), 常常 (thường xuyên), 很少 (ít khi), 从来不 (0% chưa bao giờ)!',
         tip: '从来不 luôn đi cùng 不/没 ở phía sau: 我从来不喝咖啡.',
         illustrationId: 'frequency-always-never',

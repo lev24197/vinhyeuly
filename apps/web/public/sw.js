@@ -1,4 +1,4 @@
-const CACHE_NAME = 'hoc-tieng-trung-v3-12-0';
+const CACHE_NAME = 'hoc-tieng-trung-v3-13-0';
 const PRECACHE_URLS = ['./', './index.html', './manifest.webmanifest', './icon.svg'];
 
 function isImmutableHashedAsset(pathname) {
@@ -54,6 +54,49 @@ self.addEventListener('activate', (event) => {
         )
       )
       .then(() => self.clients.claim())
+  );
+});
+
+self.addEventListener('message', (event) => {
+  const data = event.data;
+  if (!data || data.type !== 'WARM_CORE_ASSETS' || !Array.isArray(data.urls)) {
+    return;
+  }
+
+  const validUrls = [];
+  const seen = new Set();
+  for (const rawUrl of data.urls) {
+    if (typeof rawUrl !== 'string' || validUrls.length >= 40) continue;
+    try {
+      const parsed = new URL(rawUrl, self.location.href);
+      if (
+        parsed.origin === self.location.origin &&
+        isImmutableHashedAsset(parsed.pathname) &&
+        !seen.has(parsed.href)
+      ) {
+        seen.add(parsed.href);
+        validUrls.push(parsed.href);
+      }
+    } catch {
+      // Ignore invalid URL entries
+    }
+  }
+
+  if (validUrls.length === 0) return;
+
+  event.waitUntil(
+    caches.open(CACHE_NAME).then((cache) =>
+      Promise.allSettled(
+        validUrls.map(async (assetUrl) => {
+          const existing = await cache.match(assetUrl);
+          if (existing) return;
+          const res = await fetch(assetUrl, { cache: 'force-cache' }).catch(() => null);
+          if (res && res.status === 200 && res.type === 'basic') {
+            await cache.put(assetUrl, res);
+          }
+        })
+      )
+    )
   );
 });
 

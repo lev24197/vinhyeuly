@@ -2337,7 +2337,7 @@ export const REAL_LIFE_SITUATIONS: readonly DayDeck[] = [
           'Dặn để ngay trước cửa hay lễ tân bằng 放门口就行',
           'Nhờ gọi khi tới và cảm ơn ấm áp với 辛苦了',
         ],
-        illustrationId: 'coffee-phone-wechat',
+        illustrationId: 'delivery-package-door',
       },
       {
         id: 's117-t1',
@@ -2347,7 +2347,7 @@ export const REAL_LIFE_SITUATIONS: readonly DayDeck[] = [
         heading: 'Phân biệt 外卖 (đồ ăn) và 快递 (bưu kiện)',
         body: 'Đặt đồ ăn giao tới là 点外卖, bưu kiện là 快递. Hỏi lễ tân: 我的快递到了吗？ (Đơn của tôi tới chưa?).',
         tip: '外卖 là đồ ăn giao tới; 快递 là bưu kiện giao hàng.',
-        illustrationId: 'coffee-phone-wechat',
+        illustrationId: 'delivery-package-door',
         audioSample: {
           hanzi: '我点了外卖',
           pinyin: 'wǒ diǎn le wàimài',
@@ -2362,7 +2362,7 @@ export const REAL_LIFE_SITUATIONS: readonly DayDeck[] = [
         badge: 'Dặn chỗ để đồ',
         heading: 'Nhờ để trước cửa: 放门口就行',
         body: 'Đang bận không ra mở cửa ngay được? Chỉ cần nói 放门口就行 (Để trước cửa là được) hoặc 放前台就行 (Để ở lễ tân là được).',
-        illustrationId: 'location-zhe-na-nar',
+        illustrationId: 'delivery-package-door',
         miniExamples: [
           { hanzi: '放门口就行', pinyin: 'fàng ménkǒu jiù xíng', meaning: 'Để trước cửa là được' },
           { hanzi: '放前台就行', pinyin: 'fàng qiántái jiù xíng', meaning: 'Để ở lễ tân là được' },
@@ -2480,7 +2480,7 @@ export const REAL_LIFE_SITUATIONS: readonly DayDeck[] = [
           'Hỏi giá vé vào cổng bằng 门票多少钱',
           'Xin phép chụp ảnh lịch sự với 这里可以拍照吗',
         ],
-        illustrationId: 'time-clock-half-quarter',
+        illustrationId: 'sightseeing-ticket-photo',
       },
       {
         id: 's118-t1',
@@ -2503,7 +2503,7 @@ export const REAL_LIFE_SITUATIONS: readonly DayDeck[] = [
         heading: 'Hỏi giá vé vào cổng: 门票多少钱？',
         body: 'Hỏi giá vé vào cổng: 请问，门票多少钱？. Đi cùng người lớn tuổi nhớ hỏi thêm 有老人票吗？ (Có vé giảm giá không?).',
         tip: '门票 (ménpiào) là vé vào cổng khu tham quan hay bảo tàng.',
-        illustrationId: 'numbers-money-kuai',
+        illustrationId: 'sightseeing-ticket-photo',
         audioSample: {
           hanzi: '门票多少钱？',
           pinyin: 'ménpiào duōshao qián?',
@@ -2519,7 +2519,7 @@ export const REAL_LIFE_SITUATIONS: readonly DayDeck[] = [
         heading: 'Hỏi trước khi chụp: 这里可以拍照吗？',
         body: 'Ở bảo tàng hay đền chùa, nhớ hỏi trước 这里可以拍照吗？ (Ở đây chụp ảnh được không?) cho lịch sự nhé!',
         tip: 'Muốn nhờ chụp hộ cả nhà thì nói 请帮我们拍张照.',
-        illustrationId: 'modal-hui-neng-keyi',
+        illustrationId: 'sightseeing-ticket-photo',
         audioSample: {
           hanzi: '这里可以拍照吗？',
           pinyin: 'zhèlǐ kěyǐ pāizhào ma?',
@@ -2623,7 +2623,7 @@ export const REAL_LIFE_SITUATIONS: readonly DayDeck[] = [
           'Kể hoạt động quen thuộc: uống trà, đi dạo, chơi thể thao',
           'Mở lời khen thời tiết đẹp và rủ cùng đi dạo',
         ],
-        illustrationId: 'hobbies-sports-play',
+        illustrationId: 'park-tea-hobby-chat',
       },
       {
         id: 's119-t1',
@@ -2633,7 +2633,7 @@ export const REAL_LIFE_SITUATIONS: readonly DayDeck[] = [
         heading: 'Hỏi khéo: 你平时喜欢做什么？',
         body: 'Bắt chuyện ở công viên hay quán trà thật nhẹ nhàng: 你平时喜欢做什么？ (Bình thường bạn thích làm gì?).',
         tip: '平时 (píngshí) nghĩa là "bình thường / ngày thường".',
-        illustrationId: 'hobbies-sports-play',
+        illustrationId: 'park-tea-hobby-chat',
         audioSample: {
           hanzi: '你喜欢喝茶吗？',
           pinyin: 'nǐ xǐhuan hē chá ma?',
