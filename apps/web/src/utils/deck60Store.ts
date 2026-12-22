@@ -11,12 +11,104 @@ import { STUDY_BACKUP_RESTORED_EVENT } from './studyBackup';
 import {
   ACCOUNT_SCOPE_CHANGE_EVENT,
   HZS_STORAGE_KEYS,
+  readStorageBoolean,
   readStorageJson,
+  removeStorageKey,
+  writeStorageBoolean,
   writeStorageJson,
 } from './studyStorage';
 
 export const DECK60_STORAGE_KEY = HZS_STORAGE_KEYS.DECK60;
+export const DECK60_BOOKMARK_STORAGE_KEY = HZS_STORAGE_KEYS.BOOKMARK;
 export const DECK60_CHANGE_EVENT = 'hzs:deck60-change';
+export const DECK60_BOOKMARK_CHANGE_EVENT = 'hzs:bookmark-change';
+
+export interface LessonBookmark {
+  day: number;
+  cardIndex: number;
+  totalCards: number;
+  updatedAt: number;
+}
+
+export function loadLessonBookmark(): LessonBookmark | null {
+  const raw = readStorageJson<unknown>(DECK60_BOOKMARK_STORAGE_KEY, null);
+  if (!raw || typeof raw !== 'object') return null;
+  const obj = raw as Record<string, unknown>;
+  const day = typeof obj.day === 'number' && Number.isInteger(obj.day) ? obj.day : 0;
+  const cardIndex =
+    typeof obj.cardIndex === 'number' && Number.isInteger(obj.cardIndex) ? obj.cardIndex : 0;
+  const totalCards =
+    typeof obj.totalCards === 'number' && Number.isInteger(obj.totalCards) ? obj.totalCards : 0;
+  if (day < 1 || day > 60 || cardIndex <= 0) return null;
+  return {
+    day,
+    cardIndex,
+    totalCards: Math.max(cardIndex + 1, totalCards),
+    updatedAt: typeof obj.updatedAt === 'number' && Number.isFinite(obj.updatedAt) ? obj.updatedAt : Date.now(),
+  };
+}
+
+export function saveLessonBookmark(
+  day: number,
+  cardIndex: number,
+  totalCards = 0
+): LessonBookmark | null {
+  if (!Number.isInteger(day) || day < 1 || day > 60 || !Number.isInteger(cardIndex) || cardIndex <= 0) {
+    return null;
+  }
+  const bookmark: LessonBookmark = {
+    day,
+    cardIndex,
+    totalCards: Math.max(cardIndex + 1, Math.round(totalCards)),
+    updatedAt: Date.now(),
+  };
+  writeStorageJson(DECK60_BOOKMARK_STORAGE_KEY, bookmark);
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent(DECK60_BOOKMARK_CHANGE_EVENT));
+  }
+  return bookmark;
+}
+
+export function clearLessonBookmark(): void {
+  removeStorageKey(DECK60_BOOKMARK_STORAGE_KEY);
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent(DECK60_BOOKMARK_CHANGE_EVENT));
+  }
+}
+
+export function loadWelcomeDismissed(): boolean {
+  return readStorageBoolean(HZS_STORAGE_KEYS.WELCOME_DISMISSED, false);
+}
+
+export function saveWelcomeDismissed(dismissed: boolean): void {
+  writeStorageBoolean(HZS_STORAGE_KEYS.WELCOME_DISMISSED, dismissed);
+}
+
+export function loadCompletedSituationDays(): number[] {
+  const raw = readStorageJson<unknown>(HZS_STORAGE_KEYS.EXTRA_DONE, []);
+  if (!Array.isArray(raw)) return [];
+  const valid = new Set<number>();
+  for (const item of raw) {
+    if (typeof item === 'number' && Number.isInteger(item) && item >= 101 && item <= 299) {
+      valid.add(item);
+    }
+  }
+  return Array.from(valid).sort((a, b) => a - b);
+}
+
+export function markSituationDayCompleted(day: number): number[] {
+  if (!Number.isInteger(day) || day < 101 || day > 299) {
+    return loadCompletedSituationDays();
+  }
+  const set = new Set<number>(loadCompletedSituationDays());
+  set.add(day);
+  const next = Array.from(set).sort((a, b) => a - b);
+  writeStorageJson(HZS_STORAGE_KEYS.EXTRA_DONE, next);
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent(DECK60_CHANGE_EVENT));
+  }
+  return next;
+}
 
 export function loadDeck60Progress(): Deck60Progress {
   const raw = readStorageJson<unknown>(DECK60_STORAGE_KEY, null);
@@ -41,23 +133,36 @@ export function updateDeck60Progress(
 }
 
 export function resetDeck60Progress(): Deck60Progress {
+  clearLessonBookmark();
+  removeStorageKey(HZS_STORAGE_KEYS.EXTRA_DONE);
   return saveDeck60Progress(createEmptyDeck60Progress());
 }
 
 export function useDeck60Progress() {
   const [deckProgress, setDeckProgress] = useState<Deck60Progress>(() => loadDeck60Progress());
+  const [bookmark, setBookmark] = useState<LessonBookmark | null>(() => loadLessonBookmark());
+  const [completedSituationDays, setCompletedSituationDays] = useState<number[]>(() =>
+    loadCompletedSituationDays()
+  );
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
     const sync = () => {
       setDeckProgress(loadDeck60Progress());
+      setBookmark(loadLessonBookmark());
+      setCompletedSituationDays(loadCompletedSituationDays());
+    };
+    const syncBookmark = () => {
+      setBookmark(loadLessonBookmark());
     };
     window.addEventListener(DECK60_CHANGE_EVENT, sync);
+    window.addEventListener(DECK60_BOOKMARK_CHANGE_EVENT, syncBookmark);
     window.addEventListener(STUDY_BACKUP_RESTORED_EVENT, sync);
     window.addEventListener(ACCOUNT_SCOPE_CHANGE_EVENT, sync);
     window.addEventListener('storage', sync);
     return () => {
       window.removeEventListener(DECK60_CHANGE_EVENT, sync);
+      window.removeEventListener(DECK60_BOOKMARK_CHANGE_EVENT, syncBookmark);
       window.removeEventListener(STUDY_BACKUP_RESTORED_EVENT, sync);
       window.removeEventListener(ACCOUNT_SCOPE_CHANGE_EVENT, sync);
       window.removeEventListener('storage', sync);
@@ -66,6 +171,24 @@ export function useDeck60Progress() {
 
   const completeDay = useCallback((result: DayDeckCompletionResult) => {
     setDeckProgress(updateDeck60Progress((prev) => completeDayDeck(prev, result)));
+    if (result.day >= 101 && result.day <= 299) {
+      setCompletedSituationDays(markSituationDayCompleted(result.day));
+    }
+    const currentBm = loadLessonBookmark();
+    if (currentBm && currentBm.day === result.day) {
+      clearLessonBookmark();
+      setBookmark(null);
+    }
+  }, []);
+
+  const setLessonBookmark = useCallback((day: number, cardIndex: number, totalCards = 0) => {
+    const saved = saveLessonBookmark(day, cardIndex, totalCards);
+    if (saved) setBookmark(saved);
+  }, []);
+
+  const clearBookmark = useCallback(() => {
+    clearLessonBookmark();
+    setBookmark(null);
   }, []);
 
   const recordMistake = useCallback((tag: string, delta = 1) => {
@@ -104,10 +227,18 @@ export function useDeck60Progress() {
 
   return {
     deckProgress,
+    bookmark,
+    completedSituationDays,
     completeDay,
+    setLessonBookmark,
+    clearBookmark,
     recordMistake,
     recordWritingBest,
     recordToneBest,
-    reset: () => setDeckProgress(resetDeck60Progress()),
+    reset: () => {
+      setDeckProgress(resetDeck60Progress());
+      setBookmark(null);
+      setCompletedSituationDays([]);
+    },
   };
 }

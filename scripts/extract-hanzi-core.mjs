@@ -50,6 +50,9 @@ const CHAR_GROUPS = {
   // Extra essential HSK 1 grammar, time, measure & daily chars (keeps bundle ~280-300 chars / ~240 KB gz)
   extraCore:
     '年号今周末分半候朋个位条张件双只杯块元便宜每着啊呀它自己别都也就才只又更非常或者跟把被给让离从用前左右里外旁边新旧快慢长短猫狗鱼鸟花雨雪风',
+  // Wave 4 Month-2 grammar, complements & real-life daily characters
+  month2GrammarDaily:
+    '把被着完懂错找放拿关离越次遍往向如除久扫擦洗坏破丢掉忘搬带借还寄修换退尝辣甜咸淡饱饿渴痛疼药休息帮忙谢抱歉怕急慢快错对准备',
 };
 
 // Deduplicate strictly to CJK Unified Ideographs + Extensions

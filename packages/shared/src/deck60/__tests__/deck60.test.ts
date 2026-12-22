@@ -3,12 +3,15 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import {
+  ALL_DECKS_80,
   DECK_60_DAYS,
   MISTAKE_FRIENDLY_LABELS,
   MONTH1_DAYS_1_TO_15,
   MONTH1_DAYS_16_TO_30,
   MONTH2_DAYS_31_TO_45,
   MONTH2_DAYS_46_TO_60,
+  REAL_LIFE_SITUATIONS,
+  WEEKLY_CHECKPOINTS,
   buildMistakeReviewCards,
   buildMistakeReviewDeck,
   completeDayDeck,
@@ -16,7 +19,9 @@ import {
   getDayDeck,
   getMistakeFriendlyLabel,
   getMonthDecks,
+  getSituationDeck,
   getTopMistakeTags,
+  getWeeklyCheckpoint,
   normalizeDeck60Progress,
   recordMistakeTag,
 } from '../index.js';
@@ -91,13 +96,16 @@ function collectUserFacingStrings(card: LessonCard): string[] {
   }
 }
 
-describe('60-Day Tap-Card Curriculum Integrity', () => {
-  it('contains all 60 consecutive days (1..60), split cleanly into 30 Month 1 and 30 Month 2 days', () => {
+describe('80-Deck Zero-Scroll Curriculum Integrity (60 Days + 12 Situations + 8 Checkpoints)', () => {
+  it('contains all 60 consecutive days, 12 real-life situations (101..112), and 8 weekly checkpoints (201..208)', () => {
     expect(MONTH1_DAYS_1_TO_15).toHaveLength(15);
     expect(MONTH1_DAYS_16_TO_30).toHaveLength(15);
     expect(MONTH2_DAYS_31_TO_45).toHaveLength(15);
     expect(MONTH2_DAYS_46_TO_60).toHaveLength(15);
     expect(DECK_60_DAYS).toHaveLength(60);
+    expect(REAL_LIFE_SITUATIONS).toHaveLength(12);
+    expect(WEEKLY_CHECKPOINTS).toHaveLength(8);
+    expect(ALL_DECKS_80).toHaveLength(80);
     expect(getMonthDecks(1)).toHaveLength(30);
     expect(getMonthDecks(2)).toHaveLength(30);
 
@@ -121,27 +129,60 @@ describe('60-Day Tap-Card Curriculum Integrity', () => {
       expect(deck.minutes).toBeGreaterThanOrEqual(5);
     });
 
-    // getDayDeck clamping
+    // 12 Real-Life Situations (101..112)
+    REAL_LIFE_SITUATIONS.forEach((deck, idx) => {
+      expect(deck.day).toBe(101 + idx);
+      expect(deck.title.trim().length).toBeGreaterThan(0);
+      expect(deck.subtitle.trim().length).toBeGreaterThan(0);
+      expect(deck.tag.trim().length).toBeGreaterThan(0);
+      expect(deck.minutes).toBeGreaterThanOrEqual(3);
+    });
+
+    // 8 Weekly Mini-Checkpoints (201..208, weeks 1..8)
+    WEEKLY_CHECKPOINTS.forEach((deck, idx) => {
+      const expectedWeek = idx + 1;
+      expect(deck.day).toBe(200 + expectedWeek);
+      expect(deck.week).toBe(expectedWeek);
+      expect(deck.month).toBe(expectedWeek <= 4 ? 1 : 2);
+      expect(deck.title.trim().length).toBeGreaterThan(0);
+      expect(deck.subtitle.trim().length).toBeGreaterThan(0);
+      expect(deck.tag.trim().length).toBeGreaterThan(0);
+      expect(deck.minutes).toBeGreaterThanOrEqual(4);
+    });
+
+    // Lookup helpers
     expect(getDayDeck(1).day).toBe(1);
     expect(getDayDeck(60).day).toBe(60);
     expect(getDayDeck(-5).day).toBe(1);
     expect(getDayDeck(999).day).toBe(60);
+
+    expect(getSituationDeck(101)?.day).toBe(101);
+    expect(getSituationDeck(112)?.day).toBe(112);
+    expect(getSituationDeck(1)?.day).toBe(101);
+    expect(getSituationDeck('105')?.day).toBe(105);
+    expect(getSituationDeck('s108')?.day).toBe(108);
+    expect(getSituationDeck(999)).toBeUndefined();
+
+    expect(getWeeklyCheckpoint(1)?.day).toBe(201);
+    expect(getWeeklyCheckpoint(8)?.day).toBe(208);
+    expect(getWeeklyCheckpoint(205)?.week).toBe(5);
+    expect(getWeeklyCheckpoint(9)).toBeUndefined();
   });
 
-  it('enforces strict Theory-first BEFORE bridge and Practice strictly AFTER bridge on ALL 60 days', () => {
+  it('enforces strict Theory-first BEFORE bridge and Practice strictly AFTER bridge on ALL 80 decks', () => {
     const seenCardIds = new Set<string>();
 
-    for (const deck of DECK_60_DAYS) {
-      expect(deck.cards.length, `Day ${deck.day} must have cards`).toBeGreaterThanOrEqual(7);
-      expect(deck.cards[0].kind, `Day ${deck.day} must start with intro`).toBe('intro');
+    for (const deck of ALL_DECKS_80) {
+      expect(deck.cards.length, `Deck ${deck.day} must have cards`).toBeGreaterThanOrEqual(7);
+      expect(deck.cards[0].kind, `Deck ${deck.day} must start with intro`).toBe('intro');
 
       const bridgeIndices = deck.cards
         .map((c, i) => (c.kind === 'bridge' ? i : -1))
         .filter((i) => i >= 0);
 
-      expect(bridgeIndices, `Day ${deck.day} must have exactly 1 bridge card`).toHaveLength(1);
+      expect(bridgeIndices, `Deck ${deck.day} must have exactly 1 bridge card`).toHaveLength(1);
       const bridgeIdx = bridgeIndices[0];
-      expect(bridgeIdx, `Day ${deck.day} must have theory cards before bridge`).toBeGreaterThanOrEqual(2);
+      expect(bridgeIdx, `Deck ${deck.day} must have theory cards before bridge`).toBeGreaterThanOrEqual(2);
 
       const bridgeCard = deck.cards[bridgeIdx];
       expect(bridgeCard.stage).toBe('practice');
@@ -149,18 +190,18 @@ describe('60-Day Tap-Card Curriculum Integrity', () => {
       const beforeBridge = deck.cards.slice(0, bridgeIdx);
       const afterBridge = deck.cards.slice(bridgeIdx + 1);
 
-      expect(afterBridge.length, `Day ${deck.day} must have >= 3 practice cards after bridge`).toBeGreaterThanOrEqual(3);
+      expect(afterBridge.length, `Deck ${deck.day} must have >= 3 practice cards after bridge`).toBeGreaterThanOrEqual(3);
       if (bridgeCard.kind === 'bridge') {
         expect(
           bridgeCard.practiceCount,
-          `Day ${deck.day} bridge.practiceCount mismatch`
+          `Deck ${deck.day} bridge.practiceCount mismatch`
         ).toBe(afterBridge.length);
       }
 
       for (const card of beforeBridge) {
         expect(
           card.stage,
-          `Day ${deck.day} card ${card.id} before bridge must be stage "theory"`
+          `Deck ${deck.day} card ${card.id} before bridge must be stage "theory"`
         ).toBe('theory');
         expect(['intro', 'theory']).toContain(card.kind);
       }
@@ -168,39 +209,40 @@ describe('60-Day Tap-Card Curriculum Integrity', () => {
       for (const card of afterBridge) {
         expect(
           card.stage,
-          `Day ${deck.day} card ${card.id} after bridge must be stage "practice"`
+          `Deck ${deck.day} card ${card.id} after bridge must be stage "practice"`
         ).toBe('practice');
         expect(['quiz', 'listen', 'sentence', 'write', 'speak']).toContain(card.kind);
       }
 
       for (const card of deck.cards) {
-        expect(seenCardIds.has(card.id), `Duplicate card id "${card.id}" on Day ${deck.day}`).toBe(false);
+        expect(seenCardIds.has(card.id), `Duplicate card id "${card.id}" on Deck ${deck.day}`).toBe(false);
         seenCardIds.add(card.id);
       }
     }
   });
 
-  it('enforces Zero-Scroll Card Budget across ALL 60 days', () => {
-    for (const deck of DECK_60_DAYS) {
+  it('enforces iPhone SE (375x667) Zero-Scroll Card Density Budget across ALL 80 decks', () => {
+    for (const deck of ALL_DECKS_80) {
+      const isStrictSeDeck = deck.month === 2 || deck.day >= 101;
+
       for (const card of deck.cards) {
         if (card.kind === 'intro') {
-          expect(card.goals.length, `Day ${deck.day} ${card.id} goals count`).toBeGreaterThanOrEqual(2);
-          expect(card.goals.length, `Day ${deck.day} ${card.id} goals count`).toBeLessThanOrEqual(3);
+          expect(card.goals.length, `Deck ${deck.day} ${card.id} goals count`).toBeGreaterThanOrEqual(2);
+          expect(card.goals.length, `Deck ${deck.day} ${card.id} goals count`).toBeLessThanOrEqual(3);
         }
 
         if (card.kind === 'theory') {
           expect(
             card.body.length,
-            `Day ${deck.day} ${card.id} theory.body too long (${card.body.length} > 220)`
+            `Deck ${deck.day} ${card.id} theory.body too long (${card.body.length} > 220)`
           ).toBeLessThanOrEqual(220);
           if (card.miniExamples) {
             expect(
               card.miniExamples.length,
-              `Day ${deck.day} ${card.id} miniExamples must be <= 2`
+              `Deck ${deck.day} ${card.id} miniExamples must be <= 2`
             ).toBeLessThanOrEqual(2);
           }
 
-          // iPhone SE (375x667) Zero-Scroll Density Invariant across all 60 days:
           // Never pack long body + tip + audioSample + miniExamples onto a single card
           const hasAllExtras = Boolean(
             card.tip && card.audioSample && card.miniExamples && card.miniExamples.length > 0
@@ -208,7 +250,7 @@ describe('60-Day Tap-Card Curriculum Integrity', () => {
           if (hasAllExtras) {
             expect(
               card.body.length,
-              `Day ${deck.day} ${card.id} dense theory card body must be <= 145`
+              `Deck ${deck.day} ${card.id} dense theory card body must be <= 145`
             ).toBeLessThanOrEqual(145);
           }
 
@@ -218,39 +260,39 @@ describe('60-Day Tap-Card Curriculum Integrity', () => {
             for (const ex of card.miniExamples) {
               expect(
                 ex.hanzi.trim(),
-                `Day ${deck.day} ${card.id} miniExamples duplicates audioSample "${audioHanzi}"`
+                `Deck ${deck.day} ${card.id} miniExamples duplicates audioSample "${audioHanzi}"`
               ).not.toBe(audioHanzi);
             }
           }
 
-          // Strict Month 2 SE-safe density budget (guarantees 0 vertical overflow on 375x667)
-          if (deck.month === 2) {
+          // Strict SE-safe density budget on Month 2, Real-Life Situations & Weekly Checkpoints
+          if (isStrictSeDeck) {
             expect(
               Boolean(card.audioSample && card.miniExamples && card.miniExamples.length > 0),
-              `Day ${deck.day} ${card.id} Month 2 theory card must not combine BOTH audioSample and miniExamples`
+              `Deck ${deck.day} ${card.id} must not combine BOTH audioSample and miniExamples`
             ).toBe(false);
             expect(
               card.heading.length,
-              `Day ${deck.day} ${card.id} heading too long for 1-line SE fit (${card.heading.length} > 42)`
+              `Deck ${deck.day} ${card.id} heading too long for 1-line SE fit (${card.heading.length} > 42)`
             ).toBeLessThanOrEqual(42);
             expect(
               card.body.length,
-              `Day ${deck.day} ${card.id} Month 2 body too long for SE zero-scroll (${card.body.length} > 135)`
+              `Deck ${deck.day} ${card.id} body too long for SE zero-scroll (${card.body.length} > 135)`
             ).toBeLessThanOrEqual(135);
             if (card.tip) {
               expect(
                 card.tip.length,
-                `Day ${deck.day} ${card.id} Month 2 tip too long (${card.tip.length} > 76)`
+                `Deck ${deck.day} ${card.id} tip too long (${card.tip.length} > 76)`
               ).toBeLessThanOrEqual(76);
             }
             if (card.audioSample) {
               expect(
                 card.audioSample.hanzi.length,
-                `Day ${deck.day} ${card.id} audioSample.hanzi too wide for SE audio bar (${card.audioSample.hanzi.length} > 12)`
+                `Deck ${deck.day} ${card.id} audioSample.hanzi too wide for SE audio bar (${card.audioSample.hanzi.length} > 12)`
               ).toBeLessThanOrEqual(12);
               expect(
                 card.audioSample.meaning.length,
-                `Day ${deck.day} ${card.id} audioSample.meaning too long (${card.audioSample.meaning.length} > 42)`
+                `Deck ${deck.day} ${card.id} audioSample.meaning too long (${card.audioSample.meaning.length} > 42)`
               ).toBeLessThanOrEqual(42);
             }
             if (
@@ -259,53 +301,53 @@ describe('60-Day Tap-Card Curriculum Integrity', () => {
             ) {
               expect(
                 card.tip,
-                `Day ${deck.day} ${card.id} stacked miniExamples card must omit tip to stay zero-scroll on 375x667`
+                `Deck ${deck.day} ${card.id} stacked miniExamples card must omit tip to stay zero-scroll on 375x667`
               ).toBeUndefined();
             }
           }
         }
 
         if (card.kind === 'quiz') {
-          expect(card.options.length, `Day ${deck.day} ${card.id} quiz options`).toBeGreaterThanOrEqual(2);
-          expect(card.options.length, `Day ${deck.day} ${card.id} quiz options`).toBeLessThanOrEqual(4);
+          expect(card.options.length, `Deck ${deck.day} ${card.id} quiz options`).toBeGreaterThanOrEqual(2);
+          expect(card.options.length, `Deck ${deck.day} ${card.id} quiz options`).toBeLessThanOrEqual(4);
           expect(card.correctIndex).toBeGreaterThanOrEqual(0);
           expect(card.correctIndex).toBeLessThan(card.options.length);
         }
 
         if (card.kind === 'listen') {
-          expect(card.options.length, `Day ${deck.day} ${card.id} listen options`).toBeGreaterThanOrEqual(2);
-          expect(card.options.length, `Day ${deck.day} ${card.id} listen options`).toBeLessThanOrEqual(4);
+          expect(card.options.length, `Deck ${deck.day} ${card.id} listen options`).toBeGreaterThanOrEqual(2);
+          expect(card.options.length, `Deck ${deck.day} ${card.id} listen options`).toBeLessThanOrEqual(4);
           expect(card.correctIndex).toBeGreaterThanOrEqual(0);
           expect(card.correctIndex).toBeLessThan(card.options.length);
           expect(card.speakText.trim().length).toBeGreaterThan(0);
         }
 
         if (card.kind === 'sentence') {
-          expect(card.tiles.length, `Day ${deck.day} ${card.id} sentence tiles`).toBeGreaterThanOrEqual(3);
-          expect(card.tiles.length, `Day ${deck.day} ${card.id} sentence tiles`).toBeLessThanOrEqual(6);
+          expect(card.tiles.length, `Deck ${deck.day} ${card.id} sentence tiles`).toBeGreaterThanOrEqual(3);
+          expect(card.tiles.length, `Deck ${deck.day} ${card.id} sentence tiles`).toBeLessThanOrEqual(6);
           const tileIds = new Set(card.tiles.map((t) => t.id));
-          expect(tileIds.size, `Day ${deck.day} ${card.id} duplicate tile ids`).toBe(card.tiles.length);
+          expect(tileIds.size, `Deck ${deck.day} ${card.id} duplicate tile ids`).toBe(card.tiles.length);
           expect(card.answerIds.length).toBeGreaterThanOrEqual(3);
           for (const id of card.answerIds) {
-            expect(tileIds.has(id), `Day ${deck.day} ${card.id} missing answerId "${id}"`).toBe(true);
+            expect(tileIds.has(id), `Deck ${deck.day} ${card.id} missing answerId "${id}"`).toBe(true);
           }
         }
       }
     }
   });
 
-  it('contains ZERO banned AI/tech jargon and ZERO strict-tofu emojis across all 60 days & mistake labels', () => {
-    for (const deck of DECK_60_DAYS) {
+  it('contains ZERO banned AI/tech jargon and ZERO strict-tofu emojis across all 80 decks & mistake labels', () => {
+    for (const deck of ALL_DECKS_80) {
       const deckStrings = [deck.title, deck.subtitle, deck.tag];
       for (const s of deckStrings) {
-        expect(s, `Day ${deck.day} meta jargon: "${s}"`).not.toMatch(BANNED_JARGON_RE);
-        expect(hasStrictTofuEmoji(s), `Day ${deck.day} meta emoji: "${s}"`).toBe(false);
+        expect(s, `Deck ${deck.day} meta jargon: "${s}"`).not.toMatch(BANNED_JARGON_RE);
+        expect(hasStrictTofuEmoji(s), `Deck ${deck.day} meta emoji: "${s}"`).toBe(false);
       }
 
       for (const card of deck.cards) {
         for (const s of collectUserFacingStrings(card)) {
-          expect(s, `Day ${deck.day} ${card.id} jargon: "${s}"`).not.toMatch(BANNED_JARGON_RE);
-          expect(hasStrictTofuEmoji(s), `Day ${deck.day} ${card.id} emoji: "${s}"`).toBe(false);
+          expect(s, `Deck ${deck.day} ${card.id} jargon: "${s}"`).not.toMatch(BANNED_JARGON_RE);
+          expect(hasStrictTofuEmoji(s), `Deck ${deck.day} ${card.id} emoji: "${s}"`).toBe(false);
         }
       }
     }
@@ -317,18 +359,22 @@ describe('60-Day Tap-Card Curriculum Integrity', () => {
     }
   });
 
-  it('validates 100% of write card chars exist in hanziCore.json and all mistakeTags have friendly Vietnamese labels', () => {
+  it('validates 100% of write card chars exist in hanziCore.json (incl. authentic Month-2 chars) and all mistakeTags have labels', () => {
     let writeCount = 0;
+    const month2WriteChars = new Set<string>();
     const unlabelledTags = new Set<string>();
 
-    for (const deck of DECK_60_DAYS) {
+    for (const deck of ALL_DECKS_80) {
       for (const card of deck.cards) {
         if (card.kind === 'write') {
           writeCount += 1;
           expect(
             HANZI_CORE[card.char],
-            `Day ${deck.day} ${card.id} write char "${card.char}" missing from hanziCore.json`
+            `Deck ${deck.day} ${card.id} write char "${card.char}" missing from hanziCore.json`
           ).toBeDefined();
+          if (deck.day >= 31 && deck.day <= 60) {
+            month2WriteChars.add(card.char);
+          }
         }
         if ('mistakeTag' in card && card.mistakeTag) {
           if (!MISTAKE_FRIENDLY_LABELS[card.mistakeTag]) {
@@ -338,7 +384,13 @@ describe('60-Day Tap-Card Curriculum Integrity', () => {
       }
     }
 
-    expect(writeCount).toBeGreaterThanOrEqual(25);
+    expect(writeCount).toBeGreaterThanOrEqual(40);
+    for (const expectedChar of ['着', '懂', '完', '错', '把', '放', '被', '越', '次', '离', '往', '如', '除', '慢', '快']) {
+      expect(
+        month2WriteChars.has(expectedChar),
+        `Expected authentic Month-2 grammar char "${expectedChar}" in Month 2 write cards`
+      ).toBe(true);
+    }
     expect(Array.from(unlabelledTags)).toEqual([]);
   });
 });
@@ -421,15 +473,26 @@ describe('60-Day Progress Engine, Streak & Mistake Review', () => {
     expect(state.lastStudyDate).toBe('2026-03-04');
     expect(state.currentDay).toBe(5);
 
-    // Mini-review completion (day: 0) does NOT pollute completedDays or currentDay
+    // Mini-review (0), Situation (101), and Checkpoint (201) do NOT pollute completedDays or currentDay
     state = completeDayDeck(
       state,
       { day: 0, scorePercent: 100, durationSec: 120 },
       '2026-03-05'
     );
+    state = completeDayDeck(
+      state,
+      { day: 101, scorePercent: 90, durationSec: 240, mistakes: ['dialogue-context'] },
+      '2026-03-05'
+    );
+    state = completeDayDeck(
+      state,
+      { day: 201, scorePercent: 95, durationSec: 300 },
+      '2026-03-06'
+    );
     expect(state.completedDays).toEqual([1, 2, 3, 4]);
     expect(state.currentDay).toBe(5);
-    expect(state.streakDays).toBe(2);
+    expect(state.streakDays).toBe(3);
+    expect(state.mistakeCounts['dialogue-context']).toBe(1);
   });
 
   it('records mistake tags, sorts top mistakes with plain Vietnamese labels, and builds 6-card mini-review decks', () => {

@@ -49,6 +49,8 @@ export interface LessonDeckCompleteResult {
 export interface LessonDeckPlayerProps {
   deck: DayDeck;
   titleOverride?: string;
+  initialCardIndex?: number;
+  onCardChange?: (cardIndex: number) => void;
   onComplete: (result: LessonDeckCompleteResult) => void;
   onExit: () => void;
   onNextDay?: () => void;
@@ -168,15 +170,38 @@ function getScoreBadgeColors(score: number): {
   };
 }
 
+function formatFriendlyMicError(raw: string): string {
+  const lower = raw.toLowerCase();
+  if (
+    lower.includes('notallowed') ||
+    lower.includes('permission') ||
+    lower.includes('quyền') ||
+    lower.includes('micro')
+  ) {
+    return 'Điện thoại chưa bật quyền ghi âm. Bạn có thể bật trong Cài đặt hoặc bấm qua thẻ này.';
+  }
+  if (lower.includes('notfound') || lower.includes('không tìm thấy')) {
+    return 'Không tìm thấy micro trên máy này. Bạn cứ bấm qua thẻ này để học tiếp nhé.';
+  }
+  return 'Chưa mở được micro lúc này. Bạn có thể thử lại hoặc bấm qua thẻ này.';
+}
+
 export const LessonDeckPlayer: React.FC<LessonDeckPlayerProps> = ({
   deck,
   titleOverride,
+  initialCardIndex = 0,
+  onCardChange,
   onComplete,
   onExit,
   onNextDay,
   onSpeak,
 }) => {
-  const [cardIndex, setCardIndex] = useState(0);
+  const clampCardIdx = useCallback(
+    (idx: number) => Math.max(0, Math.min(Math.max(0, deck.cards.length - 1), Math.floor(idx || 0))),
+    [deck.cards.length]
+  );
+
+  const [cardIndex, setCardIndex] = useState(() => clampCardIdx(initialCardIndex));
   const [isCompleted, setIsCompleted] = useState(false);
 
   // Per-card progress maps (preserved if user taps "← Thẻ trước")
@@ -207,16 +232,21 @@ export const LessonDeckPlayer: React.FC<LessonDeckPlayerProps> = ({
   const completionFiredRef = useRef<boolean>(false);
   const livePointsRef = useRef<Array<{ timeMs: number; chao: number }>>([]);
   const activeCardIdRef = useRef<string>('');
+  const touchStartRef = useRef<{ x: number; y: number } | null>(null);
+  const initialCardIndexRef = useRef<number>(initialCardIndex);
+  initialCardIndexRef.current = initialCardIndex;
 
   const cards = deck.cards;
   const currentCard: LessonCard | undefined = cards[cardIndex];
   activeCardIdRef.current = currentCard?.id ?? '';
 
-  // Reset all deck state cleanly when switching to another DayDeck
+  // Reset all deck state cleanly ONLY when switching to a different DayDeck
   useEffect(() => {
+    const startIdx = clampCardIdx(initialCardIndexRef.current);
+
     void stopPitchCapture();
     stopRecordedAudioPlayback();
-    setCardIndex(0);
+    setCardIndex(startIdx);
     setIsCompleted(false);
     setChoiceAnswers({});
     setSentenceStates({});
@@ -241,7 +271,14 @@ export const LessonDeckPlayer: React.FC<LessonDeckPlayerProps> = ({
     if (writeChars.length > 0) {
       prefetchHanziChars(writeChars);
     }
-  }, [deck]);
+  }, [deck, clampCardIdx]);
+
+  // Notify caller whenever active card index changes so mid-lesson resume stays saved
+  useEffect(() => {
+    if (!isCompleted) {
+      onCardChange?.(cardIndex);
+    }
+  }, [cardIndex, isCompleted, onCardChange]);
 
   // Stop any microphone recording cleanly on unmount or card switch
   useEffect(() => {
@@ -649,7 +686,7 @@ export const LessonDeckPlayer: React.FC<LessonDeckPlayerProps> = ({
           }
         },
         onError: (msg) => {
-          setMicError(msg);
+          setMicError(formatFriendlyMicError(msg));
           setIsRecording(false);
         },
       });
@@ -752,7 +789,9 @@ export const LessonDeckPlayer: React.FC<LessonDeckPlayerProps> = ({
       ? `Xong ${titleOverride}!`
       : deck.day === 0
         ? 'Hoàn thành ôn nhanh!'
-        : `Hoàn thành Ngày ${deck.day}!`;
+        : deck.day >= 1 && deck.day <= 60
+          ? `Hoàn thành Ngày ${deck.day}!`
+          : 'Hoàn thành bài tập!';
 
     return (
       <div
@@ -900,7 +939,10 @@ export const LessonDeckPlayer: React.FC<LessonDeckPlayerProps> = ({
                   color: 'var(--theme-accent)',
                 }}
               >
-                {titleOverride ?? `Ngày ${deck.day} · Tháng ${deck.month}`}
+                {titleOverride ??
+                  (deck.day >= 1 && deck.day <= 60
+                    ? `Ngày ${deck.day} · Tháng ${deck.month}`
+                    : deck.tag)}
               </span>
               <span
                 className="text-xs font-semibold px-2.5 py-1 rounded-full"
@@ -1728,11 +1770,24 @@ export const LessonDeckPlayer: React.FC<LessonDeckPlayerProps> = ({
               </button>
             </div>
 
-            <p className="text-[12.5px] leading-snug" style={{ color: 'var(--theme-muted-ink)' }}>
-              {card.hint}
-            </p>
+            <div className="flex items-center gap-1.5 text-[12px] leading-snug" style={{ color: 'var(--theme-muted-ink)' }}>
+              {!grade && !showWriteModel && (
+                <span
+                  className="w-2.5 h-2.5 rounded-full shrink-0 motion-safe:animate-pulse"
+                  style={{ backgroundColor: 'var(--theme-accent)' }}
+                  aria-hidden="true"
+                />
+              )}
+              <span>
+                {showWriteModel
+                  ? 'Xem thứ tự từng nét rồi bấm Tập viết'
+                  : grade
+                    ? card.hint
+                    : `${card.hint} · Chạm chấm đỏ để bắt đầu`}
+              </span>
+            </div>
 
-            {/* Full-width wrapper so action buttons sit side-by-side cleanly while square canvas stays 204px/236px */}
+            {/* Full-width wrapper so action buttons sit side-by-side cleanly while square canvas stays 200px/236px */}
             <div className="w-full flex flex-col items-center">
               {hanziLoading ? (
                 <div
@@ -1757,7 +1812,7 @@ export const LessonDeckPlayer: React.FC<LessonDeckPlayerProps> = ({
                   {hanziError ?? 'Chưa tải được dữ liệu nét chữ này. Bạn có thể bấm Tiếp tục.'}
                 </div>
               ) : (
-                <div className="w-full [&>div]:gap-2 [&>div>div:first-child]:max-w-[200px] [@media(min-height:730px)]:[&>div>div:first-child]:max-w-[236px] [&>div>div:last-child_button]:min-h-[42px]">
+                <div className="w-full [&>div]:gap-2 [&>div>div:first-child]:max-w-[200px] [@media(min-height:730px)]:[&>div>div:first-child]:max-w-[236px] [&>div>div:first-child_svg_circle[r='26']]:motion-safe:animate-pulse [&>div>div:last-child_button]:min-h-[42px]">
                   <HanziCanvas
                     data={hanziData}
                     mode={showWriteModel ? 'demo' : card.mode}
@@ -1907,11 +1962,11 @@ export const LessonDeckPlayer: React.FC<LessonDeckPlayerProps> = ({
 
             {micError && (
               <div
-                className="rounded-xl border px-3 py-1.5 text-xs font-medium"
+                className="rounded-xl border px-3 py-2 text-xs font-semibold leading-snug"
                 style={{
-                  backgroundColor: 'var(--theme-danger-soft)',
-                  borderColor: 'var(--theme-danger)',
-                  color: 'var(--theme-danger)',
+                  backgroundColor: 'var(--theme-warning-soft)',
+                  borderColor: 'var(--theme-warning)',
+                  color: 'var(--theme-ink)',
                 }}
               >
                 {micError}
@@ -1939,7 +1994,7 @@ export const LessonDeckPlayer: React.FC<LessonDeckPlayerProps> = ({
               </div>
             )}
 
-            {/* Always-available gentle skip button for users in public */}
+            {/* Always-available gentle skip button (prominent if mic is unavailable/denied) */}
             <button
               type="button"
               onClick={() => {
@@ -1948,10 +2003,22 @@ export const LessonDeckPlayer: React.FC<LessonDeckPlayerProps> = ({
                 setSpeakSkipped((prev) => ({ ...prev, [card.id]: true }));
                 handleAdvance();
               }}
-              className="self-center min-h-[34px] px-3 text-[13px] font-medium underline underline-offset-2 cursor-pointer"
-              style={{ color: 'var(--theme-muted-ink)' }}
+              className={
+                micError
+                  ? 'min-h-[44px] w-full rounded-xl border text-[14px] font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer'
+                  : 'self-center min-h-[36px] px-3 text-[13px] font-medium underline underline-offset-2 cursor-pointer'
+              }
+              style={
+                micError
+                  ? {
+                      backgroundColor: 'var(--theme-surface-subtle)',
+                      borderColor: 'var(--theme-border-strong)',
+                      color: 'var(--theme-ink)',
+                    }
+                  : { color: 'var(--theme-muted-ink)' }
+              }
             >
-              Đang không tiện nói? Bỏ qua
+              Không tiện nói? Qua thẻ này
             </button>
           </div>
         );
@@ -2023,8 +2090,44 @@ export const LessonDeckPlayer: React.FC<LessonDeckPlayerProps> = ({
         )}
       </header>
 
-      {/* Center Stage: Zero-Scroll Card Container */}
-      <main className="flex-1 min-h-0 flex flex-col justify-center px-3.5 py-1.5 overflow-hidden">
+      {/* Center Stage: Zero-Scroll Card Container (supports horizontal swipe ONLY on intro/theory/bridge) */}
+      <main
+        className="flex-1 min-h-0 flex flex-col justify-center px-3.5 py-1.5 overflow-hidden"
+        onTouchStart={(e) => {
+          if (
+            !currentCard ||
+            (currentCard.kind !== 'intro' &&
+              currentCard.kind !== 'theory' &&
+              currentCard.kind !== 'bridge')
+          ) {
+            touchStartRef.current = null;
+            return;
+          }
+          const t = e.touches[0];
+          if (t) {
+            touchStartRef.current = { x: t.clientX, y: t.clientY };
+          }
+        }}
+        onTouchEnd={(e) => {
+          const start = touchStartRef.current;
+          touchStartRef.current = null;
+          if (!start) return;
+          const t = e.changedTouches[0];
+          if (!t) return;
+          const dx = t.clientX - start.x;
+          const dy = Math.abs(t.clientY - start.y);
+          if (Math.abs(dx) >= 64 && dy < 40) {
+            if (dx < 0) {
+              handleAdvance();
+            } else if (dx > 0 && cardIndex > 0) {
+              handleBack();
+            }
+          }
+        }}
+        onTouchCancel={() => {
+          touchStartRef.current = null;
+        }}
+      >
         {currentCard && (
           <div
             key={currentCard.id}
@@ -2033,6 +2136,7 @@ export const LessonDeckPlayer: React.FC<LessonDeckPlayerProps> = ({
               backgroundColor: 'var(--theme-surface)',
               borderColor: 'var(--theme-border)',
               boxShadow: 'var(--theme-shadow-sm)',
+              animationDuration: '140ms',
             }}
           >
             {renderCardBody(currentCard)}

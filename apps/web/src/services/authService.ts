@@ -16,6 +16,9 @@ const USERNAME_RE = /^[a-z0-9._-]{3,24}$/;
 
 export const USER_SCOPED_STORAGE_KEYS = [
   'hzs_deck60_v1',
+  'hzs_bookmark_v1',
+  'hzs_welcome_dismissed_v1',
+  'hzs_extra_done_v1',
   'hzs_progress_v1',
   'hzs_plan30_v1',
   'hzs_analytics_v1',

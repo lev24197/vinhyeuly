@@ -3,12 +3,19 @@ import {
   ChevronRight,
   Headphones,
   Languages,
+  MessageCircle,
   Mic,
   PenTool,
   Printer,
 } from 'lucide-react';
 
-export type PracticeToolId = 'writing' | 'tones' | 'listening' | 'pinyin' | 'resources';
+export type PracticeToolId =
+  | 'situations'
+  | 'writing'
+  | 'tones'
+  | 'listening'
+  | 'pinyin'
+  | 'resources';
 
 export interface PracticeHubViewProps {
   onSelectTool: (tool: PracticeToolId) => void;
@@ -20,6 +27,12 @@ const PRACTICE_TOOLS: readonly {
   subtitle: string;
   icon: React.ComponentType<{ size?: number; className?: string }>;
 }[] = [
+  {
+    id: 'situations',
+    title: 'Tình huống giao tiếp',
+    subtitle: '12 tình huống mua đồ, gọi món, hỏi đường...',
+    icon: MessageCircle,
+  },
   {
     id: 'writing',
     title: 'Viết chữ chấm điểm %',

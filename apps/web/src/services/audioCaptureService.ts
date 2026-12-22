@@ -159,7 +159,8 @@ export function getMicrophoneCapability(): { supported: boolean; reasonVi?: stri
   if (typeof navigator === 'undefined' || !navigator.mediaDevices?.getUserMedia) {
     return {
       supported: false,
-      reasonVi: 'Trình duyệt không hỗ trợ ghi âm micro (hãy mở bằng HTTPS trên Safari/Chrome).',
+      reasonVi:
+        'Thiết bị này chưa hỗ trợ ghi âm trên trình duyệt. Bạn vẫn có thể nghe mẫu và bấm bỏ qua phần nói.',
     };
   }
   return { supported: true };
@@ -221,12 +222,16 @@ export async function startPitchCapture(options: StartPitchCaptureOptions = {}):
     const name = err instanceof Error ? err.name : '';
     if (name === 'NotAllowedError' || name === 'PermissionDeniedError') {
       options.onError?.(
-        'Chưa cấp quyền Micro. Hãy cho phép quyền Micro trên trình duyệt để chấm thanh điệu %.'
+        'Điện thoại chưa bật quyền ghi âm. Bạn có thể bật trong Cài đặt hoặc bấm bỏ qua phần nói.'
       );
-    } else if (name === 'NotFoundError') {
-      options.onError?.('Không tìm thấy Micro trên thiết bị.');
+    } else if (name === 'NotFoundError' || name === 'DevicesNotFoundError') {
+      options.onError?.(
+        'Không tìm thấy micro trên máy. Bạn có thể nghe giọng mẫu và bỏ qua phần nói nhé.'
+      );
     } else {
-      options.onError?.('Không thể mở Micro lúc này. Hãy thử lại hoặc kiểm tra cài đặt âm thanh.');
+      options.onError?.(
+        'Chưa mở được micro lúc này. Bạn thử lại sau hoặc bấm bỏ qua phần nói nhé.'
+      );
     }
     return false;
   }
@@ -237,7 +242,9 @@ export async function startPitchCapture(options: StartPitchCaptureOptions = {}):
   if (!audioCtx) {
     stream.getTracks().forEach((t) => t.stop());
     soundManager.resumeAfterRecording();
-    options.onError?.('Trình duyệt không hỗ trợ WebAudio để phân tích cao độ.');
+    options.onError?.(
+      'Thiết bị chưa hỗ trợ phân tích giọng nói lúc này. Bạn có thể nghe giọng mẫu và bỏ qua phần nói.'
+    );
     return false;
   }
 

@@ -47,14 +47,21 @@ export default defineConfig({
           if (normalized.includes('/packages/shared/src/deck60/month2')) {
             return 'data-deck60-m2';
           }
+          if (
+            normalized.includes('/packages/shared/src/deck60/situations') ||
+            normalized.includes('/packages/shared/src/deck60/weeklyCheckpoints')
+          ) {
+            return 'data-deck60-extra';
+          }
           if (normalized.includes('/packages/shared/src/deck60/')) {
             return 'shared-deck60';
           }
 
-          // Lazy tap-card player + 45 bespoke SVG illustrations
+          // Lazy tap-card player + bespoke SVG illustrations + real-life situations list
           if (
             normalized.includes('/apps/web/src/components/deck/LessonDeckPlayer') ||
-            normalized.includes('/apps/web/src/components/deck/CardIllustrationSvg')
+            normalized.includes('/apps/web/src/components/deck/CardIllustrationSvg') ||
+            normalized.includes('/apps/web/src/components/deck/SituationsListView')
           ) {
             return 'feature-deck-player';
           }

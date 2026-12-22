@@ -381,7 +381,15 @@ export const TonePairMatrix: React.FC<TonePairMatrixProps> = ({
         </div>
 
         {errorMsg && (
-          <div className="mt-2.5 text-xs font-medium" style={{ color: 'var(--theme-danger)' }}>
+          <div
+            role="status"
+            className="mt-2.5 rounded-xl border px-3 py-2 text-xs font-semibold leading-snug"
+            style={{
+              backgroundColor: 'var(--theme-warning-soft)',
+              borderColor: 'var(--theme-warning)',
+              color: 'var(--theme-warning)',
+            }}
+          >
             {errorMsg}
           </div>
         )}

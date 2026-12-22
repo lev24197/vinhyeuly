@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   ArrowRight,
+  Award,
   BookOpen,
   CheckCircle2,
   ChevronRight,
@@ -8,6 +9,7 @@ import {
   Flame,
   RefreshCw,
   Sparkles,
+  X,
 } from 'lucide-react';
 import type { Deck60Progress } from '@mandarin-studio/shared/deck60';
 
@@ -27,6 +29,20 @@ export interface HomePathMistakeItem {
   count: number;
 }
 
+export interface HomePathResumeBookmark {
+  day: number;
+  cardIndex: number;
+  totalCards: number;
+}
+
+export interface HomePathCheckpointItem {
+  week: number;
+  day: number;
+  title: string;
+  subtitle: string;
+  minutes: number;
+}
+
 export interface HomePathViewProps {
   /** Logged-in user name (falls back to "Chào bạn!") */
   userName?: string | null;
@@ -36,6 +52,18 @@ export interface HomePathViewProps {
   days: readonly HomePathDayItem[];
   /** Optional top mistakes for the 2-minute quick review card */
   topMistakes?: readonly HomePathMistakeItem[];
+  /** Optional mid-lesson bookmark so user can resume where they left off */
+  resumeBookmark?: HomePathResumeBookmark | null;
+  /** Optional first-time welcome strip visibility for brand-new users (0 completed days) */
+  showFirstTimeTip?: boolean;
+  /** Optional callback when brand-new user dismisses the welcome strip */
+  onDismissWelcome?: () => void;
+  /** Optional weekly mini-checkpoints (Tuần 1..8) shown at the end of each week section */
+  weeklyCheckpoints?: readonly HomePathCheckpointItem[];
+  /** Optional list of completed checkpoint day numbers (e.g., 201..208) */
+  completedCheckpointDays?: readonly number[];
+  /** Called when the user taps a weekly checkpoint card */
+  onOpenCheckpoint?: (week: number) => void;
   /** Open the tap-card lesson player for a specific day (1..60) */
   onOpenDay: (day: number) => void;
   /** Open the 2-minute quick review deck for frequent mistakes */
@@ -58,11 +86,18 @@ export const HomePathView: React.FC<HomePathViewProps> = ({
   progress,
   days,
   topMistakes = [],
+  resumeBookmark = null,
+  showFirstTimeTip = true,
+  onDismissWelcome,
+  weeklyCheckpoints = [],
+  completedCheckpointDays = [],
+  onOpenCheckpoint,
   onOpenDay,
   onOpenMistakeReview,
 }) => {
   const safeCurrentDay = Math.max(1, Math.min(60, progress.currentDay || 1));
   const [selectedMonth, setSelectedMonth] = useState<1 | 2>(() => (safeCurrentDay > 30 ? 2 : 1));
+  const [dismissedWelcomeLocal, setDismissedWelcomeLocal] = useState(false);
 
   // Keep selected month in sync when currentDay advances across the Month 1 -> Month 2 boundary
   useEffect(() => {
@@ -70,6 +105,17 @@ export const HomePathView: React.FC<HomePathViewProps> = ({
   }, [safeCurrentDay]);
 
   const completedSet = useMemo(() => new Set(progress.completedDays), [progress.completedDays]);
+  const completedCheckpointSet = useMemo(
+    () => new Set(completedCheckpointDays),
+    [completedCheckpointDays]
+  );
+  const checkpointByWeek = useMemo(() => {
+    const map = new Map<number, HomePathCheckpointItem>();
+    for (const cp of weeklyCheckpoints) {
+      map.set(cp.week, cp);
+    }
+    return map;
+  }, [weeklyCheckpoints]);
   const completedCount = completedSet.size;
   const totalDays = days.length || 60;
   const overallPercent = Math.min(100, Math.round((completedCount / totalDays) * 100));
@@ -78,7 +124,28 @@ export const HomePathView: React.FC<HomePathViewProps> = ({
     () => days.find((d) => d.day === safeCurrentDay) ?? days[0],
     [days, safeCurrentDay]
   );
-  const isTodayCompleted = todayDeck ? completedSet.has(todayDeck.day) : false;
+  const activeResume = useMemo(() => {
+    if (
+      !resumeBookmark ||
+      resumeBookmark.day < 1 ||
+      resumeBookmark.day > 60 ||
+      resumeBookmark.cardIndex <= 0 ||
+      resumeBookmark.totalCards <= 1
+    ) {
+      return null;
+    }
+    const matched = days.find((d) => d.day === resumeBookmark.day);
+    if (!matched) return null;
+    return {
+      deck: matched,
+      cardNumber: Math.min(resumeBookmark.cardIndex + 1, resumeBookmark.totalCards),
+      totalCards: resumeBookmark.totalCards,
+    };
+  }, [resumeBookmark, days]);
+
+  const heroDeck = activeResume?.deck ?? todayDeck;
+  const isTodayCompleted = heroDeck ? completedSet.has(heroDeck.day) : false;
+  const shouldShowWelcome = completedCount === 0 && showFirstTimeTip && !dismissedWelcomeLocal;
 
   const monthDays = useMemo(
     () => days.filter((d) => d.month === selectedMonth).sort((a, b) => a.day - b.day),
@@ -155,10 +222,39 @@ export const HomePathView: React.FC<HomePathViewProps> = ({
         </div>
       </header>
 
-      {/* 1 Giant Hero Card: Today's Lesson */}
-      {todayDeck && (
+      {/* Gentle 1-Tap Dismissible Welcome Strip ONLY for Brand-New Users */}
+      {shouldShowWelcome && (
+        <div
+          role="region"
+          aria-label="Hướng dẫn nhanh"
+          className="rounded-2xl border px-3.5 py-2.5 flex items-center justify-between gap-2.5"
+          style={{
+            backgroundColor: 'var(--theme-success-soft)',
+            borderColor: 'var(--theme-success)',
+          }}
+        >
+          <p className="text-[13.5px] font-semibold leading-snug" style={{ color: 'var(--theme-ink)' }}>
+            Cách học rất dễ: chỉ cần bấm qua từng thẻ ngắn, không cần cuộn trang!
+          </p>
+          <button
+            type="button"
+            onClick={() => {
+              setDismissedWelcomeLocal(true);
+              onDismissWelcome?.();
+            }}
+            aria-label="Ẩn hướng dẫn nhanh"
+            className="min-h-[40px] min-w-[40px] rounded-xl inline-flex items-center justify-center shrink-0 cursor-pointer"
+            style={{ color: 'var(--theme-success)' }}
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+      )}
+
+      {/* 1 Giant Hero Card: Today's Lesson or Auto-Resume */}
+      {heroDeck && (
         <section
-          aria-label="Bài học hôm nay"
+          aria-label={activeResume ? 'Tiếp tục bài đang học dở' : 'Bài học hôm nay'}
           className="rounded-[24px] border p-5 flex flex-col gap-3.5"
           style={{
             backgroundColor: 'var(--theme-surface)',
@@ -175,7 +271,11 @@ export const HomePathView: React.FC<HomePathViewProps> = ({
               }}
             >
               <Sparkles className="w-3.5 h-3.5" />
-              <span>Bài học hôm nay · Ngày {todayDeck.day}</span>
+              <span>
+                {activeResume
+                  ? `Đang học dở · Ngày ${heroDeck.day}`
+                  : `Bài học hôm nay · Ngày ${heroDeck.day}`}
+              </span>
             </span>
 
             <span
@@ -185,14 +285,14 @@ export const HomePathView: React.FC<HomePathViewProps> = ({
                 color: 'var(--theme-muted-ink)',
               }}
             >
-              {todayDeck.tag}
+              {heroDeck.tag}
             </span>
           </div>
 
           <div>
-            <h2 className="text-[21px] font-extrabold leading-snug">{todayDeck.title}</h2>
+            <h2 className="text-[21px] font-extrabold leading-snug">{heroDeck.title}</h2>
             <p className="text-[14.5px] leading-snug mt-1" style={{ color: 'var(--theme-muted-ink)' }}>
-              {todayDeck.subtitle}
+              {heroDeck.subtitle}
             </p>
           </div>
 
@@ -202,7 +302,7 @@ export const HomePathView: React.FC<HomePathViewProps> = ({
           >
             <span className="inline-flex items-center gap-1.5">
               <Clock className="w-4 h-4" style={{ color: 'var(--theme-accent)' }} />
-              <span>~{todayDeck.minutes} phút</span>
+              <span>~{heroDeck.minutes} phút</span>
             </span>
             <span aria-hidden="true">·</span>
             <span className="inline-flex items-center gap-1.5">
@@ -213,19 +313,21 @@ export const HomePathView: React.FC<HomePathViewProps> = ({
 
           <button
             type="button"
-            onClick={() => onOpenDay(todayDeck.day)}
-            className="min-h-[54px] w-full rounded-2xl text-[16px] font-bold inline-flex items-center justify-center gap-2 transition-transform active:scale-[0.98] cursor-pointer"
+            onClick={() => onOpenDay(heroDeck.day)}
+            className="min-h-[54px] w-full rounded-2xl px-4 py-2.5 text-[15.5px] font-bold inline-flex items-center justify-center gap-2 text-center leading-snug transition-transform active:scale-[0.98] cursor-pointer"
             style={{
               backgroundColor: 'var(--theme-accent)',
               color: 'var(--theme-accent-ink)',
             }}
           >
             <span>
-              {isTodayCompleted
-                ? `Học lại Ngày ${todayDeck.day}`
-                : `Bắt đầu học Ngày ${todayDeck.day}`}
+              {activeResume
+                ? `Đang học dở Ngày ${activeResume.deck.day} (thẻ ${activeResume.cardNumber}/${activeResume.totalCards}) — Học tiếp`
+                : isTodayCompleted
+                  ? `Học lại Ngày ${heroDeck.day}`
+                  : `Bắt đầu học Ngày ${heroDeck.day}`}
             </span>
-            <ArrowRight className="w-5 h-5" />
+            <ArrowRight className="w-5 h-5 shrink-0" />
           </button>
         </section>
       )}
@@ -467,6 +569,63 @@ export const HomePathView: React.FC<HomePathViewProps> = ({
                     </button>
                   );
                 })}
+                {(() => {
+                  const cp = checkpointByWeek.get(weekNum);
+                  if (!cp || !onOpenCheckpoint) return null;
+                  const cpDone = completedCheckpointSet.has(cp.day);
+                  return (
+                    <button
+                      type="button"
+                      onClick={() => onOpenCheckpoint(cp.week)}
+                      className="min-h-[64px] w-full rounded-2xl border-2 border-dashed p-3.5 text-left flex items-center gap-3 transition-transform active:scale-[0.985] cursor-pointer"
+                      style={{
+                        backgroundColor: 'var(--theme-surface)',
+                        borderColor: cpDone ? 'var(--theme-success)' : 'var(--theme-accent)',
+                        boxShadow: 'var(--theme-shadow-sm)',
+                      }}
+                    >
+                      <div
+                        className="w-11 h-11 rounded-2xl flex items-center justify-center shrink-0"
+                        style={{
+                          backgroundColor: cpDone
+                            ? 'var(--theme-success-soft)'
+                            : 'var(--theme-accent-soft)',
+                          color: cpDone ? 'var(--theme-success)' : 'var(--theme-accent)',
+                        }}
+                      >
+                        {cpDone ? (
+                          <CheckCircle2 className="w-5 h-5" />
+                        ) : (
+                          <Award className="w-5 h-5" />
+                        )}
+                      </div>
+
+                      <div className="flex-1 min-w-0">
+                        <div className="text-[14.5px] font-extrabold leading-snug line-clamp-2">
+                          Ôn chốt Tuần {cp.week} · 8 thẻ
+                        </div>
+                        <div
+                          className="text-[12.5px] font-medium mt-0.5 line-clamp-1"
+                          style={{ color: 'var(--theme-muted-ink)' }}
+                        >
+                          {cp.subtitle} · ~{cp.minutes} phút
+                        </div>
+                      </div>
+
+                      <span
+                        className="px-2.5 py-1 rounded-full text-[11px] font-extrabold shrink-0 whitespace-nowrap"
+                        style={{
+                          backgroundColor: cpDone
+                            ? 'var(--theme-success-soft)'
+                            : 'var(--theme-accent-soft)',
+                          color: cpDone ? 'var(--theme-success)' : 'var(--theme-accent)',
+                        }}
+                      >
+                        {cpDone ? 'Đã chốt' : 'Ôn chốt'}
+                      </span>
+                    </button>
+                  );
+                })()}
               </div>
             </div>
           ))}

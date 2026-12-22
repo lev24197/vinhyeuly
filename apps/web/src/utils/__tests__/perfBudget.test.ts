@@ -380,7 +380,7 @@ describe('Học Tiếng Trung 60fps Safari iOS Performance, Accessibility & Zero
     expect(manifest.categories).toContain('education');
 
     const swSrc = readFileSync(join(WEB_PUBLIC_DIR, 'sw.js'), 'utf8');
-    expect(swSrc).toContain("CACHE_NAME = 'hoc-tieng-trung-v3-0-0'");
+    expect(swSrc).toContain("CACHE_NAME = 'hoc-tieng-trung-v3-1-0'");
     expect(swSrc).toContain("key.startsWith('hoc-tieng-trung-')");
     expect(swSrc).toContain("key.startsWith('hanzi-studio-')");
     expect(swSrc).toContain("key.startsWith('goc-game-hai-dua-')");
@@ -420,9 +420,10 @@ describe('Học Tiếng Trung 60fps Safari iOS Performance, Accessibility & Zero
     const homeSrc = readFileSync(join(COMPONENTS_DIR, 'deck', 'HomePathView.tsx'), 'utf8');
     const viteConfigSrc = readFileSync(resolve(WEB_SRC_DIR, '../vite.config.ts'), 'utf8');
 
-    // App.tsx must NEVER statically import LessonDeckPlayer, PracticeHubView, ProfileAccountView, practice tools, auth, or heavy datasets
+    // App.tsx must NEVER statically import LessonDeckPlayer, SituationsListView, PracticeHubView, ProfileAccountView, practice tools, auth, or heavy datasets
     const forbiddenStaticImports = [
       /^\s*import\s+(?!type\b)[^\n]*LessonDeckPlayer/m,
+      /^\s*import\s+(?!type\b)[^\n]*SituationsListView/m,
       /^\s*import\s+(?!type\b)[^\n]*PracticeHubView/m,
       /^\s*import\s+(?!type\b)[^\n]*ProfileAccountView/m,
       /^\s*import\s+(?!type\b)[^\n]*PronunciationHub/m,
@@ -442,8 +443,9 @@ describe('Học Tiếng Trung 60fps Safari iOS Performance, Accessibility & Zero
       expect(appSrc, `Forbidden static import matched ${re}`).not.toMatch(re);
     }
 
-    // App.tsx MUST lazily import LessonDeckPlayer, PracticeHubView, ProfileAccountView, and all 5 practice tools
+    // App.tsx MUST lazily import LessonDeckPlayer, SituationsListView, PracticeHubView, ProfileAccountView, and all practice tools
     expect(appSrc).toMatch(/import\(\s*['"]\.\/components\/deck\/LessonDeckPlayer['"]\s*\)/);
+    expect(appSrc).toMatch(/import\(\s*['"]\.\/components\/deck\/SituationsListView['"]\s*\)/);
     expect(appSrc).toMatch(/import\(\s*['"]\.\/components\/shell\/PracticeHubView['"]\s*\)/);
     expect(appSrc).toMatch(/import\(\s*['"]\.\/components\/shell\/ProfileAccountView['"]\s*\)/);
     expect(appSrc).toMatch(/import\(\s*['"]\.\/components\/writing\/WritingStudio['"]\s*\)/);
@@ -467,6 +469,7 @@ describe('Học Tiếng Trung 60fps Safari iOS Performance, Accessibility & Zero
       'study-infra',
       'data-deck60-m1',
       'data-deck60-m2',
+      'data-deck60-extra',
       'shared-deck60',
       'feature-deck-player',
       'feature-practice-hub',

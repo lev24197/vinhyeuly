@@ -2,9 +2,12 @@ import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } fro
 import { ArrowLeft, Loader2 } from 'lucide-react';
 import {
   DECK_60_DAYS,
+  REAL_LIFE_SITUATIONS,
+  WEEKLY_CHECKPOINTS,
   buildMistakeReviewDeck,
   getDayDeck,
   getTopMistakeTags,
+  getWeeklyCheckpoint,
   type DayDeck,
 } from '@mandarin-studio/shared/deck60';
 import { getTopWeakAreas } from '@mandarin-studio/shared/progress';
@@ -12,7 +15,11 @@ import { HomePathView } from './components/deck/HomePathView';
 import type { LessonDeckCompleteResult } from './components/deck/LessonDeckPlayer';
 import { MobileShell, type MainTabId } from './components/shell/MobileShell';
 import type { PracticeToolId } from './components/shell/PracticeHubView';
-import { useDeck60Progress } from './utils/deck60Store';
+import {
+  loadWelcomeDismissed,
+  saveWelcomeDismissed,
+  useDeck60Progress,
+} from './utils/deck60Store';
 import { useStudyProgress } from './utils/progressStore';
 import {
   ACCOUNT_SCOPE_CHANGE_EVENT,
@@ -22,6 +29,9 @@ import {
 
 const LazyLessonDeckPlayer = lazy(() =>
   import('./components/deck/LessonDeckPlayer').then((m) => ({ default: m.LessonDeckPlayer }))
+);
+const LazySituationsListView = lazy(() =>
+  import('./components/deck/SituationsListView').then((m) => ({ default: m.SituationsListView }))
 );
 const LazyPracticeHubView = lazy(() =>
   import('./components/shell/PracticeHubView').then((m) => ({ default: m.PracticeHubView }))
@@ -46,6 +56,7 @@ const LazyResourcesLibrary = lazy(() =>
 );
 
 const PRACTICE_TOOL_TITLES: Record<PracticeToolId, string> = {
+  situations: 'Tình huống giao tiếp',
   writing: 'Viết chữ chấm điểm %',
   tones: 'Luyện nói & thanh điệu %',
   listening: 'Nghe phân biệt âm',
@@ -117,6 +128,9 @@ function parseInitialRoute(): InitialRoute {
     const rawChar = (params.get('char') || '').trim();
 
     if (rawTab === 'profile') return { tab: 'profile', tool: null };
+    if (rawTab === 'situations' || (rawTab === 'practice' && rawTool === 'situations')) {
+      return { tab: 'practice', tool: 'situations' };
+    }
     if (rawTab === 'writing' || (rawTab === 'practice' && rawTool === 'writing')) {
       return { tab: 'practice', tool: 'writing', writingChar: rawChar || undefined };
     }
@@ -160,12 +174,23 @@ export default function App() {
   const [activeTab, setActiveTab] = useState<MainTabId>(initialRoute.tab);
   const [activeTool, setActiveTool] = useState<PracticeToolId | null>(initialRoute.tool);
   const [activeDeck, setActiveDeck] = useState<DayDeck | null>(null);
+  const [activeDeckInitialCard, setActiveDeckInitialCard] = useState<number>(0);
+  const [welcomeDismissed, setWelcomeDismissed] = useState<boolean>(() => loadWelcomeDismissed());
   const [writingChar, setWritingChar] = useState<string | undefined>(initialRoute.writingChar);
   const [toneInitialText, setToneInitialText] = useState<string | undefined>(undefined);
 
   const ttsLoadedRef = useRef<boolean>(false);
 
-  const { deckProgress, completeDay, recordWritingBest, recordToneBest } = useDeck60Progress();
+  const {
+    deckProgress,
+    bookmark,
+    completedSituationDays,
+    completeDay,
+    setLessonBookmark,
+    clearBookmark,
+    recordWritingBest,
+    recordToneBest,
+  } = useDeck60Progress();
   const {
     progress,
     recordWriting,
@@ -179,6 +204,7 @@ export default function App() {
     if (typeof window === 'undefined') return;
     const syncAuth = () => {
       setUserName(readLightweightUserName(true));
+      setWelcomeDismissed(loadWelcomeDismissed());
     };
     window.addEventListener('hzs:auth-change', syncAuth);
     window.addEventListener(ACCOUNT_SCOPE_CHANGE_EVENT, syncAuth);
@@ -225,16 +251,62 @@ export default function App() {
     (day: number) => {
       stopTtsIfUsed();
       ttsLoadedRef.current = true;
-      setActiveDeck(getDayDeck(day));
+      const deck = getDayDeck(day);
+      const resumeIdx =
+        bookmark &&
+        bookmark.day === deck.day &&
+        bookmark.cardIndex > 0 &&
+        bookmark.cardIndex < deck.cards.length
+          ? bookmark.cardIndex
+          : 0;
+      setActiveDeckInitialCard(resumeIdx);
+      setActiveDeck(deck);
+    },
+    [bookmark, stopTtsIfUsed]
+  );
+
+  const handleOpenSpecialDeck = useCallback(
+    (deck: DayDeck) => {
+      stopTtsIfUsed();
+      ttsLoadedRef.current = true;
+      setActiveDeckInitialCard(0);
+      setActiveDeck(deck);
     },
     [stopTtsIfUsed]
+  );
+
+  const handleOpenCheckpoint = useCallback(
+    (week: number) => {
+      const cp = getWeeklyCheckpoint(week);
+      if (!cp) return;
+      handleOpenSpecialDeck(cp);
+    },
+    [handleOpenSpecialDeck]
   );
 
   const handleOpenMistakeReview = useCallback(() => {
     stopTtsIfUsed();
     ttsLoadedRef.current = true;
+    setActiveDeckInitialCard(0);
     setActiveDeck(buildMistakeReviewDeck(deckProgress.mistakeCounts, 6));
   }, [deckProgress.mistakeCounts, stopTtsIfUsed]);
+
+  const handleDismissWelcome = useCallback(() => {
+    saveWelcomeDismissed(true);
+    setWelcomeDismissed(true);
+  }, []);
+
+  const handleCardChange = useCallback(
+    (cardIndex: number) => {
+      if (!activeDeck || activeDeck.day < 1 || activeDeck.day > 60) return;
+      if (cardIndex > 0) {
+        setLessonBookmark(activeDeck.day, cardIndex, activeDeck.cards.length);
+      } else if (bookmark && bookmark.day === activeDeck.day) {
+        clearBookmark();
+      }
+    },
+    [activeDeck, bookmark, clearBookmark, setLessonBookmark]
+  );
 
   const handleExitDeck = useCallback(() => {
     stopTtsIfUsed();
@@ -371,8 +443,9 @@ export default function App() {
 
   // Full-screen Zero-Scroll Portrait Card Deck Player
   if (activeDeck) {
-    const deckKey = activeDeck.day === 0 ? 'mistake-review' : `day-${activeDeck.day}`;
-    const hasNextDay = activeDeck.day > 0 && activeDeck.day < DECK_60_DAYS.length;
+    const deckKey =
+      activeDeck.day === 0 ? 'mistake-review' : `day-${activeDeck.day}`;
+    const hasNextDay = activeDeck.day >= 1 && activeDeck.day < DECK_60_DAYS.length;
 
     return (
       <div
@@ -390,12 +463,15 @@ export default function App() {
             key={deckKey}
             deck={activeDeck}
             titleOverride={activeDeck.day === 0 ? 'Ôn nhanh 2 phút' : undefined}
+            initialCardIndex={activeDeckInitialCard}
+            onCardChange={handleCardChange}
             onComplete={handleCompleteDeck}
             onExit={handleExitDeck}
             onNextDay={
               hasNextDay
                 ? () => {
                     stopTtsIfUsed();
+                    setActiveDeckInitialCard(0);
                     setActiveDeck(getDayDeck(activeDeck.day + 1));
                   }
                 : undefined
@@ -447,6 +523,16 @@ export default function App() {
 
         <main className="max-w-5xl mx-auto px-3 sm:px-4 py-4 safe-pb">
           <Suspense fallback={<LoadingPanel label={PRACTICE_TOOL_TITLES[activeTool]} />}>
+            {activeTool === 'situations' && (
+              <div className="max-w-[460px] mx-auto">
+                <LazySituationsListView
+                  situations={REAL_LIFE_SITUATIONS}
+                  completedSituationDays={completedSituationDays}
+                  onSelectSituation={handleOpenSpecialDeck}
+                />
+              </div>
+            )}
+
             {activeTool === 'writing' && (
               <LazyWritingStudio
                 initialChar={writingChar}
@@ -506,6 +592,12 @@ export default function App() {
           progress={deckProgress}
           days={DECK_60_DAYS}
           topMistakes={topMistakes}
+          resumeBookmark={bookmark}
+          showFirstTimeTip={!welcomeDismissed}
+          onDismissWelcome={handleDismissWelcome}
+          weeklyCheckpoints={WEEKLY_CHECKPOINTS}
+          completedCheckpointDays={completedSituationDays}
+          onOpenCheckpoint={handleOpenCheckpoint}
           onOpenDay={handleOpenDay}
           onOpenMistakeReview={topMistakes.length > 0 ? handleOpenMistakeReview : undefined}
         />

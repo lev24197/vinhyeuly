@@ -495,11 +495,12 @@ export const ToneLab: React.FC<ToneLabProps> = ({
 
         {errorMsg && (
           <div
-            className="mt-3 rounded-xl border px-3 py-2 text-xs font-medium"
+            role="status"
+            className="mt-3 rounded-xl border px-3.5 py-2.5 text-[13px] font-medium leading-relaxed"
             style={{
-              borderColor: 'var(--theme-danger)',
-              backgroundColor: 'var(--theme-danger-soft)',
-              color: 'var(--theme-danger)',
+              borderColor: 'var(--theme-warning)',
+              backgroundColor: 'var(--theme-warning-soft)',
+              color: 'var(--theme-warning)',
             }}
           >
             {errorMsg}

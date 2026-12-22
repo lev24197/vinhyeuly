@@ -2,6 +2,8 @@ import { MONTH1_DAYS_1_TO_15 } from './month1Days1to15.js';
 import { MONTH1_DAYS_16_TO_30 } from './month1Days16to30.js';
 import { MONTH2_DAYS_31_TO_45 } from './month2Days31to45.js';
 import { MONTH2_DAYS_46_TO_60 } from './month2Days46to60.js';
+import { REAL_LIFE_SITUATIONS } from './situations.js';
+import { WEEKLY_CHECKPOINTS } from './weeklyCheckpoints.js';
 import type { DayDeck, Deck60Progress, LessonCard } from './types.js';
 
 export * from './types.js';
@@ -9,8 +11,10 @@ export { MONTH1_DAYS_1_TO_15 } from './month1Days1to15.js';
 export { MONTH1_DAYS_16_TO_30 } from './month1Days16to30.js';
 export { MONTH2_DAYS_31_TO_45 } from './month2Days31to45.js';
 export { MONTH2_DAYS_46_TO_60 } from './month2Days46to60.js';
+export { REAL_LIFE_SITUATIONS } from './situations.js';
+export { WEEKLY_CHECKPOINTS } from './weeklyCheckpoints.js';
 
-export const DECK60_MODULE_VERSION = 1 as const;
+export const DECK60_MODULE_VERSION = 2 as const;
 
 export const DECK_60_DAYS: readonly DayDeck[] = [
   ...MONTH1_DAYS_1_TO_15,
@@ -19,8 +23,26 @@ export const DECK_60_DAYS: readonly DayDeck[] = [
   ...MONTH2_DAYS_46_TO_60,
 ];
 
+export const ALL_DECKS_80: readonly DayDeck[] = [
+  ...DECK_60_DAYS,
+  ...REAL_LIFE_SITUATIONS,
+  ...WEEKLY_CHECKPOINTS,
+];
+
 const DECK_BY_DAY = new Map<number, DayDeck>(
   DECK_60_DAYS.map((deck) => [deck.day, deck])
+);
+
+const SITUATION_BY_DAY = new Map<number, DayDeck>(
+  REAL_LIFE_SITUATIONS.map((deck) => [deck.day, deck])
+);
+
+const CHECKPOINT_BY_WEEK = new Map<number, DayDeck>(
+  WEEKLY_CHECKPOINTS.map((deck) => [deck.week, deck])
+);
+
+const CHECKPOINT_BY_DAY = new Map<number, DayDeck>(
+  WEEKLY_CHECKPOINTS.map((deck) => [deck.day, deck])
 );
 
 const MONTH1_DECKS: readonly DayDeck[] = DECK_60_DAYS.filter((d) => d.month === 1);
@@ -154,6 +176,40 @@ export function getDayDeck(day: number): DayDeck {
 
 export function getMonthDecks(month: 1 | 2): readonly DayDeck[] {
   return month === 1 ? MONTH1_DECKS : MONTH2_DECKS;
+}
+
+/**
+ * Look up a Real-Life Situation deck by day id (101..112), 1-based index (1..12),
+ * or string id ("101", "s101").
+ */
+export function getSituationDeck(id: number | string): DayDeck | undefined {
+  if (typeof id === 'number' && Number.isInteger(id)) {
+    if (SITUATION_BY_DAY.has(id)) return SITUATION_BY_DAY.get(id);
+    if (id >= 1 && id <= REAL_LIFE_SITUATIONS.length) {
+      return REAL_LIFE_SITUATIONS[id - 1];
+    }
+    return undefined;
+  }
+  if (typeof id === 'string') {
+    const trimmed = id.trim();
+    if (!trimmed) return undefined;
+    const digits = trimmed.replace(/^s/i, '');
+    if (/^\d+$/.test(digits)) {
+      return getSituationDeck(Number(digits));
+    }
+    return REAL_LIFE_SITUATIONS.find((deck) =>
+      deck.cards.some((c) => c.id === trimmed || c.id.startsWith(`${trimmed}-`))
+    );
+  }
+  return undefined;
+}
+
+/**
+ * Look up a Weekly Mini-Checkpoint deck by week number (1..8) or day id (201..208).
+ */
+export function getWeeklyCheckpoint(week: number): DayDeck | undefined {
+  if (!Number.isInteger(week)) return undefined;
+  return CHECKPOINT_BY_WEEK.get(week) ?? CHECKPOINT_BY_DAY.get(week);
 }
 
 export function getMistakeFriendlyLabel(tag: string): string {

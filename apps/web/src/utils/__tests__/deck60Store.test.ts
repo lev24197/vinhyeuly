@@ -2,8 +2,15 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { completeDayDeck } from '@mandarin-studio/shared/deck60';
 import {
   DECK60_STORAGE_KEY,
+  clearLessonBookmark,
+  loadCompletedSituationDays,
   loadDeck60Progress,
+  loadLessonBookmark,
+  loadWelcomeDismissed,
+  markSituationDayCompleted,
   saveDeck60Progress,
+  saveLessonBookmark,
+  saveWelcomeDismissed,
   updateDeck60Progress,
 } from '../deck60Store';
 import { setActiveAccountScope } from '../studyStorage';
@@ -91,5 +98,53 @@ describe('deck60Store per-user persistence', () => {
     expect(loadDeck60Progress().completedDays).toEqual([1]);
     expect(loadDeck60Progress().writingBestScores['一']).toBe(94);
     expect(loadDeck60Progress().toneBestScores['T1']).toBe(88);
+  });
+
+  it('persists mid-lesson resume bookmark & welcome tip state per user', () => {
+    expect(loadLessonBookmark()).toBeNull();
+    expect(loadWelcomeDismissed()).toBe(false);
+
+    // Card 0 or out-of-range special decks do not create a resume bookmark
+    saveLessonBookmark(2, 0);
+    expect(loadLessonBookmark()).toBeNull();
+    saveLessonBookmark(101, 4);
+    expect(loadLessonBookmark()).toBeNull();
+
+    // Valid day 1..60 card > 0 persists under guest scope
+    saveLessonBookmark(5, 4);
+    expect(loadLessonBookmark()).toMatchObject({ day: 5, cardIndex: 4 });
+    saveWelcomeDismissed(true);
+    expect(loadWelcomeDismissed()).toBe(true);
+
+    // Separate logged-in account gets clean bookmark & welcome tip state
+    setActiveAccountScope('user_b');
+    expect(loadLessonBookmark()).toBeNull();
+    expect(loadWelcomeDismissed()).toBe(false);
+
+    saveLessonBookmark(12, 7);
+    expect(loadLessonBookmark()).toMatchObject({ day: 12, cardIndex: 7 });
+    expect(memStorage.getItem('hzs_u_user_b_bookmark_v1')).toContain('"day":12');
+
+    clearLessonBookmark();
+    expect(loadLessonBookmark()).toBeNull();
+
+    // Switching back to Guest preserves Guest bookmark & dismissed state
+    setActiveAccountScope(null);
+    expect(loadLessonBookmark()).toMatchObject({ day: 5, cardIndex: 4 });
+    expect(loadWelcomeDismissed()).toBe(true);
+
+    // Completed situations & weekly checkpoints also persist per user
+    expect(loadCompletedSituationDays()).toEqual([]);
+    markSituationDayCompleted(101);
+    markSituationDayCompleted(201);
+    expect(loadCompletedSituationDays()).toEqual([101, 201]);
+
+    setActiveAccountScope('user_b');
+    expect(loadCompletedSituationDays()).toEqual([]);
+    markSituationDayCompleted(105);
+    expect(loadCompletedSituationDays()).toEqual([105]);
+    expect(memStorage.getItem('hzs_u_user_b_extra_done_v1')).toBe('[105]');
+    setActiveAccountScope(null);
+    expect(loadCompletedSituationDays()).toEqual([101, 201]);
   });
 });

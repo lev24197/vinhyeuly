@@ -92,7 +92,7 @@ export function getSpeechRecognitionSupport(): SpeechRecognitionSupport {
     return {
       supported: false,
       reasonVi:
-        'Trình duyệt này chưa hỗ trợ nhận diện giọng nói tiếng Trung (STT). Bạn vẫn có thể ghi âm, nghe lại A/B và chấm cao độ Thanh điệu % bình thường!',
+        'Trình duyệt này chưa hỗ trợ nghe chấm câu tự động. Bạn vẫn có thể ghi âm, nghe lại và chấm dấu giọng % bình thường nhé!',
     };
   }
   return { supported: true };
@@ -266,7 +266,7 @@ export async function recognizeAndEvaluateMandarin(
           blendedScore: 0,
           fallbackSuggested: true,
           messageVi:
-            'Nhận diện giọng nói không phản hồi sau 4.5 giây (thường do chế độ offline hoặc chưa bật Đọc chính tả trên iPhone). Hãy dùng nút Ghi âm & Chấm thanh điệu % bên cạnh!',
+            'Máy nghe không phản hồi sau 4.5 giây (có thể do chưa có mạng hoặc chưa bật Đọc chính tả trên điện thoại). Bạn hãy dùng nút Ghi âm & Chấm thanh điệu % bên cạnh nhé!',
         });
       }, ms);
     };
@@ -362,7 +362,8 @@ export async function recognizeAndEvaluateMandarin(
           matchResult: null,
           blendedScore: 0,
           fallbackSuggested: true,
-          messageVi: 'Chưa có quyền Micro hoặc Đọc chính tả bị tắt trên thiết bị.',
+          messageVi:
+            'Điện thoại chưa bật quyền ghi âm. Bạn có thể bật trong Cài đặt hoặc bấm bỏ qua phần nói.',
         });
       } else if (code === 'no-speech') {
         finalize({
@@ -396,7 +397,7 @@ export async function recognizeAndEvaluateMandarin(
           blendedScore: 0,
           fallbackSuggested: true,
           messageVi:
-            'Nhận diện giọng nói gặp sự cố (có thể đang offline). Bạn vẫn có thể dùng Ghi âm & Chấm thanh điệu %!',
+            'Nghe chấm câu tạm chưa phản hồi lúc này. Bạn vẫn có thể dùng Ghi âm & Chấm thanh điệu % hoặc bấm bỏ qua nhé!',
         });
       }
     };
