@@ -420,24 +420,24 @@ export const HomePathView: React.FC<HomePathViewProps> = ({
             boxShadow: 'var(--theme-shadow-md)',
           }}
         >
-          <div className="flex items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <span
-              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold"
+              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold whitespace-nowrap"
               style={{
                 backgroundColor: 'var(--theme-accent-soft)',
                 color: 'var(--theme-accent)',
               }}
             >
-              <Sparkles className="w-3.5 h-3.5" />
+              <Sparkles className="w-3.5 h-3.5 shrink-0" />
               <span>
                 {activeResume
-                  ? `Đang học dở · Ngày ${heroDeck.day}`
-                  : `Bài học hôm nay · Ngày ${heroDeck.day}`}
+                  ? `Học dở · Ngày ${heroDeck.day}`
+                  : `Hôm nay · Ngày ${heroDeck.day}`}
               </span>
             </span>
 
             <span
-              className="text-xs font-semibold px-2.5 py-1 rounded-full"
+              className="text-xs font-semibold px-2.5 py-1 rounded-full whitespace-nowrap"
               style={{
                 backgroundColor: 'var(--theme-surface-subtle)',
                 color: 'var(--theme-muted-ink)',

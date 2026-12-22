@@ -494,8 +494,11 @@ export const ProfileAccountView: React.FC<ProfileAccountViewProps> = ({
             >
               {completedDaysCount}/60
             </div>
-            <div className="text-[12px] font-semibold mt-1" style={{ color: 'var(--theme-muted-ink)' }}>
-              Đã học ngày
+            <div
+              className="text-[12px] font-semibold mt-1 whitespace-nowrap"
+              style={{ color: 'var(--theme-muted-ink)' }}
+            >
+              Ngày học
             </div>
           </div>
 
@@ -512,7 +515,10 @@ export const ProfileAccountView: React.FC<ProfileAccountViewProps> = ({
             >
               {avgWritingScore !== null ? `${avgWritingScore}%` : '—'}
             </div>
-            <div className="text-[12px] font-semibold mt-1" style={{ color: 'var(--theme-muted-ink)' }}>
+            <div
+              className="text-[12px] font-semibold mt-1 whitespace-nowrap"
+              style={{ color: 'var(--theme-muted-ink)' }}
+            >
               Điểm viết
             </div>
           </div>
@@ -530,7 +536,10 @@ export const ProfileAccountView: React.FC<ProfileAccountViewProps> = ({
             >
               {avgPronunciationScore !== null ? `${avgPronunciationScore}%` : '—'}
             </div>
-            <div className="text-[12px] font-semibold mt-1" style={{ color: 'var(--theme-muted-ink)' }}>
+            <div
+              className="text-[12px] font-semibold mt-1 whitespace-nowrap"
+              style={{ color: 'var(--theme-muted-ink)' }}
+            >
               Điểm nói
             </div>
           </div>
