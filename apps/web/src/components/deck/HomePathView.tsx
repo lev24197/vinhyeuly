@@ -11,6 +11,7 @@ import {
   Headphones,
   RefreshCw,
   Sparkles,
+  WifiOff,
   X,
 } from 'lucide-react';
 import type { Deck60Progress } from '@mandarin-studio/shared/deck60';
@@ -81,6 +82,8 @@ export interface HomePathViewProps {
   onOpenMistakeReview?: () => void;
   /** Whether the user has completed at least one study session today */
   studiedToday?: boolean;
+  /** Whether the device is currently offline (shows calm inline status line) */
+  isOffline?: boolean;
 }
 
 const WEEK_TITLES: Record<number, string> = {
@@ -110,6 +113,7 @@ export const HomePathView: React.FC<HomePathViewProps> = ({
   onOpenDay,
   onOpenMistakeReview,
   studiedToday = false,
+  isOffline = false,
 }) => {
   const safeCurrentDay = Math.max(1, Math.min(60, progress.currentDay || 1));
   const [selectedMonth, setSelectedMonth] = useState<1 | 2>(() => (safeCurrentDay > 30 ? 2 : 1));
@@ -288,6 +292,28 @@ export const HomePathView: React.FC<HomePathViewProps> = ({
           />
         </div>
       </header>
+
+      {/* Calm Inline Offline Status Pill (zero popups/modals; hidden while online) */}
+      {isOffline && (
+        <div
+          role="status"
+          className="rounded-2xl border px-3.5 py-2 flex items-center gap-2.5"
+          style={{
+            backgroundColor: 'var(--theme-surface-subtle)',
+            borderColor: 'var(--theme-border-strong)',
+            color: 'var(--theme-ink)',
+          }}
+        >
+          <WifiOff
+            className="w-4 h-4 shrink-0"
+            style={{ color: 'var(--theme-muted-ink)' }}
+            aria-hidden="true"
+          />
+          <p className="text-[13px] font-semibold leading-snug">
+            Đang ngoại tuyến · bài đã mở sẵn vẫn học bình thường
+          </p>
+        </div>
+      )}
 
       {/* Gentle 1-Tap Dismissible Welcome Strip ONLY for Brand-New Users */}
       {shouldShowWelcome && (

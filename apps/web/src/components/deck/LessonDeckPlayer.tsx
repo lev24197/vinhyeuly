@@ -925,6 +925,105 @@ export const LessonDeckPlayer: React.FC<LessonDeckPlayerProps> = ({
     };
   }, [currentCard, sharedAudioReady]);
 
+  // Effortless desktop keyboard shortcuts (zero visual clutter on phones, respects 260ms cooldown & native button focus)
+  useEffect(() => {
+    if (typeof window === 'undefined' || isCompleted || recapModalOpen || !currentCard) {
+      return;
+    }
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey) return;
+      const target = e.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === 'INPUT' ||
+          target.tagName === 'TEXTAREA' ||
+          target.tagName === 'SELECT' ||
+          target.isContentEditable)
+      ) {
+        return;
+      }
+
+      if (e.key === 'ArrowRight') {
+        if (!bottomCta.disabled) {
+          e.preventDefault();
+          handleAdvance();
+        }
+        return;
+      }
+
+      if (e.key === 'Enter') {
+        const isInteractiveEl = Boolean(
+          target && target.closest('button, a, [role="button"], input, textarea, select')
+        );
+        if (!isInteractiveEl && !bottomCta.disabled) {
+          e.preventDefault();
+          handleAdvance();
+        }
+        return;
+      }
+
+      if (e.key === 'ArrowLeft') {
+        if (cardIndex > 0) {
+          e.preventDefault();
+          handleBack();
+        }
+        return;
+      }
+
+      if (
+        (e.key === '1' || e.key === '2' || e.key === '3' || e.key === '4') &&
+        (currentCard.kind === 'quiz' || currentCard.kind === 'listen') &&
+        choiceAnswers[currentCard.id] === undefined
+      ) {
+        const idx = Number(e.key) - 1;
+        if (idx >= 0 && idx < currentCard.options.length) {
+          e.preventDefault();
+          handleSelectOption(currentCard, idx);
+        }
+        return;
+      }
+
+      if (e.key === 'r' || e.key === 'R') {
+        let speakTarget: string | undefined;
+        if (currentCard.kind === 'theory') {
+          speakTarget =
+            currentCard.audioSample?.speakText ??
+            currentCard.audioSample?.hanzi ??
+            currentCard.miniExamples?.[0]?.hanzi;
+        } else if (currentCard.kind === 'listen' || currentCard.kind === 'quiz') {
+          speakTarget = currentCard.speakText;
+        } else if (currentCard.kind === 'speak') {
+          speakTarget = currentCard.hanzi;
+        } else if (currentCard.kind === 'write') {
+          speakTarget = currentCard.char;
+        } else if (currentCard.kind === 'sentence' && sentenceStates[currentCard.id]?.checked) {
+          const tileMap = new Map(currentCard.tiles.map((t) => [t.id, t]));
+          speakTarget = currentCard.answerIds.map((id) => tileMap.get(id)?.hanzi ?? '').join('');
+        }
+        if (speakTarget) {
+          e.preventDefault();
+          triggerSpeak(speakTarget, false);
+        }
+      }
+    };
+
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [
+    isCompleted,
+    recapModalOpen,
+    currentCard,
+    bottomCta.disabled,
+    cardIndex,
+    choiceAnswers,
+    sentenceStates,
+    handleAdvance,
+    handleBack,
+    handleSelectOption,
+    triggerSpeak,
+  ]);
+
   // =================== COMPLETION SCREEN ===================
   if (isCompleted && finalSummary) {
     const scoreColors = getScoreBadgeColors(finalSummary.scorePercent);
@@ -1452,7 +1551,7 @@ export const LessonDeckPlayer: React.FC<LessonDeckPlayerProps> = ({
       case 'bridge': {
         const hasTheoryBefore = cards.some((c) => c.stage === 'theory');
         return (
-          <div className="py-5 px-2 flex flex-col items-center text-center gap-4">
+          <div className="py-4 [@media(min-height:701px)]:py-5 px-2 flex flex-col items-center text-center gap-3.5">
             <div
               className="w-16 h-16 rounded-full flex items-center justify-center border-2"
               style={{
@@ -1481,14 +1580,16 @@ export const LessonDeckPlayer: React.FC<LessonDeckPlayerProps> = ({
             </p>
 
             <div
-              className="w-full rounded-2xl border px-4 py-3 text-[15px] font-bold"
+              className="w-full rounded-2xl border px-4 py-3 text-[14.5px] font-bold leading-snug"
               style={{
                 backgroundColor: 'var(--theme-surface-subtle)',
                 borderColor: 'var(--theme-border)',
                 color: 'var(--theme-ink)',
               }}
             >
-              Bây giờ cùng làm {card.practiceCount} câu thực hành ngắn nhé
+              {hasTheoryBefore
+                ? `Bạn đã đọc xong phần lý thuyết! Giờ làm ${card.practiceCount} câu thực hành nhẹ nhàng nhé.`
+                : `Bây giờ cùng làm ${card.practiceCount} câu thực hành nhẹ nhàng nhé.`}
             </div>
           </div>
         );

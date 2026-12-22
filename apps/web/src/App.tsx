@@ -189,6 +189,9 @@ export default function App() {
   const [activeDeck, setActiveDeck] = useState<DayDeck | null>(null);
   const [activeDeckInitialCard, setActiveDeckInitialCard] = useState<number>(0);
   const [offlineDeckRetry, setOfflineDeckRetry] = useState<(() => void) | null>(null);
+  const [isOffline, setIsOffline] = useState<boolean>(() =>
+    typeof navigator !== 'undefined' ? navigator.onLine === false : false
+  );
   const [welcomeDismissed, setWelcomeDismissed] = useState<boolean>(() => loadWelcomeDismissed());
   const [writingChar, setWritingChar] = useState<string | undefined>(initialRoute.writingChar);
   const [toneInitialText, setToneInitialText] = useState<string | undefined>(undefined);
@@ -233,6 +236,19 @@ export default function App() {
       window.removeEventListener('hzs:auth-change', syncAuth);
       window.removeEventListener(ACCOUNT_SCOPE_CHANGE_EVENT, syncAuth);
       window.removeEventListener('storage', syncAuth);
+    };
+  }, []);
+
+  // Track live browser online/offline state for calm inline Home status pill
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const handleOnline = () => setIsOffline(false);
+    const handleOffline = () => setIsOffline(true);
+    window.addEventListener('online', handleOnline);
+    window.addEventListener('offline', handleOffline);
+    return () => {
+      window.removeEventListener('online', handleOnline);
+      window.removeEventListener('offline', handleOffline);
     };
   }, []);
 
@@ -795,6 +811,7 @@ export default function App() {
           resumeBookmark={bookmark}
           showFirstTimeTip={!welcomeDismissed}
           studiedToday={studiedToday}
+          isOffline={isOffline}
           onDismissWelcome={handleDismissWelcome}
           weeklyCheckpoints={WEEKLY_CHECKPOINT_SUMMARIES}
           monthCapstones={MONTH_CAPSTONE_SUMMARIES}

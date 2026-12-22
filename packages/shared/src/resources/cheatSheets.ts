@@ -23,12 +23,12 @@ export const CHEAT_SHEETS: readonly CheatSheetDoc[] = [
         table: {
           headers: ['Vị trí miệng', 'Âm đầu', 'Mốc so sánh tiếng Việt', 'Lỗi hay gặp'],
           rows: [
-            ['1. Hai môi', 'b  p  m  f', 'b ≈ p nhẹ; p ≈ p bật hơi mạnh; m ≈ m; f ≈ ph', 'b KHÔNG rung cổ như chữ "b" Việt'],
-            ['2. Đầu lưỡi giữa', 'd  t  n  l', 'd ≈ t Việt; t ≈ th bật gió mạnh; n ≈ n; l ≈ l', 'd KHÔNG đọc là "đ" hay "d" Việt'],
-            ['3. Cuống lưỡi', 'g  k  h', 'g ≈ c/k không bật hơi; k ≈ kh bật mạnh; h ≈ h nhẹ', 'g KHÔNG đọc thành "g" rung cổ'],
-            ['4. Cười mỉm', 'j  q  x', 'j ≈ ch nhẹ cười môi; q ≈ ch bật gió mạnh; x ≈ x nhẹ', 'j q x + u luôn đọc tròn môi như ü'],
-            ['5. Đầu lưỡi phẳng', 'z  c  s', 'Đầu lưỡi thẳng sau răng cửa: z nhẹ; c bật gió; s ≈ x', 'Giữ lưỡi thẳng, KHÔNG uốn lưỡi'],
-            ['6. Uốn đầu lưỡi', 'zh  ch  sh  r', 'Uốn đầu lưỡi lên vòm miệng: zh nhẹ; ch bật gió; sh ≈ s nặng; r rung nhẹ', 'zh/ch/sh + i đọc gần "ư" ngắn'],
+            ['1. Hai môi', 'b · p · m · f', 'b ≈ p nhẹ; p ≈ p bật hơi mạnh; m ≈ m; f ≈ ph', 'b KHÔNG rung cổ như chữ "b" Việt'],
+            ['2. Đầu lưỡi giữa', 'd · t · n · l', 'd ≈ t Việt; t ≈ th bật gió mạnh; n ≈ n; l ≈ l', 'd KHÔNG đọc là "đ" hay "d" Việt'],
+            ['3. Cuống lưỡi', 'g · k · h', 'g ≈ c/k không bật hơi; k ≈ kh bật mạnh; h ≈ h nhẹ', 'g KHÔNG đọc thành "g" rung cổ'],
+            ['4. Cười mỉm', 'j · q · x', 'j ≈ ch nhẹ cười môi; q ≈ ch bật gió mạnh; x ≈ x nhẹ', 'j q x + u luôn đọc tròn môi như ü'],
+            ['5. Đầu lưỡi phẳng', 'z · c · s', 'Đầu lưỡi thẳng sau răng cửa: z nhẹ; c bật gió; s ≈ x', 'Giữ lưỡi thẳng, KHÔNG uốn lưỡi'],
+            ['6. Uốn đầu lưỡi', 'zh · ch · sh · r', 'Uốn đầu lưỡi lên vòm miệng: zh nhẹ; ch bật gió; sh ≈ s nặng; r rung nhẹ', 'zh/ch/sh + i đọc gần "ư" ngắn'],
           ],
         },
         trapNote:
@@ -321,7 +321,7 @@ export const CHEAT_SHEETS: readonly CheatSheetDoc[] = [
             ['g04', '[Phần miêu tả] + 的 + [Danh từ chính]', '我的汉语书', 'Dịch xuôi kiểu Việt (*书的我 / *茶的热)'],
             ['g05', 'Số / 这 / 那 + Lượng từ + Danh từ', '一本书 · 两杯茶', 'Quên lượng từ (*一书 / *这朋友)'],
             ['g06', 'Chủ ngữ + 有 / 没有 + Đối tượng', '我没有时间。', 'Nói *不有 thay vì 没有!'],
-            ['g07', '两 + Lượng từ  khác  二 (đếm số)', '两个人 · 十二号', 'Dùng 二 trước lượng từ (*二个人)'],
+            ['g07', '两 + Lượng từ khác 二 (đếm số)', '两个人 · 十二号', 'Dùng 二 trước lượng từ (*二个人)'],
           ],
         },
         practiceTarget: {

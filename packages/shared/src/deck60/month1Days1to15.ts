@@ -2512,7 +2512,7 @@ export const MONTH1_DAYS_1_TO_15: readonly DayDeck[] = [
         prompt: 'Muốn hỏi ngược thật gọn "Còn anh ấy thì sao?", ta nói câu nào?',
         options: ['他吗？', '他呢？', '他不他？'],
         correctIndex: 1,
-        explain: '呢 đặt sau người/vật mang nghĩa "còn ... thì sao?": 他呢？',
+        explain: '呢 đặt sau người/vật mang nghĩa "còn… thì sao?": 他呢？',
         mistakeTag: 'question-form',
       },
       {

@@ -381,7 +381,7 @@ describe('Học Tiếng Trung 60fps Safari iOS Performance, Accessibility & Zero
 
     const swSrc = readFileSync(join(WEB_PUBLIC_DIR, 'sw.js'), 'utf8');
     const regSwSrc = readFileSync(join(WEB_SRC_DIR, 'utils', 'registerSw.ts'), 'utf8');
-    expect(swSrc).toContain("CACHE_NAME = 'hoc-tieng-trung-v3-13-0'");
+    expect(swSrc).toContain("CACHE_NAME = 'hoc-tieng-trung-v3-14-0'");
     expect(swSrc).toContain("pathname.includes('/assets/')");
     expect(swSrc).toContain("ignoreSearch: true");
     expect(swSrc).toContain("WARM_CORE_ASSETS");

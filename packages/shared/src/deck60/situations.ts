@@ -212,7 +212,7 @@ export const REAL_LIFE_SITUATIONS: readonly DayDeck[] = [
         kind: 'theory',
         badge: 'Tính tiền',
         heading: 'Xong bữa gọi tính tiền: 买单！',
-        body: 'Muốn thanh toán, giơ tay nói gọn 买单！(hoặc 结账!). Hỏi tổng tiền nói 请问，一共多少钱？.',
+        body: 'Muốn thanh toán, giơ tay nói gọn 买单！(hoặc 结账!). Hỏi tổng tiền nói 请问，一共多少钱？',
         tip: 'Chữ 买 (mǎi) dấu 3 trầm gọn nối ngay sang 单 (dān) cao đều.',
         illustrationId: 'money-change-qr',
         audioSample: {
@@ -326,7 +326,7 @@ export const REAL_LIFE_SITUATIONS: readonly DayDeck[] = [
         kind: 'theory',
         badge: 'Hỏi giá',
         heading: 'Chú ý: 1 斤 Trung Quốc = 0,5 kg Việt!',
-        body: 'Hỏi giá cứ chỉ món đồ nói 这个多少钱？. Khi mua trái cây, nhớ 1 斤 (cân Trung) chỉ bằng nửa ký Việt Nam nhé!',
+        body: 'Hỏi giá cứ chỉ món đồ nói 这个多少钱？ Khi mua trái cây, nhớ 1 斤 (cân Trung) chỉ bằng nửa ký Việt Nam nhé!',
         tip: 'Thấy ghi "10 đồng / 斤" tức là 20 đồng cho 1 kg đầy đủ.',
         illustrationId: 'price-bargain-jin',
         audioSample: {
@@ -780,7 +780,7 @@ export const REAL_LIFE_SITUATIONS: readonly DayDeck[] = [
         kind: 'theory',
         badge: 'Mượn đồ & làm phiền',
         heading: 'Mở lời bằng 麻烦你了 (Làm phiền bạn rồi)',
-        body: 'Trước khi nhờ ai giúp, nói 麻烦你了 rất ghi điểm. Muốn mượn cây bút hay đồ dùng, hỏi 可以借我用一下吗？.',
+        body: 'Trước khi nhờ ai giúp, nói 麻烦你了 rất ghi điểm. Muốn mượn cây bút hay đồ dùng, hỏi 可以借我用一下吗？',
         tip: '借 (jiè) là mượn; 用一下 (dùng một chút) nghe rất ý tứ.',
         illustrationId: 'modal-hui-neng-keyi',
         audioSample: {
@@ -1066,7 +1066,7 @@ export const REAL_LIFE_SITUATIONS: readonly DayDeck[] = [
         kind: 'theory',
         badge: 'Từ chối khéo',
         heading: 'Công thức từ chối êm: 不好意思 + lý do + 下次吧',
-        body: 'Đừng đáp cộc lốc 我不去！. Hãy nói nhẹ nhàng: 不好意思，我今天很忙，下次吧！(Ngại quá, hôm nay tôi bận lắm, để lần sau nhé!).',
+        body: 'Đừng đáp cộc lốc 我不去！ Hãy nói nhẹ nhàng: 不好意思，我今天很忙，下次吧！(Ngại quá, hôm nay tôi bận lắm, để lần sau nhé!).',
         tip: 'Nói thêm 下次吧 (lần sau nhé) khiến người mời thấy bạn vẫn rất quý họ.',
         illustrationId: 'sentence-bu-vs-mei',
         audioSample: {
@@ -1082,7 +1082,7 @@ export const REAL_LIFE_SITUATIONS: readonly DayDeck[] = [
         kind: 'theory',
         badge: 'Đáp lại nhẹ lòng',
         heading: 'Ai đó xin lỗi → đáp 没关系 (Không sao!)',
-        body: 'Khi nghe 对不起 hoặc 不好意思, chỉ cần cười đáp 没关系！(Không sao đâu!) hoặc thân mật hơn 没事儿！.',
+        body: 'Khi nghe 对不起 hoặc 不好意思, chỉ cần cười đáp 没关系！(Không sao đâu!) hoặc thân mật hơn 没事儿！',
         illustrationId: 'polite-sorry-thanks',
         miniExamples: [
           { hanzi: '没关系', pinyin: 'méi guānxi', meaning: 'Không sao đâu' },
@@ -1352,7 +1352,7 @@ export const REAL_LIFE_SITUATIONS: readonly DayDeck[] = [
         kind: 'theory',
         badge: 'Tiện ích phòng',
         heading: 'Hỏi mật khẩu mạng & giờ ăn sáng',
-        body: 'Hỏi mật khẩu cứ nói gọn 请问，密码是多少？ (Mật khẩu là bao nhiêu?). Hỏi bữa sáng: 请问，几点吃早饭？.',
+        body: 'Hỏi mật khẩu cứ nói gọn 请问，密码是多少？ (Mật khẩu là bao nhiêu?). Hỏi bữa sáng: 请问，几点吃早饭？',
         illustrationId: 'hotel-room-wifi',
         miniExamples: [
           { hanzi: '密码是多少？', pinyin: 'mìmǎ shì duōshao?', meaning: 'Mật khẩu là bao nhiêu?' },
@@ -1365,7 +1365,7 @@ export const REAL_LIFE_SITUATIONS: readonly DayDeck[] = [
         kind: 'theory',
         badge: 'Trả phòng & gửi đồ',
         heading: 'Hỏi giờ trả phòng (退房) & gửi vali',
-        body: 'Hỏi giờ trả phòng: 明天几点退房？. Muốn gửi nhờ vali đi chơi tiếp: 我可以寄存行李吗？ (Tôi gửi hành lý được không?).',
+        body: 'Hỏi giờ trả phòng: 明天几点退房？ Muốn gửi nhờ vali đi chơi tiếp: 我可以寄存行李吗？ (Tôi gửi hành lý được không?).',
         tip: '退房 (tuìfáng — trả phòng) là từ xuất hiện ở mọi khách sạn.',
         illustrationId: 'hotel-room-wifi',
         audioSample: {
@@ -1499,7 +1499,7 @@ export const REAL_LIFE_SITUATIONS: readonly DayDeck[] = [
         kind: 'theory',
         badge: 'Nhờ chụp ảnh',
         heading: 'Nhờ chụp giúp ảnh: 帮我们拍张照',
-        body: 'Mở lời nhẹ nhàng 不好意思，可以帮我们拍张照吗？ (Chụp giúp tụi mình tấm ảnh được không?). Xong khen ngay 拍得真好，谢谢！.',
+        body: 'Mở lời nhẹ nhàng 不好意思，可以帮我们拍张照吗？ (Chụp giúp tụi mình tấm ảnh được không?). Xong khen ngay 拍得真好，谢谢！',
         tip: '拍照 (pāizhào) là chụp ảnh; xen 张 ở giữa thành 拍张照 (chụp 1 tấm).',
         illustrationId: 'dialogue-travel-help',
         audioSample: {
@@ -1658,7 +1658,7 @@ export const REAL_LIFE_SITUATIONS: readonly DayDeck[] = [
         kind: 'theory',
         badge: 'Hỏi từ & viết ra',
         heading: 'Nghe chưa rõ chữ → nhờ viết ra điện thoại',
-        body: 'Muốn hỏi tên một đồ vật, cứ chỉ vào nó hỏi 这个怎么说？. Nghe vẫn chưa đoán ra chữ, nói 可以写给我看吗？ (Viết cho tôi xem được không?).',
+        body: 'Muốn hỏi tên một đồ vật, cứ chỉ vào nó hỏi 这个怎么说？ Nghe vẫn chưa đoán ra chữ, nói 可以写给我看吗？ (Viết cho tôi xem được không?).',
         illustrationId: 'sentence-questions-3',
         miniExamples: [
           { hanzi: '这个怎么说？', pinyin: 'zhège zěnme shuō?', meaning: 'Cái này nói thế nào?' },
@@ -1948,7 +1948,7 @@ export const REAL_LIFE_SITUATIONS: readonly DayDeck[] = [
         kind: 'theory',
         badge: 'Báo hỏng / Đổi phòng',
         heading: 'Báo đồ hỏng hoặc xin đổi phòng êm nhẹ',
-        body: 'Thấy máy lạnh trục trặc, nói 空调坏了 (Điều hòa hỏng rồi). Muốn đổi phòng lịch sự: 可以换一个房间吗？.',
+        body: 'Thấy máy lạnh trục trặc, nói 空调坏了 (Điều hòa hỏng rồi). Muốn đổi phòng lịch sự: 可以换一个房间吗？',
         illustrationId: 'hotel-room-wifi',
         miniExamples: [
           { hanzi: '空调坏了', pinyin: 'kōngtiáo huài le', meaning: 'Điều hòa hỏng rồi' },
@@ -2202,7 +2202,7 @@ export const REAL_LIFE_SITUATIONS: readonly DayDeck[] = [
         kind: 'theory',
         badge: 'Hỏi thăm sức khỏe',
         heading: 'Hỏi sức khỏe người lớn: 身体好吗？',
-        body: 'Hỏi thăm ba mẹ bạn bè cực ấm áp: 爸爸妈妈身体好吗？ (Ba mẹ khỏe không?). Dặn giữ sức khỏe: 注意身体!.',
+        body: 'Hỏi thăm ba mẹ bạn bè cực ấm áp: 爸爸妈妈身体好吗？ (Ba mẹ khỏe không?). Dặn giữ sức khỏe: 注意身体！',
         tip: '身体 (shēntǐ) là sức khỏe — câu hỏi thăm người lớn rất quý.',
         illustrationId: 'family-titles-tree',
         audioSample: {
@@ -2374,7 +2374,7 @@ export const REAL_LIFE_SITUATIONS: readonly DayDeck[] = [
         kind: 'theory',
         badge: 'Dặn gọi & cảm ơn',
         heading: 'Dặn gọi khi tới & nói 辛苦了!',
-        body: 'Nhắn người giao gọi lúc tới: 到了给我打电话 (Tới nơi gọi tôi nhé). Nhận xong nhớ cười nói 谢谢，辛苦了！.',
+        body: 'Nhắn người giao gọi lúc tới: 到了给我打电话 (Tới nơi gọi tôi nhé). Nhận xong nhớ cười nói 谢谢，辛苦了！',
         tip: '辛苦了 (xīnkǔ le — vất vả rồi!) khiến người giao rất vui.',
         illustrationId: 'polite-sorry-thanks',
         audioSample: {
@@ -2501,7 +2501,7 @@ export const REAL_LIFE_SITUATIONS: readonly DayDeck[] = [
         kind: 'theory',
         badge: 'Vé vào cổng',
         heading: 'Hỏi giá vé vào cổng: 门票多少钱？',
-        body: 'Hỏi giá vé vào cổng: 请问，门票多少钱？. Đi cùng người lớn tuổi nhớ hỏi thêm 有老人票吗？ (Có vé giảm giá không?).',
+        body: 'Hỏi giá vé vào cổng: 请问，门票多少钱？ Đi cùng người lớn tuổi nhớ hỏi thêm 有老人票吗？ (Có vé giảm giá không?).',
         tip: '门票 (ménpiào) là vé vào cổng khu tham quan hay bảo tàng.',
         illustrationId: 'sightseeing-ticket-photo',
         audioSample: {
@@ -2774,7 +2774,7 @@ export const REAL_LIFE_SITUATIONS: readonly DayDeck[] = [
         kind: 'theory',
         badge: 'Quẹt thẻ & quét mã',
         heading: 'Hỏi quét mã hay quẹt thẻ: 扫微信 / 刷卡',
-        body: 'Ở Trung Quốc rất chuộng quét mã: 可以扫微信吗？ (Quét WeChat được không?). Trả bằng thẻ ngân hàng hỏi 可以刷卡吗？.',
+        body: 'Ở Trung Quốc rất chuộng quét mã: 可以扫微信吗？ (Quét WeChat được không?). Trả bằng thẻ ngân hàng hỏi 可以刷卡吗？',
         tip: '刷卡 (shuākǎ) là quẹt thẻ; 扫 (sǎo) là quét mã thanh toán.',
         illustrationId: 'money-change-qr',
         audioSample: {
@@ -2803,7 +2803,7 @@ export const REAL_LIFE_SITUATIONS: readonly DayDeck[] = [
         kind: 'theory',
         badge: 'Tiền thừa & hóa đơn',
         heading: 'Nghe tiền thừa (找零) & xin hóa đơn',
-        body: 'Trả tiền mặt xong, thu ngân hay nói 找您十块 (Trả bạn 10 tệ thừa). Cần hóa đơn thì hỏi 可以开发票吗？.',
+        body: 'Trả tiền mặt xong, thu ngân hay nói 找您十块 (Trả bạn 10 tệ thừa). Cần hóa đơn thì hỏi 可以开发票吗？',
         tip: 'Chữ 找 ở quầy thanh toán nghĩa là "thối / trả lại tiền thừa".',
         illustrationId: 'money-change-qr',
         audioSample: {

@@ -1,7 +1,12 @@
 import React, { useEffect, useState } from 'react';
 import { CheckCircle2, RefreshCw, Volume2, XCircle } from 'lucide-react';
 import { MINIMAL_PAIR_PACKS } from '@mandarin-studio/shared/pinyin';
-import { speakMandarin, stopSpeaking } from '../../services/ttsService';
+import {
+  getCurrentSpeakingText,
+  speakMandarin,
+  stopSpeaking,
+  subscribeSpeechState,
+} from '../../services/ttsService';
 import { soundManager } from '../../utils/sound';
 import { MouthDiagramSvg } from '../pinyin/MouthDiagramSvg';
 
@@ -21,9 +26,16 @@ export const MinimalPairsDrill: React.FC<MinimalPairsDrillProps> = ({
   const [targetSide, setTargetSide] = useState<'a' | 'b'>(() => 'a');
   const [picked, setPicked] = useState<'a' | 'b' | null>(null);
   const [scoreStats, setScoreStats] = useState({ right: 0, total: 0 });
+  const [speakingText, setSpeakingText] = useState<string | null>(() => getCurrentSpeakingText());
+  const [activeAudioBtn, setActiveAudioBtn] = useState<'normal' | 'slow' | 'a' | 'b' | null>(null);
 
   useEffect(() => {
+    const unsub = subscribeSpeechState((text) => {
+      setSpeakingText(text);
+      if (!text) setActiveAudioBtn(null);
+    });
     return () => {
+      unsub();
       stopSpeaking();
     };
   }, []);
@@ -32,7 +44,13 @@ export const MinimalPairsDrill: React.FC<MinimalPairsDrillProps> = ({
   const current = pack.items[round % pack.items.length];
   const hiddenTarget = targetSide === 'a' ? current.a : current.b;
 
+  const isPlayingNormal = speakingText === hiddenTarget.hanzi && activeAudioBtn === 'normal';
+  const isPlayingSlow = speakingText === hiddenTarget.hanzi && activeAudioBtn === 'slow';
+  const isPlayingA = speakingText === current.a.hanzi && activeAudioBtn === 'a';
+  const isPlayingB = speakingText === current.b.hanzi && activeAudioBtn === 'b';
+
   const playTarget = (slow = false) => {
+    setActiveAudioBtn(slow ? 'slow' : 'normal');
     speakMandarin(hiddenTarget.hanzi, {
       slow,
       fallbackTones: [{ tone: hiddenTarget.tone }],
@@ -124,27 +142,43 @@ export const MinimalPairsDrill: React.FC<MinimalPairsDrillProps> = ({
             <button
               type="button"
               onClick={() => playTarget(false)}
-              className="studio-press min-h-[44px] inline-flex items-center gap-1.5 rounded-xl px-5 py-2.5 text-sm font-bold cursor-pointer"
+              aria-pressed={isPlayingNormal}
+              className="studio-press min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-xl px-5 py-2.5 text-sm font-bold whitespace-nowrap cursor-pointer"
               style={{
                 backgroundColor: 'var(--theme-accent)',
                 color: 'var(--theme-accent-ink)',
               }}
             >
-              <Volume2 size={16} />
-              Nghe âm đang ẩn
+              <Volume2 size={16} className={isPlayingNormal ? 'animate-pulse shrink-0' : 'shrink-0'} />
+              <span className="inline-grid place-items-center whitespace-nowrap">
+                <span className={`col-start-1 row-start-1 ${isPlayingNormal ? 'invisible' : ''}`}>
+                  Nghe âm đang ẩn
+                </span>
+                <span className={`col-start-1 row-start-1 ${isPlayingNormal ? '' : 'invisible'}`}>
+                  Đang đọc…
+                </span>
+              </span>
             </button>
             <button
               type="button"
               onClick={() => playTarget(true)}
-              className="studio-press min-h-[44px] inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2.5 text-xs font-semibold cursor-pointer"
+              aria-pressed={isPlayingSlow}
+              className="studio-press min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-xl border px-3.5 py-2.5 text-xs font-semibold whitespace-nowrap cursor-pointer"
               style={{
-                backgroundColor: 'var(--theme-surface)',
-                borderColor: 'var(--theme-border)',
-                color: 'var(--theme-ink)',
+                backgroundColor: isPlayingSlow ? 'var(--theme-accent-soft)' : 'var(--theme-surface)',
+                borderColor: isPlayingSlow ? 'var(--theme-accent)' : 'var(--theme-border)',
+                color: isPlayingSlow ? 'var(--theme-accent)' : 'var(--theme-ink)',
               }}
             >
-              <Volume2 size={14} />
-              Chậm 0.65x
+              <Volume2 size={14} className={isPlayingSlow ? 'animate-pulse shrink-0' : 'shrink-0'} />
+              <span className="inline-grid place-items-center whitespace-nowrap">
+                <span className={`col-start-1 row-start-1 ${isPlayingSlow ? 'invisible' : ''}`}>
+                  Nghe chậm
+                </span>
+                <span className={`col-start-1 row-start-1 ${isPlayingSlow ? '' : 'invisible'}`}>
+                  Đang đọc…
+                </span>
+              </span>
             </button>
           </div>
         </div>
@@ -225,39 +259,57 @@ export const MinimalPairsDrill: React.FC<MinimalPairsDrillProps> = ({
             <div className="flex flex-wrap gap-2">
               <button
                 type="button"
-                onClick={() =>
+                aria-pressed={isPlayingA}
+                onClick={() => {
+                  setActiveAudioBtn('a');
                   speakMandarin(current.a.hanzi, {
                     slow: true,
                     fallbackTones: [{ tone: current.a.tone }],
-                  })
-                }
-                className="min-h-[42px] inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold cursor-pointer"
+                  });
+                }}
+                className="min-h-[42px] inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold whitespace-nowrap cursor-pointer"
                 style={{
-                  backgroundColor: 'var(--theme-surface)',
-                  borderColor: 'var(--theme-border)',
-                  color: 'var(--theme-ink)',
+                  backgroundColor: isPlayingA ? 'var(--theme-accent-soft)' : 'var(--theme-surface)',
+                  borderColor: isPlayingA ? 'var(--theme-accent)' : 'var(--theme-border)',
+                  color: isPlayingA ? 'var(--theme-accent)' : 'var(--theme-ink)',
                 }}
               >
-                <Volume2 size={13} />
-                Nghe lại A ({current.a.marked})
+                <Volume2 size={13} className={isPlayingA ? 'animate-pulse shrink-0' : 'shrink-0'} />
+                <span className="inline-grid place-items-center whitespace-nowrap">
+                  <span className={`col-start-1 row-start-1 ${isPlayingA ? 'invisible' : ''}`}>
+                    Nghe lại A ({current.a.marked})
+                  </span>
+                  <span className={`col-start-1 row-start-1 ${isPlayingA ? '' : 'invisible'}`}>
+                    Đang đọc…
+                  </span>
+                </span>
               </button>
               <button
                 type="button"
-                onClick={() =>
+                aria-pressed={isPlayingB}
+                onClick={() => {
+                  setActiveAudioBtn('b');
                   speakMandarin(current.b.hanzi, {
                     slow: true,
                     fallbackTones: [{ tone: current.b.tone }],
-                  })
-                }
-                className="min-h-[42px] inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold cursor-pointer"
+                  });
+                }}
+                className="min-h-[42px] inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold whitespace-nowrap cursor-pointer"
                 style={{
-                  backgroundColor: 'var(--theme-surface)',
-                  borderColor: 'var(--theme-border)',
-                  color: 'var(--theme-ink)',
+                  backgroundColor: isPlayingB ? 'var(--theme-accent-soft)' : 'var(--theme-surface)',
+                  borderColor: isPlayingB ? 'var(--theme-accent)' : 'var(--theme-border)',
+                  color: isPlayingB ? 'var(--theme-accent)' : 'var(--theme-ink)',
                 }}
               >
-                <Volume2 size={13} />
-                Nghe lại B ({current.b.marked})
+                <Volume2 size={13} className={isPlayingB ? 'animate-pulse shrink-0' : 'shrink-0'} />
+                <span className="inline-grid place-items-center whitespace-nowrap">
+                  <span className={`col-start-1 row-start-1 ${isPlayingB ? 'invisible' : ''}`}>
+                    Nghe lại B ({current.b.marked})
+                  </span>
+                  <span className={`col-start-1 row-start-1 ${isPlayingB ? '' : 'invisible'}`}>
+                    Đang đọc…
+                  </span>
+                </span>
               </button>
             </div>
 

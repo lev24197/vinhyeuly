@@ -7,10 +7,12 @@ import {
   TONE_PAIR_DRILLS,
 } from '@mandarin-studio/shared/pinyin';
 import {
+  getCurrentSpeakingText,
   playSyntheticToneGlide,
   playSyntheticToneSequence,
   speakMandarin,
   stopSpeaking,
+  subscribeSpeechState,
 } from '../../services/ttsService';
 import { soundManager } from '../../utils/sound';
 
@@ -66,9 +68,16 @@ export const ToneIdDrill: React.FC<ToneIdDrillProps> = ({
   const [pickedFirst, setPickedFirst] = useState<1 | 2 | 3 | 4 | null>(null);
   const [pickedSecond, setPickedSecond] = useState<1 | 2 | 3 | 4 | null>(null);
   const [pairChecked, setPairChecked] = useState(false);
+  const [speakingText, setSpeakingText] = useState<string | null>(() => getCurrentSpeakingText());
+  const [activeAudioBtn, setActiveAudioBtn] = useState<'normal' | 'slow' | null>(null);
 
   useEffect(() => {
+    const unsub = subscribeSpeechState((text) => {
+      setSpeakingText(text);
+      if (!text) setActiveAudioBtn(null);
+    });
     return () => {
+      unsub();
       stopSpeaking();
     };
   }, []);
@@ -90,7 +99,16 @@ export const ToneIdDrill: React.FC<ToneIdDrillProps> = ({
     [pairPrompt]
   );
 
+  const activePromptHanzi = mode === 'single' ? singlePrompt.hanzi : pairPrompt.hanzi;
+  const isPlayingNormal = speakingText === activePromptHanzi && activeAudioBtn === 'normal';
+  const isPlayingSlow = speakingText === activePromptHanzi && activeAudioBtn === 'slow';
+
   const handleListen = (slow = false, pureHum = false) => {
+    if (!pureHum) {
+      setActiveAudioBtn(slow ? 'slow' : 'normal');
+    } else {
+      setActiveAudioBtn(null);
+    }
     if (mode === 'single') {
       if (pureHum) {
         playSyntheticToneGlide(singlePrompt.tone, { slow });
@@ -239,39 +257,55 @@ export const ToneIdDrill: React.FC<ToneIdDrillProps> = ({
           <button
             type="button"
             onClick={() => handleListen(false, false)}
-            className="studio-press min-h-[44px] inline-flex items-center gap-1.5 rounded-xl px-4 py-2.5 text-sm font-bold cursor-pointer"
+            aria-pressed={isPlayingNormal}
+            className="studio-press min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-xl px-4 py-2.5 text-sm font-bold whitespace-nowrap cursor-pointer"
             style={{
               backgroundColor: 'var(--theme-accent)',
               color: 'var(--theme-accent-ink)',
             }}
           >
-            <Volume2 size={16} />
-            Nghe âm mẫu
+            <Volume2 size={16} className={isPlayingNormal ? 'animate-pulse shrink-0' : 'shrink-0'} />
+            <span className="inline-grid place-items-center whitespace-nowrap">
+              <span className={`col-start-1 row-start-1 ${isPlayingNormal ? 'invisible' : ''}`}>
+                Nghe âm mẫu
+              </span>
+              <span className={`col-start-1 row-start-1 ${isPlayingNormal ? '' : 'invisible'}`}>
+                Đang đọc…
+              </span>
+            </span>
           </button>
           <button
             type="button"
             onClick={() => handleListen(true, false)}
-            className="studio-press min-h-[44px] inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2.5 text-xs font-semibold cursor-pointer"
+            aria-pressed={isPlayingSlow}
+            className="studio-press min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-xl border px-3.5 py-2.5 text-xs font-semibold whitespace-nowrap cursor-pointer"
             style={{
-              backgroundColor: 'var(--theme-surface)',
-              borderColor: 'var(--theme-border)',
-              color: 'var(--theme-ink)',
+              backgroundColor: isPlayingSlow ? 'var(--theme-accent-soft)' : 'var(--theme-surface)',
+              borderColor: isPlayingSlow ? 'var(--theme-accent)' : 'var(--theme-border)',
+              color: isPlayingSlow ? 'var(--theme-accent)' : 'var(--theme-ink)',
             }}
           >
-            <Volume2 size={14} />
-            Chậm 0.65x
+            <Volume2 size={14} className={isPlayingSlow ? 'animate-pulse shrink-0' : 'shrink-0'} />
+            <span className="inline-grid place-items-center whitespace-nowrap">
+              <span className={`col-start-1 row-start-1 ${isPlayingSlow ? 'invisible' : ''}`}>
+                Nghe chậm
+              </span>
+              <span className={`col-start-1 row-start-1 ${isPlayingSlow ? '' : 'invisible'}`}>
+                Đang đọc…
+              </span>
+            </span>
           </button>
           <button
             type="button"
             onClick={() => handleListen(false, true)}
-            className="studio-press min-h-[44px] inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2.5 text-xs font-semibold cursor-pointer"
+            className="studio-press min-h-[44px] inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2.5 text-xs font-semibold whitespace-nowrap cursor-pointer"
             style={{
               backgroundColor: 'var(--theme-surface)',
               borderColor: 'var(--theme-border)',
               color: 'var(--theme-ink)',
             }}
           >
-            <Waves size={14} />
+            <Waves size={14} className="shrink-0" />
             Âm mẫu độ cao
           </button>
         </div>

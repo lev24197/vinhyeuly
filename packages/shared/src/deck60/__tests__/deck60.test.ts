@@ -544,6 +544,45 @@ describe('90-Deck Zero-Scroll Curriculum Integrity (60 Days + 20 Situations + 8 
     }
   });
 
+  it('enforces print-grade punctuation and clean spacing across ALL 90 decks, summaries.ts, and mistake labels', () => {
+    const DOUBLE_PUNCT_RE = /[？。！?!]\s*\./u;
+    const DOUBLE_SPACE_RE = / {2,}/;
+    const TWO_DOTS_RE = /(?<!\.)\.\.(?!\.)/;
+
+    const assertPrintGrade = (location: string, text: string): void => {
+      expect(text, `${location} has leading/trailing whitespace: ${JSON.stringify(text)}`).toBe(text.trim());
+      expect(text, `${location} has stray double punctuation: "${text}"`).not.toMatch(DOUBLE_PUNCT_RE);
+      expect(text, `${location} has double spaces: "${text}"`).not.toMatch(DOUBLE_SPACE_RE);
+      expect(text, `${location} has stray space before period: "${text}"`).not.toMatch(/ \./);
+      expect(text, `${location} has stray double-dot typo: "${text}"`).not.toMatch(TWO_DOTS_RE);
+    };
+
+    for (const deck of ALL_DECKS_90) {
+      assertPrintGrade(`Deck ${deck.day} title`, deck.title);
+      assertPrintGrade(`Deck ${deck.day} subtitle`, deck.subtitle);
+      assertPrintGrade(`Deck ${deck.day} tag`, deck.tag);
+      for (const card of deck.cards) {
+        for (const text of collectUserFacingStrings(card)) {
+          assertPrintGrade(`Deck ${deck.day} ${card.id}`, text);
+        }
+      }
+    }
+
+    for (const summary of [
+      ...DECK_60_SUMMARIES,
+      ...WEEKLY_CHECKPOINT_SUMMARIES,
+      ...MONTH_CAPSTONE_SUMMARIES,
+    ]) {
+      assertPrintGrade(`Summary ${summary.day} title`, summary.title);
+      assertPrintGrade(`Summary ${summary.day} subtitle`, summary.subtitle);
+      assertPrintGrade(`Summary ${summary.day} tag`, summary.tag);
+    }
+
+    for (const [tag, label] of Object.entries(MISTAKE_FRIENDLY_LABELS)) {
+      assertPrintGrade(`Mistake label "${tag}"`, label);
+    }
+  });
+
   it('validates 100% of write card chars exist in hanziCore.json (incl. authentic Month-2 chars) and all mistakeTags have labels', () => {
     let writeCount = 0;
     const month2WriteChars = new Set<string>();
