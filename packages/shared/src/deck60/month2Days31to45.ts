@@ -223,7 +223,7 @@ export const MONTH2_DAYS_31_TO_45: readonly DayDeck[] = [
         heading: 'Gắn 懂 để nói đã hiểu ý',
         body: 'Gắn 懂 (dǒng = hiểu) sát sau 听 hoặc 看 để báo đã nắm nội dung. Không chèn từ nào vào giữa hai chữ này.',
         tip: '听见 là nghe tiếng động; 听懂 mới là hiểu người ta nói gì.',
-        illustrationId: 'result-verb-done',
+        illustrationId: 'complement-hao-wan-dong',
         miniExamples: [
           { hanzi: '听懂了', pinyin: 'tīngdǒng le', meaning: 'nghe hiểu rồi' },
           { hanzi: '看懂了', pinyin: 'kàndǒng le', meaning: 'đọc hiểu rồi' },
@@ -385,7 +385,7 @@ export const MONTH2_DAYS_31_TO_45: readonly DayDeck[] = [
         badge: 'Mẫu câu',
         heading: '完 (xong hết) và 好 (xong chu đáo)',
         body: 'V + 完 nhấn mạnh đã làm hết sạch (làm hết bài). V + 好 nhấn mạnh đã chuẩn bị xong xuôi, sẵn sàng dùng ngay.',
-        illustrationId: 'result-verb-done',
+        illustrationId: 'complement-hao-wan-dong',
         miniExamples: [
           { hanzi: '做完作业', pinyin: 'zuòwán zuòyè', meaning: 'làm xong bài tập' },
           { hanzi: '饭做好了', pinyin: 'fàn zuòhǎo le', meaning: 'cơm nấu xong rồi' },
@@ -733,7 +733,7 @@ export const MONTH2_DAYS_31_TO_45: readonly DayDeck[] = [
         badge: 'Phân biệt',
         heading: '会 = kỹ năng · 能 = điều kiện lúc này',
         body: 'Biết kỹ năng nói 会 (không biết nói 不会). Còn bận hay ốm không làm được lúc này phải dùng 不能!',
-        illustrationId: 'verb-want-can-may',
+        illustrationId: 'modal-hui-neng-keyi',
         miniExamples: [
           { hanzi: '会说中文', pinyin: 'huì shuō Zhōngwén', meaning: 'biết nói (kỹ năng)' },
           { hanzi: '今天不能去', pinyin: 'jīntiān bù néng qù', meaning: 'nay không đi được' },
@@ -747,7 +747,7 @@ export const MONTH2_DAYS_31_TO_45: readonly DayDeck[] = [
         heading: '可以 = xin phép · 不能 = không được phép',
         body: 'Hỏi xin phép lịch sự dùng 可以吗? Khi từ chối hoặc nhắc nội quy cấm làm, người bản xứ dùng 不能.',
         tip: 'Hỏi: 这里可以坐吗? — Nhắc quy định: 这里不能拍照.',
-        illustrationId: 'verb-want-can-may',
+        illustrationId: 'modal-hui-neng-keyi',
         audioSample: {
           hanzi: '这里可以坐吗？',
           pinyin: 'Zhèlǐ kěyǐ zuò ma?',
@@ -2513,7 +2513,7 @@ export const MONTH2_DAYS_31_TO_45: readonly DayDeck[] = [
         heading: 'A 没有 B 高 khác nhẹ A 不比 B 高',
         body: 'A 没有 B 高 chốt rõ A thấp hơn B. Còn A 不比 B 高 là "chẳng cao hơn đâu" (có thể bằng nhau hoặc thấp hơn).',
         tip: 'Trong 90% giao tiếp hằng ngày, cứ dùng A 没有 B là chuẩn nhất!',
-        illustrationId: 'compare-meiyou-yue',
+        illustrationId: 'comparison-bi-geng',
         audioSample: {
           hanzi: '茶没有咖啡贵。',
           pinyin: 'Chá méiyǒu kāfēi guì.',

@@ -380,7 +380,7 @@ describe('Học Tiếng Trung 60fps Safari iOS Performance, Accessibility & Zero
     expect(manifest.categories).toContain('education');
 
     const swSrc = readFileSync(join(WEB_PUBLIC_DIR, 'sw.js'), 'utf8');
-    expect(swSrc).toContain("CACHE_NAME = 'hoc-tieng-trung-v3-10-0'");
+    expect(swSrc).toContain("CACHE_NAME = 'hoc-tieng-trung-v3-11-0'");
     expect(swSrc).toContain("key.startsWith('hoc-tieng-trung-')");
     expect(swSrc).toContain("key.startsWith('hanzi-studio-')");
     expect(swSrc).toContain("key.startsWith('goc-game-hai-dua-')");
@@ -401,6 +401,7 @@ describe('Học Tiếng Trung 60fps Safari iOS Performance, Accessibility & Zero
     >;
     const dataA = JSON.parse(readFileSync(coreAPath, 'utf8')) as Record<string, unknown>;
     const dataB = JSON.parse(readFileSync(coreBPath, 'utf8')) as Record<string, unknown>;
+    const hanziServiceSrc = readFileSync(join(WEB_SRC_DIR, 'services', 'hanziDataService.ts'), 'utf8');
 
     const chars = Object.keys(data);
     expect(chars.length).toBeGreaterThanOrEqual(250);
@@ -409,6 +410,14 @@ describe('Học Tiếng Trung 60fps Safari iOS Performance, Accessibility & Zero
     for (const anchor of ['永', '一', '十', '国', '好', '你', '我', '是', '学', '习', '汉', '语']) {
       expect(data[anchor], `Missing core char ${anchor}`).toBeDefined();
     }
+    // Starter & Days 1-5 write characters MUST live in hanziCoreA so Month 1 writing never fetches hanziCoreB (420 kB)!
+    for (const starter of ['一', '十', '人', '永', '三', '国', '小', '木', '水', '好', '家', '你']) {
+      expect(dataA[starter], `Starter char ${starter} must stay in hanziCoreA.json`).toBeDefined();
+    }
+    // Two-tier lazy guard: hanziDataService must NEVER eagerly Promise.all hanziCoreA + hanziCoreB together
+    expect(hanziServiceSrc).not.toMatch(/Promise\.all\s*\([\s\S]{0,160}hanziCoreA[\s\S]{0,160}hanziCoreB/);
+    expect(hanziServiceSrc).toContain("import('../data/hanziCoreA.json')");
+    expect(hanziServiceSrc).toContain("import('../data/hanziCoreB.json')");
     for (const [ch, entry] of Object.entries(data)) {
       expect(entry.strokes.length, `${ch} must have strokes`).toBeGreaterThan(0);
       expect(entry.strokes.length, `${ch} strokes/medians mismatch`).toBe(entry.medians.length);
@@ -434,6 +443,19 @@ describe('Học Tiếng Trung 60fps Safari iOS Performance, Accessibility & Zero
     expect(appSrc).toMatch(/import\(\s*['"]@mandarin-studio\/shared\/deck60\/month1['"]\s*\)/);
     expect(appSrc).toMatch(/import\(\s*['"]@mandarin-studio\/shared\/deck60\/month2['"]\s*\)/);
     expect(appSrc).toMatch(/import\(\s*['"]@mandarin-studio\/shared\/deck60\/extra['"]\s*\)/);
+
+    // LessonDeckPlayer MUST NEVER statically value-import heavy write/speak modules (slashes ~960 kB off Day-1 Card-1 tap!)
+    const forbiddenPlayerStaticImports = [
+      /^\s*import\s+(?!type\b)[^;]*HanziCanvas/m,
+      /^\s*import\s+(?!type\b)[^;]*hanziDataService/m,
+      /^\s*import\s+(?!type\b)[^;]*PitchCanvas/m,
+      /^\s*import\s+(?!type\b)[^;]*audioCaptureService/m,
+      /^\s*import\s+(?!type\b)[^;]*speechRecognitionService/m,
+      /^\s*import\s+(?!type\b)[^;]*from\s+['"]@mandarin-studio\/shared\/audio['"]/m,
+    ];
+    for (const re of forbiddenPlayerStaticImports) {
+      expect(playerSrc, `LessonDeckPlayer forbidden static import matched ${re}`).not.toMatch(re);
+    }
 
     // App.tsx must NEVER statically import LessonDeckPlayer, SituationsListView, PracticeHubView, ProfileAccountView, practice tools, auth, or heavy datasets
     const forbiddenStaticImports = [
@@ -492,6 +514,8 @@ describe('Học Tiếng Trung 60fps Safari iOS Performance, Accessibility & Zero
       'feature-quick-recap',
       'feature-practice-hub',
       'feature-auth',
+      'shared-audio',
+      'feature-tts',
       'feature-pinyin',
       'feature-tones-dsp',
       'feature-writing',
@@ -511,7 +535,7 @@ describe('Học Tiếng Trung 60fps Safari iOS Performance, Accessibility & Zero
       expect(distHtml).not.toMatch(/data-deck60-m1|data-deck60-m2|data-deck60-extra/);
       expect(distHtml).not.toMatch(/assets\/shared-deck60-(?!summaries-)/);
       expect(distHtml).not.toMatch(
-        /data-hanzi-core|vendor-pinyin-pro|feature-deck-player|feature-quick-recap|feature-writing|feature-tones-dsp|feature-auth|feature-listening|feature-pinyin|feature-resources|feature-practice-hub/
+        /data-hanzi-core|vendor-pinyin-pro|feature-deck-player|feature-quick-recap|feature-writing|feature-tones-dsp|feature-tts|shared-audio|feature-auth|feature-listening|feature-pinyin|feature-resources|feature-practice-hub/
       );
 
       const assetsDir = resolve(WEB_SRC_DIR, '../dist/assets');
@@ -545,7 +569,9 @@ describe('Học Tiếng Trung 60fps Safari iOS Performance, Accessibility & Zero
         expect(extraStatic).not.toMatch(/data-deck60-m1|data-deck60-m2|shared-deck60-(?!summaries-)/);
 
         const playerStatic = extractStaticImportHeader(readFileSync(join(assetsDir, playerFile!), 'utf8'));
-        expect(playerStatic).not.toMatch(/data-deck60-m1|data-deck60-m2|data-deck60-extra|shared-deck60-(?!summaries-)|feature-quick-recap/);
+        expect(playerStatic).not.toMatch(
+          /data-deck60-m1|data-deck60-m2|data-deck60-extra|shared-deck60-(?!summaries-)|feature-quick-recap|feature-writing|data-hanzi-core|feature-tones-dsp/
+        );
       }
     }
   });

@@ -78,6 +78,12 @@ const ILLUSTRATION_LABELS: Record<CardIllustrationId, string> = {
   'body-parts-ache': '3 chỗ đau hay gặp khi khám bệnh: đau đầu, đau bụng, đau họng',
   'hobbies-sports-play': 'Mẹo nhớ động từ chơi thể thao và nhạc cụ: 打 dùng tay, 踢 dùng chân, 弹 gảy phím',
   'calendar-week-month': 'Bảng thứ trong tuần tránh nhầm lẫn: 星期一 là Thứ 2 và 星期天 là Chủ nhật',
+  'complement-hao-wan-dong': '3 cụm động từ chốt kết quả hay gặp: ăn xong, nghe hiểu, làm xong đẹp',
+  'conjunction-yinwei-suoyi': 'Cặp câu nhân quả 因为 vì và 所以 nên diễn đạt rõ lý do',
+  'location-zhe-na-nar': 'Phân biệt 3 từ chỉ nơi chốn dễ nhầm: ở đây 这儿, ở kia 那儿, ở đâu 哪儿',
+  'transport-bus-subway-walk': '3 cách đi lại phổ biến: tàu điện 坐地铁, bắt xe 打车, đi bộ 走路',
+  'comparison-bi-geng': '3 mức so sánh hơn: cơ bản 比, hơn chút 一点 và hơn nhiều 得多',
+  'frequency-always-never': 'Thang tần suất hành động từ luôn luôn 总是 đến chưa bao giờ 从来不',
 };
 
 function makeSpeakProps(
@@ -3631,6 +3637,410 @@ function renderMonth2Svg(
           <text x="160" y="118" textAnchor="middle" fontSize="9.5" fontWeight="700" className="font-hanzi" fill="var(--theme-ink)">
             今天星期几？ (Hôm nay thứ mấy?) · 几月几号？ (Ngày mấy?)
           </text>
+        </g>
+      );
+
+    case 'complement-hao-wan-dong':
+      return (
+        <g>
+          <text x="160" y="21" textAnchor="middle" fontSize="10.2" fontWeight="800" fill="var(--theme-accent)">
+            Động từ + Chốt kết quả (chạm từng ô để nghe)
+          </text>
+
+          {[
+            {
+              formula: '吃 + 完',
+              zh: '吃完',
+              py: 'chī wán',
+              vi: 'Ăn xong rồi',
+              speak: '我吃完了',
+              color: 'var(--theme-accent)',
+              fill: 'var(--theme-accent-soft)',
+              x: 11,
+            },
+            {
+              formula: '听 + 懂',
+              zh: '听懂',
+              py: 'tīng dǒng',
+              vi: 'Nghe hiểu rồi',
+              speak: '我听懂了',
+              color: 'var(--tone-4)',
+              fill: 'var(--theme-surface)',
+              x: 113,
+            },
+            {
+              formula: '做 + 好',
+              zh: '做好',
+              py: 'zuò hǎo',
+              vi: 'Làm xong đẹp',
+              speak: '饭做好了',
+              color: 'var(--theme-success)',
+              fill: 'var(--theme-success-soft)',
+              x: 215,
+            },
+          ].map((item) => (
+            <g
+              key={item.zh}
+              transform={`translate(${item.x}, 31)`}
+              {...makeSpeakProps(onSpeak, item.speak, `Nghe cụm kết quả ${item.vi}: ${item.speak}`)}
+            >
+              <rect width="94" height="106" rx="11" fill={item.fill} stroke={item.color} strokeWidth="1.4" />
+              {onSpeak && renderSpeakerCue(81, 8, item.color)}
+              <rect x="12" y="18" width="60" height="18" rx="6" fill="var(--theme-surface)" stroke={item.color} strokeWidth="1" />
+              <text x="42" y="30.5" textAnchor="middle" fontSize="9.8" fontWeight="800" className="font-hanzi" fill={item.color}>
+                {item.formula}
+              </text>
+              <text x="47" y="61" textAnchor="middle" fontSize="19" fontWeight="800" className="font-hanzi" fill="var(--theme-ink)">
+                {item.zh}
+              </text>
+              <text x="47" y="78" textAnchor="middle" fontSize="9.5" fontWeight="700" fill={item.color}>
+                {item.py}
+              </text>
+              <text x="47" y="95" textAnchor="middle" fontSize="9.3" fontWeight="700" fill="var(--theme-muted-ink)">
+                {item.vi}
+              </text>
+            </g>
+          ))}
+        </g>
+      );
+
+    case 'conjunction-yinwei-suoyi':
+      return (
+        <g {...makeSpeakProps(onSpeak, '因为下雨，所以我不去', 'Nghe câu nhân quả: 因为下雨，所以我不去')}>
+          <rect x="12" y="10" width="296" height="128" rx="12" fill="var(--theme-surface)" stroke="var(--theme-accent)" strokeWidth="1.4" />
+          {onSpeak && renderSpeakerCue(294, 16, 'var(--theme-accent)')}
+          <text x="151" y="28" textAnchor="middle" fontSize="9.8" fontWeight="800" fill="var(--theme-accent)">
+            Nhân → Quả: 因为 … 所以 … (Vì … nên …)
+          </text>
+
+          {/* Left cause block */}
+          <rect x="24" y="39" width="118" height="54" rx="10" fill="var(--theme-surface-subtle)" stroke="var(--tone-4)" strokeWidth="1.4" />
+          <text x="83" y="57" textAnchor="middle" fontSize="15.5" fontWeight="800" className="font-hanzi" fill="var(--tone-4)">
+            因为
+          </text>
+          <text x="83" y="74" textAnchor="middle" fontSize="11.5" fontWeight="700" className="font-hanzi" fill="var(--theme-ink)">
+            下雨
+          </text>
+          <text x="83" y="87" textAnchor="middle" fontSize="8.6" fill="var(--theme-muted-ink)">
+            Vì trời mưa
+          </text>
+
+          {/* Cause -> Effect arrow */}
+          <line x1="146" y1="66" x2="168" y2="66" stroke="var(--theme-accent)" strokeWidth="2.6" strokeLinecap="round" />
+          <polygon points="166,61 174,66 166,71" fill="var(--theme-accent)" />
+
+          {/* Right effect block */}
+          <rect x="178" y="39" width="118" height="54" rx="10" fill="var(--theme-success-soft)" stroke="var(--theme-success)" strokeWidth="1.5" />
+          <text x="237" y="57" textAnchor="middle" fontSize="15.5" fontWeight="800" className="font-hanzi" fill="var(--theme-success)">
+            所以
+          </text>
+          <text x="237" y="74" textAnchor="middle" fontSize="11.5" fontWeight="700" className="font-hanzi" fill="var(--theme-ink)">
+            我不去
+          </text>
+          <text x="237" y="87" textAnchor="middle" fontSize="8.6" fontWeight="700" fill="var(--theme-success)">
+            Nên tôi không đi
+          </text>
+
+          {/* Bottom sentence */}
+          <rect x="24" y="101" width="272" height="27" rx="8" fill="var(--theme-accent-soft)" />
+          <text x="160" y="118" textAnchor="middle" fontSize="10.8" fontWeight="800" className="font-hanzi" fill="var(--theme-accent)">
+            因为下雨，所以我不去。 · Ghép đủ cặp rất rõ ý!
+          </text>
+        </g>
+      );
+
+    case 'location-zhe-na-nar':
+      return (
+        <g>
+          <text x="160" y="21" textAnchor="middle" fontSize="10.2" fontWeight="800" fill="var(--theme-accent)">
+            3 từ chỉ nơi chốn dễ nhầm (chú ý dấu giọng!)
+          </text>
+
+          {[
+            {
+              zh: '这儿',
+              py: 'zhèr (dấu 4)',
+              vi: 'Ở đây (gần)',
+              speak: '在这儿',
+              color: 'var(--theme-success)',
+              fill: 'var(--theme-success-soft)',
+              kind: 'here' as const,
+              x: 11,
+            },
+            {
+              zh: '那儿',
+              py: 'nàr (dấu 4)',
+              vi: 'Ở kia (xa)',
+              speak: '在那儿',
+              color: 'var(--tone-4)',
+              fill: 'var(--theme-surface)',
+              kind: 'there' as const,
+              x: 113,
+            },
+            {
+              zh: '哪儿',
+              py: 'nǎr (dấu 3)',
+              vi: 'Ở đâu? (có 口)',
+              speak: '在哪儿',
+              color: 'var(--theme-accent)',
+              fill: 'var(--theme-accent-soft)',
+              kind: 'where' as const,
+              x: 215,
+            },
+          ].map((item) => (
+            <g
+              key={item.zh}
+              transform={`translate(${item.x}, 31)`}
+              {...makeSpeakProps(onSpeak, item.speak, `Nghe từ chỉ vị trí ${item.vi}: ${item.speak}`)}
+            >
+              <rect width="94" height="106" rx="11" fill={item.fill} stroke={item.color} strokeWidth="1.4" />
+              {onSpeak && renderSpeakerCue(81, 8, item.color)}
+
+              {item.kind === 'here' && (
+                <g>
+                  <circle cx="47" cy="23" r="7.5" fill="var(--theme-surface)" stroke={item.color} strokeWidth="1.8" />
+                  <circle cx="47" cy="23" r="3" fill={item.color} />
+                  <path d="M 47 31 L 47 36" stroke={item.color} strokeWidth="2" strokeLinecap="round" />
+                </g>
+              )}
+              {item.kind === 'there' && (
+                <g fill="none" stroke={item.color} strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M 35 25 L 57 25" />
+                  <path d="M 51 19 L 58 25 L 51 31" />
+                </g>
+              )}
+              {item.kind === 'where' && (
+                <g>
+                  <circle cx="47" cy="25" r="9.5" fill="var(--theme-surface)" stroke={item.color} strokeWidth="1.7" />
+                  <text x="47" y="29" textAnchor="middle" fontSize="12" fontWeight="800" fill={item.color}>
+                    ?
+                  </text>
+                </g>
+              )}
+
+              <text x="47" y="60" textAnchor="middle" fontSize="18.5" fontWeight="800" className="font-hanzi" fill="var(--theme-ink)">
+                {item.zh}
+              </text>
+              <text x="47" y="77" textAnchor="middle" fontSize="9.2" fontWeight="700" fill={item.color}>
+                {item.py}
+              </text>
+              <text x="47" y="95" textAnchor="middle" fontSize="9" fontWeight="700" fill="var(--theme-muted-ink)">
+                {item.vi}
+              </text>
+            </g>
+          ))}
+        </g>
+      );
+
+    case 'transport-bus-subway-walk':
+      return (
+        <g>
+          <text x="160" y="21" textAnchor="middle" fontSize="10.2" fontWeight="800" fill="var(--theme-accent)">
+            3 cách đi lại phổ biến (chạm từng ô để nghe)
+          </text>
+
+          {[
+            {
+              zh: '坐地铁',
+              py: 'zuò dìtiě',
+              vi: 'Đi tàu điện',
+              speak: '坐地铁',
+              color: 'var(--tone-4)',
+              fill: 'var(--theme-surface)',
+              kind: 'subway' as const,
+              x: 11,
+            },
+            {
+              zh: '打车',
+              py: 'dǎchē',
+              vi: 'Bắt taxi · xe',
+              speak: '打车去',
+              color: 'var(--theme-accent)',
+              fill: 'var(--theme-accent-soft)',
+              kind: 'taxi' as const,
+              x: 113,
+            },
+            {
+              zh: '走路',
+              py: 'zǒulù',
+              vi: 'Đi bộ',
+              speak: '走路去',
+              color: 'var(--theme-success)',
+              fill: 'var(--theme-success-soft)',
+              kind: 'walk' as const,
+              x: 215,
+            },
+          ].map((item) => (
+            <g
+              key={item.zh}
+              transform={`translate(${item.x}, 31)`}
+              {...makeSpeakProps(onSpeak, item.speak, `Nghe phương tiện ${item.vi}: ${item.speak}`)}
+            >
+              <rect width="94" height="106" rx="11" fill={item.fill} stroke={item.color} strokeWidth="1.4" />
+              {onSpeak && renderSpeakerCue(81, 8, item.color)}
+
+              {item.kind === 'subway' && (
+                <g>
+                  <rect x="36" y="15" width="22" height="20" rx="5" fill="var(--theme-surface-subtle)" stroke={item.color} strokeWidth="1.6" />
+                  <rect x="40" y="19" width="14" height="7" rx="2" fill={item.color} />
+                  <circle cx="41" cy="31" r="1.5" fill={item.color} />
+                  <circle cx="53" cy="31" r="1.5" fill={item.color} />
+                </g>
+              )}
+              {item.kind === 'taxi' && (
+                <g>
+                  <path d="M 35 25 L 39 18 L 55 18 L 59 25 Z" fill="var(--theme-surface)" stroke={item.color} strokeWidth="1.5" strokeLinejoin="round" />
+                  <rect x="32" y="24" width="30" height="9" rx="3" fill="var(--theme-surface)" stroke={item.color} strokeWidth="1.5" />
+                  <circle cx="38" cy="34" r="2.5" fill={item.color} />
+                  <circle cx="56" cy="34" r="2.5" fill={item.color} />
+                </g>
+              )}
+              {item.kind === 'walk' && (
+                <g fill={item.color}>
+                  <ellipse cx="42" cy="21" rx="3.2" ry="5" transform="rotate(-12 42 21)" />
+                  <ellipse cx="52" cy="30" rx="3.2" ry="5" transform="rotate(12 52 30)" />
+                </g>
+              )}
+
+              <text x="47" y="60" textAnchor="middle" fontSize="16.5" fontWeight="800" className="font-hanzi" fill="var(--theme-ink)">
+                {item.zh}
+              </text>
+              <text x="47" y="77" textAnchor="middle" fontSize="9.5" fontWeight="700" fill={item.color}>
+                {item.py}
+              </text>
+              <text x="47" y="95" textAnchor="middle" fontSize="9.3" fontWeight="700" fill="var(--theme-muted-ink)">
+                {item.vi}
+              </text>
+            </g>
+          ))}
+        </g>
+      );
+
+    case 'comparison-bi-geng':
+      return (
+        <g>
+          <text x="160" y="21" textAnchor="middle" fontSize="10.2" fontWeight="800" fill="var(--theme-accent)">
+            3 mức so sánh hơn: A 比 B + Tính từ + Mức độ
+          </text>
+
+          {[
+            {
+              zh: '比…大',
+              vi: 'Lớn hơn',
+              sub: 'Mức cơ bản',
+              speak: '哥哥比我大',
+              color: 'var(--tone-4)',
+              fill: 'var(--theme-surface)',
+              barY: 29,
+              barH: 9,
+              x: 11,
+            },
+            {
+              zh: '大一点',
+              vi: 'Hơn một chút',
+              sub: 'Đặt SAU tính từ',
+              speak: '大一点儿',
+              color: 'var(--theme-accent)',
+              fill: 'var(--theme-accent-soft)',
+              barY: 22,
+              barH: 16,
+              x: 113,
+            },
+            {
+              zh: '大得多',
+              vi: 'Hơn rất nhiều!',
+              sub: 'Nhấn mạnh rõ',
+              speak: '大得多',
+              color: 'var(--theme-success)',
+              fill: 'var(--theme-success-soft)',
+              barY: 15,
+              barH: 23,
+              x: 215,
+            },
+          ].map((item) => (
+            <g
+              key={item.zh}
+              transform={`translate(${item.x}, 31)`}
+              {...makeSpeakProps(onSpeak, item.speak, `Nghe mức so sánh ${item.vi}: ${item.speak}`)}
+            >
+              <rect width="94" height="106" rx="11" fill={item.fill} stroke={item.color} strokeWidth="1.4" />
+              {onSpeak && renderSpeakerCue(81, 8, item.color)}
+              <rect x="33" y={item.barY} width="28" height={item.barH} rx="4" fill={item.color} />
+              <text x="47" y="61" textAnchor="middle" fontSize="16.5" fontWeight="800" className="font-hanzi" fill="var(--theme-ink)">
+                {item.zh}
+              </text>
+              <text x="47" y="78" textAnchor="middle" fontSize="9.5" fontWeight="800" fill={item.color}>
+                {item.vi}
+              </text>
+              <text x="47" y="95" textAnchor="middle" fontSize="8.8" fill="var(--theme-muted-ink)">
+                {item.sub}
+              </text>
+            </g>
+          ))}
+        </g>
+      );
+
+    case 'frequency-always-never':
+      return (
+        <g>
+          {[
+            {
+              zh: '总是',
+              vi: 'Luôn luôn',
+              pct: '100%',
+              barW: 80,
+              speak: '他总是早起',
+              color: 'var(--theme-success)',
+              y: 10,
+            },
+            {
+              zh: '常常',
+              vi: 'Thường xuyên',
+              pct: '70%',
+              barW: 56,
+              speak: '我常常喝茶',
+              color: 'var(--tone-4)',
+              y: 44,
+            },
+            {
+              zh: '很少',
+              vi: 'Rất ít khi',
+              pct: '15%',
+              barW: 16,
+              speak: '我很少喝酒',
+              color: 'var(--theme-warning)',
+              y: 78,
+            },
+            {
+              zh: '从来不',
+              vi: 'Chưa bao giờ',
+              pct: '0%',
+              barW: 4,
+              speak: '我从来不抽烟',
+              color: 'var(--theme-accent)',
+              y: 112,
+            },
+          ].map((row) => (
+            <g
+              key={row.zh}
+              transform={`translate(12, ${row.y})`}
+              {...makeSpeakProps(onSpeak, row.speak, `Nghe từ tần suất ${row.vi}: ${row.speak}`)}
+            >
+              <rect width="296" height="28" rx="8" fill="var(--theme-surface)" stroke={row.color} strokeWidth="1.2" />
+              <text x="10" y="18.5" fontSize="13.5" fontWeight="800" className="font-hanzi" fill={row.color}>
+                {row.zh}
+              </text>
+              <text x="64" y="18.5" fontSize="10" fontWeight="700" fill="var(--theme-ink)">
+                {row.vi}
+              </text>
+              <rect x="150" y="10" width="80" height="8" rx="4" fill="var(--theme-surface-subtle)" />
+              <rect x="150" y="10" width={row.barW} height="8" rx="4" fill={row.color} />
+              <text x="268" y="18" textAnchor="end" fontSize="9.5" fontWeight="800" fill={row.color}>
+                {row.pct}
+              </text>
+              {onSpeak && renderSpeakerCue(278, 10, row.color)}
+            </g>
+          ))}
         </g>
       );
 

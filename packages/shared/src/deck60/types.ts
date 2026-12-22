@@ -73,7 +73,14 @@ export type CardIllustrationId =
   | 'family-titles-tree'
   | 'body-parts-ache'
   | 'hobbies-sports-play'
-  | 'calendar-week-month';
+  | 'calendar-week-month'
+  // Wave 14 Crowning Grammar & Daily-Life SVGs (70..75)
+  | 'complement-hao-wan-dong'
+  | 'conjunction-yinwei-suoyi'
+  | 'location-zhe-na-nar'
+  | 'transport-bus-subway-walk'
+  | 'comparison-bi-geng'
+  | 'frequency-always-never';
 
 export type LessonCard =
   | {

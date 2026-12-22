@@ -17,8 +17,10 @@ export interface HanziLoadResult {
 }
 
 const memoryCache = new Map<string, NormalizedHanziData>();
-let coreBundlePromise: Promise<Record<string, RawHanziData>> | null = null;
-let coreBundleRef: Record<string, RawHanziData> | null = null;
+let coreAPromise: Promise<Record<string, RawHanziData>> | null = null;
+let coreARef: Record<string, RawHanziData> | null = null;
+let coreBPromise: Promise<Record<string, RawHanziData>> | null = null;
+let coreBRef: Record<string, RawHanziData> | null = null;
 let idbOpenPromise: Promise<IDBDatabase | null> | null = null;
 
 /**
@@ -55,26 +57,43 @@ function setMemoryCache(char: string, data: NormalizedHanziData): void {
   }
 }
 
-async function loadCoreBundle(): Promise<Record<string, RawHanziData>> {
-  if (coreBundleRef) return coreBundleRef;
-  if (!coreBundlePromise) {
-    coreBundlePromise = Promise.all([
-      import('../data/hanziCoreA.json'),
-      import('../data/hanziCoreB.json'),
-    ]).then(([modA, modB]) => {
+/**
+ * Tier 1a: Primary bundled core chunk A (~186 starter & Month 1 chars).
+ * Loaded strictly on demand so Month 1 writing never downloads extended chunk B.
+ */
+async function loadCoreBundleA(): Promise<Record<string, RawHanziData>> {
+  if (coreARef) return coreARef;
+  if (!coreAPromise) {
+    coreAPromise = import('../data/hanziCoreA.json').then((modA) => {
       const dataA = (modA.default ?? modA) as unknown as Record<string, RawHanziData>;
-      const dataB = (modB.default ?? modB) as unknown as Record<string, RawHanziData>;
-      const merged: Record<string, RawHanziData> = { ...dataA, ...dataB };
-      coreBundleRef = merged;
-      return merged;
+      coreARef = dataA;
+      return dataA;
     });
   }
-  return coreBundlePromise;
+  return coreAPromise;
+}
+
+/**
+ * Tier 1b: Extended bundled core chunk B (~185 chars).
+ * Loaded strictly as a fallback ONLY when the requested char is not in chunk A.
+ */
+async function loadCoreBundleB(): Promise<Record<string, RawHanziData>> {
+  if (coreBRef) return coreBRef;
+  if (!coreBPromise) {
+    coreBPromise = import('../data/hanziCoreB.json').then((modB) => {
+      const dataB = (modB.default ?? modB) as unknown as Record<string, RawHanziData>;
+      coreBRef = dataB;
+      return dataB;
+    });
+  }
+  return coreBPromise;
 }
 
 export function isCharInCoreBundleSync(char: string): boolean | null {
-  if (!coreBundleRef) return null;
-  return Boolean(coreBundleRef[char]);
+  if (coreARef && coreARef[char]) return true;
+  if (coreBRef && coreBRef[char]) return true;
+  if (coreARef && coreBRef) return false;
+  return null;
 }
 
 function openHanziIdb(): Promise<IDBDatabase | null> {
@@ -218,12 +237,25 @@ export async function loadHanziCharacter(charInput: string): Promise<HanziLoadRe
     return { data: cached, source: 'memory' };
   }
 
-  // Tier 1: Bundled core chunk (lazy-loaded on first use)
+  // Tier 1a: Primary bundled core chunk A (lazy-loaded first — covers starter & most Month 1 chars)
   try {
-    const core = await loadCoreBundle();
-    const rawCore = core[char];
-    if (rawCore && isValidRawHanzi(rawCore)) {
-      const normalized = normalizeCharacterData(char, rawCore);
+    const coreA = await loadCoreBundleA();
+    const rawCoreA = coreA[char];
+    if (rawCoreA && isValidRawHanzi(rawCoreA)) {
+      const normalized = normalizeCharacterData(char, rawCoreA);
+      setMemoryCache(char, normalized);
+      return { data: normalized, source: 'core' };
+    }
+  } catch {
+    // Fall through to Tier 1b / IDB / CDN
+  }
+
+  // Tier 1b: Extended bundled core chunk B (loaded strictly on fallback if char is absent from chunk A)
+  try {
+    const coreB = await loadCoreBundleB();
+    const rawCoreB = coreB[char];
+    if (rawCoreB && isValidRawHanzi(rawCoreB)) {
+      const normalized = normalizeCharacterData(char, rawCoreB);
       setMemoryCache(char, normalized);
       return { data: normalized, source: 'core' };
     }

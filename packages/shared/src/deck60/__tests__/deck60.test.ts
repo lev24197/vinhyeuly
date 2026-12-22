@@ -427,15 +427,15 @@ describe('86-Deck Zero-Scroll Curriculum Integrity (60 Days + 16 Situations + 8 
     }
   });
 
-  it('validates all 69 bespoke CardIllustrationId SVGs (69/69 used), zero-import summaries.ts, and zero cross-import per-month loaders', () => {
+  it('validates all 75 bespoke CardIllustrationId SVGs (75/75 used), zero-import summaries.ts, and zero cross-import per-month loaders', () => {
     const typesSrc = readFileSync(TYPES_FILE_PATH, 'utf8');
     const unionMatch = typesSrc.match(/export type CardIllustrationId =([\s\S]*?);/);
     expect(unionMatch).toBeTruthy();
     const declaredSvgIds = Array.from(unionMatch![1].matchAll(/'([a-z0-9-]+)'/g), (m) => m[1]);
-    expect(declaredSvgIds).toHaveLength(69);
+    expect(declaredSvgIds).toHaveLength(75);
 
     const declaredSet = new Set(declaredSvgIds);
-    expect(declaredSet.size).toBe(69);
+    expect(declaredSet.size).toBe(75);
 
     const usedSvgIds = new Set<string>();
     for (const deck of ALL_DECKS_86) {
@@ -450,7 +450,7 @@ describe('86-Deck Zero-Scroll Curriculum Integrity (60 Days + 16 Situations + 8 
       }
     }
 
-    // ALL 69/69 declared SVGs must be actively wired across the 86 decks
+    // ALL 75/75 declared SVGs must be actively wired across the 86 decks
     const unusedSvgs = declaredSvgIds.filter((id) => !usedSvgIds.has(id));
     expect(unusedSvgs, `Unused SVGs found: ${unusedSvgs.join(', ')}`).toEqual([]);
 

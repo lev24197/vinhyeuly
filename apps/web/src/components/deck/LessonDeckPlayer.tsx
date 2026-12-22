@@ -17,32 +17,26 @@ import {
   X,
   XCircle,
 } from 'lucide-react';
-import {
-  getToneTemplate,
-  scoreSingleTone,
-  scoreTwoSyllablePair,
-  type PitchFrame,
-  type SpeakerBaseline,
-} from '@mandarin-studio/shared/audio';
+import type { PitchFrame, SpeakerBaseline } from '@mandarin-studio/shared/audio';
 import type { DayDeck, LessonCard } from '@mandarin-studio/shared/deck60';
 import type { HanziGradeResult, NormalizedHanziData, WritingMode } from '@mandarin-studio/shared/hanzi';
 import { stripToneMarks, type MandarinTone } from '@mandarin-studio/shared/pinyin';
-import {
-  loadSpeakerBaseline,
-  startPitchCapture,
-  stopPitchCapture,
-  stopRecordedAudioPlayback,
-} from '../../services/audioCaptureService';
-import { loadHanziCharacter, prefetchHanziChars } from '../../services/hanziDataService';
 import { getCurrentSpeakingText, subscribeSpeechState } from '../../services/ttsService';
 import { soundManager } from '../../utils/sound';
 import { readStorageBoolean, writeStorageBoolean } from '../../utils/studyStorage';
-import { PitchCanvas } from '../tones/PitchCanvas';
-import { HanziCanvas } from '../writing/HanziCanvas';
 import { CardIllustrationSvg } from './CardIllustrationSvg';
+
+type AudioCaptureModule = typeof import('../../services/audioCaptureService');
+type SharedAudioModule = typeof import('@mandarin-studio/shared/audio');
 
 const LazyQuickAudioRecapModal = React.lazy(() =>
   import('./QuickAudioRecapModal').then((m) => ({ default: m.QuickAudioRecapModal }))
+);
+const LazyHanziCanvas = React.lazy(() =>
+  import('../writing/HanziCanvas').then((m) => ({ default: m.HanziCanvas }))
+);
+const LazyPitchCanvas = React.lazy(() =>
+  import('../tones/PitchCanvas').then((m) => ({ default: m.PitchCanvas }))
 );
 
 const FIRST_TAP_HINT_KEY = 'hzs_first_tap_hint_done_v1';
@@ -276,13 +270,16 @@ export const LessonDeckPlayer: React.FC<LessonDeckPlayerProps> = ({
   const [selectedDiffStroke, setSelectedDiffStroke] = useState<number | null>(null);
   const [highlightRadical, setHighlightRadical] = useState(false);
 
-  // Speak card live capture state
-  const [baseline] = useState<SpeakerBaseline>(() => loadSpeakerBaseline());
+  // Speak card live capture state (lazy-loaded on demand ONLY on 'speak' cards)
+  const [baseline, setBaseline] = useState<SpeakerBaseline | null>(null);
+  const [sharedAudioReady, setSharedAudioReady] = useState(false);
   const [isRecording, setIsRecording] = useState(false);
   const [livePoints, setLivePoints] = useState<Array<{ t: number; chao: number }>>([]);
   const [liveLevel, setLiveLevel] = useState(0);
   const [micError, setMicError] = useState<string | null>(null);
 
+  const audioCaptureModRef = useRef<AudioCaptureModule | null>(null);
+  const sharedAudioModRef = useRef<SharedAudioModule | null>(null);
   const startedAtRef = useRef<number>(Date.now());
   const completionFiredRef = useRef<boolean>(false);
   const livePointsRef = useRef<Array<{ timeMs: number; chao: number }>>([]);
@@ -294,6 +291,13 @@ export const LessonDeckPlayer: React.FC<LessonDeckPlayerProps> = ({
   const initialCardIndexRef = useRef<number>(initialCardIndex);
   initialCardIndexRef.current = initialCardIndex;
 
+  const stopAudioCaptureIfLoaded = useCallback(() => {
+    const mod = audioCaptureModRef.current;
+    if (!mod) return;
+    void mod.stopPitchCapture();
+    mod.stopRecordedAudioPlayback();
+  }, []);
+
   const cards = deck.cards;
   const currentCard: LessonCard | undefined = cards[cardIndex];
   activeCardIdRef.current = currentCard?.id ?? '';
@@ -302,8 +306,7 @@ export const LessonDeckPlayer: React.FC<LessonDeckPlayerProps> = ({
   useEffect(() => {
     const startIdx = clampCardIdx(initialCardIndexRef.current);
 
-    void stopPitchCapture();
-    stopRecordedAudioPlayback();
+    stopAudioCaptureIfLoaded();
     setCardIndex(startIdx);
     setIsCompleted(false);
     setRecapModalOpen(false);
@@ -325,15 +328,7 @@ export const LessonDeckPlayer: React.FC<LessonDeckPlayerProps> = ({
     setMicError(null);
     startedAtRef.current = Date.now();
     completionFiredRef.current = false;
-
-    // Prefetch all write chars in this day's deck so writing cards open instantaneously
-    const writeChars = deck.cards
-      .filter((c): c is Extract<LessonCard, { kind: 'write' }> => c.kind === 'write')
-      .map((c) => c.char);
-    if (writeChars.length > 0) {
-      prefetchHanziChars(writeChars);
-    }
-  }, [deck, clampCardIdx]);
+  }, [deck, clampCardIdx, stopAudioCaptureIfLoaded]);
 
   // Notify caller whenever active card index changes so mid-lesson resume stays saved.
   // Read onCardChange via ref and guard on completionFiredRef so clearing the bookmark
@@ -346,14 +341,12 @@ export const LessonDeckPlayer: React.FC<LessonDeckPlayerProps> = ({
   // Stop any microphone recording cleanly on unmount or card switch
   useEffect(() => {
     return () => {
-      void stopPitchCapture();
-      stopRecordedAudioPlayback();
+      stopAudioCaptureIfLoaded();
     };
-  }, []);
+  }, [stopAudioCaptureIfLoaded]);
 
   useEffect(() => {
-    void stopPitchCapture();
-    stopRecordedAudioPlayback();
+    stopAudioCaptureIfLoaded();
     setIsRecording(false);
     setLivePoints([]);
     setLiveLevel(0);
@@ -363,9 +356,9 @@ export const LessonDeckPlayer: React.FC<LessonDeckPlayerProps> = ({
     setWriteRetryHintVisible(false);
     writeResetGuardUntilRef.current = Date.now() + 300;
     setSelectedDiffStroke(null);
-  }, [cardIndex]);
+  }, [cardIndex, stopAudioCaptureIfLoaded]);
 
-  // Load Hanzi stroke data whenever we land on a write card
+  // Lazy-load Hanzi stroke data ONLY when landing on a 'write' card
   useEffect(() => {
     if (!currentCard || currentCard.kind !== 'write') {
       setHanziData(null);
@@ -377,22 +370,59 @@ export const LessonDeckPlayer: React.FC<LessonDeckPlayerProps> = ({
     let cancelled = false;
     setHanziLoading(true);
     setHanziError(null);
-    void loadHanziCharacter(currentCard.char).then((res) => {
-      if (cancelled) return;
-      setHanziLoading(false);
-      if (res.data) {
-        writeResetGuardUntilRef.current = Date.now() + 300;
-        setHanziData(res.data);
-      } else {
+    void import('../../services/hanziDataService')
+      .then(({ loadHanziCharacter }) => loadHanziCharacter(currentCard.char))
+      .then((res) => {
+        if (cancelled) return;
+        setHanziLoading(false);
+        if (res.data) {
+          writeResetGuardUntilRef.current = Date.now() + 300;
+          setHanziData(res.data);
+        } else {
+          setHanziData(null);
+          setHanziError(res.errorVi ?? 'Chưa tải được mẫu nét chữ này.');
+        }
+      })
+      .catch(() => {
+        if (cancelled) return;
+        setHanziLoading(false);
         setHanziData(null);
-        setHanziError(res.errorVi ?? 'Chưa tải được mẫu nét chữ này.');
-      }
-    });
+        setHanziError('Chưa tải được mẫu nét chữ này.');
+      });
 
     return () => {
       cancelled = true;
     };
   }, [currentCard]);
+
+  // Lazy-load speech capture & tone scoring modules ONLY when landing on a 'speak' card
+  useEffect(() => {
+    if (!currentCard || currentCard.kind !== 'speak') return;
+    if (audioCaptureModRef.current && sharedAudioModRef.current) {
+      if (!sharedAudioReady) setSharedAudioReady(true);
+      return;
+    }
+
+    let cancelled = false;
+    void Promise.all([
+      audioCaptureModRef.current
+        ? Promise.resolve(audioCaptureModRef.current)
+        : import('../../services/audioCaptureService'),
+      sharedAudioModRef.current
+        ? Promise.resolve(sharedAudioModRef.current)
+        : import('@mandarin-studio/shared/audio'),
+    ]).then(([capMod, audioMod]) => {
+      if (cancelled) return;
+      audioCaptureModRef.current = capMod;
+      sharedAudioModRef.current = audioMod;
+      setBaseline(capMod.loadSpeakerBaseline());
+      setSharedAudioReady(true);
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [currentCard, sharedAudioReady]);
 
   // Compute section progress label ("Phần 1: Lý thuyết (3/5)" or "Phần 2: Thực hành (2/6)")
   const progressInfo = useMemo(() => {
@@ -498,8 +528,7 @@ export const LessonDeckPlayer: React.FC<LessonDeckPlayerProps> = ({
   const [finalSummary, setFinalSummary] = useState<LessonDeckCompleteResult | null>(null);
 
   const finishDeck = useCallback(() => {
-    void stopPitchCapture();
-    stopRecordedAudioPlayback();
+    stopAudioCaptureIfLoaded();
     const summary = buildCompletionResult();
     setFinalSummary(summary);
     setIsCompleted(true);
@@ -508,7 +537,7 @@ export const LessonDeckPlayer: React.FC<LessonDeckPlayerProps> = ({
       completionFiredRef.current = true;
       onComplete(summary);
     }
-  }, [buildCompletionResult, onComplete]);
+  }, [buildCompletionResult, onComplete, stopAudioCaptureIfLoaded]);
 
   const dismissFirstTapHint = useCallback(() => {
     if (!firstTapHintDone) {
@@ -649,17 +678,21 @@ export const LessonDeckPlayer: React.FC<LessonDeckPlayerProps> = ({
 
   // Speak card evaluation & recording
   const finishSpeakEvaluation = useCallback(
-    (card: Extract<LessonCard, { kind: 'speak' }>, frames: PitchFrame[]) => {
+    async (card: Extract<LessonCard, { kind: 'speak' }>, frames: PitchFrame[]) => {
       setIsRecording(false);
       setLiveLevel(0);
 
+      const audioMod =
+        sharedAudioModRef.current ?? (await import('@mandarin-studio/shared/audio'));
+      sharedAudioModRef.current = audioMod;
+
       const target = inferSpeakTargets(card);
-      const activeBaseline = baseline.calibrated ? baseline : undefined;
+      const activeBaseline = baseline?.calibrated ? baseline : undefined;
 
       if (target.mode === 'pair' && target.pair) {
         const [t1, t2] = target.pair;
         const hanziChars = Array.from(card.hanzi);
-        const pairRes = scoreTwoSyllablePair(
+        const pairRes = audioMod.scoreTwoSyllablePair(
           frames,
           [
             { syllable: target.syllables[0] ?? 'ma', tone: t1, hanzi: hanziChars[0] },
@@ -701,7 +734,7 @@ export const LessonDeckPlayer: React.FC<LessonDeckPlayerProps> = ({
         return;
       }
 
-      const evalRes = scoreSingleTone(frames, target.singleTone, {
+      const evalRes = audioMod.scoreSingleTone(frames, target.singleTone, {
         baseline: activeBaseline,
       });
 
@@ -737,19 +770,27 @@ export const LessonDeckPlayer: React.FC<LessonDeckPlayerProps> = ({
   const handleToggleSpeakRecord = useCallback(
     async (card: Extract<LessonCard, { kind: 'speak' }>) => {
       setMicError(null);
-      stopRecordedAudioPlayback();
+      const capMod =
+        audioCaptureModRef.current ?? (await import('../../services/audioCaptureService'));
+      audioCaptureModRef.current = capMod;
+      capMod.stopRecordedAudioPlayback();
 
       if (isRecording) {
-        const session = await stopPitchCapture();
-        finishSpeakEvaluation(card, session.frames);
+        const session = await capMod.stopPitchCapture();
+        await finishSpeakEvaluation(card, session.frames);
         return;
+      }
+
+      const resolvedBaseline = baseline ?? capMod.loadSpeakerBaseline();
+      if (!baseline) {
+        setBaseline(resolvedBaseline);
       }
 
       livePointsRef.current = [];
       setLivePoints([]);
 
-      const started = await startPitchCapture({
-        baseline: baseline.calibrated ? baseline : undefined,
+      const started = await capMod.startPitchCapture({
+        baseline: resolvedBaseline.calibrated ? resolvedBaseline : undefined,
         maxDurationMs: 3800,
         onLevel: (rms) => setLiveLevel(rms),
         onFrame: (frame, level) => {
@@ -768,7 +809,7 @@ export const LessonDeckPlayer: React.FC<LessonDeckPlayerProps> = ({
         },
         onAutoStop: (session) => {
           if (activeCardIdRef.current === card.id) {
-            finishSpeakEvaluation(card, session.frames);
+            void finishSpeakEvaluation(card, session.frames);
           }
         },
         onError: (msg) => {
@@ -851,9 +892,11 @@ export const LessonDeckPlayer: React.FC<LessonDeckPlayerProps> = ({
     speakSkipped,
   ]);
 
-  // Precompute speak target curves cleanly
+  // Precompute speak target curves cleanly once lazy shared audio module resolves
   const speakCurves = useMemo(() => {
-    if (!currentCard || currentCard.kind !== 'speak') return null;
+    if (!currentCard || currentCard.kind !== 'speak' || !sharedAudioReady) return null;
+    const audioMod = sharedAudioModRef.current;
+    if (!audioMod) return null;
     const target = inferSpeakTargets(currentCard);
     if (target.mode === 'pair' && target.pair) {
       const [t1, t2] = target.pair;
@@ -861,18 +904,18 @@ export const LessonDeckPlayer: React.FC<LessonDeckPlayerProps> = ({
       const half1 = t1 === 3 && t2 !== 3;
       return {
         pairTargetCurves: [
-          getToneTemplate(eff1, half1, 20),
-          getToneTemplate(t2, false, 20),
+          audioMod.getToneTemplate(eff1, half1, 20),
+          audioMod.getToneTemplate(t2, false, 20),
         ] as [Array<{ t: number; chao: number }>, Array<{ t: number; chao: number }>],
         leftLabel: half1 ? 'Nửa giọng 3' : TONE_SHORT_LABELS[eff1],
         rightLabel: TONE_SHORT_LABELS[t2],
       };
     }
     return {
-      targetCurve: getToneTemplate(target.singleTone, false, 20),
+      targetCurve: audioMod.getToneTemplate(target.singleTone, false, 20),
       leftLabel: TONE_SHORT_LABELS[target.singleTone],
     };
-  }, [currentCard]);
+  }, [currentCard, sharedAudioReady]);
 
   // =================== COMPLETION SCREEN ===================
   if (isCompleted && finalSummary) {
@@ -2114,18 +2157,33 @@ export const LessonDeckPlayer: React.FC<LessonDeckPlayerProps> = ({
                 </div>
               ) : (
                 <div className="w-full [&>div]:gap-2 [&>div>div:first-child]:max-w-[172px] [@media(min-height:701px)]:[&>div>div:first-child]:max-w-[228px] [&>div>div:first-child_svg_circle[r='26']]:motion-safe:animate-pulse [&>div>div:last-child_button]:min-h-[42px]">
-                  <HanziCanvas
-                    data={hanziData}
-                    mode={showWriteModel ? 'demo' : effectiveWriteMode}
-                    gridStyle="mizige"
-                    highlightRadical={highlightRadical}
-                    onToggleRadical={() => setHighlightRadical((v) => !v)}
-                    selectedDiffStroke={selectedDiffStroke}
-                    onSelectDiffStroke={setSelectedDiffStroke}
-                    onGradeComplete={(res) => handleWriteGradeComplete(card, res)}
-                    gradeResult={grade}
-                    onClearGrade={handleWriteClearGrade}
-                  />
+                  <Suspense
+                    fallback={
+                      <div
+                        className="mx-auto w-[172px] h-[172px] [@media(min-height:701px)]:w-[228px] [@media(min-height:701px)]:h-[228px] rounded-2xl border flex items-center justify-center text-xs font-semibold"
+                        style={{
+                          backgroundColor: 'var(--theme-surface-subtle)',
+                          borderColor: 'var(--theme-border)',
+                          color: 'var(--theme-muted-ink)',
+                        }}
+                      >
+                        Đang mở bảng viết...
+                      </div>
+                    }
+                  >
+                    <LazyHanziCanvas
+                      data={hanziData}
+                      mode={showWriteModel ? 'demo' : effectiveWriteMode}
+                      gridStyle="mizige"
+                      highlightRadical={highlightRadical}
+                      onToggleRadical={() => setHighlightRadical((v) => !v)}
+                      selectedDiffStroke={selectedDiffStroke}
+                      onSelectDiffStroke={setSelectedDiffStroke}
+                      onGradeComplete={(res) => handleWriteGradeComplete(card, res)}
+                      gradeResult={grade}
+                      onClearGrade={handleWriteClearGrade}
+                    />
+                  </Suspense>
                 </div>
               )}
             </div>
@@ -2248,17 +2306,39 @@ export const LessonDeckPlayer: React.FC<LessonDeckPlayerProps> = ({
               Mẹo: {card.tip}
             </p>
 
-            {/* Compact live pitch curve */}
-            {speakCurves && (
-              <PitchCanvas
-                targetCurve={speakCurves.targetCurve}
-                pairTargetCurves={speakCurves.pairTargetCurves}
-                userPoints={displayedPoints}
-                liveLevel={liveLevel}
-                isRecording={isRecording}
-                height={isShortScreen ? 76 : 96}
-                leftLabel={speakCurves.leftLabel}
-                rightLabel={speakCurves.rightLabel}
+            {/* Compact live pitch curve (fixed height placeholder while lazy-loading) */}
+            {speakCurves ? (
+              <Suspense
+                fallback={
+                  <div
+                    className="w-full rounded-2xl border"
+                    style={{
+                      height: isShortScreen ? 76 : 96,
+                      backgroundColor: 'var(--theme-surface-subtle)',
+                      borderColor: 'var(--theme-border)',
+                    }}
+                  />
+                }
+              >
+                <LazyPitchCanvas
+                  targetCurve={speakCurves.targetCurve}
+                  pairTargetCurves={speakCurves.pairTargetCurves}
+                  userPoints={displayedPoints}
+                  liveLevel={liveLevel}
+                  isRecording={isRecording}
+                  height={isShortScreen ? 76 : 96}
+                  leftLabel={speakCurves.leftLabel}
+                  rightLabel={speakCurves.rightLabel}
+                />
+              </Suspense>
+            ) : (
+              <div
+                className="w-full rounded-2xl border"
+                style={{
+                  height: isShortScreen ? 76 : 96,
+                  backgroundColor: 'var(--theme-surface-subtle)',
+                  borderColor: 'var(--theme-border)',
+                }}
               />
             )}
 
@@ -2314,7 +2394,7 @@ export const LessonDeckPlayer: React.FC<LessonDeckPlayerProps> = ({
             <button
               type="button"
               onClick={() => {
-                void stopPitchCapture();
+                stopAudioCaptureIfLoaded();
                 setIsRecording(false);
                 setSpeakSkipped((prev) => ({ ...prev, [card.id]: true }));
                 handleAdvance();
@@ -2352,8 +2432,7 @@ export const LessonDeckPlayer: React.FC<LessonDeckPlayerProps> = ({
         <button
           type="button"
           onClick={() => {
-            void stopPitchCapture();
-            stopRecordedAudioPlayback();
+            stopAudioCaptureIfLoaded();
             onExit();
           }}
           className="min-h-[40px] px-2 rounded-xl text-xs font-bold inline-flex items-center gap-1 shrink-0 cursor-pointer"

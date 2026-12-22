@@ -344,7 +344,7 @@ export const REAL_LIFE_SITUATIONS: readonly DayDeck[] = [
         heading: 'Thêm 吧 ở cuối để trả giá thật êm',
         body: 'Cười nhẹ và nói 太贵了，便宜一点儿吧！(Đắt quá, rẻ chút đi ạ!). Chữ 吧 giúp câu nghe mềm mại, dễ được bớt giá.',
         tip: 'Phát âm 便宜 là piányi (rẻ), nhớ bật hơi chữ p đầu tiên!',
-        illustrationId: 'sentence-de-bi-link',
+        illustrationId: 'numbers-money-kuai',
         audioSample: {
           hanzi: '便宜一点儿吧',
           pinyin: 'piányi yìdiǎnr ba',
@@ -501,7 +501,7 @@ export const REAL_LIFE_SITUATIONS: readonly DayDeck[] = [
         heading: 'Gọi bác tài là 师傅 (shīfu)',
         body: 'Lên xe gọi bác tài là 师傅，我去… (Bác tài ơi, tôi đi…). Tới gần nơi dặn 就在前面停，谢谢！ (Dừng ngay phía trước nhé!).',
         tip: 'Gọi 师傅 vừa lịch sự vừa tạo thiện cảm ngay lập tức.',
-        illustrationId: 'taxi-directions-turn',
+        illustrationId: 'transport-bus-subway-walk',
         audioSample: {
           hanzi: '师傅，我去酒店',
           pinyin: 'shīfu, wǒ qù jiǔdiàn',
@@ -766,7 +766,7 @@ export const REAL_LIFE_SITUATIONS: readonly DayDeck[] = [
         heading: 'Thêm 一下 (một chút) cho lời nhờ nhẹ tênh',
         body: 'Nói 请帮我开一下门 (Mở giúp cửa chút ạ) nghe êm tai hơn hẳn. 一下 làm mọi lời nhờ trở nên nhẹ nhàng.',
         tip: 'Đặt 一下 ngay sau động từ: 看一下 (xem chút), 等一下 (đợi chút).',
-        illustrationId: 'duration-frequency',
+        illustrationId: 'polite-sorry-thanks',
         audioSample: {
           hanzi: '请帮我一下',
           pinyin: 'qǐng bāng wǒ yíxià',
@@ -782,7 +782,7 @@ export const REAL_LIFE_SITUATIONS: readonly DayDeck[] = [
         heading: 'Mở lời bằng 麻烦你了 (Làm phiền bạn rồi)',
         body: 'Trước khi nhờ ai giúp, nói 麻烦你了 rất ghi điểm. Muốn mượn cây bút hay đồ dùng, hỏi 可以借我用一下吗？.',
         tip: '借 (jiè) là mượn; 用一下 (dùng một chút) nghe rất ý tứ.',
-        illustrationId: 'verb-want-can-may',
+        illustrationId: 'modal-hui-neng-keyi',
         audioSample: {
           hanzi: '麻烦你了',
           pinyin: 'máfan nǐ le',
@@ -909,7 +909,7 @@ export const REAL_LIFE_SITUATIONS: readonly DayDeck[] = [
         heading: 'Dùng 真 ("thật là…!") thay 很 khi khen',
         body: '很 nghe khá trung tính, còn 真 (zhēn) đầy cảm xúc thích thú! Ví dụ: 真好吃！(Ngon thật đấy!), 你真厉害！(Bạn giỏi thật!).',
         tip: 'Nhớ uốn lưỡi khi đọc 真 (dấu 1 ngang cao) nhé.',
-        illustrationId: 'sentence-de-bi-link',
+        illustrationId: 'family-dinner-warm',
         audioSample: {
           hanzi: '真好吃！',
           pinyin: 'zhēn hǎochī!',
@@ -940,7 +940,7 @@ export const REAL_LIFE_SITUATIONS: readonly DayDeck[] = [
         badge: 'Đáp lại lời khen',
         heading: 'Khiêm tốn mà vẫn vui: 哪里哪里 / 谢谢',
         body: 'Kiểu truyền thống hay đáp 哪里哪里！(Đâu có đâu!). Người trẻ ngày nay hay cười đáp 谢谢，我还在学呢！(Cảm ơn, tôi vẫn đang học thôi!).',
-        illustrationId: 'dialogue-shop-food',
+        illustrationId: 'polite-sorry-thanks',
         miniExamples: [
           { hanzi: '哪里哪里', pinyin: 'nǎlǐ nǎlǐ', meaning: 'Đâu có đâu (khiêm tốn)' },
           { hanzi: '还在学呢', pinyin: 'hái zài xué ne', meaning: 'Vẫn đang học thôi nè' },
@@ -1211,7 +1211,7 @@ export const REAL_LIFE_SITUATIONS: readonly DayDeck[] = [
         heading: 'Tiếng Trung nói 吃药 ("ăn thuốc")!',
         body: 'Ra hiệu thuốc nói 我感冒了，想买药 (Tôi bị cảm, muốn mua thuốc). Thuốc viên luôn dùng 吃药, không dùng 喝!',
         tip: 'Chỉ thuốc nước dạng si-rô hay thuốc sắc mới có thể dùng 喝.',
-        illustrationId: 'dialogue-shop-food',
+        illustrationId: 'clinic-body-symptoms',
         audioSample: {
           hanzi: '我想买感冒药',
           pinyin: 'wǒ xiǎng mǎi gǎnmàoyào',
@@ -1328,7 +1328,7 @@ export const REAL_LIFE_SITUATIONS: readonly DayDeck[] = [
           'Hỏi mật khẩu mạng và giờ ăn sáng',
           'Hỏi giờ trả phòng và xin gửi hành lý',
         ],
-        illustrationId: 'dialogue-travel-help',
+        illustrationId: 'hotel-room-wifi',
       },
       {
         id: 's110-t1',
@@ -1338,7 +1338,7 @@ export const REAL_LIFE_SITUATIONS: readonly DayDeck[] = [
         heading: 'Báo đã đặt phòng: 我订了房间',
         body: 'Đến quầy lễ tân, mỉm cười nói 你好，我订了房间 (Tôi đã đặt phòng rồi). Lễ tân thường xin xem hộ chiếu (护照).',
         tip: '订 (dìng) là đặt trước (đặt phòng, đặt vé, đặt bàn ăn).',
-        illustrationId: 'dialogue-travel-help',
+        illustrationId: 'hotel-room-wifi',
         audioSample: {
           hanzi: '我订了房间',
           pinyin: 'wǒ dìng le fángjiān',
@@ -1353,7 +1353,7 @@ export const REAL_LIFE_SITUATIONS: readonly DayDeck[] = [
         badge: 'Tiện ích phòng',
         heading: 'Hỏi mật khẩu mạng & giờ ăn sáng',
         body: 'Hỏi mật khẩu cứ nói gọn 请问，密码是多少？ (Mật khẩu là bao nhiêu?). Hỏi bữa sáng: 请问，几点吃早饭？.',
-        illustrationId: 'sentence-questions-3',
+        illustrationId: 'hotel-room-wifi',
         miniExamples: [
           { hanzi: '密码是多少？', pinyin: 'mìmǎ shì duōshao?', meaning: 'Mật khẩu là bao nhiêu?' },
           { hanzi: '几点吃早饭？', pinyin: 'jǐ diǎn chī zǎofàn?', meaning: 'Mấy giờ ăn sáng?' },
@@ -1367,7 +1367,7 @@ export const REAL_LIFE_SITUATIONS: readonly DayDeck[] = [
         heading: 'Hỏi giờ trả phòng (退房) & gửi vali',
         body: 'Hỏi giờ trả phòng: 明天几点退房？. Muốn gửi nhờ vali đi chơi tiếp: 我可以寄存行李吗？ (Tôi gửi hành lý được không?).',
         tip: '退房 (tuìfáng — trả phòng) là từ xuất hiện ở mọi khách sạn.',
-        illustrationId: 'dialogue-travel-help',
+        illustrationId: 'hotel-room-wifi',
         audioSample: {
           hanzi: '明天几点退房？',
           pinyin: 'míngtiān jǐ diǎn tuìfáng?',
@@ -1516,7 +1516,7 @@ export const REAL_LIFE_SITUATIONS: readonly DayDeck[] = [
         badge: 'Hỏi tiện ích',
         heading: 'Hỏi nhà vệ sinh lịch sự dùng 洗手间',
         body: 'Đi chơi hay nhà hàng, hỏi 请问，洗手间在哪儿？ (Phòng rửa tay ở đâu ạ?) nghe thanh lịch hơn hẳn dùng chữ 厕所.',
-        illustrationId: 'space-positions-6',
+        illustrationId: 'location-zhe-na-nar',
         miniExamples: [
           { hanzi: '洗手间在哪儿？', pinyin: 'xǐshǒujiān zài nǎr?', meaning: 'Nhà vệ sinh ở đâu ạ?' },
           { hanzi: '几点关门？', pinyin: 'jǐ diǎn guānmén?', meaning: 'Mấy giờ đóng cửa?' },
@@ -1934,7 +1934,7 @@ export const REAL_LIFE_SITUATIONS: readonly DayDeck[] = [
         heading: 'Xin thêm nước hoặc khăn sạch',
         body: 'Dùng khung lịch sự quen thuộc: 可以多给我两瓶水吗？ (Cho tôi thêm 2 chai nước được không?). 瓶 (píng) là chai/lọ.',
         tip: 'Thêm 多 (thêm/nhiều) trước 给 là ra ngay ý "cho tôi thêm...".',
-        illustrationId: 'verb-want-can-may',
+        illustrationId: 'modal-hui-neng-keyi',
         audioSample: {
           hanzi: '请给我两瓶水',
           pinyin: 'qǐng gěi wǒ liǎng píng shuǐ',

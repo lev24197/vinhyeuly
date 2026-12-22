@@ -559,7 +559,7 @@ export const MONTH2_DAYS_46_TO_60: readonly DayDeck[] = [
         badge: 'Phân biệt',
         heading: '次 = số lượt chung · 遍 = trọn đầu cuối',
         body: 'Đi du lịch 3 lần đếm bằng 次. Đọc bài hay xem phim TRỌN VẸN từ đầu đến cuối mới dùng 遍 (mới xem dở không dùng 遍).',
-        illustrationId: 'duration-frequency',
+        illustrationId: 'frequency-always-never',
         miniExamples: [
           { hanzi: '去过三次', pinyin: 'qù guo sān cì', meaning: 'từng đi 3 lần' },
           { hanzi: '再读一遍', pinyin: 'zài dú yí biàn', meaning: 'đọc trọn 1 lượt nữa' },
@@ -762,7 +762,7 @@ export const MONTH2_DAYS_46_TO_60: readonly DayDeck[] = [
         badge: 'Chỉ hướng',
         heading: '往 + Hướng + 走 / 拐 (hướng trước)',
         body: 'Tiếng Trung đặt hướng TRƯỚC động từ ("về trái + rẽ": 往左拐, không nói 拐左!). Có thể dùng 向 thay cho 往.',
-        illustrationId: 'distance-li-cong',
+        illustrationId: 'taxi-directions-turn',
         miniExamples: [
           { hanzi: '往前走', pinyin: 'wǎng qián zǒu', meaning: 'đi thẳng phía trước' },
           { hanzi: '往左拐', pinyin: 'wǎng zuǒ guǎi', meaning: 'rẽ sang trái' },
@@ -1242,7 +1242,7 @@ export const MONTH2_DAYS_46_TO_60: readonly DayDeck[] = [
         heading: '不但 … 而且 … = Không những … mà còn',
         body: 'Vế sau 而且 mang ý mạnh hơn vế 不但. Khi cùng một chủ ngữ, đặt chủ ngữ lên ĐẦU CÂU ngay trước 不但.',
         tip: 'Chú ý dấu giọng: 不但 đọc búdàn (vì 但 dấu 4 nên 不 lên dấu 2!).',
-        illustrationId: 'concession-suiran-danshi',
+        illustrationId: 'logic-if-notonly',
         audioSample: {
           hanzi: '不但好吃，而且不贵。',
           pinyin: 'Búdàn hǎochī, érqiě bú guì.',
@@ -1588,7 +1588,7 @@ export const MONTH2_DAYS_46_TO_60: readonly DayDeck[] = [
         heading: 'Dặn bếp thật gọn: 少放… · 不要…',
         body: 'Hỏi món tủ: 有什么招牌菜？ Dặn khẩu vị cực dễ: 微辣 (cay nhẹ), 少放辣 (ít cay), 不要香菜 (không rau mùi).',
         tip: 'Thêm 麻烦 ở đầu câu để nhân viên phục vụ thật vui vẻ!',
-        illustrationId: 'dialogue-shop-food',
+        illustrationId: 'restaurant-order-menu',
         audioSample: {
           hanzi: '少放辣，不要香菜。',
           pinyin: 'Shǎo fàng là, búyào xiāngcài.',
@@ -1763,7 +1763,7 @@ export const MONTH2_DAYS_46_TO_60: readonly DayDeck[] = [
         badge: 'Hỏi đường & Giờ',
         heading: 'Bộ 2 câu tủ: Đi thế nào & Mất bao lâu?',
         body: 'Hỏi hướng: 去车站怎么走？ Hỏi thời gian: 走路 / 坐地铁 / 打车要多久？ Ghép hai câu này là đủ đi khắp nơi!',
-        illustrationId: 'distance-li-cong',
+        illustrationId: 'transport-bus-subway-walk',
         miniExamples: [
           { hanzi: '坐几号线？', pinyin: 'zuò jǐ hào xiàn?', meaning: 'đi tuyến số mấy?' },
           { hanzi: '在哪站下车？', pinyin: 'zài nǎ zhàn xiàchē?', meaning: 'xuống ở trạm nào?' },

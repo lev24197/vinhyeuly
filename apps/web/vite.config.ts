@@ -112,17 +112,23 @@ export default defineConfig({
             return 'shared-pinyin';
           }
 
+          // Pure audio/tone math & tiny Web Speech TTS service (isolated from heavy ToneLab/PitchCanvas/Mic DSP!)
+          if (normalized.includes('/packages/shared/src/audio/')) {
+            return 'shared-audio';
+          }
+          if (normalized.includes('/apps/web/src/services/ttsService')) {
+            return 'feature-tts';
+          }
+
           // Feature chunks (lazy-loaded per practice tool & tab)
           if (normalized.includes('/apps/web/src/components/pinyin/')) {
             return 'feature-pinyin';
           }
           if (
             normalized.includes('/apps/web/src/components/tones/') ||
-            normalized.includes('/apps/web/src/services/ttsService') ||
             normalized.includes('/apps/web/src/services/audioCaptureService') ||
             normalized.includes('/apps/web/src/services/speechRecognitionService') ||
-            normalized.includes('/apps/web/src/utils/micPitch') ||
-            normalized.includes('/packages/shared/src/audio/')
+            normalized.includes('/apps/web/src/utils/micPitch')
           ) {
             return 'feature-tones-dsp';
           }

@@ -46,7 +46,7 @@ export const MONTH1_DAYS_16_TO_30: readonly DayDeck[] = [
         badge: '3 từ hỏi vàng',
         heading: '什么 (gì) · 谁 (ai) · 哪儿 (ở đâu)',
         body: '3 từ hỏi dùng mỗi ngày: 他是谁？ (Anh ấy là ai?), 你去哪儿？ (Bạn đi đâu?). 哪儿 cũng nói là 哪里 được nhé.',
-        illustrationId: 'sentence-questions-3',
+        illustrationId: 'location-zhe-na-nar',
         miniExamples: [
           { hanzi: '他是谁？', pinyin: 'tā shì shéi?', meaning: 'Anh ấy là ai?' },
           { hanzi: '你去哪儿？', pinyin: 'nǐ qù nǎr?', meaning: 'Bạn đi đâu?' },
@@ -691,7 +691,7 @@ export const MONTH1_DAYS_16_TO_30: readonly DayDeck[] = [
         badge: 'Hướng di chuyển',
         heading: '去 (đi xa mình) vs 来 (đến gần mình)',
         body: 'Đi ra chỗ khác dùng 去 (去学校学习). Rủ bạn đến gần chỗ mình dùng 来 (来我家吃饭 — đừng nói 去我家 nhé!).',
-        illustrationId: 'sentence-svo',
+        illustrationId: 'direction-in-out',
         miniExamples: [
           { hanzi: '去学校学习', pinyin: 'qù xuéxiào xuéxí', meaning: 'đi đến trường học' },
           { hanzi: '来我家吃饭', pinyin: 'lái wǒ jiā chīfàn', meaning: 'đến nhà tôi ăn cơm' },
@@ -704,7 +704,7 @@ export const MONTH1_DAYS_16_TO_30: readonly DayDeck[] = [
         badge: 'Làm mềm câu',
         heading: 'Gắn chữ 吧 ở cuối để rủ rê ("nhé / đi")',
         body: 'Thêm thanh nhẹ 吧 (ba) cuối câu giúp lời rủ rê thân thiện, nhẹ nhàng không giống ra lệnh: 我们吃饭吧！',
-        illustrationId: 'sentence-questions-3',
+        illustrationId: 'sentence-svo',
         miniExamples: [
           { hanzi: '我们吃饭吧', pinyin: 'wǒmen chīfàn ba', meaning: 'Mình ăn cơm nhé' },
           { hanzi: '你坐吧', pinyin: 'nǐ zuò ba', meaning: 'Bạn ngồi đi nhé' },
@@ -718,7 +718,7 @@ export const MONTH1_DAYS_16_TO_30: readonly DayDeck[] = [
         heading: 'Đặt chữ 请 đầu câu ("xin mời / vui lòng")',
         body: 'Đứng đầu câu nhờ vả hay đón khách, chữ 请 (qǐng) ghi điểm ngay: 请坐 (Mời ngồi), 请喝茶 (Mời uống trà), 请问 (Xin hỏi).',
         tip: 'Gặp người lạ muốn hỏi đường, mở đầu bằng 请问 luôn rất lịch sự.',
-        illustrationId: 'sentence-questions-3',
+        illustrationId: 'polite-sorry-thanks',
         miniExamples: [
           { hanzi: '请问', pinyin: 'qǐngwèn', meaning: 'xin hỏi...' },
           { hanzi: '请喝茶', pinyin: 'qǐng hē chá', meaning: 'mời uống trà' },
@@ -1169,9 +1169,9 @@ export const MONTH1_DAYS_16_TO_30: readonly DayDeck[] = [
         kind: 'theory',
         badge: 'Kỹ năng',
         heading: '会: biết làm một kỹ năng qua học tập',
-        body: 'Nói ngoại ngữ, nấu ăn, bơi lội hay viết chữ đều là thứ PHẢI HỌC mới làm được → luôn dùng 会! Ví dụ: 我会说汉语.',
+        body: 'Chơi bóng (打篮球, 踢足球), đánh đàn (弹钢琴) hay nói tiếng Trung đều phải học mới biết → dùng 会!',
         tip: 'Đừng nhầm 会 với 知道 (biết một thông tin hay sự thật).',
-        illustrationId: 'modal-hui-neng-keyi',
+        illustrationId: 'hobbies-sports-play',
         audioSample: {
           hanzi: '我会说汉语',
           pinyin: 'wǒ huì shuō hànyǔ',
@@ -1348,7 +1348,7 @@ export const MONTH1_DAYS_16_TO_30: readonly DayDeck[] = [
         badge: 'Nói "không đang..."',
         heading: 'Nói "không đang làm": dùng 没(在)',
         body: 'Dùng 没(在) và bỏ 呢 cuối câu: 我没在玩 hoặc 我没玩. Không dùng 不在 (不在 chỉ nơi chốn như 不在家).',
-        illustrationId: 'hobbies-sports-play',
+        illustrationId: 'sentence-bu-vs-mei',
         miniExamples: [
           { hanzi: '我没在玩', pinyin: 'wǒ méi zài wán', meaning: 'Tôi không đang chơi' },
           { hanzi: '他没睡觉', pinyin: 'tā méi shuìjiào', meaning: 'Anh ấy chưa/không ngủ' },
@@ -1842,7 +1842,7 @@ export const MONTH1_DAYS_16_TO_30: readonly DayDeck[] = [
         badge: 'So sánh 比',
         heading: 'So sánh hơn: A + 比 + B + Tính từ',
         body: 'Đưa B lên giữa trước tính từ! "Hôm nay lạnh hơn hôm qua" → 今天 比 昨天 冷 (Hôm nay so hôm qua lạnh).',
-        illustrationId: 'sentence-de-bi-link',
+        illustrationId: 'comparison-bi-geng',
         miniExamples: [
           { hanzi: '今天比昨天冷', pinyin: 'jīntiān bǐ zuótiān lěng', meaning: 'Hôm nay lạnh hơn hôm qua' },
           { hanzi: '这杯比那杯贵', pinyin: 'zhè bēi bǐ nà bēi guì', meaning: 'Ly này đắt hơn ly kia' },
@@ -1855,7 +1855,7 @@ export const MONTH1_DAYS_16_TO_30: readonly DayDeck[] = [
         badge: 'Luật cấm số 1',
         heading: 'Trong câu 比, TUYỆT ĐỐI KHÔNG dùng 很!',
         body: 'Đừng nói 今天比昨天很冷! Muốn thêm mức độ, đặt 一点儿 (một chút) hay 得多 (nhiều) ở SAU tính từ.',
-        illustrationId: 'sentence-de-bi-link',
+        illustrationId: 'comparison-bi-geng',
         miniExamples: [
           { hanzi: '冷一点儿', pinyin: 'lěng yìdiǎnr', meaning: 'lạnh hơn một chút' },
           { hanzi: '贵得多', pinyin: 'guì de duō', meaning: 'đắt hơn nhiều' },
@@ -1981,7 +1981,7 @@ export const MONTH1_DAYS_16_TO_30: readonly DayDeck[] = [
         badge: 'Cặp nối 1',
         heading: '因为…所以… (Vì… cho nên…)',
         body: 'Tiếng Trung rất thích đi đủ cả cặp: 因为 mở vế lý do, 所以 mở vế kết quả — giúp câu cực kỳ mạch lạc!',
-        illustrationId: 'sentence-de-bi-link',
+        illustrationId: 'conjunction-yinwei-suoyi',
         miniExamples: [
           { hanzi: '因为累，所以休息', pinyin: 'yīnwèi lèi, suǒyǐ xiūxi', meaning: 'Vì mệt nên nghỉ ngơi' },
           { hanzi: '因为贵，所以不买', pinyin: 'yīnwèi guì, suǒyǐ bù mǎi', meaning: 'Vì đắt nên không mua' },
@@ -2024,7 +2024,7 @@ export const MONTH1_DAYS_16_TO_30: readonly DayDeck[] = [
         heading: 'Chủ ngữ đứng ngay sau 因为 hoặc 虽然',
         body: 'Nếu hai vế có cùng một người, bạn đặt chủ ngữ trước hay sau 因为 đều được: 因为我忙，所以不去 (Vì tôi bận nên không đi).',
         tip: 'Nói chuyện hàng ngày cứ đặt chủ ngữ sau 因为/虽然 là dễ mượt nhất.',
-        illustrationId: 'sentence-de-bi-link',
+        illustrationId: 'conjunction-yinwei-suoyi',
       },
       {
         id: 'd28-bridge',
@@ -2142,7 +2142,7 @@ export const MONTH1_DAYS_16_TO_30: readonly DayDeck[] = [
         heading: '3 câu hỏi đường đi đâu cũng dùng được',
         body: '1. 请问，…在哪儿？ (Xin hỏi … ở đâu?). 2. 离这儿远吗？ (Có xa đây không?). 3. 怎么走？ (Đi thế nào ạ?).',
         tip: 'Thêm 请问 đầu câu luôn giúp người bản xứ vui vẻ chỉ đường tận tình.',
-        illustrationId: 'dialogue-travel-help',
+        illustrationId: 'location-zhe-na-nar',
         audioSample: {
           hanzi: '请问，学校在哪儿？',
           pinyin: 'qǐngwèn, xuéxiào zài nǎr?',
@@ -2297,7 +2297,7 @@ export const MONTH1_DAYS_16_TO_30: readonly DayDeck[] = [
           'Vượt qua 7 thử thách đủ cả 5 kỹ năng thực chiến',
           'Sẵn sàng bước sang Tháng 2 giao tiếp sâu và tự nhiên hơn',
         ],
-        illustrationId: 'milestone-trophy',
+        illustrationId: 'month-graduation-seal',
       },
       {
         id: 'd30-t1',
