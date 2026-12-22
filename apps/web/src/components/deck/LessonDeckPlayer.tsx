@@ -1,10 +1,11 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
   Check,
   CheckCircle2,
   Eye,
+  Headphones,
   Lightbulb,
   Mic,
   PenTool,
@@ -43,6 +44,10 @@ import { readStorageBoolean, writeStorageBoolean } from '../../utils/studyStorag
 import { PitchCanvas } from '../tones/PitchCanvas';
 import { HanziCanvas } from '../writing/HanziCanvas';
 import { CardIllustrationSvg } from './CardIllustrationSvg';
+
+const LazyQuickAudioRecapModal = React.lazy(() =>
+  import('./QuickAudioRecapModal').then((m) => ({ default: m.QuickAudioRecapModal }))
+);
 
 const FIRST_TAP_HINT_KEY = 'hzs_first_tap_hint_done_v1';
 
@@ -214,6 +219,7 @@ export const LessonDeckPlayer: React.FC<LessonDeckPlayerProps> = ({
 
   const [cardIndex, setCardIndex] = useState(() => clampCardIdx(initialCardIndex));
   const [isCompleted, setIsCompleted] = useState(false);
+  const [recapModalOpen, setRecapModalOpen] = useState(false);
   const [firstTapHintDone, setFirstTapHintDone] = useState<boolean>(() =>
     readStorageBoolean(FIRST_TAP_HINT_KEY, false)
   );
@@ -302,6 +308,7 @@ export const LessonDeckPlayer: React.FC<LessonDeckPlayerProps> = ({
     stopRecordedAudioPlayback();
     setCardIndex(startIdx);
     setIsCompleted(false);
+    setRecapModalOpen(false);
     setChoiceAnswers({});
     setSentenceStates({});
     setWriteGrades({});
@@ -873,6 +880,8 @@ export const LessonDeckPlayer: React.FC<LessonDeckPlayerProps> = ({
     const secs = finalSummary.durationSec % 60;
     const durationText = mins > 0 ? `${mins} phút ${secs} giây` : `${secs} giây`;
     const canGoNext = Boolean(onNextDay) && !titleOverride && deck.day >= 1 && deck.day < 60;
+    const canReplayAudio =
+      (deck.day >= 1 && deck.day <= 60) || (deck.day >= 101 && deck.day <= 199);
     const completionTitle = titleOverride
       ? `Xong ${titleOverride}!`
       : deck.day === 0
@@ -903,9 +912,9 @@ export const LessonDeckPlayer: React.FC<LessonDeckPlayerProps> = ({
         </div>
 
         {/* Center celebration card */}
-        <div className="flex-1 min-h-0 flex flex-col justify-center px-4 py-2 overflow-hidden">
+        <div className="flex-1 min-h-0 flex flex-col justify-center px-4 py-1.5 overflow-hidden">
           <div
-            className="animate-pop-in rounded-[24px] border p-5 flex flex-col items-center text-center gap-3.5"
+            className="animate-pop-in rounded-[24px] border p-3.5 [@media(min-height:701px)]:p-5 flex flex-col items-center text-center gap-2 [@media(min-height:701px)]:gap-3.5 overflow-hidden"
             style={{
               backgroundColor: 'var(--theme-surface)',
               borderColor: 'var(--theme-border)',
@@ -923,26 +932,30 @@ export const LessonDeckPlayer: React.FC<LessonDeckPlayerProps> = ({
               <span>Tuyệt vời!</span>
             </span>
 
-            <h1 className="text-[22px] font-extrabold leading-tight">
+            <h1 className="text-[20px] [@media(min-height:701px)]:text-[22px] font-extrabold leading-tight">
               {completionTitle}
             </h1>
 
-            <p className="text-sm leading-snug" style={{ color: 'var(--theme-muted-ink)' }}>
+            <p className="text-[13.5px] [@media(min-height:701px)]:text-sm leading-snug line-clamp-2" style={{ color: 'var(--theme-muted-ink)' }}>
               {deck.title}
             </p>
 
-            <CardIllustrationSvg id="milestone-trophy" onSpeak={triggerSpeak} />
+            <CardIllustrationSvg
+              id="milestone-trophy"
+              compact={isShortScreen}
+              onSpeak={triggerSpeak}
+            />
 
-            <div className="grid grid-cols-2 gap-2.5 w-full">
+            <div className="grid grid-cols-2 gap-2 w-full">
               <div
-                className="rounded-2xl border p-3 flex flex-col items-center"
+                className="rounded-2xl border p-2.5 [@media(min-height:701px)]:p-3 flex flex-col items-center"
                 style={{
                   backgroundColor: scoreColors.bg,
                   borderColor: scoreColors.border,
                 }}
               >
                 <span
-                  className="text-2xl font-extrabold tabular-nums leading-none"
+                  className="text-xl [@media(min-height:701px)]:text-2xl font-extrabold tabular-nums leading-none"
                   style={{ color: scoreColors.fg }}
                 >
                   {finalSummary.scorePercent}%
@@ -953,14 +966,14 @@ export const LessonDeckPlayer: React.FC<LessonDeckPlayerProps> = ({
               </div>
 
               <div
-                className="rounded-2xl border p-3 flex flex-col items-center"
+                className="rounded-2xl border p-2.5 [@media(min-height:701px)]:p-3 flex flex-col items-center"
                 style={{
                   backgroundColor: 'var(--theme-surface-subtle)',
                   borderColor: 'var(--theme-border)',
                 }}
               >
                 <span
-                  className="text-lg font-extrabold tabular-nums leading-tight mt-0.5"
+                  className="text-base [@media(min-height:701px)]:text-lg font-extrabold tabular-nums leading-tight mt-0.5"
                   style={{ color: 'var(--theme-ink)' }}
                 >
                   {durationText}
@@ -971,7 +984,7 @@ export const LessonDeckPlayer: React.FC<LessonDeckPlayerProps> = ({
               </div>
             </div>
 
-            <p className="text-[13.5px] leading-snug" style={{ color: 'var(--theme-muted-ink)' }}>
+            <p className="text-[13px] [@media(min-height:701px)]:text-[13.5px] leading-snug" style={{ color: 'var(--theme-muted-ink)' }}>
               {deck.day === 0
                 ? 'Tuyệt vời! Bạn vừa gỡ gọn những chỗ hay nhầm nhất!'
                 : finalSummary.scorePercent >= 85
@@ -982,12 +995,12 @@ export const LessonDeckPlayer: React.FC<LessonDeckPlayerProps> = ({
         </div>
 
         {/* Bottom big action buttons */}
-        <div className="shrink-0 px-4 pt-2 pb-[max(14px,env(safe-area-inset-bottom))] flex flex-col gap-2.5">
+        <div className="shrink-0 px-4 pt-1.5 pb-[max(12px,env(safe-area-inset-bottom))] flex flex-col gap-2">
           {canGoNext && onNextDay && (
             <button
               type="button"
               onClick={onNextDay}
-              className="min-h-[54px] w-full rounded-2xl text-[16px] font-bold inline-flex items-center justify-center gap-2 transition-transform active:scale-[0.98] cursor-pointer"
+              className="min-h-[50px] [@media(min-height:701px)]:min-h-[54px] w-full rounded-2xl text-[15.5px] [@media(min-height:701px)]:text-[16px] font-bold inline-flex items-center justify-center gap-2 transition-transform active:scale-[0.98] cursor-pointer"
               style={{
                 backgroundColor: 'var(--theme-accent)',
                 color: 'var(--theme-accent-ink)',
@@ -998,6 +1011,22 @@ export const LessonDeckPlayer: React.FC<LessonDeckPlayerProps> = ({
             </button>
           )}
 
+          {canReplayAudio && (
+            <button
+              type="button"
+              onClick={() => setRecapModalOpen(true)}
+              className="min-h-[44px] [@media(min-height:701px)]:min-h-[48px] w-full rounded-2xl border text-[14.5px] font-bold inline-flex items-center justify-center gap-2 transition-transform active:scale-[0.98] cursor-pointer"
+              style={{
+                backgroundColor: 'var(--theme-accent-soft)',
+                borderColor: 'var(--theme-accent)',
+                color: 'var(--theme-accent)',
+              }}
+            >
+              <Headphones className="w-4 h-4 shrink-0" />
+              <span>Nghe lại các câu bài này (1 phút)</span>
+            </button>
+          )}
+
           {deck.day >= 201 && onOpenPrintable && (
             <button
               type="button"
@@ -1005,7 +1034,7 @@ export const LessonDeckPlayer: React.FC<LessonDeckPlayerProps> = ({
                 const weekNum = Math.max(1, Math.min(8, deck.week || deck.day - 200));
                 onOpenPrintable(getWeekPracticeChars(weekNum), `Luyện viết Tuần ${weekNum}`);
               }}
-              className="min-h-[50px] w-full rounded-2xl border text-[15px] font-bold inline-flex items-center justify-center gap-2 transition-transform active:scale-[0.98] cursor-pointer"
+              className="min-h-[48px] w-full rounded-2xl border text-[15px] font-bold inline-flex items-center justify-center gap-2 transition-transform active:scale-[0.98] cursor-pointer"
               style={{
                 backgroundColor: 'var(--theme-surface)',
                 borderColor: 'var(--theme-accent)',
@@ -1020,7 +1049,7 @@ export const LessonDeckPlayer: React.FC<LessonDeckPlayerProps> = ({
           <button
             type="button"
             onClick={onExit}
-            className="min-h-[52px] w-full rounded-2xl border text-[15px] font-bold inline-flex items-center justify-center gap-2 transition-transform active:scale-[0.98] cursor-pointer"
+            className="min-h-[46px] [@media(min-height:701px)]:min-h-[50px] w-full rounded-2xl border text-[15px] font-bold inline-flex items-center justify-center gap-2 transition-transform active:scale-[0.98] cursor-pointer"
             style={{
               backgroundColor: canGoNext ? 'var(--theme-surface)' : 'var(--theme-accent)',
               borderColor: canGoNext ? 'var(--theme-border-strong)' : 'var(--theme-accent)',
@@ -1030,6 +1059,15 @@ export const LessonDeckPlayer: React.FC<LessonDeckPlayerProps> = ({
             <span>Về trang chính</span>
           </button>
         </div>
+
+        {recapModalOpen && (
+          <Suspense fallback={null}>
+            <LazyQuickAudioRecapModal
+              day={deck.day}
+              onClose={() => setRecapModalOpen(false)}
+            />
+          </Suspense>
+        )}
       </div>
     );
   }

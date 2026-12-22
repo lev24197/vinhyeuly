@@ -94,9 +94,9 @@ describe('Resources Library — Cheat Sheets, Guides & Printable Worksheets', ()
       expect(hasStrictTofuEmoji(guide.introVi)).toBe(false);
     }
 
-    // Enforce zero legacy v1/v2 jargon across all visible guide, cheat-sheet, and worksheet copy
+    // Enforce zero legacy v1/v2 jargon, audio jargon, and dry academic grammar terms across all visible resource copy
     const bannedRe =
-      /\b(studio|atelier|telemetry|radar|anki|srs|hsk|ime|shadowing|chao|sandhi|qwerty|pleco|mdbg|comprehensible\s+input|podcast|plan30)\b/i;
+      /(\b(studio|atelier|telemetry|radar|anki|srs|hsk|ime|shadowing|chao|sandhi|qwerty|pleco|mdbg|comprehensible\s+input|podcast|plan30)\b|bản\s*đồ\s*nhiệt|hiệu\s*chuẩn|cao\s*độ\s*thuần|tân\s*ngữ|vị\s*ngữ|định\s*ngữ|trạng\s*ngữ|bổ\s*ngữ|khẳng\s*định|phủ\s*định|hư\s*từ|phó\s*từ)/iu;
     const allTexts: string[] = [
       ...STUDY_GUIDES.flatMap((g) => [
         g.title,

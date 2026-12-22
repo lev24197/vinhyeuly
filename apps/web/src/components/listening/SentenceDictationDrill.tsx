@@ -207,7 +207,7 @@ export const SentenceDictationDrill: React.FC<SentenceDictationDrillProps> = ({
             }}
           >
             <Waves size={14} />
-            Nhịp cao độ thuần
+            Âm mẫu độ cao
           </button>
         </div>
       </div>
@@ -287,10 +287,11 @@ export const SentenceDictationDrill: React.FC<SentenceDictationDrillProps> = ({
             type="button"
             disabled={!allFilled}
             onClick={handleCheck}
-            className="studio-press min-h-[44px] rounded-xl px-5 py-2.5 text-sm font-bold disabled:opacity-45 cursor-pointer"
+            className="studio-press min-h-[44px] rounded-xl border px-5 py-2.5 text-sm font-bold cursor-pointer disabled:cursor-not-allowed"
             style={{
-              backgroundColor: 'var(--theme-accent)',
-              color: 'var(--theme-accent-ink)',
+              backgroundColor: allFilled ? 'var(--theme-accent)' : 'var(--theme-surface-subtle)',
+              borderColor: allFilled ? 'var(--theme-accent)' : 'var(--theme-border)',
+              color: allFilled ? 'var(--theme-accent-ink)' : 'var(--theme-muted-ink)',
             }}
           >
             Kiểm tra đáp án

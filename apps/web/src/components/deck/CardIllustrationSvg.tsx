@@ -204,21 +204,7 @@ function renderMonth1Svg(
                   strokeLinejoin="round"
                 />
                 <circle cx={item.end[0]} cy={item.end[1]} r="3.5" fill={item.color} />
-                {onSpeak && (
-                  <g transform={`translate(${item.hitX + 49}, 11)`} aria-hidden="true">
-                    <path
-                      d="M 0 3 L 2.5 3 L 5 0.5 L 5 7.5 L 2.5 5 L 0 5 Z"
-                      fill={item.color}
-                    />
-                    <path
-                      d="M 6.8 2 Q 8.5 4 6.8 6"
-                      fill="none"
-                      stroke={item.color}
-                      strokeWidth="1.2"
-                      strokeLinecap="round"
-                    />
-                  </g>
-                )}
+                {onSpeak && renderSpeakerCue(item.hitX + 49, 11, item.color)}
                 <text
                   x={item.cx}
                   y="122"
@@ -312,23 +298,7 @@ function renderMonth1Svg(
                   stroke={onSpeak ? 'var(--theme-border-strong)' : 'var(--theme-border)'}
                   strokeWidth="1.2"
                 />
-                {onSpeak && (
-                  <g transform="translate(79, 6)" aria-hidden="true">
-                    <path
-                      d="M 0 2.5 L 2 2.5 L 4.2 0.5 L 4.2 6.5 L 2 4.5 L 0 4.5 Z"
-                      fill={item.fill}
-                      opacity="0.85"
-                    />
-                    <path
-                      d="M 5.8 1.5 Q 7.4 3.5 5.8 5.5"
-                      fill="none"
-                      stroke={item.fill}
-                      strokeWidth="1.1"
-                      strokeLinecap="round"
-                      opacity="0.85"
-                    />
-                  </g>
-                )}
+                {onSpeak && renderSpeakerCue(79, 6, item.fill)}
                 <ellipse
                   cx="30"
                   cy="28"
@@ -733,7 +703,7 @@ function renderMonth1Svg(
                 {...makeSpeakProps(onSpeak, r.ex, `Nghe chữ mẫu quy tắc ${r.n}: ${r.ex}`)}
               >
                 <rect width="144" height="58" rx="11" fill="var(--theme-surface)" stroke="var(--theme-border)" strokeWidth="1.2" />
-                {onSpeak && renderSpeakerCue(131, 6, 'var(--theme-accent)')}
+                {onSpeak && renderSpeakerCue(130, 8, 'var(--theme-accent)')}
                 <circle cx="18" cy="20" r="9" fill="var(--theme-accent)" />
                 <text x="18" y="23.5" textAnchor="middle" fontSize="10" fontWeight="700" fill="var(--theme-accent-ink)">
                   {r.n}
@@ -1303,7 +1273,7 @@ function renderMonth1Svg(
           {/* Center box (tap -> 里面) */}
           <g {...makeSpeakProps(onSpeak, '里面', 'Nghe vị trí bên trong: 里面')}>
             <rect x="116" y="48" width="88" height="52" rx="10" fill="var(--theme-accent-soft)" stroke="var(--theme-accent)" strokeWidth="1.8" />
-            {onSpeak && renderSpeakerCue(193, 52, 'var(--theme-accent)')}
+            {onSpeak && renderSpeakerCue(192, 53, 'var(--theme-accent)')}
             <text x="155" y="76" textAnchor="middle" fontSize="13.5" fontWeight="800" className="font-hanzi" fill="var(--theme-accent)">
               里 (Trong)
             </text>

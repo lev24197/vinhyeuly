@@ -168,6 +168,8 @@ export const HomePathView: React.FC<HomePathViewProps> = ({
     () => monthDays.filter((d) => completedSet.has(d.day)).length,
     [monthDays, completedSet]
   );
+  const monthPercent =
+    monthDays.length > 0 ? Math.min(100, Math.round((monthCompletedCount / monthDays.length) * 100)) : 0;
 
   const weekSummaryMap = useMemo(() => {
     const map = new Map<number, { done: number; total: number }>();
@@ -498,26 +500,48 @@ export const HomePathView: React.FC<HomePathViewProps> = ({
           })}
         </div>
 
-        <div className="flex items-center justify-between gap-2 px-1">
-          <span className="text-xs font-bold leading-snug min-w-0" style={{ color: 'var(--theme-muted-ink)' }}>
-            Chạm vào bất kỳ ngày nào để mở bài
-          </span>
-          {monthDays.length > 0 && monthCompletedCount === monthDays.length ? (
-            <span
-              className="shrink-0 inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-extrabold whitespace-nowrap"
+        <div className="flex flex-col gap-1.5 px-1">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-bold leading-snug min-w-0" style={{ color: 'var(--theme-muted-ink)' }}>
+              Chạm vào bất kỳ ngày nào để mở bài
+            </span>
+            {monthDays.length > 0 && monthCompletedCount === monthDays.length ? (
+              <span
+                className="shrink-0 inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-extrabold whitespace-nowrap"
+                style={{
+                  backgroundColor: 'var(--theme-success-soft)',
+                  color: 'var(--theme-success)',
+                }}
+              >
+                <Check className="w-3.5 h-3.5" strokeWidth={3} />
+                <span>Xong trọn Tháng {selectedMonth}</span>
+              </span>
+            ) : (
+              <span className="text-xs font-bold tabular-nums shrink-0" style={{ color: 'var(--theme-accent)' }}>
+                Xong {monthCompletedCount}/{monthDays.length} ngày
+              </span>
+            )}
+          </div>
+          <div
+            className="h-1 w-full rounded-full overflow-hidden"
+            style={{ backgroundColor: 'var(--theme-surface-subtle)' }}
+            role="progressbar"
+            aria-valuenow={monthPercent}
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-label={`Tiến độ Tháng ${selectedMonth}`}
+          >
+            <div
+              className="h-full rounded-full transition-[width] duration-300"
               style={{
-                backgroundColor: 'var(--theme-success-soft)',
-                color: 'var(--theme-success)',
+                width: `${monthPercent}%`,
+                backgroundColor:
+                  monthDays.length > 0 && monthCompletedCount === monthDays.length
+                    ? 'var(--theme-success)'
+                    : 'var(--theme-accent)',
               }}
-            >
-              <Check className="w-3.5 h-3.5" strokeWidth={3} />
-              <span>Xong trọn Tháng {selectedMonth}</span>
-            </span>
-          ) : (
-            <span className="text-xs font-bold tabular-nums shrink-0" style={{ color: 'var(--theme-accent)' }}>
-              Xong {monthCompletedCount}/{monthDays.length} ngày
-            </span>
-          )}
+            />
+          </div>
         </div>
 
         {/* Compact 1-Row Segmented Filter: Tất cả | Chưa học | Đã xong */}

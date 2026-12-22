@@ -272,7 +272,7 @@ export const ToneIdDrill: React.FC<ToneIdDrillProps> = ({
             }}
           >
             <Waves size={14} />
-            Chỉ đường cao độ
+            Âm mẫu độ cao
           </button>
         </div>
       </div>

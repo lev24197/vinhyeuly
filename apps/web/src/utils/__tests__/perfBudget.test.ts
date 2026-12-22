@@ -243,7 +243,7 @@ describe('Học Tiếng Trung 60fps Safari iOS Performance, Accessibility & Zero
     expect(tsxFiles.length).toBeGreaterThanOrEqual(15);
 
     const bannedJargonRe =
-      /\b(studio|atelier|telemetry|radar|adaptive|chao|sandhi|ime|minimal\s*pairs?|anki|github|gist|json|token|sync\s*code|hzs1|pwa|hsk|dashboard|overview|shadowing|freehand|markdown|cdn|webaudio|formant)\b/i;
+      /\b(studio|atelier|telemetry|radar|adaptive|chao|sandhi|ime|minimal\s*pairs?|anki|github|gist|json|token|sync\s*code|hzs1|pwa|hsk|dashboard|overview|shadowing|freehand|markdown|cdn|webaudio|formant)\b|bản\s+đồ\s+nhiệt|hiệu\s+chuẩn|cao\s+độ\s+thuần/i;
 
     const hits: string[] = [];
     for (const file of tsxFiles) {
@@ -380,7 +380,7 @@ describe('Học Tiếng Trung 60fps Safari iOS Performance, Accessibility & Zero
     expect(manifest.categories).toContain('education');
 
     const swSrc = readFileSync(join(WEB_PUBLIC_DIR, 'sw.js'), 'utf8');
-    expect(swSrc).toContain("CACHE_NAME = 'hoc-tieng-trung-v3-5-0'");
+    expect(swSrc).toContain("CACHE_NAME = 'hoc-tieng-trung-v3-6-0'");
     expect(swSrc).toContain("key.startsWith('hoc-tieng-trung-')");
     expect(swSrc).toContain("key.startsWith('hanzi-studio-')");
     expect(swSrc).toContain("key.startsWith('goc-game-hai-dua-')");

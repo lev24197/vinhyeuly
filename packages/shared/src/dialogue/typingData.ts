@@ -51,7 +51,7 @@ export const PINYIN_TYPING_RULES: readonly TypingRuleCard[] = [
     order: 5,
     title: 'Số thanh điệu 1–5 (khi tra từ điển / gõ Pinyin học tập)',
     summaryVi:
-      'Trong công cụ học tập hoặc Anki, bạn gõ âm tiết không dấu kèm số 1, 2, 3, 4 (và 5 cho thanh nhẹ) ngay phía sau.',
+      'Trong từ điển hoặc công cụ học tập, bạn gõ âm tiết không dấu kèm số 1, 2, 3, 4 (và 5 cho thanh nhẹ) ngay phía sau.',
     inputKeyExample: 'ni3 hao3 / nv3 / ma5',
     outputExample: 'nǐ hǎo / nǚ / ma',
     tipVi: 'Luyện gõ số thanh giúp phản xạ nhớ thanh điệu chính xác từng âm tiết.',
@@ -113,7 +113,7 @@ export const TONE_NUMBER_DRILLS: readonly ToneNumberDrillItem[] = [
     hanziAnchor: '中',
     spokenText: '中',
     acceptedInputs: ['zhong1'],
-    hintVi: 'Âm uốn lưỡi zh + vận mẫu mũi sau -ong + thanh 1.',
+    hintVi: 'Âm uốn lưỡi zh + vần mũi sau -ong + thanh 1.',
   },
   {
     id: 'tn08',
@@ -153,7 +153,7 @@ export const TONE_NUMBER_DRILLS: readonly ToneNumberDrillItem[] = [
     hanziAnchor: '对',
     spokenText: '对',
     acceptedInputs: ['dui4'],
-    hintVi: 'Vận mẫu uei viết tắt thành -ui → dui4.',
+    hintVi: 'Vần uei viết tắt thành -ui → dui4.',
   },
   {
     id: 'tn13',
@@ -161,7 +161,7 @@ export const TONE_NUMBER_DRILLS: readonly ToneNumberDrillItem[] = [
     hanziAnchor: '六',
     spokenText: '六',
     acceptedInputs: ['liu4'],
-    hintVi: 'Vận mẫu iou viết tắt thành -iu → liu4.',
+    hintVi: 'Vần iou viết tắt thành -iu → liu4.',
   },
   {
     id: 'tn14',
@@ -361,7 +361,7 @@ export const IME_SIMULATE_ITEMS: readonly ImeSimulateItem[] = [
       { index: 3, hanzi: '对不齐', pinyin: 'duìbuqí', noteVi: 'không khớp thẳng' },
     ],
     correctCandidateIndex: 1,
-    tipVi: 'Vận mẫu uei viết tắt là ui → duibuqi.',
+    tipVi: 'Vần uei viết tắt là ui → duibuqi.',
   },
   {
     id: 'ime10',

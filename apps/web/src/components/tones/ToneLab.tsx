@@ -210,7 +210,7 @@ export const ToneLab: React.FC<ToneLabProps> = ({
         setBaseline(updated);
         soundManager.playCorrect();
       } else {
-        setErrorMsg('Chưa thu đủ giọng để hiệu chuẩn — hãy nói rõ "mā má mǎ mà" trong 2 giây.');
+        setErrorMsg('Chưa thu đủ giọng — hãy nói rõ "mā má mǎ mà" trong 2 giây để máy nhận diện giọng bạn.');
       }
       return;
     }
@@ -281,7 +281,7 @@ export const ToneLab: React.FC<ToneLabProps> = ({
           </div>
           <div>
             <div className="text-xs font-bold sm:text-sm" style={{ color: 'var(--theme-ink)' }}>
-              Hiệu chuẩn dải giọng cá nhân (Nam / Nữ)
+              Chỉnh theo giọng nói của bạn (Nam / Nữ)
             </div>
             <p className="text-xs" style={{ color: 'var(--theme-muted-ink)' }}>
               {baseline.calibrated
@@ -302,14 +302,14 @@ export const ToneLab: React.FC<ToneLabProps> = ({
             }}
           >
             {isCalibrating ? <Square size={13} /> : <Activity size={14} />}
-            {isCalibrating ? 'Đang nghe... (Dừng)' : baseline.calibrated ? 'Hiệu chuẩn lại' : 'Hiệu chuẩn 3 giây'}
+            {isCalibrating ? 'Đang nghe... (Dừng)' : baseline.calibrated ? 'Thử lại giọng bạn' : 'Thử giọng 3 giây'}
           </button>
 
           {baseline.calibrated && (
             <button
               type="button"
               onClick={() => setBaseline(resetSpeakerBaseline())}
-              aria-label="Đặt lại hiệu chuẩn giọng"
+              aria-label="Đặt lại giọng nền"
               className="min-w-[42px] min-h-[42px] flex items-center justify-center rounded-xl border cursor-pointer"
               style={{
                 borderColor: 'var(--theme-border)',
@@ -324,8 +324,8 @@ export const ToneLab: React.FC<ToneLabProps> = ({
 
       {/* Main Single-Tone Scoring Card */}
       <div className="studio-card rounded-2xl p-4 sm:p-5">
-        {/* Tone Selector */}
-        <div className="grid grid-cols-5 gap-1.5">
+        {/* Tone Selector (3-col mobile / 5-col desktop so labels NEVER truncate even in Large Font!) */}
+        <div className="grid grid-cols-3 gap-1.5 sm:grid-cols-5">
           {([1, 2, 3, 4, 5] as const).map((t) => {
             const active = tone === t;
             return (
@@ -337,15 +337,15 @@ export const ToneLab: React.FC<ToneLabProps> = ({
                   setResult(null);
                   setLivePoints([]);
                 }}
-                className="studio-press min-h-[48px] rounded-xl border px-1.5 py-2 text-center cursor-pointer"
+                className="studio-press min-h-[50px] rounded-xl border px-2 py-2 text-center cursor-pointer"
                 style={{
                   backgroundColor: active ? 'var(--theme-accent)' : 'var(--theme-surface-subtle)',
                   borderColor: active ? 'var(--theme-accent)' : 'var(--theme-border)',
                   color: active ? 'var(--theme-accent-ink)' : 'var(--theme-ink)',
                 }}
               >
-                <div className="text-xs font-bold sm:text-sm">Dấu {t === 5 ? 'nhẹ' : t}</div>
-                <div className="truncate text-[10px]">
+                <div className="text-xs font-bold sm:text-sm leading-tight">Dấu {t === 5 ? 'nhẹ' : t}</div>
+                <div className="text-[11px] leading-tight mt-0.5">
                   {TONE_META[t].shortLabel}
                 </div>
               </button>
@@ -406,11 +406,11 @@ export const ToneLab: React.FC<ToneLabProps> = ({
             </p>
           </div>
 
-          <div className="grid grid-cols-3 gap-1.5 sm:flex sm:flex-wrap sm:gap-2">
+          <div className="flex flex-wrap gap-2">
             <button
               type="button"
               onClick={() => handlePlaySample(false)}
-              className="studio-press min-h-[42px] inline-flex items-center justify-center gap-1 rounded-xl border px-3 py-2 text-xs font-semibold cursor-pointer"
+              className="studio-press min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-semibold cursor-pointer"
               style={{
                 backgroundColor: 'var(--theme-surface-subtle)',
                 borderColor: 'var(--theme-border)',
@@ -418,12 +418,12 @@ export const ToneLab: React.FC<ToneLabProps> = ({
               }}
             >
               <Volume2 size={14} className="shrink-0" />
-              <span className="truncate">Mẫu 1.0x</span>
+              <span>Nghe mẫu</span>
             </button>
             <button
               type="button"
               onClick={() => handlePlaySample(true)}
-              className="studio-press min-h-[42px] inline-flex items-center justify-center gap-1 rounded-xl border px-3 py-2 text-xs font-semibold cursor-pointer"
+              className="studio-press min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-semibold cursor-pointer"
               style={{
                 backgroundColor: 'var(--theme-surface-subtle)',
                 borderColor: 'var(--theme-border)',
@@ -431,12 +431,12 @@ export const ToneLab: React.FC<ToneLabProps> = ({
               }}
             >
               <Volume2 size={14} className="shrink-0" />
-              <span className="truncate">Chậm 0.65x</span>
+              <span>Nghe chậm</span>
             </button>
             <button
               type="button"
               onClick={handlePlayHum}
-              className="studio-press min-h-[42px] inline-flex items-center justify-center gap-1 rounded-xl border px-3 py-2 text-xs font-semibold cursor-pointer"
+              className="studio-press min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-semibold cursor-pointer"
               style={{
                 backgroundColor: 'var(--theme-surface-subtle)',
                 borderColor: 'var(--theme-border)',
@@ -444,7 +444,7 @@ export const ToneLab: React.FC<ToneLabProps> = ({
               }}
             >
               <Waves size={14} className="shrink-0" />
-              <span className="truncate">Cao độ thuần</span>
+              <span>Âm mẫu độ cao</span>
             </button>
           </div>
         </div>
@@ -552,7 +552,7 @@ export const ToneLab: React.FC<ToneLabProps> = ({
                           ? 'Đường thanh điệu rất chuẩn!'
                           : result.score >= 68
                             ? 'Khá tốt — chỉnh nhẹ độ dốc là đạt xuất sắc'
-                            : 'Cần điều chỉnh đường cao độ'
+                            : 'Cần điều chỉnh độ cao giọng'
                         : 'Chưa đủ âm thanh rõ ràng'}
                     </div>
                     {result.medianF0Hz && (

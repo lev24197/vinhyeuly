@@ -331,7 +331,7 @@ export const PinyinMatrix: React.FC<PinyinMatrixProps> = ({
                   }}
                 >
                   <Waves size={13} />
-                  Nghe đường cao độ thuần
+                  Nghe âm mẫu độ cao
                 </button>
               </div>
 

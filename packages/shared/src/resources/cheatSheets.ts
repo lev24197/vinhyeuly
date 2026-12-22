@@ -331,7 +331,7 @@ export const CHEAT_SHEETS: readonly CheatSheetDoc[] = [
       },
       {
         id: 'gr-l2',
-        heading: 'Nhóm 2 (g08–g13): Câu Hỏi & Phủ Định',
+        heading: 'Nhóm 2 (g08–g13): Câu Hỏi & Nói "Không"',
         table: {
           headers: ['Mã', 'Mẫu câu chính', 'Câu ví dụ', 'Lỗi người Việt hay gặp'],
           rows: [
@@ -374,12 +374,12 @@ export const CHEAT_SHEETS: readonly CheatSheetDoc[] = [
           headers: ['Mã', 'Mẫu câu chính', 'Câu ví dụ', 'Lỗi người Việt hay gặp'],
           rows: [
             ['g20', '想 (muốn) · 要 (cần) · 会 (biết làm) · 能/可以', '我会说汉语。', 'Dùng 知道 thay cho 会 khi nói kỹ năng học được'],
-            ['g21', 'Chủ ngữ + 在 / 正在 + Hành động (+ 呢)', '我正在看书呢。', 'Phủ định sai thành *不正在 (đúng: 没在)'],
+            ['g21', 'Chủ ngữ + 在 / 正在 + Hành động (+ 呢)', '我正在看书呢。', 'Nói "không đang..." sai thành *不正在 (đúng: 没在)'],
             ['g22', 'Động từ + 了 (xong) / Cuối câu + 了 (thay đổi)', '我买书了。下雨了。', 'Dùng chung 没 với 了 (*我没去了 — phải bỏ 了!)'],
-            ['g23', 'Chủ ngữ + (没) + Động từ + 过 (từng làm)', '我没去过中国。', 'Bỏ 过 khi phủ định bằng 没 (khác 了!)'],
+            ['g23', 'Chủ ngữ + (没) + Động từ + 过 (từng làm)', '我没去过中国。', 'Lỡ bỏ 过 khi nói "chưa từng" bằng 没 (khác 了!)'],
             ['g24', 'Động từ + 得 + 很 + Tính từ', '他说汉语说得很好。', 'Nói *他说汉语很好 thiếu chữ 得'],
             ['g25', 'A 比 B + Tính từ · A 和 B 一样', '今天比昨天冷多了。', 'Chèn 很 vào câu 比 (*他比我很高 — không dùng!)'],
-            ['g26', '因为…所以… · 虽然…但是… · 先…然后…', '因为下雨，所以我没去。', 'Nhầm sắc thái hoặc đảo thứ tự 先…然后…'],
+            ['g26', '因为…所以… · 虽然…但是… · 先…然后…', '因为下雨，所以我没去。', 'Nhầm ý hoặc đảo thứ tự 先…然后…'],
           ],
         },
         trapNote:

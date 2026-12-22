@@ -7,6 +7,7 @@ import {
   FileText,
   Printer,
   Search,
+  Volume2,
   X,
 } from 'lucide-react';
 import {
@@ -22,6 +23,25 @@ export interface CheatSheetViewerProps {
   onJumpToTab?: (tab: string) => void;
 }
 
+const ROW_HANZI_RE = /[\u4E00-\u9FFF]+/g;
+
+function extractSpeakableHanziFromRow(row: readonly string[]): string | null {
+  const joined = row.join(' ');
+  const matches = joined.match(ROW_HANZI_RE);
+  if (!matches || matches.length === 0) return null;
+  // Speak the first 1–2 concise Chinese chunks (max ~10 chars) for crisp tap-to-hear examples
+  return matches.slice(0, 2).join('，').slice(0, 12);
+}
+
+function isMistakeColumnHeader(header: string): boolean {
+  return /lỗi|nhầm|bẫy|tránh/i.test(header);
+}
+
+function speakRowExample(text: string): void {
+  void import('../../services/ttsService').then(({ speakMandarin }) => {
+    speakMandarin(text);
+  });
+}
 function normalizeQuery(value: string): string {
   return value.trim().toLowerCase();
 }
@@ -416,56 +436,152 @@ export const CheatSheetViewer: React.FC<CheatSheetViewerProps> = ({
                 )}
 
                 {section.table && (
-                  <div
-                    className="overflow-x-auto rounded-xl border"
-                    style={{ borderColor: 'var(--theme-border)' }}
-                  >
-                    <table className="w-full min-w-[540px] border-collapse text-left text-xs sm:text-sm">
-                      <thead>
-                        <tr style={{ backgroundColor: 'var(--theme-surface-subtle)' }}>
-                          {section.table.headers.map((header, hIdx) => (
-                            <th
-                              key={`${section.id}-h-${hIdx}`}
-                              scope="col"
-                              className="border-b px-3 py-2.5 text-[11px] font-bold uppercase tracking-wide"
-                              style={{
-                                borderColor: 'var(--theme-border)',
-                                color: 'var(--theme-muted-ink)',
-                              }}
-                            >
-                              {header}
-                            </th>
-                          ))}
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {section.table.rows.map((row, rIdx) => (
-                          <tr
-                            key={`${section.id}-r-${rIdx}`}
+                  <>
+                    {/* Mobile-Native Vertical Stacked Cards (0px horizontal overflow on 375px & Large Font!) */}
+                    <div className="print:hidden space-y-2.5">
+                      {section.table.rows.map((row, rIdx) => {
+                        const headers = section.table!.headers;
+                        const speakable = extractSpeakableHanziFromRow(row);
+                        return (
+                          <div
+                            key={`${section.id}-card-${rIdx}`}
+                            className="rounded-xl border p-3.5 space-y-2"
                             style={{
                               backgroundColor:
-                                rIdx % 2 === 1 ? 'var(--theme-surface-subtle)' : 'var(--theme-surface)',
+                                rIdx % 2 === 1
+                                  ? 'var(--theme-surface-subtle)'
+                                  : 'var(--theme-surface)',
+                              borderColor: 'var(--theme-border)',
                             }}
                           >
-                            {row.map((cell, cIdx) => (
-                              <td
-                                key={`${section.id}-r-${rIdx}-c-${cIdx}`}
-                                className={`border-b px-3 py-2.5 align-top leading-relaxed ${
-                                  cIdx === 0 ? 'font-semibold whitespace-nowrap' : ''
-                                }`}
+                            <div className="flex items-start justify-between gap-2">
+                              <div className="min-w-0">
+                                {headers[0] && (
+                                  <div
+                                    className="text-[11px] font-bold uppercase tracking-wide"
+                                    style={{ color: 'var(--theme-muted-ink)' }}
+                                  >
+                                    {headers[0]}
+                                  </div>
+                                )}
+                                <div
+                                  className="text-sm font-extrabold leading-snug mt-0.5 break-words"
+                                  style={{ color: 'var(--theme-accent)' }}
+                                >
+                                  {row[0]}
+                                </div>
+                              </div>
+
+                              {speakable && (
+                                <button
+                                  type="button"
+                                  onClick={() => speakRowExample(speakable)}
+                                  className="studio-press shrink-0 min-w-[44px] min-h-[44px] rounded-xl border flex items-center justify-center cursor-pointer"
+                                  style={{
+                                    backgroundColor: 'var(--theme-accent-soft)',
+                                    borderColor: 'var(--theme-accent)',
+                                    color: 'var(--theme-accent)',
+                                  }}
+                                  aria-label={`Nghe mẫu ${speakable}`}
+                                  title={`Nghe mẫu ${speakable}`}
+                                >
+                                  <Volume2 size={16} />
+                                </button>
+                              )}
+                            </div>
+
+                            <div className="space-y-1.5">
+                              {row.slice(1).map((cell, offset) => {
+                                const cIdx = offset + 1;
+                                const colHeader = headers[cIdx] ?? '';
+                                const isWarn = isMistakeColumnHeader(colHeader);
+                                if (!cell || !cell.trim()) return null;
+                                return (
+                                  <div
+                                    key={`${section.id}-card-${rIdx}-c-${cIdx}`}
+                                    className={isWarn ? 'rounded-lg border px-2.5 py-2' : 'pt-1 border-t'}
+                                    style={{
+                                      backgroundColor: isWarn
+                                        ? 'var(--theme-warning-soft)'
+                                        : 'transparent',
+                                      borderColor: isWarn
+                                        ? 'var(--theme-warning)'
+                                        : 'var(--theme-border)',
+                                    }}
+                                  >
+                                    {colHeader && (
+                                      <div
+                                        className="text-[11px] font-bold uppercase tracking-wide"
+                                        style={{
+                                          color: isWarn
+                                            ? 'var(--theme-warning)'
+                                            : 'var(--theme-muted-ink)',
+                                        }}
+                                      >
+                                        {colHeader}
+                                      </div>
+                                    )}
+                                    <div
+                                      className="text-xs sm:text-sm leading-relaxed mt-0.5 break-words"
+                                      style={{ color: 'var(--theme-ink)' }}
+                                    >
+                                      {cell}
+                                    </div>
+                                  </div>
+                                );
+                              })}
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+
+                    {/* Semantic Compact Table Reserved Strictly for A4 Print Output */}
+                    <div
+                      className="hidden print:block rounded-xl border"
+                      style={{ borderColor: 'var(--theme-border)' }}
+                    >
+                      <table className="w-full border-collapse text-left text-xs">
+                        <thead>
+                          <tr style={{ backgroundColor: 'var(--theme-surface-subtle)' }}>
+                            {section.table.headers.map((header, hIdx) => (
+                              <th
+                                key={`${section.id}-h-${hIdx}`}
+                                scope="col"
+                                className="border-b px-3 py-2 text-[11px] font-bold uppercase tracking-wide"
                                 style={{
                                   borderColor: 'var(--theme-border)',
-                                  color: cIdx === 0 ? 'var(--theme-accent)' : 'var(--theme-ink)',
+                                  color: 'var(--theme-muted-ink)',
                                 }}
                               >
-                                {cell}
-                              </td>
+                                {header}
+                              </th>
                             ))}
                           </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
+                        </thead>
+                        <tbody>
+                          {section.table.rows.map((row, rIdx) => (
+                            <tr key={`${section.id}-r-${rIdx}`}>
+                              {row.map((cell, cIdx) => (
+                                <td
+                                  key={`${section.id}-r-${rIdx}-c-${cIdx}`}
+                                  className={`border-b px-3 py-2 align-top leading-relaxed ${
+                                    cIdx === 0 ? 'font-semibold' : ''
+                                  }`}
+                                  style={{
+                                    borderColor: 'var(--theme-border)',
+                                    color: cIdx === 0 ? 'var(--theme-accent)' : 'var(--theme-ink)',
+                                  }}
+                                >
+                                  {cell}
+                                </td>
+                              ))}
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  </>
                 )}
 
                 {section.trapNote && (

@@ -73,7 +73,7 @@ export const StrokeRulesTab: React.FC<StrokeRulesTabProps> = ({ onPracticeChar }
                     >
                       {rule.number}
                     </span>
-                    <h4 className="text-sm font-bold truncate" style={{ color: 'var(--theme-ink)' }}>
+                    <h4 className="text-sm font-bold leading-snug" style={{ color: 'var(--theme-ink)' }}>
                       {rule.titleVi}
                     </h4>
                   </div>

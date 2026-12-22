@@ -186,7 +186,7 @@ export const TonePairMatrix: React.FC<TonePairMatrixProps> = ({
       {/* 4x4 Heatmap Grid */}
       <div className="studio-card rounded-2xl p-4 lg:col-span-5">
         <h3 className="text-sm font-bold sm:text-base" style={{ color: 'var(--theme-ink)' }}>
-          Bản đồ nhiệt 16 Cặp Thanh Điệu (4 × 4)
+          Bảng 16 cặp dấu giọng (4 × 4)
         </h3>
         <p className="mt-0.5 text-xs" style={{ color: 'var(--theme-muted-ink)' }}>
           Chạm bất kỳ ô nào để luyện đọc nối 2 tiếng (tự động áp dụng đổi dấu khi đọc liền 3+3 & nửa dấu 3).
@@ -285,12 +285,12 @@ export const TonePairMatrix: React.FC<TonePairMatrixProps> = ({
           </button>
         </div>
 
-        {/* Listen Controls */}
-        <div className="mt-3 grid grid-cols-3 gap-1.5 sm:flex sm:flex-wrap sm:gap-2">
+        {/* Listen Controls (wrapping 44px buttons — zero truncation in Large Font!) */}
+        <div className="mt-3 flex flex-wrap gap-2">
           <button
             type="button"
             onClick={() => handleListen(false)}
-            className="studio-press min-h-[42px] inline-flex items-center justify-center gap-1 rounded-xl border px-3 py-2 text-xs font-semibold cursor-pointer"
+            className="studio-press min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-semibold cursor-pointer"
             style={{
               backgroundColor: 'var(--theme-surface-subtle)',
               borderColor: 'var(--theme-border)',
@@ -298,12 +298,12 @@ export const TonePairMatrix: React.FC<TonePairMatrixProps> = ({
             }}
           >
             <Volume2 size={14} className="shrink-0" />
-            <span className="truncate">Nghe 1.0x</span>
+            <span>Nghe mẫu</span>
           </button>
           <button
             type="button"
             onClick={() => handleListen(true)}
-            className="studio-press min-h-[42px] inline-flex items-center justify-center gap-1 rounded-xl border px-3 py-2 text-xs font-semibold cursor-pointer"
+            className="studio-press min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-semibold cursor-pointer"
             style={{
               backgroundColor: 'var(--theme-surface-subtle)',
               borderColor: 'var(--theme-border)',
@@ -311,12 +311,12 @@ export const TonePairMatrix: React.FC<TonePairMatrixProps> = ({
             }}
           >
             <Volume2 size={14} className="shrink-0" />
-            <span className="truncate">Chậm 0.65x</span>
+            <span>Nghe chậm</span>
           </button>
           <button
             type="button"
             onClick={handleListenPure}
-            className="studio-press min-h-[42px] inline-flex items-center justify-center gap-1 rounded-xl border px-3 py-2 text-xs font-semibold cursor-pointer"
+            className="studio-press min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-semibold cursor-pointer"
             style={{
               backgroundColor: 'var(--theme-surface-subtle)',
               borderColor: 'var(--theme-border)',
@@ -324,7 +324,7 @@ export const TonePairMatrix: React.FC<TonePairMatrixProps> = ({
             }}
           >
             <Waves size={14} className="shrink-0" />
-            <span className="truncate">Cao độ thuần</span>
+            <span>Âm mẫu độ cao</span>
           </button>
         </div>
 

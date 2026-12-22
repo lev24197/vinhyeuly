@@ -280,7 +280,7 @@ export const SandhiLab: React.FC = () => {
               }}
             >
               <Waves size={14} />
-              Cao độ thuần
+              Âm mẫu độ cao
             </button>
           </div>
         </div>
