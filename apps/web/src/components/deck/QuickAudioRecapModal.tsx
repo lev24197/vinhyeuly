@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
+  CheckCircle2,
   ChevronLeft,
   ChevronRight,
   Headphones,
@@ -58,12 +59,14 @@ export const QuickAudioRecapModal: React.FC<QuickAudioRecapModalProps> = ({
 
   const [activeIndex, setActiveIndex] = useState(0);
   const [isAutoPlaying, setIsAutoPlaying] = useState(false);
+  const [sequenceFinished, setSequenceFinished] = useState(false);
   const [slowMode, setSlowMode] = useState<boolean>(() => getAudioSpeedPreference() === 'slow');
   const [speakingText, setSpeakingText] = useState<string | null>(() => getCurrentSpeakingText());
   const [ttsStatus, setTtsStatus] = useState<TtsVoiceStatus>(() => getTtsVoiceStatus());
 
   useEffect(() => {
     setActiveIndex(0);
+    setSequenceFinished(false);
   }, [day]);
 
   useEffect(() => {
@@ -89,6 +92,7 @@ export const QuickAudioRecapModal: React.FC<QuickAudioRecapModalProps> = ({
   const stopPlayback = useCallback(() => {
     autoPlayingRef.current = false;
     setIsAutoPlaying(false);
+    setSequenceFinished(false);
     clearScheduledNext();
     stopSpeaking();
   }, [clearScheduledNext]);
@@ -123,6 +127,7 @@ export const QuickAudioRecapModal: React.FC<QuickAudioRecapModalProps> = ({
       }
 
       clearScheduledNext();
+      setSequenceFinished(false);
       setActiveIndex(idx);
       autoPlayingRef.current = continueSequence;
       setIsAutoPlaying(continueSequence);
@@ -141,6 +146,7 @@ export const QuickAudioRecapModal: React.FC<QuickAudioRecapModalProps> = ({
           } else {
             autoPlayingRef.current = false;
             setIsAutoPlaying(false);
+            setSequenceFinished(true);
           }
         },
         onError: () => {
@@ -157,9 +163,9 @@ export const QuickAudioRecapModal: React.FC<QuickAudioRecapModalProps> = ({
       stopPlayback();
       return;
     }
-    const startIdx = activeIndex >= items.length ? 0 : activeIndex;
+    const startIdx = sequenceFinished || activeIndex >= items.length ? 0 : activeIndex;
     playAtIndex(startIdx, true);
-  }, [activeIndex, isAutoPlaying, items.length, playAtIndex, stopPlayback]);
+  }, [activeIndex, isAutoPlaying, items.length, playAtIndex, sequenceFinished, stopPlayback]);
 
   const handleStep = useCallback(
     (delta: -1 | 1) => {
@@ -213,7 +219,7 @@ export const QuickAudioRecapModal: React.FC<QuickAudioRecapModalProps> = ({
         role="dialog"
         aria-modal="true"
         aria-labelledby="quick-recap-title"
-        className="animate-pop-in w-full max-w-[430px] max-h-[92dvh] rounded-[26px] border p-4 sm:p-5 flex flex-col gap-2.5 overflow-hidden"
+        className="motion-safe:animate-pop-in w-full max-w-[430px] max-h-[92dvh] rounded-[26px] border p-4 sm:p-5 flex flex-col gap-2.5 overflow-hidden"
         style={{
           backgroundColor: 'var(--theme-surface)',
           borderColor: 'var(--theme-border)',
@@ -347,15 +353,28 @@ export const QuickAudioRecapModal: React.FC<QuickAudioRecapModalProps> = ({
               </p>
             )}
             <span
-              className="mt-0.5 inline-flex items-center gap-1.5 text-xs font-bold"
-              style={{ color: 'var(--theme-accent)' }}
+              className="mt-0.5 inline-flex items-center justify-center gap-1.5 text-xs font-bold leading-snug"
+              style={{
+                color:
+                  sequenceFinished && !isCurrentSpeaking
+                    ? 'var(--theme-success)'
+                    : 'var(--theme-accent)',
+              }}
               aria-live="polite"
             >
-              <Volume2
-                className={`w-4 h-4 ${isCurrentSpeaking ? 'motion-safe:animate-pulse' : ''}`}
-              />
+              {sequenceFinished && !isCurrentSpeaking ? (
+                <CheckCircle2 className="w-4 h-4 shrink-0" />
+              ) : (
+                <Volume2
+                  className={`w-4 h-4 shrink-0 ${isCurrentSpeaking ? 'motion-safe:animate-pulse' : ''}`}
+                />
+              )}
               <span>
-                {isCurrentSpeaking ? 'Đang đọc...' : 'Chạm vào thẻ để nghe lại câu này'}
+                {isCurrentSpeaking
+                  ? 'Đang đọc…'
+                  : sequenceFinished
+                    ? `Đã nghe hết ${items.length} câu — bấm câu bất kỳ để nghe lại!`
+                    : 'Chạm vào thẻ để nghe lại câu này'}
               </span>
             </span>
           </button>

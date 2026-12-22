@@ -10,7 +10,13 @@ import {
   type MouthPoseId,
   type PinyinSyllableMeta,
 } from '@mandarin-studio/shared/pinyin';
-import { playSyntheticToneGlide, speakMandarin, stopSpeaking } from '../../services/ttsService';
+import {
+  getCurrentSpeakingText,
+  playSyntheticToneGlide,
+  speakMandarin,
+  stopSpeaking,
+  subscribeSpeechState,
+} from '../../services/ttsService';
 
 interface PinyinMatrixProps {
   onJumpToWriting?: (char: string) => void;
@@ -67,9 +73,12 @@ export const PinyinMatrix: React.FC<PinyinMatrixProps> = ({
   const [selected, setSelected] = useState<PinyinSyllableMeta | null>(null);
   const [activeTone, setActiveTone] = useState<1 | 2 | 3 | 4>(1);
   const [slowMode, setSlowMode] = useState(false);
+  const [speakingText, setSpeakingText] = useState<string | null>(() => getCurrentSpeakingText());
 
   useEffect(() => {
+    const unsub = subscribeSpeechState(setSpeakingText);
     return () => {
+      unsub();
       stopSpeaking();
     };
   }, []);
@@ -317,7 +326,7 @@ export const PinyinMatrix: React.FC<PinyinMatrixProps> = ({
                     color: slowMode ? 'var(--theme-accent)' : 'var(--theme-ink)',
                   }}
                 >
-                  Tốc độ: {slowMode ? 'Chậm 0.65x' : 'Chuẩn 1.0x'}
+                  Tốc độ: {slowMode ? 'Chậm' : 'Chuẩn'}
                 </button>
 
                 <button
@@ -341,13 +350,16 @@ export const PinyinMatrix: React.FC<PinyinMatrixProps> = ({
                   const info = TONE_LABELS[tone];
                   const marked = applyToneMark(selected.syllable, tone);
                   const hanzi = selected.sampleHanzi[tone];
+                  const expectedSpeech = hanzi || marked;
                   const isCurrent = activeTone === tone;
+                  const isSpeakingThis = speakingText === expectedSpeech && isCurrent;
                   return (
                     <button
                       key={tone}
                       type="button"
+                      aria-pressed={isSpeakingThis}
                       onClick={() => handlePlayTone(selected, tone, slowMode)}
-                      className="flex items-center justify-between rounded-xl border p-2.5 text-left transition-colors"
+                      className="flex items-center justify-between rounded-xl border p-2.5 text-left transition-colors cursor-pointer"
                       style={{
                         backgroundColor: isCurrent
                           ? 'var(--theme-accent-soft)'
@@ -355,10 +367,8 @@ export const PinyinMatrix: React.FC<PinyinMatrixProps> = ({
                         borderColor: isCurrent ? info.colorVar : 'var(--theme-border)',
                       }}
                     >
-                      <div>
-                        <div
-                          className={`text-base font-bold tone-color-${tone}`}
-                        >
+                      <div className="min-w-0">
+                        <div className={`text-base font-bold tone-color-${tone}`}>
                           {marked}
                           {hanzi ? (
                             <span className="font-hanzi ml-1.5 text-sm font-normal opacity-80">
@@ -366,11 +376,20 @@ export const PinyinMatrix: React.FC<PinyinMatrixProps> = ({
                             </span>
                           ) : null}
                         </div>
-                        <div className="text-[11px]" style={{ color: 'var(--theme-muted-ink)' }}>
-                          {info.name} • {info.desc}
+                        <div className="inline-grid text-[11px]" style={{ color: isSpeakingThis ? 'var(--theme-accent)' : 'var(--theme-muted-ink)' }}>
+                          <span className={`col-start-1 row-start-1 ${isSpeakingThis ? 'invisible' : ''}`}>
+                            {info.name} • {info.desc}
+                          </span>
+                          <span className={`col-start-1 row-start-1 font-bold whitespace-nowrap ${isSpeakingThis ? '' : 'invisible'}`}>
+                            Đang đọc…
+                          </span>
                         </div>
                       </div>
-                      <Volume2 size={15} style={{ color: info.colorVar }} />
+                      <Volume2
+                        size={15}
+                        className={isSpeakingThis ? 'animate-pulse shrink-0' : 'shrink-0'}
+                        style={{ color: info.colorVar }}
+                      />
                     </button>
                   );
                 })}

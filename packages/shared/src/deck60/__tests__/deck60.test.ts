@@ -59,7 +59,7 @@ const SHARED_PKG_JSON_PATH = resolve(THIS_DIR, '../../../package.json');
 const HANZI_CORE = JSON.parse(readFileSync(HANZI_CORE_PATH, 'utf8')) as Record<string, unknown>;
 
 const BANNED_JARGON_RE =
-  /(\b(studio|atelier|telemetry|radar|adaptive|chao|sandhi|ime|minimal\s*pair|anki|github|gist|json|token|sync\s*code|hzs1|pwa|hsk|dashboard|overview|shadowing|freehand)\b|bản\s*đồ\s*nhiệt|hiệu\s*chuẩn|cao\s*độ\s*thuần)/iu;
+  /(\b(studio|atelier|telemetry|radar|adaptive|chao|sandhi|ime|minimal\s*pair|anki|github|gist|json|token|sync\s*code|hzs1|pwa|hsk|dashboard|overview|shadowing|freehand)\b|\b0\.65x\b|\b1\.0x\b|thanh\s*mẫu|vận\s*mẫu|bản\s*đồ\s*nhiệt|hiệu\s*chuẩn|cao\s*độ\s*thuần)/iu;
 
 const DRY_GRAMMAR_JARGON_RE =
   /(tân\s*ngữ|vị\s*ngữ|định\s*ngữ|trạng\s*ngữ|bổ\s*ngữ|chủ\s*vị|kiêm\s*ngữ|hư\s*từ|phó\s*từ|khẳng\s*định|phủ\s*định|từ\s*chỉ\s*loại)/iu;

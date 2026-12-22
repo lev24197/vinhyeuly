@@ -1071,7 +1071,7 @@ export const LessonDeckPlayer: React.FC<LessonDeckPlayerProps> = ({
         {/* Center celebration card */}
         <div className="flex-1 min-h-0 flex flex-col justify-center px-4 py-1.5 overflow-hidden">
           <div
-            className="animate-pop-in rounded-[24px] border p-3.5 [@media(min-height:701px)]:p-5 flex flex-col items-center text-center gap-2 [@media(min-height:701px)]:gap-3.5 overflow-hidden"
+            className="motion-safe:animate-pop-in rounded-[24px] border p-3.5 [@media(min-height:701px)]:p-5 flex flex-col items-center text-center gap-2 [@media(min-height:701px)]:gap-3.5 overflow-hidden"
             style={{
               backgroundColor: 'var(--theme-surface)',
               borderColor: 'var(--theme-border)',
@@ -1570,7 +1570,7 @@ export const LessonDeckPlayer: React.FC<LessonDeckPlayerProps> = ({
                 color: 'var(--theme-success)',
               }}
             >
-              {hasTheoryBefore ? 'Xong phần Lý thuyết!' : deck.tag || 'Ôn nhanh 2 phút'}
+              {hasTheoryBefore ? 'Hoàn tất phần 1' : deck.tag || 'Ôn nhanh 2 phút'}
             </span>
 
             <h2 className="text-[22px] font-extrabold leading-tight">{card.heading}</h2>
@@ -1580,16 +1580,14 @@ export const LessonDeckPlayer: React.FC<LessonDeckPlayerProps> = ({
             </p>
 
             <div
-              className="w-full rounded-2xl border px-4 py-3 text-[14.5px] font-bold leading-snug"
+              className="w-full rounded-2xl border px-4 py-3 text-[14px] font-bold leading-snug"
               style={{
                 backgroundColor: 'var(--theme-surface-subtle)',
                 borderColor: 'var(--theme-border)',
                 color: 'var(--theme-ink)',
               }}
             >
-              {hasTheoryBefore
-                ? `Bạn đã đọc xong phần lý thuyết! Giờ làm ${card.practiceCount} câu thực hành nhẹ nhàng nhé.`
-                : `Bây giờ cùng làm ${card.practiceCount} câu thực hành nhẹ nhàng nhé.`}
+              Sai cũng không sao — học xong app sẽ gom riêng câu dễ nhầm để bạn ôn lại trong 2 phút!
             </div>
           </div>
         );
@@ -1698,7 +1696,7 @@ export const LessonDeckPlayer: React.FC<LessonDeckPlayerProps> = ({
 
             {answered && (
               <div
-                className="animate-pop-in rounded-xl border px-3 py-2 text-[13px] leading-snug font-medium"
+                className="motion-safe:animate-pop-in rounded-xl border px-3 py-2 text-[13px] leading-snug font-medium"
                 style={{
                   backgroundColor: isCorrect
                     ? 'var(--theme-success-soft)'
@@ -1867,7 +1865,7 @@ export const LessonDeckPlayer: React.FC<LessonDeckPlayerProps> = ({
 
             {answered && (
               <div
-                className="animate-pop-in rounded-xl border px-3 py-2 text-[13px] leading-snug font-medium"
+                className="motion-safe:animate-pop-in rounded-xl border px-3 py-2 text-[13px] leading-snug font-medium"
                 style={{
                   backgroundColor: isCorrect
                     ? 'var(--theme-success-soft)'
@@ -2033,7 +2031,7 @@ export const LessonDeckPlayer: React.FC<LessonDeckPlayerProps> = ({
               </div>
             ) : (
               <div
-                className="animate-pop-in rounded-xl border px-3 py-2 flex items-start justify-between gap-2"
+                className="motion-safe:animate-pop-in rounded-xl border px-3 py-2 flex items-start justify-between gap-2"
                 style={{
                   backgroundColor: st.isCorrect
                     ? 'var(--theme-success-soft)'
@@ -2299,7 +2297,7 @@ export const LessonDeckPlayer: React.FC<LessonDeckPlayerProps> = ({
 
             {grade && scoreStyle ? (
               <div
-                className="animate-pop-in rounded-xl border px-3 py-1.5 flex items-center justify-between gap-2 text-xs font-semibold"
+                className="motion-safe:animate-pop-in rounded-xl border px-3 py-1.5 flex items-center justify-between gap-2 text-xs font-semibold"
                 style={{
                   backgroundColor: scoreStyle.bg,
                   borderColor: scoreStyle.border,
@@ -2481,7 +2479,7 @@ export const LessonDeckPlayer: React.FC<LessonDeckPlayerProps> = ({
 
             {sp && (
               <div
-                className="animate-pop-in rounded-xl border px-3 py-1.5 flex items-center justify-between gap-2 text-xs font-medium"
+                className="motion-safe:animate-pop-in rounded-xl border px-3 py-1.5 flex items-center justify-between gap-2 text-xs font-medium"
                 style={{
                   backgroundColor: scoreStyle ? scoreStyle.bg : 'var(--theme-surface-subtle)',
                   borderColor: scoreStyle ? scoreStyle.border : 'var(--theme-border)',
@@ -2636,7 +2634,7 @@ export const LessonDeckPlayer: React.FC<LessonDeckPlayerProps> = ({
         {currentCard && (
           <div
             key={currentCard.id}
-            className="deck-card-body animate-pop-in w-full max-h-full rounded-[24px] border p-3 [@media(min-height:701px)]:p-4 flex flex-col overflow-hidden"
+            className="deck-card-body motion-safe:animate-pop-in w-full max-h-full rounded-[24px] border p-3 [@media(min-height:701px)]:p-4 flex flex-col overflow-hidden"
             style={{
               backgroundColor: 'var(--theme-surface)',
               borderColor: 'var(--theme-border)',

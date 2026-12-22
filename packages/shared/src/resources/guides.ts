@@ -27,7 +27,7 @@ export const STUDY_GUIDES: readonly StudyGuideDoc[] = [
         stepNumber: 2,
         title: 'Luyện đọc 4 dấu giọng & nghe phân biệt âm',
         durationLabel: '4 phút',
-        toolLabel: 'Luyện nói & thanh điệu %',
+        toolLabel: 'Luyện nói & 4 dấu giọng',
         description:
           'Đọc thử 2–3 cặp tiếng có dấu giọng khác nhau bằng micro, hoặc nghe chọn các cặp âm dễ nhầm để tai và miệng quen dần nhịp tiếng Trung.',
         tipVi: 'Không cần nói to — chỉ cần nói rõ từng tiếng một theo đường độ cao mẫu.',
@@ -37,7 +37,7 @@ export const STUDY_GUIDES: readonly StudyGuideDoc[] = [
         stepNumber: 3,
         title: 'Tập viết 3–5 chữ bạn muốn nhớ mặt chữ',
         durationLabel: '4 phút',
-        toolLabel: 'Viết chữ chấm điểm %',
+        toolLabel: 'Viết chữ chấm điểm',
         description:
           'Dán hoặc chọn 3–5 chữ Hán bạn hay quên, xem nét mẫu chạy một lượt rồi tô theo và thử tự viết trên ô vuông. Chỉ cần viết đúng thứ tự nét vài lần là nhớ rất lâu.',
         tipVi: 'Cuối tuần bạn có thể in 1 tờ giấy ô vuông ra viết tay bằng bút cho quen tay.',

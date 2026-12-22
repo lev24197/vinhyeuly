@@ -363,9 +363,9 @@ export function GrammarLessonView({
                             borderColor: 'var(--theme-border)',
                             color: 'var(--theme-muted-ink)',
                           }}
-                          title="Nghe tốc độ chậm 0.65x"
+                          title="Nghe chậm"
                         >
-                          0.65x
+                          Nghe chậm
                         </button>
                         <button
                           type="button"

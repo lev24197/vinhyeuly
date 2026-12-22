@@ -94,9 +94,9 @@ describe('Resources Library — Cheat Sheets, Guides & Printable Worksheets', ()
       expect(hasStrictTofuEmoji(guide.introVi)).toBe(false);
     }
 
-    // Enforce zero legacy v1/v2 jargon, audio jargon, and dry academic grammar terms across all visible resource copy
+    // Enforce zero legacy v1/v2 jargon, audio jargon, dry academic grammar, raw speed multipliers, and thanh/vận mẫu across all visible resource copy
     const bannedRe =
-      /(\b(studio|atelier|telemetry|radar|anki|srs|hsk|ime|shadowing|chao|sandhi|qwerty|pleco|mdbg|comprehensible\s+input|podcast|plan30)\b|bản\s*đồ\s*nhiệt|hiệu\s*chuẩn|cao\s*độ\s*thuần|tân\s*ngữ|vị\s*ngữ|định\s*ngữ|trạng\s*ngữ|bổ\s*ngữ|khẳng\s*định|phủ\s*định|hư\s*từ|phó\s*từ)/iu;
+      /(\b(studio|atelier|telemetry|radar|anki|srs|hsk|ime|shadowing|chao|sandhi|qwerty|pleco|mdbg|comprehensible\s+input|podcast|plan30)\b|\b0\.65x\b|\b1\.0x\b|thanh\s*mẫu|vận\s*mẫu|bản\s*đồ\s*nhiệt|hiệu\s*chuẩn|cao\s*độ\s*thuần|tân\s*ngữ|vị\s*ngữ|định\s*ngữ|trạng\s*ngữ|bổ\s*ngữ|khẳng\s*định|phủ\s*định|hư\s*từ|phó\s*từ)/iu;
     const allTexts: string[] = [
       ...STUDY_GUIDES.flatMap((g) => [
         g.title,
@@ -122,10 +122,80 @@ describe('Resources Library — Cheat Sheets, Guides & Printable Worksheets', ()
           sec.practiceTarget?.label ?? '',
         ]),
       ]),
-      ...WORKSHEET_PRESETS.flatMap((w) => [w.title, w.subtitle]),
+      ...WORKSHEET_PRESETS.flatMap((w) => [
+        w.title,
+        w.subtitle,
+        ...w.chars.map((ch) => ch.meaning ?? ''),
+      ]),
     ];
     for (const text of allTexts) {
       expect(text, `Found banned jargon in resource text: "${text}"`).not.toMatch(bannedRe);
+    }
+  });
+
+  it('enforces print-grade punctuation and clean spacing across all guides, cheat sheets, and worksheet presets', () => {
+    const DOUBLE_PUNCT_RE = /[？。！?!]\s*\./u;
+    const DOUBLE_SPACE_RE = / {2,}/;
+    const TWO_DOTS_RE = /(?<!\.)\.\.(?!\.)/;
+
+    const assertPrintGrade = (location: string, text: string): void => {
+      if (!text) return;
+      expect(text, `${location} has leading/trailing whitespace: ${JSON.stringify(text)}`).toBe(text.trim());
+      expect(text, `${location} has stray double punctuation: "${text}"`).not.toMatch(DOUBLE_PUNCT_RE);
+      expect(text, `${location} has double spaces: "${text}"`).not.toMatch(DOUBLE_SPACE_RE);
+      expect(text, `${location} has stray space before period: "${text}"`).not.toMatch(/ \./);
+      expect(text, `${location} has stray double-dot typo: "${text}"`).not.toMatch(TWO_DOTS_RE);
+    };
+
+    for (const g of STUDY_GUIDES) {
+      assertPrintGrade(`Guide ${g.id} title`, g.title);
+      assertPrintGrade(`Guide ${g.id} subtitle`, g.subtitle);
+      assertPrintGrade(`Guide ${g.id} badge`, g.badge);
+      assertPrintGrade(`Guide ${g.id} introVi`, g.introVi);
+      (g.steps ?? []).forEach((s, i) => {
+        assertPrintGrade(`Guide ${g.id} step ${i} title`, s.title);
+        assertPrintGrade(`Guide ${g.id} step ${i} toolLabel`, s.toolLabel);
+        assertPrintGrade(`Guide ${g.id} step ${i} description`, s.description);
+        if (s.tipVi) assertPrintGrade(`Guide ${g.id} step ${i} tipVi`, s.tipVi);
+      });
+      (g.links ?? []).forEach((l, i) => {
+        assertPrintGrade(`Guide ${g.id} link ${i} title`, l.title);
+        assertPrintGrade(`Guide ${g.id} link ${i} description`, l.description);
+        assertPrintGrade(`Guide ${g.id} link ${i} usageTip`, l.usageTip);
+      });
+      (g.checklist ?? []).forEach((c, i) => {
+        assertPrintGrade(`Guide ${g.id} check ${i} title`, c.title);
+        assertPrintGrade(`Guide ${g.id} check ${i} detail`, c.detail);
+      });
+    }
+
+    for (const s of CHEAT_SHEETS) {
+      assertPrintGrade(`Sheet ${s.id} title`, s.title);
+      assertPrintGrade(`Sheet ${s.id} shortTitle`, s.shortTitle);
+      assertPrintGrade(`Sheet ${s.id} subtitle`, s.subtitle);
+      assertPrintGrade(`Sheet ${s.id} badge`, s.badge);
+      s.sections.forEach((sec, i) => {
+        assertPrintGrade(`Sheet ${s.id} sec ${i} heading`, sec.heading);
+        if (sec.summary) assertPrintGrade(`Sheet ${s.id} sec ${i} summary`, sec.summary);
+        if (sec.trapNote) assertPrintGrade(`Sheet ${s.id} sec ${i} trapNote`, sec.trapNote);
+        (sec.bullets ?? []).forEach((b, j) => assertPrintGrade(`Sheet ${s.id} sec ${i} bullet ${j}`, b));
+        (sec.table?.headers ?? []).forEach((h, j) => assertPrintGrade(`Sheet ${s.id} sec ${i} th ${j}`, h));
+        (sec.table?.rows.flat() ?? []).forEach((cell, j) =>
+          assertPrintGrade(`Sheet ${s.id} sec ${i} td ${j}`, cell)
+        );
+        if (sec.practiceTarget) {
+          assertPrintGrade(`Sheet ${s.id} sec ${i} target`, sec.practiceTarget.label);
+        }
+      });
+    }
+
+    for (const w of WORKSHEET_PRESETS) {
+      assertPrintGrade(`Worksheet ${w.id} title`, w.title);
+      assertPrintGrade(`Worksheet ${w.id} subtitle`, w.subtitle);
+      w.chars.forEach((ch, i) => {
+        assertPrintGrade(`Worksheet ${w.id} char ${i} pinyin`, ch.pinyin);
+        if (ch.meaning) assertPrintGrade(`Worksheet ${w.id} char ${i} meaning`, ch.meaning);
+      });
     }
   });
 

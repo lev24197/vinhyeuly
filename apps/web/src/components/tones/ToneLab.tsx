@@ -32,9 +32,11 @@ import {
   stopRecordedAudioPlayback,
 } from '../../services/audioCaptureService';
 import {
+  getCurrentSpeakingText,
   playSyntheticToneGlide,
   speakMandarin,
   stopSpeaking,
+  subscribeSpeechState,
 } from '../../services/ttsService';
 import { soundManager } from '../../utils/sound';
 import { PitchCanvas } from './PitchCanvas';
@@ -79,6 +81,8 @@ export const ToneLab: React.FC<ToneLabProps> = ({
   const [recordedBuffer, setRecordedBuffer] = useState<AudioBuffer | null>(null);
   const [isPlayingUser, setIsPlayingUser] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [speakingText, setSpeakingText] = useState<string | null>(() => getCurrentSpeakingText());
+  const [activeAudioBtn, setActiveAudioBtn] = useState<'normal' | 'slow' | null>(null);
 
   const livePointsRef = useRef<{ timeMs: number; chao: number }[]>([]);
   const replayStopRef = useRef<(() => void) | null>(null);
@@ -98,7 +102,12 @@ export const ToneLab: React.FC<ToneLabProps> = ({
   }, [initialTone]);
 
   useEffect(() => {
+    const unsub = subscribeSpeechState((text) => {
+      setSpeakingText(text);
+      if (!text) setActiveAudioBtn(null);
+    });
     return () => {
+      unsub();
       stopSpeaking();
       stopRecordedAudioPlayback();
       replayStopRef.current?.();
@@ -109,11 +118,15 @@ export const ToneLab: React.FC<ToneLabProps> = ({
   const marked = useMemo(() => applyToneMark(syllable, tone), [syllable, tone]);
   const sampleHanzi = SYLLABLE_SAMPLE_HANZI[syllable]?.[tone];
   const targetCurve = useMemo(() => getToneTemplate(tone, false, 20), [tone]);
+  const expectedSpeechText = sampleHanzi || marked;
+  const isPlayingNormal = speakingText === expectedSpeechText && activeAudioBtn === 'normal';
+  const isPlayingSlow = speakingText === expectedSpeechText && activeAudioBtn === 'slow';
 
   const handlePlaySample = (slow = false) => {
     stopRecordedAudioPlayback();
     setIsPlayingUser(false);
-    speakMandarin(sampleHanzi || marked, {
+    setActiveAudioBtn(slow ? 'slow' : 'normal');
+    speakMandarin(expectedSpeechText, {
       slow,
       fallbackTones: [{ tone }],
     });
@@ -410,33 +423,53 @@ export const ToneLab: React.FC<ToneLabProps> = ({
             <button
               type="button"
               onClick={() => handlePlaySample(false)}
-              className="studio-press min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-semibold cursor-pointer"
+              aria-pressed={isPlayingNormal}
+              className="studio-press min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-semibold whitespace-nowrap cursor-pointer"
               style={{
-                backgroundColor: 'var(--theme-surface-subtle)',
-                borderColor: 'var(--theme-border)',
-                color: 'var(--theme-ink)',
+                backgroundColor: isPlayingNormal
+                  ? 'var(--theme-accent-soft)'
+                  : 'var(--theme-surface-subtle)',
+                borderColor: isPlayingNormal ? 'var(--theme-accent)' : 'var(--theme-border)',
+                color: isPlayingNormal ? 'var(--theme-accent)' : 'var(--theme-ink)',
               }}
             >
-              <Volume2 size={14} className="shrink-0" />
-              <span>Nghe mẫu</span>
+              <Volume2 size={14} className={isPlayingNormal ? 'animate-pulse shrink-0' : 'shrink-0'} />
+              <span className="inline-grid place-items-center whitespace-nowrap">
+                <span className={`col-start-1 row-start-1 ${isPlayingNormal ? 'invisible' : ''}`}>
+                  Nghe mẫu
+                </span>
+                <span className={`col-start-1 row-start-1 ${isPlayingNormal ? '' : 'invisible'}`}>
+                  Đang đọc…
+                </span>
+              </span>
             </button>
             <button
               type="button"
               onClick={() => handlePlaySample(true)}
-              className="studio-press min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-semibold cursor-pointer"
+              aria-pressed={isPlayingSlow}
+              className="studio-press min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-semibold whitespace-nowrap cursor-pointer"
               style={{
-                backgroundColor: 'var(--theme-surface-subtle)',
-                borderColor: 'var(--theme-border)',
-                color: 'var(--theme-ink)',
+                backgroundColor: isPlayingSlow
+                  ? 'var(--theme-accent-soft)'
+                  : 'var(--theme-surface-subtle)',
+                borderColor: isPlayingSlow ? 'var(--theme-accent)' : 'var(--theme-border)',
+                color: isPlayingSlow ? 'var(--theme-accent)' : 'var(--theme-ink)',
               }}
             >
-              <Volume2 size={14} className="shrink-0" />
-              <span>Nghe chậm</span>
+              <Volume2 size={14} className={isPlayingSlow ? 'animate-pulse shrink-0' : 'shrink-0'} />
+              <span className="inline-grid place-items-center whitespace-nowrap">
+                <span className={`col-start-1 row-start-1 ${isPlayingSlow ? 'invisible' : ''}`}>
+                  Nghe chậm
+                </span>
+                <span className={`col-start-1 row-start-1 ${isPlayingSlow ? '' : 'invisible'}`}>
+                  Đang đọc…
+                </span>
+              </span>
             </button>
             <button
               type="button"
               onClick={handlePlayHum}
-              className="studio-press min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-semibold cursor-pointer"
+              className="studio-press min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-semibold whitespace-nowrap cursor-pointer"
               style={{
                 backgroundColor: 'var(--theme-surface-subtle)',
                 borderColor: 'var(--theme-border)',

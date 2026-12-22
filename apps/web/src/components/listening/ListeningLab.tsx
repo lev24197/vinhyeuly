@@ -76,7 +76,11 @@ export const ListeningLab: React.FC<ListeningLabProps> = ({
       </div>
 
       {/* Mode Tabs (clean mobile grid — zero hidden/clipped tabs!) */}
-      <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+      <div
+        role="tablist"
+        aria-label="Chế độ luyện nghe phân biệt âm"
+        className="grid grid-cols-1 gap-2 sm:grid-cols-3"
+      >
         {(
           [
             { id: 'tones', label: 'Nghe Nhận Thanh Điệu', icon: Ear },
@@ -90,6 +94,8 @@ export const ListeningLab: React.FC<ListeningLabProps> = ({
             <button
               key={tab.id}
               type="button"
+              role="tab"
+              aria-selected={active}
               onClick={() => setActiveTab(tab.id)}
               className="studio-press min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-semibold sm:text-sm cursor-pointer"
               style={{

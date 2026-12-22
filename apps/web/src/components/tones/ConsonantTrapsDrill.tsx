@@ -15,7 +15,12 @@ import {
   stopSpeechRecognition,
   type MandarinSpeechEvaluation,
 } from '../../services/speechRecognitionService';
-import { speakMandarin, stopSpeaking } from '../../services/ttsService';
+import {
+  getCurrentSpeakingText,
+  speakMandarin,
+  stopSpeaking,
+  subscribeSpeechState,
+} from '../../services/ttsService';
 import { soundManager } from '../../utils/sound';
 import { MouthDiagramSvg } from '../pinyin/MouthDiagramSvg';
 
@@ -42,11 +47,18 @@ export const ConsonantTrapsDrill: React.FC<ConsonantTrapsDrillProps> = ({
   const [recordedBuffer, setRecordedBuffer] = useState<AudioBuffer | null>(null);
   const [pitchScore, setPitchScore] = useState<number | null>(null);
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
+  const [speakingText, setSpeakingText] = useState<string | null>(() => getCurrentSpeakingText());
+  const [activeAudioKey, setActiveAudioKey] = useState<string | null>(null);
 
   const sttSupport = getSpeechRecognitionSupport();
 
   useEffect(() => {
+    const unsub = subscribeSpeechState((text) => {
+      setSpeakingText(text);
+      if (!text) setActiveAudioKey(null);
+    });
     return () => {
+      unsub();
       stopSpeaking();
       stopSpeechRecognition();
       stopRecordedAudioPlayback();
@@ -60,6 +72,7 @@ export const ConsonantTrapsDrill: React.FC<ConsonantTrapsDrillProps> = ({
 
   const handleSpeakTarget = (side: 'a' | 'b', slow = false) => {
     const item = side === 'a' ? pair.a : pair.b;
+    setActiveAudioKey(`${side}-${slow ? 'slow' : 'normal'}`);
     speakMandarin(item.hanzi, { slow, fallbackTones: [{ tone: item.tone }] });
   };
 
@@ -236,7 +249,7 @@ export const ConsonantTrapsDrill: React.FC<ConsonantTrapsDrillProps> = ({
                   borderColor: isTarget ? 'var(--theme-accent)' : 'var(--theme-border)',
                 }}
               >
-                <div className="flex items-center justify-between gap-2">
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   <button
                     type="button"
                     onClick={() => {
@@ -259,32 +272,83 @@ export const ConsonantTrapsDrill: React.FC<ConsonantTrapsDrillProps> = ({
                     </div>
                   </button>
 
-                  <div className="flex gap-1.5">
-                    <button
-                      type="button"
-                      onClick={() => handleSpeakTarget(side, false)}
-                      className="min-w-[42px] min-h-[42px] flex items-center justify-center rounded-xl border cursor-pointer"
-                      aria-label={`Nghe ${item.marked}`}
-                      style={{
-                        backgroundColor: 'var(--theme-surface)',
-                        borderColor: 'var(--theme-border)',
-                        color: 'var(--theme-ink)',
-                      }}
-                    >
-                      <Volume2 size={15} />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleSpeakTarget(side, true)}
-                      className="min-h-[42px] rounded-xl border px-3 py-1.5 text-xs font-bold cursor-pointer"
-                      style={{
-                        backgroundColor: 'var(--theme-surface)',
-                        borderColor: 'var(--theme-border)',
-                        color: 'var(--theme-ink)',
-                      }}
-                    >
-                      0.65x
-                    </button>
+                  <div className="flex flex-wrap gap-1.5">
+                    {(() => {
+                      const isNormalSpeaking =
+                        speakingText === item.hanzi && activeAudioKey === `${side}-normal`;
+                      const isSlowSpeaking =
+                        speakingText === item.hanzi && activeAudioKey === `${side}-slow`;
+                      return (
+                        <>
+                          <button
+                            type="button"
+                            onClick={() => handleSpeakTarget(side, false)}
+                            aria-pressed={isNormalSpeaking}
+                            aria-label={`Nghe ${item.marked}`}
+                            className="studio-press min-w-[44px] min-h-[42px] inline-flex items-center justify-center gap-1 rounded-xl border px-2.5 py-1.5 text-xs font-semibold whitespace-nowrap cursor-pointer"
+                            style={{
+                              backgroundColor: isNormalSpeaking
+                                ? 'var(--theme-accent-soft)'
+                                : 'var(--theme-surface)',
+                              borderColor: isNormalSpeaking
+                                ? 'var(--theme-accent)'
+                                : 'var(--theme-border)',
+                              color: isNormalSpeaking ? 'var(--theme-accent)' : 'var(--theme-ink)',
+                            }}
+                          >
+                            <Volume2
+                              size={14}
+                              className={isNormalSpeaking ? 'animate-pulse shrink-0' : 'shrink-0'}
+                            />
+                            <span className="inline-grid place-items-center whitespace-nowrap">
+                              <span
+                                className={`col-start-1 row-start-1 ${isNormalSpeaking ? 'invisible' : ''}`}
+                              >
+                                Nghe
+                              </span>
+                              <span
+                                className={`col-start-1 row-start-1 ${isNormalSpeaking ? '' : 'invisible'}`}
+                              >
+                                Đang đọc…
+                              </span>
+                            </span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleSpeakTarget(side, true)}
+                            aria-pressed={isSlowSpeaking}
+                            aria-label={`Nghe chậm ${item.marked}`}
+                            className="studio-press min-h-[42px] inline-flex items-center justify-center gap-1 rounded-xl border px-2.5 py-1.5 text-xs font-bold whitespace-nowrap cursor-pointer"
+                            style={{
+                              backgroundColor: isSlowSpeaking
+                                ? 'var(--theme-accent-soft)'
+                                : 'var(--theme-surface)',
+                              borderColor: isSlowSpeaking
+                                ? 'var(--theme-accent)'
+                                : 'var(--theme-border)',
+                              color: isSlowSpeaking ? 'var(--theme-accent)' : 'var(--theme-ink)',
+                            }}
+                          >
+                            <Volume2
+                              size={13}
+                              className={isSlowSpeaking ? 'animate-pulse shrink-0' : 'shrink-0'}
+                            />
+                            <span className="inline-grid place-items-center whitespace-nowrap">
+                              <span
+                                className={`col-start-1 row-start-1 ${isSlowSpeaking ? 'invisible' : ''}`}
+                              >
+                                Nghe chậm
+                              </span>
+                              <span
+                                className={`col-start-1 row-start-1 ${isSlowSpeaking ? '' : 'invisible'}`}
+                              >
+                                Đang đọc…
+                              </span>
+                            </span>
+                          </button>
+                        </>
+                      );
+                    })()}
                   </div>
                 </div>
 

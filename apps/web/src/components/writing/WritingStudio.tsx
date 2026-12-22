@@ -29,6 +29,7 @@ import type {
 } from '@mandarin-studio/shared/hanzi';
 import { loadHanziCharacter } from '../../services/hanziDataService';
 import type { HanziDataSource } from '../../services/hanziDataService';
+import { getCurrentSpeakingText, subscribeSpeechState } from '../../services/ttsService';
 import { soundManager } from '../../utils/sound';
 import { AnkiCompanionBar } from './AnkiCompanionBar';
 import { EightStrokesTab } from './EightStrokesTab';
@@ -131,8 +132,18 @@ export const WritingStudio: React.FC<WritingStudioProps> = ({
   const [gradeResult, setGradeResult] = useState<HanziGradeResult | null>(null);
   const [selectedDiffStroke, setSelectedDiffStroke] = useState<number | null>(null);
   const [resolvedPinyin, setResolvedPinyin] = useState<string>('');
+  const [speakingText, setSpeakingText] = useState<string | null>(() => getCurrentSpeakingText());
+  const [activeSpeakMode, setActiveSpeakMode] = useState<'normal' | 'slow' | null>(null);
 
   const lastInitialCharRef = useRef<string | undefined>(initialChar);
+
+  useEffect(() => {
+    const unsub = subscribeSpeechState((text) => {
+      setSpeakingText(text);
+      if (!text) setActiveSpeakMode(null);
+    });
+    return unsub;
+  }, []);
 
   // Sync external initialChar jumps (e.g. from Pronunciation / Grammar / Overview) without snapping back user clicks
   useEffect(() => {
@@ -330,7 +341,7 @@ export const WritingStudio: React.FC<WritingStudioProps> = ({
             {/* LEFT COLUMN: Character Header + Mode Switcher + Writing Canvas */}
             <div className="studio-card rounded-2xl p-4 space-y-3.5 min-w-0">
               {/* Target Character Info Header */}
-              <div className="flex items-start justify-between gap-2">
+              <div className="flex flex-wrap items-start justify-between gap-2.5">
                 <div className="flex items-center gap-3 min-w-0">
                   <div
                     className="w-14 h-14 shrink-0 rounded-2xl border flex items-center justify-center"
@@ -448,38 +459,89 @@ export const WritingStudio: React.FC<WritingStudioProps> = ({
                 </div>
 
                 {/* TTS & Jump-to-Tone Quick Buttons */}
-                <div className="flex items-center gap-1.5 shrink-0">
-                  {onSpeak && (
-                    <>
-                      <button
-                        type="button"
-                        onClick={() => onSpeak(activeChar, false)}
-                        className="studio-press min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-xl border cursor-pointer"
-                        style={{
-                          backgroundColor: 'var(--theme-surface-subtle)',
-                          borderColor: 'var(--theme-border)',
-                          color: 'var(--theme-ink)',
-                        }}
-                        title="Nghe phát âm 1x"
-                        aria-label={`Nghe phát âm chữ ${activeChar}`}
-                      >
-                        <Volume2 className="w-4 h-4" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => onSpeak(activeChar, true)}
-                        className="studio-press min-w-[44px] min-h-[44px] inline-flex items-center justify-center px-2.5 rounded-xl border text-xs font-bold cursor-pointer"
-                        style={{
-                          backgroundColor: 'var(--theme-surface-subtle)',
-                          borderColor: 'var(--theme-border)',
-                          color: 'var(--theme-ink)',
-                        }}
-                        title="Nghe chậm 0.65x"
-                      >
-                        0.65x
-                      </button>
-                    </>
-                  )}
+                <div className="flex flex-wrap items-center gap-1.5 shrink-0">
+                  {onSpeak && (() => {
+                    const isSpeakingNormal =
+                      speakingText === activeChar && activeSpeakMode === 'normal';
+                    const isSpeakingSlow =
+                      speakingText === activeChar && activeSpeakMode === 'slow';
+                    return (
+                      <>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setActiveSpeakMode('normal');
+                            onSpeak(activeChar, false);
+                          }}
+                          aria-pressed={isSpeakingNormal}
+                          className="studio-press min-h-[44px] inline-flex items-center justify-center gap-1.5 px-2.5 rounded-xl border text-xs font-bold whitespace-nowrap cursor-pointer"
+                          style={{
+                            backgroundColor: isSpeakingNormal
+                              ? 'var(--theme-accent-soft)'
+                              : 'var(--theme-surface-subtle)',
+                            borderColor: isSpeakingNormal
+                              ? 'var(--theme-accent)'
+                              : 'var(--theme-border)',
+                            color: isSpeakingNormal ? 'var(--theme-accent)' : 'var(--theme-ink)',
+                          }}
+                          title="Nghe phát âm"
+                          aria-label={`Nghe phát âm chữ ${activeChar}`}
+                        >
+                          <Volume2
+                            className={`w-4 h-4 shrink-0 ${isSpeakingNormal ? 'animate-pulse' : ''}`}
+                          />
+                          <span className="inline-grid place-items-center whitespace-nowrap">
+                            <span
+                              className={`col-start-1 row-start-1 ${isSpeakingNormal ? 'invisible' : ''}`}
+                            >
+                              Nghe
+                            </span>
+                            <span
+                              className={`col-start-1 row-start-1 ${isSpeakingNormal ? '' : 'invisible'}`}
+                            >
+                              Đang đọc…
+                            </span>
+                          </span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setActiveSpeakMode('slow');
+                            onSpeak(activeChar, true);
+                          }}
+                          aria-pressed={isSpeakingSlow}
+                          className="studio-press min-h-[44px] inline-flex items-center justify-center gap-1.5 px-2.5 rounded-xl border text-xs font-bold whitespace-nowrap cursor-pointer"
+                          style={{
+                            backgroundColor: isSpeakingSlow
+                              ? 'var(--theme-accent-soft)'
+                              : 'var(--theme-surface-subtle)',
+                            borderColor: isSpeakingSlow
+                              ? 'var(--theme-accent)'
+                              : 'var(--theme-border)',
+                            color: isSpeakingSlow ? 'var(--theme-accent)' : 'var(--theme-ink)',
+                          }}
+                          title="Nghe chậm"
+                          aria-label={`Nghe chậm chữ ${activeChar}`}
+                        >
+                          <Volume2
+                            className={`w-3.5 h-3.5 shrink-0 ${isSpeakingSlow ? 'animate-pulse' : ''}`}
+                          />
+                          <span className="inline-grid place-items-center whitespace-nowrap">
+                            <span
+                              className={`col-start-1 row-start-1 ${isSpeakingSlow ? 'invisible' : ''}`}
+                            >
+                              Nghe chậm
+                            </span>
+                            <span
+                              className={`col-start-1 row-start-1 ${isSpeakingSlow ? '' : 'invisible'}`}
+                            >
+                              Đang đọc…
+                            </span>
+                          </span>
+                        </button>
+                      </>
+                    );
+                  })()}
                   {onJumpToPronunciation && (
                     <button
                       type="button"

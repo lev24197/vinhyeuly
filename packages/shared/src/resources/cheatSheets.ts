@@ -98,7 +98,7 @@ export const CHEAT_SHEETS: readonly CheatSheetDoc[] = [
           ],
         },
         practiceTarget: {
-          label: 'Tập đọc 4 dấu giọng chấm %',
+          label: 'Tập đọc 4 dấu giọng',
           tab: 'tones',
         },
       },
@@ -190,7 +190,7 @@ export const CHEAT_SHEETS: readonly CheatSheetDoc[] = [
         trapNote:
           'Ngoại lệ rất hay gặp: Bộ bước đi 辶 (这, 进, 远, 过, 送) và 走 (起) viết phần bên trên-phải TRƯỚC, rồi mới kéo nét đỡ bên dưới-trái sau cùng!',
         practiceTarget: {
-          label: 'Mở tập viết chữ chấm %',
+          label: 'Mở tập viết chữ Hán',
           tab: 'writing',
         },
       },

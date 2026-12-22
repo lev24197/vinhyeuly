@@ -241,7 +241,7 @@ export function DialogueShadowingLab({
                 color: slowMode ? 'var(--theme-accent)' : 'var(--theme-ink)',
               }}
             >
-              {slowMode ? 'Tốc độ: 0.65x Chậm' : 'Tốc độ: 1.0x Chuẩn'}
+              {slowMode ? 'Tốc độ: Chậm' : 'Tốc độ: Chuẩn'}
             </button>
             {onSpeak && (
               <button

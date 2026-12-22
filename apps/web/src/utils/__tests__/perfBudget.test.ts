@@ -243,7 +243,7 @@ describe('Học Tiếng Trung 60fps Safari iOS Performance, Accessibility & Zero
     expect(tsxFiles.length).toBeGreaterThanOrEqual(15);
 
     const bannedJargonRe =
-      /\b(studio|atelier|telemetry|radar|adaptive|chao|sandhi|ime|minimal\s*pairs?|anki|github|gist|json|token|sync\s*code|hzs1|pwa|hsk|dashboard|overview|shadowing|freehand|markdown|cdn|webaudio|formant)\b|bản\s+đồ\s+nhiệt|hiệu\s+chuẩn|cao\s+độ\s+thuần/i;
+      /\b(studio|atelier|telemetry|radar|adaptive|chao|sandhi|ime|minimal\s*pairs?|anki|github|gist|json|token|sync\s*code|hzs1|pwa|hsk|dashboard|overview|shadowing|freehand|markdown|cdn|webaudio|formant)\b|\b(?:0\.65x|1\.0x)\b|bản\s+đồ\s+nhiệt|hiệu\s+chuẩn|cao\s+độ\s+thuần/i;
 
     const hits: string[] = [];
     for (const file of tsxFiles) {
@@ -381,7 +381,7 @@ describe('Học Tiếng Trung 60fps Safari iOS Performance, Accessibility & Zero
 
     const swSrc = readFileSync(join(WEB_PUBLIC_DIR, 'sw.js'), 'utf8');
     const regSwSrc = readFileSync(join(WEB_SRC_DIR, 'utils', 'registerSw.ts'), 'utf8');
-    expect(swSrc).toContain("CACHE_NAME = 'hoc-tieng-trung-v3-14-0'");
+    expect(swSrc).toContain("CACHE_NAME = 'hoc-tieng-trung-v3-15-0'");
     expect(swSrc).toContain("pathname.includes('/assets/')");
     expect(swSrc).toContain("ignoreSearch: true");
     expect(swSrc).toContain("WARM_CORE_ASSETS");
