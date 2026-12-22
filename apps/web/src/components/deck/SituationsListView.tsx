@@ -11,7 +11,7 @@ import type { DayDeck } from '@mandarin-studio/shared/deck60';
 export interface SituationsListViewProps {
   /** Real-life communication tap-card decks (e.g., REAL_LIFE_SITUATIONS) */
   situations: readonly DayDeck[];
-  /** Optional list of completed situation day numbers (e.g., 101..112) */
+  /** Optional list of completed situation day numbers (e.g., 101..116) */
   completedSituationDays?: readonly number[];
   /** Called when the user taps a situation card to launch LessonDeckPlayer */
   onSelectSituation: (deck: DayDeck) => void;
@@ -82,7 +82,18 @@ export const SituationsListView: React.FC<SituationsListViewProps> = ({
           <MessageCircle className="w-5 h-5" />
         </div>
         <div className="min-w-0 flex-1">
-          <h1 className="text-[19px] font-extrabold leading-snug">Tình huống giao tiếp</h1>
+          <div className="flex items-center justify-between gap-2">
+            <h1 className="text-[19px] font-extrabold leading-snug">Tình huống giao tiếp</h1>
+            <span
+              className="shrink-0 px-2.5 py-0.5 rounded-full text-xs font-extrabold tabular-nums whitespace-nowrap"
+              style={{
+                backgroundColor: 'var(--theme-accent-soft)',
+                color: 'var(--theme-accent)',
+              }}
+            >
+              {situations.length} tình huống
+            </span>
+          </div>
           <p className="text-[13.5px] leading-snug mt-0.5" style={{ color: 'var(--theme-muted-ink)' }}>
             {situations.length} tình huống đời sống quen thuộc — chạm vào để nghe, ghép câu và tập
             nói theo từng thẻ ngắn.

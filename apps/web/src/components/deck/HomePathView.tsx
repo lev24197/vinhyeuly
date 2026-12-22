@@ -103,6 +103,7 @@ export const HomePathView: React.FC<HomePathViewProps> = ({
 }) => {
   const safeCurrentDay = Math.max(1, Math.min(60, progress.currentDay || 1));
   const [selectedMonth, setSelectedMonth] = useState<1 | 2>(() => (safeCurrentDay > 30 ? 2 : 1));
+  const [dayFilter, setDayFilter] = useState<'all' | 'todo' | 'done'>('all');
   const [dismissedWelcomeLocal, setDismissedWelcomeLocal] = useState(false);
   const [recapModalOpen, setRecapModalOpen] = useState(false);
 
@@ -168,15 +169,32 @@ export const HomePathView: React.FC<HomePathViewProps> = ({
     [monthDays, completedSet]
   );
 
+  const weekSummaryMap = useMemo(() => {
+    const map = new Map<number, { done: number; total: number }>();
+    for (const d of monthDays) {
+      const cur = map.get(d.week) ?? { done: 0, total: 0 };
+      cur.total += 1;
+      if (completedSet.has(d.day)) cur.done += 1;
+      map.set(d.week, cur);
+    }
+    return map;
+  }, [monthDays, completedSet]);
+
+  const filteredMonthDays = useMemo(() => {
+    if (dayFilter === 'todo') return monthDays.filter((d) => !completedSet.has(d.day));
+    if (dayFilter === 'done') return monthDays.filter((d) => completedSet.has(d.day));
+    return monthDays;
+  }, [monthDays, dayFilter, completedSet]);
+
   const weekGroups = useMemo(() => {
     const map = new Map<number, HomePathDayItem[]>();
-    for (const d of monthDays) {
+    for (const d of filteredMonthDays) {
       const existing = map.get(d.week);
       if (existing) existing.push(d);
       else map.set(d.week, [d]);
     }
     return Array.from(map.entries()).sort((a, b) => a[0] - b[0]);
-  }, [monthDays]);
+  }, [filteredMonthDays]);
 
   const greetingName = userName?.trim();
 
@@ -489,11 +507,95 @@ export const HomePathView: React.FC<HomePathViewProps> = ({
           </span>
         </div>
 
+        {/* Compact 1-Row Segmented Filter: Tất cả | Chưa học | Đã xong */}
+        <div
+          role="group"
+          aria-label="Lọc danh sách bài học"
+          className="grid grid-cols-3 p-1 rounded-2xl border gap-1"
+          style={{
+            backgroundColor: 'var(--theme-surface-subtle)',
+            borderColor: 'var(--theme-border)',
+          }}
+        >
+          {(
+            [
+              { id: 'all', label: 'Tất cả' },
+              { id: 'todo', label: 'Chưa học' },
+              { id: 'done', label: 'Đã xong' },
+            ] as const
+          ).map((opt) => {
+            const active = dayFilter === opt.id;
+            return (
+              <button
+                key={opt.id}
+                type="button"
+                aria-pressed={active}
+                onClick={() => setDayFilter(opt.id)}
+                className="min-h-[42px] rounded-xl px-2 text-[13px] font-bold whitespace-nowrap transition-colors cursor-pointer"
+                style={
+                  active
+                    ? {
+                        backgroundColor: 'var(--theme-surface)',
+                        color: 'var(--theme-accent)',
+                        boxShadow: 'var(--theme-shadow-sm)',
+                      }
+                    : {
+                        backgroundColor: 'transparent',
+                        color: 'var(--theme-muted-ink)',
+                      }
+                }
+              >
+                {opt.label}
+              </button>
+            );
+          })}
+        </div>
+
         {/* Scrollable Tap-Friendly Day List grouped cleanly by Week */}
+        {weekGroups.length === 0 ? (
+          <div
+            className="rounded-2xl border p-5 text-center flex flex-col items-center gap-2.5"
+            style={{
+              backgroundColor: 'var(--theme-surface)',
+              borderColor: 'var(--theme-border)',
+              boxShadow: 'var(--theme-shadow-sm)',
+            }}
+          >
+            <p className="text-[15px] font-extrabold leading-snug">
+              {dayFilter === 'done'
+                ? `Bạn chưa học xong bài nào ở Tháng ${selectedMonth}`
+                : `Tuyệt vời! Bạn đã hoàn thành hết Tháng ${selectedMonth}!`}
+            </p>
+            <p className="text-[13.5px] leading-snug" style={{ color: 'var(--theme-muted-ink)' }}>
+              {dayFilter === 'done'
+                ? `Cứ mở Ngày ${selectedMonth === 1 ? 1 : 31} để bắt đầu — xong bài nào sẽ hiện ngay tại đây nhé!`
+                : `Bạn có thể ôn lại các bài đã học hoặc chuyển sang Tháng ${selectedMonth === 1 ? 2 : 1}.`}
+            </p>
+            <button
+              type="button"
+              onClick={() => setDayFilter(dayFilter === 'done' ? 'all' : 'done')}
+              className="min-h-[44px] px-4 rounded-xl border text-[13.5px] font-bold transition-transform active:scale-[0.98] cursor-pointer"
+              style={{
+                backgroundColor: 'var(--theme-accent-soft)',
+                borderColor: 'var(--theme-accent)',
+                color: 'var(--theme-accent)',
+              }}
+            >
+              {dayFilter === 'done'
+                ? `Xem tất cả bài Tháng ${selectedMonth}`
+                : 'Xem lại các bài đã xong'}
+            </button>
+          </div>
+        ) : (
         <div className="flex flex-col gap-4">
           {weekGroups.map(([weekNum, weekDays]) => {
-            const weekDoneCount = weekDays.filter((d) => completedSet.has(d.day)).length;
-            const weekAllDone = weekDays.length > 0 && weekDoneCount === weekDays.length;
+            const weekSummary = weekSummaryMap.get(weekNum) ?? {
+              done: weekDays.filter((d) => completedSet.has(d.day)).length,
+              total: weekDays.length,
+            };
+            const weekDoneCount = weekSummary.done;
+            const weekTotalCount = weekSummary.total;
+            const weekAllDone = weekTotalCount > 0 && weekDoneCount === weekTotalCount;
 
             return (
               <div key={weekNum} className="flex flex-col gap-2">
@@ -522,8 +624,8 @@ export const HomePathView: React.FC<HomePathViewProps> = ({
                     {weekAllDone && <Check className="w-3 h-3" strokeWidth={3} />}
                     <span>
                       {weekAllDone
-                        ? `Đã xong ${weekDoneCount}/${weekDays.length}`
-                        : `${weekDoneCount}/${weekDays.length} ngày`}
+                        ? `Đã xong ${weekDoneCount}/${weekTotalCount}`
+                        : `${weekDoneCount}/${weekTotalCount} ngày`}
                     </span>
                   </span>
                 </div>
@@ -652,6 +754,8 @@ export const HomePathView: React.FC<HomePathViewProps> = ({
                   const cp = checkpointByWeek.get(weekNum);
                   if (!cp || !onOpenCheckpoint) return null;
                   const cpDone = completedCheckpointSet.has(cp.day);
+                  if (dayFilter === 'todo' && cpDone) return null;
+                  if (dayFilter === 'done' && !cpDone) return null;
                   return (
                     <button
                       type="button"
@@ -710,6 +814,7 @@ export const HomePathView: React.FC<HomePathViewProps> = ({
             );
           })}
         </div>
+        )}
       </section>
     </div>
   );

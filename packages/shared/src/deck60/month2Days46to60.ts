@@ -125,7 +125,7 @@ export const MONTH2_DAYS_46_TO_60: readonly DayDeck[] = [
         id: 'd46-p3',
         stage: 'practice',
         kind: 'listen',
-        prompt: 'Nghe câu nói và chọn ý người nói muốn nhắn',
+        prompt: 'Nghe câu sau và chọn cảm nhận của người nói',
         speakText: '这首歌我越听越喜欢。',
         options: [
           { label: 'Bài hát này tôi càng nghe càng thấy thích' },
@@ -296,7 +296,7 @@ export const MONTH2_DAYS_46_TO_60: readonly DayDeck[] = [
         id: 'd47-p3',
         stage: 'practice',
         kind: 'listen',
-        prompt: 'Nghe câu trả lời và chọn chi tiết người nói đang đính chính',
+        prompt: 'Nghe câu trả lời và chọn đúng lúc người đó tới',
         speakText: '我不是昨天到的，是今天早上才到的。',
         options: [
           { label: 'Không phải đến hôm qua, mà sáng nay mới tới' },
@@ -971,7 +971,7 @@ export const MONTH2_DAYS_46_TO_60: readonly DayDeck[] = [
         id: 'd51-p2',
         stage: 'practice',
         kind: 'listen',
-        prompt: 'Nghe đoạn ngắn tốc độ tự nhiên và chọn thông tin đúng',
+        prompt: 'Nghe bạn mình kể về nhà mới và chọn ý đúng',
         speakText: '新家离公司很近，从家走到公司只要十分钟，我越来越喜欢这里了。',
         options: [
           { label: 'Nhà mới gần công ty, đi bộ 10 phút là tới và rất thích' },
@@ -1650,7 +1650,7 @@ export const MONTH2_DAYS_46_TO_60: readonly DayDeck[] = [
         id: 'd55-p1',
         stage: 'practice',
         kind: 'listen',
-        prompt: 'Nghe câu hỏi của nhân viên khi bạn vào quán và chọn cách đáp đúng',
+        prompt: 'Nghe nhân viên chào khi vào quán và chọn câu đáp',
         speakText: '欢迎光临！请问一共几位？',
         options: [
           { label: '两位，谢谢。', sub: 'Hai người, cảm ơn.' },
@@ -2013,8 +2013,8 @@ export const MONTH2_DAYS_46_TO_60: readonly DayDeck[] = [
         id: 'd57-p2',
         stage: 'practice',
         kind: 'listen',
-        prompt: 'Nghe đoạn đối thoại hẹn lịch và chọn kết quả cuối cùng',
-        speakText: '星期五晚上我没空，星期六下午可以吗？— 没问题，那就这么定了！',
+        prompt: 'Nghe đoạn hẹn lịch và chọn ngày hai người chốt',
+        speakText: '星期五晚上我没空，星期六下午可以吗？好啊，没问题，那就这么定了！',
         options: [
           { label: 'Hai người chốt hẹn vào chiều thứ Bảy' },
           { label: 'Hai người chốt hẹn vào tối thứ Sáu' },
@@ -2504,7 +2504,7 @@ export const MONTH2_DAYS_46_TO_60: readonly DayDeck[] = [
         id: 'd60-p1',
         stage: 'practice',
         kind: 'listen',
-        prompt: '[Nghe hiểu] Nghe câu chuyện tốc độ thật và chọn nội dung đúng',
+        prompt: '[Nghe hiểu] Nghe chia sẻ sau 2 tháng học và chọn ý đúng',
         speakText: '我是两个月前开始学中文的，现在不但听得懂，而且敢跟朋友聊天了！',
         options: [
           { label: 'Bắt đầu học từ 2 tháng trước, giờ vừa nghe hiểu vừa dám trò chuyện' },

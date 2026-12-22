@@ -18,6 +18,7 @@ export type PracticeToolId =
   | 'resources';
 
 export interface PracticeHubViewProps {
+  situationCount?: number;
   onSelectTool: (tool: PracticeToolId) => void;
 }
 
@@ -65,7 +66,19 @@ const PRACTICE_TOOLS: readonly {
   },
 ];
 
-export const PracticeHubView: React.FC<PracticeHubViewProps> = ({ onSelectTool }) => {
+export const PracticeHubView: React.FC<PracticeHubViewProps> = ({
+  situationCount = 16,
+  onSelectTool,
+}) => {
+  const tools = PRACTICE_TOOLS.map((tool) =>
+    tool.id === 'situations'
+      ? {
+          ...tool,
+          subtitle: `${situationCount} tình huống mua đồ, gọi món, hỏi đường...`,
+        }
+      : tool
+  );
+
   return (
     <div className="px-4 pt-5 pb-4 space-y-4">
       <header className="space-y-1">
@@ -78,7 +91,7 @@ export const PracticeHubView: React.FC<PracticeHubViewProps> = ({ onSelectTool }
       </header>
 
       <div className="space-y-3" role="list" aria-label="Danh sách công cụ luyện thêm">
-        {PRACTICE_TOOLS.map((tool) => {
+        {tools.map((tool) => {
           const Icon = tool.icon;
           return (
             <button

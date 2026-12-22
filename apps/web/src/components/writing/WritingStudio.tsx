@@ -66,6 +66,15 @@ const GRID_OPTIONS: readonly { id: GridStyle; label: string }[] = [
   { id: 'blank', label: 'Ô trống' },
 ];
 
+const QUICK_PICK_CHARS: readonly { char: string; hint: string }[] = [
+  { char: '永', hint: 'vĩnh' },
+  { char: '好', hint: 'tốt' },
+  { char: '家', hint: 'nhà' },
+  { char: '把', hint: 'đem' },
+  { char: '着', hint: 'đang' },
+  { char: '越', hint: 'càng' },
+];
+
 function getScoreTokens(score: number): { color: string; soft: string } {
   if (score >= 82) {
     return { color: 'var(--theme-success)', soft: 'var(--theme-success-soft)' };
@@ -244,6 +253,43 @@ export const WritingStudio: React.FC<WritingStudioProps> = ({
             onSelectChar={handleSelectChar}
             onUpdateAnkiQueue={onUpdateAnkiQueue}
           />
+
+          {/* Warm 1-Tap Quick-Pick Strip (no Chinese keyboard needed!) */}
+          <div
+            className="studio-card rounded-2xl px-3.5 py-2.5 flex flex-wrap items-center gap-2"
+            aria-label="Chọn nhanh 6 chữ quen thuộc"
+          >
+            <span
+              className="text-xs font-bold shrink-0"
+              style={{ color: 'var(--theme-muted-ink)' }}
+            >
+              Chọn nhanh 1 chạm:
+            </span>
+            <div className="flex flex-wrap items-center gap-1.5">
+              {QUICK_PICK_CHARS.map((item) => {
+                const isActive = activeChar === item.char;
+                return (
+                  <button
+                    key={item.char}
+                    type="button"
+                    onClick={() => handleSelectChar(item.char)}
+                    className="studio-press min-w-[44px] min-h-[44px] px-2.5 rounded-xl border inline-flex items-center justify-center gap-1 cursor-pointer"
+                    style={{
+                      backgroundColor: isActive
+                        ? 'var(--theme-accent)'
+                        : 'var(--theme-surface-subtle)',
+                      borderColor: isActive ? 'var(--theme-accent)' : 'var(--theme-border)',
+                      color: isActive ? 'var(--theme-accent-ink)' : 'var(--theme-ink)',
+                    }}
+                    aria-label={`Tập viết chữ ${item.char} (${item.hint})`}
+                  >
+                    <span className="font-hanzi text-lg font-bold leading-none">{item.char}</span>
+                    <span className="text-[11px] font-semibold">{item.hint}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
 
           {/* Main 2-Column Responsive Workspace (Portrait stacks cleanly; Landscape/Desktop splits) */}
           <div className="grid grid-cols-1 lg:grid-cols-[minmax(320px,420px)_1fr] gap-4 items-start">

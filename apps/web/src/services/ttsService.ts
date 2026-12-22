@@ -300,6 +300,9 @@ export function subscribeTtsVoices(cb: (status: TtsVoiceStatus) => void): () => 
   };
 }
 
+/** Convenience alias for getTtsVoiceStatus(). */
+export const getTtsStatus = getTtsVoiceStatus;
+
 function clearWatchdog(): void {
   if (activeWatchdog !== null && typeof window !== 'undefined') {
     window.clearTimeout(activeWatchdog);

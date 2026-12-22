@@ -17,6 +17,7 @@ import { getMistakeTagLabel } from '@mandarin-studio/shared/deck60';
 import {
   loginAccount,
   logoutAccount,
+  normalizeUsername,
   registerAccount,
   useAuth,
 } from '../../services/authService';
@@ -79,6 +80,7 @@ export const ProfileAccountView: React.FC<ProfileAccountViewProps> = ({
   const [authMode, setAuthMode] = useState<'login' | 'register'>('login');
   const [displayName, setDisplayName] = useState('');
   const [username, setUsername] = useState('');
+  const [usernameTouched, setUsernameTouched] = useState(false);
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -120,6 +122,7 @@ export const ProfileAccountView: React.FC<ProfileAccountViewProps> = ({
       } else {
         setDisplayName('');
         setUsername('');
+        setUsernameTouched(false);
         setPassword('');
         setFeedback({
           kind: 'ok',
@@ -215,58 +218,80 @@ export const ProfileAccountView: React.FC<ProfileAccountViewProps> = ({
       {user ? (
         <section
           aria-label="Tài khoản đang đăng nhập"
-          className="studio-card rounded-2xl p-4 flex items-center justify-between gap-3"
+          className="studio-card rounded-2xl p-4 space-y-3"
         >
-          <div className="flex items-center gap-3 min-w-0">
-            <div
-              className="w-12 h-12 rounded-full flex items-center justify-center text-[17px] font-extrabold shrink-0"
-              style={{
-                backgroundColor: 'var(--theme-accent)',
-                color: 'var(--theme-accent-ink)',
-              }}
-              aria-hidden="true"
-            >
-              {getInitials(user.displayName || user.username)}
-            </div>
-            <div className="min-w-0">
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex items-center gap-3 min-w-0">
               <div
-                className="text-[16px] font-bold truncate"
-                style={{ color: 'var(--theme-ink)' }}
+                className="w-12 h-12 rounded-full flex items-center justify-center text-[17px] font-extrabold shrink-0"
+                style={{
+                  backgroundColor: 'var(--theme-accent)',
+                  color: 'var(--theme-accent-ink)',
+                }}
+                aria-hidden="true"
               >
-                {user.displayName}
+                {getInitials(user.displayName || user.username)}
               </div>
-              <div className="text-[13px] truncate" style={{ color: 'var(--theme-muted-ink)' }}>
-                @{user.username}
+              <div className="min-w-0">
+                <div
+                  className="text-[16px] font-bold truncate"
+                  style={{ color: 'var(--theme-ink)' }}
+                >
+                  {user.displayName}
+                </div>
+                <div className="text-[13px] truncate" style={{ color: 'var(--theme-muted-ink)' }}>
+                  @{user.username}
+                </div>
               </div>
             </div>
+
+            <button
+              type="button"
+              onClick={handleLogout}
+              className="studio-press inline-flex items-center gap-1.5 min-h-[44px] px-3.5 rounded-xl border text-[13px] font-bold shrink-0 cursor-pointer"
+              style={{
+                backgroundColor: 'var(--theme-surface-subtle)',
+                borderColor: 'var(--theme-border)',
+                color: 'var(--theme-ink)',
+              }}
+            >
+              <LogOut size={16} />
+              <span>Đăng xuất</span>
+            </button>
           </div>
 
-          <button
-            type="button"
-            onClick={handleLogout}
-            className="studio-press inline-flex items-center gap-1.5 min-h-[44px] px-3.5 rounded-xl border text-[13px] font-bold shrink-0 cursor-pointer"
+          <div
+            className="rounded-xl border px-3 py-2 flex items-center gap-2 text-[12.5px] font-bold"
             style={{
-              backgroundColor: 'var(--theme-surface-subtle)',
-              borderColor: 'var(--theme-border)',
-              color: 'var(--theme-ink)',
+              backgroundColor: 'var(--theme-success-soft)',
+              borderColor: 'var(--theme-success)',
+              color: 'var(--theme-success)',
             }}
           >
-            <LogOut size={16} />
-            <span>Đăng xuất</span>
-          </button>
+            <ShieldCheck size={16} className="shrink-0" aria-hidden="true" />
+            <span>Lưu riêng trên máy này · Học không cần mạng</span>
+          </div>
         </section>
       ) : (
         <section
           aria-label="Đăng nhập hoặc tạo tài khoản"
           className="studio-card rounded-2xl p-4 space-y-3.5"
         >
-          <div className="space-y-0.5">
+          <div className="space-y-1.5">
             <h2 className="text-[17px] font-bold" style={{ color: 'var(--theme-ink)' }}>
               Đăng nhập để lưu tiến độ riêng
             </h2>
-            <p className="text-[13px]" style={{ color: 'var(--theme-muted-ink)' }}>
-              Mỗi người học một tài khoản riêng ngay trên máy này.
-            </p>
+            <div
+              className="rounded-xl border px-3 py-2 flex items-center gap-2 text-[12.5px] font-bold"
+              style={{
+                backgroundColor: 'var(--theme-success-soft)',
+                borderColor: 'var(--theme-success)',
+                color: 'var(--theme-success)',
+              }}
+            >
+              <ShieldCheck size={16} className="shrink-0" aria-hidden="true" />
+              <span>Lưu riêng trên máy này · Học không cần mạng</span>
+            </div>
           </div>
 
           <div
@@ -281,6 +306,7 @@ export const ProfileAccountView: React.FC<ProfileAccountViewProps> = ({
               aria-selected={authMode === 'login'}
               onClick={() => {
                 setAuthMode('login');
+                setUsernameTouched(false);
                 setFeedback(null);
               }}
               className="min-h-[44px] rounded-lg text-[14px] font-bold cursor-pointer"
@@ -297,6 +323,7 @@ export const ProfileAccountView: React.FC<ProfileAccountViewProps> = ({
               aria-selected={authMode === 'register'}
               onClick={() => {
                 setAuthMode('register');
+                setUsernameTouched(false);
                 setFeedback(null);
               }}
               className="min-h-[44px] rounded-lg text-[14px] font-bold cursor-pointer"
@@ -324,7 +351,13 @@ export const ProfileAccountView: React.FC<ProfileAccountViewProps> = ({
                   type="text"
                   autoComplete="name"
                   value={displayName}
-                  onChange={(e) => setDisplayName(e.target.value)}
+                  onChange={(e) => {
+                    const val = e.target.value;
+                    setDisplayName(val);
+                    if (!usernameTouched) {
+                      setUsername(normalizeUsername(val));
+                    }
+                  }}
                   placeholder="Ví dụ: Cô Lan"
                   className="w-full min-h-[46px] px-3.5 rounded-xl border text-[15px]"
                   style={{
@@ -349,8 +382,11 @@ export const ProfileAccountView: React.FC<ProfileAccountViewProps> = ({
                 type="text"
                 autoComplete="username"
                 value={username}
-                onChange={(e) => setUsername(e.target.value)}
-                placeholder="Ví dụ: colan"
+                onChange={(e) => {
+                  setUsername(e.target.value);
+                  setUsernameTouched(true);
+                }}
+                placeholder="Ví dụ: Cô Lan hoặc colan"
                 required
                 className="w-full min-h-[46px] px-3.5 rounded-xl border text-[15px]"
                 style={{
@@ -359,6 +395,9 @@ export const ProfileAccountView: React.FC<ProfileAccountViewProps> = ({
                   color: 'var(--theme-ink)',
                 }}
               />
+              <p className="text-[12px]" style={{ color: 'var(--theme-muted-ink)' }}>
+                Bạn có thể gõ tên tiếng Việt có dấu bình thường.
+              </p>
             </div>
 
             <div className="space-y-1">

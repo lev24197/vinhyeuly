@@ -646,7 +646,10 @@ export default function App() {
 
       {activeTab === 'practice' && (
         <Suspense fallback={<LoadingPanel label="phần luyện thêm" />}>
-          <LazyPracticeHubView onSelectTool={handleOpenTool} />
+          <LazyPracticeHubView
+            situationCount={REAL_LIFE_SITUATIONS.length}
+            onSelectTool={handleOpenTool}
+          />
         </Suspense>
       )}
 

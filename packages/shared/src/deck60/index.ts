@@ -14,7 +14,7 @@ export { MONTH2_DAYS_46_TO_60 } from './month2Days46to60.js';
 export { REAL_LIFE_SITUATIONS } from './situations.js';
 export { WEEKLY_CHECKPOINTS } from './weeklyCheckpoints.js';
 
-export const DECK60_MODULE_VERSION = 2 as const;
+export const DECK60_MODULE_VERSION = 3 as const;
 
 export const DECK_60_DAYS: readonly DayDeck[] = [
   ...MONTH1_DAYS_1_TO_15,
@@ -23,11 +23,14 @@ export const DECK_60_DAYS: readonly DayDeck[] = [
   ...MONTH2_DAYS_46_TO_60,
 ];
 
-export const ALL_DECKS_80: readonly DayDeck[] = [
+export const ALL_DECKS_84: readonly DayDeck[] = [
   ...DECK_60_DAYS,
   ...REAL_LIFE_SITUATIONS,
   ...WEEKLY_CHECKPOINTS,
 ];
+
+/** Backwards-compatible alias pointing to all 84 tap-card decks. */
+export const ALL_DECKS_80: readonly DayDeck[] = ALL_DECKS_84;
 
 const DECK_BY_DAY = new Map<number, DayDeck>(
   DECK_60_DAYS.map((deck) => [deck.day, deck])

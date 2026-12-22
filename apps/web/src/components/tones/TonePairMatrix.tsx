@@ -345,7 +345,7 @@ export const TonePairMatrix: React.FC<TonePairMatrixProps> = ({
           <button
             type="button"
             onClick={() => void handleToggleRecord()}
-            className="studio-press inline-flex flex-1 items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold sm:flex-none cursor-pointer"
+            className="studio-press min-h-[44px] inline-flex flex-1 items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold sm:flex-none cursor-pointer"
             style={{
               backgroundColor: isRecording ? 'var(--theme-seal-bg)' : 'var(--theme-accent)',
               color: isRecording ? 'var(--theme-seal-ink)' : 'var(--theme-accent-ink)',
@@ -367,7 +367,7 @@ export const TonePairMatrix: React.FC<TonePairMatrixProps> = ({
                   playRecordedAudioBuffer(recordedBuffer, () => setIsPlayingUser(false));
                 }
               }}
-              className="inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold"
+              className="studio-press min-h-[44px] inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-semibold cursor-pointer"
               style={{
                 backgroundColor: 'var(--theme-surface-subtle)',
                 borderColor: 'var(--theme-border)',

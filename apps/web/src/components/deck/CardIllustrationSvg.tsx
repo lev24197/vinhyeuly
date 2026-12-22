@@ -66,6 +66,8 @@ function makeSpeakProps(
     role: 'button',
     tabIndex: 0,
     'aria-label': ariaLabel,
+    className:
+      'cursor-pointer transition-opacity duration-150 active:opacity-80 focus:outline-none hover:[&>rect:first-of-type]:stroke-[var(--theme-accent)] focus-visible:[&>rect:first-of-type]:stroke-[var(--theme-accent)] hover:[&>circle:first-of-type]:stroke-[var(--theme-accent)] focus-visible:[&>circle:first-of-type]:stroke-[var(--theme-accent)]',
     style: { cursor: 'pointer' },
     onClick: () => onSpeak(speakText, false),
     onKeyDown: (e: React.KeyboardEvent<SVGGElement>) => {
@@ -177,24 +179,11 @@ function renderMonth1Svg(
           ))}
 
           {toneItems.map((item) => {
-            const interactiveProps = onSpeak
-              ? {
-                  role: 'button' as const,
-                  tabIndex: 0,
-                  'aria-label': `Nghe ${item.label} (${item.desc})`,
-                  style: { cursor: 'pointer' },
-                  onClick: () => onSpeak(item.speak, false),
-                  onKeyDown: (e: React.KeyboardEvent<SVGGElement>) => {
-                    if (e.key === 'Enter' || e.key === ' ') {
-                      e.preventDefault();
-                      onSpeak(item.speak, false);
-                    }
-                  },
-                }
-              : {};
-
             return (
-              <g key={item.id} {...interactiveProps}>
+              <g
+                key={item.id}
+                {...makeSpeakProps(onSpeak, item.speak, `Nghe ${item.label} (${item.desc})`)}
+              >
                 <rect
                   x={item.hitX}
                   y="8"
@@ -309,24 +298,12 @@ function renderMonth1Svg(
             const row = Math.floor(idx / 3);
             const x = 14 + col * 100;
             const y = 10 + row * 68;
-            const interactiveProps = onSpeak
-              ? {
-                  role: 'button' as const,
-                  tabIndex: 0,
-                  'aria-label': `Nghe nguyên âm ${item.v} (${item.desc})`,
-                  style: { cursor: 'pointer' },
-                  onClick: () => onSpeak(item.speak, false),
-                  onKeyDown: (e: React.KeyboardEvent<SVGGElement>) => {
-                    if (e.key === 'Enter' || e.key === ' ') {
-                      e.preventDefault();
-                      onSpeak(item.speak, false);
-                    }
-                  },
-                }
-              : {};
-
             return (
-              <g key={item.v} transform={`translate(${x}, ${y})`} {...interactiveProps}>
+              <g
+                key={item.v}
+                transform={`translate(${x}, ${y})`}
+                {...makeSpeakProps(onSpeak, item.speak, `Nghe nguyên âm ${item.v} (${item.desc})`)}
+              >
                 <rect
                   width="92"
                   height="60"
@@ -1283,6 +1260,7 @@ function renderMonth1Svg(
     case 'sentence-time-place-train':
       return (
         <g {...makeSpeakProps(onSpeak, '我明天在家看书', 'Nghe câu mẫu: 我明天在家看书')}>
+          <rect x="4" y="4" width="312" height="140" rx="12" fill="transparent" stroke="transparent" strokeWidth="1.4" />
           <text x="155" y="24" textAnchor="middle" fontSize="10.5" fontWeight="800" fill="var(--theme-accent)">
             Đoàn tàu trật tự câu vàng (Không đảo ra cuối!)
           </text>
@@ -2131,7 +2109,7 @@ function renderMonth2Svg(
     case 'milestone-trophy':
       return (
         <g {...makeSpeakProps(onSpeak, '太棒了', 'Nghe lời khen: 太棒了 (Tuyệt vời quá)')}>
-          <rect x="8" y="8" width="304" height="132" rx="12" fill="transparent" />
+          <rect x="8" y="8" width="304" height="132" rx="12" fill="transparent" stroke="transparent" strokeWidth="1.4" />
           {onSpeak && renderSpeakerCue(296, 16, 'var(--theme-accent)')}
           {/* Soft celebration ring */}
           <circle cx="160" cy="70" r="56" fill="var(--theme-accent-soft)" />

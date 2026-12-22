@@ -28,7 +28,7 @@ import {
   type DayDeck,
   type LessonCard,
 } from '@mandarin-studio/shared/deck60';
-import type { HanziGradeResult, NormalizedHanziData } from '@mandarin-studio/shared/hanzi';
+import type { HanziGradeResult, NormalizedHanziData, WritingMode } from '@mandarin-studio/shared/hanzi';
 import { stripToneMarks, type MandarinTone } from '@mandarin-studio/shared/pinyin';
 import {
   loadSpeakerBaseline,
@@ -269,6 +269,8 @@ export const LessonDeckPlayer: React.FC<LessonDeckPlayerProps> = ({
   const [hanziLoading, setHanziLoading] = useState(false);
   const [hanziError, setHanziError] = useState<string | null>(null);
   const [showWriteModel, setShowWriteModel] = useState(false);
+  const [writeModeOverride, setWriteModeOverride] = useState<WritingMode | null>(null);
+  const [writeRetryHintVisible, setWriteRetryHintVisible] = useState(false);
   const [selectedDiffStroke, setSelectedDiffStroke] = useState<number | null>(null);
   const [highlightRadical, setHighlightRadical] = useState(false);
 
@@ -283,6 +285,7 @@ export const LessonDeckPlayer: React.FC<LessonDeckPlayerProps> = ({
   const completionFiredRef = useRef<boolean>(false);
   const livePointsRef = useRef<Array<{ timeMs: number; chao: number }>>([]);
   const activeCardIdRef = useRef<string>('');
+  const writeResetGuardUntilRef = useRef<number>(0);
   const touchStartRef = useRef<{ x: number; y: number } | null>(null);
   const initialCardIndexRef = useRef<number>(initialCardIndex);
   initialCardIndexRef.current = initialCardIndex;
@@ -307,6 +310,9 @@ export const LessonDeckPlayer: React.FC<LessonDeckPlayerProps> = ({
     setSpeakSkipped({});
     setMistakesMap({});
     setShowWriteModel(false);
+    setWriteModeOverride(null);
+    setWriteRetryHintVisible(false);
+    writeResetGuardUntilRef.current = Date.now() + 300;
     setSelectedDiffStroke(null);
     setIsRecording(false);
     setLivePoints([]);
@@ -347,6 +353,9 @@ export const LessonDeckPlayer: React.FC<LessonDeckPlayerProps> = ({
     setLiveLevel(0);
     setMicError(null);
     setShowWriteModel(false);
+    setWriteModeOverride(null);
+    setWriteRetryHintVisible(false);
+    writeResetGuardUntilRef.current = Date.now() + 300;
     setSelectedDiffStroke(null);
   }, [cardIndex]);
 
@@ -366,6 +375,7 @@ export const LessonDeckPlayer: React.FC<LessonDeckPlayerProps> = ({
       if (cancelled) return;
       setHanziLoading(false);
       if (res.data) {
+        writeResetGuardUntilRef.current = Date.now() + 300;
         setHanziData(res.data);
       } else {
         setHanziData(null);
@@ -607,6 +617,7 @@ export const LessonDeckPlayer: React.FC<LessonDeckPlayerProps> = ({
   // Write card grade handler
   const handleWriteGradeComplete = useCallback(
     (card: Extract<LessonCard, { kind: 'write' }>, result: HanziGradeResult) => {
+      setWriteRetryHintVisible(false);
       setWriteGrades((prev) => ({ ...prev, [card.id]: result }));
       const minScore = card.minScore ?? 70;
       if (result.totalScore < minScore) {
@@ -619,6 +630,9 @@ export const LessonDeckPlayer: React.FC<LessonDeckPlayerProps> = ({
   const handleWriteClearGrade = useCallback(() => {
     const id = activeCardIdRef.current;
     if (!id) return;
+    if (Date.now() > writeResetGuardUntilRef.current) {
+      setWriteRetryHintVisible(true);
+    }
     setWriteGrades((prev) => {
       if (!(id in prev)) return prev;
       const next = { ...prev };
@@ -1866,6 +1880,8 @@ export const LessonDeckPlayer: React.FC<LessonDeckPlayerProps> = ({
         const grade = writeGrades[card.id] ?? null;
         const minScore = card.minScore ?? 70;
         const scoreStyle = grade ? getScoreBadgeColors(grade.totalScore) : null;
+        const effectiveWriteMode = writeModeOverride ?? card.mode;
+        const isEasyTrace = effectiveWriteMode === 'trace';
 
         return (
           <div className="flex flex-col gap-1.5">
@@ -1890,7 +1906,7 @@ export const LessonDeckPlayer: React.FC<LessonDeckPlayerProps> = ({
                       type="button"
                       onClick={() => triggerSpeak(card.char, false)}
                       aria-label={`Nghe chữ ${card.char}`}
-                      className="p-1 rounded-lg cursor-pointer"
+                      className="min-h-[40px] min-w-[40px] -my-2 inline-flex items-center justify-center rounded-lg cursor-pointer"
                       style={{ color: 'var(--theme-accent)' }}
                     >
                       <Volume2
@@ -1909,8 +1925,15 @@ export const LessonDeckPlayer: React.FC<LessonDeckPlayerProps> = ({
 
               <button
                 type="button"
-                onClick={() => setShowWriteModel((v) => !v)}
-                className="min-h-[40px] px-2.5 rounded-xl border text-xs font-bold inline-flex items-center gap-1 shrink-0 cursor-pointer"
+                onClick={() => {
+                  writeResetGuardUntilRef.current = Date.now() + 300;
+                  setShowWriteModel((v) => {
+                    const next = !v;
+                    if (next) setWriteRetryHintVisible(false);
+                    return next;
+                  });
+                }}
+                className="min-h-[42px] px-2.5 rounded-xl border text-xs font-bold inline-flex items-center gap-1 shrink-0 cursor-pointer"
                 style={{
                   backgroundColor: showWriteModel
                     ? 'var(--theme-accent)'
@@ -1924,7 +1947,75 @@ export const LessonDeckPlayer: React.FC<LessonDeckPlayerProps> = ({
               </button>
             </div>
 
-            <div className="flex items-center gap-1.5 text-[12px] leading-snug" style={{ color: 'var(--theme-muted-ink)' }}>
+            {/* 1-Tap Gentle Assist Mode Switch: Tô theo (dễ hơn) <-> Tự viết chấm % */}
+            <div
+              role="group"
+              aria-label="Chọn chế độ luyện viết"
+              className="grid grid-cols-2 p-0.5 rounded-xl border gap-1"
+              style={{
+                backgroundColor: 'var(--theme-surface-subtle)',
+                borderColor: 'var(--theme-border)',
+              }}
+            >
+              <button
+                type="button"
+                aria-pressed={!showWriteModel && isEasyTrace}
+                onClick={() => {
+                  writeResetGuardUntilRef.current = Date.now() + 300;
+                  setShowWriteModel(false);
+                  setWriteModeOverride('trace');
+                }}
+                className="min-h-[42px] rounded-lg px-2 text-xs font-bold whitespace-nowrap transition-colors cursor-pointer"
+                style={
+                  !showWriteModel && isEasyTrace
+                    ? {
+                        backgroundColor: 'var(--theme-surface)',
+                        color: 'var(--theme-accent)',
+                        boxShadow: 'var(--theme-shadow-sm)',
+                      }
+                    : {
+                        backgroundColor: 'transparent',
+                        color: 'var(--theme-muted-ink)',
+                      }
+                }
+              >
+                Tô theo (dễ hơn)
+              </button>
+              <button
+                type="button"
+                aria-pressed={!showWriteModel && !isEasyTrace}
+                onClick={() => {
+                  writeResetGuardUntilRef.current = Date.now() + 300;
+                  setShowWriteModel(false);
+                  setWriteModeOverride(card.mode === 'guided' ? 'guided' : 'freehand');
+                }}
+                className="min-h-[42px] rounded-lg px-2 text-xs font-bold whitespace-nowrap transition-colors cursor-pointer"
+                style={
+                  !showWriteModel && !isEasyTrace
+                    ? {
+                        backgroundColor: 'var(--theme-surface)',
+                        color: 'var(--theme-accent)',
+                        boxShadow: 'var(--theme-shadow-sm)',
+                      }
+                    : {
+                        backgroundColor: 'transparent',
+                        color: 'var(--theme-muted-ink)',
+                      }
+                }
+              >
+                Tự viết chấm %
+              </button>
+            </div>
+
+            <div
+              className="flex items-center gap-1.5 text-[12px] leading-snug"
+              style={{
+                color:
+                  writeRetryHintVisible && !grade && !showWriteModel
+                    ? 'var(--theme-accent)'
+                    : 'var(--theme-muted-ink)',
+              }}
+            >
               {!grade && !showWriteModel && (
                 <span
                   className="w-2.5 h-2.5 rounded-full shrink-0 motion-safe:animate-pulse"
@@ -1932,20 +2023,24 @@ export const LessonDeckPlayer: React.FC<LessonDeckPlayerProps> = ({
                   aria-hidden="true"
                 />
               )}
-              <span>
+              <span className={writeRetryHintVisible && !grade && !showWriteModel ? 'font-bold' : ''}>
                 {showWriteModel
                   ? 'Xem thứ tự từng nét rồi bấm Tập viết'
                   : grade
                     ? card.hint
-                    : `${card.hint} · Chạm chấm đỏ để bắt đầu`}
+                    : writeRetryHintVisible
+                      ? "Cứ bình tĩnh, bấm 'Chạy mẫu' để xem thứ tự nét nhé!"
+                      : effectiveWriteMode === 'freehand'
+                        ? `${card.hint} · Viết xong bấm Chấm điểm %`
+                        : `${card.hint} · Chạm chấm đỏ để bắt đầu`}
               </span>
             </div>
 
-            {/* Full-width wrapper so action buttons sit side-by-side cleanly while square canvas stays 200px/236px */}
+            {/* Full-width wrapper so action buttons sit side-by-side cleanly while square canvas stays 172px/228px */}
             <div className="w-full flex flex-col items-center">
               {hanziLoading ? (
                 <div
-                  className="w-[204px] h-[204px] rounded-2xl border flex items-center justify-center text-xs font-semibold"
+                  className="w-[172px] h-[172px] [@media(min-height:701px)]:w-[228px] [@media(min-height:701px)]:h-[228px] rounded-2xl border flex items-center justify-center text-xs font-semibold"
                   style={{
                     backgroundColor: 'var(--theme-surface-subtle)',
                     borderColor: 'var(--theme-border)',
@@ -1966,10 +2061,10 @@ export const LessonDeckPlayer: React.FC<LessonDeckPlayerProps> = ({
                   {hanziError ?? 'Chưa tải được dữ liệu nét chữ này. Bạn có thể bấm Tiếp tục.'}
                 </div>
               ) : (
-                <div className="w-full [&>div]:gap-2 [&>div>div:first-child]:max-w-[200px] [@media(min-height:730px)]:[&>div>div:first-child]:max-w-[236px] [&>div>div:first-child_svg_circle[r='26']]:motion-safe:animate-pulse [&>div>div:last-child_button]:min-h-[42px]">
+                <div className="w-full [&>div]:gap-2 [&>div>div:first-child]:max-w-[172px] [@media(min-height:701px)]:[&>div>div:first-child]:max-w-[228px] [&>div>div:first-child_svg_circle[r='26']]:motion-safe:animate-pulse [&>div>div:last-child_button]:min-h-[42px]">
                   <HanziCanvas
                     data={hanziData}
-                    mode={showWriteModel ? 'demo' : card.mode}
+                    mode={showWriteModel ? 'demo' : effectiveWriteMode}
                     gridStyle="mizige"
                     highlightRadical={highlightRadical}
                     onToggleRadical={() => setHighlightRadical((v) => !v)}
@@ -2011,7 +2106,7 @@ export const LessonDeckPlayer: React.FC<LessonDeckPlayerProps> = ({
                   setWriteSkipped((prev) => ({ ...prev, [card.id]: true }));
                   handleAdvance();
                 }}
-                className="self-center min-h-[32px] px-3 text-xs font-medium underline underline-offset-2 cursor-pointer"
+                className="self-center min-h-[40px] px-3 text-xs font-medium underline underline-offset-2 cursor-pointer"
                 style={{ color: 'var(--theme-muted-ink)' }}
               >
                 Đang không tiện viết? Bỏ qua

@@ -13,9 +13,12 @@ import { stripToneMarks } from '@mandarin-studio/shared/pinyin';
 import {
   getAudioSpeedPreference,
   getCurrentSpeakingText,
+  getTtsVoiceStatus,
   speakMandarin,
   stopSpeaking,
   subscribeSpeechState,
+  subscribeTtsVoices,
+  type TtsVoiceStatus,
 } from '../../services/ttsService';
 
 export interface QuickAudioRecapModalProps {
@@ -54,9 +57,14 @@ export const QuickAudioRecapModal: React.FC<QuickAudioRecapModalProps> = ({
   const [isAutoPlaying, setIsAutoPlaying] = useState(false);
   const [slowMode, setSlowMode] = useState<boolean>(() => getAudioSpeedPreference() === 'slow');
   const [speakingText, setSpeakingText] = useState<string | null>(() => getCurrentSpeakingText());
+  const [ttsStatus, setTtsStatus] = useState<TtsVoiceStatus>(() => getTtsVoiceStatus());
 
   useEffect(() => {
     return subscribeSpeechState(setSpeakingText);
+  }, []);
+
+  useEffect(() => {
+    return subscribeTtsVoices(setTtsStatus);
   }, []);
 
   const autoPlayingRef = useRef(false);
@@ -187,7 +195,7 @@ export const QuickAudioRecapModal: React.FC<QuickAudioRecapModalProps> = ({
         role="dialog"
         aria-modal="true"
         aria-labelledby="quick-recap-title"
-        className="animate-pop-in w-full max-w-[430px] max-h-[92dvh] rounded-[26px] border p-4 sm:p-5 flex flex-col gap-3 overflow-hidden"
+        className="animate-pop-in w-full max-w-[430px] max-h-[92dvh] rounded-[26px] border p-4 sm:p-5 flex flex-col gap-2.5 overflow-hidden"
         style={{
           backgroundColor: 'var(--theme-surface)',
           borderColor: 'var(--theme-border)',
@@ -333,6 +341,21 @@ export const QuickAudioRecapModal: React.FC<QuickAudioRecapModalProps> = ({
               </span>
             </span>
           </button>
+        )}
+
+        {/* Calm Fallback Note when Device Lacks a Chinese TTS Voice */}
+        {!ttsStatus.hasChineseVoice && (
+          <div
+            role="status"
+            className="rounded-xl border px-3 py-1.5 text-[12px] font-semibold leading-snug text-center"
+            style={{
+              backgroundColor: 'var(--theme-warning-soft)',
+              borderColor: 'var(--theme-warning)',
+              color: 'var(--theme-ink)',
+            }}
+          >
+            Máy chưa có giọng tiếng Trung — đang dùng âm mẫu độ cao
+          </div>
         )}
 
         {/* Quick Phrase Jump Strip */}

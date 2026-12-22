@@ -386,14 +386,29 @@ export function subscribeAuth(cb: AuthListener): () => void {
   };
 }
 
+export function normalizeUsername(raw: string): string {
+  return raw
+    .trim()
+    .replace(/[đĐ]/g, 'd')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/\s+/g, '_')
+    .replace(/[^a-z0-9._-]/g, '')
+    .replace(/_+/g, '_')
+    .replace(/^[_.-]+|[_.-]+$/g, '')
+    .slice(0, 24);
+}
+
 export async function registerAccount(
   input: RegisterAccountInput
 ): Promise<AuthActionResult<AuthUserPublic>> {
-  const cleanUsername = input.username.trim().toLowerCase();
+  const rawInputName = input.username.trim();
+  const cleanUsername = normalizeUsername(rawInputName);
   if (!USERNAME_RE.test(cleanUsername)) {
     return {
       ok: false,
-      error: 'Tên đăng nhập cần từ 3 đến 24 ký tự (chữ không dấu, số, dấu chấm hoặc gạch dưới).',
+      error: 'Tên đăng nhập cần ít nhất 3 chữ cái hoặc số (ví dụ: Cô Lan hoặc colan).',
     };
   }
   if (typeof input.password !== 'string' || input.password.length < 6) {
@@ -407,14 +422,14 @@ export async function registerAccount(
   if (accounts.some((a) => a.username === cleanUsername)) {
     return {
       ok: false,
-      error: `Tên "${cleanUsername}" đã có người dùng trên máy này. Hãy chọn tên khác hoặc chuyển sang Đăng nhập.`,
+      error: `Tên "${rawInputName || cleanUsername}" đã có trên máy này. Hãy chọn tên khác hoặc chuyển sang Đăng nhập.`,
     };
   }
 
   const displayName =
     input.displayName && input.displayName.trim().length > 0
       ? input.displayName.trim().slice(0, 40)
-      : cleanUsername;
+      : rawInputName.slice(0, 40) || cleanUsername;
   const dailyGoalMin = clampDailyGoalMin(input.dailyGoalMin);
   const nowIso = new Date().toISOString();
   const salt = generateSaltHex(16);
@@ -450,13 +465,16 @@ export async function registerAccount(
 export async function loginAccount(
   input: LoginAccountInput
 ): Promise<AuthActionResult<AuthUserPublic>> {
-  const cleanUsername = input.username.trim().toLowerCase();
-  if (!cleanUsername || !input.password) {
+  const rawLower = input.username.trim().toLowerCase();
+  const cleanUsername = normalizeUsername(input.username);
+  if ((!cleanUsername && !rawLower) || !input.password) {
     return { ok: false, error: 'Vui lòng nhập đầy đủ tên đăng nhập và mật khẩu.' };
   }
 
   const accounts = readAccountsRegistry();
-  const record = accounts.find((a) => a.username === cleanUsername);
+  const record = accounts.find(
+    (a) => a.username === cleanUsername || a.username === rawLower
+  );
   if (!record) {
     return { ok: false, error: 'Chưa có tài khoản này trên máy. Bạn hãy bấm Tạo tài khoản mới nhé.' };
   }

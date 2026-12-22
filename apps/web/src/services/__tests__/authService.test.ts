@@ -9,6 +9,7 @@ import {
   listLocalAccounts,
   loginAccount,
   logoutAccount,
+  normalizeUsername,
   registerAccount,
   subscribeAuth,
   updateProfile,
@@ -164,5 +165,40 @@ describe('Local Multi-Account Auth (PBKDF2 SHA-256), Guest Migration & Per-User 
     expect(events).toContain(null);
     expect(events).toContain('linh_chi');
     unsub();
+  });
+
+  it('normalizes Vietnamese diacritics & spaces seamlessly on register and login (zero-friction auth)', async () => {
+    expect(normalizeUsername('Cô Lan')).toBe('co_lan');
+    expect(normalizeUsername('Nguyễn Minh')).toBe('nguyen_minh');
+    expect(normalizeUsername('Đức Anh')).toBe('duc_anh');
+    expect(normalizeUsername('  co_lan  ')).toBe('co_lan');
+
+    // A 60-year-old typing "Cô Lan" directly into username succeeds & keeps "Cô Lan" as displayName
+    const reg = await registerAccount({
+      username: 'Cô Lan',
+      password: 'password123',
+    });
+    expect(reg.ok).toBe(true);
+    expect(reg.user?.username).toBe('co_lan');
+    expect(reg.user?.displayName).toBe('Cô Lan');
+
+    logoutAccount();
+
+    // Logging back in works with EITHER "Cô Lan" OR "co_lan"
+    const loginAccented = await loginAccount({ username: 'Cô Lan', password: 'password123' });
+    expect(loginAccented.ok).toBe(true);
+    expect(loginAccented.user?.username).toBe('co_lan');
+
+    logoutAccount();
+    const loginSlug = await loginAccount({ username: 'co_lan', password: 'password123' });
+    expect(loginSlug.ok).toBe(true);
+    expect(loginSlug.user?.displayName).toBe('Cô Lan');
+
+    // "Đức Anh" also works smoothly
+    logoutAccount();
+    const regDuc = await registerAccount({ username: 'Đức Anh', password: 'password456' });
+    expect(regDuc.ok).toBe(true);
+    expect(regDuc.user?.username).toBe('duc_anh');
+    expect(regDuc.user?.displayName).toBe('Đức Anh');
   });
 });
