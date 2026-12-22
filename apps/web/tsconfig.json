@@ -6,6 +6,9 @@
     "noEmit": true,
     "paths": {
       "@mandarin-studio/shared": ["../../packages/shared/src/index.ts"],
+      "@mandarin-studio/shared/analytics": ["../../packages/shared/src/analytics/index.ts"],
+      "@mandarin-studio/shared/roadmap30": ["../../packages/shared/src/roadmap30/index.ts"],
+      "@mandarin-studio/shared/resources": ["../../packages/shared/src/resources/index.ts"],
       "@mandarin-studio/shared/*": ["../../packages/shared/src/*/index.ts"]
     }
   },

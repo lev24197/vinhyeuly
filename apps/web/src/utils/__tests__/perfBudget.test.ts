@@ -291,7 +291,8 @@ describe('Hán Ngữ Studio 60fps Safari iOS Performance & Quality CI Guards', (
     expect(manifest.categories).toContain('education');
 
     const swSrc = readFileSync(join(WEB_PUBLIC_DIR, 'sw.js'), 'utf8');
-    expect(swSrc).toContain("CACHE_NAME = 'hanzi-studio-v1-0-0'");
+    expect(swSrc).toContain("CACHE_NAME = 'hanzi-studio-v2-0-0'");
+    expect(swSrc).toContain("key.startsWith('hanzi-studio-')");
     expect(swSrc).toContain("key.startsWith('goc-game-hai-dua-')");
     expect(swSrc).toContain("key.startsWith('gg2d-cache-')");
   });
@@ -336,7 +337,19 @@ describe('Hán Ngữ Studio 60fps Safari iOS Performance & Quality CI Guards', (
       /^\s*import\s+(?!type\b)[^\n]*GrammarStudio/m,
       /^\s*import\s+(?!type\b)[^\n]*ListeningLab/m,
       /^\s*import\s+(?!type\b)[^\n]*TypingDialogueLab/m,
+      /^\s*import\s+(?!type\b)[^\n]*ThirtyDayRoadmap/m,
+      /^\s*import\s+(?!type\b)[^\n]*Plan30Container/m,
+      /^\s*import\s+(?!type\b)[^\n]*AnalyticsDashboard/m,
+      /^\s*import\s+(?!type\b)[^\n]*AnalyticsContainer/m,
+      /^\s*import\s+(?!type\b)[^\n]*ResourcesLibrary/m,
+      /^\s*import\s+(?!type\b)[^\n]*AccountModal/m,
       /^\s*import\s+(?!type\b)[^\n]*ThemeSettingsModal/m,
+      /^\s*import\s+(?!type\b)[^\n]*authService/m,
+      /^\s*import\s+(?!type\b)[^\n]*roadmap30Store/m,
+      /^\s*import\s+(?!type\b)[^\n]*analyticsStore/m,
+      /^\s*import\s+(?!type\b)[^\n]*CHEAT_SHEETS/m,
+      /^\s*import\s+(?!type\b)[^\n]*STUDY_GUIDES/m,
+      /^\s*import\s+(?!type\b)[^\n]*PLAN30_DAYS/m,
       /^\s*import\s+(?!type\b)[^\n]*hanziDataService/m,
       /^\s*import\s+(?!type\b)[^\n]*hanziCore/m,
       /^\s*import\s+(?!type\b)[^\n]*audioCaptureService/m,
@@ -348,19 +361,25 @@ describe('Hán Ngữ Studio 60fps Safari iOS Performance & Quality CI Guards', (
       expect(appSrc, `Forbidden static import matched ${re}`).not.toMatch(re);
     }
 
-    // App.tsx MUST lazily import all 5 studios + settings modal
+    // App.tsx MUST lazily import all 8 studios + AccountModal + ThemeSettingsModal
     expect(appSrc).toMatch(/import\(\s*['"]\.\/components\/tones\/PronunciationHub['"]\s*\)/);
     expect(appSrc).toMatch(/import\(\s*['"]\.\/components\/writing\/WritingStudio['"]\s*\)/);
     expect(appSrc).toMatch(/import\(\s*['"]\.\/components\/grammar\/GrammarStudio['"]\s*\)/);
     expect(appSrc).toMatch(/import\(\s*['"]\.\/components\/listening\/ListeningLab['"]\s*\)/);
     expect(appSrc).toMatch(/import\(\s*['"]\.\/components\/practice\/TypingDialogueLab['"]\s*\)/);
+    expect(appSrc).toMatch(/import\(\s*['"]\.\/components\/roadmap\/Plan30Container['"]\s*\)/);
+    expect(appSrc).toMatch(/import\(\s*['"]\.\/components\/analytics\/AnalyticsContainer['"]\s*\)/);
+    expect(appSrc).toMatch(/import\(\s*['"]\.\/components\/resources\/ResourcesLibrary['"]\s*\)/);
+    expect(appSrc).toMatch(/import\(\s*['"]\.\/components\/auth\/AccountModal['"]\s*\)/);
     expect(appSrc).toMatch(/import\(\s*['"]\.\/components\/layout\/ThemeSettingsModal['"]\s*\)/);
 
-    // OverviewPage must NEVER pull in heavy stroke/grammar/audio datasets directly
-    expect(overviewSrc).not.toMatch(/from\s+['"]@mandarin-studio\/shared\/(?:hanzi|audio|grammar|dialogue|pinyin)['"]/);
+    // OverviewPage must NEVER pull in heavy stroke/grammar/audio/roadmap30/resources datasets directly
+    expect(overviewSrc).not.toMatch(
+      /from\s+['"]@mandarin-studio\/shared\/(?:hanzi|audio|grammar|dialogue|pinyin|roadmap30|resources|analytics)['"]/
+    );
     expect(overviewSrc).not.toMatch(/hanziCore|pinyin-pro/);
 
-    // vite.config.ts must preserve all 12 isolated manualChunks
+    // vite.config.ts must preserve all 16 isolated manualChunks
     const requiredChunks = [
       'vendor-react',
       'vendor-ui',
@@ -374,6 +393,10 @@ describe('Hán Ngữ Studio 60fps Safari iOS Performance & Quality CI Guards', (
       'feature-grammar',
       'feature-listening',
       'feature-practice',
+      'feature-analytics',
+      'feature-plan30',
+      'feature-resources',
+      'feature-auth',
     ];
     for (const chunk of requiredChunks) {
       expect(viteConfigSrc).toContain(`return '${chunk}';`);

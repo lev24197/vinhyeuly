@@ -65,11 +65,11 @@ export const PinyinStudio: React.FC<PinyinStudioProps> = ({
               key={tab.id}
               type="button"
               onClick={() => setSubTab(tab.id)}
-              className="inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold transition-colors sm:text-sm"
+              className="studio-press inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold sm:text-sm cursor-pointer"
               style={{
                 backgroundColor: active ? 'var(--theme-accent)' : 'var(--theme-surface)',
                 borderColor: active ? 'var(--theme-accent)' : 'var(--theme-border)',
-                color: active ? '#FFFFFF' : 'var(--theme-ink)',
+                color: active ? 'var(--theme-accent-ink)' : 'var(--theme-ink)',
               }}
             >
               <Icon size={15} />
@@ -101,11 +101,11 @@ export const PinyinStudio: React.FC<PinyinStudioProps> = ({
                     key={g.id}
                     type="button"
                     onClick={() => setActiveGroupId(g.id)}
-                    className="rounded-lg border px-2.5 py-1.5 text-xs font-semibold"
+                    className="studio-press rounded-lg border px-2.5 py-1.5 text-xs font-semibold cursor-pointer"
                     style={{
                       backgroundColor: active ? 'var(--theme-accent)' : 'var(--theme-surface-subtle)',
                       borderColor: active ? 'var(--theme-accent)' : 'var(--theme-border)',
-                      color: active ? '#FFFFFF' : 'var(--theme-ink)',
+                      color: active ? 'var(--theme-accent-ink)' : 'var(--theme-ink)',
                     }}
                   >
                     {g.initials.map((i) => i.symbol).join(' ')}
@@ -256,11 +256,11 @@ export const PinyinStudio: React.FC<PinyinStudioProps> = ({
                     key={tab.id}
                     type="button"
                     onClick={() => setActiveFinalCat(tab.id)}
-                    className="rounded-lg border px-2.5 py-1.5 text-xs font-semibold"
+                    className="studio-press rounded-lg border px-2.5 py-1.5 text-xs font-semibold cursor-pointer"
                     style={{
                       backgroundColor: active ? 'var(--theme-accent)' : 'var(--theme-surface-subtle)',
                       borderColor: active ? 'var(--theme-accent)' : 'var(--theme-border)',
-                      color: active ? '#FFFFFF' : 'var(--theme-ink)',
+                      color: active ? 'var(--theme-accent-ink)' : 'var(--theme-ink)',
                     }}
                   >
                     {tab.label}

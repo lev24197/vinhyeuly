@@ -247,8 +247,11 @@ export function DialogueShadowingLab({
               <button
                 type="button"
                 onClick={playingTurnIdx !== null ? stopAutoPlay : startAutoPlay}
-                style={{ backgroundColor: 'var(--theme-accent)', color: '#FFFFFF' }}
-                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold cursor-pointer"
+                style={{
+                  backgroundColor: 'var(--theme-accent)',
+                  color: 'var(--theme-accent-ink)',
+                }}
+                className="studio-press inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold cursor-pointer"
               >
                 {playingTurnIdx !== null ? (
                   <>
@@ -280,11 +283,11 @@ export function DialogueShadowingLab({
                 key={m.id}
                 type="button"
                 onClick={() => setMode(m.id)}
-                className="px-3 py-1.5 rounded-xl text-xs font-bold border cursor-pointer"
+                className="studio-press px-3 py-1.5 rounded-xl text-xs font-bold border cursor-pointer"
                 style={{
                   backgroundColor: mode === m.id ? 'var(--theme-accent)' : 'var(--theme-surface-subtle)',
                   borderColor: mode === m.id ? 'var(--theme-accent)' : 'var(--theme-border)',
-                  color: mode === m.id ? '#FFFFFF' : 'var(--theme-ink)',
+                  color: mode === m.id ? 'var(--theme-accent-ink)' : 'var(--theme-ink)',
                 }}
               >
                 {m.label}
@@ -355,11 +358,11 @@ export function DialogueShadowingLab({
                   key={r}
                   type="button"
                   onClick={() => setUserRole(r)}
-                  className="px-3 py-1 rounded-lg font-bold border cursor-pointer"
+                  className="studio-press px-3 py-1 rounded-lg font-bold border cursor-pointer"
                   style={{
                     backgroundColor: userRole === r ? 'var(--theme-accent)' : 'var(--theme-surface)',
                     borderColor: userRole === r ? 'var(--theme-accent)' : 'var(--theme-border)',
-                    color: userRole === r ? '#FFFFFF' : 'var(--theme-ink)',
+                    color: userRole === r ? 'var(--theme-accent-ink)' : 'var(--theme-ink)',
                   }}
                 >
                   Tôi đóng vai {r}
@@ -512,8 +515,11 @@ export function DialogueShadowingLab({
                       type="button"
                       disabled={checkingTurnId === turn.id}
                       onClick={() => void handleRecordTurnShadow(turn.id, turn.hanzi, turn.pinyin)}
-                      style={{ backgroundColor: 'var(--theme-accent)', color: '#FFFFFF' }}
-                      className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold cursor-pointer disabled:opacity-60"
+                      style={{
+                        backgroundColor: 'var(--theme-accent)',
+                        color: 'var(--theme-accent-ink)',
+                      }}
+                      className="studio-press inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold cursor-pointer disabled:opacity-60"
                     >
                       <Mic className="w-3.5 h-3.5" />
                       {checkingTurnId === turn.id

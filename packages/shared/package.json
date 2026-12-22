@@ -39,6 +39,21 @@
       "types": "./dist/progress/index.d.ts",
       "import": "./dist/progress/index.js",
       "default": "./dist/progress/index.js"
+    },
+    "./analytics": {
+      "types": "./dist/analytics/index.d.ts",
+      "import": "./dist/analytics/index.js",
+      "default": "./dist/analytics/index.js"
+    },
+    "./roadmap30": {
+      "types": "./dist/roadmap30/index.d.ts",
+      "import": "./dist/roadmap30/index.js",
+      "default": "./dist/roadmap30/index.js"
+    },
+    "./resources": {
+      "types": "./dist/resources/index.d.ts",
+      "import": "./dist/resources/index.js",
+      "default": "./dist/resources/index.js"
     }
   },
   "scripts": {

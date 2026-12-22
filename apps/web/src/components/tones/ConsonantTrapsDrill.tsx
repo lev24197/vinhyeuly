@@ -175,11 +175,11 @@ export const ConsonantTrapsDrill: React.FC<ConsonantTrapsDrillProps> = ({
                   setPitchScore(null);
                   setStatusMsg(null);
                 }}
-                className="rounded-lg border px-2.5 py-1.5 text-xs font-bold"
+                className="studio-press rounded-lg border px-2.5 py-1.5 text-xs font-bold cursor-pointer"
                 style={{
                   backgroundColor: active ? 'var(--theme-accent)' : 'var(--theme-surface-subtle)',
                   borderColor: active ? 'var(--theme-accent)' : 'var(--theme-border)',
-                  color: active ? '#FFFFFF' : 'var(--theme-ink)',
+                  color: active ? 'var(--theme-accent-ink)' : 'var(--theme-ink)',
                 }}
               >
                 {p.pairLabel}
@@ -320,8 +320,11 @@ export const ConsonantTrapsDrill: React.FC<ConsonantTrapsDrillProps> = ({
               type="button"
               disabled={isRecording}
               onClick={() => void handleRunSttCheck()}
-              className="inline-flex items-center gap-1.5 rounded-xl px-4 py-2.5 text-xs font-bold text-white disabled:opacity-50"
-              style={{ backgroundColor: sttListening ? '#DC2626' : 'var(--theme-accent)' }}
+              className="studio-press inline-flex items-center gap-1.5 rounded-xl px-4 py-2.5 text-xs font-bold disabled:opacity-50 cursor-pointer"
+              style={{
+                backgroundColor: sttListening ? 'var(--theme-seal-bg)' : 'var(--theme-accent)',
+                color: sttListening ? 'var(--theme-seal-ink)' : 'var(--theme-accent-ink)',
+              }}
             >
               {sttListening ? <Square size={14} /> : <Mic size={14} />}
               {sttListening
@@ -334,11 +337,11 @@ export const ConsonantTrapsDrill: React.FC<ConsonantTrapsDrillProps> = ({
             type="button"
             disabled={sttListening}
             onClick={() => void handleToggleUniversalRecord()}
-            className="inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2.5 text-xs font-semibold disabled:opacity-50"
+            className="studio-press inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2.5 text-xs font-semibold disabled:opacity-50 cursor-pointer"
             style={{
-              backgroundColor: isRecording ? '#DC2626' : 'var(--theme-surface-subtle)',
-              borderColor: isRecording ? '#DC2626' : 'var(--theme-border)',
-              color: isRecording ? '#FFFFFF' : 'var(--theme-ink)',
+              backgroundColor: isRecording ? 'var(--theme-seal-bg)' : 'var(--theme-surface-subtle)',
+              borderColor: isRecording ? 'var(--theme-seal-bg)' : 'var(--theme-border)',
+              color: isRecording ? 'var(--theme-seal-ink)' : 'var(--theme-ink)',
             }}
           >
             {isRecording ? <Square size={14} /> : <Mic size={14} />}
@@ -392,7 +395,10 @@ export const ConsonantTrapsDrill: React.FC<ConsonantTrapsDrillProps> = ({
             className="animate-pop-in mt-3 rounded-xl border p-3 text-xs"
             style={{
               backgroundColor: 'var(--theme-surface-subtle)',
-              borderColor: sttResult.ok && sttResult.blendedScore >= 80 ? '#059669' : 'var(--theme-accent)',
+              borderColor:
+                sttResult.ok && sttResult.blendedScore >= 80
+                  ? 'var(--theme-success)'
+                  : 'var(--theme-accent)',
             }}
           >
             {sttResult.ok && sttResult.matchResult ? (
@@ -402,7 +408,15 @@ export const ConsonantTrapsDrill: React.FC<ConsonantTrapsDrillProps> = ({
                     Máy nghe thấy:{' '}
                     <span className="font-hanzi text-base">{sttResult.rawTranscript}</span>
                   </span>
-                  <span style={{ color: sttResult.blendedScore >= 80 ? '#059669' : 'var(--theme-accent)' }}>
+                  <span
+                    className="tabular-nums"
+                    style={{
+                      color:
+                        sttResult.blendedScore >= 80
+                          ? 'var(--theme-success)'
+                          : 'var(--theme-accent)',
+                    }}
+                  >
                     Độ khớp: {sttResult.blendedScore}%
                   </span>
                 </div>

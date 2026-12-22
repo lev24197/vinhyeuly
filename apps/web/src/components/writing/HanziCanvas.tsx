@@ -48,10 +48,28 @@ interface StoredUserStroke {
   colorOverride?: string;
 }
 
-function getScoreStrokeColor(score: number): string {
-  if (score >= 80) return '#15803d';
-  if (score >= 55) return '#d97706';
-  return '#dc2626';
+function getScoreStrokeCssVar(score: number): string {
+  if (score >= 80) return 'var(--theme-success)';
+  if (score >= 55) return 'var(--theme-warning)';
+  return 'var(--theme-danger)';
+}
+
+function getScoreSoftCssVar(score: number): string {
+  if (score >= 80) return 'var(--theme-success-soft)';
+  if (score >= 55) return 'var(--theme-warning-soft)';
+  return 'var(--theme-danger-soft)';
+}
+
+function resolveCssColorVar(varName: string, fallback: string): string {
+  if (typeof document === 'undefined' || !document.documentElement) return fallback;
+  const val = getComputedStyle(document.documentElement).getPropertyValue(varName).trim();
+  return val || fallback;
+}
+
+function resolveScoreCanvasColor(score: number): string {
+  if (score >= 80) return resolveCssColorVar('--theme-success', '#0B5D43');
+  if (score >= 55) return resolveCssColorVar('--theme-warning', '#9A4B06');
+  return resolveCssColorVar('--theme-danger', '#A81B1B');
 }
 
 function pointsToSvgPolyline(points: readonly Point2D[]): string {
@@ -222,14 +240,14 @@ export const HanziCanvas: React.FC<HanziCanvasProps> = ({
     return val || '#1c1917';
   }, []);
 
-  // Build map userStrokeIdx -> score color when Visual Diff Overlay is active
-  const diffUserStrokeColors = useMemo(() => {
+  // Build map userStrokeIdx -> score tier when Visual Diff Overlay is active
+  const diffUserStrokeScores = useMemo(() => {
     if (!gradeResult || !showDiffOverlay) return null;
-    const map = new Map<number, { color: string; refIndex: number }>();
+    const map = new Map<number, { score: number; refIndex: number }>();
     for (const s of gradeResult.strokes) {
       if (s.userIndex !== null) {
         map.set(s.userIndex, {
-          color: getScoreStrokeColor(s.score),
+          score: s.score,
           refIndex: s.refIndex,
         });
       }
@@ -262,16 +280,16 @@ export const HanziCanvas: React.FC<HanziCanvasProps> = ({
       let color = stroke.colorOverride ?? defaultInk;
       let opacity = 0.96;
 
-      if (diffUserStrokeColors) {
-        const mapped = diffUserStrokeColors.get(i);
+      if (diffUserStrokeScores) {
+        const mapped = diffUserStrokeScores.get(i);
         if (mapped) {
-          color = mapped.color;
+          color = resolveScoreCanvasColor(mapped.score);
           if (selectedDiffStroke !== null && mapped.refIndex !== selectedDiffStroke) {
             opacity = 0.16;
           }
         } else {
-          // Extra unmatched stroke shown in muted crimson
-          color = '#dc2626';
+          // Extra unmatched stroke shown in semantic danger color
+          color = resolveCssColorVar('--theme-danger', '#A81B1B');
           opacity = selectedDiffStroke !== null ? 0.12 : 0.55;
         }
       }
@@ -286,7 +304,7 @@ export const HanziCanvas: React.FC<HanziCanvasProps> = ({
   }, [
     canvasCssSize,
     completedStrokes,
-    diffUserStrokeColors,
+    diffUserStrokeScores,
     resolveInkColor,
     selectedDiffStroke,
   ]);
@@ -590,7 +608,9 @@ export const HanziCanvas: React.FC<HanziCanvasProps> = ({
                 const detail = gradeResult.strokes[stroke.index];
                 const isIsolated =
                   selectedDiffStroke !== null && selectedDiffStroke !== stroke.index;
-                const fillColor = detail ? getScoreStrokeColor(detail.score) : 'var(--theme-muted-ink)';
+                const fillColor = detail
+                  ? getScoreStrokeCssVar(detail.score)
+                  : 'var(--theme-muted-ink)';
                 return (
                   <path
                     key={`diff-${stroke.index}`}
@@ -628,7 +648,7 @@ export const HanziCanvas: React.FC<HanziCanvasProps> = ({
                 cy={activeStartPt.y}
                 r="14"
                 fill="var(--theme-accent)"
-                stroke="#ffffff"
+                stroke="var(--theme-surface)"
                 strokeWidth="4"
               />
               {mode === 'trace' && activeDirPt && (
@@ -663,7 +683,7 @@ export const HanziCanvas: React.FC<HanziCanvasProps> = ({
                 cy={data.strokes[selectedDiffStroke].points[0].y}
                 r="18"
                 fill="var(--theme-accent)"
-                stroke="#ffffff"
+                stroke="var(--theme-surface)"
                 strokeWidth="4"
               />
             </g>
@@ -702,15 +722,17 @@ export const HanziCanvas: React.FC<HanziCanvasProps> = ({
           className="w-full max-w-[360px] px-3.5 py-2 rounded-xl border text-xs font-medium flex items-center justify-between gap-2 animate-pop-in"
           style={{
             backgroundColor: 'var(--theme-surface)',
-            borderColor: lastLiveEval.passed ? '#16a34a' : '#dc2626',
+            borderColor: lastLiveEval.passed ? 'var(--theme-success)' : 'var(--theme-danger)',
             color: 'var(--theme-ink)',
           }}
         >
           <span className="leading-snug">{lastLiveEval.feedbackVi}</span>
           <span
-            className="shrink-0 font-bold px-2 py-0.5 rounded-lg text-white"
+            className="tabular-nums shrink-0 font-bold px-2 py-0.5 rounded-lg border"
             style={{
-              backgroundColor: getScoreStrokeColor(lastLiveEval.score),
+              backgroundColor: getScoreSoftCssVar(lastLiveEval.score),
+              borderColor: getScoreStrokeCssVar(lastLiveEval.score),
+              color: getScoreStrokeCssVar(lastLiveEval.score),
             }}
           >
             {lastLiveEval.score}%
@@ -772,8 +794,11 @@ export const HanziCanvas: React.FC<HanziCanvasProps> = ({
             type="button"
             onClick={handleGradeFreehand}
             disabled={completedStrokes.length === 0}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl font-semibold text-xs text-white transition-transform active:scale-95 disabled:opacity-40 cursor-pointer"
-            style={{ backgroundColor: 'var(--theme-accent)' }}
+            className="studio-press inline-flex items-center gap-1.5 px-4 py-2 rounded-xl font-bold text-xs disabled:opacity-40 cursor-pointer"
+            style={{
+              backgroundColor: 'var(--theme-accent)',
+              color: 'var(--theme-accent-ink)',
+            }}
           >
             <CheckCircle2 className="w-4 h-4" />
             <span>Chấm điểm %</span>

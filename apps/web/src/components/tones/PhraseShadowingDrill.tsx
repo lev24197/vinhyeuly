@@ -172,11 +172,11 @@ export const PhraseShadowingDrill: React.FC<PhraseShadowingDrillProps> = ({
                   key={String(st)}
                   type="button"
                   onClick={() => setStageFilter(st)}
-                  className="rounded-lg border px-2 py-1 text-[11px] font-semibold"
+                  className="studio-press rounded-lg border px-2 py-1 text-[11px] font-semibold cursor-pointer"
                   style={{
                     backgroundColor: active ? 'var(--theme-accent)' : 'var(--theme-surface-subtle)',
                     borderColor: active ? 'var(--theme-accent)' : 'var(--theme-border)',
-                    color: active ? '#FFFFFF' : 'var(--theme-ink)',
+                    color: active ? 'var(--theme-accent-ink)' : 'var(--theme-ink)',
                   }}
                 >
                   {st === 'all' ? 'Tất cả' : `Bậc ${st}`}
@@ -316,8 +316,11 @@ export const PhraseShadowingDrill: React.FC<PhraseShadowingDrillProps> = ({
             type="button"
             disabled={sttListening}
             onClick={() => void handleToggleRecord()}
-            className="inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-bold text-white disabled:opacity-50"
-            style={{ backgroundColor: isRecording ? '#DC2626' : 'var(--theme-accent)' }}
+            className="studio-press inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-bold disabled:opacity-50 cursor-pointer"
+            style={{
+              backgroundColor: isRecording ? 'var(--theme-seal-bg)' : 'var(--theme-accent)',
+              color: isRecording ? 'var(--theme-seal-ink)' : 'var(--theme-accent-ink)',
+            }}
           >
             {isRecording ? <Square size={14} /> : <Mic size={14} />}
             {isRecording ? 'Dừng ghi âm' : 'Ghi âm A/B & Thanh điệu %'}
@@ -328,11 +331,11 @@ export const PhraseShadowingDrill: React.FC<PhraseShadowingDrillProps> = ({
               type="button"
               disabled={isRecording}
               onClick={() => void handleRunStt()}
-              className="inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-semibold disabled:opacity-50"
+              className="studio-press inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-semibold disabled:opacity-50 cursor-pointer"
               style={{
-                backgroundColor: sttListening ? '#DC2626' : 'var(--theme-surface-subtle)',
-                borderColor: sttListening ? '#DC2626' : 'var(--theme-border)',
-                color: sttListening ? '#FFFFFF' : 'var(--theme-ink)',
+                backgroundColor: sttListening ? 'var(--theme-seal-bg)' : 'var(--theme-surface-subtle)',
+                borderColor: sttListening ? 'var(--theme-seal-bg)' : 'var(--theme-border)',
+                color: sttListening ? 'var(--theme-seal-ink)' : 'var(--theme-ink)',
               }}
             >
               {sttListening ? <Square size={14} /> : <Mic size={14} />}
@@ -358,7 +361,7 @@ export const PhraseShadowingDrill: React.FC<PhraseShadowingDrillProps> = ({
         </div>
 
         {errorMsg && (
-          <div className="mt-2.5 text-xs font-medium" style={{ color: '#DC2626' }}>
+          <div className="mt-2.5 text-xs font-medium" style={{ color: 'var(--theme-danger)' }}>
             {errorMsg}
           </div>
         )}
@@ -375,7 +378,15 @@ export const PhraseShadowingDrill: React.FC<PhraseShadowingDrillProps> = ({
             {pitchResult && (
               <div className="flex items-center justify-between font-bold">
                 <span style={{ color: 'var(--theme-ink)' }}>Độ khớp nhịp cao độ đầu câu:</span>
-                <span style={{ color: pitchResult.overallScore >= 75 ? '#059669' : 'var(--theme-accent)' }}>
+                <span
+                  className="tabular-nums"
+                  style={{
+                    color:
+                      pitchResult.overallScore >= 75
+                        ? 'var(--theme-success)'
+                        : 'var(--theme-accent)',
+                  }}
+                >
                   {pitchResult.overallScore}% (Hạng {pitchResult.grade})
                 </span>
               </div>
@@ -389,7 +400,15 @@ export const PhraseShadowingDrill: React.FC<PhraseShadowingDrillProps> = ({
                         Nhận diện câu:{' '}
                         <span className="font-hanzi text-sm">{sttResult.rawTranscript}</span>
                       </span>
-                      <span style={{ color: sttResult.blendedScore >= 80 ? '#059669' : 'var(--theme-accent)' }}>
+                      <span
+                        className="tabular-nums"
+                        style={{
+                          color:
+                            sttResult.blendedScore >= 80
+                              ? 'var(--theme-success)'
+                              : 'var(--theme-accent)',
+                        }}
+                      >
                         {sttResult.blendedScore}%
                       </span>
                     </div>

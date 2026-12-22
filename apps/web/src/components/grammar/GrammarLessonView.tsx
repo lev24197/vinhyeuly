@@ -418,7 +418,7 @@ export function GrammarLessonView({
                               onJumpToWriting(chunkChar);
                             }
                           }}
-                          className="rounded-lg px-2 py-1 border text-left transition hover:brightness-98 cursor-pointer"
+                          className="studio-press rounded-lg px-2 py-1 border text-left cursor-pointer"
                           style={{
                             backgroundColor: 'var(--theme-surface)',
                             borderColor: 'var(--theme-border)',
@@ -429,11 +429,11 @@ export function GrammarLessonView({
                             {chunk.hanzi}
                           </div>
                           {showPinyin && (
-                            <div className="text-[10px]" style={{ color: 'var(--theme-muted-ink)' }}>
+                            <div className="text-[11px]" style={{ color: 'var(--theme-muted-ink)' }}>
                               {chunk.pinyin}
                             </div>
                           )}
-                          <div className="text-[10px]" style={{ color: 'var(--theme-muted-ink)' }}>
+                          <div className="text-[11px]" style={{ color: 'var(--theme-muted-ink)' }}>
                             {chunk.gloss}
                           </div>
                         </button>
@@ -454,27 +454,27 @@ export function GrammarLessonView({
       </div>
 
       {/* Interactive 3-Mode Grammar Drills */}
-      <div className="space-y-3">
+      <div className="space-y-3 [@media(max-height:500px)]:space-y-2">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h3 className="text-base font-extrabold">Bài Tập Thực Hành Cấu Trúc</h3>
-            <p className="text-xs" style={{ color: 'var(--theme-muted-ink)' }}>
+            <h3 className="text-base [@media(max-height:500px)]:text-sm font-bold">Bài Tập Thực Hành Cấu Trúc</h3>
+            <p className="grammar-landscape-hide text-xs" style={{ color: 'var(--theme-muted-ink)' }}>
               Mọi thẻ đều kèm Pinyin & nghĩa ngắn để bạn tập trung 100% vào ngữ pháp (không kiểm tra từ vựng).
             </p>
           </div>
           <div
-            className="px-3 py-1.5 rounded-xl text-xs font-bold border"
+            className="tabular-nums px-3 py-1 rounded-xl text-xs font-bold border"
             style={{
               backgroundColor: 'var(--theme-surface)',
               borderColor: 'var(--theme-border)',
             }}
           >
-            Đúng: <span style={{ color: 'var(--tone-3)' }}>{correctCount}/{totalDrills}</span> ({currentPct}%)
+            Đúng: <span style={{ color: 'var(--theme-success)' }}>{correctCount}/{totalDrills}</span> ({currentPct}%)
           </div>
         </div>
 
-        {/* Drill Tabs */}
-        <div className="grid grid-cols-3 gap-2">
+        {/* Drill Tabs (compact single-line row in landscape so 'Kiểm tra câu' stays above fold!) */}
+        <div className="grid grid-cols-3 gap-1.5 sm:gap-2">
           {(
             [
               {
@@ -503,15 +503,15 @@ export function GrammarLessonView({
                 key={tab.id}
                 type="button"
                 onClick={() => setActiveDrillTab(tab.id)}
-                className="rounded-xl px-2.5 py-2 text-xs font-bold border transition cursor-pointer text-center"
+                className="studio-press grammar-drill-tab rounded-xl px-2.5 py-2 text-xs font-bold border cursor-pointer text-center"
                 style={{
                   backgroundColor: active ? 'var(--theme-accent)' : 'var(--theme-surface)',
                   borderColor: active ? 'var(--theme-accent)' : 'var(--theme-border)',
-                  color: active ? '#FFFFFF' : 'var(--theme-ink)',
+                  color: active ? 'var(--theme-accent-ink)' : 'var(--theme-ink)',
                 }}
               >
                 <div className="truncate">{tab.label}</div>
-                <div className="text-[10px] opacity-85 mt-0.5">
+                <div className="grammar-landscape-hide tabular-nums text-[11px] opacity-85 mt-0.5">
                   {tab.done}/{tab.total} đạt
                 </div>
               </button>
@@ -577,8 +577,11 @@ export function GrammarLessonView({
               <button
                 type="button"
                 onClick={onNext}
-                style={{ backgroundColor: 'var(--theme-accent)', color: '#FFFFFF' }}
-                className="px-4 py-2 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+                style={{
+                  backgroundColor: 'var(--theme-accent)',
+                  color: 'var(--theme-accent-ink)',
+                }}
+                className="studio-press px-4 py-2 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
               >
                 Sang bài tiếp theo
                 <ChevronRight className="w-4 h-4" />

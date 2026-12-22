@@ -130,7 +130,7 @@ export function ErrorSpotDrill({
                   key={opt.id}
                   type="button"
                   onClick={() => handleSelectFix(opt.id)}
-                  className="rounded-xl px-3 py-2 text-left border transition cursor-pointer hover:brightness-98"
+                  className="studio-press rounded-xl px-3 py-2 text-left border cursor-pointer"
                   style={{
                     backgroundColor: isPicked ? 'var(--theme-surface-subtle)' : 'var(--theme-surface)',
                     borderColor: isRight

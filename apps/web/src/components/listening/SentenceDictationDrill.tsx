@@ -133,11 +133,11 @@ export const SentenceDictationDrill: React.FC<SentenceDictationDrillProps> = ({
                   setLevel(lv);
                   setIdx(0);
                 }}
-                className="rounded-lg border px-2.5 py-1 text-xs font-semibold"
+                className="studio-press rounded-lg border px-2.5 py-1 text-xs font-semibold cursor-pointer"
                 style={{
                   backgroundColor: active ? 'var(--theme-accent)' : 'var(--theme-surface-subtle)',
                   borderColor: active ? 'var(--theme-accent)' : 'var(--theme-border)',
-                  color: active ? '#FFFFFF' : 'var(--theme-ink)',
+                  color: active ? 'var(--theme-accent-ink)' : 'var(--theme-ink)',
                 }}
               >
                 {lv === 'all' ? 'Tất cả' : `Bậc ${lv}`}
@@ -174,8 +174,11 @@ export const SentenceDictationDrill: React.FC<SentenceDictationDrillProps> = ({
           <button
             type="button"
             onClick={() => handleListen(false)}
-            className="inline-flex items-center gap-1.5 rounded-xl px-4 py-2.5 text-sm font-bold text-white"
-            style={{ backgroundColor: 'var(--theme-accent)' }}
+            className="studio-press inline-flex items-center gap-1.5 rounded-xl px-4 py-2.5 text-sm font-bold cursor-pointer"
+            style={{
+              backgroundColor: 'var(--theme-accent)',
+              color: 'var(--theme-accent-ink)',
+            }}
           >
             <Volume2 size={16} />
             Nghe câu (1.0x)
@@ -222,9 +225,9 @@ export const SentenceDictationDrill: React.FC<SentenceDictationDrillProps> = ({
                 backgroundColor: 'var(--theme-surface-subtle)',
                 borderColor:
                   ok === true
-                    ? '#059669'
+                    ? 'var(--theme-success)'
                     : ok === false
-                      ? '#DC2626'
+                      ? 'var(--theme-danger)'
                       : 'var(--theme-border)',
               }}
             >
@@ -251,11 +254,11 @@ export const SentenceDictationDrill: React.FC<SentenceDictationDrillProps> = ({
                       type="button"
                       disabled={checked}
                       onClick={() => setSlotTone(sIdx, t)}
-                      className="rounded-lg border py-1.5 text-xs font-bold transition-colors"
+                      className="studio-press rounded-lg border py-1.5 text-xs font-bold cursor-pointer"
                       style={{
                         backgroundColor: active ? 'var(--theme-accent)' : 'var(--theme-surface)',
                         borderColor: active ? 'var(--theme-accent)' : 'var(--theme-border)',
-                        color: active ? '#FFFFFF' : 'var(--theme-ink)',
+                        color: active ? 'var(--theme-accent-ink)' : 'var(--theme-ink)',
                       }}
                     >
                       {t === 5 ? 'Nhẹ' : `T${t}`}
@@ -265,7 +268,7 @@ export const SentenceDictationDrill: React.FC<SentenceDictationDrillProps> = ({
               </div>
 
               {checked && !ok && (
-                <div className="mt-1.5 text-[11px] font-semibold" style={{ color: '#DC2626' }}>
+                <div className="mt-1.5 text-[11px] font-semibold" style={{ color: 'var(--theme-danger)' }}>
                   Đúng: {syl.marked} (T{syl.tone})
                   {sandhi[sIdx].surfaceTone !== syl.tone
                     ? ` • Đọc nối: ${sandhi[sIdx].markedSurface}`
@@ -284,8 +287,11 @@ export const SentenceDictationDrill: React.FC<SentenceDictationDrillProps> = ({
             type="button"
             disabled={!allFilled}
             onClick={handleCheck}
-            className="rounded-xl px-5 py-2.5 text-sm font-bold text-white disabled:opacity-45"
-            style={{ backgroundColor: 'var(--theme-accent)' }}
+            className="studio-press rounded-xl px-5 py-2.5 text-sm font-bold disabled:opacity-45 cursor-pointer"
+            style={{
+              backgroundColor: 'var(--theme-accent)',
+              color: 'var(--theme-accent-ink)',
+            }}
           >
             Kiểm tra đáp án
           </button>
@@ -295,7 +301,10 @@ export const SentenceDictationDrill: React.FC<SentenceDictationDrillProps> = ({
           className="animate-pop-in flex flex-wrap items-center justify-between gap-3 rounded-xl border p-3.5"
           style={{
             backgroundColor: 'var(--theme-surface-subtle)',
-            borderColor: correctSlotsCount === current.syllables.length ? '#059669' : 'var(--theme-accent)',
+            borderColor:
+              correctSlotsCount === current.syllables.length
+                ? 'var(--theme-success)'
+                : 'var(--theme-accent)',
           }}
         >
           <div className="space-y-1">
@@ -303,7 +312,10 @@ export const SentenceDictationDrill: React.FC<SentenceDictationDrillProps> = ({
               <CheckCircle2
                 size={16}
                 style={{
-                  color: correctSlotsCount === current.syllables.length ? '#059669' : 'var(--theme-accent)',
+                  color:
+                    correctSlotsCount === current.syllables.length
+                      ? 'var(--theme-success)'
+                      : 'var(--theme-accent)',
                 }}
               />
               <span>
@@ -320,8 +332,11 @@ export const SentenceDictationDrill: React.FC<SentenceDictationDrillProps> = ({
           <button
             type="button"
             onClick={handleNext}
-            className="inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-bold text-white"
-            style={{ backgroundColor: 'var(--theme-accent)' }}
+            className="studio-press inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-bold cursor-pointer"
+            style={{
+              backgroundColor: 'var(--theme-accent)',
+              color: 'var(--theme-accent-ink)',
+            }}
           >
             <RefreshCw size={13} />
             Câu tiếp theo

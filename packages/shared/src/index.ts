@@ -4,3 +4,6 @@ export * from './audio/index.js';
 export * from './grammar/index.js';
 export * from './dialogue/index.js';
 export * from './progress/index.js';
+export * from './analytics/index.js';
+export * from './roadmap30/index.js';
+export * from './resources/index.js';

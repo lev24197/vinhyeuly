@@ -1,6 +1,6 @@
 import { applyPerfModeToDocument, normalizePerfSetting } from './perfProfile';
 import { soundManager } from './sound';
-import { getLocalStorageSafe, HZS_STORAGE_KEYS } from './studyStorage';
+import { getLocalStorageSafe, HZS_STORAGE_KEYS, resolveScopedKey } from './studyStorage';
 import {
   applyHanziFontToDocument,
   applyThemeToDocument,
@@ -28,6 +28,8 @@ export const STUDY_BACKUP_KEYS = [
   HZS_STORAGE_KEYS.HAPTICS,
   HZS_STORAGE_KEYS.TTS_RATE,
   HZS_STORAGE_KEYS.PROGRESS,
+  HZS_STORAGE_KEYS.PLAN30,
+  HZS_STORAGE_KEYS.ANALYTICS,
   HZS_STORAGE_KEYS.WRITING_STATS,
   HZS_STORAGE_KEYS.TONE_STATS,
   HZS_STORAGE_KEYS.GRAMMAR_STATS,
@@ -44,6 +46,8 @@ const ALLOWED_BACKUP_KEY_SET = new Set<string>(STUDY_BACKUP_KEYS);
 
 const MERGEABLE_JSON_KEYS = new Set<string>([
   HZS_STORAGE_KEYS.PROGRESS,
+  HZS_STORAGE_KEYS.PLAN30,
+  HZS_STORAGE_KEYS.ANALYTICS,
   HZS_STORAGE_KEYS.WRITING_STATS,
   HZS_STORAGE_KEYS.TONE_STATS,
   HZS_STORAGE_KEYS.GRAMMAR_STATS,
@@ -60,6 +64,8 @@ const REFRESH_EVENTS_ON_RESTORE = [
   'hzs:perf-mode-change',
   'hzs:audio-settings-change',
   'hzs:progress-change',
+  'hzs:plan30-change',
+  'hzs:analytics-change',
 ] as const;
 
 export interface StudyBackupPayload {
@@ -105,6 +111,10 @@ function mergeJsonValues(existing: unknown, incoming: unknown): unknown {
         typeof item === 'string' || typeof item === 'number' || typeof item === 'boolean';
       if (isPrimitive) {
         if (!out.includes(item)) out.push(item);
+      } else if (isPlainObject(item) && typeof item.id === 'string') {
+        if (!out.some((existingItem) => isPlainObject(existingItem) && existingItem.id === item.id)) {
+          out.push(item);
+        }
       } else {
         out.push(item);
       }
@@ -145,7 +155,7 @@ export function exportStudyBackupJson(): string {
   if (storage) {
     for (const key of STUDY_BACKUP_KEYS) {
       try {
-        const value = storage.getItem(key);
+        const value = storage.getItem(resolveScopedKey(key));
         if (typeof value === 'string') {
           entries[key] = value;
         }
@@ -257,7 +267,7 @@ export function importStudyBackupJson(
     for (const key of STUDY_BACKUP_KEYS) {
       if (!(key in parsed.entries)) {
         try {
-          storage.removeItem(key);
+          storage.removeItem(resolveScopedKey(key));
         } catch {
           // ignore
         }
@@ -268,10 +278,11 @@ export function importStudyBackupJson(
   for (const [key, incomingValue] of Object.entries(parsed.entries)) {
     if (typeof incomingValue !== 'string') continue;
 
+    const scopedKey = resolveScopedKey(key);
     let finalValue = incomingValue;
     if (mode === 'merge' && MERGEABLE_JSON_KEYS.has(key)) {
       try {
-        const existingRaw = storage.getItem(key);
+        const existingRaw = storage.getItem(scopedKey);
         if (existingRaw) {
           const existingJson: unknown = JSON.parse(existingRaw);
           const incomingJson: unknown = JSON.parse(incomingValue);
@@ -284,7 +295,7 @@ export function importStudyBackupJson(
     }
 
     try {
-      storage.setItem(key, finalValue);
+      storage.setItem(scopedKey, finalValue);
       restoredKeys++;
     } catch {
       // Ignore single-key quota errors

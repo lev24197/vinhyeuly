@@ -61,7 +61,12 @@ export const ListeningLab: React.FC<ListeningLabProps> = ({
         </div>
 
         <div className="flex items-center gap-1.5 text-xs" style={{ color: 'var(--theme-muted-ink)' }}>
-          <Volume2 size={14} style={{ color: ttsStatus.hasChineseVoice ? '#059669' : '#D97706' }} />
+          <Volume2
+            size={14}
+            style={{
+              color: ttsStatus.hasChineseVoice ? 'var(--theme-success)' : 'var(--theme-warning)',
+            }}
+          />
           <span>
             {ttsStatus.hasChineseVoice
               ? `Giọng đọc: ${ttsStatus.voiceName ?? 'zh-CN'}`
@@ -86,11 +91,11 @@ export const ListeningLab: React.FC<ListeningLabProps> = ({
               key={tab.id}
               type="button"
               onClick={() => setActiveTab(tab.id)}
-              className="inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold transition-colors sm:text-sm"
+              className="studio-press inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold sm:text-sm cursor-pointer"
               style={{
                 backgroundColor: active ? 'var(--theme-accent)' : 'var(--theme-surface)',
                 borderColor: active ? 'var(--theme-accent)' : 'var(--theme-border)',
-                color: active ? '#FFFFFF' : 'var(--theme-ink)',
+                color: active ? 'var(--theme-accent-ink)' : 'var(--theme-ink)',
               }}
             >
               <Icon size={15} />

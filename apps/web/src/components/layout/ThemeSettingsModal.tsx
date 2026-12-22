@@ -35,6 +35,7 @@ import {
   type HanziFontStyle,
   type StudioThemeId,
 } from '../../utils/themes';
+import { PwaInstallButton } from './PwaInstallHint';
 
 export interface ThemeSettingsModalProps {
   open: boolean;
@@ -175,31 +176,37 @@ export function ThemeSettingsModal({
         role="dialog"
         aria-modal="true"
         aria-label="Cài đặt Giao diện, Âm thanh và Sao lưu"
-        className="studio-card w-full sm:max-w-xl max-h-[90dvh] overflow-y-auto rounded-t-3xl sm:rounded-3xl p-5 space-y-5 shadow-xl animate-pop-in"
+        className="studio-card-raised w-full sm:max-w-xl max-h-[90dvh] overflow-y-auto rounded-t-3xl sm:rounded-3xl p-5 space-y-5 animate-pop-in"
       >
         {/* Header */}
-        <div className="flex items-center justify-between gap-2 pb-2 border-b" style={{ borderColor: 'var(--theme-border)' }}>
-          <h2 className="text-base sm:text-lg font-extrabold flex items-center gap-2">
+        <div
+          className="flex items-center justify-between gap-2 pb-2.5 border-b"
+          style={{ borderColor: 'var(--theme-border)' }}
+        >
+          <h2 className="text-base sm:text-lg font-bold flex items-center gap-2">
             <Palette className="w-5 h-5" style={{ color: 'var(--theme-accent)' }} />
             Giao Diện, Chữ Hán &amp; Sao Lưu
           </h2>
-          <button
-            type="button"
-            onClick={onClose}
-            className="p-2 rounded-xl border cursor-pointer hover:opacity-80"
-            style={{
-              backgroundColor: 'var(--theme-surface-subtle)',
-              borderColor: 'var(--theme-border)',
-            }}
-            aria-label="Đóng bảng cài đặt"
-          >
-            <X className="w-4 h-4" />
-          </button>
+          <div className="flex items-center gap-2">
+            <PwaInstallButton />
+            <button
+              type="button"
+              onClick={onClose}
+              className="studio-press p-2 rounded-xl border cursor-pointer"
+              style={{
+                backgroundColor: 'var(--theme-surface-subtle)',
+                borderColor: 'var(--theme-border)',
+              }}
+              aria-label="Đóng bảng cài đặt"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
         </div>
 
         {/* 3 WCAG AAA Themes */}
         <section className="space-y-2.5">
-          <div className="text-xs font-extrabold uppercase tracking-wider" style={{ color: 'var(--theme-muted-ink)' }}>
+          <div className="text-xs font-bold uppercase tracking-wider" style={{ color: 'var(--theme-muted-ink)' }}>
             Chủ đề Studio (Chuẩn tương phản WCAG AAA · Zero-Blur 60fps)
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
@@ -210,7 +217,7 @@ export function ThemeSettingsModal({
                   key={t.id}
                   type="button"
                   onClick={() => handleSelectTheme(t.id)}
-                  className="rounded-2xl p-3 text-left border-2 transition cursor-pointer space-y-2"
+                  className="studio-press rounded-2xl p-3 text-left border-2 cursor-pointer space-y-2"
                   style={{
                     backgroundColor: t.bg,
                     borderColor: selected ? t.accent : t.border,
@@ -218,11 +225,11 @@ export function ThemeSettingsModal({
                   }}
                 >
                   <div className="flex items-center justify-between gap-1">
-                    <span className="text-xs font-extrabold">{t.name}</span>
+                    <span className="text-xs font-bold">{t.name}</span>
                     {selected && (
                       <span
                         className="w-5 h-5 rounded-full flex items-center justify-center"
-                        style={{ backgroundColor: t.accent, color: '#FFFFFF' }}
+                        style={{ backgroundColor: t.accent, color: t.accentInk }}
                       >
                         <Check className="w-3 h-3" />
                       </span>
@@ -245,7 +252,7 @@ export function ThemeSettingsModal({
         {/* Hanzi Typography & Tone Color Toggle */}
         <section className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div className="studio-card-subtle rounded-2xl p-3.5 space-y-2.5">
-            <div className="text-xs font-extrabold flex items-center gap-1.5">
+            <div className="text-xs font-bold flex items-center gap-1.5">
               <Type className="w-4 h-4" style={{ color: 'var(--theme-accent)' }} />
               Kiểu chữ Hán hiển thị
             </div>
@@ -253,42 +260,42 @@ export function ThemeSettingsModal({
               <button
                 type="button"
                 onClick={() => handleSelectFont('kaiti')}
-                className="rounded-xl p-2 border text-center cursor-pointer"
+                className="studio-press rounded-xl p-2 border text-center cursor-pointer"
                 style={{
                   backgroundColor: hanziFont === 'kaiti' ? 'var(--theme-accent-soft)' : 'var(--theme-surface)',
                   borderColor: hanziFont === 'kaiti' ? 'var(--theme-accent)' : 'var(--theme-border)',
                 }}
               >
                 <div className="font-hanzi-kaiti text-lg font-bold">永好</div>
-                <div className="text-[11px] font-bold mt-0.5">Chữ Khải</div>
+                <div className="text-[11px] font-semibold mt-0.5">Chữ Khải</div>
               </button>
               <button
                 type="button"
                 onClick={() => handleSelectFont('sans')}
-                className="rounded-xl p-2 border text-center cursor-pointer"
+                className="studio-press rounded-xl p-2 border text-center cursor-pointer"
                 style={{
                   backgroundColor: hanziFont === 'sans' ? 'var(--theme-accent-soft)' : 'var(--theme-surface)',
                   borderColor: hanziFont === 'sans' ? 'var(--theme-accent)' : 'var(--theme-border)',
                 }}
               >
                 <div className="font-hanzi-sans text-lg font-bold">永好</div>
-                <div className="text-[11px] font-bold mt-0.5">Chữ In</div>
+                <div className="text-[11px] font-semibold mt-0.5">Chữ In</div>
               </button>
             </div>
           </div>
 
           <div className="studio-card-subtle rounded-2xl p-3.5 space-y-2.5">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-extrabold">Màu 4 thanh điệu</span>
+              <span className="text-xs font-bold">Màu 4 thanh điệu</span>
               <button
                 type="button"
                 onClick={handleToggleToneColors}
                 style={{
                   backgroundColor: toneColors ? 'var(--theme-accent)' : 'var(--theme-surface)',
-                  color: toneColors ? '#FFFFFF' : 'var(--theme-muted-ink)',
-                  borderColor: 'var(--theme-border)',
+                  color: toneColors ? 'var(--theme-accent-ink)' : 'var(--theme-muted-ink)',
+                  borderColor: toneColors ? 'var(--theme-accent)' : 'var(--theme-border)',
                 }}
-                className="px-3 py-1 rounded-lg text-xs font-bold border cursor-pointer"
+                className="studio-press px-3 py-1 rounded-lg text-xs font-bold border cursor-pointer"
               >
                 {toneColors ? 'Đang Bật' : 'Đang Tắt'}
               </button>
@@ -308,7 +315,7 @@ export function ThemeSettingsModal({
         {/* Audio SFX & Haptics */}
         <section className="studio-card-subtle rounded-2xl p-3.5 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="text-xs font-extrabold flex items-center gap-1.5">
+            <div className="text-xs font-bold flex items-center gap-1.5">
               {soundEnabled ? (
                 <Volume2 className="w-4 h-4" style={{ color: 'var(--theme-accent)' }} />
               ) : (
@@ -325,10 +332,11 @@ export function ThemeSettingsModal({
                   setSoundEnabled(next);
                   if (next) soundManager.playStrokeSnap();
                 }}
-                className="px-3 py-1 rounded-lg text-xs font-bold border cursor-pointer"
+                className="studio-press px-3 py-1 rounded-lg text-xs font-semibold border cursor-pointer"
                 style={{
                   backgroundColor: soundEnabled ? 'var(--theme-accent-soft)' : 'var(--theme-surface)',
                   borderColor: soundEnabled ? 'var(--theme-accent)' : 'var(--theme-border)',
+                  color: soundEnabled ? 'var(--theme-accent)' : 'var(--theme-ink)',
                 }}
               >
                 SFX: {soundEnabled ? 'Bật' : 'Tắt'}
@@ -340,10 +348,11 @@ export function ThemeSettingsModal({
                   setHapticsEnabled(next);
                   setHaptics(next);
                 }}
-                className="px-3 py-1 rounded-lg text-xs font-bold border cursor-pointer"
+                className="studio-press px-3 py-1 rounded-lg text-xs font-semibold border cursor-pointer"
                 style={{
                   backgroundColor: haptics ? 'var(--theme-accent-soft)' : 'var(--theme-surface)',
                   borderColor: haptics ? 'var(--theme-accent)' : 'var(--theme-border)',
+                  color: haptics ? 'var(--theme-accent)' : 'var(--theme-ink)',
                 }}
               >
                 Rung: {haptics ? 'Bật' : 'Tắt'}
@@ -352,7 +361,7 @@ export function ThemeSettingsModal({
           </div>
 
           <div className="flex items-center gap-3">
-            <label htmlFor="hzs-sfx-volume" className="text-xs font-semibold shrink-0">
+            <label htmlFor="hzs-sfx-volume" className="tabular-nums text-xs font-semibold shrink-0">
               Âm lượng: {sfxVol}%
             </label>
             <input
@@ -375,9 +384,9 @@ export function ThemeSettingsModal({
         {/* 1-Click JSON Backup & Restore */}
         <section className="studio-card-subtle rounded-2xl p-3.5 space-y-3">
           <div>
-            <div className="text-xs font-extrabold">Sao lưu &amp; Khôi phục tiến độ (JSON)</div>
+            <div className="text-xs font-bold">Sao lưu &amp; Khôi phục tiến độ (JSON)</div>
             <p className="text-[11px] mt-0.5" style={{ color: 'var(--theme-muted-ink)' }}>
-              100% lưu cục bộ trên máy bạn — xuất file JSON để chuyển sang iPhone hoặc máy tính khác không cần tài khoản.
+              Bao gồm tiến độ 5 kỹ năng, Lộ trình 30 ngày, phân tích &amp; cài đặt — lưu cục bộ hoặc chuyển sang thiết bị khác.
             </p>
           </div>
 
@@ -385,8 +394,11 @@ export function ThemeSettingsModal({
             <button
               type="button"
               onClick={handleDownloadBackup}
-              style={{ backgroundColor: 'var(--theme-accent)', color: '#FFFFFF' }}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold cursor-pointer"
+              style={{
+                backgroundColor: 'var(--theme-accent)',
+                color: 'var(--theme-accent-ink)',
+              }}
+              className="studio-press inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold cursor-pointer"
             >
               <Download className="w-3.5 h-3.5" />
               Tải file .json
@@ -394,7 +406,7 @@ export function ThemeSettingsModal({
             <button
               type="button"
               onClick={() => void handleCopyBackup()}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold border cursor-pointer"
+              className="studio-press inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold border cursor-pointer"
               style={{
                 backgroundColor: 'var(--theme-surface)',
                 borderColor: 'var(--theme-border)',
@@ -406,7 +418,7 @@ export function ThemeSettingsModal({
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold border cursor-pointer"
+              className="studio-press inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold border cursor-pointer"
               style={{
                 backgroundColor: 'var(--theme-surface)',
                 borderColor: 'var(--theme-border)',
@@ -426,7 +438,7 @@ export function ThemeSettingsModal({
 
           {/* Merge vs Replace Mode */}
           <div className="flex flex-wrap items-center gap-2 text-xs">
-            <span className="font-bold" style={{ color: 'var(--theme-muted-ink)' }}>
+            <span className="font-semibold" style={{ color: 'var(--theme-muted-ink)' }}>
               Chế độ nhập:
             </span>
             {(
@@ -439,7 +451,7 @@ export function ThemeSettingsModal({
                 key={m.id}
                 type="button"
                 onClick={() => setImportMode(m.id)}
-                className="px-2.5 py-1 rounded-lg font-bold border cursor-pointer"
+                className="studio-press px-2.5 py-1 rounded-lg font-semibold border cursor-pointer"
                 style={{
                   backgroundColor: importMode === m.id ? 'var(--theme-accent-soft)' : 'var(--theme-surface)',
                   borderColor: importMode === m.id ? 'var(--theme-accent)' : 'var(--theme-border)',
@@ -457,7 +469,7 @@ export function ThemeSettingsModal({
               value={pasteJson}
               onChange={(e) => setPasteJson(e.target.value)}
               placeholder="Hoặc dán trực tiếp chuỗi JSON sao lưu vào đây..."
-              className="flex-1 rounded-xl p-2 text-xs font-mono border outline-none"
+              className="flex-1 rounded-xl p-2 text-xs font-mono border"
               style={{
                 backgroundColor: 'var(--theme-surface)',
                 borderColor: 'var(--theme-border)',
@@ -468,7 +480,7 @@ export function ThemeSettingsModal({
               type="button"
               disabled={!pasteJson.trim()}
               onClick={() => applyImportRaw(pasteJson)}
-              className="px-3 py-2 rounded-xl text-xs font-bold border cursor-pointer disabled:opacity-40"
+              className="studio-press px-3 py-2 rounded-xl text-xs font-bold border cursor-pointer disabled:opacity-40"
               style={{
                 backgroundColor: 'var(--theme-surface)',
                 borderColor: 'var(--theme-accent)',
@@ -483,9 +495,11 @@ export function ThemeSettingsModal({
             <div
               className="rounded-xl px-3 py-2 text-xs font-semibold border"
               style={{
-                backgroundColor: 'var(--theme-surface)',
-                borderColor: backupNotice.ok ? 'var(--tone-3)' : 'var(--tone-1)',
-                color: backupNotice.ok ? 'var(--tone-3)' : 'var(--tone-1)',
+                backgroundColor: backupNotice.ok
+                  ? 'var(--theme-success-soft)'
+                  : 'var(--theme-danger-soft)',
+                borderColor: backupNotice.ok ? 'var(--theme-success)' : 'var(--theme-danger)',
+                color: backupNotice.ok ? 'var(--theme-success)' : 'var(--theme-danger)',
               }}
             >
               {backupNotice.text}

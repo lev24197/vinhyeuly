@@ -98,8 +98,11 @@ export const AnkiCompanionBar: React.FC<AnkiCompanionBarProps> = ({
         <div className="flex items-center gap-2 shrink-0">
           <button
             type="submit"
-            className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl font-semibold text-xs text-white cursor-pointer"
-            style={{ backgroundColor: 'var(--theme-accent)' }}
+            className="studio-press flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl font-bold text-xs cursor-pointer"
+            style={{
+              backgroundColor: 'var(--theme-accent)',
+              color: 'var(--theme-accent-ink)',
+            }}
           >
             <Plus className="w-3.5 h-3.5" />
             <span>Luyện ngay</span>
@@ -148,7 +151,7 @@ export const AnkiCompanionBar: React.FC<AnkiCompanionBarProps> = ({
                 style={{
                   backgroundColor: isCurrent ? 'var(--theme-accent)' : 'var(--theme-surface-subtle)',
                   borderColor: isCurrent ? 'var(--theme-accent)' : 'var(--theme-border)',
-                  color: isCurrent ? '#ffffff' : 'var(--theme-ink)',
+                  color: isCurrent ? 'var(--theme-accent-ink)' : 'var(--theme-ink)',
                 }}
               >
                 {ch}
@@ -205,8 +208,8 @@ export const AnkiCompanionBar: React.FC<AnkiCompanionBarProps> = ({
                     </span>
                     {typeof best === 'number' && (
                       <span
-                        className="text-[10px] font-bold"
-                        style={{ color: best >= 80 ? '#15803d' : 'var(--theme-muted-ink)' }}
+                        className="tabular-nums text-[11px] font-bold"
+                        style={{ color: best >= 80 ? 'var(--theme-success)' : 'var(--theme-muted-ink)' }}
                       >
                         {best}%
                       </span>

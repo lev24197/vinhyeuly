@@ -39,9 +39,9 @@ type PairKey = `${1 | 2 | 3 | 4}-${1 | 2 | 3 | 4}`;
 
 function cellBgForScore(score: number | undefined): string {
   if (score === undefined) return 'var(--theme-surface-subtle)';
-  if (score >= 85) return 'rgba(5, 150, 105, 0.18)';
-  if (score >= 68) return 'rgba(217, 119, 6, 0.18)';
-  return 'rgba(220, 38, 38, 0.15)';
+  if (score >= 85) return 'var(--theme-success-soft)';
+  if (score >= 68) return 'var(--theme-warning-soft)';
+  return 'var(--theme-danger-soft)';
 }
 
 export const TonePairMatrix: React.FC<TonePairMatrixProps> = ({
@@ -129,7 +129,8 @@ export const TonePairMatrix: React.FC<TonePairMatrixProps> = ({
         pairKey: selectedKey,
         score: res.overallScore,
       });
-      if (res.overallScore >= 80) soundManager.playCorrect();
+      if (res.overallScore >= 85) soundManager.playSealStamp();
+      else if (res.overallScore >= 80) soundManager.playCorrect();
       else soundManager.playWrong();
     }
   };
@@ -221,15 +222,15 @@ export const TonePairMatrix: React.FC<TonePairMatrixProps> = ({
                       setLivePoints([]);
                       setRecordedBuffer(null);
                     }}
-                    className="flex flex-col items-center justify-center rounded-xl border py-2 transition-colors"
+                    className="studio-press flex flex-col items-center justify-center rounded-xl border py-2 cursor-pointer"
                     style={{
                       backgroundColor: active ? 'var(--theme-accent)' : cellBgForScore(best),
                       borderColor: active ? 'var(--theme-accent)' : 'var(--theme-border)',
-                      color: active ? '#FFFFFF' : 'var(--theme-ink)',
+                      color: active ? 'var(--theme-accent-ink)' : 'var(--theme-ink)',
                     }}
                   >
-                    <span className="text-xs font-bold">{key}</span>
-                    <span className="text-[10px] opacity-85">
+                    <span className="tabular-nums text-xs font-bold">{key}</span>
+                    <span className="tabular-nums text-[11px] opacity-90">
                       {best !== undefined ? `${best}%` : '—'}
                     </span>
                   </button>
@@ -285,45 +286,45 @@ export const TonePairMatrix: React.FC<TonePairMatrixProps> = ({
         </div>
 
         {/* Listen Controls */}
-        <div className="mt-3 flex flex-wrap gap-2">
+        <div className="mt-3 grid grid-cols-3 gap-1.5 sm:flex sm:flex-wrap sm:gap-2">
           <button
             type="button"
             onClick={() => handleListen(false)}
-            className="inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold"
+            className="studio-press inline-flex items-center justify-center gap-1 rounded-xl border px-2.5 py-1.5 text-xs font-semibold cursor-pointer"
             style={{
               backgroundColor: 'var(--theme-surface-subtle)',
               borderColor: 'var(--theme-border)',
               color: 'var(--theme-ink)',
             }}
           >
-            <Volume2 size={14} />
-            Nghe 1.0x
+            <Volume2 size={14} className="shrink-0" />
+            <span className="truncate">Nghe 1.0x</span>
           </button>
           <button
             type="button"
             onClick={() => handleListen(true)}
-            className="inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold"
+            className="studio-press inline-flex items-center justify-center gap-1 rounded-xl border px-2.5 py-1.5 text-xs font-semibold cursor-pointer"
             style={{
               backgroundColor: 'var(--theme-surface-subtle)',
               borderColor: 'var(--theme-border)',
               color: 'var(--theme-ink)',
             }}
           >
-            <Volume2 size={14} />
-            Chậm 0.65x
+            <Volume2 size={14} className="shrink-0" />
+            <span className="truncate">Chậm 0.65x</span>
           </button>
           <button
             type="button"
             onClick={handleListenPure}
-            className="inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold"
+            className="studio-press inline-flex items-center justify-center gap-1 rounded-xl border px-2.5 py-1.5 text-xs font-semibold cursor-pointer"
             style={{
               backgroundColor: 'var(--theme-surface-subtle)',
               borderColor: 'var(--theme-border)',
               color: 'var(--theme-ink)',
             }}
           >
-            <Waves size={14} />
-            Đường cao độ thuần
+            <Waves size={14} className="shrink-0" />
+            <span className="truncate">Cao độ thuần</span>
           </button>
         </div>
 
@@ -344,8 +345,11 @@ export const TonePairMatrix: React.FC<TonePairMatrixProps> = ({
           <button
             type="button"
             onClick={() => void handleToggleRecord()}
-            className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold text-white sm:flex-none"
-            style={{ backgroundColor: isRecording ? '#DC2626' : 'var(--theme-accent)' }}
+            className="studio-press inline-flex flex-1 items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold sm:flex-none cursor-pointer"
+            style={{
+              backgroundColor: isRecording ? 'var(--theme-seal-bg)' : 'var(--theme-accent)',
+              color: isRecording ? 'var(--theme-seal-ink)' : 'var(--theme-accent-ink)',
+            }}
           >
             {isRecording ? <Square size={15} /> : <Mic size={15} />}
             {isRecording ? 'Dừng & Chấm cặp thanh %' : 'Ghi âm 2 âm tiết'}
@@ -377,7 +381,7 @@ export const TonePairMatrix: React.FC<TonePairMatrixProps> = ({
         </div>
 
         {errorMsg && (
-          <div className="mt-2.5 text-xs font-medium" style={{ color: '#DC2626' }}>
+          <div className="mt-2.5 text-xs font-medium" style={{ color: 'var(--theme-danger)' }}>
             {errorMsg}
           </div>
         )}
@@ -387,21 +391,40 @@ export const TonePairMatrix: React.FC<TonePairMatrixProps> = ({
             className="animate-pop-in mt-3.5 rounded-xl border p-3.5"
             style={{
               backgroundColor: 'var(--theme-surface-subtle)',
-              borderColor: pairResult.overallScore >= 80 ? '#059669' : 'var(--theme-border)',
+              borderColor: pairResult.overallScore >= 80 ? 'var(--theme-success)' : 'var(--theme-border)',
             }}
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="text-sm font-bold" style={{ color: 'var(--theme-ink)' }}>
-                Điểm cặp {selectedKey}:{' '}
-                <span style={{ color: pairResult.overallScore >= 80 ? '#059669' : 'var(--theme-accent)' }}>
-                  {pairResult.overallScore}% (Hạng {pairResult.grade})
-                </span>
+              <div className="flex items-center gap-2.5">
+                {pairResult.overallScore >= 85 && (
+                  <div
+                    className="studio-seal animate-seal-stamp w-10 h-10 rounded-lg flex items-center justify-center font-hanzi text-lg font-bold shrink-0 select-none"
+                    aria-label={pairResult.overallScore >= 90 ? 'Triện son hạng Ưu' : 'Triện son hạng Lương'}
+                  >
+                    {pairResult.overallScore >= 90 ? '優' : '良'}
+                  </div>
+                )}
+                <div>
+                  <div className="tabular-nums text-sm font-bold" style={{ color: 'var(--theme-ink)' }}>
+                    Điểm cặp {selectedKey}:{' '}
+                    <span
+                      style={{
+                        color:
+                          pairResult.overallScore >= 80
+                            ? 'var(--theme-success)'
+                            : 'var(--theme-accent)',
+                      }}
+                    >
+                      {pairResult.overallScore}% (Hạng {pairResult.grade})
+                    </span>
+                  </div>
+                  {pairResult.sandhiLabelVi && (
+                    <span className="text-xs font-medium" style={{ color: 'var(--theme-accent)' }}>
+                      {pairResult.sandhiLabelVi}
+                    </span>
+                  )}
+                </div>
               </div>
-              {pairResult.sandhiLabelVi && (
-                <span className="text-xs font-medium" style={{ color: 'var(--theme-accent)' }}>
-                  {pairResult.sandhiLabelVi}
-                </span>
-              )}
             </div>
 
             <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
@@ -418,7 +441,12 @@ export const TonePairMatrix: React.FC<TonePairMatrixProps> = ({
                     <span style={{ color: 'var(--theme-ink)' }}>
                       Âm {i + 1}: {sandhi[i].markedSurface}
                     </span>
-                    <span style={{ color: sRes.score >= 80 ? '#059669' : 'var(--theme-accent)' }}>
+                    <span
+                      className="tabular-nums"
+                      style={{
+                        color: sRes.score >= 80 ? 'var(--theme-success)' : 'var(--theme-accent)',
+                      }}
+                    >
                       {sRes.score}%
                     </span>
                   </div>

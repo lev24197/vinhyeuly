@@ -142,11 +142,11 @@ export const PinyinMatrix: React.FC<PinyinMatrixProps> = ({
                     setQuery('');
                     setActiveGroup(tab.key);
                   }}
-                  className="rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition-colors"
+                  className="studio-press rounded-lg border px-2.5 py-1.5 text-xs font-semibold cursor-pointer"
                   style={{
                     backgroundColor: active ? 'var(--theme-accent)' : 'var(--theme-surface-subtle)',
                     borderColor: active ? 'var(--theme-accent)' : 'var(--theme-border)',
-                    color: active ? '#FFFFFF' : 'var(--theme-ink)',
+                    color: active ? 'var(--theme-accent-ink)' : 'var(--theme-ink)',
                   }}
                 >
                   {tab.label}
@@ -241,13 +241,13 @@ export const PinyinMatrix: React.FC<PinyinMatrixProps> = ({
                           setSelected(item);
                           handlePlayTone(item, 1, slowMode);
                         }}
-                        className="rounded-lg border px-1.5 py-2 text-center text-xs font-semibold transition-colors sm:text-sm"
+                        className="studio-press rounded-lg border px-1.5 py-2 text-center text-xs font-semibold sm:text-sm cursor-pointer"
                         style={{
                           backgroundColor: isSelected
                             ? 'var(--theme-accent)'
                             : 'var(--theme-surface-subtle)',
                           borderColor: isSelected ? 'var(--theme-accent)' : 'var(--theme-border)',
-                          color: isSelected ? '#FFFFFF' : 'var(--theme-ink)',
+                          color: isSelected ? 'var(--theme-accent-ink)' : 'var(--theme-ink)',
                         }}
                       >
                         {item.syllable}
@@ -432,8 +432,11 @@ export const PinyinMatrix: React.FC<PinyinMatrixProps> = ({
                   <button
                     type="button"
                     onClick={() => onPracticeInToneLab(selected.syllable, activeTone)}
-                    className="flex-1 rounded-xl px-3 py-2 text-xs font-semibold text-white"
-                    style={{ backgroundColor: 'var(--theme-accent)' }}
+                    className="studio-press flex-1 rounded-xl px-3 py-2 text-xs font-bold cursor-pointer"
+                    style={{
+                      backgroundColor: 'var(--theme-accent)',
+                      color: 'var(--theme-accent-ink)',
+                    }}
                   >
                     Chấm thanh điệu % cho "{applyToneMark(selected.syllable, activeTone)}"
                   </button>

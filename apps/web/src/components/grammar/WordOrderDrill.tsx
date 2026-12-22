@@ -71,7 +71,7 @@ export function WordOrderDrill({
     .join('');
 
   return (
-    <div className="studio-card rounded-2xl p-4 space-y-3.5">
+    <div className="studio-card rounded-2xl p-4 [@media(max-height:500px)]:p-3 space-y-3.5 [@media(max-height:500px)]:space-y-2">
       <div className="flex items-start justify-between gap-2">
         <div>
           <span
@@ -116,7 +116,7 @@ export function WordOrderDrill({
 
       {/* Answer Drop Slot */}
       <div
-        className="min-h-[76px] rounded-xl p-2.5 border-2 border-dashed flex flex-wrap items-center gap-2"
+        className="min-h-[76px] [@media(max-height:500px)]:min-h-[52px] rounded-xl p-2.5 [@media(max-height:500px)]:p-2 border-2 border-dashed flex flex-wrap items-center gap-2"
         style={{
           borderColor: result
             ? result.correct
@@ -158,7 +158,7 @@ export function WordOrderDrill({
             key={tile.id}
             type="button"
             onClick={() => handleAddTile(tile.id)}
-            className="studio-card rounded-xl px-3 py-1.5 text-left hover:brightness-98 active:scale-95 transition cursor-pointer"
+            className="studio-card studio-press rounded-xl px-3 py-1.5 text-left cursor-pointer"
           >
             <div className="font-hanzi text-base font-bold leading-tight">{tile.hanzi}</div>
             <div className="text-[11px] font-medium" style={{ color: 'var(--theme-accent)' }}>
@@ -182,9 +182,12 @@ export function WordOrderDrill({
               selectedIds.length === item.tiles.length
                 ? 'var(--theme-accent)'
                 : 'var(--theme-surface-subtle)',
-            color: selectedIds.length === item.tiles.length ? '#FFFFFF' : 'var(--theme-muted-ink)',
+            color:
+              selectedIds.length === item.tiles.length
+                ? 'var(--theme-accent-ink)'
+                : 'var(--theme-muted-ink)',
           }}
-          className="px-4 py-2 rounded-xl text-xs font-bold transition cursor-pointer disabled:cursor-not-allowed"
+          className="studio-press px-4 py-2 rounded-xl text-xs font-bold cursor-pointer disabled:cursor-not-allowed"
         >
           Kiểm tra câu
         </button>

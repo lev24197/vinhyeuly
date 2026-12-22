@@ -180,8 +180,11 @@ export const EightStrokesTab: React.FC<EightStrokesTabProps> = ({ onPracticeChar
         <button
           type="button"
           onClick={() => onPracticeChar('永')}
-          className="shrink-0 inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl font-semibold text-xs text-white cursor-pointer"
-          style={{ backgroundColor: 'var(--theme-accent)' }}
+          className="studio-press shrink-0 inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl font-bold text-xs cursor-pointer"
+          style={{
+            backgroundColor: 'var(--theme-accent)',
+            color: 'var(--theme-accent-ink)',
+          }}
         >
           <PenTool className="w-4 h-4" />
           <span>Tập viết chữ 永</span>
@@ -207,7 +210,7 @@ export const EightStrokesTab: React.FC<EightStrokesTabProps> = ({ onPracticeChar
               style={{
                 backgroundColor: active ? 'var(--theme-accent)' : 'var(--theme-surface)',
                 borderColor: active ? 'var(--theme-accent)' : 'var(--theme-border)',
-                color: active ? '#ffffff' : 'var(--theme-ink)',
+                color: active ? 'var(--theme-accent-ink)' : 'var(--theme-ink)',
               }}
             >
               {label}

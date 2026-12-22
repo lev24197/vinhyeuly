@@ -353,7 +353,7 @@ export const StrokeAnimatorSvg: React.FC<StrokeAnimatorSvgProps> = ({
                           ? 'var(--theme-surface)'
                           : 'var(--theme-surface-subtle)'
                     }
-                    stroke={isCurrent ? '#ffffff' : 'var(--theme-border)'}
+                    stroke={isCurrent ? 'var(--theme-surface)' : 'var(--theme-border)'}
                     strokeWidth={isCurrent ? 5 : 3}
                     opacity={isCurrent ? 0.98 : isPast ? 0.85 : 0.7}
                   />
@@ -362,7 +362,7 @@ export const StrokeAnimatorSvg: React.FC<StrokeAnimatorSvgProps> = ({
                     dominantBaseline="central"
                     fontSize={isCurrent ? '28' : '21'}
                     fontWeight="700"
-                    fill={isCurrent ? '#ffffff' : 'var(--theme-ink)'}
+                    fill={isCurrent ? 'var(--theme-accent-ink)' : 'var(--theme-ink)'}
                   >
                     {idx + 1}
                   </text>
@@ -376,7 +376,7 @@ export const StrokeAnimatorSvg: React.FC<StrokeAnimatorSvgProps> = ({
               cy={activeDotPoint.y}
               r="22"
               fill="var(--theme-accent)"
-              stroke="#ffffff"
+              stroke="var(--theme-surface)"
               strokeWidth="6"
               opacity="0.92"
             />
@@ -417,8 +417,11 @@ export const StrokeAnimatorSvg: React.FC<StrokeAnimatorSvgProps> = ({
         <button
           type="button"
           onClick={handleTogglePlay}
-          className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl font-semibold text-sm text-white transition-transform active:scale-95 cursor-pointer"
-          style={{ backgroundColor: 'var(--theme-accent)' }}
+          className="studio-press inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl font-bold text-sm cursor-pointer"
+          style={{
+            backgroundColor: 'var(--theme-accent)',
+            color: 'var(--theme-accent-ink)',
+          }}
         >
           {isPlaying ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
           <span>{isPlaying ? 'Tạm dừng' : 'Xem bút thuận'}</span>

@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import type { ChaoPoint } from '@mandarin-studio/shared/audio';
 import { resolveCanvas2DDpr } from '../../utils/perfProfile';
+import { THEME_CHANGE_EVENT } from '../../utils/themes';
 
 export interface PitchCanvasProps {
   /** Single-syllable target curve (t ∈ [0,1], chao ∈ [1,5]) */
@@ -81,10 +82,13 @@ export const PitchCanvas: React.FC<PitchCanvasProps> = ({
       ctx.save();
       ctx.scale(dpr, dpr);
 
-      const bg = resolveCssVar('--theme-surface-subtle', '#F5EFE3');
-      const border = resolveCssVar('--theme-border', '#E5DACB');
-      const mutedInk = resolveCssVar('--theme-muted-ink', '#57534E');
-      const accent = resolveCssVar('--theme-accent', '#B91C1C');
+      const bg = resolveCssVar('--theme-surface-subtle', '#F0E8D8');
+      const border = resolveCssVar('--theme-border', '#E2D6C3');
+      const mutedInk = resolveCssVar('--theme-muted-ink', '#524B44');
+      const accent = resolveCssVar('--theme-accent', '#A81B1B');
+      const successColor = resolveCssVar('--theme-success', '#0B5D43');
+      const warningColor = resolveCssVar('--theme-warning', '#9A4B06');
+      const dangerColor = resolveCssVar('--theme-danger', '#A81B1B');
 
       ctx.clearRect(0, 0, cssW, cssH);
       ctx.fillStyle = bg;
@@ -219,9 +223,9 @@ export const PitchCanvas: React.FC<PitchCanvasProps> = ({
           let strokeColor = accent;
           if (targetChao !== null) {
             const dist = Math.abs(cur.chao - targetChao);
-            if (dist <= 0.65) strokeColor = '#059669';
-            else if (dist <= 1.25) strokeColor = '#D97706';
-            else strokeColor = '#DC2626';
+            if (dist <= 0.65) strokeColor = successColor;
+            else if (dist <= 1.25) strokeColor = warningColor;
+            else strokeColor = dangerColor;
           }
 
           ctx.beginPath();
@@ -239,11 +243,6 @@ export const PitchCanvas: React.FC<PitchCanvasProps> = ({
         ctx.arc(lx, ly, 4.5, 0, Math.PI * 2);
         ctx.fillStyle = accent;
         ctx.fill();
-      } else if (!isRecording) {
-        ctx.fillStyle = mutedInk;
-        ctx.font = '500 12px system-ui, -apple-system, sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillText('Bấm Ghi âm và nói để vẽ đường cao độ giọng bạn', padLeft + plotW / 2, padTop + plotH / 2);
       }
 
       // Subtle top-right live mic meter bar while recording
@@ -255,7 +254,7 @@ export const PitchCanvas: React.FC<PitchCanvasProps> = ({
         ctx.fillStyle = border;
         ctx.fillRect(bx, by, barW, barH);
         const fillW = Math.min(barW, Math.max(4, liveLevel * 420));
-        ctx.fillStyle = '#059669';
+        ctx.fillStyle = successColor;
         ctx.fillRect(bx, by, fillW, barH);
       }
 
@@ -275,14 +274,27 @@ export const PitchCanvas: React.FC<PitchCanvasProps> = ({
       ro.observe(container);
     }
 
+    if (typeof window !== 'undefined') {
+      window.addEventListener(THEME_CHANGE_EVENT, scheduleDraw);
+    }
+
     return () => {
       if (ro) ro.disconnect();
+      if (typeof window !== 'undefined') {
+        window.removeEventListener(THEME_CHANGE_EVENT, scheduleDraw);
+      }
       if (rafRef.current !== null) {
         window.cancelAnimationFrame(rafRef.current);
         rafRef.current = null;
       }
     };
   }, [targetCurve, pairTargetCurves, userPoints, liveLevel, isRecording, height, leftLabel, rightLabel]);
+
+  const captionText = isRecording
+    ? 'Đang thu giọng trực tiếp — giữ đều luồng hơi theo dải cao độ mục tiêu...'
+    : userPoints.length >= 2
+      ? 'Đường xanh lá: khớp chuẩn Chao 1–5 · Cam/Đỏ: lệch cao độ cần chỉnh'
+      : 'Bấm Ghi âm và nói để vẽ đường cao độ giọng bạn (không che đường mẫu)';
 
   return (
     <div
@@ -295,6 +307,17 @@ export const PitchCanvas: React.FC<PitchCanvasProps> = ({
         style={{ width: '100%', height: `${height}px`, display: 'block' }}
         aria-label="Biểu đồ đường cao độ thanh điệu Chao 1 đến 5"
       />
+      <div
+        className="px-3 py-1.5 border-t text-[11px] font-medium flex items-center justify-between gap-2"
+        style={{
+          backgroundColor: 'var(--theme-surface)',
+          borderColor: 'var(--theme-border)',
+          color: isRecording ? 'var(--theme-accent)' : 'var(--theme-muted-ink)',
+        }}
+      >
+        <span>{captionText}</span>
+        <span className="tabular-nums shrink-0 font-semibold">Thang Chao 1–5</span>
+      </div>
     </div>
   );
 };

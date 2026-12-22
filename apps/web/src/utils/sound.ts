@@ -26,12 +26,14 @@ function dispatchAudioSettingsChange(): void {
   }
 }
 
-export function triggerHaptic(kind: 'light' | 'medium' | 'success'): void {
+export function triggerHaptic(kind: 'light' | 'medium' | 'success' | 'stamp'): void {
   if (!soundManager.getHapticsEnabled()) return;
   try {
     if (typeof navigator === 'undefined' || typeof navigator.vibrate !== 'function') return;
     if (kind === 'light') {
       navigator.vibrate(10);
+    } else if (kind === 'stamp') {
+      navigator.vibrate(15);
     } else if (kind === 'medium') {
       navigator.vibrate(22);
     } else {
@@ -240,6 +242,36 @@ class StudySoundManager {
     osc.start(now);
     osc.stop(now + 0.075);
     triggerHaptic('light');
+  }
+
+  /** Soft stone-and-paper chop seal stamp SFX when achieving >= 85% mastery or finishing a day */
+  playSealStamp(): void {
+    if (this.sfxVolume <= 0.001) return;
+    const ctx = this.getCtx();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+
+    // Warm muffled chop thud
+    const thudOsc = ctx.createOscillator();
+    const thudFilter = ctx.createBiquadFilter();
+    const thudGain = ctx.createGain();
+    thudOsc.type = 'triangle';
+    thudOsc.frequency.setValueAtTime(165, now);
+    thudOsc.frequency.exponentialRampToValueAtTime(64, now + 0.09);
+    thudFilter.type = 'lowpass';
+    thudFilter.frequency.setValueAtTime(420, now);
+    thudGain.gain.setValueAtTime(0.0001, now);
+    thudGain.gain.exponentialRampToValueAtTime(Math.max(0.0002, 0.14 * this.sfxVolume), now + 0.008);
+    thudGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.11);
+    thudOsc.connect(thudFilter);
+    thudFilter.connect(thudGain);
+    thudGain.connect(ctx.destination);
+    thudOsc.start(now);
+    thudOsc.stop(now + 0.12);
+
+    // Subtle cinnabar seal release chime
+    this.tone(783.99, 0.14, 'sine', 0.045, 0.045);
+    triggerHaptic('stamp');
   }
 
   /** Warm pentatonic harp arpeggio when a full Hanzi character or lesson drill finishes */

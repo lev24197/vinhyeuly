@@ -197,11 +197,11 @@ export const ToneIdDrill: React.FC<ToneIdDrillProps> = ({
                   setPickedSecond(null);
                   setPairChecked(false);
                 }}
-                className="rounded-xl border px-3 py-1.5 text-xs font-bold"
+                className="studio-press rounded-xl border px-3 py-1.5 text-xs font-bold cursor-pointer"
                 style={{
                   backgroundColor: active ? 'var(--theme-accent)' : 'var(--theme-surface-subtle)',
                   borderColor: active ? 'var(--theme-accent)' : 'var(--theme-border)',
-                  color: active ? '#FFFFFF' : 'var(--theme-ink)',
+                  color: active ? 'var(--theme-accent-ink)' : 'var(--theme-ink)',
                 }}
               >
                 {m.label}
@@ -239,8 +239,11 @@ export const ToneIdDrill: React.FC<ToneIdDrillProps> = ({
           <button
             type="button"
             onClick={() => handleListen(false, false)}
-            className="inline-flex items-center gap-1.5 rounded-xl px-4 py-2.5 text-sm font-bold text-white"
-            style={{ backgroundColor: 'var(--theme-accent)' }}
+            className="studio-press inline-flex items-center gap-1.5 rounded-xl px-4 py-2.5 text-sm font-bold cursor-pointer"
+            style={{
+              backgroundColor: 'var(--theme-accent)',
+              color: 'var(--theme-accent-ink)',
+            }}
           >
             <Volume2 size={16} />
             Nghe âm mẫu
@@ -284,11 +287,11 @@ export const ToneIdDrill: React.FC<ToneIdDrillProps> = ({
             let bg = 'var(--theme-surface-subtle)';
             if (pickedSingle !== null) {
               if (isRight) {
-                border = '#059669';
-                bg = 'rgba(5, 150, 105, 0.14)';
+                border = 'var(--theme-success)';
+                bg = 'var(--theme-success-soft)';
               } else if (isPicked) {
-                border = '#DC2626';
-                bg = 'rgba(220, 38, 38, 0.14)';
+                border = 'var(--theme-danger)';
+                bg = 'var(--theme-danger-soft)';
               }
             }
             return (
@@ -346,11 +349,11 @@ export const ToneIdDrill: React.FC<ToneIdDrillProps> = ({
                             if (pickedFirst !== null) handleCheckPair(pickedFirst, t);
                           }
                         }}
-                        className="rounded-lg border py-2 text-center text-xs font-bold transition-colors"
+                        className="studio-press rounded-lg border py-2 text-center text-xs font-bold cursor-pointer"
                         style={{
                           backgroundColor: active ? 'var(--theme-accent)' : 'var(--theme-surface)',
                           borderColor: active ? 'var(--theme-accent)' : 'var(--theme-border)',
-                          color: active ? '#FFFFFF' : 'var(--theme-ink)',
+                          color: active ? 'var(--theme-accent-ink)' : 'var(--theme-ink)',
                         }}
                       >
                         <div>T{t}</div>
@@ -373,15 +376,15 @@ export const ToneIdDrill: React.FC<ToneIdDrillProps> = ({
             backgroundColor: 'var(--theme-surface-subtle)',
             borderColor:
               (mode === 'single' ? pickedSingle === singlePrompt.tone : isPairCorrect)
-                ? '#059669'
-                : '#DC2626',
+                ? 'var(--theme-success)'
+                : 'var(--theme-danger)',
           }}
         >
           <div className="flex items-center gap-2 text-sm font-bold" style={{ color: 'var(--theme-ink)' }}>
             {(mode === 'single' ? pickedSingle === singlePrompt.tone : isPairCorrect) ? (
-              <CheckCircle2 size={18} style={{ color: '#059669' }} />
+              <CheckCircle2 size={18} style={{ color: 'var(--theme-success)' }} />
             ) : (
-              <XCircle size={18} style={{ color: '#DC2626' }} />
+              <XCircle size={18} style={{ color: 'var(--theme-danger)' }} />
             )}
             {mode === 'single' ? (
               <span>
@@ -405,8 +408,11 @@ export const ToneIdDrill: React.FC<ToneIdDrillProps> = ({
           <button
             type="button"
             onClick={handleNext}
-            className="inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-bold text-white"
-            style={{ backgroundColor: 'var(--theme-accent)' }}
+            className="studio-press inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-bold cursor-pointer"
+            style={{
+              backgroundColor: 'var(--theme-accent)',
+              color: 'var(--theme-accent-ink)',
+            }}
           >
             <RefreshCw size={13} />
             Câu tiếp theo

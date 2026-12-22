@@ -177,7 +177,7 @@ export function PinyinImeTrainer({
                   className="w-6 h-6 rounded-full text-xs font-extrabold flex items-center justify-center shrink-0"
                   style={{
                     backgroundColor: 'var(--theme-accent)',
-                    color: '#FFFFFF',
+                    color: 'var(--theme-accent-ink)',
                   }}
                 >
                   {rule.order}
@@ -359,7 +359,7 @@ export function PinyinImeTrainer({
                           key={cand.index}
                           type="button"
                           onClick={() => handleSelectCandidate(cand.index)}
-                          className="studio-card rounded-xl px-3 py-2 flex items-center gap-2 hover:brightness-98 active:scale-95 transition cursor-pointer"
+                          className="studio-card studio-press rounded-xl px-3 py-2 flex items-center gap-2 cursor-pointer"
                         >
                           <span
                             className="w-5 h-5 rounded-md text-xs font-extrabold flex items-center justify-center"
@@ -439,8 +439,11 @@ export function PinyinImeTrainer({
                 />
                 <button
                   type="submit"
-                  style={{ backgroundColor: 'var(--theme-accent)', color: '#FFFFFF' }}
-                  className="px-5 py-2.5 rounded-xl text-xs font-bold cursor-pointer"
+                  style={{
+                    backgroundColor: 'var(--theme-accent)',
+                    color: 'var(--theme-accent-ink)',
+                  }}
+                  className="studio-press px-5 py-2.5 rounded-xl text-xs font-bold cursor-pointer"
                 >
                   {result?.correct ? 'Câu tiếp →' : 'Kiểm tra'}
                 </button>
@@ -508,8 +511,11 @@ export function PinyinImeTrainer({
                 />
                 <button
                   type="submit"
-                  style={{ backgroundColor: 'var(--theme-accent)', color: '#FFFFFF' }}
-                  className="px-5 py-2.5 rounded-xl text-xs font-bold cursor-pointer"
+                  style={{
+                    backgroundColor: 'var(--theme-accent)',
+                    color: 'var(--theme-accent-ink)',
+                  }}
+                  className="studio-press px-5 py-2.5 rounded-xl text-xs font-bold cursor-pointer"
                 >
                   {result?.correct ? 'Câu tiếp →' : 'Kiểm tra'}
                 </button>
@@ -537,8 +543,11 @@ export function PinyinImeTrainer({
               <button
                 type="button"
                 onClick={handleNext}
-                style={{ backgroundColor: 'var(--theme-accent)', color: '#FFFFFF' }}
-                className="px-3.5 py-2 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer shrink-0"
+                style={{
+                  backgroundColor: 'var(--theme-accent)',
+                  color: 'var(--theme-accent-ink)',
+                }}
+                className="studio-press px-3.5 py-2 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer shrink-0"
               >
                 <Sparkles className="w-3.5 h-3.5" />
                 Câu tiếp theo

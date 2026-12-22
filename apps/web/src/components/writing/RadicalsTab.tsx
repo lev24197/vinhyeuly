@@ -87,7 +87,7 @@ export const RadicalsTab: React.FC<RadicalsTabProps> = ({ onPracticeChar, onSpea
               style={{
                 backgroundColor: active ? 'var(--theme-accent)' : 'var(--theme-surface)',
                 borderColor: active ? 'var(--theme-accent)' : 'var(--theme-border)',
-                color: active ? '#ffffff' : 'var(--theme-ink)',
+                color: active ? 'var(--theme-accent-ink)' : 'var(--theme-ink)',
               }}
             >
               {label}

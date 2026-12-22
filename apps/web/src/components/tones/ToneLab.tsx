@@ -137,7 +137,9 @@ export const ToneLab: React.FC<ToneLabProps> = ({
 
     if (evalRes.enoughSpeech) {
       onRecordToneResult?.({ tone, score: evalRes.score });
-      if (evalRes.score >= 80) {
+      if (evalRes.score >= 85) {
+        soundManager.playSealStamp();
+      } else if (evalRes.score >= 80) {
         soundManager.playCorrect();
       } else {
         soundManager.playWrong();
@@ -293,9 +295,10 @@ export const ToneLab: React.FC<ToneLabProps> = ({
           <button
             type="button"
             onClick={() => void handleToggleCalibrate()}
-            className="inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold text-white"
+            className="studio-press inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-bold cursor-pointer"
             style={{
-              backgroundColor: isCalibrating ? '#DC2626' : 'var(--theme-accent)',
+              backgroundColor: isCalibrating ? 'var(--theme-seal-bg)' : 'var(--theme-accent)',
+              color: isCalibrating ? 'var(--theme-seal-ink)' : 'var(--theme-accent-ink)',
             }}
           >
             {isCalibrating ? <Square size={13} /> : <Activity size={14} />}
@@ -334,11 +337,11 @@ export const ToneLab: React.FC<ToneLabProps> = ({
                   setResult(null);
                   setLivePoints([]);
                 }}
-                className="rounded-xl border px-1.5 py-2 text-center transition-colors"
+                className="studio-press rounded-xl border px-1.5 py-2 text-center cursor-pointer"
                 style={{
                   backgroundColor: active ? 'var(--theme-accent)' : 'var(--theme-surface-subtle)',
                   borderColor: active ? 'var(--theme-accent)' : 'var(--theme-border)',
-                  color: active ? '#FFFFFF' : 'var(--theme-ink)',
+                  color: active ? 'var(--theme-accent-ink)' : 'var(--theme-ink)',
                 }}
               >
                 <div className="text-xs font-bold sm:text-sm">T{t}</div>
@@ -403,45 +406,45 @@ export const ToneLab: React.FC<ToneLabProps> = ({
             </p>
           </div>
 
-          <div className="flex flex-wrap gap-2">
+          <div className="grid grid-cols-3 gap-1.5 sm:flex sm:flex-wrap sm:gap-2">
             <button
               type="button"
               onClick={() => handlePlaySample(false)}
-              className="inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold"
+              className="studio-press inline-flex items-center justify-center gap-1 rounded-xl border px-2.5 py-2 text-xs font-semibold cursor-pointer"
               style={{
                 backgroundColor: 'var(--theme-surface-subtle)',
                 borderColor: 'var(--theme-border)',
                 color: 'var(--theme-ink)',
               }}
             >
-              <Volume2 size={14} />
-              Mẫu 1.0x
+              <Volume2 size={14} className="shrink-0" />
+              <span className="truncate">Mẫu 1.0x</span>
             </button>
             <button
               type="button"
               onClick={() => handlePlaySample(true)}
-              className="inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold"
+              className="studio-press inline-flex items-center justify-center gap-1 rounded-xl border px-2.5 py-2 text-xs font-semibold cursor-pointer"
               style={{
                 backgroundColor: 'var(--theme-surface-subtle)',
                 borderColor: 'var(--theme-border)',
                 color: 'var(--theme-ink)',
               }}
             >
-              <Volume2 size={14} />
-              Chậm 0.65x
+              <Volume2 size={14} className="shrink-0" />
+              <span className="truncate">Chậm 0.65x</span>
             </button>
             <button
               type="button"
               onClick={handlePlayHum}
-              className="inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold"
+              className="studio-press inline-flex items-center justify-center gap-1 rounded-xl border px-2.5 py-2 text-xs font-semibold cursor-pointer"
               style={{
                 backgroundColor: 'var(--theme-surface-subtle)',
                 borderColor: 'var(--theme-border)',
                 color: 'var(--theme-ink)',
               }}
             >
-              <Waves size={14} />
-              Cao độ thuần
+              <Waves size={14} className="shrink-0" />
+              <span className="truncate">Cao độ thuần</span>
             </button>
           </div>
         </div>
@@ -463,9 +466,10 @@ export const ToneLab: React.FC<ToneLabProps> = ({
             type="button"
             disabled={isCalibrating}
             onClick={() => void handleToggleRecord()}
-            className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-bold text-white transition-opacity disabled:opacity-50 sm:flex-none sm:px-6"
+            className="studio-press inline-flex flex-1 items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-bold disabled:opacity-50 sm:flex-none sm:px-6 cursor-pointer"
             style={{
-              backgroundColor: isRecording ? '#DC2626' : 'var(--theme-accent)',
+              backgroundColor: isRecording ? 'var(--theme-seal-bg)' : 'var(--theme-accent)',
+              color: isRecording ? 'var(--theme-seal-ink)' : 'var(--theme-accent-ink)',
             }}
           >
             {isRecording ? <Square size={16} /> : <Mic size={16} />}
@@ -493,9 +497,9 @@ export const ToneLab: React.FC<ToneLabProps> = ({
           <div
             className="mt-3 rounded-xl border px-3 py-2 text-xs font-medium"
             style={{
-              borderColor: '#DC2626',
-              backgroundColor: 'rgba(220, 38, 38, 0.08)',
-              color: '#DC2626',
+              borderColor: 'var(--theme-danger)',
+              backgroundColor: 'var(--theme-danger-soft)',
+              color: 'var(--theme-danger)',
             }}
           >
             {errorMsg}
@@ -508,56 +512,86 @@ export const ToneLab: React.FC<ToneLabProps> = ({
             className="animate-pop-in mt-4 rounded-2xl border p-4"
             style={{
               backgroundColor: 'var(--theme-surface-subtle)',
-              borderColor: result.score >= 80 ? '#059669' : 'var(--theme-border)',
+              borderColor: result.score >= 80 ? 'var(--theme-success)' : 'var(--theme-border)',
             }}
           >
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="flex items-center gap-3">
-                <div
-                  className="flex h-14 w-14 flex-col items-center justify-center rounded-2xl font-bold text-white"
-                  style={{
-                    backgroundColor:
-                      result.score >= 85
-                        ? '#059669'
-                        : result.score >= 68
-                          ? '#D97706'
-                          : '#DC2626',
-                  }}
-                >
-                  <span className="text-lg leading-none">{result.score}%</span>
-                  <span className="text-[10px] opacity-90">Hạng {result.grade}</span>
-                </div>
-                <div>
-                  <div className="text-sm font-bold" style={{ color: 'var(--theme-ink)' }}>
-                    {result.enoughSpeech
-                      ? result.score >= 85
-                        ? 'Đường thanh điệu rất chuẩn!'
-                        : result.score >= 68
-                          ? 'Khá tốt — chỉnh nhẹ độ dốc là đạt xuất sắc'
-                          : 'Cần điều chỉnh đường cao độ'
-                      : 'Chưa đủ âm thanh rõ ràng'}
+            <div className="space-y-3">
+              <div className="flex items-center justify-between gap-3">
+                <div className="flex items-center gap-3 min-w-0">
+                  <div
+                    className="flex h-14 w-14 shrink-0 flex-col items-center justify-center rounded-2xl border-2 font-bold"
+                    style={{
+                      backgroundColor:
+                        result.score >= 85
+                          ? 'var(--theme-success-soft)'
+                          : result.score >= 68
+                            ? 'var(--theme-warning-soft)'
+                            : 'var(--theme-danger-soft)',
+                      borderColor:
+                        result.score >= 85
+                          ? 'var(--theme-success)'
+                          : result.score >= 68
+                            ? 'var(--theme-warning)'
+                            : 'var(--theme-danger)',
+                      color:
+                        result.score >= 85
+                          ? 'var(--theme-success)'
+                          : result.score >= 68
+                            ? 'var(--theme-warning)'
+                            : 'var(--theme-danger)',
+                    }}
+                  >
+                    <span className="tabular-nums text-lg leading-none">{result.score}%</span>
+                    <span className="text-[11px]">Hạng {result.grade}</span>
                   </div>
-                  {result.medianF0Hz && (
-                    <div className="text-xs" style={{ color: 'var(--theme-muted-ink)' }}>
-                      Cao độ trung vị: {result.medianF0Hz} Hz • Thời lượng: {result.voicedDurationMs} ms
+                  <div className="min-w-0">
+                    <div className="text-sm font-bold leading-snug" style={{ color: 'var(--theme-ink)' }}>
+                      {result.enoughSpeech
+                        ? result.score >= 85
+                          ? 'Đường thanh điệu rất chuẩn!'
+                          : result.score >= 68
+                            ? 'Khá tốt — chỉnh nhẹ độ dốc là đạt xuất sắc'
+                            : 'Cần điều chỉnh đường cao độ'
+                        : 'Chưa đủ âm thanh rõ ràng'}
                     </div>
-                  )}
+                    {result.medianF0Hz && (
+                      <div className="tabular-nums text-xs mt-0.5" style={{ color: 'var(--theme-muted-ink)' }}>
+                        Cao độ trung vị: {result.medianF0Hz} Hz • Thời lượng: {result.voicedDurationMs} ms
+                      </div>
+                    )}
+                  </div>
                 </div>
+
+                {result.enoughSpeech && result.score >= 85 && (
+                  <div
+                    className="studio-seal animate-seal-stamp w-12 h-12 rounded-lg flex items-center justify-center shrink-0 select-none"
+                    aria-label={result.score >= 90 ? 'Triện son hạng Ưu' : 'Triện son hạng Lương'}
+                    title={
+                      result.score >= 90
+                        ? 'Xuất sắc (≥90%) — Đóng dấu triện 優'
+                        : 'Đạt chuẩn (85–89%) — Đóng dấu triện 良'
+                    }
+                  >
+                    <span className="font-hanzi text-2xl font-bold leading-none">
+                      {result.score >= 90 ? '優' : '良'}
+                    </span>
+                  </div>
+                )}
               </div>
 
               {result.enoughSpeech && (
                 <div className="grid grid-cols-3 gap-2 text-center text-xs">
                   <div className="rounded-lg border px-2.5 py-1.5" style={{ backgroundColor: 'var(--theme-surface)', borderColor: 'var(--theme-border)' }}>
-                    <div className="font-bold" style={{ color: 'var(--theme-ink)' }}>{result.breakdown.shapeScore}%</div>
-                    <div className="text-[10px]" style={{ color: 'var(--theme-muted-ink)' }}>Hình dáng</div>
+                    <div className="tabular-nums font-bold" style={{ color: 'var(--theme-ink)' }}>{result.breakdown.shapeScore}%</div>
+                    <div className="text-[11px]" style={{ color: 'var(--theme-muted-ink)' }}>Hình dáng</div>
                   </div>
                   <div className="rounded-lg border px-2.5 py-1.5" style={{ backgroundColor: 'var(--theme-surface)', borderColor: 'var(--theme-border)' }}>
-                    <div className="font-bold" style={{ color: 'var(--theme-ink)' }}>{result.breakdown.slopeScore}%</div>
-                    <div className="text-[10px]" style={{ color: 'var(--theme-muted-ink)' }}>Độ dốc</div>
+                    <div className="tabular-nums font-bold" style={{ color: 'var(--theme-ink)' }}>{result.breakdown.slopeScore}%</div>
+                    <div className="text-[11px]" style={{ color: 'var(--theme-muted-ink)' }}>Độ dốc</div>
                   </div>
                   <div className="rounded-lg border px-2.5 py-1.5" style={{ backgroundColor: 'var(--theme-surface)', borderColor: 'var(--theme-border)' }}>
-                    <div className="font-bold" style={{ color: 'var(--theme-ink)' }}>{result.breakdown.registerScore}%</div>
-                    <div className="text-[10px]" style={{ color: 'var(--theme-muted-ink)' }}>Cao độ</div>
+                    <div className="tabular-nums font-bold" style={{ color: 'var(--theme-ink)' }}>{result.breakdown.registerScore}%</div>
+                    <div className="text-[11px]" style={{ color: 'var(--theme-muted-ink)' }}>Cao độ</div>
                   </div>
                 </div>
               )}

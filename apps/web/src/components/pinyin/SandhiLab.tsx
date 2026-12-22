@@ -247,8 +247,11 @@ export const SandhiLab: React.FC = () => {
             <button
               type="button"
               onClick={() => handleListen(false)}
-              className="inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold text-white"
-              style={{ backgroundColor: 'var(--theme-accent)' }}
+              className="studio-press inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold cursor-pointer"
+              style={{
+                backgroundColor: 'var(--theme-accent)',
+                color: 'var(--theme-accent-ink)',
+              }}
             >
               <Volume2 size={15} />
               Nghe chuẩn 1.0x
@@ -298,11 +301,11 @@ export const SandhiLab: React.FC = () => {
               let bg = 'var(--theme-surface-subtle)';
               if (pickedFirstTone !== null) {
                 if (isRight) {
-                  border = '#059669';
-                  bg = 'rgba(5, 150, 105, 0.12)';
+                  border = 'var(--theme-success)';
+                  bg = 'var(--theme-success-soft)';
                 } else if (isPicked) {
-                  border = '#DC2626';
-                  bg = 'rgba(220, 38, 38, 0.12)';
+                  border = 'var(--theme-danger)';
+                  bg = 'var(--theme-danger-soft)';
                 }
               }
               return (
@@ -332,7 +335,9 @@ export const SandhiLab: React.FC = () => {
             style={{
               backgroundColor: 'var(--theme-surface-subtle)',
               borderColor:
-                pickedFirstTone === expectedFirstSurface ? '#059669' : 'var(--theme-accent)',
+                pickedFirstTone === expectedFirstSurface
+                  ? 'var(--theme-success)'
+                  : 'var(--theme-accent)',
             }}
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
@@ -340,7 +345,10 @@ export const SandhiLab: React.FC = () => {
                 <CheckCircle2
                   size={16}
                   style={{
-                    color: pickedFirstTone === expectedFirstSurface ? '#059669' : 'var(--theme-accent)',
+                    color:
+                      pickedFirstTone === expectedFirstSurface
+                        ? 'var(--theme-success)'
+                        : 'var(--theme-accent)',
                   }}
                 />
                 <span>
@@ -354,8 +362,11 @@ export const SandhiLab: React.FC = () => {
               <button
                 type="button"
                 onClick={handleNext}
-                className="rounded-lg px-3 py-1.5 text-xs font-semibold text-white"
-                style={{ backgroundColor: 'var(--theme-accent)' }}
+                className="studio-press rounded-lg px-3 py-1.5 text-xs font-bold cursor-pointer"
+                style={{
+                  backgroundColor: 'var(--theme-accent)',
+                  color: 'var(--theme-accent-ink)',
+                }}
               >
                 Câu tiếp theo →
               </button>

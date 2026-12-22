@@ -85,6 +85,35 @@ export default defineConfig({
           ) {
             return 'feature-practice';
           }
+          // Pure shared analytics leaf chunk (eliminates circular chunk between feature-auth & feature-analytics)
+          if (normalized.includes('/packages/shared/src/analytics/')) {
+            return 'shared-analytics';
+          }
+          if (
+            normalized.includes('/apps/web/src/components/analytics/') ||
+            normalized.includes('/apps/web/src/utils/analyticsStore')
+          ) {
+            return 'feature-analytics';
+          }
+          if (
+            normalized.includes('/apps/web/src/components/roadmap/') ||
+            normalized.includes('/apps/web/src/utils/roadmap30Store') ||
+            normalized.includes('/packages/shared/src/roadmap30/')
+          ) {
+            return 'feature-plan30';
+          }
+          if (
+            normalized.includes('/apps/web/src/components/resources/') ||
+            normalized.includes('/packages/shared/src/resources/')
+          ) {
+            return 'feature-resources';
+          }
+          if (
+            normalized.includes('/apps/web/src/components/auth/') ||
+            normalized.includes('/apps/web/src/services/authService')
+          ) {
+            return 'feature-auth';
+          }
 
           // Lightweight shared core & study infra
           if (normalized.includes('/packages/shared/src/')) {

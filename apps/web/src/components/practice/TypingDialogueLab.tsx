@@ -54,10 +54,10 @@ export function TypingDialogueLab({
           <button
             type="button"
             onClick={() => setSubTab('typing')}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-bold transition cursor-pointer"
+            className="studio-press inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-bold cursor-pointer"
             style={{
               backgroundColor: subTab === 'typing' ? 'var(--theme-accent)' : 'transparent',
-              color: subTab === 'typing' ? '#FFFFFF' : 'var(--theme-ink)',
+              color: subTab === 'typing' ? 'var(--theme-accent-ink)' : 'var(--theme-ink)',
             }}
           >
             <Keyboard className="w-3.5 h-3.5" />
@@ -66,10 +66,10 @@ export function TypingDialogueLab({
           <button
             type="button"
             onClick={() => setSubTab('dialogue')}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-bold transition cursor-pointer"
+            className="studio-press inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-bold cursor-pointer"
             style={{
               backgroundColor: subTab === 'dialogue' ? 'var(--theme-accent)' : 'transparent',
-              color: subTab === 'dialogue' ? '#FFFFFF' : 'var(--theme-ink)',
+              color: subTab === 'dialogue' ? 'var(--theme-accent-ink)' : 'var(--theme-ink)',
             }}
           >
             <MessageSquare className="w-3.5 h-3.5" />

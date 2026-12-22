@@ -29,6 +29,7 @@ import type {
 } from '@mandarin-studio/shared/hanzi';
 import { loadHanziCharacter } from '../../services/hanziDataService';
 import type { HanziDataSource } from '../../services/hanziDataService';
+import { soundManager } from '../../utils/sound';
 import { AnkiCompanionBar } from './AnkiCompanionBar';
 import { EightStrokesTab } from './EightStrokesTab';
 import { HanziCanvas } from './HanziCanvas';
@@ -65,10 +66,14 @@ const GRID_OPTIONS: readonly { id: GridStyle; label: string }[] = [
   { id: 'blank', label: 'Trống' },
 ];
 
-function getScoreBadgeColor(score: number): string {
-  if (score >= 82) return '#15803d';
-  if (score >= 60) return '#d97706';
-  return '#dc2626';
+function getScoreTokens(score: number): { color: string; soft: string } {
+  if (score >= 82) {
+    return { color: 'var(--theme-success)', soft: 'var(--theme-success-soft)' };
+  }
+  if (score >= 60) {
+    return { color: 'var(--theme-warning)', soft: 'var(--theme-warning-soft)' };
+  }
+  return { color: 'var(--theme-danger)', soft: 'var(--theme-danger-soft)' };
 }
 
 function getSourceBadge(source: HanziDataSource): { label: string; isOffline: boolean } {
@@ -166,6 +171,9 @@ export const WritingStudio: React.FC<WritingStudioProps> = ({
   const handleGradeComplete = useCallback(
     (result: HanziGradeResult) => {
       setGradeResult(result);
+      if (result.totalScore >= 85) {
+        soundManager.playSealStamp();
+      }
       onRecordWritingResult?.({
         char: result.char,
         score: result.totalScore,
@@ -283,8 +291,12 @@ export const WritingStudio: React.FC<WritingStudioProps> = ({
                       )}
                       {typeof bestScore === 'number' && (
                         <span
-                          className="text-[11px] font-bold px-2 py-0.5 rounded-full text-white"
-                          style={{ backgroundColor: getScoreBadgeColor(bestScore) }}
+                          className="tabular-nums text-[11px] font-bold px-2 py-0.5 rounded-full border"
+                          style={{
+                            backgroundColor: getScoreTokens(bestScore).soft,
+                            borderColor: getScoreTokens(bestScore).color,
+                            color: getScoreTokens(bestScore).color,
+                          }}
                         >
                           Kỷ lục {bestScore}%
                         </span>
@@ -396,10 +408,10 @@ export const WritingStudio: React.FC<WritingStudioProps> = ({
                       key={m.id}
                       type="button"
                       onClick={() => setMode(m.id)}
-                      className="py-1.5 px-1 rounded-lg text-[11px] sm:text-xs font-semibold transition-colors cursor-pointer text-center"
+                      className="studio-press py-1.5 px-1 rounded-lg text-[11px] sm:text-xs font-semibold cursor-pointer text-center"
                       style={{
                         backgroundColor: active ? 'var(--theme-accent)' : 'transparent',
-                        color: active ? '#ffffff' : 'var(--theme-ink)',
+                        color: active ? 'var(--theme-accent-ink)' : 'var(--theme-ink)',
                       }}
                     >
                       <span className="hidden sm:inline">{m.labelVi}</span>
@@ -463,15 +475,18 @@ export const WritingStudio: React.FC<WritingStudioProps> = ({
                     borderColor: 'var(--theme-border)',
                   }}
                 >
-                  <AlertTriangle className="w-8 h-8 text-amber-600" />
+                  <AlertTriangle className="w-8 h-8" style={{ color: 'var(--theme-warning)' }} />
                   <p className="text-xs sm:text-sm font-medium leading-relaxed" style={{ color: 'var(--theme-ink)' }}>
                     {loadError}
                   </p>
                   <button
                     type="button"
                     onClick={() => handleSelectChar('永')}
-                    className="px-3.5 py-2 rounded-xl text-xs font-semibold text-white cursor-pointer"
-                    style={{ backgroundColor: 'var(--theme-accent)' }}
+                    className="studio-press px-3.5 py-2 rounded-xl text-xs font-bold cursor-pointer"
+                    style={{
+                      backgroundColor: 'var(--theme-accent)',
+                      color: 'var(--theme-accent-ink)',
+                    }}
                   >
                     Quay về chữ mẫu 永
                   </button>
@@ -497,41 +512,72 @@ export const WritingStudio: React.FC<WritingStudioProps> = ({
               {/* Quantitative 0–100% Score Report Card */}
               {gradeResult ? (
                 <div
-                  className="studio-card rounded-2xl p-4 sm:p-5 space-y-4 animate-pop-in"
-                  style={{ borderColor: getScoreBadgeColor(gradeResult.totalScore) }}
+                  className="studio-card rounded-2xl p-4 sm:p-5 space-y-3.5 animate-pop-in"
+                  style={{ borderColor: getScoreTokens(gradeResult.totalScore).color }}
                 >
-                  <div className="flex flex-wrap items-center justify-between gap-3">
-                    <div className="flex items-center gap-3">
-                      <div
-                        className="w-16 h-16 rounded-2xl flex flex-col items-center justify-center text-white shrink-0"
-                        style={{ backgroundColor: getScoreBadgeColor(gradeResult.totalScore) }}
-                      >
-                        <span className="text-2xl font-extrabold leading-none">
-                          {gradeResult.totalScore}%
-                        </span>
-                        <span className="text-[11px] font-bold mt-0.5">
-                          Hạng {gradeResult.grade}
-                        </span>
+                  <div className="space-y-2.5">
+                    <div className="flex items-center justify-between gap-3">
+                      <div className="flex items-center gap-3 min-w-0">
+                        <div
+                          className="w-16 h-16 rounded-2xl border-2 flex flex-col items-center justify-center shrink-0"
+                          style={{
+                            backgroundColor: getScoreTokens(gradeResult.totalScore).soft,
+                            borderColor: getScoreTokens(gradeResult.totalScore).color,
+                            color: getScoreTokens(gradeResult.totalScore).color,
+                          }}
+                        >
+                          <span className="tabular-nums text-2xl font-extrabold leading-none">
+                            {gradeResult.totalScore}%
+                          </span>
+                          <span className="text-[11px] font-bold mt-0.5">
+                            Hạng {gradeResult.grade}
+                          </span>
+                        </div>
+
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-1.5">
+                            <Award
+                              className="w-4 h-4 shrink-0"
+                              style={{ color: getScoreTokens(gradeResult.totalScore).color }}
+                            />
+                            <h3 className="text-base font-bold leading-snug" style={{ color: 'var(--theme-ink)' }}>
+                              {gradeResult.gradeLabelVi}
+                            </h3>
+                          </div>
+                          <div className="text-[11px] font-medium mt-0.5" style={{ color: 'var(--theme-muted-ink)' }}>
+                            Chấm điểm 4 tiêu chí nét viết chuẩn
+                          </div>
+                        </div>
                       </div>
 
-                      <div className="min-w-0">
-                        <div className="flex items-center gap-1.5">
-                          <Award
-                            className="w-4 h-4 shrink-0"
-                            style={{ color: getScoreBadgeColor(gradeResult.totalScore) }}
-                          />
-                          <h3 className="text-base font-bold" style={{ color: 'var(--theme-ink)' }}>
-                            {gradeResult.gradeLabelVi}
-                          </h3>
-                        </div>
-                        <p
-                          className="text-xs sm:text-sm mt-0.5 leading-relaxed"
-                          style={{ color: 'var(--theme-muted-ink)' }}
+                      {/* Carved Cinnabar Chop Seal aligned on the same top row (>= 85% Mastery) */}
+                      {gradeResult.totalScore >= 85 && (
+                        <div
+                          className="studio-seal animate-seal-stamp w-13 h-13 sm:w-14 sm:h-14 rounded-lg flex items-center justify-center shrink-0 select-none"
+                          aria-label={
+                            gradeResult.totalScore >= 90
+                              ? 'Triện son hạng Ưu'
+                              : 'Triện son hạng Lương'
+                          }
+                          title={
+                            gradeResult.totalScore >= 90
+                              ? 'Xuất sắc (≥90%) — Đóng dấu triện 優'
+                              : 'Đạt chuẩn (85–89%) — Đóng dấu triện 良'
+                          }
                         >
-                          {gradeResult.summaryVi}
-                        </p>
-                      </div>
+                          <span className="font-hanzi text-3xl font-bold leading-none">
+                            {gradeResult.totalScore >= 90 ? '優' : '良'}
+                          </span>
+                        </div>
+                      )}
                     </div>
+
+                    <p
+                      className="text-xs sm:text-sm leading-relaxed"
+                      style={{ color: 'var(--theme-muted-ink)' }}
+                    >
+                      {gradeResult.summaryVi}
+                    </p>
                   </div>
 
                   {/* 4-Factor Breakdown Bars */}
@@ -543,33 +589,38 @@ export const WritingStudio: React.FC<WritingStudioProps> = ({
                         ['Thứ tự nét (25%)', gradeResult.breakdown.orderScore],
                         ['Bố cục 米字格 (15%)', gradeResult.breakdown.proportionScore],
                       ] as const
-                    ).map(([label, val]) => (
-                      <div
-                        key={label}
-                        className="rounded-xl p-2.5 border"
-                        style={{
-                          backgroundColor: 'var(--theme-surface-subtle)',
-                          borderColor: 'var(--theme-border)',
-                        }}
-                      >
-                        <div className="flex items-center justify-between gap-1 text-[11px]">
-                          <span style={{ color: 'var(--theme-muted-ink)' }}>{label}</span>
-                          <strong style={{ color: getScoreBadgeColor(val) }}>{val}%</strong>
-                        </div>
+                    ).map(([label, val]) => {
+                      const tok = getScoreTokens(val);
+                      return (
                         <div
-                          className="h-1.5 rounded-full mt-1.5 overflow-hidden"
-                          style={{ backgroundColor: 'var(--theme-border)' }}
+                          key={label}
+                          className="rounded-xl p-2.5 border"
+                          style={{
+                            backgroundColor: 'var(--theme-surface-subtle)',
+                            borderColor: 'var(--theme-border)',
+                          }}
                         >
+                          <div className="flex items-center justify-between gap-1 text-[11px]">
+                            <span style={{ color: 'var(--theme-muted-ink)' }}>{label}</span>
+                            <strong className="tabular-nums" style={{ color: tok.color }}>
+                              {val}%
+                            </strong>
+                          </div>
                           <div
-                            className="h-full rounded-full transition-all"
-                            style={{
-                              width: `${Math.max(4, val)}%`,
-                              backgroundColor: getScoreBadgeColor(val),
-                            }}
-                          />
+                            className="h-1.5 rounded-full mt-1.5 overflow-hidden"
+                            style={{ backgroundColor: 'var(--theme-border)' }}
+                          >
+                            <div
+                              className="h-full rounded-full"
+                              style={{
+                                width: `${Math.max(4, val)}%`,
+                                backgroundColor: tok.color,
+                              }}
+                            />
+                          </div>
                         </div>
-                      </div>
-                    ))}
+                      );
+                    })}
                   </div>
 
                   {/* Proportion / Swapped Order / Extra Stroke Warnings */}
@@ -622,7 +673,7 @@ export const WritingStudio: React.FC<WritingStudioProps> = ({
                     <div className="flex flex-wrap gap-1.5">
                       {gradeResult.strokes.map((st) => {
                         const isSelected = selectedDiffStroke === st.refIndex;
-                        const badgeColor = getScoreBadgeColor(st.score);
+                        const tok = getScoreTokens(st.score);
                         return (
                           <button
                             key={st.refIndex}
@@ -630,19 +681,19 @@ export const WritingStudio: React.FC<WritingStudioProps> = ({
                             onClick={() =>
                               setSelectedDiffStroke(isSelected ? null : st.refIndex)
                             }
-                            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl border text-xs font-semibold transition-colors cursor-pointer"
+                            className="studio-press inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl border text-xs font-semibold cursor-pointer"
                             style={{
                               backgroundColor: isSelected
-                                ? badgeColor
+                                ? tok.soft
                                 : 'var(--theme-surface-subtle)',
-                              borderColor: isSelected ? badgeColor : 'var(--theme-border)',
-                              color: isSelected ? '#ffffff' : 'var(--theme-ink)',
+                              borderColor: isSelected ? tok.color : 'var(--theme-border)',
+                              color: 'var(--theme-ink)',
                             }}
                           >
                             <span>Nét {st.refIndex + 1}</span>
                             <span
-                              className="font-bold"
-                              style={{ color: isSelected ? '#ffffff' : badgeColor }}
+                              className="tabular-nums font-bold"
+                              style={{ color: tok.color }}
                             >
                               {st.score}%
                             </span>
@@ -667,7 +718,7 @@ export const WritingStudio: React.FC<WritingStudioProps> = ({
                         >
                           <CheckCircle2
                             className="w-4 h-4 shrink-0 mt-0.5"
-                            style={{ color: getScoreBadgeColor(st.score) }}
+                            style={{ color: getScoreTokens(st.score).color }}
                           />
                           <div className="min-w-0">
                             <p className="font-semibold" style={{ color: 'var(--theme-ink)' }}>
@@ -718,11 +769,11 @@ export const WritingStudio: React.FC<WritingStudioProps> = ({
                         key={st.id}
                         type="button"
                         onClick={() => setActiveStage(st.id)}
-                        className="px-2.5 py-1.5 rounded-xl border text-xs font-semibold transition-colors cursor-pointer"
+                        className="studio-press px-2.5 py-1.5 rounded-xl border text-xs font-semibold cursor-pointer"
                         style={{
                           backgroundColor: active ? 'var(--theme-accent)' : 'var(--theme-surface-subtle)',
                           borderColor: active ? 'var(--theme-accent)' : 'var(--theme-border)',
-                          color: active ? '#ffffff' : 'var(--theme-ink)',
+                          color: active ? 'var(--theme-accent-ink)' : 'var(--theme-ink)',
                         }}
                       >
                         {st.titleVi.replace('Chặng ', 'C')} ({st.badge})
@@ -748,7 +799,7 @@ export const WritingStudio: React.FC<WritingStudioProps> = ({
                         key={entry.char}
                         type="button"
                         onClick={() => handleSelectChar(entry.char)}
-                        className="relative flex flex-col items-center justify-center py-2 px-1 rounded-xl border transition-colors cursor-pointer"
+                        className="studio-press relative flex flex-col items-center justify-center py-2 px-1 rounded-xl border cursor-pointer"
                         style={{
                           backgroundColor: isCurrent
                             ? 'var(--theme-accent)'
@@ -756,9 +807,9 @@ export const WritingStudio: React.FC<WritingStudioProps> = ({
                           borderColor: isCurrent
                             ? 'var(--theme-accent)'
                             : typeof score === 'number' && score >= 80
-                              ? '#16a34a'
+                              ? 'var(--theme-success)'
                               : 'var(--theme-border)',
-                          color: isCurrent ? '#ffffff' : 'var(--theme-ink)',
+                          color: isCurrent ? 'var(--theme-accent-ink)' : 'var(--theme-ink)',
                         }}
                         title={`${entry.char} (${entry.pinyin}) · Hán-Việt: ${entry.hanViet} · ${entry.strokeCount} nét`}
                       >
@@ -766,9 +817,14 @@ export const WritingStudio: React.FC<WritingStudioProps> = ({
                           {entry.char}
                         </span>
                         <span
-                          className="text-[10px] mt-1 truncate max-w-full"
+                          className="tabular-nums text-[11px] mt-1 truncate max-w-full"
                           style={{
-                            color: isCurrent ? 'rgba(255,255,255,0.88)' : 'var(--theme-muted-ink)',
+                            color: isCurrent
+                              ? 'var(--theme-accent-ink)'
+                              : typeof score === 'number' && score >= 80
+                                ? 'var(--theme-success)'
+                                : 'var(--theme-muted-ink)',
+                            opacity: isCurrent ? 0.9 : 1,
                           }}
                         >
                           {typeof score === 'number' ? `${score}%` : entry.pinyin}

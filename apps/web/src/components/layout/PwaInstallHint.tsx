@@ -60,7 +60,7 @@ export interface PwaInstallButtonProps {
 }
 
 /**
- * Compact 1-tap PWA install button:
+ * Subtle outline/ghost PWA install button (never outshouts primary study CTAs):
  * - Android / Chrome / Edge: captures `beforeinstallprompt` for native 1-tap install.
  * - iOS Safari: opens a 2-step "Thêm vào Màn hình chính" guide popover.
  * - Automatically hides when already running as an installed standalone PWA.
@@ -155,15 +155,18 @@ export function PwaInstallButton({ compact = false }: PwaInstallButtonProps) {
         aria-haspopup={isIosSafari ? 'dialog' : undefined}
         title="Cài Hán Ngữ Studio vào Màn hình chính để học ngoại tuyến thuận tiện hơn"
         style={{
-          backgroundColor: 'var(--theme-accent)',
-          color: '#FFFFFF',
+          backgroundColor: 'var(--theme-surface)',
+          borderColor: 'var(--theme-border)',
+          color: 'var(--theme-ink)',
         }}
-        className={`inline-flex items-center gap-1.5 rounded-xl font-bold hover:brightness-105 active:scale-95 transition cursor-pointer ${
-          compact ? 'px-2.5 py-1.5 text-xs' : 'px-3 py-2 text-xs'
+        className={`studio-press inline-flex items-center gap-1.5 rounded-xl border font-semibold cursor-pointer ${
+          compact
+            ? 'px-2.5 py-1.5 min-h-[36px] [@media(max-height:500px)]:min-h-[30px] text-xs'
+            : 'px-3 py-2 text-xs'
         }`}
       >
-        <Download className="w-3.5 h-3.5 shrink-0" />
-        <span className={compact ? 'hidden sm:inline' : ''}>Cài App</span>
+        <Download className="w-3.5 h-3.5 shrink-0" style={{ color: 'var(--theme-accent)' }} />
+        <span>Cài App</span>
       </button>
 
       {showIosGuide && isIosSafari && (
@@ -171,7 +174,7 @@ export function PwaInstallButton({ compact = false }: PwaInstallButtonProps) {
           role="dialog"
           aria-modal="true"
           aria-label="Hướng dẫn Thêm vào Màn hình chính trên iOS Safari"
-          className="studio-card absolute right-0 mt-2 w-64 sm:w-72 rounded-2xl shadow-lg p-3.5 z-50 animate-pop-in text-left space-y-2.5"
+          className="studio-card-raised absolute right-0 mt-2 w-64 sm:w-72 rounded-2xl p-3.5 z-50 animate-pop-in text-left space-y-2.5"
         >
           <div className="flex items-center justify-between gap-2">
             <div
@@ -198,7 +201,7 @@ export function PwaInstallButton({ compact = false }: PwaInstallButtonProps) {
           >
             <li className="flex items-start gap-2">
               <span
-                className="w-4 h-4 rounded-full font-bold text-[10px] flex items-center justify-center shrink-0 mt-0.5"
+                className="w-4 h-4 rounded-full font-bold text-[11px] flex items-center justify-center shrink-0 mt-0.5"
                 style={{
                   backgroundColor: 'var(--theme-accent-soft)',
                   color: 'var(--theme-accent)',
@@ -214,7 +217,7 @@ export function PwaInstallButton({ compact = false }: PwaInstallButtonProps) {
             </li>
             <li className="flex items-start gap-2">
               <span
-                className="w-4 h-4 rounded-full font-bold text-[10px] flex items-center justify-center shrink-0 mt-0.5"
+                className="w-4 h-4 rounded-full font-bold text-[11px] flex items-center justify-center shrink-0 mt-0.5"
                 style={{
                   backgroundColor: 'var(--theme-accent-soft)',
                   color: 'var(--theme-accent)',

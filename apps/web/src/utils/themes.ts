@@ -26,12 +26,25 @@ export interface StudioThemeDefinition {
   bg: string;
   surface: string;
   surfaceSubtle: string;
+  surfaceRaised: string;
   ink: string;
   mutedInk: string;
   accent: string;
   accentStrong: string;
+  accentInk: string;
   accentSoft: string;
   border: string;
+  borderStrong: string;
+  sealBg: string;
+  sealInk: string;
+  success: string;
+  successSoft: string;
+  warning: string;
+  warningSoft: string;
+  danger: string;
+  dangerSoft: string;
+  shadowSm: string;
+  shadowMd: string;
   gridGuide: string;
   toneColors: ToneColorPalette;
 }
@@ -46,10 +59,10 @@ export const TONE_COLORS_CHANGE_EVENT = 'hzs:tone-colors-change';
 
 const LIGHT_TONE_COLORS: ToneColorPalette = {
   tone1: '#C81E1E',
-  tone2: '#B45309',
+  tone2: '#9A4B06',
   tone3: '#047857',
   tone4: '#1D4ED8',
-  tone5: '#64748B',
+  tone5: '#4B5563',
 };
 
 const DARK_TONE_COLORS: ToneColorPalette = {
@@ -57,7 +70,7 @@ const DARK_TONE_COLORS: ToneColorPalette = {
   tone2: '#FBBF24',
   tone3: '#34D399',
   tone4: '#60A5FA',
-  tone5: '#94A3B8',
+  tone5: '#CBD5E1',
 };
 
 export const STUDIO_THEMES: readonly StudioThemeDefinition[] = [
@@ -67,16 +80,29 @@ export const STUDIO_THEMES: readonly StudioThemeDefinition[] = [
     shortName: 'Tuyên Chỉ',
     description: 'Nền giấy gạo ấm áp, mực tàu sắc nét & dấu triện son dịu mắt',
     isDark: false,
-    bg: '#FBF8F1',
-    surface: '#FFFFFF',
-    surfaceSubtle: '#F5EFE3',
-    ink: '#1C1917',
-    mutedInk: '#57534E',
-    accent: '#B91C1C',
-    accentStrong: '#991B1B',
-    accentSoft: 'rgba(185, 28, 28, 0.1)',
-    border: '#E5DACB',
-    gridGuide: 'rgba(220, 38, 38, 0.28)',
+    bg: '#F8F4EA',
+    surface: '#FFFDFA',
+    surfaceSubtle: '#F0E8D8',
+    surfaceRaised: '#FFFFFF',
+    ink: '#1A1715',
+    mutedInk: '#524B44',
+    accent: '#A81B1B',
+    accentStrong: '#881515',
+    accentInk: '#FFFFFF',
+    accentSoft: 'rgba(168, 27, 27, 0.09)',
+    border: '#E2D6C3',
+    borderStrong: '#C9B89E',
+    sealBg: '#A81B1B',
+    sealInk: '#FFFDF9',
+    success: '#0B5D43',
+    successSoft: 'rgba(11, 93, 67, 0.10)',
+    warning: '#9A4B06',
+    warningSoft: 'rgba(154, 75, 6, 0.10)',
+    danger: '#A81B1B',
+    dangerSoft: 'rgba(168, 27, 27, 0.10)',
+    shadowSm: '0 1px 2px rgba(28, 23, 18, 0.05)',
+    shadowMd: '0 8px 20px -4px rgba(28, 23, 18, 0.09)',
+    gridGuide: 'rgba(168, 27, 27, 0.24)',
     toneColors: LIGHT_TONE_COLORS,
   },
   {
@@ -85,16 +111,29 @@ export const STUDIO_THEMES: readonly StudioThemeDefinition[] = [
     shortName: 'Trà Ngọc',
     description: 'Sắc men ngọc thanh tịnh, tập trung sâu không mỏi mắt',
     isDark: false,
-    bg: '#F3F8F5',
-    surface: '#FFFFFF',
-    surfaceSubtle: '#E7F2EC',
-    ink: '#102A22',
-    mutedInk: '#3B5B50',
-    accent: '#0F766E',
-    accentStrong: '#115E59',
-    accentSoft: 'rgba(15, 118, 110, 0.1)',
-    border: '#CBE0D7',
-    gridGuide: 'rgba(15, 118, 110, 0.26)',
+    bg: '#EEF5F1',
+    surface: '#FBFDFC',
+    surfaceSubtle: '#E2EFE8',
+    surfaceRaised: '#FFFFFF',
+    ink: '#0E251E',
+    mutedInk: '#314F45',
+    accent: '#0A6058',
+    accentStrong: '#084C46',
+    accentInk: '#FFFFFF',
+    accentSoft: 'rgba(10, 96, 88, 0.09)',
+    border: '#C7DDD2',
+    borderStrong: '#9FC4B3',
+    sealBg: '#A81B1B',
+    sealInk: '#FFFDF9',
+    success: '#0B5D43',
+    successSoft: 'rgba(11, 93, 67, 0.10)',
+    warning: '#9A4B06',
+    warningSoft: 'rgba(154, 75, 6, 0.10)',
+    danger: '#A81B1B',
+    dangerSoft: 'rgba(168, 27, 27, 0.10)',
+    shadowSm: '0 1px 2px rgba(14, 37, 30, 0.05)',
+    shadowMd: '0 8px 20px -4px rgba(14, 37, 30, 0.09)',
+    gridGuide: 'rgba(11, 99, 91, 0.24)',
     toneColors: LIGHT_TONE_COLORS,
   },
   {
@@ -103,16 +142,29 @@ export const STUDIO_THEMES: readonly StudioThemeDefinition[] = [
     shortName: 'Đêm Tối',
     description: 'Nền sơn mài tối giảm chói, lý tưởng để ôn tập buổi tối',
     isDark: true,
-    bg: '#11141B',
-    surface: '#1A1F2B',
-    surfaceSubtle: '#222938',
-    ink: '#F4F1EA',
-    mutedInk: '#B5B0A4',
-    accent: '#E56B55',
-    accentStrong: '#F59E0B',
-    accentSoft: 'rgba(229, 107, 85, 0.16)',
-    border: '#2B3345',
-    gridGuide: 'rgba(229, 107, 85, 0.3)',
+    bg: '#0F1218',
+    surface: '#171C26',
+    surfaceSubtle: '#202736',
+    surfaceRaised: '#273042',
+    ink: '#F5F2EB',
+    mutedInk: '#BEB8AA',
+    accent: '#F5917B',
+    accentStrong: '#FCA592',
+    accentInk: '#140D0C',
+    accentSoft: 'rgba(245, 145, 123, 0.14)',
+    border: '#2A3346',
+    borderStrong: '#3D4963',
+    sealBg: '#B91C1C',
+    sealInk: '#FFFDF9',
+    success: '#4ADE80',
+    successSoft: 'rgba(74, 222, 128, 0.14)',
+    warning: '#FBBF24',
+    warningSoft: 'rgba(251, 191, 36, 0.14)',
+    danger: '#FB7185',
+    dangerSoft: 'rgba(251, 113, 133, 0.14)',
+    shadowSm: '0 1px 2px rgba(0, 0, 0, 0.35)',
+    shadowMd: '0 10px 24px -4px rgba(0, 0, 0, 0.48)',
+    gridGuide: 'rgba(245, 145, 123, 0.28)',
     toneColors: DARK_TONE_COLORS,
   },
 ] as const;
@@ -150,12 +202,25 @@ export function applyThemeToDocument(id: StudioThemeId): StudioThemeDefinition {
   root.style.setProperty('--theme-bg', theme.bg);
   root.style.setProperty('--theme-surface', theme.surface);
   root.style.setProperty('--theme-surface-subtle', theme.surfaceSubtle);
+  root.style.setProperty('--theme-surface-raised', theme.surfaceRaised);
   root.style.setProperty('--theme-ink', theme.ink);
   root.style.setProperty('--theme-muted-ink', theme.mutedInk);
   root.style.setProperty('--theme-accent', theme.accent);
   root.style.setProperty('--theme-accent-strong', theme.accentStrong);
+  root.style.setProperty('--theme-accent-ink', theme.accentInk);
   root.style.setProperty('--theme-accent-soft', theme.accentSoft);
   root.style.setProperty('--theme-border', theme.border);
+  root.style.setProperty('--theme-border-strong', theme.borderStrong);
+  root.style.setProperty('--theme-seal-bg', theme.sealBg);
+  root.style.setProperty('--theme-seal-ink', theme.sealInk);
+  root.style.setProperty('--theme-success', theme.success);
+  root.style.setProperty('--theme-success-soft', theme.successSoft);
+  root.style.setProperty('--theme-warning', theme.warning);
+  root.style.setProperty('--theme-warning-soft', theme.warningSoft);
+  root.style.setProperty('--theme-danger', theme.danger);
+  root.style.setProperty('--theme-danger-soft', theme.dangerSoft);
+  root.style.setProperty('--theme-shadow-sm', theme.shadowSm);
+  root.style.setProperty('--theme-shadow-md', theme.shadowMd);
   root.style.setProperty('--theme-grid-guide', theme.gridGuide);
   root.style.setProperty('--tone-1', theme.toneColors.tone1);
   root.style.setProperty('--tone-2', theme.toneColors.tone2);

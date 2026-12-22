@@ -65,8 +65,11 @@ export const StrokeRulesTab: React.FC<StrokeRulesTabProps> = ({ onPracticeChar }
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2 min-w-0">
                     <span
-                      className="w-6 h-6 shrink-0 rounded-full text-xs font-bold flex items-center justify-center text-white"
-                      style={{ backgroundColor: 'var(--theme-accent)' }}
+                      className="w-6 h-6 shrink-0 rounded-full text-xs font-bold flex items-center justify-center"
+                      style={{
+                        backgroundColor: 'var(--theme-accent)',
+                        color: 'var(--theme-accent-ink)',
+                      }}
                     >
                       {rule.number}
                     </span>
@@ -187,11 +190,11 @@ export const StrokeRulesTab: React.FC<StrokeRulesTabProps> = ({ onPracticeChar }
                 let bg = 'var(--theme-surface)';
                 if (selectedOption !== null) {
                   if (isCorrect) {
-                    borderColor = '#16a34a';
-                    bg = 'rgba(22, 163, 74, 0.1)';
+                    borderColor = 'var(--theme-success)';
+                    bg = 'var(--theme-success-soft)';
                   } else if (isSelected && !isCorrect) {
-                    borderColor = '#dc2626';
-                    bg = 'rgba(220, 38, 38, 0.1)';
+                    borderColor = 'var(--theme-danger)';
+                    bg = 'var(--theme-danger-soft)';
                   }
                 }
                 return (
@@ -200,15 +203,21 @@ export const StrokeRulesTab: React.FC<StrokeRulesTabProps> = ({ onPracticeChar }
                     type="button"
                     onClick={() => handleChooseOption(idx)}
                     disabled={selectedOption !== null}
-                    className="w-full text-left px-3.5 py-2.5 rounded-xl border text-xs sm:text-sm font-medium flex items-center justify-between gap-2 transition-colors cursor-pointer disabled:cursor-default"
+                    className="studio-press w-full text-left px-3.5 py-2.5 rounded-xl border text-xs sm:text-sm font-medium flex items-center justify-between gap-2 cursor-pointer disabled:cursor-default"
                     style={{ backgroundColor: bg, borderColor, color: 'var(--theme-ink)' }}
                   >
                     <span>{opt}</span>
                     {selectedOption !== null && isCorrect && (
-                      <CheckCircle2 className="w-4 h-4 shrink-0 text-green-600" />
+                      <CheckCircle2
+                        className="w-4 h-4 shrink-0"
+                        style={{ color: 'var(--theme-success)' }}
+                      />
                     )}
                     {selectedOption !== null && isSelected && !isCorrect && (
-                      <XCircle className="w-4 h-4 shrink-0 text-red-600" />
+                      <XCircle
+                        className="w-4 h-4 shrink-0"
+                        style={{ color: 'var(--theme-danger)' }}
+                      />
                     )}
                   </button>
                 );
@@ -247,8 +256,11 @@ export const StrokeRulesTab: React.FC<StrokeRulesTabProps> = ({ onPracticeChar }
                 <button
                   type="button"
                   onClick={handleNextQuestion}
-                  className="px-4 py-1.5 rounded-xl font-semibold text-xs text-white cursor-pointer"
-                  style={{ backgroundColor: 'var(--theme-accent)' }}
+                  className="studio-press px-4 py-1.5 rounded-xl font-bold text-xs cursor-pointer"
+                  style={{
+                    backgroundColor: 'var(--theme-accent)',
+                    color: 'var(--theme-accent-ink)',
+                  }}
                 >
                   Câu tiếp theo →
                 </button>

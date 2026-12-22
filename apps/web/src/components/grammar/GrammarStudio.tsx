@@ -75,36 +75,36 @@ export function GrammarStudio({
   };
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-4 [@media(max-height:500px)]:space-y-2.5">
       {/* Top Studio Header */}
-      <div className="studio-card rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+      <div className="studio-card grammar-landscape-compact rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-lg sm:text-xl font-extrabold flex items-center gap-2">
+          <h1 className="text-lg sm:text-xl [@media(max-height:500px)]:text-base font-bold flex items-center gap-2">
             <BookOpen className="w-5 h-5" style={{ color: 'var(--theme-accent)' }} />
             Ngữ Pháp Siêu Cơ Bản (0 → HSK 1–2)
           </h1>
-          <p className="text-xs sm:text-sm mt-0.5" style={{ color: 'var(--theme-muted-ink)' }}>
+          <p className="grammar-landscape-hide text-xs sm:text-sm mt-0.5" style={{ color: 'var(--theme-muted-ink)' }}>
             26 cấu trúc xương sống kèm so sánh Việt ↔ Trung và 3 dạng bài tập thực hành không kiểm tra từ vựng.
           </p>
         </div>
         <div
-          className="px-3.5 py-2 rounded-xl border text-right"
+          className="px-3 py-1.5 rounded-xl border text-right"
           style={{
             backgroundColor: 'var(--theme-surface-subtle)',
             borderColor: 'var(--theme-border)',
           }}
         >
-          <div className="text-[11px] font-semibold" style={{ color: 'var(--theme-muted-ink)' }}>
+          <div className="grammar-landscape-hide text-[11px] font-semibold" style={{ color: 'var(--theme-muted-ink)' }}>
             Tiến độ Ngữ pháp
           </div>
-          <div className="text-base font-extrabold" style={{ color: 'var(--theme-accent)' }}>
+          <div className="tabular-nums text-sm sm:text-base font-bold" style={{ color: 'var(--theme-accent)' }}>
             {totalCompleted} / {GRAMMAR_LESSONS.length} bài
           </div>
         </div>
       </div>
 
       {/* 4-Level Selector Pills */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2">
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
         {GRAMMAR_LEVELS.map((lvl) => {
           const isCurrent = selectedLevel === lvl.id;
           const lessonsInLvl = getGrammarLessonsByLevel(lvl.id);
@@ -121,7 +121,7 @@ export function GrammarStudio({
                   setActiveLessonId(lessonsInLvl[0].id);
                 }
               }}
-              className="rounded-xl p-3 text-left border transition cursor-pointer"
+              className="studio-press grammar-landscape-compact rounded-xl p-3 text-left border cursor-pointer"
               style={{
                 backgroundColor: isCurrent ? 'var(--theme-accent-soft)' : 'var(--theme-surface)',
                 borderColor: isCurrent ? 'var(--theme-accent)' : 'var(--theme-border)',
@@ -129,20 +129,20 @@ export function GrammarStudio({
             >
               <div className="flex items-center justify-between gap-1">
                 <span
-                  className="text-xs font-extrabold truncate"
+                  className="text-xs font-bold truncate"
                   style={{ color: isCurrent ? 'var(--theme-accent)' : 'var(--theme-ink)' }}
                 >
                   {lvl.title}
                 </span>
                 <span
-                  className="text-[11px] font-bold shrink-0"
+                  className="tabular-nums text-[11px] font-bold shrink-0"
                   style={{ color: 'var(--theme-muted-ink)' }}
                 >
                   {doneInLvl}/{lvl.lessonCount}
                 </span>
               </div>
               <p
-                className="text-[11px] mt-1 line-clamp-1"
+                className="grammar-landscape-hide text-[11px] mt-1 line-clamp-1"
                 style={{ color: 'var(--theme-muted-ink)' }}
               >
                 {lvl.subtitle}

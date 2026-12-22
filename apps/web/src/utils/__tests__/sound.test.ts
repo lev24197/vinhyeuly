@@ -76,6 +76,7 @@ describe('Study SoundManager (WebAudio SFX, Tone Cues & Recording Suspension)', 
     // Calling SFX while suspended or in Node must never throw
     expect(() => {
       soundManager.playStrokeSnap();
+      soundManager.playSealStamp();
       soundManager.playCharComplete();
       soundManager.playCorrect();
       soundManager.playWrong();
@@ -98,9 +99,11 @@ describe('Study SoundManager (WebAudio SFX, Tone Cues & Recording Suspension)', 
     triggerHaptic('light');
     triggerHaptic('medium');
     triggerHaptic('success');
+    triggerHaptic('stamp');
     expect(vibrateMock).toHaveBeenNthCalledWith(1, 10);
     expect(vibrateMock).toHaveBeenNthCalledWith(2, 22);
     expect(vibrateMock).toHaveBeenNthCalledWith(3, [16, 40, 24]);
+    expect(vibrateMock).toHaveBeenNthCalledWith(4, 15);
 
     vibrateMock.mockClear();
     setHapticsEnabled(false);

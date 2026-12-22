@@ -13,7 +13,12 @@ import {
   type StudyProgressState,
 } from '@mandarin-studio/shared/progress';
 import { STUDY_BACKUP_RESTORED_EVENT } from './studyBackup';
-import { HZS_STORAGE_KEYS, readStorageJson, writeStorageJson } from './studyStorage';
+import {
+  ACCOUNT_SCOPE_CHANGE_EVENT,
+  HZS_STORAGE_KEYS,
+  readStorageJson,
+  writeStorageJson,
+} from './studyStorage';
 
 export const PROGRESS_STORAGE_KEY = HZS_STORAGE_KEYS.PROGRESS;
 export const PROGRESS_CHANGE_EVENT = 'hzs:progress-change';
@@ -54,10 +59,12 @@ export function useStudyProgress() {
     };
     window.addEventListener(PROGRESS_CHANGE_EVENT, sync);
     window.addEventListener(STUDY_BACKUP_RESTORED_EVENT, sync);
+    window.addEventListener(ACCOUNT_SCOPE_CHANGE_EVENT, sync);
     window.addEventListener('storage', sync);
     return () => {
       window.removeEventListener(PROGRESS_CHANGE_EVENT, sync);
       window.removeEventListener(STUDY_BACKUP_RESTORED_EVENT, sync);
+      window.removeEventListener(ACCOUNT_SCOPE_CHANGE_EVENT, sync);
       window.removeEventListener('storage', sync);
     };
   }, []);

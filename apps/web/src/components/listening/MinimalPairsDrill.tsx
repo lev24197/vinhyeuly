@@ -90,11 +90,11 @@ export const MinimalPairsDrill: React.FC<MinimalPairsDrillProps> = ({
                   setTargetSide(i % 2 === 0 ? 'a' : 'b');
                   setPicked(null);
                 }}
-                className="rounded-lg border px-2.5 py-1.5 text-xs font-bold"
+                className="studio-press rounded-lg border px-2.5 py-1.5 text-xs font-bold cursor-pointer"
                 style={{
                   backgroundColor: active ? 'var(--theme-accent)' : 'var(--theme-surface-subtle)',
                   borderColor: active ? 'var(--theme-accent)' : 'var(--theme-border)',
-                  color: active ? '#FFFFFF' : 'var(--theme-ink)',
+                  color: active ? 'var(--theme-accent-ink)' : 'var(--theme-ink)',
                 }}
               >
                 {p.pairLabel}
@@ -124,8 +124,11 @@ export const MinimalPairsDrill: React.FC<MinimalPairsDrillProps> = ({
             <button
               type="button"
               onClick={() => playTarget(false)}
-              className="inline-flex items-center gap-1.5 rounded-xl px-5 py-2.5 text-sm font-bold text-white"
-              style={{ backgroundColor: 'var(--theme-accent)' }}
+              className="studio-press inline-flex items-center gap-1.5 rounded-xl px-5 py-2.5 text-sm font-bold cursor-pointer"
+              style={{
+                backgroundColor: 'var(--theme-accent)',
+                color: 'var(--theme-accent-ink)',
+              }}
             >
               <Volume2 size={16} />
               Nghe âm đang ẩn
@@ -156,11 +159,11 @@ export const MinimalPairsDrill: React.FC<MinimalPairsDrillProps> = ({
             let bg = 'var(--theme-surface-subtle)';
             if (picked !== null) {
               if (isCorrect) {
-                border = '#059669';
-                bg = 'rgba(5, 150, 105, 0.14)';
+                border = 'var(--theme-success)';
+                bg = 'var(--theme-success-soft)';
               } else if (isPicked) {
-                border = '#DC2626';
-                bg = 'rgba(220, 38, 38, 0.14)';
+                border = 'var(--theme-danger)';
+                bg = 'var(--theme-danger-soft)';
               }
             }
             return (
@@ -190,15 +193,15 @@ export const MinimalPairsDrill: React.FC<MinimalPairsDrillProps> = ({
           <div className="animate-pop-in mt-4 space-y-3 rounded-2xl border p-4"
             style={{
               backgroundColor: 'var(--theme-surface-subtle)',
-              borderColor: picked === targetSide ? '#059669' : '#DC2626',
+              borderColor: picked === targetSide ? 'var(--theme-success)' : 'var(--theme-danger)',
             }}
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2 text-sm font-bold" style={{ color: 'var(--theme-ink)' }}>
                 {picked === targetSide ? (
-                  <CheckCircle2 size={18} style={{ color: '#059669' }} />
+                  <CheckCircle2 size={18} style={{ color: 'var(--theme-success)' }} />
                 ) : (
-                  <XCircle size={18} style={{ color: '#DC2626' }} />
+                  <XCircle size={18} style={{ color: 'var(--theme-danger)' }} />
                 )}
                 <span>
                   {picked === targetSide ? 'Chính xác!' : 'Chưa đúng — nghe so sánh cả hai âm nhé:'}
@@ -208,8 +211,11 @@ export const MinimalPairsDrill: React.FC<MinimalPairsDrillProps> = ({
               <button
                 type="button"
                 onClick={handleNext}
-                className="inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-bold text-white"
-                style={{ backgroundColor: 'var(--theme-accent)' }}
+                className="studio-press inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-bold cursor-pointer"
+                style={{
+                  backgroundColor: 'var(--theme-accent)',
+                  color: 'var(--theme-accent-ink)',
+                }}
               >
                 <RefreshCw size={13} />
                 Cặp tiếp theo
