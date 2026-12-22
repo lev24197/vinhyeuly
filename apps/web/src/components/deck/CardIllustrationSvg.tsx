@@ -677,7 +677,11 @@ function renderMonth1Svg(
           ].map((st, idx) => {
             const x = 10 + idx * 77;
             return (
-              <g key={st.name} transform={`translate(${x}, 14)`}>
+              <g
+                key={st.name}
+                transform={`translate(${x}, 14)`}
+                {...makeSpeakProps(onSpeak, st.zh, `Nghe tên nét ${st.name}: ${st.zh}`)}
+              >
                 <rect width="69" height="120" rx="12" fill="var(--theme-surface)" stroke="var(--theme-border)" strokeWidth="1.2" />
                 <rect x="7" y="8" width="55" height="62" rx="8" fill="var(--theme-surface-subtle)" />
                 <line x1="34.5" y1="8" x2="34.5" y2="70" stroke="var(--theme-grid-guide)" strokeWidth="1" strokeDasharray="3 3" />
@@ -687,6 +691,7 @@ function renderMonth1Svg(
                 <text x="34.5" y="92" textAnchor="middle" fontSize="13" fontWeight="700" className="font-hanzi" fill="var(--theme-accent)">
                   {st.zh}
                 </text>
+                {onSpeak && renderSpeakerCue(55, 82, 'var(--theme-accent)')}
                 <text x="34.5" y="110" textAnchor="middle" fontSize="10.5" fontWeight="700" fill="var(--theme-ink)">
                   {idx + 1}. {st.name}
                 </text>
@@ -707,7 +712,11 @@ function renderMonth1Svg(
           ].map((st, idx) => {
             const x = 10 + idx * 77;
             return (
-              <g key={st.name} transform={`translate(${x}, 14)`}>
+              <g
+                key={st.name}
+                transform={`translate(${x}, 14)`}
+                {...makeSpeakProps(onSpeak, st.zh, `Nghe tên nét ${st.name}: ${st.zh}`)}
+              >
                 <rect width="69" height="120" rx="12" fill="var(--theme-surface)" stroke="var(--theme-border)" strokeWidth="1.2" />
                 <rect x="7" y="8" width="55" height="62" rx="8" fill="var(--theme-surface-subtle)" />
                 <line x1="34.5" y1="8" x2="34.5" y2="70" stroke="var(--theme-grid-guide)" strokeWidth="1" strokeDasharray="3 3" />
@@ -717,6 +726,7 @@ function renderMonth1Svg(
                 <text x="34.5" y="92" textAnchor="middle" fontSize="13" fontWeight="700" className="font-hanzi" fill="var(--theme-accent)">
                   {st.zh}
                 </text>
+                {onSpeak && renderSpeakerCue(55, 82, 'var(--theme-accent)')}
                 <text x="34.5" y="110" textAnchor="middle" fontSize="10.5" fontWeight="700" fill="var(--theme-ink)">
                   {idx + 5}. {st.name}
                 </text>
@@ -740,8 +750,13 @@ function renderMonth1Svg(
             const x = 12 + col * 152;
             const y = 10 + row * 66;
             return (
-              <g key={r.n} transform={`translate(${x}, ${y})`}>
+              <g
+                key={r.n}
+                transform={`translate(${x}, ${y})`}
+                {...makeSpeakProps(onSpeak, r.ex, `Nghe chữ mẫu quy tắc ${r.n}: ${r.ex}`)}
+              >
                 <rect width="144" height="58" rx="11" fill="var(--theme-surface)" stroke="var(--theme-border)" strokeWidth="1.2" />
+                {onSpeak && renderSpeakerCue(131, 6, 'var(--theme-accent)')}
                 <circle cx="18" cy="20" r="9" fill="var(--theme-accent)" />
                 <text x="18" y="23.5" textAnchor="middle" fontSize="10" fontWeight="700" fill="var(--theme-accent-ink)">
                   {r.n}
@@ -752,7 +767,7 @@ function renderMonth1Svg(
                 <text x="16" y="45" fontSize="9.5" fill="var(--theme-muted-ink)">
                   {r.sub}
                 </text>
-                <text x="130" y="42" textAnchor="end" fontSize="24" className="font-hanzi" fill="var(--theme-accent)">
+                <text x="130" y="44" textAnchor="end" fontSize="22" className="font-hanzi" fill="var(--theme-accent)">
                   {r.ex}
                 </text>
               </g>
@@ -771,8 +786,13 @@ function renderMonth1Svg(
           ].map((r, idx) => {
             const x = 10 + idx * 102;
             return (
-              <g key={r.n} transform={`translate(${x}, 14)`}>
+              <g
+                key={r.n}
+                transform={`translate(${x}, 14)`}
+                {...makeSpeakProps(onSpeak, r.ex, `Nghe chữ mẫu quy tắc ${r.n}: ${r.ex}`)}
+              >
                 <rect width="96" height="120" rx="12" fill="var(--theme-surface)" stroke="var(--theme-border)" strokeWidth="1.2" />
+                {onSpeak && renderSpeakerCue(82, 13, 'var(--theme-accent)')}
                 <circle cx="20" cy="20" r="9" fill="var(--theme-accent)" />
                 <text x="20" y="23.5" textAnchor="middle" fontSize="10" fontWeight="700" fill="var(--theme-accent-ink)">
                   {r.n}
@@ -974,7 +994,11 @@ function renderMonth1Svg(
           ].map((it, idx) => {
             const x = 10 + idx * 77;
             return (
-              <g key={it.title} transform={`translate(${x}, 12)`}>
+              <g
+                key={it.title}
+                transform={`translate(${x}, 12)`}
+                {...makeSpeakProps(onSpeak, it.ex, `Nghe chữ mẫu bố cục ${it.title}: ${it.ex}`)}
+              >
                 <rect width="70" height="124" rx="11" fill="var(--theme-surface)" stroke="var(--theme-border)" strokeWidth="1.2" />
                 <g transform="translate(13, 12)">
                   <rect width="44" height="44" rx="7" fill="var(--theme-surface-subtle)" stroke="var(--theme-border-strong)" strokeWidth="1.2" />
@@ -993,6 +1017,7 @@ function renderMonth1Svg(
                 <text x="35" y="88" textAnchor="middle" fontSize="22" className="font-hanzi" fill="var(--theme-ink)">
                   {it.ex}
                 </text>
+                {onSpeak && renderSpeakerCue(56, 76, 'var(--theme-accent)')}
                 <text x="35" y="111" textAnchor="middle" fontSize="9.5" fontWeight="700" fill="var(--theme-accent)">
                   {it.title}
                 </text>
@@ -1297,46 +1322,67 @@ function renderMonth1Svg(
     case 'space-positions-6':
       return (
         <g>
-          {/* Center box */}
-          <rect x="118" y="48" width="84" height="52" rx="10" fill="var(--theme-accent-soft)" stroke="var(--theme-accent)" strokeWidth="1.8" />
-          <text x="160" y="72" textAnchor="middle" fontSize="15" fontWeight="800" className="font-hanzi" fill="var(--theme-accent)">
-            里 (Trong)
-          </text>
-          <text x="160" y="90" textAnchor="middle" fontSize="9.5" fontWeight="600" fill="var(--theme-muted-ink)">
-            Cái hộp / Bàn
-          </text>
+          {/* Center box (tap -> 里面) */}
+          <g {...makeSpeakProps(onSpeak, '里面', 'Nghe vị trí bên trong: 里面')}>
+            <rect x="116" y="48" width="88" height="52" rx="10" fill="var(--theme-accent-soft)" stroke="var(--theme-accent)" strokeWidth="1.8" />
+            {onSpeak && renderSpeakerCue(193, 52, 'var(--theme-accent)')}
+            <text x="155" y="76" textAnchor="middle" fontSize="13.5" fontWeight="800" className="font-hanzi" fill="var(--theme-accent)">
+              里 (Trong)
+            </text>
+            <text x="160" y="92" textAnchor="middle" fontSize="9.5" fontWeight="600" fill="var(--theme-muted-ink)">
+              Cái hộp / Bàn
+            </text>
+          </g>
 
-          {/* Up */}
-          <rect x="122" y="8" width="76" height="28" rx="8" fill="var(--theme-surface)" stroke="var(--tone-4)" strokeWidth="1.2" />
-          <text x="160" y="26" textAnchor="middle" fontSize="11.5" fontWeight="700" fill="var(--tone-4)">
-            上 · Trên
-          </text>
+          {/* Up (tap -> 上面) */}
+          <g {...makeSpeakProps(onSpeak, '上面', 'Nghe vị trí bên trên: 上面')}>
+            <rect x="116" y="8" width="88" height="28" rx="8" fill="var(--theme-surface)" stroke="var(--tone-4)" strokeWidth="1.2" />
+            <text x={onSpeak ? '154' : '160'} y="26" textAnchor="middle" fontSize="11" fontWeight="700" fill="var(--tone-4)">
+              上 · Trên
+            </text>
+            {onSpeak && renderSpeakerCue(192, 18, 'var(--tone-4)')}
+          </g>
 
-          {/* Down */}
-          <rect x="122" y="112" width="76" height="28" rx="8" fill="var(--theme-surface)" stroke="var(--tone-4)" strokeWidth="1.2" />
-          <text x="160" y="130" textAnchor="middle" fontSize="11.5" fontWeight="700" fill="var(--tone-4)">
-            下 · Dưới
-          </text>
+          {/* Down (tap -> 下面) */}
+          <g {...makeSpeakProps(onSpeak, '下面', 'Nghe vị trí bên dưới: 下面')}>
+            <rect x="116" y="112" width="88" height="28" rx="8" fill="var(--theme-surface)" stroke="var(--tone-4)" strokeWidth="1.2" />
+            <text x={onSpeak ? '154' : '160'} y="130" textAnchor="middle" fontSize="11" fontWeight="700" fill="var(--tone-4)">
+              下 · Dưới
+            </text>
+            {onSpeak && renderSpeakerCue(192, 122, 'var(--tone-4)')}
+          </g>
 
           {/* Left: Front & Outside */}
-          <rect x="14" y="34" width="88" height="34" rx="8" fill="var(--theme-surface)" stroke="var(--tone-3)" strokeWidth="1.2" />
-          <text x="58" y="55" textAnchor="middle" fontSize="11" fontWeight="700" fill="var(--tone-3)">
-            前 · Trước
-          </text>
-          <rect x="14" y="80" width="88" height="34" rx="8" fill="var(--theme-surface)" stroke="var(--tone-2)" strokeWidth="1.2" />
-          <text x="58" y="101" textAnchor="middle" fontSize="11" fontWeight="700" fill="var(--tone-2)">
-            外 · Ngoài
-          </text>
+          <g {...makeSpeakProps(onSpeak, '前面', 'Nghe vị trí phía trước: 前面')}>
+            <rect x="14" y="34" width="88" height="34" rx="8" fill="var(--theme-surface)" stroke="var(--tone-3)" strokeWidth="1.2" />
+            <text x={onSpeak ? '53' : '58'} y="55" textAnchor="middle" fontSize="10.5" fontWeight="700" fill="var(--tone-3)">
+              前 · Trước
+            </text>
+            {onSpeak && renderSpeakerCue(90, 47, 'var(--tone-3)')}
+          </g>
+          <g {...makeSpeakProps(onSpeak, '外面', 'Nghe vị trí bên ngoài: 外面')}>
+            <rect x="14" y="80" width="88" height="34" rx="8" fill="var(--theme-surface)" stroke="var(--tone-2)" strokeWidth="1.2" />
+            <text x={onSpeak ? '53' : '58'} y="101" textAnchor="middle" fontSize="10.5" fontWeight="700" fill="var(--tone-2)">
+              外 · Ngoài
+            </text>
+            {onSpeak && renderSpeakerCue(90, 93, 'var(--tone-2)')}
+          </g>
 
           {/* Right: Back & Beside */}
-          <rect x="218" y="34" width="88" height="34" rx="8" fill="var(--theme-surface)" stroke="var(--tone-3)" strokeWidth="1.2" />
-          <text x="262" y="55" textAnchor="middle" fontSize="11" fontWeight="700" fill="var(--tone-3)">
-            后 · Sau
-          </text>
-          <rect x="218" y="80" width="88" height="34" rx="8" fill="var(--theme-surface)" stroke="var(--tone-2)" strokeWidth="1.2" />
-          <text x="262" y="101" textAnchor="middle" fontSize="11" fontWeight="700" fill="var(--tone-2)">
-            旁边 · Bên
-          </text>
+          <g {...makeSpeakProps(onSpeak, '后面', 'Nghe vị trí phía sau: 后面')}>
+            <rect x="218" y="34" width="88" height="34" rx="8" fill="var(--theme-surface)" stroke="var(--tone-3)" strokeWidth="1.2" />
+            <text x={onSpeak ? '257' : '262'} y="55" textAnchor="middle" fontSize="10.5" fontWeight="700" fill="var(--tone-3)">
+              后 · Sau
+            </text>
+            {onSpeak && renderSpeakerCue(294, 47, 'var(--tone-3)')}
+          </g>
+          <g {...makeSpeakProps(onSpeak, '旁边', 'Nghe vị trí bên cạnh: 旁边')}>
+            <rect x="218" y="80" width="88" height="34" rx="8" fill="var(--theme-surface)" stroke="var(--tone-2)" strokeWidth="1.2" />
+            <text x={onSpeak ? '255' : '262'} y="101" textAnchor="middle" fontSize="10" fontWeight="700" fill="var(--tone-2)">
+              旁边 · Bên
+            </text>
+            {onSpeak && renderSpeakerCue(294, 93, 'var(--tone-2)')}
+          </g>
         </g>
       );
 
@@ -1810,8 +1856,8 @@ function renderMonth2Svg(
           {/* Left: A 没有 B (tap -> 今天没有昨天冷) */}
           <g {...makeSpeakProps(onSpeak, '今天没有昨天冷', 'Nghe câu so sánh: 今天没有昨天冷')}>
             <rect x="12" y="12" width="142" height="124" rx="12" fill="var(--theme-surface)" stroke="var(--tone-4)" strokeWidth="1.4" />
-            {onSpeak && renderSpeakerCue(141, 17, 'var(--tone-4)')}
-            <text x="77" y="32" textAnchor="middle" fontSize="10.5" fontWeight="800" fill="var(--tone-4)">
+            {onSpeak && renderSpeakerCue(141, 15, 'var(--tone-4)')}
+            <text x="76" y="32" textAnchor="middle" fontSize="9.8" fontWeight="800" fill="var(--tone-4)">
               A 没有 B (Không bằng)
             </text>
             {/* Bar comparison */}
@@ -1834,8 +1880,8 @@ function renderMonth2Svg(
           {/* Right: 越来越 (tap -> 汉语越来越好) */}
           <g {...makeSpeakProps(onSpeak, '汉语越来越好', 'Nghe câu tăng dần: 汉语越来越好')}>
             <rect x="166" y="12" width="142" height="124" rx="12" fill="var(--theme-success-soft)" stroke="var(--theme-success)" strokeWidth="1.5" />
-            {onSpeak && renderSpeakerCue(295, 17, 'var(--theme-success)')}
-            <text x="231" y="32" textAnchor="middle" fontSize="10.5" fontWeight="800" fill="var(--theme-success)">
+            {onSpeak && renderSpeakerCue(295, 15, 'var(--theme-success)')}
+            <text x="228" y="32" textAnchor="middle" fontSize="9.4" fontWeight="800" fill="var(--theme-success)">
               越来越 (Càng ngày càng)
             </text>
             {/* Rising bars */}
@@ -2084,7 +2130,9 @@ function renderMonth2Svg(
 
     case 'milestone-trophy':
       return (
-        <g>
+        <g {...makeSpeakProps(onSpeak, '太棒了', 'Nghe lời khen: 太棒了 (Tuyệt vời quá)')}>
+          <rect x="8" y="8" width="304" height="132" rx="12" fill="transparent" />
+          {onSpeak && renderSpeakerCue(296, 16, 'var(--theme-accent)')}
           {/* Soft celebration ring */}
           <circle cx="160" cy="70" r="56" fill="var(--theme-accent-soft)" />
           {/* Decorative stars (clean geometric SVG) */}

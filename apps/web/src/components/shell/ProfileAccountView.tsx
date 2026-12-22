@@ -1,16 +1,19 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   AlertCircle,
   ArrowRight,
+  Check,
   CheckCircle2,
   Eye,
   EyeOff,
   Gauge,
   LogOut,
   Moon,
+  ShieldCheck,
   Type,
   Volume2,
 } from 'lucide-react';
+import { getMistakeTagLabel } from '@mandarin-studio/shared/deck60';
 import {
   loginAccount,
   logoutAccount,
@@ -23,6 +26,11 @@ import {
   subscribeAudioSpeed,
   type AudioSpeedPreference,
 } from '../../utils/audioSpeed';
+import {
+  getCurrentWeekStudyDays,
+  loadStudyDates,
+  type WeekStudyDayItem,
+} from '../../utils/deck60Store';
 import { soundManager } from '../../utils/sound';
 import {
   applyThemeToDocument,
@@ -43,6 +51,7 @@ export interface ProfileAccountViewProps {
   avgWritingScore: number | null;
   avgPronunciationScore: number | null;
   mistakeItems: MistakeSummaryItem[];
+  studyDays?: readonly WeekStudyDayItem[];
   onStartMistakeReview?: () => void;
   onSpeak?: (text: string, slow?: boolean) => void;
 }
@@ -62,6 +71,7 @@ export const ProfileAccountView: React.FC<ProfileAccountViewProps> = ({
   avgWritingScore,
   avgPronunciationScore,
   mistakeItems,
+  studyDays,
   onStartMistakeReview,
   onSpeak,
 }) => {
@@ -80,6 +90,15 @@ export const ProfileAccountView: React.FC<ProfileAccountViewProps> = ({
   const [audioSpeed, setAudioSpeed] = useState<AudioSpeedPreference>(() => getAudioSpeedPreference());
 
   useEffect(() => subscribeAudioSpeed(setAudioSpeed), []);
+
+  const resolvedStudyDays = useMemo(
+    () => (studyDays && studyDays.length === 7 ? studyDays : getCurrentWeekStudyDays(loadStudyDates())),
+    [studyDays]
+  );
+  const studiedWeekCount = useMemo(
+    () => resolvedStudyDays.filter((d) => d.studied).length,
+    [resolvedStudyDays]
+  );
 
   const handleSubmitAuth = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -458,6 +477,67 @@ export const ProfileAccountView: React.FC<ProfileAccountViewProps> = ({
             </div>
           </div>
         </div>
+
+        {/* Calm 7-Day Study Strip (T2 → CN) */}
+        <div
+          className="rounded-xl border p-3 space-y-2.5"
+          style={{
+            backgroundColor: 'var(--theme-surface-subtle)',
+            borderColor: 'var(--theme-border)',
+          }}
+          aria-label="Nhịp học 7 ngày trong tuần"
+        >
+          <div className="grid grid-cols-7 gap-1.5 text-center">
+            {resolvedStudyDays.map((day) => (
+              <div key={day.dateStr} className="flex flex-col items-center gap-1">
+                <span
+                  className="text-[11px] font-bold"
+                  style={{
+                    color: day.isToday ? 'var(--theme-accent)' : 'var(--theme-muted-ink)',
+                  }}
+                >
+                  {day.label}
+                </span>
+                <div
+                  className="w-8 h-8 rounded-full flex items-center justify-center border-2"
+                  style={{
+                    backgroundColor: day.studied
+                      ? 'var(--theme-success-soft)'
+                      : day.isToday
+                        ? 'var(--theme-accent-soft)'
+                        : 'var(--theme-surface)',
+                    borderColor: day.studied
+                      ? 'var(--theme-success)'
+                      : day.isToday
+                        ? 'var(--theme-accent)'
+                        : 'var(--theme-border)',
+                    color: day.studied
+                      ? 'var(--theme-success)'
+                      : day.isToday
+                        ? 'var(--theme-accent)'
+                        : 'var(--theme-muted-ink)',
+                  }}
+                  aria-label={`${day.label}${day.isToday ? ' (hôm nay)' : ''}: ${day.studied ? 'đã học' : 'chưa học'}`}
+                >
+                  {day.studied ? (
+                    <Check size={15} strokeWidth={3} aria-hidden="true" />
+                  ) : day.isToday ? (
+                    <span
+                      className="w-2 h-2 rounded-full"
+                      style={{ backgroundColor: 'var(--theme-accent)' }}
+                      aria-hidden="true"
+                    />
+                  ) : null}
+                </div>
+              </div>
+            ))}
+          </div>
+          <p className="text-[12.5px] font-medium text-center" style={{ color: 'var(--theme-muted-ink)' }}>
+            {studiedWeekCount === 0
+              ? 'Học thử 1 bài hôm nay để đánh dấu ngày đầu tiên tuần này nhé!'
+              : `Tuần này bạn đã giữ nhịp ${studiedWeekCount}/7 ngày — cứ thong thả mỗi ngày một chút!`}
+          </p>
+        </div>
       </section>
 
       {/* 3. Chỗ bạn hay nhầm */}
@@ -483,7 +563,7 @@ export const ProfileAccountView: React.FC<ProfileAccountViewProps> = ({
                   }}
                 >
                   <span className="text-[14px] font-semibold" style={{ color: 'var(--theme-ink)' }}>
-                    {item.label}
+                    {getMistakeTagLabel(item.tag)}
                   </span>
                   <span
                     className="tabular-nums text-[12px] font-bold px-2.5 py-0.5 rounded-full shrink-0"
@@ -666,6 +746,34 @@ export const ProfileAccountView: React.FC<ProfileAccountViewProps> = ({
               );
             })}
           </div>
+        </div>
+      </section>
+
+      {/* 5. Reassuring Offline & Safe Local Storage Trust Card */}
+      <section
+        aria-label="An toàn dữ liệu và học không cần mạng"
+        className="rounded-2xl border p-4 flex items-start gap-3"
+        style={{
+          backgroundColor: 'var(--theme-success-soft)',
+          borderColor: 'var(--theme-success)',
+        }}
+      >
+        <ShieldCheck
+          size={22}
+          className="shrink-0 mt-0.5"
+          style={{ color: 'var(--theme-success)' }}
+          aria-hidden="true"
+        />
+        <div className="min-w-0 space-y-1">
+          <div
+            className="text-[14px] font-extrabold leading-snug"
+            style={{ color: 'var(--theme-success)' }}
+          >
+            Học không cần mạng · Dữ liệu lưu an toàn ngay trên máy này
+          </div>
+          <p className="text-[12.5px] leading-relaxed" style={{ color: 'var(--theme-ink)' }}>
+            Tiến độ 60 ngày, điểm tập viết và tài khoản của bạn luôn được lưu giữ riêng trên thiết bị này, mở lên là học ngay.
+          </p>
         </div>
       </section>
     </div>

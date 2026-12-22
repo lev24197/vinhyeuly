@@ -74,9 +74,9 @@ export const MISTAKE_FRIENDLY_LABELS: Readonly<Record<string, string>> = {
   'shi-vs-hen': 'Phân biệt dùng 是 (là) và 很 trước tính từ',
   'de-flip': 'Đảo ngược thứ tự cụm danh từ với 的',
   'measure-word': 'Dùng đúng lượng từ giữa số đếm và danh từ',
-  'bu-vs-mei': 'Phân biệt phủ định 不 (ý muốn) và 没 (quá khứ / 有)',
+  'bu-vs-mei': 'Phân biệt 不 (không muốn / thói quen) và 没 (chưa / quá khứ / 有)',
   'er-vs-liang': 'Phân biệt dùng 二 (số đếm) và 两 (trước lượng từ)',
-  'question-form': 'Đặt câu hỏi với 吗, 呢, từ để hỏi và dạng khẳng–phủ định',
+  'question-form': 'Đặt câu hỏi với 吗, 呢, từ để hỏi và mẫu "có…không"',
   'time-place-order': 'Trật tự Thời gian và Địa điểm đứng trước động từ',
   'modal-verbs': 'Phân biệt động từ ý muốn và khả năng (想 / 要 / 会 / 能)',
   'zai-le-guo': 'Phân biệt mốc thời gian 正在 (đang), 了 (rồi) và 过 (từng)',
@@ -85,7 +85,7 @@ export const MISTAKE_FRIENDLY_LABELS: Readonly<Record<string, string>> = {
 
   // Month 2 — Kỹ năng nâng cao & Giao tiếp thực tế
   'zhe-vs-zai': 'Phân biệt trạng thái giữ nguyên V + 着 và đang làm 正在',
-  'result-complement': 'Gắn bổ ngữ kết quả sau động từ (看见, 听懂, 做完, 买到)',
+  'result-complement': 'Gắn từ chốt kết quả sau động từ (看见, 听懂, 做完, 买到)',
   'ability-de-bu': 'Nói làm nổi / không nổi bằng V + 得/不 + kết quả',
   'modal-neng-hui-keyi': 'Phân biệt tinh tế 能, 会 và 可以 trong câu dài',
   'direction-lai-qu': 'Chọn hướng 来 (gần mình) / 去 (xa mình) và vị trí nơi chốn',

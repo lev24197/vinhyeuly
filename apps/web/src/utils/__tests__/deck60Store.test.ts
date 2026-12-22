@@ -3,11 +3,14 @@ import { completeDayDeck } from '@mandarin-studio/shared/deck60';
 import {
   DECK60_STORAGE_KEY,
   clearLessonBookmark,
+  getCurrentWeekStudyDays,
   loadCompletedSituationDays,
   loadDeck60Progress,
   loadLessonBookmark,
+  loadStudyDates,
   loadWelcomeDismissed,
   markSituationDayCompleted,
+  recordStudyDate,
   saveDeck60Progress,
   saveLessonBookmark,
   saveWelcomeDismissed,
@@ -146,5 +149,29 @@ describe('deck60Store per-user persistence', () => {
     expect(memStorage.getItem('hzs_u_user_b_extra_done_v1')).toBe('[105]');
     setActiveAccountScope(null);
     expect(loadCompletedSituationDays()).toEqual([101, 201]);
+  });
+
+  it('tracks per-user studyDates and builds the T2..CN 7-day study strip accurately', () => {
+    expect(loadStudyDates()).toEqual([]);
+    recordStudyDate('2026-12-21'); // Monday (T2)
+    recordStudyDate('2026-12-23'); // Wednesday (T4)
+    recordStudyDate('2026-12-21'); // deduplicated
+    expect(loadStudyDates()).toEqual(['2026-12-21', '2026-12-23']);
+
+    // Reference date: Wednesday 2026-12-23
+    const strip = getCurrentWeekStudyDays(loadStudyDates(), new Date(2026, 11, 23));
+    expect(strip.map((d) => d.label)).toEqual(['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN']);
+    expect(strip[0]).toEqual({ label: 'T2', dateStr: '2026-12-21', studied: true, isToday: false });
+    expect(strip[1]).toEqual({ label: 'T3', dateStr: '2026-12-22', studied: false, isToday: false });
+    expect(strip[2]).toEqual({ label: 'T4', dateStr: '2026-12-23', studied: true, isToday: true });
+    expect(strip[6]).toEqual({ label: 'CN', dateStr: '2026-12-27', studied: false, isToday: false });
+
+    // Per-user isolation under hzs_u_<uid>_study_dates_v1
+    setActiveAccountScope('user_c');
+    expect(loadStudyDates()).toEqual([]);
+    recordStudyDate('2026-12-24');
+    expect(memStorage.getItem('hzs_u_user_c_study_dates_v1')).toBe('["2026-12-24"]');
+    setActiveAccountScope(null);
+    expect(loadStudyDates()).toEqual(['2026-12-21', '2026-12-23']);
   });
 });

@@ -58,9 +58,9 @@ export const MONTH2_DAYS_31_TO_45: readonly DayDeck[] = [
         id: 'd31-t3',
         stage: 'theory',
         kind: 'theory',
-        badge: 'Phủ định & Hỏi',
-        heading: 'Phủ định bằng 没 + V + 着',
-        body: 'Phủ định trạng thái luôn dùng 没 + V + 着 (không dùng 不). Hỏi thì thêm 吗 hoặc 呢 ở cuối câu rất gọn.',
+        badge: 'Nói "không" & Hỏi',
+        heading: 'Nói "không đang…" bằng 没 + V + 着',
+        body: 'Muốn nói trạng thái không diễn ra, luôn dùng 没 + V + 着 (không dùng 不). Muốn hỏi thêm 吗 hoặc 呢 ở cuối.',
         tip: 'Nhớ cặp cố định: 没开着 (không mở), 没坐着 (không ngồi).',
         illustrationId: 'state-zhe-ongoing',
         audioSample: {
@@ -139,7 +139,7 @@ export const MONTH2_DAYS_31_TO_45: readonly DayDeck[] = [
         id: 'd31-p4',
         stage: 'practice',
         kind: 'quiz',
-        prompt: 'Muốn nói "Cửa sổ không mở" (phủ định trạng thái), chọn câu đúng:',
+        prompt: 'Muốn nói "Cửa sổ không đang mở", chọn câu đúng:',
         options: [
           '窗户不开着。',
           '窗户没开着。',
@@ -147,7 +147,7 @@ export const MONTH2_DAYS_31_TO_45: readonly DayDeck[] = [
           '窗户别开着。',
         ],
         correctIndex: 1,
-        explain: 'Phủ định trạng thái V + 着 luôn dùng 没, không dùng 不.',
+        explain: 'Nói "không đang…" với V + 着 luôn dùng 没, không dùng 不.',
         mistakeTag: 'zhe-vs-zai',
       },
       {
@@ -177,14 +177,14 @@ export const MONTH2_DAYS_31_TO_45: readonly DayDeck[] = [
   },
 
   // =========================================================================
-  // NGÀY 32 — Bổ ngữ kết quả phần 1: 看见 · 听见 · 听懂
+  // NGÀY 32 — Từ chốt kết quả phần 1: 看见 · 听见 · 听懂
   // =========================================================================
   {
     day: 32,
     month: 2,
     week: 5,
     title: 'Nhìn thấy, nghe thấy, nghe hiểu',
-    subtitle: 'Bổ ngữ kết quả phần 1: phân biệt làm (看/听) và đạt kết quả (看见/听懂)',
+    subtitle: 'Chốt kết quả phần 1: phân biệt làm (看/听) và đạt kết quả (看见/听懂)',
     minutes: 14,
     tag: 'Mẫu câu nâng cao',
     cards: [
@@ -197,7 +197,7 @@ export const MONTH2_DAYS_31_TO_45: readonly DayDeck[] = [
         goals: [
           'Hiểu công thức Động từ + Kết quả dính liền nhau',
           'Dùng đúng 看见, 听见, 听懂, 看懂',
-          'Phủ định "không thấy / chưa hiểu" bằng 没',
+          'Nói "không thấy / chưa hiểu" gọn bằng 没',
         ],
         illustrationId: 'result-verb-done',
       },
@@ -234,7 +234,7 @@ export const MONTH2_DAYS_31_TO_45: readonly DayDeck[] = [
         stage: 'theory',
         kind: 'theory',
         badge: 'Mẹo dễ nhớ',
-        heading: 'Phủ định kết quả dùng 没 (bỏ 了)',
+        heading: 'Chưa đạt kết quả: dùng 没 (và bỏ 了)',
         body: 'Chưa đạt kết quả thì đặt 没 trước cả cụm động từ + kết quả, và nhớ bỏ 了 ở cuối để câu chuẩn xác.',
         tip: 'Đúng: 我没听懂. Sai: 我没听懂了.',
         illustrationId: 'result-verb-done',
@@ -308,14 +308,14 @@ export const MONTH2_DAYS_31_TO_45: readonly DayDeck[] = [
           { id: 't3', hanzi: '我', pinyin: 'wǒ', gloss: 'tôi' },
         ],
         answerIds: ['t3', 't1', 't2'],
-        explain: 'Đặt 没 ngay trước cụm kết quả 看见, rồi đến tân ngữ 你的朋友.',
+        explain: 'Đặt 没 ngay trước cụm kết quả 看见, rồi nối tiếp người phía sau (你的朋友).',
         mistakeTag: 'result-complement',
       },
       {
         id: 'd32-p4',
         stage: 'practice',
         kind: 'quiz',
-        prompt: 'Câu nào mắc lỗi sai khi phủ định kết quả?',
+        prompt: 'Câu nào mắc lỗi sai khi nói "chưa thấy / chưa hiểu"?',
         options: [
           '我没看见他。',
           '她没听懂这个问题。',
@@ -323,7 +323,7 @@ export const MONTH2_DAYS_31_TO_45: readonly DayDeck[] = [
           '你听见了吗？',
         ],
         correctIndex: 2,
-        explain: 'Đã phủ định bằng 没 thì không thêm 了 ở cuối (chỉ nói 我没听懂).',
+        explain: 'Đã có 没 báo "chưa làm được" thì không thêm 了 ở cuối (chỉ nói 我没听懂).',
         mistakeTag: 'result-complement',
       },
       {
@@ -354,14 +354,14 @@ export const MONTH2_DAYS_31_TO_45: readonly DayDeck[] = [
   },
 
   // =========================================================================
-  // NGÀY 33 — Bổ ngữ kết quả phần 2: 做完 · 买到 · 写错 · 找着
+  // NGÀY 33 — Từ chốt kết quả phần 2: 做完 · 买到 · 写错 · 找着
   // =========================================================================
   {
     day: 33,
     month: 2,
     week: 5,
     title: 'Làm xong, mua được, viết sai',
-    subtitle: 'Bổ ngữ kết quả phần 2: 完 · 到 · 错 · 好 · 着(zháo)',
+    subtitle: 'Chốt kết quả phần 2: 完 · 到 · 错 · 好 · 着(zháo)',
     minutes: 14,
     tag: 'Mẫu câu nâng cao',
     cards: [
@@ -424,7 +424,7 @@ export const MONTH2_DAYS_31_TO_45: readonly DayDeck[] = [
         stage: 'theory',
         kind: 'theory',
         badge: 'Trật tự câu',
-        heading: 'Tân ngữ luôn đứng SAU cụm kết quả',
+        heading: 'Đồ vật luôn đứng SAU cụm kết quả',
         body: 'Không tách động từ và kết quả ra. Khi có 了, đặt 了 ngay sau cụm kết quả hoặc ở cuối câu.',
         tip: 'Đúng: 买到了票 / 买到票了. Sai: 买票到了.',
         illustrationId: 'result-verb-done',
@@ -454,7 +454,7 @@ export const MONTH2_DAYS_31_TO_45: readonly DayDeck[] = [
           '对不起，我没打错电话了。',
         ],
         correctIndex: 0,
-        explain: 'Động từ 打 và kết quả 错 đứng sát nhau (打错), tân ngữ 电话 đứng sau.',
+        explain: 'Động từ 打 và kết quả 错 đứng sát nhau (打错), vật theo sau (电话) đứng cuối.',
         mistakeTag: 'result-complement',
       },
       {
@@ -484,7 +484,7 @@ export const MONTH2_DAYS_31_TO_45: readonly DayDeck[] = [
           { id: 't4', hanzi: '我', pinyin: 'wǒ', gloss: 'tôi' },
         ],
         answerIds: ['t3', 't4', 't1', 't2'],
-        explain: 'Thời gian (今天) → Chủ ngữ (我) → Phủ định kết quả (没买到) → Đồ vật (苹果).',
+        explain: 'Thời gian (今天) → Chủ ngữ (我) → Chưa đạt (没买到) → Đồ vật (苹果).',
         mistakeTag: 'result-complement',
       },
       {
@@ -585,7 +585,7 @@ export const MONTH2_DAYS_31_TO_45: readonly DayDeck[] = [
         kind: 'theory',
         badge: 'Cụm hay dùng',
         heading: 'Các cụm V + 不 + kết quả nghe mỗi ngày',
-        body: 'Dạng phủ định gặp cực nhiều: 找不到 (tìm không ra), 睡不着 (không ngủ được), 买不起 (không đủ tiền mua).',
+        body: 'Cách nói "không làm nổi" gặp cực nhiều: 找不到 (tìm không ra), 睡不着 (không ngủ được), 买不起 (không đủ tiền).',
         tip: '睡不着 đọc shuì bu zháo — câu mất ngủ dùng hằng ngày!',
         illustrationId: 'ability-de-bu',
         miniExamples: [
@@ -1060,7 +1060,7 @@ export const MONTH2_DAYS_31_TO_45: readonly DayDeck[] = [
   },
 
   // =========================================================================
-  // NGÀY 37 — Tổng ôn Tuần 5 (着, bổ ngữ kết quả & khả năng) + viết tự do
+  // NGÀY 37 — Tổng ôn Tuần 5 (着, chốt kết quả & khả năng) + viết tự do
   // =========================================================================
   {
     day: 37,
@@ -1775,7 +1775,7 @@ export const MONTH2_DAYS_31_TO_45: readonly DayDeck[] = [
         stage: 'theory',
         kind: 'intro',
         heading: 'Thành thạo câu 把 trong đời sống',
-        summary: 'Nắm chắc vị trí từ phủ định (没, 别), ý muốn (想, 要) và 4 động từ hay dùng mỗi ngày.',
+        summary: 'Nắm chắc vị trí từ "chưa / đừng" (没, 别), ý muốn (想, 要) và 4 động từ hay dùng mỗi ngày.',
         goals: [
           'Đặt 没, 别, 想, 可以 đứng TRƯỚC 把',
           'Dùng 别把… để dặn dò "đừng quên / đừng làm đổ"',
@@ -1789,7 +1789,7 @@ export const MONTH2_DAYS_31_TO_45: readonly DayDeck[] = [
         kind: 'theory',
         badge: 'Quy tắc vàng',
         heading: '没, 别, 想 LUÔN đứng TRƯỚC chữ 把!',
-        body: 'Đừng bao giờ tách 把 và động từ bằng 没 hay 别. Cứ đặt từ phủ định hoặc ý muốn ngay trước 把 là chuẩn.',
+        body: 'Đừng bao giờ tách 把 và động từ bằng 没 hay 别. Cứ đặt 没, 别 hoặc 想 ngay trước 把 là chuẩn.',
         tip: 'Đúng: 我没把书带来. Sai: 我把书没带来.',
         illustrationId: 'sentence-ba-handle',
         audioSample: {
@@ -1859,7 +1859,7 @@ export const MONTH2_DAYS_31_TO_45: readonly DayDeck[] = [
           '我不把护照带来。',
         ],
         correctIndex: 0,
-        explain: 'Từ phủ định 没 luôn đứng TRƯỚC 把 → 我没把护照带来.',
+        explain: 'Chữ 没 ("chưa") luôn đứng TRƯỚC 把 → 我没把护照带来.',
         mistakeTag: 'ba-sentence',
       },
       {
@@ -2004,9 +2004,9 @@ export const MONTH2_DAYS_31_TO_45: readonly DayDeck[] = [
         id: 'd42-t4',
         stage: 'theory',
         kind: 'theory',
-        badge: 'Vị trí phủ định',
+        badge: 'Vị trí 没 và 别',
         heading: '没 và 别 cũng đứng TRƯỚC chữ 被!',
-        body: 'Giống hệt câu chữ 把: mọi từ phủ định (没, 别) hoặc trạng từ (已经, 差点儿) đều đứng ngay TRƯỚC 被.',
+        body: 'Giống hệt câu chữ 把: mọi từ như 没 (chưa), 别 (đừng), 已经 (đã), 差点儿 (suýt) đều đứng ngay TRƯỚC 被.',
         tip: 'Đúng: 还好没被雨淋湿 (May mà không bị mưa ướt).',
         illustrationId: 'sentence-bei-passive',
         audioSample: {
@@ -2071,7 +2071,7 @@ export const MONTH2_DAYS_31_TO_45: readonly DayDeck[] = [
         id: 'd42-p4',
         stage: 'practice',
         kind: 'quiz',
-        prompt: 'Chọn câu phủ định với 被 đặt đúng vị trí chữ 没:',
+        prompt: 'Chọn câu nói "không bị…" với 被 đặt đúng vị trí chữ 没:',
         options: [
           '我的衣服没被雨淋湿。',
           '我的衣服被雨没淋湿。',
@@ -2304,7 +2304,7 @@ export const MONTH2_DAYS_31_TO_45: readonly DayDeck[] = [
         goals: [
           'Đổi linh hoạt giữa câu chủ động 把 và bị động 被',
           'Ghép xu hướng 来/去 làm đuôi câu 把 (把书拿进来)',
-          'Rà sạch lỗi địa điểm và vị trí từ phủ định 没 / 别',
+          'Rà sạch lỗi địa điểm và vị trí 没 / 别 trong câu 把',
         ],
         illustrationId: 'milestone-trophy',
       },
@@ -2314,7 +2314,7 @@ export const MONTH2_DAYS_31_TO_45: readonly DayDeck[] = [
         kind: 'theory',
         badge: 'Ghép 2 trong 1',
         heading: '把 + Vật + Động từ + Hướng (来/去)',
-        body: 'Bổ ngữ xu hướng chính là "đuôi" cực chuẩn cho câu 把 mỗi khi bạn cầm món đồ di chuyển vào, ra, lên hay xuống.',
+        body: 'Từ chỉ hướng chính là "đuôi" cực chuẩn cho câu 把 mỗi khi bạn cầm món đồ di chuyển vào, ra, lên hay xuống.',
         illustrationId: 'sentence-ba-handle',
         miniExamples: [
           { hanzi: '把书拿出来', pinyin: 'bǎ shū ná chūlái', meaning: 'lấy sách ra đây' },
@@ -2453,7 +2453,7 @@ export const MONTH2_DAYS_31_TO_45: readonly DayDeck[] = [
   },
 
   // =========================================================================
-  // NGÀY 45 — Nửa chặng Tháng 2: So sánh phủ định A 没有 B (那么) + tính từ
+  // NGÀY 45 — Nửa chặng Tháng 2: So sánh "không bằng" A 没有 B (那么) + tính từ
   // =========================================================================
   {
     day: 45,
@@ -2468,7 +2468,7 @@ export const MONTH2_DAYS_31_TO_45: readonly DayDeck[] = [
         id: 'd45-intro',
         stage: 'theory',
         kind: 'intro',
-        heading: 'Nửa chặng Tháng 2: So sánh phủ định!',
+        heading: 'Nửa chặng Tháng 2: So sánh "không bằng"',
         summary: 'Tháng 1 bạn học A 比 B (A hơn B). Hôm nay học nửa còn lại cực lịch sự: A 没有 B (A không bằng B).',
         goals: [
           'Dùng A 没有 B (那么) + tính từ để so sánh mềm mỏng',
@@ -2511,7 +2511,7 @@ export const MONTH2_DAYS_31_TO_45: readonly DayDeck[] = [
         kind: 'theory',
         badge: 'Phân biệt',
         heading: 'A 没有 B 高 khác nhẹ A 不比 B 高',
-        body: 'A 没有 B 高 khẳng định A thấp hơn B. Còn A 不比 B 高 là "chẳng cao hơn đâu" (có thể bằng nhau hoặc thấp hơn).',
+        body: 'A 没有 B 高 chốt rõ A thấp hơn B. Còn A 不比 B 高 là "chẳng cao hơn đâu" (có thể bằng nhau hoặc thấp hơn).',
         tip: 'Trong 90% giao tiếp hằng ngày, cứ dùng A 没有 B là chuẩn nhất!',
         illustrationId: 'compare-meiyou-yue',
         audioSample: {

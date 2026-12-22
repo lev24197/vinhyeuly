@@ -19,6 +19,7 @@ export const USER_SCOPED_STORAGE_KEYS = [
   'hzs_bookmark_v1',
   'hzs_welcome_dismissed_v1',
   'hzs_extra_done_v1',
+  'hzs_study_dates_v1',
   'hzs_progress_v1',
   'hzs_plan30_v1',
   'hzs_analytics_v1',

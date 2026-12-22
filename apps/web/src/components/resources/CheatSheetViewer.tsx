@@ -215,7 +215,7 @@ export const CheatSheetViewer: React.FC<CheatSheetViewerProps> = ({
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Tìm nhanh trong sổ tay (ví dụ: ü, 不, 氵, STPVO, g12, iPhone...)"
             aria-label="Tìm kiếm trong sổ tay tra cứu"
-            className="w-full min-h-[40px] rounded-xl border py-2 pl-9 pr-9 text-xs sm:text-sm outline-none"
+            className="w-full min-h-[44px] rounded-xl border py-2 pl-9 pr-11 text-xs sm:text-sm outline-none"
             style={{
               backgroundColor: 'var(--theme-surface-subtle)',
               borderColor: 'var(--theme-border)',
@@ -227,10 +227,10 @@ export const CheatSheetViewer: React.FC<CheatSheetViewerProps> = ({
               type="button"
               onClick={() => setSearchQuery('')}
               aria-label="Xóa từ khóa tìm kiếm"
-              className="absolute right-2 top-1/2 -translate-y-1/2 rounded-lg p-1.5 cursor-pointer"
+              className="absolute right-0.5 top-1/2 -translate-y-1/2 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg cursor-pointer"
               style={{ color: 'var(--theme-muted-ink)' }}
             >
-              <X size={14} />
+              <X size={15} />
             </button>
           )}
         </div>
@@ -239,7 +239,7 @@ export const CheatSheetViewer: React.FC<CheatSheetViewerProps> = ({
           <button
             type="button"
             onClick={handleDownloadMarkdown}
-            className="studio-press inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-semibold transition-colors cursor-pointer"
+            className="studio-press inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-semibold transition-colors cursor-pointer"
             style={{
               backgroundColor: 'var(--theme-surface)',
               borderColor: 'var(--theme-border-strong)',
@@ -253,7 +253,7 @@ export const CheatSheetViewer: React.FC<CheatSheetViewerProps> = ({
           <button
             type="button"
             onClick={handlePrint}
-            className="studio-press inline-flex min-h-[40px] items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold transition-colors cursor-pointer"
+            className="studio-press inline-flex min-h-[44px] items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold transition-colors cursor-pointer"
             style={{
               backgroundColor: 'var(--theme-accent)',
               color: 'var(--theme-accent-ink)',
@@ -295,7 +295,7 @@ export const CheatSheetViewer: React.FC<CheatSheetViewerProps> = ({
               key={s.id}
               type="button"
               onClick={() => setActiveId(s.id)}
-              className="rounded-lg border px-2.5 py-1 text-[11px] font-semibold cursor-pointer"
+              className="min-h-[44px] rounded-xl border px-3 py-2 text-xs font-semibold cursor-pointer"
               style={{
                 backgroundColor: 'var(--theme-surface)',
                 borderColor: 'var(--theme-border-strong)',
@@ -375,7 +375,7 @@ export const CheatSheetViewer: React.FC<CheatSheetViewerProps> = ({
                     <button
                       type="button"
                       onClick={() => onJumpToTab(section.practiceTarget!.tab)}
-                      className="print:hidden studio-press inline-flex items-center gap-1 rounded-lg border px-2.5 py-1.5 text-[11px] font-semibold cursor-pointer"
+                      className="print:hidden studio-press inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-semibold cursor-pointer"
                       style={{
                         backgroundColor: 'var(--theme-surface-subtle)',
                         borderColor: 'var(--theme-border-strong)',
@@ -383,7 +383,7 @@ export const CheatSheetViewer: React.FC<CheatSheetViewerProps> = ({
                       }}
                     >
                       {section.practiceTarget.label}
-                      <ArrowRight size={12} />
+                      <ArrowRight size={13} />
                     </button>
                   )}
                 </div>

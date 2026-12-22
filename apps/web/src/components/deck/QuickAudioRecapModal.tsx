@@ -12,8 +12,10 @@ import { getQuickRecapItems, type QuickRecapItem } from '@mandarin-studio/shared
 import { stripToneMarks } from '@mandarin-studio/shared/pinyin';
 import {
   getAudioSpeedPreference,
+  getCurrentSpeakingText,
   speakMandarin,
   stopSpeaking,
+  subscribeSpeechState,
 } from '../../services/ttsService';
 
 export interface QuickAudioRecapModalProps {
@@ -51,6 +53,11 @@ export const QuickAudioRecapModal: React.FC<QuickAudioRecapModalProps> = ({
   const [activeIndex, setActiveIndex] = useState(0);
   const [isAutoPlaying, setIsAutoPlaying] = useState(false);
   const [slowMode, setSlowMode] = useState<boolean>(() => getAudioSpeedPreference() === 'slow');
+  const [speakingText, setSpeakingText] = useState<string | null>(() => getCurrentSpeakingText());
+
+  useEffect(() => {
+    return subscribeSpeechState(setSpeakingText);
+  }, []);
 
   const autoPlayingRef = useRef(false);
   const nextTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -159,8 +166,11 @@ export const QuickAudioRecapModal: React.FC<QuickAudioRecapModalProps> = ({
   );
 
   const currentItem = items[activeIndex] ?? items[0];
+  const isCurrentSpeaking = Boolean(
+    currentItem && speakingText && speakingText.trim() === currentItem.hanzi.trim()
+  );
   const headingText =
-    day >= 1 ? `Nghe nhanh 1 phút · Ngày ${day}` : 'Nghe thử 1 phút · 5 câu đầu tiên';
+    day >= 1 ? `Nghe nhanh · Ngày ${day}` : 'Nghe thử · 5 câu đầu';
 
   return (
     <div
@@ -248,7 +258,7 @@ export const QuickAudioRecapModal: React.FC<QuickAudioRecapModalProps> = ({
               type="button"
               aria-pressed={!slowMode}
               onClick={() => handleToggleSpeed(false)}
-              className="min-h-[38px] px-3 rounded-lg text-xs font-bold cursor-pointer"
+              className="min-h-[42px] px-3 rounded-lg text-xs font-bold cursor-pointer"
               style={
                 !slowMode
                   ? {
@@ -265,7 +275,7 @@ export const QuickAudioRecapModal: React.FC<QuickAudioRecapModalProps> = ({
               type="button"
               aria-pressed={slowMode}
               onClick={() => handleToggleSpeed(true)}
-              className="min-h-[38px] px-3 rounded-lg text-xs font-bold cursor-pointer"
+              className="min-h-[42px] px-3 rounded-lg text-xs font-bold cursor-pointer"
               style={
                 slowMode
                   ? {
@@ -289,7 +299,8 @@ export const QuickAudioRecapModal: React.FC<QuickAudioRecapModalProps> = ({
             className="w-full rounded-2xl border p-4 text-center flex flex-col items-center gap-2 transition-transform active:scale-[0.985] cursor-pointer"
             style={{
               backgroundColor: 'var(--theme-surface-subtle)',
-              borderColor: isAutoPlaying ? 'var(--theme-accent)' : 'var(--theme-border)',
+              borderColor:
+                isCurrentSpeaking || isAutoPlaying ? 'var(--theme-accent)' : 'var(--theme-border)',
             }}
           >
             <div className="font-hanzi text-[30px] font-bold leading-snug">
@@ -312,9 +323,14 @@ export const QuickAudioRecapModal: React.FC<QuickAudioRecapModalProps> = ({
             <span
               className="mt-0.5 inline-flex items-center gap-1.5 text-xs font-bold"
               style={{ color: 'var(--theme-accent)' }}
+              aria-live="polite"
             >
-              <Volume2 className="w-4 h-4" />
-              <span>Chạm vào thẻ để nghe lại câu này</span>
+              <Volume2
+                className={`w-4 h-4 ${isCurrentSpeaking ? 'motion-safe:animate-pulse' : ''}`}
+              />
+              <span>
+                {isCurrentSpeaking ? 'Đang đọc...' : 'Chạm vào thẻ để nghe lại câu này'}
+              </span>
             </span>
           </button>
         )}

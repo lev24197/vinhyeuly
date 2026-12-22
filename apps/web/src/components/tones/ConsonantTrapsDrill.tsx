@@ -320,7 +320,7 @@ export const ConsonantTrapsDrill: React.FC<ConsonantTrapsDrillProps> = ({
               type="button"
               disabled={isRecording}
               onClick={() => void handleRunSttCheck()}
-              className="studio-press inline-flex items-center gap-1.5 rounded-xl px-4 py-2.5 text-xs font-bold disabled:opacity-50 cursor-pointer"
+              className="studio-press min-h-[44px] inline-flex items-center gap-1.5 rounded-xl px-4 py-2.5 text-xs font-bold disabled:opacity-50 cursor-pointer"
               style={{
                 backgroundColor: sttListening ? 'var(--theme-seal-bg)' : 'var(--theme-accent)',
                 color: sttListening ? 'var(--theme-seal-ink)' : 'var(--theme-accent-ink)',
@@ -328,7 +328,7 @@ export const ConsonantTrapsDrill: React.FC<ConsonantTrapsDrillProps> = ({
             >
               {sttListening ? <Square size={14} /> : <Mic size={14} />}
               {sttListening
-                ? 'Đang nghe phụ âm (zh-CN)...'
+                ? 'Đang nghe phụ âm...'
                 : `Đọc "${targetItem.marked}" — Kiểm tra lỗi phụ âm`}
             </button>
           )}
@@ -337,7 +337,7 @@ export const ConsonantTrapsDrill: React.FC<ConsonantTrapsDrillProps> = ({
             type="button"
             disabled={sttListening}
             onClick={() => void handleToggleUniversalRecord()}
-            className="studio-press inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2.5 text-xs font-semibold disabled:opacity-50 cursor-pointer"
+            className="studio-press min-h-[44px] inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2.5 text-xs font-semibold disabled:opacity-50 cursor-pointer"
             style={{
               backgroundColor: isRecording ? 'var(--theme-seal-bg)' : 'var(--theme-surface-subtle)',
               borderColor: isRecording ? 'var(--theme-seal-bg)' : 'var(--theme-border)',
@@ -345,14 +345,14 @@ export const ConsonantTrapsDrill: React.FC<ConsonantTrapsDrillProps> = ({
             }}
           >
             {isRecording ? <Square size={14} /> : <Mic size={14} />}
-            {isRecording ? 'Dừng ghi âm' : 'Ghi âm A/B & Chấm thanh %'}
+            {isRecording ? 'Dừng ghi âm' : 'Ghi âm & Chấm thanh %'}
           </button>
 
           {recordedBuffer && (
             <button
               type="button"
               onClick={() => playRecordedAudioBuffer(recordedBuffer)}
-              className="inline-flex items-center gap-1.5 rounded-xl border px-3 py-2.5 text-xs font-semibold"
+              className="studio-press min-h-[44px] inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2.5 text-xs font-semibold cursor-pointer"
               style={{
                 backgroundColor: 'var(--theme-surface-subtle)',
                 borderColor: 'var(--theme-border)',

@@ -219,14 +219,14 @@ export const AnkiCompanionBar: React.FC<AnkiCompanionBarProps> = ({
                     <button
                       type="button"
                       onClick={() => handleRemoveFromQueue(ch)}
-                      className="min-w-[38px] min-h-[42px] px-2 py-1 border-l flex items-center justify-center cursor-pointer"
+                      className="min-w-[44px] min-h-[44px] px-2 py-1 border-l flex items-center justify-center cursor-pointer"
                       style={{
                         borderColor: 'var(--theme-border)',
                         color: 'var(--theme-muted-ink)',
                       }}
-                      aria-label={`Bỏ chữ ${ch} khỏi hàng đợi`}
+                      aria-label={`Bỏ chữ ${ch} khỏi danh sách`}
                     >
-                      <X className="w-3 h-3" />
+                      <X className="w-3.5 h-3.5" />
                     </button>
                   )}
                 </div>

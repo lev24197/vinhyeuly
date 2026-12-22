@@ -53,8 +53,67 @@ let speakSeqId = 0;
 let activeSyntheticCtx: AudioContext | null = null;
 let activeSyntheticNodes: AudioNode[] = [];
 let activeSyntheticTimer: number | null = null;
+let currentSpeakingText: string | null = null;
+let speakingSafetyTimer: number | null = null;
 
 const voiceSubscribers = new Set<(status: TtsVoiceStatus) => void>();
+const speechStateSubscribers = new Set<(speakingText: string | null) => void>();
+
+function clearSpeakingSafetyTimer(): void {
+  if (speakingSafetyTimer !== null && typeof window !== 'undefined') {
+    window.clearTimeout(speakingSafetyTimer);
+    speakingSafetyTimer = null;
+  }
+}
+
+function setCurrentSpeakingText(next: string | null, autoClearMs?: number): void {
+  clearSpeakingSafetyTimer();
+  const changed = next !== currentSpeakingText;
+  currentSpeakingText = next;
+  if (next !== null && typeof window !== 'undefined') {
+    const timeoutMs = Math.max(1200, Math.min(20000, autoClearMs ?? 8000));
+    speakingSafetyTimer = window.setTimeout(() => {
+      speakingSafetyTimer = null;
+      if (currentSpeakingText === next) {
+        currentSpeakingText = null;
+        speechStateSubscribers.forEach((cb) => {
+          try {
+            cb(null);
+          } catch {
+            // ignore subscriber errors
+          }
+        });
+      }
+    }, timeoutMs);
+  }
+  if (changed) {
+    speechStateSubscribers.forEach((cb) => {
+      try {
+        cb(currentSpeakingText);
+      } catch {
+        // ignore subscriber errors
+      }
+    });
+  }
+}
+
+export function getCurrentSpeakingText(): string | null {
+  return currentSpeakingText;
+}
+
+export function subscribeSpeechState(
+  listener: (speakingText: string | null) => void
+): () => void {
+  speechStateSubscribers.add(listener);
+  try {
+    listener(currentSpeakingText);
+  } catch {
+    // ignore subscriber errors
+  }
+  return () => {
+    speechStateSubscribers.delete(listener);
+  };
+}
 
 function setIosAudioSessionPlayback(): void {
   try {
@@ -405,6 +464,7 @@ export function stopSpeaking(): void {
   clearWatchdog();
   stopSyntheticGlideInternal();
   activeUtterance = null;
+  setCurrentSpeakingText(null);
 
   if (typeof window !== 'undefined' && typeof window.speechSynthesis !== 'undefined') {
     try {
@@ -443,15 +503,26 @@ export function speakMandarin(text: string, options?: SpeakMandarinOptions): voi
 
   if (!status.supported || !status.hasChineseVoice) {
     if (options?.fallbackTones && options.fallbackTones.length > 0) {
+      setCurrentSpeakingText(cleanText, 6000);
       playSyntheticToneSequence(options.fallbackTones, {
         slow: options.slow,
         onStart: options.onStart,
-        onEnd: options.onEnd,
+        onEnd: () => {
+          if (mySeq === speakSeqId) setCurrentSpeakingText(null);
+          options.onEnd?.();
+        },
       });
       return;
     }
     if (!status.supported) {
-      playSyntheticToneGlide(1, { slow: options?.slow, onEnd: options?.onEnd });
+      setCurrentSpeakingText(cleanText, 3000);
+      playSyntheticToneGlide(1, {
+        slow: options?.slow,
+        onEnd: () => {
+          if (mySeq === speakSeqId) setCurrentSpeakingText(null);
+          options?.onEnd?.();
+        },
+      });
       return;
     }
     // Still attempt utterance with lang='zh-CN' if OS hasn't populated getVoices() yet,
@@ -493,26 +564,33 @@ export function speakMandarin(text: string, options?: SpeakMandarinOptions): voi
         if (options?.fallbackTones && options.fallbackTones.length > 0) {
           playSyntheticToneSequence(options.fallbackTones, {
             slow: options.slow,
-            onEnd: options.onEnd,
+            onEnd: () => {
+              if (mySeq === speakSeqId) setCurrentSpeakingText(null);
+              options.onEnd?.();
+            },
           });
           return;
         }
+        if (mySeq === speakSeqId) setCurrentSpeakingText(null);
         options?.onError?.();
       } else {
+        if (mySeq === speakSeqId) setCurrentSpeakingText(null);
         options?.onEnd?.();
       }
     };
 
+    // Watchdog in case iOS Safari silently fails to fire `onend`
+    const isSlowEffective = Boolean(options?.slow) || rate < 0.85;
+    const estimatedMs = Math.max(2600, cleanText.length * (isSlowEffective ? 980 : 620) + 2200);
+
     utterance.onstart = () => {
       if (mySeq !== speakSeqId) return;
+      setCurrentSpeakingText(cleanText, estimatedMs + 300);
       options?.onStart?.();
     };
     utterance.onend = () => finishOnce(false);
     utterance.onerror = () => finishOnce(true);
 
-    // Watchdog in case iOS Safari silently fails to fire `onend`
-    const isSlowEffective = Boolean(options?.slow) || rate < 0.85;
-    const estimatedMs = Math.max(2600, cleanText.length * (isSlowEffective ? 980 : 620) + 2200);
     activeWatchdog = window.setTimeout(() => {
       if (mySeq === speakSeqId && !finished) {
         try {
@@ -527,6 +605,7 @@ export function speakMandarin(text: string, options?: SpeakMandarinOptions): voi
     }, estimatedMs);
 
     try {
+      setCurrentSpeakingText(cleanText, estimatedMs + 300);
       synth.speak(utterance);
     } catch {
       finishOnce(true);
@@ -535,6 +614,7 @@ export function speakMandarin(text: string, options?: SpeakMandarinOptions): voi
 
   // Avoid iOS Safari synchronous cancel() + speak() drop: only cancel if already active
   if (synth.speaking || synth.pending) {
+    setCurrentSpeakingText(cleanText, 8000);
     try {
       synth.cancel();
     } catch {

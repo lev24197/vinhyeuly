@@ -180,7 +180,7 @@ export const EightStrokesTab: React.FC<EightStrokesTabProps> = ({ onPracticeChar
         <button
           type="button"
           onClick={() => onPracticeChar('永')}
-          className="studio-press shrink-0 inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl font-bold text-xs cursor-pointer"
+          className="studio-press shrink-0 min-h-[44px] inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl font-bold text-xs cursor-pointer"
           style={{
             backgroundColor: 'var(--theme-accent)',
             color: 'var(--theme-accent-ink)',

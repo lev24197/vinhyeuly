@@ -283,7 +283,7 @@ export const WEEKLY_CHECKPOINTS: readonly DayDeck[] = [
     day: 203,
     month: 1,
     week: 3,
-    title: 'Ôn chốt Tuần 3: Hỏi, Phủ định & Vị trí',
+    title: 'Ôn chốt Tuần 3: Hỏi, 不/没 & Vị trí',
     subtitle: 'Kiểm tra từ để hỏi tại chỗ, 不 vs 没, đoàn tàu thời gian–địa điểm và gõ phím v→ü',
     minutes: 5,
     tag: 'Ôn chốt Tuần 3',
@@ -336,7 +336,7 @@ export const WEEKLY_CHECKPOINTS: readonly DayDeck[] = [
           '昨天我没有不去学校。',
         ],
         correctIndex: 0,
-        explain: 'Phủ định việc đã qua dùng 没 và tuyệt đối không kèm 了 ở cuối câu.',
+        explain: 'Nói "đã không làm" ở quá khứ dùng 没 và tuyệt đối không kèm 了 ở cuối câu.',
         mistakeTag: 'bu-vs-mei',
       },
       {
@@ -362,7 +362,7 @@ export const WEEKLY_CHECKPOINTS: readonly DayDeck[] = [
         highlight: '你喝茶___咖啡？',
         options: ['还是', '或者', '但是', '因为'],
         correctIndex: 0,
-        explain: 'Câu hỏi lựa chọn luôn dùng 还是 (háishi); câu khẳng định mới dùng 或者.',
+        explain: 'Câu hỏi lựa chọn luôn dùng 还是 (háishi); câu kể bình thường mới dùng 或者.',
         mistakeTag: 'question-form',
       },
       {
@@ -384,7 +384,7 @@ export const WEEKLY_CHECKPOINTS: readonly DayDeck[] = [
         id: 'w3-p5',
         stage: 'practice',
         kind: 'write',
-        prompt: 'Tự viết chữ 没 (phủ định quá khứ & 有)',
+        prompt: 'Tự viết chữ 没 (chưa / không có)',
         char: '没',
         pinyin: 'méi',
         hint: 'Trái là 3 chấm thủy 氵 (nét 3 hất lên); phải là 几 trên và 又 dưới.',
@@ -510,7 +510,7 @@ export const WEEKLY_CHECKPOINTS: readonly DayDeck[] = [
           '你得写汉字很好看。',
         ],
         correctIndex: 0,
-        explain: 'Chữ 得 đứng ngay sau động từ 写 (写得很好看); đưa tân ngữ 汉字 lên trước rất gọn.',
+        explain: 'Chữ 得 đứng ngay sau động từ 写 (写得很好看); đưa chữ 汉字 lên trước rất gọn.',
         mistakeTag: 'de-bi-compare',
       },
       {
@@ -540,7 +540,7 @@ export const WEEKLY_CHECKPOINTS: readonly DayDeck[] = [
   },
 
   // =========================================================================
-  // ÔN CHỐT TUẦN 5 (Sau Ngày 37) — Trạng thái 着, Bổ ngữ kết quả & 得/不
+  // ÔN CHỐT TUẦN 5 (Sau Ngày 37) — Trạng thái 着, Chốt kết quả & 得/不
   // =========================================================================
   {
     day: 205,
@@ -556,7 +556,7 @@ export const WEEKLY_CHECKPOINTS: readonly DayDeck[] = [
         stage: 'theory',
         kind: 'intro',
         heading: 'Chốt gọn toàn bộ Tuần 5!',
-        summary: '5 phút kiểm tra nhanh bộ ba kỹ năng mở đầu Tháng 2: trạng thái 着, bổ ngữ kết quả và khả năng 得/不.',
+        summary: '5 phút kiểm tra nhanh bộ ba kỹ năng mở đầu Tháng 2: trạng thái 着, cụm chốt kết quả và khả năng 得/不.',
         goals: [
           'Phân biệt 正在 (đang làm), V+着 (đang giữ) và V+kết quả',
           'Chèn 得/不 nói làm nổi / không nổi (và bỏ 能!)',
@@ -570,7 +570,7 @@ export const WEEKLY_CHECKPOINTS: readonly DayDeck[] = [
         kind: 'theory',
         badge: 'Nhắc nhanh Tuần 5',
         heading: '3 quy tắc vàng không nhầm ở Tuần 5',
-        body: 'Phủ định 着 và kết quả dùng 没 (bỏ 了). Chen 得/不 thì bỏ 能. Chưa hiểu (没听懂) khác không hiểu nổi (听不懂)!',
+        body: 'Nói "chưa / không" với 着 và kết quả dùng 没 (bỏ 了). Chen 得/不 thì bỏ 能. Chưa hiểu (没听懂) khác không hiểu nổi (听不懂)!',
         tip: 'Xem kỹ câu hỏi là trạng thái, kết quả hay khả năng nhé.',
         illustrationId: 'ability-de-bu',
         audioSample: {
@@ -739,7 +739,7 @@ export const WEEKLY_CHECKPOINTS: readonly DayDeck[] = [
         id: 'w6-p2',
         stage: 'practice',
         kind: 'quiz',
-        prompt: 'Chọn câu phủ định chữ 把 đúng tuyệt đối:',
+        prompt: 'Chọn câu nói "chưa đem theo" với chữ 把 đúng tuyệt đối:',
         options: [
           '我今天没把雨伞带来。',
           '我今天把雨伞没带来。',
@@ -825,7 +825,7 @@ export const WEEKLY_CHECKPOINTS: readonly DayDeck[] = [
         summary: '5 phút tổng rà 5 mẫu câu ứng dụng cực cao: so sánh 没有, 越来越, nhấn mạnh 是…的, thời lượng và hỏi đường.',
         goals: [
           'Bỏ 很 trong 没有 và 越来越 / 越…越…',
-          'Nhấn chi tiết việc đã xong bằng 是…的 (phủ định 不是…的)',
+          'Nhấn chi tiết việc đã xong bằng 是…的 (nói ngược: 不是…的)',
           'Đặt chuẩn thời lượng, 次/遍 và 离 / 从…到… / 往',
         ],
         illustrationId: 'milestone-trophy',

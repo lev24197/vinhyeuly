@@ -3,6 +3,7 @@ import {
   ArrowRight,
   Award,
   BookOpen,
+  Check,
   CheckCircle2,
   ChevronRight,
   Clock,
@@ -490,14 +491,42 @@ export const HomePathView: React.FC<HomePathViewProps> = ({
 
         {/* Scrollable Tap-Friendly Day List grouped cleanly by Week */}
         <div className="flex flex-col gap-4">
-          {weekGroups.map(([weekNum, weekDays]) => (
-            <div key={weekNum} className="flex flex-col gap-2">
-              <h3
-                className="text-xs font-extrabold uppercase tracking-wide px-1"
-                style={{ color: 'var(--theme-muted-ink)' }}
-              >
-                {WEEK_TITLES[weekNum] ?? `Tuần ${weekNum}`}
-              </h3>
+          {weekGroups.map(([weekNum, weekDays]) => {
+            const weekDoneCount = weekDays.filter((d) => completedSet.has(d.day)).length;
+            const weekAllDone = weekDays.length > 0 && weekDoneCount === weekDays.length;
+
+            return (
+              <div key={weekNum} className="flex flex-col gap-2">
+                <div className="flex items-center justify-between gap-2 px-1">
+                  <h3
+                    className="text-xs font-extrabold uppercase tracking-wide leading-snug min-w-0"
+                    style={{ color: 'var(--theme-muted-ink)' }}
+                  >
+                    {WEEK_TITLES[weekNum] ?? `Tuần ${weekNum}`}
+                  </h3>
+                  <span
+                    className="shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-extrabold tabular-nums whitespace-nowrap"
+                    style={
+                      weekAllDone
+                        ? {
+                            backgroundColor: 'var(--theme-success-soft)',
+                            color: 'var(--theme-success)',
+                          }
+                        : {
+                            backgroundColor: 'var(--theme-surface-subtle)',
+                            color:
+                              weekDoneCount > 0 ? 'var(--theme-ink)' : 'var(--theme-muted-ink)',
+                          }
+                    }
+                  >
+                    {weekAllDone && <Check className="w-3 h-3" strokeWidth={3} />}
+                    <span>
+                      {weekAllDone
+                        ? `Đã xong ${weekDoneCount}/${weekDays.length}`
+                        : `${weekDoneCount}/${weekDays.length} ngày`}
+                    </span>
+                  </span>
+                </div>
 
               <div className="flex flex-col gap-2.5">
                 {weekDays.map((d) => {
@@ -678,7 +707,8 @@ export const HomePathView: React.FC<HomePathViewProps> = ({
                 })()}
               </div>
             </div>
-          ))}
+            );
+          })}
         </div>
       </section>
     </div>

@@ -16,6 +16,7 @@ import type { LessonDeckCompleteResult } from './components/deck/LessonDeckPlaye
 import { MobileShell, type MainTabId } from './components/shell/MobileShell';
 import type { PracticeToolId } from './components/shell/PracticeHubView';
 import {
+  getCurrentWeekStudyDays,
   loadWelcomeDismissed,
   saveWelcomeDismissed,
   useDeck60Progress,
@@ -189,6 +190,7 @@ export default function App() {
     deckProgress,
     bookmark,
     completedSituationDays,
+    studyDates,
     completeDay,
     setLessonBookmark,
     clearBookmark,
@@ -420,6 +422,15 @@ export default function App() {
     [deckProgress.mistakeCounts]
   );
 
+  const currentWeekStudyDays = useMemo(
+    () =>
+      getCurrentWeekStudyDays({
+        studyDates,
+        lastStudyDate: deckProgress.lastStudyDate,
+      }),
+    [studyDates, deckProgress.lastStudyDate]
+  );
+
   const masteredWritingScores = useMemo(() => {
     const map: Record<string, number> = { ...deckProgress.writingBestScores };
     for (const [ch, stat] of Object.entries(progress.writingScores)) {
@@ -646,6 +657,7 @@ export default function App() {
             avgWritingScore={avgWritingScore}
             avgPronunciationScore={avgPronunciationScore}
             mistakeItems={topMistakes}
+            studyDays={currentWeekStudyDays}
             onStartMistakeReview={topMistakes.length > 0 ? handleOpenMistakeReview : undefined}
             onSpeak={handleSpeak}
           />

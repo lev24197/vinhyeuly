@@ -37,6 +37,9 @@ const HANZI_CORE = JSON.parse(readFileSync(HANZI_CORE_PATH, 'utf8')) as Record<s
 const BANNED_JARGON_RE =
   /\b(studio|atelier|telemetry|radar|adaptive|chao|sandhi|ime|minimal\s*pair|anki|github|gist|json|token|sync\s*code|hzs1|pwa|hsk|dashboard|overview|shadowing|freehand)\b/i;
 
+const DRY_GRAMMAR_JARGON_RE =
+  /(tân\s*ngữ|vị\s*ngữ|định\s*ngữ|trạng\s*ngữ|bổ\s*ngữ|chủ\s*vị|kiêm\s*ngữ|hư\s*từ|phó\s*từ|khẳng\s*định|phủ\s*định|từ\s*chỉ\s*loại)/iu;
+
 function hasStrictTofuEmoji(text: string): boolean {
   for (const ch of text) {
     const cp = ch.codePointAt(0) ?? 0;
@@ -319,17 +322,19 @@ describe('80-Deck Zero-Scroll Curriculum Integrity (60 Days + 12 Situations + 8 
     }
   });
 
-  it('contains ZERO banned AI/tech jargon and ZERO strict-tofu emojis across all 80 decks & mistake labels', () => {
+  it('contains ZERO banned AI/tech jargon, ZERO dry academic grammar jargon, and ZERO strict-tofu emojis across all 80 decks & mistake labels', () => {
     for (const deck of ALL_DECKS_80) {
       const deckStrings = [deck.title, deck.subtitle, deck.tag];
       for (const s of deckStrings) {
         expect(s, `Deck ${deck.day} meta jargon: "${s}"`).not.toMatch(BANNED_JARGON_RE);
+        expect(s, `Deck ${deck.day} meta dry grammar: "${s}"`).not.toMatch(DRY_GRAMMAR_JARGON_RE);
         expect(hasStrictTofuEmoji(s), `Deck ${deck.day} meta emoji: "${s}"`).toBe(false);
       }
 
       for (const card of deck.cards) {
         for (const s of collectUserFacingStrings(card)) {
           expect(s, `Deck ${deck.day} ${card.id} jargon: "${s}"`).not.toMatch(BANNED_JARGON_RE);
+          expect(s, `Deck ${deck.day} ${card.id} dry grammar: "${s}"`).not.toMatch(DRY_GRAMMAR_JARGON_RE);
           expect(hasStrictTofuEmoji(s), `Deck ${deck.day} ${card.id} emoji: "${s}"`).toBe(false);
         }
       }
@@ -338,6 +343,7 @@ describe('80-Deck Zero-Scroll Curriculum Integrity (60 Days + 12 Situations + 8 
     for (const [tag, label] of Object.entries(MISTAKE_FRIENDLY_LABELS)) {
       expect(label.trim().length).toBeGreaterThan(0);
       expect(label, `Mistake label "${tag}" jargon: "${label}"`).not.toMatch(BANNED_JARGON_RE);
+      expect(label, `Mistake label "${tag}" dry grammar: "${label}"`).not.toMatch(DRY_GRAMMAR_JARGON_RE);
       expect(hasStrictTofuEmoji(label), `Mistake label "${tag}" emoji`).toBe(false);
     }
   });

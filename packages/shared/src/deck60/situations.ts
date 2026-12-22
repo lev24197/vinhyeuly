@@ -183,7 +183,7 @@ export const REAL_LIFE_SITUATIONS: readonly DayDeck[] = [
         kind: 'theory',
         badge: 'Gọi món',
         heading: 'Gọi phục vụ & chọn món bằng 我要…',
-        body: 'Vào quán gọi phục vụ là 服务员 hoặc mở lời lịch sự 你好，点菜！ (Xin gọi món!). Chọn món cứ nói 我要 + số lượng + món.',
+        body: 'Vào quán ở Trung Quốc gọi phục vụ là 服务员 (ở Đài Loan hay mở lời 不好意思). Chọn món cứ nói 我要 + số lượng + món.',
         tip: 'Đừng quên lượng từ 杯 (ly) hay 份 (phần/suất) sau số đếm!',
         illustrationId: 'dialogue-shop-food',
         audioSample: {
@@ -212,7 +212,7 @@ export const REAL_LIFE_SITUATIONS: readonly DayDeck[] = [
         kind: 'theory',
         badge: 'Tính tiền',
         heading: 'Xong bữa gọi tính tiền: 买单！',
-        body: 'Muốn thanh toán, giơ tay nói gọn 买单！(Tính tiền!). Hỏi tổng tiền thì nói 请问，一共多少钱？.',
+        body: 'Muốn thanh toán, giơ tay nói gọn 买单！(hoặc 结账!). Muốn hỏi tổng số tiền thì nói 请问，一共多少钱？.',
         tip: 'Chữ 买 (mǎi) đọc dấu 3 trầm gọn rồi nối ngay sang 单 (dān) ngang cao.',
         illustrationId: 'dialogue-shop-food',
         audioSample: {
@@ -277,7 +277,7 @@ export const REAL_LIFE_SITUATIONS: readonly DayDeck[] = [
         prompt: 'Ăn xong muốn gọi nhân viên tính tiền, câu nào ngắn gọn quen dùng nhất?',
         options: ['买单！', '点菜！', '再见！'],
         correctIndex: 0,
-        explain: '买单 (mǎidān) là cách gọi tính tiền thông dụng khắp nơi.',
+        explain: 'Người đi du lịch hay ghé quán đều dùng 买单 (hoặc 结账) để gọi tính tiền.',
         mistakeTag: 'dialogue-context',
       },
       {
@@ -470,7 +470,7 @@ export const REAL_LIFE_SITUATIONS: readonly DayDeck[] = [
         kind: 'theory',
         badge: 'Hỏi vị trí & khoảng cách',
         heading: 'Hỏi ở đâu và có xa không',
-        body: 'Mở đầu lịch sự 请问，…在哪儿？ rồi hỏi thêm 离这儿远吗？ (Cách đây có xa không?) để biết nên đi bộ hay gọi xe.',
+        body: 'Mở đầu lịch sự 请问，…在哪儿？ (ở miền Nam hay Đài Loan nói 在哪里？) rồi hỏi 离这儿远吗？ xem có nên bắt xe không.',
         tip: '离 (lí) nghĩa là "cách"; 远 (yuǎn) là xa, 近 (jìn) là gần.',
         illustrationId: 'distance-li-cong',
         audioSample: {
@@ -1552,7 +1552,7 @@ export const REAL_LIFE_SITUATIONS: readonly DayDeck[] = [
         prompt: 'Ở khu du lịch hay nhà hàng, hỏi nhà vệ sinh dùng từ nào lịch sự nhất?',
         options: ['洗手间 (xǐshǒujiān)', '房间 (fángjiān)', '客厅 (kètīng)'],
         correctIndex: 0,
-        explain: '洗手间 (phòng rửa tay / nhà vệ sinh) là cách hỏi thanh lịch nhất.',
+        explain: '洗手间 (phòng rửa tay) nghe lịch sự ở cả Trung Quốc lẫn Đài Loan.',
         mistakeTag: 'dialogue-context',
       },
       {
