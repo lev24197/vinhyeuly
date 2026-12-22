@@ -279,8 +279,71 @@ const WEEK_SUPPLEMENT_CHARS: Readonly<Record<number, readonly string[]>> = {
   8: ['如', '除', '都', '钱', '慢', '请', '快', '更', '谢', '就'],
 };
 
+const DAY_SPOKEN_RECAP_SUPPLEMENTS: Readonly<Record<number, readonly QuickRecapItem[]>> = {
+  1: [
+    { hanzi: '妈妈好！', pinyin: 'Māma hǎo!', vi: 'Chào mẹ ạ!', note: 'Giữ rõ dấu 1 cao ngang ở 妈.' },
+    { hanzi: '大鱼', pinyin: 'dà yú', vi: 'con cá to', note: 'Chu tròn môi nhỏ khi đọc 鱼 (yú).' },
+    { hanzi: '骑马', pinyin: 'qí mǎ', vi: 'cưỡi ngựa', note: 'Dấu 2 vuốt lên (qí) nối dấu 3 trầm (mǎ).' },
+    { hanzi: '喝茶', pinyin: 'hē chá', vi: 'uống trà', note: 'Dấu 1 ngang cao nối dấu 2 đi lên.' },
+  ],
+  2: [
+    { hanzi: '爸爸好！', pinyin: 'Bàba hǎo!', vi: 'Chào bố ạ!', note: 'Âm b êm nhẹ, không bật gió.' },
+    { hanzi: '不怕冷', pinyin: 'bú pà lěng', vi: 'không sợ lạnh', note: 'Âm p bật luồng hơi rõ ở 怕 (pà).' },
+    { hanzi: '太大了', pinyin: 'tài dà le', vi: 'to quá rồi', note: 'Phân biệt t bật hơi (tài) và d êm (dà).' },
+    { hanzi: '他来了', pinyin: 'tā lái le', vi: 'anh ấy đến rồi', note: 'Bật hơi rõ chữ 他 (tā) đầu câu.' },
+  ],
+  3: [
+    { hanzi: '哥哥好！', pinyin: 'Gēge hǎo!', vi: 'Chào anh trai!', note: 'Âm g êm, không bật hơi.' },
+    { hanzi: '去上课', pinyin: 'qù shàngkè', vi: 'đi học trên lớp', note: 'Tròn môi ở 去 (qù) và bật hơi ở 课 (kè).' },
+    { hanzi: '七点见', pinyin: 'qī diǎn jiàn', vi: 'bảy giờ gặp nhau', note: 'Phân biệt q bật hơi (qī) và j êm (jiàn).' },
+    { hanzi: '喝热茶', pinyin: 'hē rè chá', vi: 'uống trà nóng', note: 'Đọc mượt âm h ở cổ họng.' },
+  ],
+  4: [
+    { hanzi: '早上好！', pinyin: 'Zǎoshang hǎo!', vi: 'Chào buổi sáng!', note: 'Lưỡi phẳng sắc gọn ở 早 (zǎo).' },
+    { hanzi: '吃早饭', pinyin: 'chī zǎofàn', vi: 'ăn bữa sáng', note: 'Uốn lưỡi bật hơi ở 吃 (chī), phẳng lưỡi ở 早.' },
+    { hanzi: '中国人', pinyin: 'Zhōngguórén', vi: 'người Trung Quốc', note: 'Uốn lưỡi dày âm ở 中 (zhōng) và 人 (rén).' },
+    { hanzi: '十四号', pinyin: 'shísì hào', vi: 'ngày mười bốn', note: 'Phân biệt shí (uốn lưỡi) và sì (phẳng lưỡi).' },
+  ],
+  5: [
+    { hanzi: '你好吗？', pinyin: 'Nǐ hǎo ma?', vi: 'Bạn khỏe không?', note: 'Trượt mượt vần ao ở 好 (hǎo).' },
+    { hanzi: '明天来', pinyin: 'míngtiān lái', vi: 'ngày mai đến', note: 'Trượt liền vần ai ở 来 (lái).' },
+    { hanzi: '很好吃', pinyin: 'hěn hǎochī', vi: 'rất ngon miệng', note: 'Đổi dấu 很好 thành hén hǎo.' },
+    { hanzi: '对不起', pinyin: 'duìbuqǐ', vi: 'xin lỗi nhé', note: 'Vần ui đọc gọn mượt như u-êi.' },
+  ],
+  6: [
+    { hanzi: '晚上好！', pinyin: 'Wǎnshang hǎo!', vi: 'Chào buổi tối!', note: 'Đầu lưỡi chạm nướu ở 晚 (wǎn).' },
+    { hanzi: '请问一下', pinyin: 'qǐngwèn yíxià', vi: 'cho tôi hỏi chút', note: 'Nghe rõ vang sâu -ng ở 请 (qǐng) và gọn -n ở 问 (wèn).' },
+    { hanzi: '慢一点儿', pinyin: 'màn yìdiǎnr', vi: 'chậm lại một chút', note: 'Vần -n gọn ở 慢 (màn).' },
+    { hanzi: '明天下雨', pinyin: 'míngtiān xiàyǔ', vi: 'ngày mai trời mưa', note: 'Vang sâu -ng ở 明 (míng) nối gọn -n ở 天 (tiān).' },
+  ],
+  7: [
+    { hanzi: '你好！', pinyin: 'Nǐ hǎo!', vi: 'Xin chào!', note: 'Đổi dấu 3+3 thành 2+3 thật tự nhiên.' },
+    { hanzi: '早上好！', pinyin: 'Zǎoshang hǎo!', vi: 'Chào buổi sáng!', note: 'Ôn âm lưỡi phẳng z.' },
+    { hanzi: '谢谢你！', pinyin: 'Xièxie nǐ!', vi: 'Cảm ơn bạn!', note: 'Ôn âm cười mỉm x.' },
+    { hanzi: '吃早饭', pinyin: 'chī zǎofàn', vi: 'ăn sáng', note: 'Ôn cặp uốn lưỡi ch và lưỡi phẳng z.' },
+  ],
+  21: [
+    { hanzi: '喝绿茶', pinyin: 'hē lǜchá', vi: 'uống trà xanh', note: 'Gõ phím v thay ü: lvcha.' },
+    { hanzi: '去旅游', pinyin: 'qù lǚyóu', vi: 'đi du lịch', note: 'Nhóm q gõ u (qu), âm l+ü gõ v (lvyou).' },
+    { hanzi: '我女儿', pinyin: 'wǒ nǚ’ér', vi: 'con gái tôi', note: 'Âm n+ü bấm phím v (nver).' },
+    { hanzi: '学中文', pinyin: 'xué Zhōngwén', vi: 'học tiếng Trung', note: 'Nhóm x gõ u bình thường (xue).' },
+  ],
+};
+
 function normalizeHanziKey(hanzi: string): string {
   return hanzi.replace(/[\s，。！？、,.!?/（）()]/g, '').trim();
+}
+
+function countCjkChars(text: string): number {
+  return (text.match(/[\u4e00-\u9fff]/gu) ?? []).length;
+}
+
+function cleanRecapPinyin(pinyin: string): string {
+  return pinyin
+    .replace(/\s*\(gõ:[^)]*\)/gi, '')
+    .replace(/\s*\([^)]*nét[^)]*\)/gi, '')
+    .replace(/\s{2,}/g, ' ')
+    .trim();
 }
 
 function cleanSentencePromptToVi(prompt: string): string {
@@ -302,13 +365,14 @@ function isSpokenMiniExample(ex: { hanzi: string; pinyin: string; meaning: strin
   if (!hanzi || !pinyin) return false;
   // Skip typing-key hints or stroke-count annotations
   if (/^gõ:/i.test(pinyin) || /\bnét\b/i.test(pinyin)) return false;
-  // Must contain at least one CJK character
-  return /[\u4e00-\u9fff]/u.test(hanzi);
+  // Require a real multi-character spoken phrase (>= 2 CJK chars)
+  return countCjkChars(hanzi.split('/')[0]) >= 2;
 }
 
 /**
- * Returns 4–6 real spoken phrases/sentences from a day's lesson for "Nghe nhanh 1 phút".
- * Falls back cleanly to a warm 5-phrase beginner starter pack when day < 1 or sparse.
+ * Returns 4–6 real spoken multi-character phrases/sentences from ANY of the 84 decks
+ * (60 Days, 16 Real-Life Situations, 8 Weekly Checkpoints) for "Nghe nhanh 1 phút".
+ * Guarantees zero single-character fragments and falls back cleanly when day < 1.
  */
 export function getQuickRecapItems(day: number): QuickRecapItem[] {
   if (!Number.isInteger(day) || day < 1) {
@@ -330,10 +394,11 @@ export function getQuickRecapItems(day: number): QuickRecapItem[] {
   const pushItem = (item: QuickRecapItem): void => {
     if (items.length >= 6) return;
     const hanzi = item.hanzi.trim();
-    const pinyin = item.pinyin.trim();
+    const pinyin = cleanRecapPinyin(item.pinyin);
     const vi = item.vi.trim();
     if (!hanzi || !pinyin || !vi) return;
-    if (!/[\u4e00-\u9fff]/u.test(hanzi)) return;
+    // Never return single-character fragments in spoken quick recap
+    if (countCjkChars(hanzi) < 2) return;
     const key = normalizeHanziKey(hanzi);
     if (!key || seenKeys.has(key)) return;
     seenKeys.add(key);
@@ -392,7 +457,6 @@ export function getQuickRecapItems(day: number): QuickRecapItem[] {
     if (card.kind === 'theory' && card.miniExamples) {
       for (const ex of card.miniExamples) {
         if (!isSpokenMiniExample(ex)) continue;
-        // Split dual contrast chips like "上来 / 上去" into first clean phrase
         const firstHanzi = ex.hanzi.split('/')[0].trim();
         const firstPinyin = ex.pinyin.split('/')[0].trim();
         const firstMeaning = ex.meaning.split('/')[0].trim();
@@ -406,7 +470,16 @@ export function getQuickRecapItems(day: number): QuickRecapItem[] {
     }
   }
 
-  // 5. Pad smoothly to at least 4 items (never exceeding 6) using starter spoken phrases
+  // 5. Tailored spoken phrase supplements for early sound/typing days
+  const daySupplements = DAY_SPOKEN_RECAP_SUPPLEMENTS[day];
+  if (daySupplements) {
+    for (const sup of daySupplements) {
+      if (items.length >= 5) break;
+      pushItem(sup);
+    }
+  }
+
+  // 6. Final safety fallback to guarantee at least 4 spoken phrases
   for (const fallback of STARTER_QUICK_RECAP_ITEMS) {
     if (items.length >= 4) break;
     pushItem(fallback);

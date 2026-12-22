@@ -316,12 +316,25 @@ describe('84-Deck Zero-Scroll Curriculum Integrity (60 Days + 16 Situations + 8 
         if (card.kind === 'sentence') {
           expect(card.tiles.length, `Deck ${deck.day} ${card.id} sentence tiles`).toBeGreaterThanOrEqual(3);
           expect(card.tiles.length, `Deck ${deck.day} ${card.id} sentence tiles`).toBeLessThanOrEqual(6);
-          const tileIds = new Set(card.tiles.map((t) => t.id));
-          expect(tileIds.size, `Deck ${deck.day} ${card.id} duplicate tile ids`).toBe(card.tiles.length);
-          expect(card.answerIds.length).toBeGreaterThanOrEqual(3);
-          for (const id of card.answerIds) {
-            expect(tileIds.has(id), `Deck ${deck.day} ${card.id} missing answerId "${id}"`).toBe(true);
-          }
+          const tileIds = card.tiles.map((t) => t.id);
+          const tileIdSet = new Set(tileIds);
+          expect(tileIdSet.size, `Deck ${deck.day} ${card.id} duplicate tile ids`).toBe(card.tiles.length);
+          expect(card.answerIds.length, `Deck ${deck.day} ${card.id} must use every tile`).toBe(card.tiles.length);
+          expect(new Set(card.answerIds).size, `Deck ${deck.day} ${card.id} duplicate answerIds`).toBe(card.tiles.length);
+          // Tiles must be properly shuffled (never already in exact answer order)
+          expect(
+            tileIds.join(','),
+            `Deck ${deck.day} ${card.id} sentence tiles are unshuffled (already match answerIds)`
+          ).not.toBe(card.answerIds.join(','));
+          const tileMap = new Map(card.tiles.map((t) => [t.id, t]));
+          const assembled = card.answerIds.map((id) => {
+            expect(tileIdSet.has(id), `Deck ${deck.day} ${card.id} missing answerId "${id}"`).toBe(true);
+            const tile = tileMap.get(id)!;
+            expect(tile.hanzi.trim().length, `Deck ${deck.day} ${card.id} tile ${id} empty hanzi`).toBeGreaterThan(0);
+            expect(tile.pinyin.trim().length, `Deck ${deck.day} ${card.id} tile ${id} empty pinyin`).toBeGreaterThan(0);
+            return tile.hanzi;
+          });
+          expect(assembled.join('').length, `Deck ${deck.day} ${card.id} assembled sentence`).toBeGreaterThanOrEqual(3);
         }
       }
     }
@@ -550,14 +563,15 @@ describe('60-Day Progress Engine, Streak & Mistake Review', () => {
     expect(normalized.toneBestScores).toEqual({ ma1: 89 });
   });
 
-  it('provides 4–6 clean Quick Recap spoken items for all 60 days (plus fallback) and 8–12 valid printable Hanzi per week', () => {
+  it('provides 4–6 clean multi-character Quick Recap spoken phrases for ALL 84 decks (plus fallback) and 8–12 valid printable Hanzi per week', () => {
     const starter = getQuickRecapItems(0);
     expect(starter).toHaveLength(5);
     for (const item of starter) {
-      expect(item.hanzi.trim().length).toBeGreaterThan(0);
+      expect((item.hanzi.match(/[\u4e00-\u9fff]/gu) ?? []).length).toBeGreaterThanOrEqual(2);
       expect(item.pinyin.trim().length).toBeGreaterThan(0);
       expect(item.vi.trim().length).toBeGreaterThan(0);
       expect(item.vi).not.toMatch(BANNED_JARGON_RE);
+      expect(item.vi).not.toMatch(DRY_GRAMMAR_JARGON_RE);
       expect(hasStrictTofuEmoji(item.vi)).toBe(false);
     }
 
@@ -566,13 +580,20 @@ describe('60-Day Progress Engine, Streak & Mistake Review', () => {
       expect(items.length, `Deck ${deck.day} getQuickRecapItems must have >= 4 items`).toBeGreaterThanOrEqual(4);
       expect(items.length, `Deck ${deck.day} getQuickRecapItems must have <= 6 items`).toBeLessThanOrEqual(6);
       for (const item of items) {
-        expect(item.hanzi.trim().length, `Deck ${deck.day} empty hanzi`).toBeGreaterThan(0);
+        const cjkCount = (item.hanzi.match(/[\u4e00-\u9fff]/gu) ?? []).length;
+        expect(
+          cjkCount,
+          `Deck ${deck.day} recap item "${item.hanzi}" must be a real spoken phrase (>= 2 CJK chars, not single-char fragment)`
+        ).toBeGreaterThanOrEqual(2);
         expect(item.pinyin.trim().length, `Deck ${deck.day} empty pinyin`).toBeGreaterThan(0);
+        expect(item.pinyin, `Deck ${deck.day} recap pinyin must not contain typing/meta hint "${item.pinyin}"`).not.toMatch(/\(gõ:/i);
         expect(item.vi.trim().length, `Deck ${deck.day} empty vi`).toBeGreaterThan(0);
         expect(item.vi, `Deck ${deck.day} recap jargon`).not.toMatch(BANNED_JARGON_RE);
+        expect(item.vi, `Deck ${deck.day} recap dry grammar`).not.toMatch(DRY_GRAMMAR_JARGON_RE);
         expect(hasStrictTofuEmoji(item.vi), `Deck ${deck.day} recap emoji`).toBe(false);
         if (item.note) {
           expect(item.note, `Deck ${deck.day} recap note jargon`).not.toMatch(BANNED_JARGON_RE);
+          expect(item.note, `Deck ${deck.day} recap note dry grammar`).not.toMatch(DRY_GRAMMAR_JARGON_RE);
           expect(hasStrictTofuEmoji(item.note), `Deck ${deck.day} recap note emoji`).toBe(false);
         }
       }

@@ -1258,8 +1258,8 @@ export const MONTH1_DAYS_1_TO_15: readonly DayDeck[] = [
         illustrationId: 'tone-change-33',
         audioSample: {
           hanzi: '你好',
-          pinyin: 'nǐ hǎo → ní hǎo',
-          meaning: 'xin chào (đổi dấu 3+3)',
+          pinyin: 'ní hǎo',
+          meaning: 'xin chào (nǐ hǎo đổi dấu 3+3)',
           speakText: '你好',
         },
       },

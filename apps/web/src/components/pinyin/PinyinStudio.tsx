@@ -55,8 +55,8 @@ export const PinyinStudio: React.FC<PinyinStudioProps> = ({
 
   return (
     <div className="space-y-4">
-      {/* Sub-navigation pills (>= 44px touch targets) */}
-      <div className="flex flex-wrap gap-2">
+      {/* Sub-navigation pills (clean mobile grid — zero hidden/clipped tabs!) */}
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
         {(
           [
             { id: 'matrix', label: 'Bảng ghép âm', icon: Grid3X3 },
@@ -71,7 +71,7 @@ export const PinyinStudio: React.FC<PinyinStudioProps> = ({
               key={tab.id}
               type="button"
               onClick={() => setSubTab(tab.id)}
-              className="studio-press min-h-[44px] inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-bold sm:text-sm cursor-pointer"
+              className="studio-press min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-bold sm:text-sm cursor-pointer"
               style={{
                 backgroundColor: active ? 'var(--theme-accent)' : 'var(--theme-surface)',
                 borderColor: active ? 'var(--theme-accent)' : 'var(--theme-border)',

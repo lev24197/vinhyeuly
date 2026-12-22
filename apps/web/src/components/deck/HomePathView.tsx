@@ -498,13 +498,26 @@ export const HomePathView: React.FC<HomePathViewProps> = ({
           })}
         </div>
 
-        <div className="flex items-center justify-between px-1">
-          <span className="text-xs font-bold" style={{ color: 'var(--theme-muted-ink)' }}>
+        <div className="flex items-center justify-between gap-2 px-1">
+          <span className="text-xs font-bold leading-snug min-w-0" style={{ color: 'var(--theme-muted-ink)' }}>
             Chạm vào bất kỳ ngày nào để mở bài
           </span>
-          <span className="text-xs font-bold tabular-nums" style={{ color: 'var(--theme-accent)' }}>
-            Xong {monthCompletedCount}/{monthDays.length} ngày
-          </span>
+          {monthDays.length > 0 && monthCompletedCount === monthDays.length ? (
+            <span
+              className="shrink-0 inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-extrabold whitespace-nowrap"
+              style={{
+                backgroundColor: 'var(--theme-success-soft)',
+                color: 'var(--theme-success)',
+              }}
+            >
+              <Check className="w-3.5 h-3.5" strokeWidth={3} />
+              <span>Xong trọn Tháng {selectedMonth}</span>
+            </span>
+          ) : (
+            <span className="text-xs font-bold tabular-nums shrink-0" style={{ color: 'var(--theme-accent)' }}>
+              Xong {monthCompletedCount}/{monthDays.length} ngày
+            </span>
+          )}
         </div>
 
         {/* Compact 1-Row Segmented Filter: Tất cả | Chưa học | Đã xong */}

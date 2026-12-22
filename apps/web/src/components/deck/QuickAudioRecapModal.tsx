@@ -22,8 +22,10 @@ import {
 } from '../../services/ttsService';
 
 export interface QuickAudioRecapModalProps {
-  /** Completed day number to recap (1..60), or 0 for starter 5-phrase preview */
+  /** Completed day number to recap (1..60, 101..116, 201..208), or 0 for starter 5-phrase preview */
   day: number;
+  /** Optional custom heading override */
+  titleOverride?: string;
   /** Optional custom items override */
   items?: readonly QuickRecapItem[];
   /** Close handler */
@@ -45,6 +47,7 @@ function renderToneColoredPinyin(pinyin: string): React.ReactNode {
 
 export const QuickAudioRecapModal: React.FC<QuickAudioRecapModalProps> = ({
   day,
+  titleOverride,
   items: itemsOverride,
   onClose,
 }) => {
@@ -58,6 +61,10 @@ export const QuickAudioRecapModal: React.FC<QuickAudioRecapModalProps> = ({
   const [slowMode, setSlowMode] = useState<boolean>(() => getAudioSpeedPreference() === 'slow');
   const [speakingText, setSpeakingText] = useState<string | null>(() => getCurrentSpeakingText());
   const [ttsStatus, setTtsStatus] = useState<TtsVoiceStatus>(() => getTtsVoiceStatus());
+
+  useEffect(() => {
+    setActiveIndex(0);
+  }, [day]);
 
   useEffect(() => {
     return subscribeSpeechState(setSpeakingText);
@@ -177,8 +184,15 @@ export const QuickAudioRecapModal: React.FC<QuickAudioRecapModalProps> = ({
   const isCurrentSpeaking = Boolean(
     currentItem && speakingText && speakingText.trim() === currentItem.hanzi.trim()
   );
-  const headingText =
-    day >= 1 ? `Nghe nhanh · Ngày ${day}` : 'Nghe thử · 5 câu đầu';
+  const headingText = titleOverride
+    ? titleOverride
+    : day >= 101 && day <= 199
+      ? `Nghe nhanh · Tình huống ${String(day - 100).padStart(2, '0')}`
+      : day >= 201
+        ? `Nghe nhanh · Ôn Tuần ${day - 200}`
+        : day >= 1
+          ? `Nghe nhanh · Ngày ${day}`
+          : 'Nghe thử · 5 câu đầu';
 
   return (
     <div
@@ -217,7 +231,7 @@ export const QuickAudioRecapModal: React.FC<QuickAudioRecapModalProps> = ({
             </span>
             <h2
               id="quick-recap-title"
-              className="text-[16px] font-extrabold leading-snug line-clamp-1"
+              className="text-[15px] font-extrabold leading-snug"
             >
               {headingText}
             </h2>

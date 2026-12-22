@@ -544,8 +544,8 @@ export const MONTH1_DAYS_16_TO_30: readonly DayDeck[] = [
         body: '上 (trên), 下 (dưới), 里 (trong), 外 (ngoài), 前 (trước), 后 (sau) — thêm 面 hay 边 ở sau (上面, 里面) đều được.',
         illustrationId: 'space-positions-6',
         miniExamples: [
-          { hanzi: '上 · 下', pinyin: 'shàng · xià', meaning: 'trên · dưới' },
-          { hanzi: '里 · 外', pinyin: 'lǐ · wài', meaning: 'trong · ngoài' },
+          { hanzi: '上面', pinyin: 'shàngmiàn', meaning: 'bên trên' },
+          { hanzi: '里面', pinyin: 'lǐmiàn', meaning: 'bên trong' },
         ],
       },
       {
@@ -840,8 +840,8 @@ export const MONTH1_DAYS_16_TO_30: readonly DayDeck[] = [
         tip: 'Gõ cả cụm 2–4 chữ cùng lúc sẽ ra đúng chữ nhanh hơn gõ lẻ từng chữ!',
         illustrationId: 'typing-v-to-u',
         miniExamples: [
-          { hanzi: '你好', pinyin: 'gõ: nihao', meaning: 'chọn số 1' },
-          { hanzi: '谢谢', pinyin: 'gõ: xiexie', meaning: 'không cần gõ dấu' },
+          { hanzi: '你好', pinyin: 'nǐ hǎo', meaning: 'gõ: nihao' },
+          { hanzi: '谢谢', pinyin: 'xièxie', meaning: 'gõ: xiexie' },
         ],
       },
       {
@@ -855,8 +855,8 @@ export const MONTH1_DAYS_16_TO_30: readonly DayDeck[] = [
         illustrationId: 'typing-v-to-u',
         audioSample: {
           hanzi: '绿茶',
-          pinyin: 'lǜchá (gõ: lvcha)',
-          meaning: 'trà xanh',
+          pinyin: 'lǜchá',
+          meaning: 'trà xanh (gõ: lvcha)',
           speakText: '绿茶',
         },
       },
@@ -870,8 +870,8 @@ export const MONTH1_DAYS_16_TO_30: readonly DayDeck[] = [
         tip: 'Chỉ cần nhớ bấm phím v sau đúng 2 chữ cái là n và l (nv, lv, lve).',
         illustrationId: 'typing-v-to-u',
         miniExamples: [
-          { hanzi: '去', pinyin: 'gõ: qu', meaning: 'dùng phím u thường' },
-          { hanzi: '学', pinyin: 'gõ: xue', meaning: 'dùng phím u thường' },
+          { hanzi: '去', pinyin: 'qù', meaning: 'gõ: qu (phím u)' },
+          { hanzi: '学', pinyin: 'xué', meaning: 'gõ: xue (phím u)' },
         ],
       },
       {
@@ -1696,8 +1696,8 @@ export const MONTH1_DAYS_16_TO_30: readonly DayDeck[] = [
         body: 'Đi với 没: BỎ 了 (我没吃 — đã không ăn), nhưng GIỮ 过 (我没吃过 — chưa từng ăn). Nhớ cặp này là chuẩn ngay!',
         illustrationId: 'sentence-bu-vs-mei',
         miniExamples: [
-          { hanzi: '没吃 (bỏ 了)', pinyin: 'méi chī', meaning: 'đã không ăn' },
-          { hanzi: '没吃过 (giữ 过)', pinyin: 'méi chī guo', meaning: 'chưa từng ăn' },
+          { hanzi: '没吃', pinyin: 'méi chī', meaning: 'đã không ăn (bỏ 了)' },
+          { hanzi: '没吃过', pinyin: 'méi chī guo', meaning: 'chưa từng ăn (giữ 过)' },
         ],
       },
       {
@@ -2159,8 +2159,8 @@ export const MONTH1_DAYS_16_TO_30: readonly DayDeck[] = [
         body: '十 (shí — 10, uốn lưỡi) vs 四 (sì — 4, thẳng lưỡi). Nhầm dấu ở 买 (mua) và 卖 (bán) là ngược nghĩa ngay!',
         illustrationId: 'mouth-tongue-flat-vs-curl',
         miniExamples: [
-          { hanzi: '十 · 四', pinyin: 'shí · sì', meaning: 'số 10 · số 4' },
-          { hanzi: '买 · 卖', pinyin: 'mǎi · mài', meaning: 'mua (3) · bán (4)' },
+          { hanzi: '十四', pinyin: 'shísì', meaning: 'số 14 (uốn rồi thẳng)' },
+          { hanzi: '买菜', pinyin: 'mǎi cài', meaning: 'mua rau (买 dấu 3)' },
         ],
       },
       {

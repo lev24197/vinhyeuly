@@ -139,6 +139,8 @@ export const ProfileAccountView: React.FC<ProfileAccountViewProps> = ({
 
   const handleLogout = () => {
     logoutAccount();
+    setAuthMode('login');
+    setUsernameTouched(false);
     setFeedback({ kind: 'ok', text: 'Bạn đã đăng xuất.' });
   };
 
@@ -451,6 +453,15 @@ export const ProfileAccountView: React.FC<ProfileAccountViewProps> = ({
                   ? 'Đăng nhập'
                   : 'Tạo tài khoản mới'}
             </button>
+
+            {authMode === 'login' && (
+              <p
+                className="text-[12.5px] leading-snug text-center pt-0.5"
+                style={{ color: 'var(--theme-muted-ink)' }}
+              >
+                Quên mật khẩu? Bạn cứ tạo tên mới để học tiếp — mọi thứ lưu riêng trên máy này.
+              </p>
+            )}
           </form>
         </section>
       )}

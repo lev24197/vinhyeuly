@@ -66,14 +66,23 @@ const GRID_OPTIONS: readonly { id: GridStyle; label: string }[] = [
   { id: 'blank', label: 'Ô trống' },
 ];
 
-const QUICK_PICK_CHARS: readonly { char: string; hint: string }[] = [
-  { char: '永', hint: 'vĩnh' },
-  { char: '好', hint: 'tốt' },
-  { char: '家', hint: 'nhà' },
-  { char: '把', hint: 'đem' },
-  { char: '着', hint: 'đang' },
-  { char: '越', hint: 'càng' },
+const QUICK_PICK_CHARS: readonly {
+  char: string;
+  pinyin: string;
+  hint: string;
+  meaningVi: string;
+}[] = [
+  { char: '永', pinyin: 'yǒng', hint: 'vĩnh', meaningVi: 'mãi mãi — chữ mẫu gồm đủ 8 nét cơ bản' },
+  { char: '好', pinyin: 'hǎo', hint: 'tốt', meaningVi: 'tốt, khỏe — ghép từ bộ Nữ (女) và Tử (子)' },
+  { char: '家', pinyin: 'jiā', hint: 'nhà', meaningVi: 'nhà, gia đình — mái nhà (宀) bên trên' },
+  { char: '把', pinyin: 'bǎ', hint: 'đem', meaningVi: 'đem, cầm — dùng trong câu chữ 把 (bộ Tay 扌)' },
+  { char: '着', pinyin: 'zhe', hint: 'đang', meaningVi: 'đang giữ nguyên trạng thái (như 坐着, 穿着)' },
+  { char: '越', pinyin: 'yuè', hint: 'càng', meaningVi: 'càng ngày càng — dùng trong mẫu 越来越' },
 ];
+
+const QUICK_PICK_MAP: ReadonlyMap<string, (typeof QUICK_PICK_CHARS)[number]> = new Map(
+  QUICK_PICK_CHARS.map((item) => [item.char, item] as const)
+);
 
 function getScoreTokens(score: number): { color: string; soft: string } {
   if (score >= 82) {
@@ -121,6 +130,7 @@ export const WritingStudio: React.FC<WritingStudioProps> = ({
 
   const [gradeResult, setGradeResult] = useState<HanziGradeResult | null>(null);
   const [selectedDiffStroke, setSelectedDiffStroke] = useState<number | null>(null);
+  const [resolvedPinyin, setResolvedPinyin] = useState<string>('');
 
   const lastInitialCharRef = useRef<string | undefined>(initialChar);
 
@@ -166,7 +176,29 @@ export const WritingStudio: React.FC<WritingStudioProps> = ({
   }, [activeChar]);
 
   const curatedMeta = useMemo(() => CURATED_CHAR_MAP.get(activeChar) ?? null, [activeChar]);
+  const quickMeta = useMemo(() => QUICK_PICK_MAP.get(activeChar) ?? null, [activeChar]);
   const stageChars = useMemo(() => getBeginnerCharsByStage(activeStage), [activeStage]);
+
+  // Lazily resolve tone-marked Pinyin for any custom pasted Hanzi outside our curated/quick tables
+  useEffect(() => {
+    if (curatedMeta || quickMeta || !activeChar) {
+      setResolvedPinyin('');
+      return;
+    }
+    let cancelled = false;
+    void import('pinyin-pro')
+      .then(({ pinyin }) => {
+        if (cancelled) return;
+        const py = pinyin(activeChar, { toneType: 'symbol' }).trim();
+        setResolvedPinyin(py);
+      })
+      .catch(() => {
+        if (!cancelled) setResolvedPinyin('');
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [activeChar, curatedMeta, quickMeta]);
 
   const handleSelectChar = useCallback((ch: string) => {
     setActiveChar(ch);
@@ -201,9 +233,9 @@ export const WritingStudio: React.FC<WritingStudioProps> = ({
 
   return (
     <div className="w-full max-w-6xl mx-auto space-y-4 pb-6 overflow-x-hidden">
-      {/* Studio Sub-Tabs */}
+      {/* Studio Sub-Tabs (2x2 mobile grid — all 4 tabs visible at a glance, zero horizontal clipping!) */}
       <div
-        className="flex items-center gap-1.5 p-1 rounded-2xl border overflow-x-auto"
+        className="grid grid-cols-2 gap-1.5 sm:grid-cols-4 p-1.5 rounded-2xl border"
         style={{
           backgroundColor: 'var(--theme-surface-subtle)',
           borderColor: 'var(--theme-border)',
@@ -213,7 +245,7 @@ export const WritingStudio: React.FC<WritingStudioProps> = ({
           [
             ['practice', 'Luyện viết %', PenTool],
             ['strokes', '8 nét cơ bản', Shapes],
-            ['rules', '7 quy tắc viết nét', Compass],
+            ['rules', '7 quy tắc viết', Compass],
             ['radicals', '45 bộ thủ', BookOpen],
           ] as const
         ).map(([id, label, Icon]) => {
@@ -223,7 +255,7 @@ export const WritingStudio: React.FC<WritingStudioProps> = ({
               key={id}
               type="button"
               onClick={() => setSubTab(id)}
-              className="flex-1 min-w-fit min-h-[44px] inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap cursor-pointer"
+              className="min-h-[44px] inline-flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-colors cursor-pointer"
               style={{
                 backgroundColor: active ? 'var(--theme-surface)' : 'transparent',
                 color: active ? 'var(--theme-accent)' : 'var(--theme-muted-ink)',
@@ -330,6 +362,36 @@ export const WritingStudio: React.FC<WritingStudioProps> = ({
                             Hán-Việt: {curatedMeta.hanViet}
                           </span>
                         </>
+                      ) : quickMeta ? (
+                        <>
+                          <span className="text-base font-bold" style={{ color: 'var(--theme-accent)' }}>
+                            {quickMeta.pinyin}
+                          </span>
+                          <span
+                            className="text-xs font-semibold px-2 py-0.5 rounded-full"
+                            style={{
+                              backgroundColor: 'var(--theme-surface-subtle)',
+                              color: 'var(--theme-ink)',
+                            }}
+                          >
+                            Nghĩa: {quickMeta.hint}
+                          </span>
+                        </>
+                      ) : resolvedPinyin ? (
+                        <>
+                          <span className="text-base font-bold" style={{ color: 'var(--theme-accent)' }}>
+                            {resolvedPinyin}
+                          </span>
+                          <span
+                            className="text-xs font-semibold px-2 py-0.5 rounded-full"
+                            style={{
+                              backgroundColor: 'var(--theme-surface-subtle)',
+                              color: 'var(--theme-ink)',
+                            }}
+                          >
+                            Chữ bạn chọn
+                          </span>
+                        </>
                       ) : (
                         <span className="text-sm font-bold" style={{ color: 'var(--theme-ink)' }}>
                           Chữ bạn chọn
@@ -350,20 +412,28 @@ export const WritingStudio: React.FC<WritingStudioProps> = ({
                     </div>
 
                     <div
-                      className="flex items-center gap-2 flex-wrap text-[11px] mt-1"
+                      className="flex items-center gap-x-2 gap-y-1 flex-wrap text-[11px] mt-1"
                       style={{ color: 'var(--theme-muted-ink)' }}
                     >
-                      {charData && <span>{charData.strokeCount} nét</span>}
-                      {curatedMeta && (
-                        <>
-                          <span>·</span>
-                          <span>Bộ {curatedMeta.radical}</span>
-                          <span>·</span>
-                          <span>Cấu trúc {curatedMeta.structure}</span>
-                        </>
-                      )}
-                      <span>·</span>
-                      <span className="inline-flex items-center gap-1">
+                      {[
+                        charData ? `${charData.strokeCount} nét` : null,
+                        curatedMeta ? `Bộ ${curatedMeta.radical}` : null,
+                        curatedMeta ? `Cấu trúc ${curatedMeta.structure}` : null,
+                      ]
+                        .filter((part): part is string => Boolean(part))
+                        .map((part, idx) => (
+                          <React.Fragment key={part}>
+                            {idx > 0 && <span aria-hidden="true">·</span>}
+                            <span>{part}</span>
+                          </React.Fragment>
+                        ))}
+                      <span
+                        className="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 font-semibold"
+                        style={{
+                          backgroundColor: 'var(--theme-surface-subtle)',
+                          color: 'var(--theme-muted-ink)',
+                        }}
+                      >
                         {sourceBadge.isOffline ? (
                           <HardDrive className="w-3 h-3" />
                         ) : (
@@ -427,7 +497,7 @@ export const WritingStudio: React.FC<WritingStudioProps> = ({
                 </div>
               </div>
 
-              {curatedMeta && (
+              {(curatedMeta || quickMeta) && (
                 <p
                   className="text-xs px-3 py-2 rounded-xl leading-relaxed"
                   style={{
@@ -435,7 +505,8 @@ export const WritingStudio: React.FC<WritingStudioProps> = ({
                     color: 'var(--theme-ink)',
                   }}
                 >
-                  <strong>Cấu trúc nét:</strong> {curatedMeta.structureNoteVi}
+                  <strong>{curatedMeta ? 'Cấu trúc nét:' : 'Nghĩa & cách dùng:'}</strong>{' '}
+                  {curatedMeta ? curatedMeta.structureNoteVi : quickMeta?.meaningVi}
                 </p>
               )}
 

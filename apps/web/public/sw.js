@@ -1,4 +1,4 @@
-const CACHE_NAME = 'hoc-tieng-trung-v3-4-0';
+const CACHE_NAME = 'hoc-tieng-trung-v3-5-0';
 const PRECACHE_URLS = ['./', './index.html', './manifest.webmanifest', './icon.svg'];
 
 function isImmutableHashedAsset(pathname) {

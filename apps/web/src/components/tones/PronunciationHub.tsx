@@ -147,8 +147,8 @@ export const PronunciationHub: React.FC<PronunciationHubProps> = ({
         </Suspense>
       ) : (
         <div className="space-y-4">
-          {/* Tone Studio Sub-tabs */}
-          <div className="flex flex-wrap gap-2">
+          {/* Tone Studio Sub-tabs (clean 2x2 mobile grid — zero hidden tabs!) */}
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
             {(
               [
                 { id: 'single', label: 'Thanh Đơn %', icon: Mic },
@@ -164,7 +164,7 @@ export const PronunciationHub: React.FC<PronunciationHubProps> = ({
                   key={item.id}
                   type="button"
                   onClick={() => setToneTab(item.id)}
-                  className="studio-press min-h-[44px] inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-semibold sm:text-sm cursor-pointer"
+                  className="studio-press min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold sm:text-sm cursor-pointer"
                   style={{
                     backgroundColor: active ? 'var(--theme-accent)' : 'var(--theme-surface)',
                     borderColor: active ? 'var(--theme-accent)' : 'var(--theme-border)',

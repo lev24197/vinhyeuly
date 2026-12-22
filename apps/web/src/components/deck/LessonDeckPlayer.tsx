@@ -972,9 +972,11 @@ export const LessonDeckPlayer: React.FC<LessonDeckPlayerProps> = ({
             </div>
 
             <p className="text-[13.5px] leading-snug" style={{ color: 'var(--theme-muted-ink)' }}>
-              {finalSummary.scorePercent >= 85
-                ? 'Bạn nắm bài rất chắc! Giữ đều nhịp mỗi ngày một chút nhé.'
-                : 'Làm tốt lắm! Những chỗ còn nhầm đã được lưu để ôn nhanh lại sau.'}
+              {deck.day === 0
+                ? 'Tuyệt vời! Bạn vừa gỡ gọn những chỗ hay nhầm nhất!'
+                : finalSummary.scorePercent >= 85
+                  ? 'Bạn nắm bài rất chắc! Giữ đều nhịp mỗi ngày một chút nhé.'
+                  : 'Làm tốt lắm! Những chỗ còn nhầm đã được lưu để ôn nhanh lại sau.'}
             </p>
           </div>
         </div>

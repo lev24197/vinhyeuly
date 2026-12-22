@@ -2256,9 +2256,9 @@ export const REAL_LIFE_SITUATIONS: readonly DayDeck[] = [
         prompt: 'Nghe lời tiễn bạn này và chọn đúng ý nghĩa',
         speakText: '路上小心，到家告诉我',
         options: [
-          { label: 'Đi đường cẩn thận, về tới nhà nhắn mình nhé', sub: 'lùshang xiǎoxīn, dàojiā gàosu wǒ' },
-          { label: 'Cuối tuần rảnh thì qua nhà mình ăn cơm', sub: 'zhōumò lái wǒ jiā chīfàn' },
-          { label: 'Hôm nay trời mưa, nhớ mang theo ô nhé', sub: 'jīntiān xiàyǔ, dài sǎn' },
+          { label: 'Đi đường cẩn thận, về nhà nhắn nhé', sub: 'lùshang xiǎoxīn, dàojiā gàosu wǒ' },
+          { label: 'Cuối tuần rảnh thì sang nhà mình ăn', sub: 'zhōumò lái wǒ jiā chīfàn' },
+          { label: 'Trời sắp mưa, nhớ mang theo ô nhé', sub: 'jīntiān xiàyǔ, dài sǎn' },
         ],
         correctIndex: 0,
         explain: '路上小心 (đi đường cẩn thận) + 到家告诉我 (về tới nhà báo tôi biết).',
