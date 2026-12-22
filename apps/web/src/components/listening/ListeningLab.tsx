@@ -52,7 +52,7 @@ export const ListeningLab: React.FC<ListeningLabProps> = ({
           </div>
           <div>
             <h2 className="text-base font-bold sm:text-lg" style={{ color: 'var(--theme-ink)' }}>
-              Phòng Luyện Tai Nghe Phản Xạ
+              Nghe Phân Biệt Âm
             </h2>
             <p className="text-xs" style={{ color: 'var(--theme-muted-ink)' }}>
               Phân biệt 4 thanh điệu, 10 cặp phụ âm bẫy người Việt & gắn dấu thanh câu ngắn.
@@ -70,7 +70,7 @@ export const ListeningLab: React.FC<ListeningLabProps> = ({
           <span>
             {ttsStatus.hasChineseVoice
               ? `Giọng đọc: ${ttsStatus.voiceName ?? 'zh-CN'}`
-              : 'Dùng cao độ WebAudio tổng hợp'}
+              : 'Đang dùng âm mẫu theo độ cao giọng'}
           </span>
         </div>
       </div>
@@ -91,7 +91,7 @@ export const ListeningLab: React.FC<ListeningLabProps> = ({
               key={tab.id}
               type="button"
               onClick={() => setActiveTab(tab.id)}
-              className="studio-press inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold sm:text-sm cursor-pointer"
+              className="studio-press min-h-[44px] inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-semibold sm:text-sm cursor-pointer"
               style={{
                 backgroundColor: active ? 'var(--theme-accent)' : 'var(--theme-surface)',
                 borderColor: active ? 'var(--theme-accent)' : 'var(--theme-border)',

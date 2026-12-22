@@ -182,7 +182,7 @@ export const PrintableWorksheetBuilder: React.FC<PrintableWorksheetBuilderProps>
   const handleLoadFromAnki = () => {
     if (ankiChars.length === 0) return;
     setSelectedPresetId('ws-anki-custom');
-    setSheetTitle('Bộ Chữ Từ Hàng Đợi Anki Của Tôi');
+    setSheetTitle('Bộ Chữ Bạn Đã Lưu');
     setCustomText(ankiChars.join(''));
   };
 
@@ -198,7 +198,7 @@ export const PrintableWorksheetBuilder: React.FC<PrintableWorksheetBuilderProps>
       return;
     }
     setSelectedPresetId('ws-anki-custom');
-    setSheetTitle('Tờ Luyện Viết Chữ Hán Cá Nhân (Kèm Anki)');
+    setSheetTitle('Tờ Luyện Viết Chữ Hán Cá Nhân');
   };
 
   const activeEntries = useMemo<WorksheetCharEntry[]>(() => {
@@ -229,10 +229,10 @@ export const PrintableWorksheetBuilder: React.FC<PrintableWorksheetBuilderProps>
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <h2 className="text-base sm:text-lg font-bold" style={{ color: 'var(--theme-ink)' }}>
-              Trình Tạo Giấy Luyện Viết Ô Mễ Tự Cách (米字格) A4
+              In Giấy Ô Vuông Luyện Viết (Ô Chữ Mễ) A4
             </h2>
             <p className="mt-0.5 text-xs sm:text-sm" style={{ color: 'var(--theme-muted-ink)' }}>
-              Chọn bộ chữ có sẵn hoặc dán thẳng từ vựng từ Anki để tạo tờ luyện tay chuẩn thư pháp, xuất PDF vector siêu nét.
+              Chọn bộ chữ có sẵn hoặc dán bất kỳ chữ Hán nào bạn muốn để tạo tờ giấy ô vuông tập viết rõ nét.
             </p>
           </div>
 
@@ -264,7 +264,7 @@ export const PrintableWorksheetBuilder: React.FC<PrintableWorksheetBuilderProps>
                   key={preset.id}
                   type="button"
                   onClick={() => handleSelectPreset(preset)}
-                  className="studio-press inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer"
+                  className="studio-press inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold transition-colors cursor-pointer"
                   style={{
                     backgroundColor: active ? 'var(--theme-accent)' : 'var(--theme-surface-subtle)',
                     borderColor: active ? 'var(--theme-accent)' : 'var(--theme-border)',
@@ -288,14 +288,14 @@ export const PrintableWorksheetBuilder: React.FC<PrintableWorksheetBuilderProps>
                 className="text-xs font-semibold"
                 style={{ color: 'var(--theme-ink)' }}
               >
-                2. Dán chữ Hán từ Anki hoặc chỉnh danh sách chữ (tối đa 24 chữ/tờ):
+                2. Dán chữ Hán hoặc chỉnh danh sách chữ muốn in (tối đa 24 chữ/tờ):
               </label>
               <div className="flex items-center gap-2">
                 {ankiChars.length > 0 && (
                   <button
                     type="button"
                     onClick={handleLoadFromAnki}
-                    className="inline-flex items-center gap-1 rounded-lg border px-2 py-1 text-[11px] font-semibold cursor-pointer"
+                    className="min-h-[42px] inline-flex items-center gap-1 rounded-xl border px-3 py-2 text-xs font-semibold cursor-pointer"
                     style={{
                       backgroundColor: 'var(--theme-accent-soft)',
                       borderColor: 'var(--theme-accent)',
@@ -303,14 +303,18 @@ export const PrintableWorksheetBuilder: React.FC<PrintableWorksheetBuilderProps>
                     }}
                   >
                     <Sparkles size={11} />
-                    Nạp {ankiChars.length} chữ Kèm Anki
+                    Lấy {ankiChars.length} chữ bạn đã lưu
                   </button>
                 )}
                 <button
                   type="button"
                   onClick={() => handleCustomTextChange('')}
-                  className="inline-flex items-center gap-1 text-[11px] font-medium cursor-pointer"
-                  style={{ color: 'var(--theme-muted-ink)' }}
+                  className="min-h-[42px] inline-flex items-center gap-1 rounded-xl border px-3 py-2 text-xs font-semibold cursor-pointer"
+                  style={{
+                    backgroundColor: 'var(--theme-surface-subtle)',
+                    borderColor: 'var(--theme-border)',
+                    color: 'var(--theme-muted-ink)',
+                  }}
                 >
                   <RotateCcw size={11} />
                   Xóa trống
@@ -361,8 +365,8 @@ export const PrintableWorksheetBuilder: React.FC<PrintableWorksheetBuilderProps>
               <div className="grid grid-cols-2 gap-1.5">
                 {(
                   [
-                    { id: 'mizige', label: '米字格 (Chữ Mễ)' },
-                    { id: 'tianzige', label: '田字格 (Chữ Điền)' },
+                    { id: 'mizige', label: 'Ô chữ mễ (8 đường)' },
+                    { id: 'tianzige', label: 'Ô 4 góc vuông' },
                   ] as const
                 ).map((opt) => {
                   const active = gridStyle === opt.id;
@@ -371,7 +375,7 @@ export const PrintableWorksheetBuilder: React.FC<PrintableWorksheetBuilderProps>
                       key={opt.id}
                       type="button"
                       onClick={() => setGridStyle(opt.id)}
-                      className="rounded-lg border px-2.5 py-2 text-xs font-semibold cursor-pointer"
+                      className="min-h-[44px] rounded-xl border px-2.5 py-2 text-xs font-semibold cursor-pointer"
                       style={{
                         backgroundColor: active ? 'var(--theme-accent)' : 'var(--theme-surface)',
                         borderColor: active ? 'var(--theme-accent)' : 'var(--theme-border)',
@@ -397,7 +401,7 @@ export const PrintableWorksheetBuilder: React.FC<PrintableWorksheetBuilderProps>
                       key={col}
                       type="button"
                       onClick={() => setColsPerRow(col)}
-                      className="rounded-lg border px-2 py-1.5 text-xs font-semibold cursor-pointer"
+                      className="min-h-[44px] rounded-xl border px-2 py-2 text-xs font-semibold cursor-pointer"
                       style={{
                         backgroundColor: active ? 'var(--theme-accent)' : 'var(--theme-surface)',
                         borderColor: active ? 'var(--theme-accent)' : 'var(--theme-border)',
@@ -463,8 +467,8 @@ export const PrintableWorksheetBuilder: React.FC<PrintableWorksheetBuilderProps>
               文
             </div>
             <div>
-              <div className="text-xs font-bold uppercase tracking-wider" style={{ color: '#A81B1B' }}>
-                Hán Ngữ Studio · Tờ Luyện Viết {gridStyle === 'mizige' ? '米字格' : '田字格'}
+              <div className="text-xs font-bold uppercase tracking-wider" style={{ color: '#8F1D14' }}>
+                Học Tiếng Trung · Giấy Ô Vuông ({gridStyle === 'mizige' ? 'Ô chữ mễ' : 'Ô 4 góc'})
               </div>
               <h3 className="text-base font-bold" style={{ color: '#1A1715' }}>
                 {sheetTitle || 'Tờ Luyện Viết Chữ Hán Cá Nhân'}
@@ -551,7 +555,7 @@ export const PrintableWorksheetBuilder: React.FC<PrintableWorksheetBuilderProps>
           style={{ borderColor: '#E2D6C3', color: '#524B44' }}
         >
           <span>Quy tắc vàng: Ngang trước sổ sau · Phẩy trước mác sau · Vào trong trước đóng cửa sau</span>
-          <span>hanngustudio · Kèm Anki</span>
+          <span>Học Tiếng Trung · Giấy ô vuông luyện viết</span>
         </footer>
       </section>
     </div>

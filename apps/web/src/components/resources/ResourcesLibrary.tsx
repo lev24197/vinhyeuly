@@ -102,10 +102,10 @@ export const ResourcesLibrary: React.FC<ResourcesLibraryProps> = ({
                 className="text-lg sm:text-xl font-bold tracking-tight"
                 style={{ color: 'var(--theme-ink)' }}
               >
-                Thư Viện Tài Nguyên & Sổ Tay Tra Cứu
+                Sổ Tay Tóm Tắt &amp; In Giấy Ô Vuông
               </h1>
               <p className="mt-0.5 text-xs sm:text-sm" style={{ color: 'var(--theme-muted-ink)' }}>
-                6 sổ tay chuẩn hóa tải Markdown/PDF, trình tạo giấy luyện viết ô 米字格 A4 từ Anki & cẩm nang tự học 30 phút/ngày.
+                Sổ tay tóm tắt dễ tra cứu, in giấy ô vuông khổ A4 để tập viết tay &amp; mẹo tự học mỗi ngày.
               </p>
             </div>
           </div>
@@ -131,20 +131,20 @@ export const ResourcesLibrary: React.FC<ResourcesLibraryProps> = ({
             [
               {
                 id: 'cheatsheets',
-                label: `Sổ Tay Tra Cứu (${CHEAT_SHEETS.length})`,
-                sub: 'Pinyin, Biến điệu, 45 Bộ thủ, 26 Ngữ pháp',
+                label: `Sổ tay tóm tắt (${CHEAT_SHEETS.length})`,
+                sub: 'Phát âm, đổi dấu khi đọc liền, bộ thủ, mẫu câu',
                 icon: BookOpen,
               },
               {
                 id: 'worksheets',
-                label: 'In Giấy Ô Mễ Tự Cách PDF',
-                sub: 'Tạo tờ A4 米字格 / 田字格 từ Anki',
+                label: 'In giấy ô vuông luyện viết',
+                sub: 'Tạo tờ A4 ô chữ mễ / ô 4 góc tự chọn chữ',
                 icon: Grid3X3,
               },
               {
                 id: 'guides',
-                label: 'Phối Hợp Anki & Cài Bàn Phím',
-                sub: 'Lịch 30 phút/ngày · Nghe miễn phí · IME',
+                label: 'Mẹo tự học & cài bàn phím',
+                sub: 'Lịch học gọn nhẹ · Nguồn nghe · Tập gõ chữ',
                 icon: Compass,
               },
             ] as const

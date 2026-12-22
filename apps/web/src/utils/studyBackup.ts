@@ -2,11 +2,13 @@ import { applyPerfModeToDocument, normalizePerfSetting } from './perfProfile';
 import { soundManager } from './sound';
 import { getLocalStorageSafe, HZS_STORAGE_KEYS, resolveScopedKey } from './studyStorage';
 import {
+  applyFontScaleToDocument,
   applyHanziFontToDocument,
   applyThemeToDocument,
   applyToneColorsToDocument,
+  isValidFontScale,
   isValidHanziFontStyle,
-  isValidStudioThemeId,
+  normalizeThemeId,
 } from './themes';
 
 export const STUDY_BACKUP_VERSION = 1 as const;
@@ -20,6 +22,7 @@ export type StudyBackupImportMode = 'replace' | 'merge';
  */
 export const STUDY_BACKUP_KEYS = [
   HZS_STORAGE_KEYS.THEME,
+  HZS_STORAGE_KEYS.FONT_SCALE,
   HZS_STORAGE_KEYS.HANZI_FONT,
   HZS_STORAGE_KEYS.TONE_COLORS,
   HZS_STORAGE_KEYS.PERF_MODE,
@@ -28,6 +31,7 @@ export const STUDY_BACKUP_KEYS = [
   HZS_STORAGE_KEYS.HAPTICS,
   HZS_STORAGE_KEYS.TTS_RATE,
   HZS_STORAGE_KEYS.PROGRESS,
+  HZS_STORAGE_KEYS.DECK60,
   HZS_STORAGE_KEYS.PLAN30,
   HZS_STORAGE_KEYS.ANALYTICS,
   HZS_STORAGE_KEYS.WRITING_STATS,
@@ -46,6 +50,7 @@ const ALLOWED_BACKUP_KEY_SET = new Set<string>(STUDY_BACKUP_KEYS);
 
 const MERGEABLE_JSON_KEYS = new Set<string>([
   HZS_STORAGE_KEYS.PROGRESS,
+  HZS_STORAGE_KEYS.DECK60,
   HZS_STORAGE_KEYS.PLAN30,
   HZS_STORAGE_KEYS.ANALYTICS,
   HZS_STORAGE_KEYS.WRITING_STATS,
@@ -64,6 +69,7 @@ const REFRESH_EVENTS_ON_RESTORE = [
   'hzs:perf-mode-change',
   'hzs:audio-settings-change',
   'hzs:progress-change',
+  'hzs:deck60-change',
   'hzs:plan30-change',
   'hzs:analytics-change',
 ] as const;
@@ -304,8 +310,12 @@ export function importStudyBackupJson(
 
   // Apply restored visual, audio & perf preferences immediately
   const restoredTheme = parsed.entries[HZS_STORAGE_KEYS.THEME];
-  if (isValidStudioThemeId(restoredTheme)) {
-    applyThemeToDocument(restoredTheme);
+  if (typeof restoredTheme === 'string' && restoredTheme.length > 0) {
+    applyThemeToDocument(normalizeThemeId(restoredTheme));
+  }
+  const restoredFontScale = parsed.entries[HZS_STORAGE_KEYS.FONT_SCALE];
+  if (isValidFontScale(restoredFontScale)) {
+    applyFontScaleToDocument(restoredFontScale);
   }
   const restoredFont = parsed.entries[HZS_STORAGE_KEYS.HANZI_FONT];
   if (isValidHanziFontStyle(restoredFont)) {

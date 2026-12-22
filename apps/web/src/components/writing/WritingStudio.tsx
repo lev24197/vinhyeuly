@@ -53,17 +53,17 @@ export interface WritingStudioProps {
 type WritingSubTab = 'practice' | 'strokes' | 'rules' | 'radicals';
 
 const WRITING_MODES: readonly { id: WritingMode; labelVi: string; shortVi: string }[] = [
-  { id: 'demo', labelVi: '1. Xem mẫu', shortVi: 'Mẫu' },
-  { id: 'trace', labelVi: '2. Tô mờ', shortVi: 'Tô mờ' },
-  { id: 'guided', labelVi: '3. Gợi ý', shortVi: 'Gợi ý' },
-  { id: 'freehand', labelVi: '4. Tự viết %', shortVi: 'Tự viết' },
+  { id: 'demo', labelVi: '1. Xem mẫu', shortVi: 'Xem mẫu' },
+  { id: 'trace', labelVi: '2. Tô theo', shortVi: 'Tô theo' },
+  { id: 'guided', labelVi: '3. Có gợi ý', shortVi: 'Gợi ý' },
+  { id: 'freehand', labelVi: '4. Tự viết', shortVi: 'Tự viết' },
 ];
 
 const GRID_OPTIONS: readonly { id: GridStyle; label: string }[] = [
-  { id: 'mizige', label: '米字格' },
-  { id: 'tianzige', label: '田字格' },
-  { id: 'huigongge', label: '回宫格' },
-  { id: 'blank', label: 'Trống' },
+  { id: 'mizige', label: 'Ô chữ mễ' },
+  { id: 'tianzige', label: 'Ô 4 góc' },
+  { id: 'huigongge', label: 'Khung kép' },
+  { id: 'blank', label: 'Ô trống' },
 ];
 
 function getScoreTokens(score: number): { color: string; soft: string } {
@@ -78,13 +78,13 @@ function getScoreTokens(score: number): { color: string; soft: string } {
 
 function getSourceBadge(source: HanziDataSource): { label: string; isOffline: boolean } {
   if (source === 'core' || source === 'memory') {
-    return { label: 'Sẵn sàng Offline', isOffline: true };
+    return { label: 'Có sẵn trên máy', isOffline: true };
   }
   if (source === 'indexeddb') {
-    return { label: 'Đã lưu Offline (Anki)', isOffline: true };
+    return { label: 'Đã lưu trên máy', isOffline: true };
   }
   if (source === 'cdn') {
-    return { label: 'Tải CDN · Đã lưu Offline', isOffline: false };
+    return { label: 'Đã tải về máy', isOffline: false };
   }
   return { label: 'Không khả dụng', isOffline: false };
 }
@@ -202,10 +202,10 @@ export const WritingStudio: React.FC<WritingStudioProps> = ({
       >
         {(
           [
-            ['practice', 'Luyện Viết %', PenTool],
-            ['strokes', '8 Nét Cơ Bản', Shapes],
-            ['rules', '7 Quy Tắc & Quiz', Compass],
-            ['radicals', '45 Bộ Thủ Hán-Việt', BookOpen],
+            ['practice', 'Luyện viết %', PenTool],
+            ['strokes', '8 nét cơ bản', Shapes],
+            ['rules', '7 quy tắc viết nét', Compass],
+            ['radicals', '45 bộ thủ', BookOpen],
           ] as const
         ).map(([id, label, Icon]) => {
           const active = subTab === id;
@@ -214,7 +214,7 @@ export const WritingStudio: React.FC<WritingStudioProps> = ({
               key={id}
               type="button"
               onClick={() => setSubTab(id)}
-              className="flex-1 min-w-fit inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap cursor-pointer"
+              className="flex-1 min-w-fit min-h-[44px] inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap cursor-pointer"
               style={{
                 backgroundColor: active ? 'var(--theme-surface)' : 'transparent',
                 color: active ? 'var(--theme-accent)' : 'var(--theme-muted-ink)',
@@ -286,7 +286,7 @@ export const WritingStudio: React.FC<WritingStudioProps> = ({
                         </>
                       ) : (
                         <span className="text-sm font-bold" style={{ color: 'var(--theme-ink)' }}>
-                          Chữ Anki tùy chọn
+                          Chữ bạn chọn
                         </span>
                       )}
                       {typeof bestScore === 'number' && (
@@ -408,7 +408,7 @@ export const WritingStudio: React.FC<WritingStudioProps> = ({
                       key={m.id}
                       type="button"
                       onClick={() => setMode(m.id)}
-                      className="studio-press py-1.5 px-1 rounded-lg text-[11px] sm:text-xs font-semibold cursor-pointer text-center"
+                      className="studio-press min-h-[44px] py-2 px-1 rounded-lg text-[11px] sm:text-xs font-semibold cursor-pointer text-center"
                       style={{
                         backgroundColor: active ? 'var(--theme-accent)' : 'transparent',
                         color: active ? 'var(--theme-accent-ink)' : 'var(--theme-ink)',
@@ -438,7 +438,7 @@ export const WritingStudio: React.FC<WritingStudioProps> = ({
                         key={g.id}
                         type="button"
                         onClick={() => setGridStyle(g.id)}
-                        className="px-2 py-1 rounded-lg text-[11px] font-semibold border cursor-pointer"
+                        className="min-h-[44px] px-2.5 py-1.5 rounded-lg text-[11px] font-semibold border cursor-pointer"
                         style={{
                           backgroundColor: active
                             ? 'var(--theme-accent-soft)'
@@ -587,7 +587,7 @@ export const WritingStudio: React.FC<WritingStudioProps> = ({
                         ['Hình dáng nét (40%)', gradeResult.breakdown.shapeScore],
                         ['Hướng nét (20%)', gradeResult.breakdown.directionScore],
                         ['Thứ tự nét (25%)', gradeResult.breakdown.orderScore],
-                        ['Bố cục 米字格 (15%)', gradeResult.breakdown.proportionScore],
+                        ['Cân đối trong ô (15%)', gradeResult.breakdown.proportionScore],
                       ] as const
                     ).map(([label, val]) => {
                       const tok = getScoreTokens(val);
@@ -637,7 +637,7 @@ export const WritingStudio: React.FC<WritingStudioProps> = ({
                     >
                       {gradeResult.swappedPairs.map(([a, b], idx) => (
                         <p key={idx}>
-                          • <strong>Đảo thứ tự nét:</strong> Nét {a + 1} và nét {b + 1} bị viết ngược trình tự bút thuận.
+                          • <strong>Đảo thứ tự nét:</strong> Nét {a + 1} và nét {b + 1} bị viết ngược thứ tự.
                         </p>
                       ))}
                       {gradeResult.extraStrokeCount > 0 && (
@@ -741,7 +741,7 @@ export const WritingStudio: React.FC<WritingStudioProps> = ({
                       Cách chấm điểm % chuẩn xác
                     </h3>
                     <p className="leading-relaxed" style={{ color: 'var(--theme-muted-ink)' }}>
-                      Chọn <strong>Tô mờ</strong> để làm quen từng nét, hoặc chuyển sang <strong>Tự viết %</strong> rồi bấm <em>Chấm điểm %</em> để xem điểm 4 tiêu chí (Hình dáng 40% · Hướng nét 20% · Bút thuận 25% · Bố cục 米字格 15%) và so lớp mực trực tiếp.
+                      Chọn <strong>Tô theo</strong> để làm quen từng nét, hoặc chuyển sang <strong>Tự viết</strong> rồi bấm <em>Chấm điểm %</em> để xem điểm 4 tiêu chí (Hình dáng 40% · Hướng nét 20% · Thứ tự nét 25% · Cân đối ô 15%) và so nét trực tiếp.
                     </p>
                   </div>
                 </div>
@@ -752,10 +752,10 @@ export const WritingStudio: React.FC<WritingStudioProps> = ({
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
                     <h3 className="text-sm sm:text-base font-bold" style={{ color: 'var(--theme-ink)' }}>
-                      Lộ Trình 180 Chữ Cơ Bản Theo Cấu Trúc (Offline 100%)
+                      180 Chữ Cơ Bản Theo Nhóm Nét
                     </h3>
                     <p className="text-[11px]" style={{ color: 'var(--theme-muted-ink)' }}>
-                      Sắp xếp theo số nét & hình khối — giúp luyện tay mượt mà trước khi viết chữ phức tạp từ Anki.
+                      Sắp xếp từ ít nét đến nhiều nét để bạn luyện tay dễ dàng trước khi viết các chữ dài hơn.
                     </p>
                   </div>
                 </div>
@@ -769,7 +769,7 @@ export const WritingStudio: React.FC<WritingStudioProps> = ({
                         key={st.id}
                         type="button"
                         onClick={() => setActiveStage(st.id)}
-                        className="studio-press px-2.5 py-1.5 rounded-xl border text-xs font-semibold cursor-pointer"
+                        className="studio-press min-h-[44px] px-3 py-2 rounded-xl border text-xs font-semibold cursor-pointer"
                         style={{
                           backgroundColor: active ? 'var(--theme-accent)' : 'var(--theme-surface-subtle)',
                           borderColor: active ? 'var(--theme-accent)' : 'var(--theme-border)',
@@ -799,7 +799,7 @@ export const WritingStudio: React.FC<WritingStudioProps> = ({
                         key={entry.char}
                         type="button"
                         onClick={() => handleSelectChar(entry.char)}
-                        className="studio-press relative flex flex-col items-center justify-center py-2 px-1 rounded-xl border cursor-pointer"
+                        className="studio-press relative min-h-[52px] flex flex-col items-center justify-center py-2 px-1 rounded-xl border cursor-pointer"
                         style={{
                           backgroundColor: isCurrent
                             ? 'var(--theme-accent)'

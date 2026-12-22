@@ -1,19 +1,25 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
+  FONT_SCALE_STORAGE_KEY,
   HANZI_FONT_STORAGE_KEY,
   STUDIO_THEMES,
   THEME_STORAGE_KEY,
   TONE_COLORS_STORAGE_KEY,
+  applyFontScaleToDocument,
   applyHanziFontToDocument,
   applyThemeToDocument,
   applyToneColorsToDocument,
   getStudioThemeById,
   initializeDisplayPreferences,
+  isValidFontScale,
   isValidHanziFontStyle,
   isValidStudioThemeId,
+  loadFontScale,
   loadHanziFontStyle,
   loadThemeId,
   loadToneColorsEnabled,
+  normalizeThemeId,
+  saveFontScale,
   saveHanziFontStyle,
   saveThemeId,
   saveToneColorsEnabled,
@@ -62,53 +68,86 @@ function contrastRatio(hexA: string, hexB: string): number {
   return (bright + 0.05) / (dark + 0.05);
 }
 
-describe('Hán Ngữ Studio Themes, Tone Palette & Hanzi Font Preferences', () => {
+describe('Học Tiếng Trung Themes (Sáng / Tối), WCAG AAA Soft Badges, Tones & Font Scale', () => {
   afterEach(() => {
     vi.unstubAllGlobals();
   });
 
-  it('defines 3 WCAG AAA themes (xuan-paper, jade-tea, midnight-ink) with >= 7:1 ink, muted, and accent-ink contrast', () => {
-    expect(STUDIO_THEMES.map((t) => t.id)).toEqual(['xuan-paper', 'jade-tea', 'midnight-ink']);
+  it('guarantees >= 7.0:1 WCAG AAA contrast across ALL primary, soft badge, semantic, and tone pairs in Light & Dark', () => {
+    expect(STUDIO_THEMES.map((t) => t.id)).toEqual(['light', 'dark']);
 
     for (const theme of STUDIO_THEMES) {
-      // Primary ink > 14:1 AAA across canvas & sheets
+      // Primary ink > 12.5:1 AAA across bg, surface, subtle
       expect(contrastRatio(theme.ink, theme.bg)).toBeGreaterThanOrEqual(14);
       expect(contrastRatio(theme.ink, theme.surface)).toBeGreaterThanOrEqual(14);
-      // Muted ink >= 7.0:1 AAA across L0/L1/L2 surfaces
+      expect(contrastRatio(theme.ink, theme.surfaceSubtle)).toBeGreaterThanOrEqual(12.5);
+
+      // Muted ink >= 7.0:1 AAA across bg, surface, subtle
       expect(contrastRatio(theme.mutedInk, theme.bg)).toBeGreaterThanOrEqual(7.0);
       expect(contrastRatio(theme.mutedInk, theme.surface)).toBeGreaterThanOrEqual(7.0);
       expect(contrastRatio(theme.mutedInk, theme.surfaceSubtle)).toBeGreaterThanOrEqual(7.0);
-      // Accent text on L1 sheet >= 7.0:1 AAA
+
+      // Accent text >= 7.0:1 AAA on bg, surface, subtle, AND opaque accentSoft badge!
+      expect(contrastRatio(theme.accent, theme.bg)).toBeGreaterThanOrEqual(7.0);
       expect(contrastRatio(theme.accent, theme.surface)).toBeGreaterThanOrEqual(7.0);
-      // Accent button text (--theme-accent-ink on --theme-accent) >= 7.1:1 AAA (explicitly fixes midnight-ink!)
-      expect(contrastRatio(theme.accentInk, theme.accent)).toBeGreaterThanOrEqual(7.1);
-      // Carved seal ink on seal bg maintains crisp AA+ legibility
-      expect(contrastRatio(theme.sealInk, theme.sealBg)).toBeGreaterThanOrEqual(5.5);
-      // Semantic status colors maintain strong legibility on surface
-      expect(contrastRatio(theme.success, theme.surface)).toBeGreaterThanOrEqual(6.0);
-      expect(contrastRatio(theme.warning, theme.surface)).toBeGreaterThanOrEqual(6.0);
-      expect(contrastRatio(theme.danger, theme.surface)).toBeGreaterThanOrEqual(6.0);
-      // Every tone color maintains strong legibility on card surface
-      for (const toneHex of Object.values(theme.toneColors)) {
-        expect(contrastRatio(toneHex, theme.surface)).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(theme.accent, theme.surfaceSubtle)).toBeGreaterThanOrEqual(7.0);
+      expect(contrastRatio(theme.accent, theme.accentSoft)).toBeGreaterThanOrEqual(7.0);
+      // Accent button ink on accent >= 7.0:1 AAA
+      expect(contrastRatio(theme.accentInk, theme.accent)).toBeGreaterThanOrEqual(7.0);
+      // Seal badge ink on seal bg >= 7.0:1 AAA
+      expect(contrastRatio(theme.sealInk, theme.sealBg)).toBeGreaterThanOrEqual(7.0);
+
+      // Semantic colors >= 7.0:1 AAA on surface, subtle, AND their own soft badge backgrounds!
+      expect(contrastRatio(theme.success, theme.surface)).toBeGreaterThanOrEqual(7.0);
+      expect(contrastRatio(theme.success, theme.surfaceSubtle)).toBeGreaterThanOrEqual(7.0);
+      expect(contrastRatio(theme.success, theme.successSoft)).toBeGreaterThanOrEqual(7.0);
+
+      expect(contrastRatio(theme.warning, theme.surface)).toBeGreaterThanOrEqual(7.0);
+      expect(contrastRatio(theme.warning, theme.surfaceSubtle)).toBeGreaterThanOrEqual(7.0);
+      expect(contrastRatio(theme.warning, theme.warningSoft)).toBeGreaterThanOrEqual(7.0);
+
+      expect(contrastRatio(theme.danger, theme.surface)).toBeGreaterThanOrEqual(7.0);
+      expect(contrastRatio(theme.danger, theme.surfaceSubtle)).toBeGreaterThanOrEqual(7.0);
+      expect(contrastRatio(theme.danger, theme.dangerSoft)).toBeGreaterThanOrEqual(7.0);
+
+      // ALL 5 tone Pinyin colors >= 7.0:1 AAA on BOTH surface AND surfaceSubtle!
+      for (const [toneKey, toneHex] of Object.entries(theme.toneColors)) {
+        expect(
+          contrastRatio(toneHex, theme.surface),
+          `${theme.id} ${toneKey} on surface`
+        ).toBeGreaterThanOrEqual(7.0);
+        expect(
+          contrastRatio(toneHex, theme.surfaceSubtle),
+          `${theme.id} ${toneKey} on surfaceSubtle`
+        ).toBeGreaterThanOrEqual(7.0);
       }
     }
   });
 
-  it('validates theme IDs and Hanzi font styles safely', () => {
-    expect(isValidStudioThemeId('xuan-paper')).toBe(true);
-    expect(isValidStudioThemeId('jade-tea')).toBe(true);
-    expect(isValidStudioThemeId('midnight-ink')).toBe(true);
-    expect(isValidStudioThemeId('peach')).toBe(false);
+  it('validates theme IDs, font scale, and gracefully maps legacy stored theme IDs', () => {
+    expect(isValidStudioThemeId('light')).toBe(true);
+    expect(isValidStudioThemeId('dark')).toBe(true);
+    expect(isValidStudioThemeId('xuan-paper')).toBe(false);
+
+    expect(normalizeThemeId('xuan-paper')).toBe('light');
+    expect(normalizeThemeId('jade-tea')).toBe('light');
+    expect(normalizeThemeId('midnight-ink')).toBe('dark');
+    expect(normalizeThemeId('unknown')).toBe('light');
+
+    expect(getStudioThemeById('xuan-paper').id).toBe('light');
+    expect(getStudioThemeById('jade-tea').id).toBe('light');
+    expect(getStudioThemeById('midnight-ink').id).toBe('dark');
+
+    expect(isValidFontScale('normal')).toBe(true);
+    expect(isValidFontScale('large')).toBe(true);
+    expect(isValidFontScale('huge')).toBe(false);
 
     expect(isValidHanziFontStyle('kaiti')).toBe(true);
     expect(isValidHanziFontStyle('sans')).toBe(true);
     expect(isValidHanziFontStyle('comic')).toBe(false);
-
-    expect(getStudioThemeById('jade-tea').name).toBe('Trà Đạo Xanh Ngọc');
   });
 
-  it('persists and applies all #25 theme CSS vars, Hanzi font, and tone-color toggle to documentElement', () => {
+  it('persists, migrates legacy theme storage, and applies CSS vars & fontScale cleanly', () => {
     const memStorage = createMemoryStorage();
     const cssProps = new Map<string, string>();
     const fakeDataset: Record<string, string> = {};
@@ -131,55 +170,52 @@ describe('Hán Ngữ Studio Themes, Tone Palette & Hanzi Font Preferences', () =
           : null,
     });
 
-    // Defaults
-    expect(loadThemeId()).toBe('xuan-paper');
+    memStorage.setItem(THEME_STORAGE_KEY, 'midnight-ink');
+    expect(loadThemeId()).toBe('dark');
+    memStorage.setItem(THEME_STORAGE_KEY, 'jade-tea');
+    expect(loadThemeId()).toBe('light');
+    memStorage.clear();
+
+    expect(loadThemeId()).toBe('light');
+    expect(loadFontScale()).toBe('normal');
     expect(loadHanziFontStyle()).toBe('kaiti');
     expect(loadToneColorsEnabled()).toBe(true);
 
-    // Save & apply midnight-ink + sans + tone colors off
-    saveThemeId('midnight-ink');
+    saveThemeId('dark');
+    saveFontScale('large');
     saveHanziFontStyle('sans');
     saveToneColorsEnabled(false);
 
-    expect(memStorage.getItem(THEME_STORAGE_KEY)).toBe('midnight-ink');
+    expect(memStorage.getItem(THEME_STORAGE_KEY)).toBe('dark');
+    expect(memStorage.getItem(FONT_SCALE_STORAGE_KEY)).toBe('large');
     expect(memStorage.getItem(HANZI_FONT_STORAGE_KEY)).toBe('sans');
     expect(memStorage.getItem(TONE_COLORS_STORAGE_KEY)).toBe('false');
 
     const init = initializeDisplayPreferences();
-    expect(init.theme.id).toBe('midnight-ink');
+    expect(init.theme.id).toBe('dark');
+    expect(init.fontScale).toBe('large');
     expect(init.hanziFont).toBe('sans');
     expect(init.toneColorsEnabled).toBe(false);
 
-    expect(fakeDataset.theme).toBe('midnight-ink');
+    expect(fakeDataset.theme).toBe('dark');
     expect(fakeDataset.themeMode).toBe('dark');
+    expect(fakeDataset.fontScale).toBe('large');
     expect(fakeDataset.hanziFont).toBe('sans');
     expect(fakeDataset.toneColors).toBe('off');
-    expect(cssProps.get('--theme-bg')).toBe('#0F1218');
-    expect(cssProps.get('--theme-surface-raised')).toBe('#273042');
-    expect(cssProps.get('--theme-accent')).toBe('#F5917B');
+    expect(cssProps.get('--theme-bg')).toBe('#11141B');
+    expect(cssProps.get('--theme-accent')).toBe('#FFAB96');
+    expect(cssProps.get('--theme-accent-soft')).toBe('#2B232B');
     expect(cssProps.get('--theme-accent-ink')).toBe('#140D0C');
-    expect(cssProps.get('--theme-border-strong')).toBe('#3D4963');
-    expect(cssProps.get('--theme-seal-bg')).toBe('#B91C1C');
-    expect(cssProps.get('--theme-seal-ink')).toBe('#FFFDF9');
-    expect(cssProps.get('--theme-success')).toBe('#4ADE80');
-    expect(cssProps.get('--theme-warning')).toBe('#FBBF24');
-    expect(cssProps.get('--theme-danger')).toBe('#FB7185');
-    expect(cssProps.get('--tone-1')).toBe('#F87171');
-    expect(cssProps.get('--tone-5')).toBe('#CBD5E1');
-    expect(metaColor).toBe('#F5917B');
+    expect(metaColor).toBe('#FFAB96');
 
-    // Re-applying xuan-paper restores light tone palette & AAA tokens
-    applyThemeToDocument('xuan-paper');
+    applyThemeToDocument('light');
+    applyFontScaleToDocument('normal');
     applyHanziFontToDocument('kaiti');
     applyToneColorsToDocument(true);
-    expect(fakeDataset.themeMode).toBe('light');
-    expect(fakeDataset.hanziFont).toBe('kaiti');
-    expect(fakeDataset.toneColors).toBe('on');
-    expect(cssProps.get('--theme-bg')).toBe('#F8F4EA');
-    expect(cssProps.get('--theme-accent')).toBe('#A81B1B');
+    expect(fakeDataset.theme).toBe('light');
+    expect(fakeDataset.fontScale).toBe('normal');
+    expect(cssProps.get('--theme-accent')).toBe('#8F1D14');
+    expect(cssProps.get('--theme-accent-soft')).toBe('#FBF1EF');
     expect(cssProps.get('--theme-accent-ink')).toBe('#FFFFFF');
-    expect(cssProps.get('--tone-1')).toBe('#C81E1E');
-    expect(cssProps.get('--tone-2')).toBe('#9A4B06');
-    expect(cssProps.get('--tone-5')).toBe('#4B5563');
   });
 });

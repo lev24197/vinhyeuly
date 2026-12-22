@@ -1,4 +1,4 @@
-const CACHE_NAME = 'hanzi-studio-v2-1-0';
+const CACHE_NAME = 'hoc-tieng-trung-v3-0-0';
 const PRECACHE_URLS = ['./', './index.html', './manifest.webmanifest', './icon.svg'];
 
 function isImmutableHashedAsset(pathname) {
@@ -44,7 +44,8 @@ self.addEventListener('activate', (event) => {
           keys
             .filter(
               (key) =>
-                (key.startsWith('hanzi-studio-') ||
+                (key.startsWith('hoc-tieng-trung-') ||
+                  key.startsWith('hanzi-studio-') ||
                   key.startsWith('gg2d-cache-') ||
                   key.startsWith('goc-game-hai-dua-')) &&
                 key !== CACHE_NAME

@@ -1,5 +1,6 @@
 export const HZS_STORAGE_KEYS = {
   THEME: 'hzs_theme_v1',
+  FONT_SCALE: 'hzs_font_scale_v1',
   HANZI_FONT: 'hzs_hanzi_font_v1',
   TONE_COLORS: 'hzs_tone_colors_v1',
   PERF_MODE: 'hzs_perf_mode_v1',
@@ -8,6 +9,7 @@ export const HZS_STORAGE_KEYS = {
   HAPTICS: 'hzs_haptics_v1',
   TTS_RATE: 'hzs_tts_rate_v1',
   PROGRESS: 'hzs_progress_v1',
+  DECK60: 'hzs_deck60_v1',
   PLAN30: 'hzs_plan30_v1',
   ANALYTICS: 'hzs_analytics_v1',
   WRITING_STATS: 'hzs_writing_stats_v1',
@@ -29,6 +31,7 @@ export const ACCOUNT_SCOPE_CHANGE_EVENT = 'hzs:account-scope-change';
  */
 export const USER_SCOPED_STORAGE_KEYS = new Set<string>([
   HZS_STORAGE_KEYS.PROGRESS,
+  HZS_STORAGE_KEYS.DECK60,
   HZS_STORAGE_KEYS.PLAN30,
   HZS_STORAGE_KEYS.ANALYTICS,
   HZS_STORAGE_KEYS.WRITING_STATS,

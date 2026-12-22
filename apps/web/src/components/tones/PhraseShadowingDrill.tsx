@@ -162,7 +162,7 @@ export const PhraseShadowingDrill: React.FC<PhraseShadowingDrillProps> = ({
       <div className="studio-card rounded-2xl p-3.5 lg:col-span-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className="text-sm font-bold" style={{ color: 'var(--theme-ink)' }}>
-            20 Câu Nhại Nhịp (Shadowing)
+            20 Câu Tập Đọc Theo Nhịp
           </h3>
           <div className="flex gap-1">
             {(['all', 1, 2, 3] as const).map((st) => {
@@ -339,7 +339,7 @@ export const PhraseShadowingDrill: React.FC<PhraseShadowingDrillProps> = ({
               }}
             >
               {sttListening ? <Square size={14} /> : <Mic size={14} />}
-              {sttListening ? 'Đang chấm câu...' : 'Chấm phát âm cả câu (STT)'}
+              {sttListening ? 'Đang chấm câu...' : 'Chấm phát âm cả câu'}
             </button>
           )}
 

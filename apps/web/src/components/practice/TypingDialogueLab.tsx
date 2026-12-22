@@ -40,7 +40,7 @@ export function TypingDialogueLab({
             Thực Hành Gõ Pinyin & Hội Thoại Mini
           </h1>
           <p className="text-xs sm:text-sm mt-0.5" style={{ color: 'var(--theme-muted-ink)' }}>
-            Rèn kỹ năng gõ tiếng Trung thực chiến (quy tắc v → ü, chọn ứng viên IME) và đóng vai 12 tình huống sinh tồn.
+            Tập gõ tiếng Trung cơ bản (quy tắc v → ü, chọn chữ đúng) và đóng vai 12 tình huống giao tiếp.
           </p>
         </div>
 
@@ -61,7 +61,7 @@ export function TypingDialogueLab({
             }}
           >
             <Keyboard className="w-3.5 h-3.5" />
-            Gõ Pinyin IME
+            Tập Gõ Chữ
           </button>
           <button
             type="button"

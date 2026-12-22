@@ -57,10 +57,10 @@ export const AnkiCompanionBar: React.FC<AnkiCompanionBarProps> = ({
           <Layers className="w-4 h-4 shrink-0" style={{ color: 'var(--theme-accent)' }} />
           <div className="min-w-0">
             <h3 className="text-xs sm:text-sm font-bold" style={{ color: 'var(--theme-ink)' }}>
-              Kèm Anki — Luyện Viết Chữ Hán Bất Kỳ (9.574 chữ)
+              Tập viết chữ bạn muốn (hơn 9.500 chữ)
             </h3>
             <p className="text-[11px]" style={{ color: 'var(--theme-muted-ink)' }}>
-              Dán từ hoặc câu vừa học trên Anki để xem bút thuận & chấm % ngay (tự lưu offline sau lần tải đầu).
+              Nhập hoặc dán bất kỳ chữ Hán nào để xem nét viết mẫu và chấm điểm % ngay.
             </p>
           </div>
         </div>
@@ -85,8 +85,8 @@ export const AnkiCompanionBar: React.FC<AnkiCompanionBarProps> = ({
               setInputText(e.target.value);
               if (notice) setNotice(null);
             }}
-            placeholder="Dán chữ Hán từ Anki (VD: 图书馆, 谢谢你, 咖啡)..."
-            className="w-full pl-9 pr-3 py-2 rounded-xl border text-sm outline-none"
+            placeholder="Dán hoặc gõ chữ Hán muốn tập (VD: 图书馆, 谢谢你, 咖啡)..."
+            className="w-full min-h-[44px] pl-9 pr-3 py-2 rounded-xl border text-sm outline-none"
             style={{
               backgroundColor: 'var(--theme-surface-subtle)',
               borderColor: 'var(--theme-border)',
@@ -98,7 +98,7 @@ export const AnkiCompanionBar: React.FC<AnkiCompanionBarProps> = ({
         <div className="flex items-center gap-2 shrink-0">
           <button
             type="submit"
-            className="studio-press flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl font-bold text-xs cursor-pointer"
+            className="studio-press flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 py-2 rounded-xl font-bold text-xs cursor-pointer"
             style={{
               backgroundColor: 'var(--theme-accent)',
               color: 'var(--theme-accent-ink)',
@@ -114,7 +114,7 @@ export const AnkiCompanionBar: React.FC<AnkiCompanionBarProps> = ({
                 setInputText('');
                 setNotice(null);
               }}
-              className="p-2 rounded-xl border cursor-pointer"
+              className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl border cursor-pointer"
               style={{
                 backgroundColor: 'var(--theme-surface)',
                 borderColor: 'var(--theme-border)',
@@ -147,7 +147,7 @@ export const AnkiCompanionBar: React.FC<AnkiCompanionBarProps> = ({
                 key={`${ch}-${idx}`}
                 type="button"
                 onClick={() => onSelectChar(ch)}
-                className="font-hanzi text-lg font-bold px-2.5 py-1 rounded-lg border transition-colors cursor-pointer"
+                className="font-hanzi text-lg font-bold min-w-[42px] min-h-[42px] px-3 py-1.5 rounded-xl border transition-colors cursor-pointer"
                 style={{
                   backgroundColor: isCurrent ? 'var(--theme-accent)' : 'var(--theme-surface-subtle)',
                   borderColor: isCurrent ? 'var(--theme-accent)' : 'var(--theme-border)',
@@ -166,13 +166,13 @@ export const AnkiCompanionBar: React.FC<AnkiCompanionBarProps> = ({
         <div className="pt-2 border-t space-y-2" style={{ borderColor: 'var(--theme-border)' }}>
           <div className="flex items-center justify-between gap-2">
             <span className="text-[11px] font-semibold" style={{ color: 'var(--theme-muted-ink)' }}>
-              Hàng đợi luyện viết Anki ({ankiQueue.length} chữ):
+              Chữ bạn đã lưu để tập viết ({ankiQueue.length} chữ):
             </span>
             {onUpdateAnkiQueue && (
               <button
                 type="button"
                 onClick={handleClearQueue}
-                className="inline-flex items-center gap-1 text-[11px] font-semibold cursor-pointer"
+                className="inline-flex items-center gap-1 min-h-[42px] px-3 text-xs font-semibold cursor-pointer"
                 style={{ color: 'var(--theme-muted-ink)' }}
               >
                 <Trash2 className="w-3 h-3" />
@@ -198,7 +198,7 @@ export const AnkiCompanionBar: React.FC<AnkiCompanionBarProps> = ({
                   <button
                     type="button"
                     onClick={() => onSelectChar(ch)}
-                    className="px-2.5 py-1 flex items-center gap-1.5 cursor-pointer"
+                    className="min-h-[42px] px-3 py-1.5 flex items-center gap-1.5 cursor-pointer"
                   >
                     <span
                       className="font-hanzi text-base font-bold"
@@ -219,7 +219,7 @@ export const AnkiCompanionBar: React.FC<AnkiCompanionBarProps> = ({
                     <button
                       type="button"
                       onClick={() => handleRemoveFromQueue(ch)}
-                      className="px-1.5 py-1 border-l cursor-pointer"
+                      className="min-w-[38px] min-h-[42px] px-2 py-1 border-l flex items-center justify-center cursor-pointer"
                       style={{
                         borderColor: 'var(--theme-border)',
                         color: 'var(--theme-muted-ink)',

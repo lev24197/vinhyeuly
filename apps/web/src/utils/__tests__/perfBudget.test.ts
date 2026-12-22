@@ -36,7 +36,71 @@ function stripCommentLines(src: string): string {
     .join('\n');
 }
 
-describe('Hán Ngữ Studio 60fps Safari iOS Performance & Quality CI Guards', () => {
+function extractVisibleUiTextPieces(src: string): Array<{ line: number; text: string }> {
+  const results: Array<{ line: number; text: string }> = [];
+  const lines = src.split(/\r?\n/);
+
+  lines.forEach((rawLine, idx) => {
+    const trimmed = rawLine.trim();
+    if (
+      !trimmed ||
+      trimmed.startsWith('import ') ||
+      trimmed.startsWith('} from') ||
+      trimmed.startsWith('//') ||
+      trimmed.startsWith('*') ||
+      trimmed.startsWith('/*') ||
+      trimmed.startsWith('{/*') ||
+      trimmed.startsWith('export type ') ||
+      trimmed.startsWith('export interface ') ||
+      trimmed.startsWith('type ') ||
+      trimmed.startsWith('interface ')
+    ) {
+      return;
+    }
+
+    const pieces: string[] = [];
+
+    // 1. Direct JSX text between > and <
+    for (const m of rawLine.matchAll(/>([^<{}]+)</g)) {
+      const txt = m[1].trim();
+      if (txt) pieces.push(txt);
+    }
+
+    // 2. Standalone multi-line JSX text nodes (exclude pure code/object-property lines)
+    if (
+      !/[<>=;{}()[\]]/.test(trimmed) &&
+      !trimmed.startsWith('case ') &&
+      !trimmed.startsWith('return') &&
+      !trimmed.startsWith('default:') &&
+      !/^['"`][a-z0-9_-]+['"`],?$/i.test(trimmed) &&
+      !/^['"]?[a-zA-Z0-9_-]+['"]?\s*:\s*[A-Za-z0-9_.$]+,?$/.test(trimmed)
+    ) {
+      pieces.push(trimmed);
+    }
+
+    // 3. User-facing attributes and Vietnamese copy props
+    for (const m of rawLine.matchAll(
+      /(?:placeholder|title|aria-label|label|labelVi|shortVi|titleVi|descVi|subtitle|sub|heading|summary|body|tip|explain|prompt)\s*[:=]\s*(['"`])((?:\\.|(?!\1).)*)\1/g
+    )) {
+      pieces.push(m[2]);
+    }
+
+    // 4. User-facing status/error/sheet title setters
+    for (const m of rawLine.matchAll(
+      /(?:setSheetTitle|setNotice|setErrorMsg|setFeedback)\s*\(\s*(['"`])((?:\\.|(?!\1).)*)\1/g
+    )) {
+      pieces.push(m[2]);
+    }
+
+    if (pieces.length > 0) {
+      results.push({ line: idx + 1, text: pieces.join(' ') });
+    }
+  });
+
+  return results;
+}
+
+describe('Học Tiếng Trung 60fps Safari iOS Performance, Accessibility & Zero-Jargon CI Guards', () => {
   it('keeps -webkit-backdrop-filter: none !important BEFORE backdrop-filter: none !important in smooth mode', () => {
     const css = readFileSync(join(WEB_SRC_DIR, 'index.css'), 'utf8');
     const smoothIdx = css.indexOf('html[data-perf-mode="smooth"] .backdrop-blur');
@@ -51,7 +115,7 @@ describe('Hán Ngữ Studio 60fps Safari iOS Performance & Quality CI Guards', (
     expect(webkitIdx).toBeLessThan(stdIdx);
   });
 
-  it('has ZERO active backdrop-filter blur rules in apps/web/src/index.css (pure zero-blur studio CSS)', () => {
+  it('has ZERO active backdrop-filter blur rules in apps/web/src/index.css (pure zero-blur CSS)', () => {
     const css = readFileSync(join(WEB_SRC_DIR, 'index.css'), 'utf8');
     const lines = css.split(/\r?\n/);
     const hits: string[] = [];
@@ -124,7 +188,7 @@ describe('Hán Ngữ Studio 60fps Safari iOS Performance & Quality CI Guards', (
     const files = collectFiles(COMPONENTS_DIR, /\.(ts|tsx)$/).filter(
       (f) => !f.replace(/\\/g, '/').includes('/__tests__/')
     );
-    expect(files.length).toBeGreaterThanOrEqual(20);
+    expect(files.length).toBeGreaterThanOrEqual(15);
     const hits: string[] = [];
 
     for (const file of files) {
@@ -146,7 +210,7 @@ describe('Hán Ngữ Studio 60fps Safari iOS Performance & Quality CI Guards', (
     const tsxFiles = collectFiles(WEB_SRC_DIR, /\.tsx$/).filter(
       (f) => !f.replace(/\\/g, '/').includes('/__tests__/')
     );
-    expect(tsxFiles.length).toBeGreaterThanOrEqual(20);
+    expect(tsxFiles.length).toBeGreaterThanOrEqual(15);
 
     const hits: string[] = [];
     for (const file of tsxFiles) {
@@ -172,6 +236,29 @@ describe('Hán Ngữ Studio 60fps Safari iOS Performance & Quality CI Guards', (
     expect(hits).toEqual([]);
   });
 
+  it('has ZERO Banned AI/Tech Jargon in visible UI copy across ALL Web TSX files', () => {
+    const tsxFiles = collectFiles(WEB_SRC_DIR, /\.tsx$/).filter(
+      (f) => !f.replace(/\\/g, '/').includes('/__tests__/')
+    );
+    expect(tsxFiles.length).toBeGreaterThanOrEqual(15);
+
+    const bannedJargonRe =
+      /\b(studio|atelier|telemetry|radar|adaptive|chao|sandhi|ime|minimal\s*pairs?|anki|github|gist|json|token|sync\s*code|hzs1|pwa|hsk|dashboard|overview|shadowing|freehand|markdown|cdn|webaudio|formant)\b/i;
+
+    const hits: string[] = [];
+    for (const file of tsxFiles) {
+      const rel = relative(WEB_SRC_DIR, file).replace(/\\/g, '/');
+      const pieces = extractVisibleUiTextPieces(readFileSync(file, 'utf8'));
+      for (const piece of pieces) {
+        const match = piece.text.match(bannedJargonRe);
+        if (match) {
+          hits.push(`${rel}:${piece.line} [${match[0]}]: ${piece.text.slice(0, 100)}`);
+        }
+      }
+    }
+    expect(hits).toEqual([]);
+  });
+
   it('has ZERO production console.log, window.alert, or window.confirm calls across apps/web/src/', () => {
     const srcFiles = collectFiles(WEB_SRC_DIR, /\.(ts|tsx)$/).filter(
       (f) =>
@@ -179,7 +266,7 @@ describe('Hán Ngữ Studio 60fps Safari iOS Performance & Quality CI Guards', (
         !f.endsWith('.test.ts') &&
         !f.endsWith('.test.tsx')
     );
-    expect(srcFiles.length).toBeGreaterThanOrEqual(25);
+    expect(srcFiles.length).toBeGreaterThanOrEqual(20);
 
     const forbiddenRe = /\bconsole\.log\s*\(|\bwindow\.(?:alert|confirm)\s*\(/;
     const hits: string[] = [];
@@ -258,11 +345,10 @@ describe('Hán Ngữ Studio 60fps Safari iOS Performance & Quality CI Guards', (
     expect(violations).toEqual([]);
   });
 
-  it('enforces Escape key dismissal, role="dialog", and aria-modal="true" on 100% of *Modal.tsx files', () => {
+  it('enforces Escape key dismissal, role="dialog", and aria-modal="true" on any *Modal.tsx files', () => {
     const modalFiles = collectFiles(COMPONENTS_DIR, /Modal\.tsx$/).filter(
       (f) => !f.replace(/\\/g, '/').includes('/__tests__/')
     );
-    expect(modalFiles.length).toBeGreaterThanOrEqual(1);
 
     const violations: string[] = [];
     for (const file of modalFiles) {
@@ -280,18 +366,22 @@ describe('Hán Ngữ Studio 60fps Safari iOS Performance & Quality CI Guards', (
     expect(violations).toEqual([]);
   });
 
-  it('keeps manifest.webmanifest orientation="any" and SW legacy cache eviction intact', () => {
+  it('keeps manifest.webmanifest updated for Học Tiếng Trung and SW v3 cache eviction intact', () => {
     const manifest = JSON.parse(
       readFileSync(join(WEB_PUBLIC_DIR, 'manifest.webmanifest'), 'utf8')
     ) as {
+      name?: string;
+      short_name?: string;
       orientation?: string;
       categories?: string[];
     };
+    expect(manifest.short_name).toBe('Học Tiếng Trung');
     expect(manifest.orientation).toBe('any');
     expect(manifest.categories).toContain('education');
 
     const swSrc = readFileSync(join(WEB_PUBLIC_DIR, 'sw.js'), 'utf8');
-    expect(swSrc).toContain("CACHE_NAME = 'hanzi-studio-v2-1-0'");
+    expect(swSrc).toContain("CACHE_NAME = 'hoc-tieng-trung-v3-0-0'");
+    expect(swSrc).toContain("key.startsWith('hoc-tieng-trung-')");
     expect(swSrc).toContain("key.startsWith('hanzi-studio-')");
     expect(swSrc).toContain("key.startsWith('goc-game-hai-dua-')");
     expect(swSrc).toContain("key.startsWith('gg2d-cache-')");
@@ -325,31 +415,22 @@ describe('Hán Ngữ Studio 60fps Safari iOS Performance & Quality CI Guards', (
     }
   });
 
-  it('enforces Cold-Boot Lazy Architecture (zero eager feature studios, stroke JSON, DSP/STT, or pinyin-pro in App.tsx)', () => {
+  it('enforces Cold-Boot Lazy Architecture (zero eager deck player, practice tools, auth, stroke JSON, DSP/STT, or pinyin-pro in App.tsx)', () => {
     const appSrc = readFileSync(join(WEB_SRC_DIR, 'App.tsx'), 'utf8');
-    const overviewSrc = readFileSync(join(COMPONENTS_DIR, 'dashboard', 'OverviewPage.tsx'), 'utf8');
+    const homeSrc = readFileSync(join(COMPONENTS_DIR, 'deck', 'HomePathView.tsx'), 'utf8');
     const viteConfigSrc = readFileSync(resolve(WEB_SRC_DIR, '../vite.config.ts'), 'utf8');
 
-    // App.tsx must NEVER statically import any feature studio, heavy service, dataset, or pinyin-pro
+    // App.tsx must NEVER statically import LessonDeckPlayer, PracticeHubView, ProfileAccountView, practice tools, auth, or heavy datasets
     const forbiddenStaticImports = [
+      /^\s*import\s+(?!type\b)[^\n]*LessonDeckPlayer/m,
+      /^\s*import\s+(?!type\b)[^\n]*PracticeHubView/m,
+      /^\s*import\s+(?!type\b)[^\n]*ProfileAccountView/m,
       /^\s*import\s+(?!type\b)[^\n]*PronunciationHub/m,
       /^\s*import\s+(?!type\b)[^\n]*WritingStudio/m,
-      /^\s*import\s+(?!type\b)[^\n]*GrammarStudio/m,
       /^\s*import\s+(?!type\b)[^\n]*ListeningLab/m,
-      /^\s*import\s+(?!type\b)[^\n]*TypingDialogueLab/m,
-      /^\s*import\s+(?!type\b)[^\n]*ThirtyDayRoadmap/m,
-      /^\s*import\s+(?!type\b)[^\n]*Plan30Container/m,
-      /^\s*import\s+(?!type\b)[^\n]*AnalyticsDashboard/m,
-      /^\s*import\s+(?!type\b)[^\n]*AnalyticsContainer/m,
+      /^\s*import\s+(?!type\b)[^\n]*PinyinStudio/m,
       /^\s*import\s+(?!type\b)[^\n]*ResourcesLibrary/m,
-      /^\s*import\s+(?!type\b)[^\n]*AccountModal/m,
-      /^\s*import\s+(?!type\b)[^\n]*ThemeSettingsModal/m,
       /^\s*import\s+(?!type\b)[^\n]*authService/m,
-      /^\s*import\s+(?!type\b)[^\n]*roadmap30Store/m,
-      /^\s*import\s+(?!type\b)[^\n]*analyticsStore/m,
-      /^\s*import\s+(?!type\b)[^\n]*CHEAT_SHEETS/m,
-      /^\s*import\s+(?!type\b)[^\n]*STUDY_GUIDES/m,
-      /^\s*import\s+(?!type\b)[^\n]*PLAN30_DAYS/m,
       /^\s*import\s+(?!type\b)[^\n]*hanziDataService/m,
       /^\s*import\s+(?!type\b)[^\n]*hanziCore/m,
       /^\s*import\s+(?!type\b)[^\n]*audioCaptureService/m,
@@ -361,43 +442,41 @@ describe('Hán Ngữ Studio 60fps Safari iOS Performance & Quality CI Guards', (
       expect(appSrc, `Forbidden static import matched ${re}`).not.toMatch(re);
     }
 
-    // App.tsx MUST lazily import all 8 studios + AccountModal + ThemeSettingsModal
-    expect(appSrc).toMatch(/import\(\s*['"]\.\/components\/tones\/PronunciationHub['"]\s*\)/);
+    // App.tsx MUST lazily import LessonDeckPlayer, PracticeHubView, ProfileAccountView, and all 5 practice tools
+    expect(appSrc).toMatch(/import\(\s*['"]\.\/components\/deck\/LessonDeckPlayer['"]\s*\)/);
+    expect(appSrc).toMatch(/import\(\s*['"]\.\/components\/shell\/PracticeHubView['"]\s*\)/);
+    expect(appSrc).toMatch(/import\(\s*['"]\.\/components\/shell\/ProfileAccountView['"]\s*\)/);
     expect(appSrc).toMatch(/import\(\s*['"]\.\/components\/writing\/WritingStudio['"]\s*\)/);
-    expect(appSrc).toMatch(/import\(\s*['"]\.\/components\/grammar\/GrammarStudio['"]\s*\)/);
+    expect(appSrc).toMatch(/import\(\s*['"]\.\/components\/tones\/PronunciationHub['"]\s*\)/);
     expect(appSrc).toMatch(/import\(\s*['"]\.\/components\/listening\/ListeningLab['"]\s*\)/);
-    expect(appSrc).toMatch(/import\(\s*['"]\.\/components\/practice\/TypingDialogueLab['"]\s*\)/);
-    expect(appSrc).toMatch(/import\(\s*['"]\.\/components\/roadmap\/Plan30Container['"]\s*\)/);
-    expect(appSrc).toMatch(/import\(\s*['"]\.\/components\/analytics\/AnalyticsContainer['"]\s*\)/);
+    expect(appSrc).toMatch(/import\(\s*['"]\.\/components\/pinyin\/PinyinStudio['"]\s*\)/);
     expect(appSrc).toMatch(/import\(\s*['"]\.\/components\/resources\/ResourcesLibrary['"]\s*\)/);
-    expect(appSrc).toMatch(/import\(\s*['"]\.\/components\/auth\/AccountModal['"]\s*\)/);
-    expect(appSrc).toMatch(/import\(\s*['"]\.\/components\/layout\/ThemeSettingsModal['"]\s*\)/);
 
-    // OverviewPage must NEVER pull in heavy stroke/grammar/audio/roadmap30/resources datasets directly
-    expect(overviewSrc).not.toMatch(
+    // HomePathView must NEVER pull in heavy stroke/grammar/audio/pinyin/resources datasets directly
+    expect(homeSrc).not.toMatch(
       /from\s+['"]@mandarin-studio\/shared\/(?:hanzi|audio|grammar|dialogue|pinyin|roadmap30|resources|analytics)['"]/
     );
-    expect(overviewSrc).not.toMatch(/hanziCore|pinyin-pro/);
+    expect(homeSrc).not.toMatch(/hanziCore|pinyin-pro/);
 
-    // vite.config.ts must preserve all 16 isolated manualChunks
+    // vite.config.ts must preserve isolated manualChunks for v3.0
     const requiredChunks = [
       'vendor-react',
       'vendor-ui',
       'vendor-pinyin-pro',
       'shared-core',
       'study-infra',
+      'data-deck60-m1',
+      'data-deck60-m2',
+      'shared-deck60',
+      'feature-deck-player',
+      'feature-practice-hub',
+      'feature-auth',
       'feature-pinyin',
       'feature-tones-dsp',
       'feature-writing',
       'data-hanzi-core',
-      'feature-grammar',
       'feature-listening',
-      'feature-practice',
-      'feature-analytics',
-      'feature-plan30',
-      'data-plan30',
       'feature-resources',
-      'feature-auth',
     ];
     for (const chunk of requiredChunks) {
       expect(viteConfigSrc).toContain(`return '${chunk}';`);

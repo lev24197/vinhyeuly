@@ -50,6 +50,11 @@
       "import": "./dist/roadmap30/index.js",
       "default": "./dist/roadmap30/index.js"
     },
+    "./deck60": {
+      "types": "./dist/deck60/index.d.ts",
+      "import": "./dist/deck60/index.js",
+      "default": "./dist/deck60/index.js"
+    },
     "./resources": {
       "types": "./dist/resources/index.d.ts",
       "import": "./dist/resources/index.js",

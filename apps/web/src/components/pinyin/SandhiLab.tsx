@@ -31,7 +31,7 @@ const RULE_CARDS: readonly {
   },
   {
     rule: 'bu',
-    titleVi: '2. Biến điệu chữ 不 (bù)',
+    titleVi: '2. Đổi dấu chữ 不 (bù)',
     formulaVi: 'bù + Thanh 4 → bú + Thanh 4',
     descVi: 'Chỉ đổi sang Thanh 2 trước Thanh 4 (bú duì). Trước Thanh 1/2/3 vẫn giữ nguyên bù!',
     beforePath: 'M 8 10 L 34 42 M 46 10 L 72 42',
@@ -39,7 +39,7 @@ const RULE_CARDS: readonly {
   },
   {
     rule: 'yi',
-    titleVi: '3. Biến điệu chữ 一 (yī)',
+    titleVi: '3. Đổi dấu chữ 一 (yī)',
     formulaVi: 'yī + T4 → yí | yī + T1/2/3 → yì',
     descVi: 'Đứng trước Thanh 4 lên Thanh 2 (yí gè); trước Thanh 1/2/3 xuống Thanh 4 (yì tiān).',
     beforePath: 'M 8 12 L 34 12 M 46 10 L 72 42',
@@ -47,9 +47,9 @@ const RULE_CARDS: readonly {
   },
   {
     rule: 'half-t3',
-    titleVi: '4. Nửa Thanh 3 (21)',
-    formulaVi: 'Thanh 3 + (T1/T2/T4) → 21 (chỉ hạ trầm)',
-    descVi: 'Trong giao tiếp thật, Thanh 3 trước âm khác chỉ hạ trầm xuống đáy (2→1), không móc lên!',
+    titleVi: '4. Nửa dấu 3 (chỉ hạ trầm)',
+    formulaVi: 'Dấu 3 + (Dấu 1/2/4) → chỉ hạ trầm',
+    descVi: 'Khi đọc liền, dấu 3 đứng trước tiếng khác chỉ hạ thấp giọng xuống rồi nối luôn, không hất đuôi lên!',
     beforePath: 'M 8 32 Q 20 44 34 20 M 46 12 L 72 12',
     afterPath: 'M 8 32 Q 20 44 34 42 M 46 12 L 72 12',
   },
@@ -202,7 +202,7 @@ export const SandhiLab: React.FC = () => {
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h3 className="text-base font-bold" style={{ color: 'var(--theme-ink)' }}>
-              Thực hành 15 mẫu Biến điệu (Sandhi)
+              Thực hành 15 mẫu đổi dấu khi đọc liền
             </h3>
             <p className="text-xs" style={{ color: 'var(--theme-muted-ink)' }}>
               Câu {(idx % pool.length) + 1}/{pool.length} • Đã hoàn thành {correctCount}/{SANDHI_PRACTICE_ITEMS.length}
@@ -216,7 +216,7 @@ export const SandhiLab: React.FC = () => {
                 setIdx(0);
                 setPickedFirstTone(null);
               }}
-              className="inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-xs font-medium"
+              className="min-h-[42px] inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-medium cursor-pointer"
               style={{ borderColor: 'var(--theme-border)', color: 'var(--theme-ink)' }}
             >
               <RotateCcw size={13} />
@@ -247,7 +247,7 @@ export const SandhiLab: React.FC = () => {
             <button
               type="button"
               onClick={() => handleListen(false)}
-              className="studio-press inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold cursor-pointer"
+              className="studio-press min-h-[42px] inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold cursor-pointer"
               style={{
                 backgroundColor: 'var(--theme-accent)',
                 color: 'var(--theme-accent-ink)',
@@ -259,7 +259,7 @@ export const SandhiLab: React.FC = () => {
             <button
               type="button"
               onClick={() => handleListen(true)}
-              className="inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold"
+              className="min-h-[42px] inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold cursor-pointer"
               style={{
                 backgroundColor: 'var(--theme-surface)',
                 borderColor: 'var(--theme-border)',
@@ -272,7 +272,7 @@ export const SandhiLab: React.FC = () => {
             <button
               type="button"
               onClick={handleListenPureContour}
-              className="inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold"
+              className="min-h-[42px] inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold cursor-pointer"
               style={{
                 backgroundColor: 'var(--theme-surface)',
                 borderColor: 'var(--theme-border)',
@@ -313,13 +313,13 @@ export const SandhiLab: React.FC = () => {
                   key={tone}
                   type="button"
                   onClick={() => handlePickTone(tone)}
-                  className="rounded-xl border px-3 py-2.5 text-center text-xs font-bold transition-colors"
+                  className="min-h-[48px] rounded-xl border px-3 py-2.5 text-center text-xs font-bold transition-colors cursor-pointer"
                   style={{ borderColor: border, backgroundColor: bg, color: 'var(--theme-ink)' }}
                 >
                   <div>Thanh {tone}</div>
                   {tone === 3 && isHalfThirdItem && (
                     <div className="mt-0.5 text-[10px] font-normal" style={{ color: 'var(--theme-muted-ink)' }}>
-                      (Nửa thanh 3: 21)
+                      (Nửa dấu 3)
                     </div>
                   )}
                 </button>
@@ -356,13 +356,13 @@ export const SandhiLab: React.FC = () => {
                   <span style={{ color: 'var(--theme-accent)' }}>
                     {sandhiResult.map((s) => s.markedSurface).join(' ')}
                   </span>
-                  {sandhiResult[0].halfThird ? ' (nửa thanh 3: 21)' : ''}
+                  {sandhiResult[0].halfThird ? ' (nửa dấu 3)' : ''}
                 </span>
               </div>
               <button
                 type="button"
                 onClick={handleNext}
-                className="studio-press rounded-lg px-3 py-1.5 text-xs font-bold cursor-pointer"
+                className="studio-press min-h-[42px] rounded-xl px-3.5 py-2 text-xs font-bold cursor-pointer"
                 style={{
                   backgroundColor: 'var(--theme-accent)',
                   color: 'var(--theme-accent-ink)',

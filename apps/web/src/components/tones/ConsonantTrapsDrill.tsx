@@ -175,7 +175,7 @@ export const ConsonantTrapsDrill: React.FC<ConsonantTrapsDrillProps> = ({
                   setPitchScore(null);
                   setStatusMsg(null);
                 }}
-                className="studio-press rounded-lg border px-2.5 py-1.5 text-xs font-bold cursor-pointer"
+                className="studio-press min-h-[42px] rounded-xl border px-3 py-2 text-xs font-bold cursor-pointer"
                 style={{
                   backgroundColor: active ? 'var(--theme-accent)' : 'var(--theme-surface-subtle)',
                   borderColor: active ? 'var(--theme-accent)' : 'var(--theme-border)',
@@ -208,7 +208,7 @@ export const ConsonantTrapsDrill: React.FC<ConsonantTrapsDrillProps> = ({
               setPitchScore(null);
               setRecordedBuffer(null);
             }}
-            className="rounded-xl border px-3 py-1.5 text-xs font-semibold"
+            className="min-h-[42px] rounded-xl border px-3 py-2 text-xs font-semibold cursor-pointer"
             style={{
               backgroundColor: 'var(--theme-surface-subtle)',
               borderColor: 'var(--theme-border)',
@@ -263,7 +263,7 @@ export const ConsonantTrapsDrill: React.FC<ConsonantTrapsDrillProps> = ({
                     <button
                       type="button"
                       onClick={() => handleSpeakTarget(side, false)}
-                      className="rounded-lg border p-2"
+                      className="min-w-[42px] min-h-[42px] flex items-center justify-center rounded-xl border cursor-pointer"
                       aria-label={`Nghe ${item.marked}`}
                       style={{
                         backgroundColor: 'var(--theme-surface)',
@@ -276,7 +276,7 @@ export const ConsonantTrapsDrill: React.FC<ConsonantTrapsDrillProps> = ({
                     <button
                       type="button"
                       onClick={() => handleSpeakTarget(side, true)}
-                      className="rounded-lg border px-2 py-1 text-[11px] font-bold"
+                      className="min-h-[42px] rounded-xl border px-3 py-1.5 text-xs font-bold cursor-pointer"
                       style={{
                         backgroundColor: 'var(--theme-surface)',
                         borderColor: 'var(--theme-border)',

@@ -81,7 +81,7 @@ export function GrammarStudio({
         <div>
           <h1 className="text-lg sm:text-xl [@media(max-height:500px)]:text-base font-bold flex items-center gap-2">
             <BookOpen className="w-5 h-5" style={{ color: 'var(--theme-accent)' }} />
-            Ngữ Pháp Siêu Cơ Bản (0 → HSK 1–2)
+            Mẫu Câu Cơ Bản Cho Người Mới
           </h1>
           <p className="grammar-landscape-hide text-xs sm:text-sm mt-0.5" style={{ color: 'var(--theme-muted-ink)' }}>
             26 cấu trúc xương sống kèm so sánh Việt ↔ Trung và 3 dạng bài tập thực hành không kiểm tra từ vựng.

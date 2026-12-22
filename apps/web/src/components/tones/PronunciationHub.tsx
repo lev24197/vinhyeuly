@@ -18,6 +18,7 @@ const LazyPinyinStudio = lazy(() =>
 
 export interface PronunciationHubProps {
   initialSubTab?: 'pinyin' | 'tones';
+  hidePinyinTab?: boolean;
   initialText?: string;
   tonePairScores?: Record<string, number>;
   onRecordToneResult?: (res: {
@@ -33,20 +34,21 @@ type ToneToolTab = 'single' | 'pairs' | 'traps' | 'shadowing';
 
 export const PronunciationHub: React.FC<PronunciationHubProps> = ({
   initialSubTab = 'pinyin',
+  hidePinyinTab = false,
   initialText,
   tonePairScores,
   onRecordToneResult,
   onJumpToWriting,
 }) => {
-  const [topTab, setTopTab] = useState<'pinyin' | 'tones'>(initialSubTab);
+  const [topTab, setTopTab] = useState<'pinyin' | 'tones'>(hidePinyinTab ? 'tones' : initialSubTab);
   const [toneTab, setToneTab] = useState<ToneToolTab>('single');
   const [selectedSyllable, setSelectedSyllable] = useState<string>('ma');
   const [selectedTone, setSelectedTone] = useState<MandarinTone>(1);
   const [ttsStatus, setTtsStatus] = useState<TtsVoiceStatus>(() => getTtsVoiceStatus());
 
   useEffect(() => {
-    setTopTab(initialSubTab);
-  }, [initialSubTab]);
+    setTopTab(hidePinyinTab ? 'tones' : initialSubTab);
+  }, [initialSubTab, hidePinyinTab]);
 
   useEffect(() => {
     if (!initialText) return;
@@ -79,54 +81,55 @@ export const PronunciationHub: React.FC<PronunciationHubProps> = ({
 
   return (
     <div className="mx-auto w-full max-w-5xl space-y-4">
-      {/* Top Segmented Switch */}
-      <div className="studio-card flex flex-col gap-3 rounded-2xl p-3 sm:flex-row sm:items-center sm:justify-between sm:p-4">
-        <div
-          className="grid grid-cols-2 gap-1.5 rounded-xl p-1"
-          style={{ backgroundColor: 'var(--theme-surface-subtle)' }}
-        >
-          <button
-            type="button"
-            onClick={() => setTopTab('pinyin')}
-            className="inline-flex items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-xs font-bold transition-colors sm:text-sm"
-            style={{
-              backgroundColor: topTab === 'pinyin' ? 'var(--theme-surface)' : 'transparent',
-              color: topTab === 'pinyin' ? 'var(--theme-accent)' : 'var(--theme-muted-ink)',
-            }}
+      {/* Top Segmented Switch (hidden when launched directly from the Luyện nói & thanh điệu tile) */}
+      {!hidePinyinTab && (
+        <div className="studio-card flex flex-col gap-3 rounded-2xl p-3 sm:flex-row sm:items-center sm:justify-between sm:p-4">
+          <div
+            className="grid grid-cols-2 gap-1.5 rounded-xl p-1"
+            style={{ backgroundColor: 'var(--theme-surface-subtle)' }}
           >
-            <Languages size={15} />
-            Bảng Pinyin & Khẩu Hình
-          </button>
+            <button
+              type="button"
+              onClick={() => setTopTab('pinyin')}
+              className="min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-xs font-bold transition-colors sm:text-sm cursor-pointer"
+              style={{
+                backgroundColor: topTab === 'pinyin' ? 'var(--theme-surface)' : 'transparent',
+                color: topTab === 'pinyin' ? 'var(--theme-accent)' : 'var(--theme-muted-ink)',
+              }}
+            >
+              <Languages size={15} />
+              Bảng phát âm &amp; khẩu hình
+            </button>
 
-          <button
-            type="button"
-            onClick={() => setTopTab('tones')}
-            className="inline-flex items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-xs font-bold transition-colors sm:text-sm"
-            style={{
-              backgroundColor: topTab === 'tones' ? 'var(--theme-surface)' : 'transparent',
-              color: topTab === 'tones' ? 'var(--theme-accent)' : 'var(--theme-muted-ink)',
-            }}
-          >
-            <Mic size={15} />
-            Luyện Thanh Điệu %
-          </button>
-        </div>
+            <button
+              type="button"
+              onClick={() => setTopTab('tones')}
+              className="min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-xs font-bold transition-colors sm:text-sm cursor-pointer"
+              style={{
+                backgroundColor: topTab === 'tones' ? 'var(--theme-surface)' : 'transparent',
+                color: topTab === 'tones' ? 'var(--theme-accent)' : 'var(--theme-muted-ink)',
+              }}
+            >
+              <Mic size={15} />
+              Luyện thanh điệu %
+            </button>
+          </div>
 
-        {/* Voice Engine Readiness Pill */}
-        <div className="flex items-center gap-1.5 text-xs" style={{ color: 'var(--theme-muted-ink)' }}>
-          <Volume2
-            size={14}
-            style={{
-              color: ttsStatus.hasChineseVoice ? 'var(--theme-success)' : 'var(--theme-warning)',
-            }}
-          />
-          <span>
-            {ttsStatus.hasChineseVoice
-              ? `Giọng đọc: ${ttsStatus.voiceName ?? 'zh-CN'}`
-              : 'Đang dùng âm cao độ tổng hợp (WebAudio Formant)'}
-          </span>
+          <div className="flex items-center gap-1.5 text-xs" style={{ color: 'var(--theme-muted-ink)' }}>
+            <Volume2
+              size={14}
+              style={{
+                color: ttsStatus.hasChineseVoice ? 'var(--theme-success)' : 'var(--theme-warning)',
+              }}
+            />
+            <span>
+              {ttsStatus.hasChineseVoice
+                ? `Giọng đọc: ${ttsStatus.voiceName ?? 'zh-CN'}`
+                : 'Đang dùng âm mẫu theo độ cao giọng'}
+            </span>
+          </div>
         </div>
-      </div>
+      )}
 
       {topTab === 'pinyin' ? (
         <Suspense
@@ -151,7 +154,7 @@ export const PronunciationHub: React.FC<PronunciationHubProps> = ({
                 { id: 'single', label: 'Thanh Đơn %', icon: Mic },
                 { id: 'pairs', label: 'Bảng 16 Cặp Thanh', icon: Grid3X3 },
                 { id: 'traps', label: 'Bẫy Phụ Âm VN', icon: ShieldAlert },
-                { id: 'shadowing', label: 'Nhại Nhịp 20 Câu', icon: AudioLines },
+                { id: 'shadowing', label: 'Đọc Theo 20 Câu', icon: AudioLines },
               ] as const
             ).map((item) => {
               const Icon = item.icon;
@@ -161,7 +164,7 @@ export const PronunciationHub: React.FC<PronunciationHubProps> = ({
                   key={item.id}
                   type="button"
                   onClick={() => setToneTab(item.id)}
-                  className="studio-press inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold sm:text-sm cursor-pointer"
+                  className="studio-press min-h-[44px] inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-semibold sm:text-sm cursor-pointer"
                   style={{
                     backgroundColor: active ? 'var(--theme-accent)' : 'var(--theme-surface)',
                     borderColor: active ? 'var(--theme-accent)' : 'var(--theme-border)',

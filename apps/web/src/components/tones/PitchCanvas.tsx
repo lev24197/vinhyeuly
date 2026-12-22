@@ -291,10 +291,10 @@ export const PitchCanvas: React.FC<PitchCanvasProps> = ({
   }, [targetCurve, pairTargetCurves, userPoints, liveLevel, isRecording, height, leftLabel, rightLabel]);
 
   const captionText = isRecording
-    ? 'Đang thu giọng trực tiếp — giữ đều luồng hơi theo dải cao độ mục tiêu...'
+    ? 'Đang thu giọng trực tiếp — giữ đều hơi theo đường mẫu...'
     : userPoints.length >= 2
-      ? 'Đường xanh lá: khớp chuẩn Chao 1–5 · Cam/Đỏ: lệch cao độ cần chỉnh'
-      : 'Bấm Ghi âm và nói để vẽ đường cao độ giọng bạn (không che đường mẫu)';
+      ? 'Đường xanh lá: khớp độ cao giọng · Cam/Đỏ: lệch độ cao cần chỉnh'
+      : 'Bấm Ghi âm và đọc để xem đường độ cao giọng bạn';
 
   return (
     <div
@@ -305,7 +305,7 @@ export const PitchCanvas: React.FC<PitchCanvasProps> = ({
       <canvas
         ref={canvasRef}
         style={{ width: '100%', height: `${height}px`, display: 'block' }}
-        aria-label="Biểu đồ đường cao độ thanh điệu Chao 1 đến 5"
+        aria-label="Biểu đồ đường độ cao giọng mức 1 đến 5"
       />
       <div
         className="px-3 py-1.5 border-t text-[11px] font-medium flex items-center justify-between gap-2"
@@ -316,7 +316,7 @@ export const PitchCanvas: React.FC<PitchCanvasProps> = ({
         }}
       >
         <span>{captionText}</span>
-        <span className="tabular-nums shrink-0 font-semibold">Thang Chao 1–5</span>
+        <span className="tabular-nums shrink-0 font-semibold">Độ cao giọng 1–5</span>
       </div>
     </div>
   );

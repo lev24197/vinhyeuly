@@ -1,183 +1,172 @@
 import type { StudyGuideDoc, WorksheetPreset } from './types.js';
 
 /**
- * Curated Study Guides for Vietnamese Beginners using Anki alongside Hán Ngữ Studio.
+ * Plain-Vietnamese Study Guides for Vietnamese Beginners in Học Tiếng Trung.
  */
 export const STUDY_GUIDES: readonly StudyGuideDoc[] = [
   {
     id: 'guide-anki-30min',
-    title: 'Quy Trình Vàng: Anki + Hán Ngữ Studio (30 Phút/Ngày)',
-    subtitle: 'Phân vai rạch ròi để KHÔNG trùng lặp: Anki lo trí nhớ từ vựng SRS, Studio lo 5 kỹ năng chủ động',
+    title: 'Lịch Học Gọn Nhẹ 15–20 Phút Mỗi Ngày',
+    subtitle: 'Cách kết hợp thẻ học hằng ngày và luyện thêm để tiến bộ đều mà không quá tải',
     category: 'anki-workflow',
-    badge: 'Lộ trình 30 phút/ngày',
+    badge: 'Lịch học mỗi ngày',
     introVi:
-      'Người tự học tiếng Trung thường mắc một trong hai cực đoan: chỉ bấm Anki mãi mà không nói chuẩn thanh / không viết được chữ, hoặc học dàn trải quá nhiều app thẻ giống nhau. Khi ghép đúng cặp Anki + Hán Ngữ Studio, mỗi phút đều tạo ra năng lực thật.',
+      'Người mới bắt đầu không cần học hàng tiếng mỗi ngày. Chỉ cần 15–20 phút đều đặn theo đúng thứ tự: xem bài học hôm nay, tập đọc to theo giọng mẫu, rồi tập viết vài chữ quen thuộc.',
     steps: [
       {
         stepNumber: 1,
-        title: 'Ôn thẻ đến hạn trên Anki (Chỉ nhận diện & nghe)',
-        durationLabel: '10–12 phút',
-        toolLabel: 'Anki (App ngoài)',
+        title: 'Hoàn thành 1 bài học trong Lộ trình 60 ngày',
+        durationLabel: '8–10 phút',
+        toolLabel: 'Học ngay',
         description:
-          'Hoàn thành hết thẻ Review đến hạn và thêm tối đa 8–12 thẻ mới/ngày (HSK 1–2). Đừng cố viết tay ngay trên Anki nếu đang kẹt thời gian — chỉ cần đánh dấu lại 2–4 chữ bạn hay bấm "Again".',
-        tipVi: 'Giữ giới hạn ≤ 12 thẻ mới/ngày trong 30 ngày đầu để không bị quá tải Review ở tuần 3.',
+          'Mở bài học hôm nay, đọc chậm phần Lý thuyết có hình minh họa rồi làm hết 5–7 câu thực hành ngắn ngay sau đó. Mỗi ngày chỉ cần trọn vẹn 1 bài là đủ.',
+        tipVi: 'Nếu thấy mỏi mắt, bạn có thể bật "Chữ lớn dễ đọc" hoặc "Chế độ tối" ở mục Tôi.',
+        actionTab: 'home',
       },
       {
         stepNumber: 2,
-        title: 'Khởi động Phát Âm & Thanh Điệu % theo Lộ Trình 30 Ngày',
-        durationLabel: '6 phút',
-        toolLabel: 'Phòng Phát Âm & Thanh Điệu %',
+        title: 'Luyện đọc 4 dấu giọng & nghe phân biệt âm',
+        durationLabel: '4 phút',
+        toolLabel: 'Luyện nói & thanh điệu %',
         description:
-          'Mở nhiệm vụ hôm nay trong Lộ Trình 30 Ngày, đo cao độ 2–3 cặp thanh điệu bằng micro hoặc luyện tai 10 cặp âm dễ nhầm để giữ phản xạ miệng & tai nóng hổi.',
-        tipVi: 'Ưu tiên vá những ô cặp thanh đang màu đỏ/vàng trong Ma trận 16 Cặp Thanh.',
-        actionTab: 'pronunciation',
-        actionSubTab: 'tones',
+          'Đọc thử 2–3 cặp tiếng có dấu giọng khác nhau bằng micro, hoặc nghe chọn các cặp âm dễ nhầm để tai và miệng quen dần nhịp tiếng Trung.',
+        tipVi: 'Không cần nói to — chỉ cần nói rõ từng tiếng một theo đường độ cao mẫu.',
+        actionTab: 'tones',
       },
       {
         stepNumber: 3,
-        title: 'Dán 3–5 chữ khó từ Anki sang Chế Độ Kèm Anki để Viết %',
-        durationLabel: '6 phút',
-        toolLabel: 'Phòng Viết Chữ Hán %',
+        title: 'Tập viết 3–5 chữ bạn muốn nhớ mặt chữ',
+        durationLabel: '4 phút',
+        toolLabel: 'Viết chữ chấm điểm %',
         description:
-          'Bấm nút "Kèm Anki" trên thanh đầu trang, dán đúng 3–5 chữ Hán bạn vừa hay quên trên Anki! Xem bút thuận, tách bộ thủ rồi chuyển sang chế độ Tự viết % chạm mốc ≥ 85% (đóng triện 良/優).',
-        tipVi: 'Một lần viết đúng thứ tự nét + hiểu bộ thủ bằng 15 lần nhìn lướt thẻ flashcard!',
+          'Dán hoặc chọn 3–5 chữ Hán bạn hay quên, xem nét mẫu chạy một lượt rồi tô theo và thử tự viết trên ô vuông. Chỉ cần viết đúng thứ tự nét vài lần là nhớ rất lâu.',
+        tipVi: 'Cuối tuần bạn có thể in 1 tờ giấy ô vuông ra viết tay bằng bút cho quen tay.',
         actionTab: 'writing',
-        actionSubTab: 'practice',
       },
       {
         stepNumber: 4,
-        title: 'Hoàn tất 1 bài Ngữ Pháp hoặc 1 đoạn Hội Thoại / Gõ IME',
-        durationLabel: '6–8 phút',
-        toolLabel: 'Ngữ Pháp / Gõ & Hội Thoại',
+        title: 'Ôn lại 2 phút những điểm bạn hay nhầm',
+        durationLabel: '2 phút',
+        toolLabel: 'Ôn nhanh chỗ hay nhầm',
         description:
-          'Đi tuần tự 1 bài Ngữ pháp (Xếp câu + Tìm lỗi + Điền khuyết) hoặc đóng vai Shadowing 1 tình huống trong 12 Hội Thoại Mini để đưa từ vựng Anki vào câu sống động.',
-        tipVi: 'Cuối tuần dùng tính năng In Giấy Ô 米字格 PDF để viết tay 5 phút trên giấy thật.',
-        actionTab: 'plan30',
+          'Mở mục Tôi hoặc trang Học ngay để xem điểm nào mình vừa làm sai nhiều nhất, rồi bấm "Ôn lại 2 phút" để sửa dứt điểm ngay trong ngày.',
+        tipVi: 'Sửa ngay lúc mới nhầm giúp lần sau gặp lại không bị vấp nữa.',
+        actionTab: 'home',
       },
     ],
     checklist: [
       {
-        title: 'Quy tắc "KHÔNG học vẹt danh sách từ"',
-        detail: 'Mọi phiên trên Hán Ngữ Studio đều yêu cầu đầu ra chủ động: ghi âm đo cao độ, kéo nét viết chấm %, xếp câu ngữ pháp, nghe chọn cặp âm hoặc gõ phím Pinyin.',
-        tag: 'Nguyên tắc cốt lõi',
+        title: 'Học đều mỗi ngày tốt hơn học dồn',
+        detail: '15 phút mỗi ngày trong 60 ngày hiệu quả hơn rất nhiều so với học dồn 3 tiếng chỉ vào cuối tuần.',
+        tag: 'Nhịp học bền bỉ',
       },
       {
-        title: 'Dùng nút Kèm Anki mỗi khi gặp chữ "nhìn giống nhau"',
-        detail: 'Ví dụ gặp cặp 人/入, 大/太/天, 日/目, 买/卖 trên Anki — dán ngay vào Phòng Viết để so sánh từng nét và bộ thủ.',
-        tag: 'Mẹo Kèm Anki',
+        title: 'Gặp chữ na ná nhau hãy mang ra tập viết',
+        detail: 'Ví dụ cặp 人/入, 大/太/天, 日/目, 买/卖 — viết chậm từng nét giúp phân biệt rõ ngay.',
+        tag: 'Mẹo nhớ mặt chữ',
       },
       {
-        title: 'Kiểm tra Radar Phân Tích mỗi Chủ Nhật',
-        detail: 'Mở trang Phân Tích & Tối Ưu cuối tuần để xem lỗi nào lặp nhiều nhất (lệch thanh 2/3, ngược nét, hay nhầm 不/没) và sửa đúng trọng tâm.',
-        tag: 'Tối ưu hóa',
+        title: 'Đọc to thành tiếng mỗi khi bấm nghe',
+        detail: 'Mỗi lần bấm nút Nghe mẫu, hãy đọc nhẩm hoặc đọc thành tiếng ngay theo giọng đọc để miệng quen âm.',
+        tag: 'Mẹo mở miệng',
       },
     ],
   },
   {
     id: 'guide-immersion',
-    title: 'Lộ Trình Nghe & Tắm Ngôn Ngữ Miễn Phí Cho Người Mới (0 → HSK 1–2)',
-    subtitle: 'Chọn đúng nguồn đầu vào dễ hiểu (Comprehensible Input) để tai mở nhanh mà không nản',
+    title: 'Cách Luyện Tai Nghe Tự Nhiên Cho Người Mới Bắt Đầu',
+    subtitle: 'Chọn nội dung nói chậm, dễ hiểu để tai mở dần mà không thấy nản',
     category: 'immersion',
-    badge: 'Tài nguyên chọn lọc',
+    badge: 'Mẹo luyện nghe',
     introVi:
-      'Người mới bắt đầu tuyệt đối KHÔNG nên bật phim cổ trang tốc độ nhanh rồi cố nghe trong vô vọng. Hãy bắt đầu bằng nội dung nói chậm, có hình ảnh minh họa rõ và dùng 3 bước nghe ngắn mỗi ngày.',
+      'Người mới bắt đầu không nên bật phim nói quá nhanh vì nghe không kịp sẽ dễ nản. Hãy nghe những câu chậm, rõ ràng kèm hình ảnh minh họa, mỗi ngày chỉ 5 phút là tai sẽ tiến bộ rõ rệt.',
     links: [
       {
-        title: 'Comprehensible Input Slow Mandarin (YouTube — Superbeginner)',
+        title: 'Video kể chuyện tiếng Trung siêu chậm có hình vẽ',
         platform: 'YouTube (Miễn phí)',
-        level: '0 → HSK 1',
+        level: 'Người mới bắt đầu',
         description:
-          'Các video kể chuyện bằng hình vẽ bảng trắng hoàn toàn bằng tiếng Trung siêu chậm, lặp lại cấu trúc câu cơ bản để não tự đoán nghĩa không cần dịch Việt.',
-        usageTip: 'Xem 1 video 5 phút/ngày ở tốc độ 1.0x, tập trung bắt nhịp thanh điệu và cụm thời gian/địa điểm.',
+          'Các video kể chuyện hằng ngày bằng tiếng Trung chậm rãi, lặp lại mẫu câu quen thuộc kèm hình vẽ để bạn tự hiểu ý mà không cần dịch từng chữ.',
+        usageTip: 'Xem 1 đoạn 5 phút mỗi ngày, chú ý cách người nói lên xuống giọng ở cuối câu.',
       },
       {
-        title: 'HSK 1–2 Slow Dialogue Podcasts (Tốc độ 0.8x–1.0x)',
-        platform: 'Podcast / Spotify / Apple Podcasts',
-        level: 'HSK 1–2',
+        title: 'Hội thoại đời sống ngắn tốc độ chậm',
+        platform: 'Nghe trên điện thoại',
+        level: 'Cơ bản',
         description:
-          'Các tập hội thoại ngắn 2–4 phút theo đúng chủ đề mua đồ, gọi món, hỏi đường, thời tiết — khớp sát 12 Hội Thoại Mini trong Hán Ngữ Studio.',
-        usageTip: 'Nghe lần 1 không nhìn chữ → Nghe lần 2 đối chiếu Pinyin/Hanzi → Nhại lại (Shadowing) 3 câu hay nhất.',
+          'Các đoạn đối thoại ngắn 2–3 phút về chào hỏi, mua đồ, gọi món, hỏi đường — sát với những tình huống bạn học trong lộ trình 60 ngày.',
+        usageTip: 'Nghe lần 1 đoán ý → Nghe lần 2 nhìn phiên âm → Đọc lặp lại 3 câu hay dùng nhất.',
       },
       {
-        title: 'Từ Điển Phân Tích Bộ Thủ & Thứ Tự Nét (Pleco / MDBG)',
-        platform: 'iOS / Android / Web (Miễn phí bản cốt lõi)',
-        level: 'Mọi cấp độ',
+        title: 'Luyện nghe 10 cặp âm dễ nhầm ngay trong ứng dụng',
+        platform: 'Có sẵn ngay trên máy',
+        level: 'Mọi ngày học',
         description:
-          'Công cụ tra nhanh nghĩa Hán-Việt, cấu tạo bộ thủ và âm đọc chuẩn khi bạn gặp chữ mới ngoài bộ 328 chữ offline.',
-        usageTip: 'Dùng song song với nút Kèm Anki: tra nghĩa trên Pleco/Anki, dán chữ sang Hán Ngữ Studio để tập viết chấm điểm %.',
-      },
-      {
-        title: 'Chế Độ Shadowing & 10 Cặp Âm Ngay Trong Studio',
-        platform: 'Tích hợp sẵn · Hoạt động Offline',
-        level: '0 → HSK 2',
-        description:
-          'Kết hợp luyện tai 10 cặp âm bẫy người Việt (b/p, d/t, z/zh, c/ch, s/sh, u/ü) và 12 hội thoại đóng vai A/B.',
-        usageTip: 'Mỗi ngày chỉ cần 5 phút nghe chủ động trước khi đi ngủ — hiệu quả hơn bật nền thụ động 1 tiếng.',
+          'Tập phân biệt các cặp âm người Việt hay nghe lẫn như b/p, d/t, z/zh, c/ch, s/sh, u/ü ngay trong mục Luyện thêm.',
+        usageTip: 'Chỉ cần nghe chủ động 5 phút mỗi tối, tai bạn sẽ tách âm rất rõ chỉ sau 2 tuần.',
       },
     ],
     checklist: [
       {
         title: 'Quy tắc 3 lượt nghe (5 phút)',
-        detail: 'Lượt 1 nghe đoán ý tổng thể → Lượt 2 dừng từng câu để nhại lại đúng thanh điệu → Lượt 3 nghe liền mạch không nhìn chữ.',
+        detail: 'Lượt 1 nghe đoán ý → Lượt 2 dừng từng câu đọc theo → Lượt 3 nghe lại một mạch không nhìn chữ.',
         tag: 'Nghe chủ động',
       },
       {
-        title: 'Tránh dịch từng chữ sang tiếng Việt trong đầu',
-        detail: 'Gắn trực tiếp âm thanh tiếng Trung với hình ảnh hoặc tình huống (ví dụ nghe "hěn rè" nghĩ ngay cảm giác trời nắng gắt).',
-        tag: 'Tư duy trực tiếp',
+        title: 'Gắn âm thanh với hình ảnh thực tế',
+        detail: 'Nghe cụm quen thuộc hãy hình dung ngay tình huống thật (ví dụ nghe "hěn rè" nghĩ ngay trời đang rất nóng).',
+        tag: 'Nhớ tự nhiên',
       },
     ],
   },
   {
     id: 'guide-ime-setup',
-    title: 'Mẹo Thực Chiến Cài & Gõ Pinyin Trên Điện Thoại & Máy Tính',
-    subtitle: 'Biến kỹ năng gõ Pinyin thành thói quen hằng ngày từ Tuần 3',
+    title: 'Cách Cài & Tập Gõ Chữ Tiếng Trung Trên Điện Thoại',
+    subtitle: 'Gõ chữ không dấu cực nhanh, nhớ mặt chữ lâu hơn mỗi ngày',
     category: 'ime-setup',
-    badge: 'Thực hành IME',
+    badge: 'Gõ chữ tiếng Trung',
     introVi:
-      'Gõ Pinyin tốt không chỉ giúp bạn nhắn tin mà còn là cách luyện nhận mặt chữ Hán siêu hiệu quả: bạn phải đọc đúng Pinyin (nhất là -n/-ng, zh/z, v→ü) rồi chọn đúng chữ Hán giữa nhiều từ đồng âm.',
+      'Gõ chữ tiếng Trung bằng phiên âm rất dễ: bạn chỉ cần gõ chữ cái không dấu rồi chạm chọn chữ Hán hiện ra. Việc chọn đúng chữ cũng giúp bạn nhớ mặt chữ nhanh hơn.',
     steps: [
       {
         stepNumber: 1,
-        title: 'Bật bàn phím Chinese (Simplified) — Pinyin QWERTY',
+        title: 'Thêm bàn phím Tiếng Trung (Giản thể) trên điện thoại',
         durationLabel: '1 phút',
-        toolLabel: 'iOS / Android / Win / Mac',
+        toolLabel: 'iPhone / Android / Máy tính',
         description:
-          'Xem bảng đường dẫn cài đặt chi tiết trong Sổ Tay Gõ Pinyin IME (tab Sổ Tay Tra Cứu #6). Tuyệt đối không chọn bàn phím viết tay làm mặc định — hãy dùng Pinyin QWERTY để củng cố phát âm.',
+          'Mở Sổ tay tóm tắt số 6 để xem từng bước bật bàn phím Tiếng Trung (Giản thể) dạng gõ chữ cái chuẩn. Chỉ mất chưa tới 1 phút là gõ được ngay.',
       },
       {
         stepNumber: 2,
-        title: 'Bật hiển thị 5–9 ứng viên chữ Hán & gõ cả cụm',
+        title: 'Gõ liền cả cụm 2–4 tiếng rồi chọn chữ',
         durationLabel: '2 phút',
-        toolLabel: 'Bộ Gõ Pinyin',
+        toolLabel: 'Mẹo gõ nhanh',
         description:
-          'Tập thói quen gõ liền 2–4 âm tiết cùng lúc (ví dụ "mingtianjian" → 明天见) thay vì gõ rời từng chữ một để bộ gõ tự lọc từ đồng âm chính xác tới 95%.',
-        actionTab: 'practice',
-        actionSubTab: 'typing',
+          'Thay vì gõ từng chữ lẻ, hãy gõ liền cả cụm (ví dụ gõ "nihao" sẽ hiện ngay 你好, gõ "mingtianjian" hiện 明天见) để máy gợi ý đúng ngay chữ đầu tiên.',
+        actionTab: 'pinyin',
       },
       {
         stepNumber: 3,
-        title: 'Kiểm tra bẫy chính tả mỗi lần gõ sai không ra chữ',
+        title: 'Gõ không ra chữ thì kiểm tra lại âm đầu và vần',
         durationLabel: 'Hằng ngày',
-        toolLabel: 'Tự sửa phát âm',
+        toolLabel: 'Bảng phát âm & khẩu hình',
         description:
-          'Nếu bạn gõ một từ mà không thấy chữ Hán hiện ra, 90% là bạn đang nhầm -n/-ng, zh/z, ch/c, sh/s hoặc quên dùng "v" cho "ü"! Đây chính là máy soi lỗi phát âm miễn phí tốt nhất.',
-        tipVi: 'Gặp từ không gõ ra được, kiểm tra lại ngay trong Bảng Pinyin & Sổ Tay Tra Cứu.',
-        actionTab: 'pronunciation',
-        actionSubTab: 'pinyin',
+          'Nếu gõ mãi không thấy chữ cần tìm, thường là do nhầm vần -n/-ng, lưỡi phẳng/uốn lưỡi (z/zh, c/ch, s/sh) hoặc quên bấm phím "v" thay cho chữ "ü".',
+        tipVi: 'Mở Bảng phát âm & khẩu hình để kiểm tra cách đọc và cách gõ chuẩn ngay lập tức.',
+        actionTab: 'pinyin',
       },
     ],
   },
 ] as const;
 
 /**
- * Printable Mi-zi-ge / Tian-zi-ge A4 Worksheet Presets.
+ * Printable Square-Grid A4 Worksheet Presets.
  */
 export const WORKSHEET_PRESETS: readonly WorksheetPreset[] = [
   {
     id: 'ws-strokes8',
     title: '8 Nét Cơ Bản & Chữ Mẫu 永',
-    subtitle: 'Khởi động Tuần 1 — cảm giác cầm bút, trục giữa và 8 thế nét gốc',
+    subtitle: 'Làm quen cách cầm bút, căn giữa ô và 8 nét viết gốc',
     category: 'strokes',
     recommendedGrid: 'mizige',
     recommendedCols: 10,
@@ -194,8 +183,8 @@ export const WORKSHEET_PRESETS: readonly WorksheetPreset[] = [
   },
   {
     id: 'ws-stage1',
-    title: 'Chặng 1 — 16 Chữ Nét Đơn & Khung Gốc',
-    subtitle: 'Bộ luyện tay hoàn chỉnh cho Tuần 1 (1–4 nét chuẩn bút thuận)',
+    title: 'Nhóm 1 — 16 Chữ Ít Nét Dễ Viết',
+    subtitle: 'Bộ chữ 1–4 nét rất dễ bắt đầu cho tuần đầu tiên',
     category: 'stages',
     recommendedGrid: 'mizige',
     recommendedCols: 10,
@@ -220,8 +209,8 @@ export const WORKSHEET_PRESETS: readonly WorksheetPreset[] = [
   },
   {
     id: 'ws-stage2',
-    title: 'Chặng 2 — 16 Chữ Tượng Hình & Số Đếm',
-    subtitle: 'Luyện nét cong móc, khung kín và cân đối ngũ hành (Tuần 2)',
+    title: 'Nhóm 2 — 16 Chữ Tượng Hình & Số Đếm',
+    subtitle: 'Luyện nét cong móc, khung chữ và cân đối đều trong ô',
     category: 'stages',
     recommendedGrid: 'mizige',
     recommendedCols: 10,
@@ -246,8 +235,8 @@ export const WORKSHEET_PRESETS: readonly WorksheetPreset[] = [
   },
   {
     id: 'ws-radicals-top20',
-    title: '20 Bộ Thủ Quan Trọng Nhất',
-    subtitle: 'Luyện tay 20 bộ thủ xuất hiện trong > 60% chữ HSK 1–2',
+    title: '20 Bộ Thủ Hay Gặp Nhất',
+    subtitle: '20 bộ chữ quen thuộc xuất hiện trong rất nhiều chữ Hán thông dụng',
     category: 'radicals',
     recommendedGrid: 'mizige',
     recommendedCols: 10,
@@ -276,8 +265,8 @@ export const WORKSHEET_PRESETS: readonly WorksheetPreset[] = [
   },
   {
     id: 'ws-hsk1-core',
-    title: '20 Chữ Nền Tảng Giao Tiếp HSK 1',
-    subtitle: 'Những chữ xuất hiện trong hầu hết các câu thực chiến hằng ngày',
+    title: '20 Chữ Giao Tiếp Cơ Bản Hay Dùng',
+    subtitle: 'Những chữ xuất hiện thường xuyên nhất trong câu nói hằng ngày',
     category: 'hsk1',
     recommendedGrid: 'tianzige',
     recommendedCols: 10,
@@ -306,8 +295,8 @@ export const WORKSHEET_PRESETS: readonly WorksheetPreset[] = [
   },
   {
     id: 'ws-anki-custom',
-    title: 'Bộ Chữ Từ Hàng Đợi Anki Của Bạn',
-    subtitle: 'Tự động lấy chữ từ Hàng Đợi Kèm Anki hoặc dán bất kỳ câu/từ nào để in tờ A4',
+    title: 'Bộ Chữ Bạn Tự Chọn',
+    subtitle: 'Lấy từ danh sách chữ bạn đã lưu hoặc dán bất kỳ chữ nào để in giấy ô vuông',
     category: 'anki',
     recommendedGrid: 'mizige',
     recommendedCols: 10,

@@ -350,7 +350,7 @@ export const STROKE_ORDER_QUIZ: readonly StrokeOrderQuizItem[] = [
     char: '三',
     pinyin: 'sān',
     ruleId: 'rule-3-top-bottom',
-    questionVi: 'Chữ 三 tuân theo quy tắc bút thuận nào?',
+    questionVi: 'Chữ 三 tuân theo quy tắc thứ tự nét nào?',
     options: ['Dưới lên trên', 'Giữa trước hai bên sau', 'Trên trước, Dưới sau (从上到下)'],
     correctIndex: 2,
     explanationVi: 'Quy tắc 3 (Trên trước, Dưới sau): kéo lần lượt nét ngang trên → nét ngang giữa (ngắn hơn) → nét ngang đáy (dài nhất).',
@@ -438,11 +438,11 @@ export const BEGINNER_STAGES: readonly {
   subtitleVi: string;
   badge: string;
 }[] = [
-  { id: 'stage1', titleVi: 'Chặng 1: Nét đơn & Khung gốc', subtitleVi: '1–3 nét, làm quen bút thuận chuẩn', badge: '22 chữ' },
+  { id: 'stage1', titleVi: 'Chặng 1: Nét đơn & Khung gốc', subtitleVi: '1–3 nét, làm quen thứ tự nét chuẩn', badge: '22 chữ' },
   { id: 'stage2', titleVi: 'Chặng 2: Chữ tượng hình & Nền tảng', subtitleVi: '2–6 nét, số đếm & hình khối cơ bản', badge: '38 chữ' },
   { id: 'stage3', titleVi: 'Chặng 3: Cấu trúc Trái–Phải (⿰)', subtitleVi: 'Ghép bộ thủ hai cột cân đối', badge: '45 chữ' },
   { id: 'stage4', titleVi: 'Chặng 4: Cấu trúc Trên–Dưới (⿱)', subtitleVi: 'Xếp tầng trên–dưới chuẩn tỉ lệ', badge: '38 chữ' },
-  { id: 'stage5', titleVi: 'Chặng 5: Bao quanh (⿴/⿺) & HSK 1–2', subtitleVi: 'Khung kín, nửa bao & chữ thông dụng', badge: '37 chữ' },
+  { id: 'stage5', titleVi: 'Chặng 5: Bao quanh (⿴/⿺) & Chữ thông dụng', subtitleVi: 'Khung kín, nửa bao & chữ hay dùng hằng ngày', badge: '37 chữ' },
 ];
 
 type RawCharTuple = readonly [

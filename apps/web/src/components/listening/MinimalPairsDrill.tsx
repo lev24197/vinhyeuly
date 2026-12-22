@@ -90,7 +90,7 @@ export const MinimalPairsDrill: React.FC<MinimalPairsDrillProps> = ({
                   setTargetSide(i % 2 === 0 ? 'a' : 'b');
                   setPicked(null);
                 }}
-                className="studio-press rounded-lg border px-2.5 py-1.5 text-xs font-bold cursor-pointer"
+                className="studio-press min-h-[42px] rounded-xl border px-3 py-2 text-xs font-bold cursor-pointer"
                 style={{
                   backgroundColor: active ? 'var(--theme-accent)' : 'var(--theme-surface-subtle)',
                   borderColor: active ? 'var(--theme-accent)' : 'var(--theme-border)',
@@ -231,7 +231,7 @@ export const MinimalPairsDrill: React.FC<MinimalPairsDrillProps> = ({
                     fallbackTones: [{ tone: current.a.tone }],
                   })
                 }
-                className="inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold"
+                className="min-h-[42px] inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold cursor-pointer"
                 style={{
                   backgroundColor: 'var(--theme-surface)',
                   borderColor: 'var(--theme-border)',
@@ -249,7 +249,7 @@ export const MinimalPairsDrill: React.FC<MinimalPairsDrillProps> = ({
                     fallbackTones: [{ tone: current.b.tone }],
                   })
                 }
-                className="inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold"
+                className="min-h-[42px] inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold cursor-pointer"
                 style={{
                   backgroundColor: 'var(--theme-surface)',
                   borderColor: 'var(--theme-border)',

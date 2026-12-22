@@ -189,7 +189,7 @@ export const TonePairMatrix: React.FC<TonePairMatrixProps> = ({
           Bản đồ nhiệt 16 Cặp Thanh Điệu (4 × 4)
         </h3>
         <p className="mt-0.5 text-xs" style={{ color: 'var(--theme-muted-ink)' }}>
-          Chạm bất kỳ ô nào để luyện đọc nối 2 âm tiết (tự động tính Biến điệu 3+3 & Nửa thanh 3).
+          Chạm bất kỳ ô nào để luyện đọc nối 2 tiếng (tự động áp dụng đổi dấu khi đọc liền 3+3 & nửa dấu 3).
         </p>
 
         <div className="mt-3 grid grid-cols-5 gap-1.5 text-center text-xs">
@@ -222,7 +222,7 @@ export const TonePairMatrix: React.FC<TonePairMatrixProps> = ({
                       setLivePoints([]);
                       setRecordedBuffer(null);
                     }}
-                    className="studio-press flex flex-col items-center justify-center rounded-xl border py-2 cursor-pointer"
+                    className="studio-press min-h-[48px] flex flex-col items-center justify-center rounded-xl border py-2 cursor-pointer"
                     style={{
                       backgroundColor: active ? 'var(--theme-accent)' : cellBgForScore(best),
                       borderColor: active ? 'var(--theme-accent)' : 'var(--theme-border)',
@@ -273,7 +273,7 @@ export const TonePairMatrix: React.FC<TonePairMatrixProps> = ({
               setPairResult(null);
               setLivePoints([]);
             }}
-            className="inline-flex items-center gap-1 rounded-xl border px-3 py-1.5 text-xs font-semibold"
+            className="min-h-[42px] inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold cursor-pointer"
             style={{
               backgroundColor: 'var(--theme-surface-subtle)',
               borderColor: 'var(--theme-border)',
@@ -290,7 +290,7 @@ export const TonePairMatrix: React.FC<TonePairMatrixProps> = ({
           <button
             type="button"
             onClick={() => handleListen(false)}
-            className="studio-press inline-flex items-center justify-center gap-1 rounded-xl border px-2.5 py-1.5 text-xs font-semibold cursor-pointer"
+            className="studio-press min-h-[42px] inline-flex items-center justify-center gap-1 rounded-xl border px-3 py-2 text-xs font-semibold cursor-pointer"
             style={{
               backgroundColor: 'var(--theme-surface-subtle)',
               borderColor: 'var(--theme-border)',
@@ -303,7 +303,7 @@ export const TonePairMatrix: React.FC<TonePairMatrixProps> = ({
           <button
             type="button"
             onClick={() => handleListen(true)}
-            className="studio-press inline-flex items-center justify-center gap-1 rounded-xl border px-2.5 py-1.5 text-xs font-semibold cursor-pointer"
+            className="studio-press min-h-[42px] inline-flex items-center justify-center gap-1 rounded-xl border px-3 py-2 text-xs font-semibold cursor-pointer"
             style={{
               backgroundColor: 'var(--theme-surface-subtle)',
               borderColor: 'var(--theme-border)',
@@ -316,7 +316,7 @@ export const TonePairMatrix: React.FC<TonePairMatrixProps> = ({
           <button
             type="button"
             onClick={handleListenPure}
-            className="studio-press inline-flex items-center justify-center gap-1 rounded-xl border px-2.5 py-1.5 text-xs font-semibold cursor-pointer"
+            className="studio-press min-h-[42px] inline-flex items-center justify-center gap-1 rounded-xl border px-3 py-2 text-xs font-semibold cursor-pointer"
             style={{
               backgroundColor: 'var(--theme-surface-subtle)',
               borderColor: 'var(--theme-border)',
@@ -335,7 +335,7 @@ export const TonePairMatrix: React.FC<TonePairMatrixProps> = ({
             userPoints={isRecording ? livePoints : pairResult?.fullUserChaoPoints ?? []}
             liveLevel={liveLevel}
             isRecording={isRecording}
-            leftLabel={`${sandhi[0].markedSurface}${sandhi[0].halfThird ? ' (21)' : ''}`}
+            leftLabel={`${sandhi[0].markedSurface}${sandhi[0].halfThird ? ' (nửa dấu 3)' : ''}`}
             rightLabel={sandhi[1].markedSurface}
           />
         </div>

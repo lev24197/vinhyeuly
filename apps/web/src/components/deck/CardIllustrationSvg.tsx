@@ -1,0 +1,1916 @@
+import React from 'react';
+import type { CardIllustrationId } from '@mandarin-studio/shared/deck60';
+
+export interface CardIllustrationSvgProps {
+  id: CardIllustrationId;
+  compact?: boolean;
+  onSpeak?: (text: string, slow?: boolean) => void;
+  className?: string;
+}
+
+const ILLUSTRATION_LABELS: Record<CardIllustrationId, string> = {
+  'tone-4-paths': 'Minh họa 4 đường dấu giọng tiếng Trung',
+  'tone-vs-viet': 'So sánh 4 dấu giọng tiếng Trung với dấu tiếng Việt',
+  'mouth-vowels-6': 'Khẩu hình 6 nguyên âm đơn a o e i u ü',
+  'mouth-u-round': 'Cách chu môi tròn đọc ü và quy tắc bỏ hai chấm',
+  'mouth-puff-paper': 'Thử giấy trước miệng phân biệt bật hơi và không bật hơi',
+  'mouth-tongue-curl': 'Cuộn đầu lưỡi lên vòm miệng cho nhóm zh ch sh r',
+  'mouth-tongue-flat-vs-curl': 'So sánh lưỡi thẳng z c s với lưỡi cuộn zh ch sh r',
+  'mouth-jqx-smile': 'Khẩu hình mỉm cười nhẹ cho nhóm âm j q x',
+  'mouth-nose-n-ng': 'Phân biệt âm mũi trước -n và âm mũi sau -ng',
+  'strokes-first-4': '4 nét viết cơ bản đầu tiên: Chấm, Ngang, Sổ, Phẩy',
+  'strokes-last-4': '4 nét viết cơ bản tiếp theo: Mác, Hất, Gập, Móc',
+  'strokes-rules-top': 'Quy tắc viết chữ: Ngang trước Sổ sau, Trên trước Dưới sau',
+  'strokes-rules-box': 'Quy tắc viết khung: Ngoài trước Trong sau, Vào trước Đóng sau',
+  'tone-change-33': 'Đổi dấu khi hai giọng 3 đứng cạnh nhau: 3 + 3 thành 2 + 3',
+  'tone-change-bu-yi': 'Đổi dấu của chữ 不 và chữ 一 khi đọc liền',
+  'tone-half-3': 'Nửa giọng 3 chỉ hạ trầm gọn khi đứng trước giọng khác',
+  'tone-pairs-flow': 'Đọc nối mượt các cặp 2 dấu giọng liên tiếp',
+  'char-parts-layout': '4 bố cục ghép bộ chữ Hán thường gặp',
+  'sentence-svo': 'Trật tự câu cơ bản Ai + Làm gì + Cái gì',
+  'sentence-shi-vs-hen': 'Phân biệt 是 nối danh từ và 很 nối tính từ',
+  'sentence-de-flip': 'Quy tắc đảo ngược cụm có 的: danh từ chính đứng cuối',
+  'sentence-measure-bridge': 'Cầu lượng từ nối giữa số đếm và danh từ',
+  'sentence-bu-vs-mei': 'Phân biệt phủ định 不 ở hiện tại và 没 ở quá khứ',
+  'sentence-questions-3': '3 cách đặt câu hỏi tiếng Trung phổ biến',
+  'sentence-time-place-train': 'Đoàn tàu trật tự câu: Ai, Khi nào, Ở đâu, Làm gì',
+  'space-positions-6': '6 hướng vị trí cơ bản quanh đồ vật',
+  'verb-want-can-may': '5 từ chỉ mong muốn và khả năng: 想 要 会 能 可以',
+  'time-zai-le-guo': 'Trục thời gian hành động: 过 đã từng, 了 đã xong, 正在 đang làm',
+  'sentence-de-bi-link': 'Mẫu câu trình độ 得, so sánh 比 và nối câu 因为 所以',
+  'typing-v-to-u': 'Gõ phím v thay cho chữ ü trên bàn phím điện thoại và máy tính',
+  'state-zhe-ongoing': 'Trạng thái giữ nguyên với 着 so với đang làm 正在',
+  'result-verb-done': 'Động từ ghép kết quả: nhìn thấy, nghe hiểu, làm xong',
+  'ability-de-bu': 'Phân biệt làm nổi với 得 và không làm nổi với 不',
+  'direction-in-out': 'Hướng di chuyển vào đây 进来 và ra ngoài 出去',
+  'direction-up-down': 'Hướng di chuyển đi lên 上来 上去 và đi xuống 下来 下去',
+  'sentence-ba-handle': 'Mẫu câu 把 đưa đồ vật lên trước để xử lý',
+  'sentence-bei-passive': 'Mẫu câu bị động với 被 trong đời sống',
+  'compare-meiyou-yue': 'So sánh không bằng 没有 và tăng dần 越来越',
+  'focus-shi-de': 'Khung nhấn mạnh 是...的 cho thời gian, địa điểm, cách đi',
+  'duration-frequency': 'Nói thời lượng bao lâu và số lần thực hiện',
+  'distance-li-cong': 'Nói khoảng cách 离 và lộ trình từ A đến B',
+  'logic-if-notonly': 'Câu điều kiện 如果...就 và tăng tiến 不但...而且',
+  'dialogue-shop-food': 'Hội thoại gọi món và thanh toán tại quán ăn',
+  'dialogue-travel-help': 'Hội thoại hỏi đường, đặt xe và nhờ giúp đỡ',
+  'milestone-trophy': 'Cúp chúc mừng hoàn thành chặng học tập',
+};
+
+function renderMonth1Svg(
+  id: CardIllustrationId,
+  onSpeak?: (text: string, slow?: boolean) => void
+): React.ReactNode {
+  switch (id) {
+    case 'tone-4-paths': {
+      const toneItems = [
+        {
+          id: 't1',
+          label: '1. mā',
+          desc: 'Cao đều',
+          speak: '妈',
+          color: 'var(--tone-1)',
+          path: 'M 46 27 L 90 27',
+          end: [90, 27] as const,
+          cx: 71,
+          hitX: 40,
+        },
+        {
+          id: 't2',
+          label: '2. má',
+          desc: 'Đi lên',
+          speak: '麻',
+          color: 'var(--tone-2)',
+          path: 'M 114 66 Q 136 54 160 27',
+          end: [160, 27] as const,
+          cx: 139,
+          hitX: 108,
+        },
+        {
+          id: 't3',
+          label: '3. mǎ',
+          desc: 'Trầm uốn',
+          speak: '马',
+          color: 'var(--tone-3)',
+          path: 'M 182 72 Q 202 104 218 92 L 231 54',
+          end: [231, 54] as const,
+          cx: 207,
+          hitX: 176,
+        },
+        {
+          id: 't4',
+          label: '4. mà',
+          desc: 'Rơi mạnh',
+          speak: '骂',
+          color: 'var(--tone-4)',
+          path: 'M 252 27 Q 274 58 298 96',
+          end: [298, 96] as const,
+          cx: 276,
+          hitX: 245,
+        },
+      ];
+
+      return (
+        <g>
+          {/* Pitch guide lines */}
+          {[
+            { y: 24, label: 'Cao' },
+            { y: 60, label: 'Vừa' },
+            { y: 96, label: 'Thấp' },
+          ].map((row) => (
+            <g key={row.label}>
+              <line
+                x1="36"
+                y1={row.y}
+                x2="308"
+                y2={row.y}
+                stroke="var(--theme-border)"
+                strokeWidth="1"
+                strokeDasharray={row.label === 'Vừa' ? '4 3' : '2 3'}
+              />
+              <text
+                x="32"
+                y={row.y + 3.5}
+                textAnchor="end"
+                fontSize="9.5"
+                fontWeight="700"
+                fill="var(--theme-muted-ink)"
+              >
+                {row.label}
+              </text>
+            </g>
+          ))}
+
+          {toneItems.map((item) => {
+            const interactiveProps = onSpeak
+              ? {
+                  role: 'button' as const,
+                  tabIndex: 0,
+                  'aria-label': `Nghe ${item.label} (${item.desc})`,
+                  style: { cursor: 'pointer' },
+                  onClick: () => onSpeak(item.speak, false),
+                  onKeyDown: (e: React.KeyboardEvent<SVGGElement>) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      onSpeak(item.speak, false);
+                    }
+                  },
+                }
+              : {};
+
+            return (
+              <g key={item.id} {...interactiveProps}>
+                <rect
+                  x={item.hitX}
+                  y="8"
+                  width="62"
+                  height="134"
+                  rx="10"
+                  fill={onSpeak ? 'var(--theme-surface)' : 'transparent'}
+                  fillOpacity={onSpeak ? 0.55 : 0}
+                  stroke={onSpeak ? 'var(--theme-border)' : 'none'}
+                  strokeWidth="1"
+                />
+                <path
+                  d={item.path}
+                  fill="none"
+                  stroke={item.color}
+                  strokeWidth="4"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+                <circle cx={item.end[0]} cy={item.end[1]} r="3.5" fill={item.color} />
+                {onSpeak && (
+                  <g transform={`translate(${item.hitX + 49}, 11)`} aria-hidden="true">
+                    <path
+                      d="M 0 3 L 2.5 3 L 5 0.5 L 5 7.5 L 2.5 5 L 0 5 Z"
+                      fill={item.color}
+                    />
+                    <path
+                      d="M 6.8 2 Q 8.5 4 6.8 6"
+                      fill="none"
+                      stroke={item.color}
+                      strokeWidth="1.2"
+                      strokeLinecap="round"
+                    />
+                  </g>
+                )}
+                <text
+                  x={item.cx}
+                  y="122"
+                  textAnchor="middle"
+                  fontSize="11.5"
+                  fontWeight="700"
+                  fill={item.color}
+                >
+                  {item.label}
+                </text>
+                <text
+                  x={item.cx}
+                  y="136"
+                  textAnchor="middle"
+                  fontSize="9.5"
+                  fill="var(--theme-muted-ink)"
+                >
+                  {item.desc}
+                </text>
+              </g>
+            );
+          })}
+        </g>
+      );
+    }
+
+    case 'tone-vs-viet':
+      return (
+        <g>
+          {[
+            { zh: 'mā (1)', vn: 'Cao hơn ngang', note: 'Phẳng, không tụt', color: 'var(--tone-1)', y: 12 },
+            { zh: 'má (2)', vn: 'Gần dấu sắc', note: 'Lên dứt khoát', color: 'var(--tone-2)', y: 45 },
+            { zh: 'mǎ (3)', vn: 'Trầm hơn hỏi', note: 'Hạ sâu rồi nhấc', color: 'var(--tone-3)', y: 78 },
+            { zh: 'mà (4)', vn: 'Mạnh hơn huyền', note: 'Rơi nhanh từ cao', color: 'var(--tone-4)', y: 111 },
+          ].map((item) => (
+            <g key={item.zh} transform={`translate(12, ${item.y})`}>
+              <rect
+                width="296"
+                height="27"
+                rx="8"
+                fill="var(--theme-surface)"
+                stroke="var(--theme-border)"
+                strokeWidth="1.1"
+              />
+              <rect x="4" y="4" width="58" height="19" rx="5" fill="var(--theme-surface-subtle)" />
+              <text x="33" y="17" textAnchor="middle" fontSize="10.5" fontWeight="700" fill={item.color}>
+                {item.zh}
+              </text>
+              <text x="72" y="17" fontSize="10.5" fontWeight="700" fill="var(--theme-ink)">
+                {item.vn}
+              </text>
+              <text x="288" y="17" textAnchor="end" fontSize="9.5" fill="var(--theme-muted-ink)">
+                {item.note}
+              </text>
+            </g>
+          ))}
+        </g>
+      );
+
+    case 'mouth-vowels-6':
+      return (
+        <g>
+          {[
+            { v: 'a', speak: '啊', desc: 'Há to', rx: 14, ry: 11, fill: 'var(--tone-1)' },
+            { v: 'o', speak: '哦', desc: 'Tròn vừa', rx: 10, ry: 10, fill: 'var(--tone-2)' },
+            { v: 'e', speak: '鹅', desc: 'Hé nhẹ ơ', rx: 13, ry: 6, fill: 'var(--tone-3)' },
+            { v: 'i', speak: '衣', desc: 'Cười dẹt', rx: 15, ry: 4, fill: 'var(--tone-4)' },
+            { v: 'u', speak: '乌', desc: 'Chu tròn', rx: 6, ry: 6, fill: 'var(--theme-accent)' },
+            { v: 'ü', speak: '迂', desc: 'Môi u + i', rx: 5, ry: 5, fill: 'var(--theme-accent)' },
+          ].map((item, idx) => {
+            const col = idx % 3;
+            const row = Math.floor(idx / 3);
+            const x = 14 + col * 100;
+            const y = 10 + row * 68;
+            const interactiveProps = onSpeak
+              ? {
+                  role: 'button' as const,
+                  tabIndex: 0,
+                  'aria-label': `Nghe nguyên âm ${item.v} (${item.desc})`,
+                  style: { cursor: 'pointer' },
+                  onClick: () => onSpeak(item.speak, false),
+                  onKeyDown: (e: React.KeyboardEvent<SVGGElement>) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      onSpeak(item.speak, false);
+                    }
+                  },
+                }
+              : {};
+
+            return (
+              <g key={item.v} transform={`translate(${x}, ${y})`} {...interactiveProps}>
+                <rect
+                  width="92"
+                  height="60"
+                  rx="11"
+                  fill="var(--theme-surface)"
+                  stroke={onSpeak ? 'var(--theme-border-strong)' : 'var(--theme-border)'}
+                  strokeWidth="1.2"
+                />
+                {onSpeak && (
+                  <g transform="translate(79, 6)" aria-hidden="true">
+                    <path
+                      d="M 0 2.5 L 2 2.5 L 4.2 0.5 L 4.2 6.5 L 2 4.5 L 0 4.5 Z"
+                      fill={item.fill}
+                      opacity="0.85"
+                    />
+                    <path
+                      d="M 5.8 1.5 Q 7.4 3.5 5.8 5.5"
+                      fill="none"
+                      stroke={item.fill}
+                      strokeWidth="1.1"
+                      strokeLinecap="round"
+                      opacity="0.85"
+                    />
+                  </g>
+                )}
+                <ellipse
+                  cx="30"
+                  cy="28"
+                  rx={item.rx}
+                  ry={item.ry}
+                  fill="var(--theme-accent-soft)"
+                  stroke={item.fill}
+                  strokeWidth="2.2"
+                />
+                {item.v === 'ü' && (
+                  <circle cx="30" cy="28" r="10" fill="none" stroke={item.fill} strokeWidth="1.2" strokeDasharray="2 2" />
+                )}
+                <text x="66" y="31" textAnchor="middle" fontSize="18" fontWeight="800" fill={item.fill}>
+                  {item.v}
+                </text>
+                <text x="46" y="51" textAnchor="middle" fontSize="10" fontWeight="600" fill="var(--theme-muted-ink)">
+                  {item.desc}
+                </text>
+              </g>
+            );
+          })}
+        </g>
+      );
+
+    case 'mouth-u-round':
+      return (
+        <g>
+          {/* Left: How to say ü */}
+          <rect x="12" y="10" width="132" height="128" rx="12" fill="var(--theme-surface)" stroke="var(--theme-accent)" strokeWidth="1.4" />
+          <circle cx="78" cy="52" r="22" fill="var(--theme-accent-soft)" stroke="var(--theme-accent)" strokeWidth="2" />
+          <circle cx="78" cy="52" r="9" fill="var(--theme-surface)" stroke="var(--theme-accent)" strokeWidth="2.4" />
+          <text x="78" y="56" textAnchor="middle" fontSize="13" fontWeight="800" fill="var(--theme-accent)">
+            ü
+          </text>
+          <text x="78" y="94" textAnchor="middle" fontSize="10.5" fontWeight="700" fill="var(--theme-ink)">
+            Chu môi như "u"
+          </text>
+          <text x="78" y="110" textAnchor="middle" fontSize="10.5" fontWeight="700" fill="var(--theme-accent)">
+            + Lưỡi đọc "i"
+          </text>
+          <text x="78" y="126" textAnchor="middle" fontSize="9.5" fill="var(--theme-muted-ink)">
+            Giữ tròn môi không mở
+          </text>
+
+          {/* Right: 2 spelling rules */}
+          <rect x="154" y="10" width="154" height="60" rx="11" fill="var(--theme-accent-soft)" stroke="var(--theme-accent)" strokeWidth="1.2" />
+          <text x="231" y="29" textAnchor="middle" fontSize="10.5" fontWeight="700" fill="var(--theme-accent)">
+            j · q · x · y → Bỏ 2 chấm
+          </text>
+          <text x="231" y="46" textAnchor="middle" fontSize="11.5" fontWeight="700" fill="var(--theme-ink)">
+            ju · qu · xu · yu
+          </text>
+          <text x="231" y="61" textAnchor="middle" fontSize="9.5" fill="var(--theme-muted-ink)">
+            Viết u nhưng VẪN đọc ü
+          </text>
+
+          <rect x="154" y="78" width="154" height="60" rx="11" fill="var(--theme-success-soft)" stroke="var(--theme-success)" strokeWidth="1.2" />
+          <text x="231" y="97" textAnchor="middle" fontSize="10.5" fontWeight="700" fill="var(--theme-success)">
+            n · l → Giữ nguyên 2 chấm
+          </text>
+          <text x="231" y="114" textAnchor="middle" fontSize="11.5" fontWeight="700" fill="var(--theme-ink)">
+            nǚ (女) · lǜ (绿)
+          </text>
+          <text x="231" y="129" textAnchor="middle" fontSize="9.5" fill="var(--theme-muted-ink)">
+            Để khỏi nhầm với nu / lu
+          </text>
+        </g>
+      );
+
+    case 'mouth-puff-paper':
+      return (
+        <g>
+          {/* Left: No puff */}
+          <rect x="12" y="10" width="142" height="128" rx="12" fill="var(--theme-surface)" stroke="var(--tone-4)" strokeWidth="1.4" />
+          <rect x="24" y="18" width="118" height="20" rx="10" fill="var(--theme-surface-subtle)" />
+          <text x="83" y="31.5" textAnchor="middle" fontSize="10" fontWeight="700" fill="var(--tone-4)">
+            KHÔNG BẬT HƠI
+          </text>
+          <text x="83" y="54" textAnchor="middle" fontSize="12" fontWeight="800" fill="var(--tone-4)">
+            b · d · g · z · zh · j
+          </text>
+          {/* Mouth + still paper */}
+          <path d="M 32 84 Q 50 76 62 86 Q 50 96 32 88 Z" fill="var(--theme-surface-subtle)" stroke="var(--theme-ink)" strokeWidth="1.6" />
+          <line x1="68" y1="86" x2="84" y2="86" stroke="var(--theme-muted-ink)" strokeWidth="1.5" strokeDasharray="2 3" />
+          <rect x="92" y="66" width="9" height="40" rx="2" fill="var(--theme-surface-subtle)" stroke="var(--theme-ink)" strokeWidth="1.5" />
+          <text x="124" y="84" textAnchor="middle" fontSize="9.5" fontWeight="600" fill="var(--theme-muted-ink)">
+            Giấy
+          </text>
+          <text x="124" y="96" textAnchor="middle" fontSize="9.5" fontWeight="600" fill="var(--theme-muted-ink)">
+            đứng yên
+          </text>
+          <text x="83" y="126" textAnchor="middle" fontSize="9.5" fill="var(--theme-muted-ink)">
+            Mở nhẹ, luồng hơi êm
+          </text>
+
+          {/* Right: Strong puff */}
+          <rect x="166" y="10" width="142" height="128" rx="12" fill="var(--theme-surface)" stroke="var(--theme-accent)" strokeWidth="1.5" />
+          <rect x="178" y="18" width="118" height="20" rx="10" fill="var(--theme-accent-soft)" />
+          <text x="237" y="31.5" textAnchor="middle" fontSize="10" fontWeight="700" fill="var(--theme-accent)">
+            BẬT HƠI MẠNH
+          </text>
+          <text x="237" y="54" textAnchor="middle" fontSize="12" fontWeight="800" fill="var(--theme-accent)">
+            p · t · k · c · ch · q
+          </text>
+          {/* Mouth + burst arrows + flying paper */}
+          <path d="M 180 84 Q 198 74 210 86 Q 198 98 180 88 Z" fill="var(--theme-accent-soft)" stroke="var(--theme-accent)" strokeWidth="1.6" />
+          <path d="M 216 79 L 244 74 M 216 86 L 248 86 M 216 93 L 244 98" stroke="var(--theme-accent)" strokeWidth="2.2" strokeLinecap="round" />
+          <polygon points="252,66 261,64 274,104 265,107" fill="var(--theme-accent-soft)" stroke="var(--theme-accent)" strokeWidth="1.6" />
+          <text x="287" y="84" textAnchor="middle" fontSize="9.5" fontWeight="700" fill="var(--theme-accent)">
+            Giấy
+          </text>
+          <text x="287" y="96" textAnchor="middle" fontSize="9.5" fontWeight="700" fill="var(--theme-accent)">
+            bay!
+          </text>
+          <text x="237" y="126" textAnchor="middle" fontSize="9.5" fontWeight="600" fill="var(--theme-ink)">
+            Thổi mạnh vào tờ giấy
+          </text>
+        </g>
+      );
+
+    case 'mouth-tongue-curl':
+      return (
+        <g>
+          <rect x="14" y="10" width="292" height="128" rx="12" fill="var(--theme-surface)" stroke="var(--theme-accent)" strokeWidth="1.4" />
+          {/* Side profile palate */}
+          <path d="M 48 64 Q 100 32 162 66" fill="none" stroke="var(--theme-muted-ink)" strokeWidth="2.4" strokeLinecap="round" />
+          {/* Upper tooth */}
+          <rect x="42" y="64" width="9" height="16" rx="2.5" fill="var(--theme-surface-subtle)" stroke="var(--theme-ink)" strokeWidth="1.4" />
+          {/* Curled tongue */}
+          <path d="M 164 114 Q 118 112 96 86 Q 84 72 96 56" fill="none" stroke="var(--theme-accent)" strokeWidth="7.5" strokeLinecap="round" />
+          <circle cx="96" cy="56" r="5" fill="var(--theme-warning)" />
+          {/* Curl arrow */}
+          <path d="M 74 96 Q 66 78 82 62" fill="none" stroke="var(--tone-4)" strokeWidth="1.8" strokeDasharray="3 2" />
+          <polygon points="79,59 87,59 84,66" fill="var(--tone-4)" />
+
+          {/* Right explanation */}
+          <text x="184" y="42" fontSize="14" fontWeight="800" fill="var(--theme-accent)">
+            zh · ch · sh · r
+          </text>
+          <text x="184" y="64" fontSize="10.5" fontWeight="700" fill="var(--theme-ink)">
+            Cuộn đầu lưỡi lên trên
+          </text>
+          <text x="184" y="82" fontSize="10" fill="var(--theme-muted-ink)">
+            Chạm nhẹ vòm miệng cứng
+          </text>
+          <rect x="184" y="96" width="110" height="26" rx="8" fill="var(--theme-accent-soft)" />
+          <text x="239" y="113" textAnchor="middle" fontSize="10" fontWeight="700" fill="var(--theme-accent)">
+            Giữ lưỡi cong khi đọc
+          </text>
+        </g>
+      );
+
+    case 'mouth-tongue-flat-vs-curl':
+      return (
+        <g>
+          {/* Left: z c s flat */}
+          <rect x="12" y="10" width="142" height="128" rx="12" fill="var(--theme-surface)" stroke="var(--tone-4)" strokeWidth="1.4" />
+          <text x="83" y="29" textAnchor="middle" fontSize="11.5" fontWeight="800" fill="var(--tone-4)">
+            z · c · s (Lưỡi thẳng)
+          </text>
+          <path d="M 36 58 Q 82 40 126 62" fill="none" stroke="var(--theme-muted-ink)" strokeWidth="2" />
+          <rect x="30" y="58" width="8" height="14" rx="2" fill="var(--theme-surface-subtle)" stroke="var(--theme-ink)" strokeWidth="1.3" />
+          <path d="M 130 96 Q 86 90 42 70" fill="none" stroke="var(--tone-4)" strokeWidth="6.5" strokeLinecap="round" />
+          <circle cx="42" cy="70" r="4" fill="var(--theme-accent)" />
+          <text x="83" y="115" textAnchor="middle" fontSize="10" fontWeight="700" fill="var(--theme-ink)">
+            Duỗi thẳng sát kẽ răng
+          </text>
+          <text x="83" y="129" textAnchor="middle" fontSize="9.5" fill="var(--theme-muted-ink)">
+            VD: sì (四 số 4)
+          </text>
+
+          {/* Right: zh ch sh r curled */}
+          <rect x="166" y="10" width="142" height="128" rx="12" fill="var(--theme-surface)" stroke="var(--theme-accent)" strokeWidth="1.4" />
+          <text x="237" y="29" textAnchor="middle" fontSize="11.5" fontWeight="800" fill="var(--theme-accent)">
+            zh · ch · sh · r (Cuộn)
+          </text>
+          <path d="M 190 58 Q 236 40 280 62" fill="none" stroke="var(--theme-muted-ink)" strokeWidth="2" />
+          <rect x="184" y="58" width="8" height="14" rx="2" fill="var(--theme-surface-subtle)" stroke="var(--theme-ink)" strokeWidth="1.3" />
+          <path d="M 284 96 Q 248 94 232 76 Q 222 66 232 54" fill="none" stroke="var(--theme-accent)" strokeWidth="6.5" strokeLinecap="round" />
+          <circle cx="232" cy="54" r="4" fill="var(--theme-warning)" />
+          <text x="237" y="115" textAnchor="middle" fontSize="10" fontWeight="700" fill="var(--theme-ink)">
+            Cuộn cong lên vòm trên
+          </text>
+          <text x="237" y="129" textAnchor="middle" fontSize="9.5" fill="var(--theme-muted-ink)">
+            VD: shí (十 số 10)
+          </text>
+        </g>
+      );
+
+    case 'mouth-jqx-smile':
+      return (
+        <g>
+          <rect x="14" y="10" width="292" height="128" rx="12" fill="var(--theme-surface)" stroke="var(--tone-3)" strokeWidth="1.4" />
+          {/* Friendly smile lips graphic */}
+          <circle cx="78" cy="70" r="40" fill="var(--theme-success-soft)" stroke="var(--tone-3)" strokeWidth="1.8" />
+          <path d="M 52 70 Q 78 88 104 70" fill="none" stroke="var(--tone-3)" strokeWidth="3.2" strokeLinecap="round" />
+          <path d="M 52 70 Q 78 62 104 70" fill="none" stroke="var(--tone-3)" strokeWidth="2" strokeLinecap="round" />
+          <path d="M 44 68 L 36 68 M 112 68 L 120 68" stroke="var(--theme-accent)" strokeWidth="2" strokeLinecap="round" />
+          <text x="78" y="124" textAnchor="middle" fontSize="9.5" fontWeight="700" fill="var(--tone-3)">
+            Khóe miệng kéo ngang
+          </text>
+
+          {/* Details */}
+          <text x="140" y="38" fontSize="15" fontWeight="800" fill="var(--tone-3)">
+            j · q · x
+          </text>
+          <text x="140" y="59" fontSize="10.5" fontWeight="700" fill="var(--theme-ink)">
+            Mỉm cười nhẹ, đầu lưỡi tì răng dưới
+          </text>
+          <text x="140" y="78" fontSize="10" fill="var(--theme-muted-ink)">
+            j (không bật hơi) · q (bật hơi) · x (êm)
+          </text>
+          <rect x="140" y="92" width="152" height="30" rx="8" fill="var(--theme-surface-subtle)" />
+          <text x="216" y="111" textAnchor="middle" fontSize="10.5" fontWeight="700" fill="var(--theme-ink)">
+            Chỉ đi với i và ü (ji · qi · xi)
+          </text>
+        </g>
+      );
+
+    case 'mouth-nose-n-ng':
+      return (
+        <g>
+          {/* Left -n */}
+          <rect x="12" y="10" width="142" height="128" rx="12" fill="var(--theme-surface)" stroke="var(--tone-3)" strokeWidth="1.4" />
+          <text x="83" y="29" textAnchor="middle" fontSize="12" fontWeight="800" fill="var(--tone-3)">
+            Đuôi -n (Trước)
+          </text>
+          <path d="M 36 58 Q 82 40 126 62" fill="none" stroke="var(--theme-muted-ink)" strokeWidth="2" />
+          <path d="M 122 92 Q 86 86 58 54" fill="none" stroke="var(--tone-3)" strokeWidth="6" strokeLinecap="round" />
+          <circle cx="58" cy="54" r="4.5" fill="var(--theme-accent)" />
+          <text x="83" y="112" textAnchor="middle" fontSize="10" fontWeight="700" fill="var(--theme-ink)">
+            Đầu lưỡi chạm lợi trên
+          </text>
+          <text x="83" y="128" textAnchor="middle" fontSize="9.5" fill="var(--tone-3)" fontWeight="700">
+            an · en · in (âm gọn)
+          </text>
+
+          {/* Right -ng */}
+          <rect x="166" y="10" width="142" height="128" rx="12" fill="var(--theme-surface)" stroke="var(--theme-accent)" strokeWidth="1.4" />
+          <text x="237" y="29" textAnchor="middle" fontSize="12" fontWeight="800" fill="var(--theme-accent)">
+            Đuôi -ng (Sau)
+          </text>
+          <path d="M 190 58 Q 236 40 280 62" fill="none" stroke="var(--theme-muted-ink)" strokeWidth="2" />
+          <path d="M 200 88 Q 240 88 262 60" fill="none" stroke="var(--theme-accent)" strokeWidth="6" strokeLinecap="round" />
+          <circle cx="262" cy="60" r="4.5" fill="var(--theme-warning)" />
+          <text x="237" y="112" textAnchor="middle" fontSize="10" fontWeight="700" fill="var(--theme-ink)">
+            Cuống lưỡi nâng phía sau
+          </text>
+          <text x="237" y="128" textAnchor="middle" fontSize="9.5" fill="var(--theme-accent)" fontWeight="700">
+            ang · eng · ing (vang)
+          </text>
+        </g>
+      );
+
+    case 'strokes-first-4':
+      return (
+        <g>
+          {[
+            { name: 'Chấm', zh: '点', p: 'M 26 24 Q 36 34 42 46', dot: [26, 24] },
+            { name: 'Ngang', zh: '横', p: 'M 14 36 L 54 36', dot: [14, 36] },
+            { name: 'Sổ', zh: '竖', p: 'M 34 14 L 34 56', dot: [34, 14] },
+            { name: 'Phẩy', zh: '撇', p: 'M 48 16 Q 34 36 18 54', dot: [48, 16] },
+          ].map((st, idx) => {
+            const x = 10 + idx * 77;
+            return (
+              <g key={st.name} transform={`translate(${x}, 14)`}>
+                <rect width="69" height="120" rx="12" fill="var(--theme-surface)" stroke="var(--theme-border)" strokeWidth="1.2" />
+                <rect x="7" y="8" width="55" height="62" rx="8" fill="var(--theme-surface-subtle)" />
+                <line x1="34.5" y1="8" x2="34.5" y2="70" stroke="var(--theme-grid-guide)" strokeWidth="1" strokeDasharray="3 3" />
+                <line x1="7" y1="39" x2="62" y2="39" stroke="var(--theme-grid-guide)" strokeWidth="1" strokeDasharray="3 3" />
+                <path d={st.p} fill="none" stroke="var(--theme-ink)" strokeWidth="4.2" strokeLinecap="round" />
+                <circle cx={st.dot[0]} cy={st.dot[1]} r="4" fill="var(--theme-accent)" />
+                <text x="34.5" y="92" textAnchor="middle" fontSize="13" fontWeight="700" className="font-hanzi" fill="var(--theme-accent)">
+                  {st.zh}
+                </text>
+                <text x="34.5" y="110" textAnchor="middle" fontSize="10.5" fontWeight="700" fill="var(--theme-ink)">
+                  {idx + 1}. {st.name}
+                </text>
+              </g>
+            );
+          })}
+        </g>
+      );
+
+    case 'strokes-last-4':
+      return (
+        <g>
+          {[
+            { name: 'Mác', zh: '捺', p: 'M 18 18 Q 32 38 52 52', dot: [18, 18] },
+            { name: 'Hất', zh: '提', p: 'M 16 52 L 52 24', dot: [16, 52] },
+            { name: 'Gập', zh: '折', p: 'M 16 22 L 50 22 L 50 54', dot: [16, 22] },
+            { name: 'Móc', zh: '钩', p: 'M 40 14 L 40 54 L 24 44', dot: [40, 14] },
+          ].map((st, idx) => {
+            const x = 10 + idx * 77;
+            return (
+              <g key={st.name} transform={`translate(${x}, 14)`}>
+                <rect width="69" height="120" rx="12" fill="var(--theme-surface)" stroke="var(--theme-border)" strokeWidth="1.2" />
+                <rect x="7" y="8" width="55" height="62" rx="8" fill="var(--theme-surface-subtle)" />
+                <line x1="34.5" y1="8" x2="34.5" y2="70" stroke="var(--theme-grid-guide)" strokeWidth="1" strokeDasharray="3 3" />
+                <line x1="7" y1="39" x2="62" y2="39" stroke="var(--theme-grid-guide)" strokeWidth="1" strokeDasharray="3 3" />
+                <path d={st.p} fill="none" stroke="var(--theme-ink)" strokeWidth="4.2" strokeLinecap="round" strokeLinejoin="round" />
+                <circle cx={st.dot[0]} cy={st.dot[1]} r="4" fill="var(--theme-accent)" />
+                <text x="34.5" y="92" textAnchor="middle" fontSize="13" fontWeight="700" className="font-hanzi" fill="var(--theme-accent)">
+                  {st.zh}
+                </text>
+                <text x="34.5" y="110" textAnchor="middle" fontSize="10.5" fontWeight="700" fill="var(--theme-ink)">
+                  {idx + 5}. {st.name}
+                </text>
+              </g>
+            );
+          })}
+        </g>
+      );
+
+    case 'strokes-rules-top':
+      return (
+        <g>
+          {[
+            { n: '1', title: 'Ngang → Sổ', ex: '十', sub: '一 rồi 丨' },
+            { n: '2', title: 'Phẩy → Mác', ex: '人', sub: 'Trái rồi phải' },
+            { n: '3', title: 'Trên → Dưới', ex: '三', sub: 'Cao xuống thấp' },
+            { n: '4', title: 'Trái → Phải', ex: '你', sub: 'Bên trái trước' },
+          ].map((r, idx) => {
+            const col = idx % 2;
+            const row = Math.floor(idx / 2);
+            const x = 12 + col * 152;
+            const y = 10 + row * 66;
+            return (
+              <g key={r.n} transform={`translate(${x}, ${y})`}>
+                <rect width="144" height="58" rx="11" fill="var(--theme-surface)" stroke="var(--theme-border)" strokeWidth="1.2" />
+                <circle cx="18" cy="20" r="9" fill="var(--theme-accent)" />
+                <text x="18" y="23.5" textAnchor="middle" fontSize="10" fontWeight="700" fill="var(--theme-accent-ink)">
+                  {r.n}
+                </text>
+                <text x="33" y="24" fontSize="11.5" fontWeight="700" fill="var(--theme-ink)">
+                  {r.title}
+                </text>
+                <text x="16" y="45" fontSize="9.5" fill="var(--theme-muted-ink)">
+                  {r.sub}
+                </text>
+                <text x="130" y="42" textAnchor="end" fontSize="24" className="font-hanzi" fill="var(--theme-accent)">
+                  {r.ex}
+                </text>
+              </g>
+            );
+          })}
+        </g>
+      );
+
+    case 'strokes-rules-box':
+      return (
+        <g>
+          {[
+            { n: '5', title: 'Ngoài → Trong', ex: '月', hint: 'Vẽ khung trước' },
+            { n: '6', title: 'Vào → Đóng', ex: '国', hint: 'Đóng đáy sau cùng' },
+            { n: '7', title: 'Giữa → 2 bên', ex: '小', hint: 'Trục giữa trước' },
+          ].map((r, idx) => {
+            const x = 10 + idx * 102;
+            return (
+              <g key={r.n} transform={`translate(${x}, 14)`}>
+                <rect width="96" height="120" rx="12" fill="var(--theme-surface)" stroke="var(--theme-border)" strokeWidth="1.2" />
+                <circle cx="20" cy="20" r="9" fill="var(--theme-accent)" />
+                <text x="20" y="23.5" textAnchor="middle" fontSize="10" fontWeight="700" fill="var(--theme-accent-ink)">
+                  {r.n}
+                </text>
+                <text x="48" y="68" textAnchor="middle" fontSize="34" className="font-hanzi" fill="var(--theme-ink)">
+                  {r.ex}
+                </text>
+                <text x="48" y="94" textAnchor="middle" fontSize="10.5" fontWeight="700" fill="var(--theme-accent)">
+                  {r.title}
+                </text>
+                <text x="48" y="110" textAnchor="middle" fontSize="9" fill="var(--theme-muted-ink)">
+                  {r.hint}
+                </text>
+              </g>
+            );
+          })}
+        </g>
+      );
+
+    case 'tone-change-33':
+      return (
+        <g>
+          {/* Before box */}
+          <rect x="12" y="14" width="122" height="120" rx="12" fill="var(--theme-surface)" stroke="var(--theme-border)" strokeWidth="1.3" />
+          <text x="73" y="34" textAnchor="middle" fontSize="10" fontWeight="700" fill="var(--theme-muted-ink)">
+            KHI VIẾT (3 + 3)
+          </text>
+          <text x="73" y="72" textAnchor="middle" fontSize="28" className="font-hanzi" fill="var(--theme-ink)">
+            你好
+          </text>
+          <text x="73" y="98" textAnchor="middle" fontSize="13" fontWeight="700" fill="var(--tone-3)">
+            nǐ + hǎo
+          </text>
+          <text x="73" y="118" textAnchor="middle" fontSize="9.5" fill="var(--theme-muted-ink)">
+            Đọc liền rất nặng hơi
+          </text>
+
+          {/* Arrow */}
+          <path d="M 140 74 L 172 74" stroke="var(--theme-accent)" strokeWidth="3" strokeLinecap="round" />
+          <polygon points="172,68 182,74 172,80" fill="var(--theme-accent)" />
+          <text x="160" y="62" textAnchor="middle" fontSize="9.5" fontWeight="800" fill="var(--theme-accent)">
+            Đọc là
+          </text>
+
+          {/* After box */}
+          <rect x="186" y="14" width="122" height="120" rx="12" fill="var(--theme-success-soft)" stroke="var(--theme-success)" strokeWidth="1.6" />
+          <text x="247" y="34" textAnchor="middle" fontSize="10" fontWeight="700" fill="var(--theme-success)">
+            KHI ĐỌC (2 + 3)
+          </text>
+          <text x="247" y="72" textAnchor="middle" fontSize="28" className="font-hanzi" fill="var(--theme-ink)">
+            你好
+          </text>
+          <text x="247" y="98" textAnchor="middle" fontSize="13.5" fontWeight="800" fill="var(--theme-ink)">
+            <tspan fill="var(--tone-2)">ní</tspan>
+            <tspan> + </tspan>
+            <tspan fill="var(--tone-3)">hǎo</tspan>
+          </text>
+          <text x="247" y="118" textAnchor="middle" fontSize="9.5" fontWeight="600" fill="var(--theme-success)">
+            Chữ đầu nâng lên dấu 2!
+          </text>
+        </g>
+      );
+
+    case 'tone-change-bu-yi':
+      return (
+        <g>
+          {/* Left: 不 */}
+          <rect x="12" y="12" width="144" height="124" rx="12" fill="var(--theme-surface)" stroke="var(--tone-1)" strokeWidth="1.4" />
+          <text x="84" y="34" textAnchor="middle" fontSize="14" fontWeight="800" fill="var(--tone-1)">
+            Chữ 不 (bù)
+          </text>
+          <rect x="22" y="44" width="124" height="36" rx="8" fill="var(--theme-accent-soft)" />
+          <text x="84" y="60" textAnchor="middle" fontSize="10.5" fontWeight="700" fill="var(--theme-accent)">
+            Trước dấu 4 → đọc bú
+          </text>
+          <text x="84" y="74" textAnchor="middle" fontSize="10" fill="var(--theme-ink)">
+            不对 → bú duì
+          </text>
+          <text x="84" y="102" textAnchor="middle" fontSize="9.5" fill="var(--theme-muted-ink)">
+            Trước dấu 1 / 2 / 3
+          </text>
+          <text x="84" y="118" textAnchor="middle" fontSize="10" fontWeight="700" fill="var(--theme-ink)">
+            vẫn giữ nguyên bù
+          </text>
+
+          {/* Right: 一 */}
+          <rect x="164" y="12" width="144" height="124" rx="12" fill="var(--theme-surface)" stroke="var(--tone-4)" strokeWidth="1.4" />
+          <text x="236" y="34" textAnchor="middle" fontSize="14" fontWeight="800" fill="var(--tone-4)">
+            Chữ 一 (yī)
+          </text>
+          <rect x="174" y="44" width="124" height="36" rx="8" fill="var(--theme-surface-subtle)" />
+          <text x="236" y="60" textAnchor="middle" fontSize="10.5" fontWeight="700" fill="var(--tone-2)">
+            Trước dấu 4 → đọc yí
+          </text>
+          <text x="236" y="74" textAnchor="middle" fontSize="10" fill="var(--theme-ink)">
+            一个 → yí gè
+          </text>
+          <rect x="174" y="88" width="124" height="36" rx="8" fill="var(--theme-surface-subtle)" />
+          <text x="236" y="104" textAnchor="middle" fontSize="10.5" fontWeight="700" fill="var(--tone-4)">
+            Trước 1/2/3 → đọc yì
+          </text>
+          <text x="236" y="118" textAnchor="middle" fontSize="10" fill="var(--theme-ink)">
+            一天 → yì tiān
+          </text>
+        </g>
+      );
+
+    case 'tone-half-3':
+      return (
+        <g>
+          <rect x="12" y="12" width="296" height="124" rx="12" fill="var(--theme-surface)" stroke="var(--tone-3)" strokeWidth="1.4" />
+          <text x="160" y="32" textAnchor="middle" fontSize="11.5" fontWeight="800" fill="var(--tone-3)">
+            Nửa giọng 3 (khi đứng trước dấu 1 · 2 · 4)
+          </text>
+          {/* Full tone 3 faded vs Half 3 bold */}
+          <path d="M 32 62 Q 60 106 86 92 L 106 54" fill="none" stroke="var(--theme-border-strong)" strokeWidth="3" strokeDasharray="4 3" strokeLinecap="round" />
+          <path d="M 32 62 Q 60 106 86 96" fill="none" stroke="var(--tone-3)" strokeWidth="4.5" strokeLinecap="round" />
+          <circle cx="86" cy="96" r="4" fill="var(--tone-3)" />
+          {/* Next syllable high tone 1 */}
+          <path d="M 118 46 L 170 46" fill="none" stroke="var(--tone-1)" strokeWidth="4" strokeLinecap="round" />
+          <text x="58" y="120" textAnchor="middle" fontSize="10" fontWeight="700" fill="var(--tone-3)">
+            Chỉ hạ trầm (lǎo)
+          </text>
+          <text x="144" y="120" textAnchor="middle" fontSize="10" fontWeight="700" fill="var(--tone-1)">
+            Nối ngay (shī)
+          </text>
+
+          {/* Example callout */}
+          <rect x="188" y="46" width="108" height="74" rx="10" fill="var(--theme-success-soft)" />
+          <text x="242" y="72" textAnchor="middle" fontSize="22" className="font-hanzi" fill="var(--theme-ink)">
+            老师
+          </text>
+          <text x="242" y="92" textAnchor="middle" fontSize="11" fontWeight="700" fill="var(--theme-success)">
+            lǎoshī
+          </text>
+          <text x="242" y="109" textAnchor="middle" fontSize="9.5" fill="var(--theme-muted-ink)">
+            Không móc đuôi lên!
+          </text>
+        </g>
+      );
+
+    case 'tone-pairs-flow':
+      return (
+        <g>
+          {[
+            { pair: '1 + 4', p1: 'M 14 26 L 52 26', p2: 'M 64 25 L 102 48', c1: 'var(--tone-1)', c2: 'var(--tone-4)', label: '高兴 gāoxìng' },
+            { pair: '2 + 3', p1: 'M 14 46 L 52 25', p2: 'M 64 42 Q 82 54 102 34', c1: 'var(--tone-2)', c2: 'var(--tone-3)', label: '苹果 píngguǒ' },
+            { pair: '3 + 1', p1: 'M 14 39 Q 34 52 52 48', p2: 'M 64 26 L 102 26', c1: 'var(--tone-3)', c2: 'var(--tone-1)', label: '老师 lǎoshī' },
+            { pair: '4 + 2', p1: 'M 14 25 L 52 48', p2: 'M 64 46 L 102 25', c1: 'var(--tone-4)', c2: 'var(--tone-2)', label: '问题 wèntí' },
+          ].map((item, idx) => {
+            const col = idx % 2;
+            const row = Math.floor(idx / 2);
+            const x = 12 + col * 152;
+            const y = 8 + row * 68;
+            return (
+              <g key={item.pair} transform={`translate(${x}, ${y})`}>
+                <rect width="144" height="60" rx="11" fill="var(--theme-surface)" stroke="var(--theme-border)" strokeWidth="1.2" />
+                <text x="10" y="16" fontSize="9.5" fontWeight="800" fill="var(--theme-muted-ink)">
+                  Cặp {item.pair}
+                </text>
+                <text x="134" y="16" textAnchor="end" fontSize="9.5" fontWeight="700" fill="var(--theme-ink)">
+                  {item.label}
+                </text>
+                <g transform="translate(14, 2)">
+                  <path d={item.p1} fill="none" stroke={item.c1} strokeWidth="3.2" strokeLinecap="round" />
+                  <path d={item.p2} fill="none" stroke={item.c2} strokeWidth="3.2" strokeLinecap="round" />
+                </g>
+              </g>
+            );
+          })}
+        </g>
+      );
+
+    case 'char-parts-layout':
+      return (
+        <g>
+          {[
+            { title: 'Trái – Phải', ex: '好', kind: 'lr' },
+            { title: 'Trên – Dưới', ex: '字', kind: 'tb' },
+            { title: 'Bao kín', ex: '国', kind: 'full' },
+            { title: 'Nửa bao', ex: '这', kind: 'half' },
+          ].map((it, idx) => {
+            const x = 10 + idx * 77;
+            return (
+              <g key={it.title} transform={`translate(${x}, 12)`}>
+                <rect width="70" height="124" rx="11" fill="var(--theme-surface)" stroke="var(--theme-border)" strokeWidth="1.2" />
+                <g transform="translate(13, 12)">
+                  <rect width="44" height="44" rx="7" fill="var(--theme-surface-subtle)" stroke="var(--theme-border-strong)" strokeWidth="1.2" />
+                  {it.kind === 'lr' && <rect x="3" y="3" width="16" height="38" rx="3" fill="var(--theme-accent-soft)" stroke="var(--theme-accent)" strokeWidth="1.4" />}
+                  {it.kind === 'tb' && <rect x="3" y="3" width="38" height="16" rx="3" fill="var(--theme-accent-soft)" stroke="var(--theme-accent)" strokeWidth="1.4" />}
+                  {it.kind === 'full' && (
+                    <>
+                      <rect x="3" y="3" width="38" height="38" rx="3" fill="var(--theme-accent-soft)" stroke="var(--theme-accent)" strokeWidth="1.4" />
+                      <rect x="12" y="12" width="20" height="20" rx="2" fill="var(--theme-surface)" stroke="var(--theme-border-strong)" />
+                    </>
+                  )}
+                  {it.kind === 'half' && (
+                    <path d="M 6 6 L 6 38 L 38 38 L 38 28 L 16 28 L 16 6 Z" fill="var(--theme-accent-soft)" stroke="var(--theme-accent)" strokeWidth="1.4" />
+                  )}
+                </g>
+                <text x="35" y="88" textAnchor="middle" fontSize="22" className="font-hanzi" fill="var(--theme-ink)">
+                  {it.ex}
+                </text>
+                <text x="35" y="111" textAnchor="middle" fontSize="9.5" fontWeight="700" fill="var(--theme-accent)">
+                  {it.title}
+                </text>
+              </g>
+            );
+          })}
+        </g>
+      );
+
+    case 'sentence-svo':
+      return (
+        <g>
+          <rect x="12" y="14" width="296" height="120" rx="12" fill="var(--theme-surface)" stroke="var(--theme-success)" strokeWidth="1.4" />
+          <text x="160" y="35" textAnchor="middle" fontSize="11" fontWeight="700" fill="var(--theme-success)">
+            Giống hệt trật tự tiếng Việt!
+          </text>
+          {[
+            { role: 'Ai', zh: '我', vi: 'Tôi', color: 'var(--tone-4)', x: 24 },
+            { role: 'Làm gì', zh: '喝', vi: 'uống', color: 'var(--tone-1)', x: 120 },
+            { role: 'Cái gì', zh: '茶', vi: 'trà', color: 'var(--tone-3)', x: 216 },
+          ].map((b, i) => (
+            <g key={b.role}>
+              <rect x={b.x} y="46" width="80" height="72" rx="10" fill="var(--theme-surface-subtle)" stroke={b.color} strokeWidth="1.3" />
+              <text x={b.x + 40} y="62" textAnchor="middle" fontSize="9.5" fontWeight="700" fill={b.color}>
+                {b.role}
+              </text>
+              <text x={b.x + 40} y="92" textAnchor="middle" fontSize="24" className="font-hanzi" fill="var(--theme-ink)">
+                {b.zh}
+              </text>
+              <text x={b.x + 40} y="110" textAnchor="middle" fontSize="10" fontWeight="600" fill="var(--theme-muted-ink)">
+                {b.vi}
+              </text>
+              {i < 2 && (
+                <text x={b.x + 88} y="88" textAnchor="middle" fontSize="14" fontWeight="800" fill="var(--theme-muted-ink)">
+                  +
+                </text>
+              )}
+            </g>
+          ))}
+        </g>
+      );
+
+    case 'sentence-shi-vs-hen':
+      return (
+        <g>
+          {/* Left: 是 for nouns */}
+          <rect x="12" y="12" width="142" height="124" rx="12" fill="var(--theme-surface)" stroke="var(--tone-4)" strokeWidth="1.4" />
+          <text x="83" y="32" textAnchor="middle" fontSize="11" fontWeight="800" fill="var(--tone-4)">
+            是 + Danh từ
+          </text>
+          <text x="83" y="64" textAnchor="middle" fontSize="20" className="font-hanzi" fill="var(--theme-ink)">
+            我是学生
+          </text>
+          <text x="83" y="84" textAnchor="middle" fontSize="10" fill="var(--theme-muted-ink)">
+            Tôi là học sinh
+          </text>
+          <rect x="22" y="98" width="122" height="26" rx="7" fill="var(--theme-danger-soft)" />
+          <text x="83" y="115" textAnchor="middle" fontSize="10" fontWeight="700" fill="var(--theme-danger)">
+            Không dùng: 我是忙
+          </text>
+
+          {/* Right: 很 for adjectives */}
+          <rect x="166" y="12" width="142" height="124" rx="12" fill="var(--theme-success-soft)" stroke="var(--theme-success)" strokeWidth="1.5" />
+          <text x="237" y="32" textAnchor="middle" fontSize="11" fontWeight="800" fill="var(--theme-success)">
+            很 + Tính từ
+          </text>
+          <text x="237" y="64" textAnchor="middle" fontSize="20" className="font-hanzi" fill="var(--theme-ink)">
+            我很忙
+          </text>
+          <text x="237" y="84" textAnchor="middle" fontSize="10" fontWeight="600" fill="var(--theme-success)">
+            wǒ hěn máng (Tôi bận)
+          </text>
+          <rect x="176" y="98" width="122" height="26" rx="7" fill="var(--theme-surface)" />
+          <text x="237" y="115" textAnchor="middle" fontSize="10" fontWeight="700" fill="var(--theme-ink)">
+            很 làm chốt nối câu
+          </text>
+        </g>
+      );
+
+    case 'sentence-de-flip':
+      return (
+        <g>
+          {/* Top Vietnamese */}
+          <rect x="14" y="12" width="292" height="44" rx="10" fill="var(--theme-surface)" stroke="var(--theme-border)" strokeWidth="1.2" />
+          <text x="26" y="30" fontSize="9.5" fontWeight="700" fill="var(--theme-muted-ink)">
+            Tiếng Việt:
+          </text>
+          <text x="160" y="45" textAnchor="middle" fontSize="13" fontWeight="700" fill="var(--theme-ink)">
+            <tspan fill="var(--tone-4)">Sách</tspan>
+            <tspan> của </tspan>
+            <tspan fill="var(--theme-accent)">tôi</tspan>
+          </text>
+
+          {/* Flip arrows */}
+          <path d="M 118 58 Q 160 72 204 86" fill="none" stroke="var(--tone-4)" strokeWidth="2.2" strokeLinecap="round" />
+          <path d="M 204 58 Q 160 72 118 86" fill="none" stroke="var(--theme-accent)" strokeWidth="2.2" strokeLinecap="round" />
+          <rect x="128" y="62" width="64" height="19" rx="9" fill="var(--theme-accent)" />
+          <text x="160" y="75" textAnchor="middle" fontSize="9.5" fontWeight="800" fill="var(--theme-accent-ink)">
+            Đảo ngược!
+          </text>
+
+          {/* Bottom Mandarin */}
+          <rect x="14" y="88" width="292" height="48" rx="10" fill="var(--theme-success-soft)" stroke="var(--theme-success)" strokeWidth="1.5" />
+          <text x="160" y="113" textAnchor="middle" fontSize="20" className="font-hanzi" fill="var(--theme-ink)">
+            <tspan fill="var(--theme-accent)">我</tspan>
+            <tspan> 的 </tspan>
+            <tspan fill="var(--tone-4)">书</tspan>
+          </text>
+          <text x="160" y="129" textAnchor="middle" fontSize="10" fontWeight="700" fill="var(--theme-success)">
+            wǒ de shū (Danh từ chính luôn ở cuối)
+          </text>
+        </g>
+      );
+
+    case 'sentence-measure-bridge':
+      return (
+        <g>
+          {/* Bridge equation */}
+          <rect x="12" y="14" width="76" height="48" rx="10" fill="var(--theme-surface)" stroke="var(--tone-4)" strokeWidth="1.4" />
+          <text x="50" y="34" textAnchor="middle" fontSize="10" fontWeight="700" fill="var(--tone-4)">
+            Số đếm
+          </text>
+          <text x="50" y="53" textAnchor="middle" fontSize="15" fontWeight="800" className="font-hanzi" fill="var(--theme-ink)">
+            一 / 两
+          </text>
+
+          <rect x="100" y="10" width="120" height="56" rx="12" fill="var(--theme-accent-soft)" stroke="var(--theme-accent)" strokeWidth="1.6" />
+          <text x="160" y="30" textAnchor="middle" fontSize="10" fontWeight="800" fill="var(--theme-accent)">
+            CẦU LƯỢNG TỪ
+          </text>
+          <text x="160" y="52" textAnchor="middle" fontSize="16" fontWeight="800" className="font-hanzi" fill="var(--theme-ink)">
+            个 · 本 · 杯
+          </text>
+
+          <rect x="232" y="14" width="76" height="48" rx="10" fill="var(--theme-surface)" stroke="var(--tone-3)" strokeWidth="1.4" />
+          <text x="270" y="34" textAnchor="middle" fontSize="10" fontWeight="700" fill="var(--tone-3)">
+            Danh từ
+          </text>
+          <text x="270" y="53" textAnchor="middle" fontSize="15" fontWeight="800" className="font-hanzi" fill="var(--theme-ink)">
+            人 · 书 · 茶
+          </text>
+
+          {/* 3 Examples */}
+          {[
+            { ex: '一个人', sub: '1 người', x: 12 },
+            { ex: '两本书', sub: '2 cuốn sách', x: 114 },
+            { ex: '一杯茶', sub: '1 ly trà', x: 216 },
+          ].map((c) => (
+            <g key={c.ex} transform={`translate(${c.x}, 80)`}>
+              <rect width="92" height="54" rx="10" fill="var(--theme-surface)" stroke="var(--theme-border)" strokeWidth="1.2" />
+              <text x="46" y="29" textAnchor="middle" fontSize="17" className="font-hanzi" fill="var(--theme-ink)">
+                {c.ex}
+              </text>
+              <text x="46" y="46" textAnchor="middle" fontSize="9.5" fontWeight="600" fill="var(--theme-muted-ink)">
+                {c.sub}
+              </text>
+            </g>
+          ))}
+        </g>
+      );
+
+    case 'sentence-bu-vs-mei':
+      return (
+        <g>
+          {/* Timeline arrow */}
+          <line x1="20" y1="24" x2="296" y2="24" stroke="var(--theme-border-strong)" strokeWidth="2" />
+          <polygon points="294,19 304,24 294,29" fill="var(--theme-border-strong)" />
+          <circle cx="84" cy="24" r="5" fill="var(--theme-accent)" />
+          <circle cx="236" cy="24" r="5" fill="var(--tone-4)" />
+          <text x="84" y="14" textAnchor="middle" fontSize="9.5" fontWeight="700" fill="var(--theme-accent)">
+            Quá khứ
+          </text>
+          <text x="236" y="14" textAnchor="middle" fontSize="9.5" fontWeight="700" fill="var(--tone-4)">
+            Hiện tại · Tương lai
+          </text>
+
+          {/* Left: 没 */}
+          <rect x="12" y="38" width="142" height="98" rx="12" fill="var(--theme-accent-soft)" stroke="var(--theme-accent)" strokeWidth="1.4" />
+          <text x="83" y="61" textAnchor="middle" fontSize="16" fontWeight="800" className="font-hanzi" fill="var(--theme-accent)">
+            没(有) méi
+          </text>
+          <text x="83" y="83" textAnchor="middle" fontSize="10" fontWeight="700" fill="var(--theme-ink)">
+            Đã không / Không có
+          </text>
+          <text x="83" y="102" textAnchor="middle" fontSize="11" className="font-hanzi" fill="var(--theme-ink)">
+            昨天没去 · 没有钱
+          </text>
+          <text x="83" y="122" textAnchor="middle" fontSize="9.5" fill="var(--theme-accent)">
+            Luôn dùng 没有 (cấm 不有)
+          </text>
+
+          {/* Right: 不 */}
+          <rect x="166" y="38" width="142" height="98" rx="12" fill="var(--theme-surface)" stroke="var(--tone-4)" strokeWidth="1.4" />
+          <text x="237" y="61" textAnchor="middle" fontSize="16" fontWeight="800" className="font-hanzi" fill="var(--tone-4)">
+            不 bù
+          </text>
+          <text x="237" y="83" textAnchor="middle" fontSize="10" fontWeight="700" fill="var(--theme-ink)">
+            Thói quen · Không muốn
+          </text>
+          <text x="237" y="102" textAnchor="middle" fontSize="11" className="font-hanzi" fill="var(--theme-ink)">
+            不喝茶 · 明天不去
+          </text>
+          <text x="237" y="122" textAnchor="middle" fontSize="9.5" fill="var(--tone-4)">
+            Dùng cho 是 &amp; tính từ
+          </text>
+        </g>
+      );
+
+    case 'sentence-questions-3':
+      return (
+        <g>
+          {[
+            { n: '1', tag: 'Thêm 吗', ex: '你忙吗？', sub: 'Câu thường + 吗 ở cuối', color: 'var(--tone-4)' },
+            { n: '2', tag: 'Có - Không', ex: '你去不去？', sub: 'Ghép V + 不 + V ở giữa', color: 'var(--tone-3)' },
+            { n: '3', tag: 'Từ hỏi tại chỗ', ex: '你吃什么？', sub: 'Đặt 什么/谁 đúng chỗ trả lời', color: 'var(--theme-accent)' },
+          ].map((q, idx) => (
+            <g key={q.n} transform={`translate(12, ${10 + idx * 44})`}>
+              <rect width="296" height="38" rx="10" fill="var(--theme-surface)" stroke={q.color} strokeWidth="1.3" />
+              <circle cx="20" cy="19" r="10" fill={q.color} />
+              <text x="20" y="22.5" textAnchor="middle" fontSize="10.5" fontWeight="800" fill="var(--theme-accent-ink)">
+                {q.n}
+              </text>
+              <text x="38" y="17" fontSize="10.5" fontWeight="800" fill={q.color}>
+                {q.tag}
+              </text>
+              <text x="38" y="31" fontSize="9.5" fill="var(--theme-muted-ink)">
+                {q.sub}
+              </text>
+              <text x="284" y="24" textAnchor="end" fontSize="14.5" fontWeight="700" className="font-hanzi" fill="var(--theme-ink)">
+                {q.ex}
+              </text>
+            </g>
+          ))}
+        </g>
+      );
+
+    case 'sentence-time-place-train':
+      return (
+        <g>
+          <text x="160" y="24" textAnchor="middle" fontSize="11" fontWeight="800" fill="var(--theme-accent)">
+            Đoàn tàu trật tự câu vàng (Không đảo ra cuối!)
+          </text>
+          {[
+            { step: '1. Ai', zh: '我', vi: 'Tôi', color: 'var(--tone-4)', x: 12 },
+            { step: '2. Khi nào', zh: '明天', vi: 'Ngày mai', color: 'var(--tone-2)', x: 88 },
+            { step: '3. Ở đâu', zh: '在家', vi: 'Ở nhà', color: 'var(--tone-3)', x: 164 },
+            { step: '4. Làm gì', zh: '看书', vi: 'Đọc sách', color: 'var(--tone-1)', x: 240 },
+          ].map((car, i) => (
+            <g key={car.step}>
+              <rect x={car.x} y="38" width="68" height="74" rx="11" fill="var(--theme-surface)" stroke={car.color} strokeWidth="1.5" />
+              <text x={car.x + 34} y="54" textAnchor="middle" fontSize="9.5" fontWeight="700" fill={car.color}>
+                {car.step}
+              </text>
+              <text x={car.x + 34} y="82" textAnchor="middle" fontSize="19" className="font-hanzi" fill="var(--theme-ink)">
+                {car.zh}
+              </text>
+              <text x={car.x + 34} y="102" textAnchor="middle" fontSize="9.5" fill="var(--theme-muted-ink)">
+                {car.vi}
+              </text>
+              {/* Train wheels */}
+              <circle cx={car.x + 18} cy="117" r="4.5" fill="var(--theme-border-strong)" />
+              <circle cx={car.x + 50} cy="117" r="4.5" fill="var(--theme-border-strong)" />
+              {i < 3 && (
+                <line x1={car.x + 68} y1="76" x2={car.x + 76} y2="76" stroke="var(--theme-border-strong)" strokeWidth="3" />
+              )}
+            </g>
+          ))}
+          <line x1="12" y1="125" x2="308" y2="125" stroke="var(--theme-border-strong)" strokeWidth="2" />
+          <text x="160" y="140" textAnchor="middle" fontSize="9.5" fontWeight="600" fill="var(--theme-muted-ink)">
+            Thời gian &amp; Địa điểm luôn đứng TRƯỚC động từ
+          </text>
+        </g>
+      );
+
+    case 'space-positions-6':
+      return (
+        <g>
+          {/* Center box */}
+          <rect x="118" y="48" width="84" height="52" rx="10" fill="var(--theme-accent-soft)" stroke="var(--theme-accent)" strokeWidth="1.8" />
+          <text x="160" y="72" textAnchor="middle" fontSize="15" fontWeight="800" className="font-hanzi" fill="var(--theme-accent)">
+            里 (Trong)
+          </text>
+          <text x="160" y="90" textAnchor="middle" fontSize="9.5" fontWeight="600" fill="var(--theme-muted-ink)">
+            Cái hộp / Bàn
+          </text>
+
+          {/* Up */}
+          <rect x="122" y="8" width="76" height="28" rx="8" fill="var(--theme-surface)" stroke="var(--tone-4)" strokeWidth="1.2" />
+          <text x="160" y="26" textAnchor="middle" fontSize="11.5" fontWeight="700" fill="var(--tone-4)">
+            上 · Trên
+          </text>
+
+          {/* Down */}
+          <rect x="122" y="112" width="76" height="28" rx="8" fill="var(--theme-surface)" stroke="var(--tone-4)" strokeWidth="1.2" />
+          <text x="160" y="130" textAnchor="middle" fontSize="11.5" fontWeight="700" fill="var(--tone-4)">
+            下 · Dưới
+          </text>
+
+          {/* Left: Front & Outside */}
+          <rect x="14" y="34" width="88" height="34" rx="8" fill="var(--theme-surface)" stroke="var(--tone-3)" strokeWidth="1.2" />
+          <text x="58" y="55" textAnchor="middle" fontSize="11" fontWeight="700" fill="var(--tone-3)">
+            前 · Trước
+          </text>
+          <rect x="14" y="80" width="88" height="34" rx="8" fill="var(--theme-surface)" stroke="var(--tone-2)" strokeWidth="1.2" />
+          <text x="58" y="101" textAnchor="middle" fontSize="11" fontWeight="700" fill="var(--tone-2)">
+            外 · Ngoài
+          </text>
+
+          {/* Right: Back & Beside */}
+          <rect x="218" y="34" width="88" height="34" rx="8" fill="var(--theme-surface)" stroke="var(--tone-3)" strokeWidth="1.2" />
+          <text x="262" y="55" textAnchor="middle" fontSize="11" fontWeight="700" fill="var(--tone-3)">
+            后 · Sau
+          </text>
+          <rect x="218" y="80" width="88" height="34" rx="8" fill="var(--theme-surface)" stroke="var(--tone-2)" strokeWidth="1.2" />
+          <text x="262" y="101" textAnchor="middle" fontSize="11" fontWeight="700" fill="var(--tone-2)">
+            旁边 · Bên
+          </text>
+        </g>
+      );
+
+    case 'verb-want-can-may':
+      return (
+        <g>
+          {[
+            { zh: '想', py: 'xiǎng', vi: 'Muốn', sub: 'Trong lòng', color: 'var(--tone-3)' },
+            { zh: '要', py: 'yào', vi: 'Cần / Sẽ', sub: 'Quyết tâm', color: 'var(--tone-1)' },
+            { zh: '会', py: 'huì', vi: 'Biết làm', sub: 'Do học được', color: 'var(--tone-4)' },
+            { zh: '能', py: 'néng', vi: 'Có thể', sub: 'Đủ điều kiện', color: 'var(--tone-2)' },
+            { zh: '可以', py: 'kěyǐ', vi: 'Được phép', sub: 'Xin phép', color: 'var(--theme-accent)' },
+          ].map((m, idx) => {
+            const x = 8 + idx * 61.5;
+            return (
+              <g key={m.zh} transform={`translate(${x}, 14)`}>
+                <rect width="57" height="120" rx="10" fill="var(--theme-surface)" stroke={m.color} strokeWidth="1.3" />
+                <text x="28.5" y="42" textAnchor="middle" fontSize={m.zh.length > 1 ? '17' : '22'} className="font-hanzi" fill={m.color}>
+                  {m.zh}
+                </text>
+                <text x="28.5" y="62" textAnchor="middle" fontSize="9.5" fontWeight="700" fill="var(--theme-muted-ink)">
+                  {m.py}
+                </text>
+                <line x1="8" y1="72" x2="49" y2="72" stroke="var(--theme-border)" />
+                <text x="28.5" y="92" textAnchor="middle" fontSize="9.5" fontWeight="800" fill="var(--theme-ink)">
+                  {m.vi}
+                </text>
+                <text x="28.5" y="109" textAnchor="middle" fontSize="8.5" fill="var(--theme-muted-ink)">
+                  {m.sub}
+                </text>
+              </g>
+            );
+          })}
+        </g>
+      );
+
+    case 'time-zai-le-guo':
+      return (
+        <g>
+          {/* Timeline bar */}
+          <line x1="20" y1="26" x2="294" y2="26" stroke="var(--theme-border-strong)" strokeWidth="2.2" />
+          <polygon points="292,21 304,26 292,31" fill="var(--theme-border-strong)" />
+
+          {[
+            { zh: '过 guò', title: 'Đã từng', ex: '去过北京', note: 'Trải nghiệm xưa', color: 'var(--tone-2)', x: 12, dotX: 58 },
+            { zh: '了 le', title: 'Đã xong', ex: '买了书', note: 'Vừa hoàn tất', color: 'var(--theme-accent)', x: 114, dotX: 160 },
+            { zh: '正在 zài', title: 'Đang làm', ex: '正在吃饭', note: 'Ngay lúc này', color: 'var(--theme-success)', x: 216, dotX: 262 },
+          ].map((st) => (
+            <g key={st.zh}>
+              <circle cx={st.dotX} cy="26" r="6" fill={st.color} />
+              <rect x={st.x} y="42" width="92" height="94" rx="11" fill="var(--theme-surface)" stroke={st.color} strokeWidth="1.4" />
+              <text x={st.x + 46} y="64" textAnchor="middle" fontSize="14" fontWeight="800" className="font-hanzi" fill={st.color}>
+                {st.zh}
+              </text>
+              <text x={st.x + 46} y="82" textAnchor="middle" fontSize="10.5" fontWeight="700" fill="var(--theme-ink)">
+                {st.title}
+              </text>
+              <text x={st.x + 46} y="105" textAnchor="middle" fontSize="13" className="font-hanzi" fill="var(--theme-ink)">
+                {st.ex}
+              </text>
+              <text x={st.x + 46} y="124" textAnchor="middle" fontSize="9" fill="var(--theme-muted-ink)">
+                {st.note}
+              </text>
+            </g>
+          ))}
+        </g>
+      );
+
+    case 'sentence-de-bi-link':
+      return (
+        <g>
+          {[
+            { tag: 'Trình độ 得', ex: '说得很好', sub: 'Nói rất hay (V + 得 + tính từ)', color: 'var(--tone-3)' },
+            { tag: 'So sánh 比', ex: '今天比昨天冷', sub: 'Hôm nay lạnh hơn (không dùng 很)', color: 'var(--theme-accent)' },
+            { tag: 'Nối câu', ex: '因为…所以…', sub: 'Vì … nên … / Tuy … nhưng …', color: 'var(--tone-4)' },
+          ].map((row, idx) => (
+            <g key={row.tag} transform={`translate(12, ${10 + idx * 44})`}>
+              <rect width="296" height="38" rx="10" fill="var(--theme-surface)" stroke={row.color} strokeWidth="1.3" />
+              <rect x="6" y="7" width="76" height="24" rx="6" fill="var(--theme-surface-subtle)" />
+              <text x="44" y="22.5" textAnchor="middle" fontSize="10" fontWeight="800" fill={row.color}>
+                {row.tag}
+              </text>
+              <text x="92" y="17" fontSize="12.5" fontWeight="700" className="font-hanzi" fill="var(--theme-ink)">
+                {row.ex}
+              </text>
+              <text x="92" y="31.5" fontSize="9.5" fill="var(--theme-muted-ink)">
+                {row.sub}
+              </text>
+            </g>
+          ))}
+        </g>
+      );
+
+    case 'typing-v-to-u':
+      return (
+        <g>
+          {/* Key V */}
+          <rect x="20" y="22" width="64" height="62" rx="12" fill="var(--theme-surface)" stroke="var(--theme-accent)" strokeWidth="2" />
+          <text x="52" y="50" textAnchor="middle" fontSize="22" fontWeight="800" fill="var(--theme-accent)">
+            V
+          </text>
+          <text x="52" y="75" textAnchor="middle" fontSize="9.5" fontWeight="700" fill="var(--theme-muted-ink)">
+            Phím V
+          </text>
+
+          {/* Arrow */}
+          <path d="M 92 53 L 122 53" stroke="var(--theme-accent)" strokeWidth="3" strokeLinecap="round" />
+          <polygon points="122,47 132,53 122,59" fill="var(--theme-accent)" />
+
+          {/* Umlaut ü */}
+          <rect x="138" y="22" width="64" height="62" rx="12" fill="var(--theme-accent-soft)" stroke="var(--theme-accent)" strokeWidth="1.6" />
+          <text x="170" y="50" textAnchor="middle" fontSize="23" fontWeight="800" fill="var(--theme-ink)">
+            ü
+          </text>
+          <text x="170" y="75" textAnchor="middle" fontSize="9" fontWeight="700" fill="var(--theme-accent)">
+            Âm tròn môi
+          </text>
+
+          {/* Candidate strip */}
+          <rect x="214" y="22" width="88" height="62" rx="12" fill="var(--theme-success-soft)" stroke="var(--theme-success)" strokeWidth="1.5" />
+          <text x="258" y="51" textAnchor="middle" fontSize="21" className="font-hanzi" fill="var(--theme-ink)">
+            女 · 绿
+          </text>
+          <text x="258" y="75" textAnchor="middle" fontSize="10" fontWeight="700" fill="var(--theme-success)">
+            Gõ nv · lv
+          </text>
+
+          {/* Bottom hint strip */}
+          <rect x="20" y="96" width="282" height="36" rx="10" fill="var(--theme-surface)" stroke="var(--theme-border)" strokeWidth="1.2" />
+          <text x="161" y="118" textAnchor="middle" fontSize="10.5" fontWeight="700" fill="var(--theme-ink)">
+            Gõ chữ không dấu (vd: nihao) rồi chạm chữ gợi ý số 1
+          </text>
+        </g>
+      );
+
+    default:
+      return null;
+  }
+}
+
+function renderMonth2Svg(id: CardIllustrationId): React.ReactNode {
+  switch (id) {
+    case 'state-zhe-ongoing':
+      return (
+        <g>
+          {/* Left: V + 着 (steady state) */}
+          <rect x="12" y="12" width="144" height="124" rx="12" fill="var(--theme-success-soft)" stroke="var(--theme-success)" strokeWidth="1.5" />
+          <text x="84" y="33" textAnchor="middle" fontSize="12" fontWeight="800" fill="var(--theme-success)">
+            V + 着 (Giữ trạng thái)
+          </text>
+          {/* Open door icon */}
+          <rect x="64" y="42" width="32" height="38" rx="3" fill="var(--theme-surface)" stroke="var(--theme-success)" strokeWidth="1.6" />
+          <polygon points="64,42 84,48 84,74 64,80" fill="var(--theme-success)" opacity="0.28" />
+          <text x="84" y="102" textAnchor="middle" fontSize="15" fontWeight="700" className="font-hanzi" fill="var(--theme-ink)">
+            门开着
+          </text>
+          <text x="84" y="120" textAnchor="middle" fontSize="9.5" fill="var(--theme-muted-ink)">
+            Cửa đang để mở (tĩnh)
+          </text>
+
+          {/* Right: 正在 (active motion) */}
+          <rect x="166" y="12" width="142" height="124" rx="12" fill="var(--theme-surface)" stroke="var(--tone-4)" strokeWidth="1.4" />
+          <text x="237" y="33" textAnchor="middle" fontSize="12" fontWeight="800" fill="var(--tone-4)">
+            正在 + V (Đang làm)
+          </text>
+          {/* Motion waves */}
+          <path d="M 212 60 Q 224 46 237 60 T 262 60" fill="none" stroke="var(--tone-4)" strokeWidth="3" strokeLinecap="round" />
+          <circle cx="262" cy="60" r="4" fill="var(--tone-4)" />
+          <text x="237" y="102" textAnchor="middle" fontSize="15" fontWeight="700" className="font-hanzi" fill="var(--theme-ink)">
+            正在开门
+          </text>
+          <text x="237" y="120" textAnchor="middle" fontSize="9.5" fill="var(--theme-muted-ink)">
+            Tay đang mở cửa (động)
+          </text>
+        </g>
+      );
+
+    case 'result-verb-done':
+      return (
+        <g>
+          {[
+            { v: '看', r: '见', res: '看见', vi: 'nhìn → thấy', color: 'var(--tone-4)' },
+            { v: '听', r: '懂', res: '听懂', vi: 'nghe → hiểu', color: 'var(--tone-3)' },
+            { v: '做', r: '完', res: '做完', vi: 'làm → xong', color: 'var(--theme-accent)' },
+          ].map((row, idx) => (
+            <g key={row.res} transform={`translate(12, ${10 + idx * 44})`}>
+              <rect width="296" height="38" rx="10" fill="var(--theme-surface)" stroke="var(--theme-border)" strokeWidth="1.2" />
+              <rect x="8" y="6" width="44" height="26" rx="6" fill="var(--theme-surface-subtle)" />
+              <text x="30" y="24" textAnchor="middle" fontSize="15" className="font-hanzi" fill="var(--theme-ink)">
+                {row.v}
+              </text>
+              <text x="61" y="24" textAnchor="middle" fontSize="12" fontWeight="800" fill="var(--theme-muted-ink)">
+                +
+              </text>
+              <rect x="70" y="6" width="44" height="26" rx="6" fill="var(--theme-accent-soft)" />
+              <text x="92" y="24" textAnchor="middle" fontSize="15" className="font-hanzi" fill={row.color}>
+                {row.r}
+              </text>
+              <text x="128" y="24" textAnchor="middle" fontSize="12" fontWeight="800" fill="var(--theme-muted-ink)">
+                →
+              </text>
+              <text x="164" y="24" textAnchor="middle" fontSize="17" fontWeight="800" className="font-hanzi" fill={row.color}>
+                {row.res}
+              </text>
+              <text x="284" y="23" textAnchor="end" fontSize="10.5" fontWeight="600" fill="var(--theme-muted-ink)">
+                {row.vi}
+              </text>
+            </g>
+          ))}
+        </g>
+      );
+
+    case 'ability-de-bu':
+      return (
+        <g>
+          {/* Left: 得 = Can */}
+          <rect x="12" y="12" width="142" height="124" rx="12" fill="var(--theme-success-soft)" stroke="var(--theme-success)" strokeWidth="1.6" />
+          <circle cx="83" cy="34" r="11" fill="var(--theme-success)" />
+          <path d="M 78 34 L 82 38 L 89 30" fill="none" stroke="var(--theme-accent-ink)" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+          <text x="83" y="62" textAnchor="middle" fontSize="11.5" fontWeight="800" fill="var(--theme-success)">
+            V + 得 + Kết quả
+          </text>
+          <text x="83" y="90" textAnchor="middle" fontSize="19" className="font-hanzi" fill="var(--theme-ink)">
+            看得懂
+          </text>
+          <text x="83" y="110" textAnchor="middle" fontSize="10" fontWeight="600" fill="var(--theme-ink)">
+            Đọc hiểu nổi
+          </text>
+          <text x="83" y="126" textAnchor="middle" fontSize="9.5" fill="var(--theme-muted-ink)">
+            吃得完 (Ăn hết nổi)
+          </text>
+
+          {/* Right: 不 = Cannot */}
+          <rect x="166" y="12" width="142" height="124" rx="12" fill="var(--theme-danger-soft)" stroke="var(--theme-danger)" strokeWidth="1.6" />
+          <circle cx="237" cy="34" r="11" fill="var(--theme-danger)" />
+          <path d="M 233 30 L 241 38 M 241 30 L 233 38" fill="none" stroke="var(--theme-accent-ink)" strokeWidth="2.2" strokeLinecap="round" />
+          <text x="237" y="62" textAnchor="middle" fontSize="11.5" fontWeight="800" fill="var(--theme-danger)">
+            V + 不 + Kết quả
+          </text>
+          <text x="237" y="90" textAnchor="middle" fontSize="19" className="font-hanzi" fill="var(--theme-ink)">
+            看不懂
+          </text>
+          <text x="237" y="110" textAnchor="middle" fontSize="10" fontWeight="600" fill="var(--theme-ink)">
+            Đọc không hiểu nổi
+          </text>
+          <text x="237" y="126" textAnchor="middle" fontSize="9.5" fill="var(--theme-muted-ink)">
+            吃不完 (Ăn không hết)
+          </text>
+        </g>
+      );
+
+    case 'direction-in-out':
+      return (
+        <g>
+          {/* Room box on left */}
+          <rect x="14" y="16" width="128" height="116" rx="12" fill="var(--theme-surface-subtle)" stroke="var(--theme-border-strong)" strokeWidth="1.5" />
+          <text x="78" y="36" textAnchor="middle" fontSize="10" fontWeight="700" fill="var(--theme-muted-ink)">
+            Trong phòng (Bạn ở đây)
+          </text>
+          {/* Person dot */}
+          <circle cx="52" cy="78" r="11" fill="var(--theme-accent)" />
+          <text x="52" y="82" textAnchor="middle" fontSize="10" fontWeight="800" fill="var(--theme-accent-ink)">
+            Tôi
+          </text>
+
+          {/* Doorway divider */}
+          <line x1="142" y1="16" x2="142" y2="46" stroke="var(--theme-ink)" strokeWidth="4" strokeLinecap="round" />
+          <line x1="142" y1="106" x2="142" y2="132" stroke="var(--theme-ink)" strokeWidth="4" strokeLinecap="round" />
+
+          {/* Arrow IN (进来) */}
+          <path d="M 218 62 L 106 62" stroke="var(--theme-success)" strokeWidth="3.2" strokeLinecap="round" />
+          <polygon points="108,56 96,62 108,68" fill="var(--theme-success)" />
+          <rect x="182" y="20" width="124" height="34" rx="9" fill="var(--theme-success-soft)" stroke="var(--theme-success)" strokeWidth="1.3" />
+          <text x="244" y="36" textAnchor="middle" fontSize="13" fontWeight="800" className="font-hanzi" fill="var(--theme-success)">
+            进来 (Vào đây)
+          </text>
+          <text x="244" y="49" textAnchor="middle" fontSize="9" fill="var(--theme-ink)">
+            来 = Hướng về phía mình
+          </text>
+
+          {/* Arrow OUT (出去) */}
+          <path d="M 102 92 L 214 92" stroke="var(--tone-4)" strokeWidth="3.2" strokeLinecap="round" />
+          <polygon points="212,86 224,92 212,98" fill="var(--tone-4)" />
+          <rect x="182" y="98" width="124" height="34" rx="9" fill="var(--theme-surface)" stroke="var(--tone-4)" strokeWidth="1.3" />
+          <text x="244" y="114" textAnchor="middle" fontSize="13" fontWeight="800" className="font-hanzi" fill="var(--tone-4)">
+            出去 (Ra kia)
+          </text>
+          <text x="244" y="127" textAnchor="middle" fontSize="9" fill="var(--theme-muted-ink)">
+            去 = Rời xa phía mình
+          </text>
+        </g>
+      );
+
+    case 'direction-up-down':
+      return (
+        <g>
+          {/* Stairs graphic */}
+          <path
+            d="M 112 126 L 112 102 L 144 102 L 144 78 L 176 78 L 176 54 L 208 54 L 208 28"
+            fill="none"
+            stroke="var(--theme-border-strong)"
+            strokeWidth="3.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+
+          {/* Up arrow */}
+          <path d="M 100 94 L 164 38" stroke="var(--theme-success)" strokeWidth="3.2" strokeLinecap="round" />
+          <polygon points="159,34 172,31 167,43" fill="var(--theme-success)" />
+
+          {/* Down arrow */}
+          <path d="M 216 62 L 154 118" stroke="var(--theme-accent)" strokeWidth="3.2" strokeLinecap="round" />
+          <polygon points="159,121 146,125 151,112" fill="var(--theme-accent)" />
+
+          {/* Up card */}
+          <rect x="12" y="16" width="96" height="58" rx="10" fill="var(--theme-success-soft)" stroke="var(--theme-success)" strokeWidth="1.4" />
+          <text x="60" y="38" textAnchor="middle" fontSize="14" fontWeight="800" className="font-hanzi" fill="var(--theme-success)">
+            上来 · 上去
+          </text>
+          <text x="60" y="55" textAnchor="middle" fontSize="9.5" fontWeight="700" fill="var(--theme-ink)">
+            Đi lên (tầng trên)
+          </text>
+
+          {/* Down card */}
+          <rect x="212" y="76" width="96" height="58" rx="10" fill="var(--theme-accent-soft)" stroke="var(--theme-accent)" strokeWidth="1.4" />
+          <text x="260" y="98" textAnchor="middle" fontSize="14" fontWeight="800" className="font-hanzi" fill="var(--theme-accent)">
+            下来 · 下去
+          </text>
+          <text x="260" y="115" textAnchor="middle" fontSize="9.5" fontWeight="700" fill="var(--theme-ink)">
+            Đi xuống (tầng dưới)
+          </text>
+        </g>
+      );
+
+    case 'sentence-ba-handle':
+      return (
+        <g>
+          <text x="160" y="22" textAnchor="middle" fontSize="11" fontWeight="800" fill="var(--theme-accent)">
+            Câu chữ 把: Đưa đồ vật lên trước để xử lý
+          </text>
+          {/* 3 blocks */}
+          <rect x="12" y="34" width="60" height="52" rx="10" fill="var(--theme-surface)" stroke="var(--tone-4)" strokeWidth="1.4" />
+          <text x="42" y="53" textAnchor="middle" fontSize="9.5" fontWeight="700" fill="var(--tone-4)">
+            Ai
+          </text>
+          <text x="42" y="75" textAnchor="middle" fontSize="18" className="font-hanzi" fill="var(--theme-ink)">
+            我
+          </text>
+
+          <rect x="82" y="34" width="94" height="52" rx="10" fill="var(--theme-accent-soft)" stroke="var(--theme-accent)" strokeWidth="1.6" />
+          <text x="129" y="53" textAnchor="middle" fontSize="9.5" fontWeight="800" fill="var(--theme-accent)">
+            把 + Đồ vật
+          </text>
+          <text x="129" y="75" textAnchor="middle" fontSize="18" className="font-hanzi" fill="var(--theme-ink)">
+            把书
+          </text>
+
+          <rect x="186" y="34" width="122" height="52" rx="10" fill="var(--theme-success-soft)" stroke="var(--theme-success)" strokeWidth="1.5" />
+          <text x="247" y="53" textAnchor="middle" fontSize="9.5" fontWeight="800" fill="var(--theme-success)">
+            Động từ + Kết quả
+          </text>
+          <text x="247" y="75" textAnchor="middle" fontSize="16" className="font-hanzi" fill="var(--theme-ink)">
+            放在桌上
+          </text>
+
+          {/* Bottom summary */}
+          <rect x="12" y="98" width="296" height="36" rx="10" fill="var(--theme-surface)" stroke="var(--theme-border)" strokeWidth="1.2" />
+          <text x="160" y="114" textAnchor="middle" fontSize="10.5" fontWeight="700" fill="var(--theme-ink)">
+            我把书放在桌上 (Tôi đặt sách lên bàn)
+          </text>
+          <text x="160" y="128" textAnchor="middle" fontSize="9.5" fill="var(--theme-muted-ink)">
+            Sau động từ luôn có kết quả hoặc vị trí cụ thể
+          </text>
+        </g>
+      );
+
+    case 'sentence-bei-passive':
+      return (
+        <g>
+          <text x="160" y="22" textAnchor="middle" fontSize="11" fontWeight="800" fill="var(--tone-4)">
+            Câu bị động với 被 (bị / được tác động)
+          </text>
+
+          <rect x="12" y="34" width="82" height="54" rx="10" fill="var(--theme-surface)" stroke="var(--tone-4)" strokeWidth="1.4" />
+          <text x="53" y="52" textAnchor="middle" fontSize="9.5" fontWeight="700" fill="var(--tone-4)">
+            Chịu tác động
+          </text>
+          <text x="53" y="75" textAnchor="middle" fontSize="16" className="font-hanzi" fill="var(--theme-ink)">
+            手机
+          </text>
+
+          <rect x="104" y="34" width="88" height="54" rx="10" fill="var(--theme-warning-soft)" stroke="var(--theme-warning)" strokeWidth="1.5" />
+          <text x="148" y="52" textAnchor="middle" fontSize="9.5" fontWeight="800" fill="var(--theme-warning)">
+            被 + Người làm
+          </text>
+          <text x="148" y="75" textAnchor="middle" fontSize="16" className="font-hanzi" fill="var(--theme-ink)">
+            被他
+          </text>
+
+          <rect x="202" y="34" width="106" height="54" rx="10" fill="var(--theme-accent-soft)" stroke="var(--theme-accent)" strokeWidth="1.4" />
+          <text x="255" y="52" textAnchor="middle" fontSize="9.5" fontWeight="800" fill="var(--theme-accent)">
+            Hành động + KQ
+          </text>
+          <text x="255" y="75" textAnchor="middle" fontSize="16" className="font-hanzi" fill="var(--theme-ink)">
+            拿走了
+          </text>
+
+          <rect x="12" y="100" width="296" height="34" rx="10" fill="var(--theme-surface)" stroke="var(--theme-border)" strokeWidth="1.2" />
+          <text x="160" y="121" textAnchor="middle" fontSize="10.5" fontWeight="700" fill="var(--theme-ink)">
+            手机被他拿走了 (Điện thoại bị anh ấy cầm đi rồi)
+          </text>
+        </g>
+      );
+
+    case 'compare-meiyou-yue':
+      return (
+        <g>
+          {/* Left: A 没有 B */}
+          <rect x="12" y="12" width="142" height="124" rx="12" fill="var(--theme-surface)" stroke="var(--tone-4)" strokeWidth="1.4" />
+          <text x="83" y="32" textAnchor="middle" fontSize="11" fontWeight="800" fill="var(--tone-4)">
+            A 没有 B (Không bằng)
+          </text>
+          {/* Bar comparison */}
+          <rect x="34" y="64" width="32" height="30" rx="5" fill="var(--theme-surface-subtle)" stroke="var(--tone-4)" />
+          <text x="50" y="83" textAnchor="middle" fontSize="11" fontWeight="700" fill="var(--theme-ink)">
+            A
+          </text>
+          <rect x="94" y="42" width="32" height="52" rx="5" fill="var(--theme-accent-soft)" stroke="var(--theme-accent)" />
+          <text x="110" y="72" textAnchor="middle" fontSize="11" fontWeight="700" fill="var(--theme-accent)">
+            B
+          </text>
+          <text x="83" y="114" textAnchor="middle" fontSize="11" className="font-hanzi" fill="var(--theme-ink)">
+            今天没有昨天冷
+          </text>
+          <text x="83" y="128" textAnchor="middle" fontSize="9" fill="var(--theme-muted-ink)">
+            Hôm nay không lạnh bằng
+          </text>
+
+          {/* Right: 越来越 */}
+          <rect x="166" y="12" width="142" height="124" rx="12" fill="var(--theme-success-soft)" stroke="var(--theme-success)" strokeWidth="1.5" />
+          <text x="237" y="32" textAnchor="middle" fontSize="11" fontWeight="800" fill="var(--theme-success)">
+            越来越 (Càng ngày càng)
+          </text>
+          {/* Rising bars */}
+          <rect x="188" y="76" width="22" height="18" rx="4" fill="var(--theme-surface)" stroke="var(--theme-success)" />
+          <rect x="222" y="60" width="22" height="34" rx="4" fill="var(--theme-surface)" stroke="var(--theme-success)" />
+          <rect x="256" y="42" width="22" height="52" rx="4" fill="var(--theme-success)" />
+          <text x="237" y="114" textAnchor="middle" fontSize="12" fontWeight="700" className="font-hanzi" fill="var(--theme-ink)">
+            汉语越来越好
+          </text>
+          <text x="237" y="128" textAnchor="middle" fontSize="9" fill="var(--theme-success)">
+            Càng lúc càng giỏi!
+          </text>
+        </g>
+      );
+
+    case 'focus-shi-de':
+      return (
+        <g>
+          <rect x="12" y="12" width="296" height="124" rx="12" fill="var(--theme-surface)" stroke="var(--theme-accent)" strokeWidth="1.4" />
+          <text x="160" y="32" textAnchor="middle" fontSize="11" fontWeight="800" fill="var(--theme-accent)">
+            Khung đèn pha 是 … 的 (Nhấn mạnh việc đã xảy ra)
+          </text>
+
+          {/* Frame */}
+          <rect x="24" y="46" width="44" height="44" rx="10" fill="var(--theme-accent)" />
+          <text x="46" y="74" textAnchor="middle" fontSize="22" className="font-hanzi" fill="var(--theme-accent-ink)">
+            是
+          </text>
+
+          <rect x="76" y="46" width="168" height="44" rx="10" fill="var(--theme-warning-soft)" stroke="var(--theme-warning)" strokeWidth="1.6" />
+          <text x="160" y="65" textAnchor="middle" fontSize="10.5" fontWeight="800" fill="var(--theme-warning)">
+            Khi nào · Ở đâu · Bằng gì
+          </text>
+          <text x="160" y="82" textAnchor="middle" fontSize="13.5" fontWeight="700" className="font-hanzi" fill="var(--theme-ink)">
+            坐飞机来 (Đi máy bay)
+          </text>
+
+          <rect x="252" y="46" width="44" height="44" rx="10" fill="var(--theme-accent)" />
+          <text x="274" y="74" textAnchor="middle" fontSize="22" className="font-hanzi" fill="var(--theme-accent-ink)">
+            的
+          </text>
+
+          <text x="160" y="114" textAnchor="middle" fontSize="11.5" fontWeight="700" className="font-hanzi" fill="var(--theme-ink)">
+            我是坐飞机来的
+          </text>
+          <text x="160" y="129" textAnchor="middle" fontSize="9.5" fill="var(--theme-muted-ink)">
+            Đặt phần muốn nhấn mạnh vào giữa 是 và 的
+          </text>
+        </g>
+      );
+
+    case 'duration-frequency':
+      return (
+        <g>
+          {/* Left: Duration clock */}
+          <rect x="12" y="12" width="142" height="124" rx="12" fill="var(--theme-surface)" stroke="var(--tone-4)" strokeWidth="1.4" />
+          <circle cx="83" cy="46" r="18" fill="var(--theme-surface-subtle)" stroke="var(--tone-4)" strokeWidth="2" />
+          <line x1="83" y1="46" x2="83" y2="35" stroke="var(--tone-4)" strokeWidth="2.2" strokeLinecap="round" />
+          <line x1="83" y1="46" x2="93" y2="49" stroke="var(--theme-accent)" strokeWidth="2.2" strokeLinecap="round" />
+          <text x="83" y="80" textAnchor="middle" fontSize="11" fontWeight="800" fill="var(--tone-4)">
+            Bao lâu? (Thời lượng)
+          </text>
+          <text x="83" y="102" textAnchor="middle" fontSize="14" fontWeight="700" className="font-hanzi" fill="var(--theme-ink)">
+            学了两个月
+          </text>
+          <text x="83" y="122" textAnchor="middle" fontSize="9.5" fill="var(--theme-muted-ink)">
+            Học được 2 tháng
+          </text>
+
+          {/* Right: Frequency */}
+          <rect x="166" y="12" width="142" height="124" rx="12" fill="var(--theme-surface)" stroke="var(--theme-accent)" strokeWidth="1.4" />
+          <g transform="translate(198, 28)">
+            {[1, 2, 3].map((n, i) => (
+              <g key={n} transform={`translate(${i * 28}, 0)`}>
+                <circle cx="11" cy="18" r="11" fill="var(--theme-accent-soft)" stroke="var(--theme-accent)" strokeWidth="1.5" />
+                <text x="11" y="22" textAnchor="middle" fontSize="11" fontWeight="800" fill="var(--theme-accent)">
+                  {n}
+                </text>
+              </g>
+            ))}
+          </g>
+          <text x="237" y="80" textAnchor="middle" fontSize="11" fontWeight="800" fill="var(--theme-accent)">
+            Mấy lần? (次 · 遍)
+          </text>
+          <text x="237" y="102" textAnchor="middle" fontSize="13.5" fontWeight="700" className="font-hanzi" fill="var(--theme-ink)">
+            去过三次 · 读一遍
+          </text>
+          <text x="237" y="122" textAnchor="middle" fontSize="9.5" fill="var(--theme-muted-ink)">
+            次 (số lần) · 遍 (trọn lượt)
+          </text>
+        </g>
+      );
+
+    case 'distance-li-cong':
+      return (
+        <g>
+          {/* Route bar */}
+          <rect x="12" y="12" width="296" height="124" rx="12" fill="var(--theme-surface)" stroke="var(--theme-border)" strokeWidth="1.3" />
+
+          {/* Pin A */}
+          <circle cx="52" cy="50" r="16" fill="var(--tone-4)" />
+          <text x="52" y="55" textAnchor="middle" fontSize="14" fontWeight="800" fill="var(--theme-accent-ink)">
+            A
+          </text>
+          <text x="52" y="80" textAnchor="middle" fontSize="10" fontWeight="700" fill="var(--theme-ink)">
+            我家 (Nhà)
+          </text>
+
+          {/* Dashed distance line */}
+          <line x1="74" y1="50" x2="244" y2="50" stroke="var(--theme-accent)" strokeWidth="2.8" strokeDasharray="6 4" />
+          <polygon points="242,44 252,50 242,56" fill="var(--theme-accent)" />
+          <rect x="116" y="34" width="88" height="28" rx="14" fill="var(--theme-accent-soft)" stroke="var(--theme-accent)" />
+          <text x="160" y="52" textAnchor="middle" fontSize="11.5" fontWeight="800" className="font-hanzi" fill="var(--theme-accent)">
+            离 · 从…到…
+          </text>
+
+          {/* Pin B */}
+          <circle cx="268" cy="50" r="16" fill="var(--theme-success)" />
+          <text x="268" y="55" textAnchor="middle" fontSize="14" fontWeight="800" fill="var(--theme-accent-ink)">
+            B
+          </text>
+          <text x="268" y="80" textAnchor="middle" fontSize="10" fontWeight="700" fill="var(--theme-ink)">
+            公司 (Công ty)
+          </text>
+
+          {/* 2 examples */}
+          <rect x="22" y="94" width="132" height="32" rx="8" fill="var(--theme-surface-subtle)" />
+          <text x="88" y="114" textAnchor="middle" fontSize="10.5" fontWeight="700" className="font-hanzi" fill="var(--theme-ink)">
+            我家离公司很近
+          </text>
+          <rect x="166" y="94" width="132" height="32" rx="8" fill="var(--theme-surface-subtle)" />
+          <text x="232" y="114" textAnchor="middle" fontSize="10.5" fontWeight="700" className="font-hanzi" fill="var(--theme-ink)">
+            从家到公司十分钟
+          </text>
+        </g>
+      );
+
+    case 'logic-if-notonly':
+      return (
+        <g>
+          {/* Row 1: 如果…就… */}
+          <rect x="12" y="12" width="296" height="58" rx="12" fill="var(--theme-surface)" stroke="var(--tone-4)" strokeWidth="1.4" />
+          <rect x="22" y="21" width="96" height="22" rx="6" fill="var(--theme-surface-subtle)" />
+          <text x="70" y="35.5" textAnchor="middle" fontSize="11" fontWeight="800" className="font-hanzi" fill="var(--tone-4)">
+            如果 … 就 …
+          </text>
+          <text x="128" y="35.5" fontSize="10.5" fontWeight="700" fill="var(--theme-ink)">
+            Nếu … thì … (Điều kiện)
+          </text>
+          <text x="24" y="59" fontSize="11" className="font-hanzi" fill="var(--theme-muted-ink)">
+            如果下雨，我就在家。 (Nếu mưa, tôi ở nhà)
+          </text>
+
+          {/* Row 2: 不但…而且… */}
+          <rect x="12" y="78" width="296" height="58" rx="12" fill="var(--theme-success-soft)" stroke="var(--theme-success)" strokeWidth="1.4" />
+          <rect x="22" y="87" width="96" height="22" rx="6" fill="var(--theme-surface)" />
+          <text x="70" y="101.5" textAnchor="middle" fontSize="11" fontWeight="800" className="font-hanzi" fill="var(--theme-success)">
+            不但 … 而且 …
+          </text>
+          <text x="128" y="101.5" fontSize="10.5" fontWeight="700" fill="var(--theme-ink)">
+            Không những … mà còn …
+          </text>
+          <text x="24" y="125" fontSize="11" className="font-hanzi" fill="var(--theme-ink)">
+            不但便宜，而且很好吃! (Vừa rẻ vừa ngon!)
+          </text>
+        </g>
+      );
+
+    case 'dialogue-shop-food':
+      return (
+        <g>
+          {/* Guest speech bubble */}
+          <rect x="14" y="14" width="214" height="54" rx="14" fill="var(--theme-accent-soft)" stroke="var(--theme-accent)" strokeWidth="1.4" />
+          <text x="28" y="34" fontSize="9.5" fontWeight="800" fill="var(--theme-accent)">
+            Bạn gọi món:
+          </text>
+          <text x="28" y="55" fontSize="14.5" fontWeight="700" className="font-hanzi" fill="var(--theme-ink)">
+            服务员，我要一碗面!
+          </text>
+
+          {/* Staff reply bubble */}
+          <rect x="84" y="80" width="222" height="54" rx="14" fill="var(--theme-surface)" stroke="var(--theme-success)" strokeWidth="1.4" />
+          <text x="98" y="100" fontSize="9.5" fontWeight="800" fill="var(--theme-success)">
+            Chủ quán đáp:
+          </text>
+          <text x="98" y="121" fontSize="14" fontWeight="700" className="font-hanzi" fill="var(--theme-ink)">
+            好的，请稍等! 一共三十块。
+          </text>
+        </g>
+      );
+
+    case 'dialogue-travel-help':
+      return (
+        <g>
+          {/* Question bubble */}
+          <rect x="14" y="14" width="224" height="54" rx="14" fill="var(--theme-surface)" stroke="var(--tone-4)" strokeWidth="1.4" />
+          <text x="28" y="34" fontSize="9.5" fontWeight="800" fill="var(--tone-4)">
+            Hỏi đường lịch sự:
+          </text>
+          <text x="28" y="55" fontSize="14" fontWeight="700" className="font-hanzi" fill="var(--theme-ink)">
+            请问，地铁站怎么走？
+          </text>
+
+          {/* Answer bubble */}
+          <rect x="76" y="80" width="230" height="54" rx="14" fill="var(--theme-success-soft)" stroke="var(--theme-success)" strokeWidth="1.4" />
+          <text x="90" y="100" fontSize="9.5" fontWeight="800" fill="var(--theme-success)">
+            Chỉ đường rõ ràng:
+          </text>
+          <text x="90" y="121" fontSize="14" fontWeight="700" className="font-hanzi" fill="var(--theme-ink)">
+            一直往前走，再往左拐。
+          </text>
+        </g>
+      );
+
+    case 'milestone-trophy':
+      return (
+        <g>
+          {/* Soft celebration ring */}
+          <circle cx="160" cy="70" r="56" fill="var(--theme-accent-soft)" />
+          {/* Decorative stars (clean geometric SVG) */}
+          <polygon points="74,40 77,48 85,48 79,53 81,61 74,56 67,61 69,53 63,48 71,48" fill="var(--theme-warning)" />
+          <polygon points="246,36 249,44 257,44 251,49 253,57 246,52 239,57 241,49 235,44 243,44" fill="var(--theme-warning)" />
+          <circle cx="88" cy="102" r="4" fill="var(--theme-success)" />
+          <circle cx="234" cy="98" r="4.5" fill="var(--theme-accent)" />
+
+          {/* Trophy cup */}
+          <path d="M 134 36 L 186 36 L 182 72 Q 180 90 160 92 Q 140 90 138 72 Z" fill="var(--theme-warning)" stroke="var(--theme-accent)" strokeWidth="2.2" strokeLinejoin="round" />
+          {/* Trophy handles */}
+          <path d="M 135 44 C 118 44, 118 70, 138 70" fill="none" stroke="var(--theme-accent)" strokeWidth="2.6" strokeLinecap="round" />
+          <path d="M 185 44 C 202 44, 202 70, 182 70" fill="none" stroke="var(--theme-accent)" strokeWidth="2.6" strokeLinecap="round" />
+          {/* Stem & base */}
+          <rect x="154" y="92" width="12" height="16" fill="var(--theme-accent)" />
+          <rect x="136" y="108" width="48" height="12" rx="5" fill="var(--theme-accent)" />
+          <text x="160" y="69" textAnchor="middle" fontSize="22" fontWeight="800" className="font-hanzi" fill="var(--theme-accent-ink)">
+            棒
+          </text>
+          <text x="160" y="138" textAnchor="middle" fontSize="11" fontWeight="800" fill="var(--theme-accent)">
+            Tiến bộ tuyệt vời!
+          </text>
+        </g>
+      );
+
+    default: {
+      const _neverCheck: never = id as never;
+      return _neverCheck;
+    }
+  }
+}
+
+export const CardIllustrationSvg: React.FC<CardIllustrationSvgProps> = ({
+  id,
+  compact = false,
+  onSpeak,
+  className = '',
+}) => {
+  const month1Node = renderMonth1Svg(id, onSpeak);
+  const body = month1Node !== null ? month1Node : renderMonth2Svg(id);
+
+  return (
+    <div
+      className={`w-full rounded-2xl border overflow-hidden ${className}`}
+      style={{
+        backgroundColor: 'var(--theme-surface-subtle)',
+        borderColor: 'var(--theme-border)',
+      }}
+    >
+      <svg
+        viewBox="0 0 320 148"
+        className={`w-full h-auto block select-none ${
+          compact
+            ? 'max-h-[104px] [@media(min-height:701px)]:max-h-[136px]'
+            : 'max-h-[134px] [@media(min-height:701px)]:max-h-[148px]'
+        }`}
+        role="img"
+        aria-label={ILLUSTRATION_LABELS[id]}
+      >
+        {body}
+      </svg>
+    </div>
+  );
+};

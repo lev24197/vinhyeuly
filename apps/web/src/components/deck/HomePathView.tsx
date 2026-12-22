@@ -1,0 +1,477 @@
+import React, { useEffect, useMemo, useState } from 'react';
+import {
+  ArrowRight,
+  BookOpen,
+  CheckCircle2,
+  ChevronRight,
+  Clock,
+  Flame,
+  RefreshCw,
+  Sparkles,
+} from 'lucide-react';
+import type { Deck60Progress } from '@mandarin-studio/shared/deck60';
+
+export interface HomePathDayItem {
+  day: number;
+  month: 1 | 2;
+  week: number;
+  title: string;
+  subtitle: string;
+  minutes: number;
+  tag: string;
+}
+
+export interface HomePathMistakeItem {
+  tag: string;
+  label: string;
+  count: number;
+}
+
+export interface HomePathViewProps {
+  /** Logged-in user name (falls back to "Chào bạn!") */
+  userName?: string | null;
+  /** User's 60-day progress */
+  progress: Deck60Progress;
+  /** All 60 day entries (accepts DayDeck[] directly) */
+  days: readonly HomePathDayItem[];
+  /** Optional top mistakes for the 2-minute quick review card */
+  topMistakes?: readonly HomePathMistakeItem[];
+  /** Open the tap-card lesson player for a specific day (1..60) */
+  onOpenDay: (day: number) => void;
+  /** Open the 2-minute quick review deck for frequent mistakes */
+  onOpenMistakeReview?: () => void;
+}
+
+const WEEK_TITLES: Record<number, string> = {
+  1: 'Tuần 1 · Âm thanh & Nét cơ bản',
+  2: 'Tuần 2 · Đổi dấu & Mẫu câu đầu tiên',
+  3: 'Tuần 3 · Câu hỏi, Thời gian & Địa điểm',
+  4: 'Tuần 4 · Nói tự nhiên & Hội thoại Tháng 1',
+  5: 'Tuần 5 · Trạng thái, Kết quả & Khả năng',
+  6: 'Tuần 6 · Hướng di chuyển, Câu 把 & Bị động',
+  7: 'Tuần 7 · So sánh, Nhấn mạnh & Khoảng cách',
+  8: 'Tuần 8 · Câu ghép đời sống & Tốt nghiệp',
+};
+
+export const HomePathView: React.FC<HomePathViewProps> = ({
+  userName,
+  progress,
+  days,
+  topMistakes = [],
+  onOpenDay,
+  onOpenMistakeReview,
+}) => {
+  const safeCurrentDay = Math.max(1, Math.min(60, progress.currentDay || 1));
+  const [selectedMonth, setSelectedMonth] = useState<1 | 2>(() => (safeCurrentDay > 30 ? 2 : 1));
+
+  // Keep selected month in sync when currentDay advances across the Month 1 -> Month 2 boundary
+  useEffect(() => {
+    setSelectedMonth(safeCurrentDay > 30 ? 2 : 1);
+  }, [safeCurrentDay]);
+
+  const completedSet = useMemo(() => new Set(progress.completedDays), [progress.completedDays]);
+  const completedCount = completedSet.size;
+  const totalDays = days.length || 60;
+  const overallPercent = Math.min(100, Math.round((completedCount / totalDays) * 100));
+
+  const todayDeck = useMemo(
+    () => days.find((d) => d.day === safeCurrentDay) ?? days[0],
+    [days, safeCurrentDay]
+  );
+  const isTodayCompleted = todayDeck ? completedSet.has(todayDeck.day) : false;
+
+  const monthDays = useMemo(
+    () => days.filter((d) => d.month === selectedMonth).sort((a, b) => a.day - b.day),
+    [days, selectedMonth]
+  );
+
+  const monthCompletedCount = useMemo(
+    () => monthDays.filter((d) => completedSet.has(d.day)).length,
+    [monthDays, completedSet]
+  );
+
+  const weekGroups = useMemo(() => {
+    const map = new Map<number, HomePathDayItem[]>();
+    for (const d of monthDays) {
+      const existing = map.get(d.week);
+      if (existing) existing.push(d);
+      else map.set(d.week, [d]);
+    }
+    return Array.from(map.entries()).sort((a, b) => a[0] - b[0]);
+  }, [monthDays]);
+
+  const greetingName = userName?.trim();
+
+  return (
+    <div className="w-full flex flex-col gap-4 px-4 pt-4 pb-6">
+      {/* Warm Greeting & Simple Progress Header */}
+      <header className="flex flex-col gap-2">
+        <div className="flex items-center justify-between gap-2">
+          <h1 className="text-[24px] font-extrabold leading-tight tracking-tight">
+            {greetingName ? `Chào ${greetingName}!` : 'Chào bạn!'}
+          </h1>
+          {progress.streakDays > 0 && (
+            <span
+              className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-extrabold shrink-0"
+              style={{
+                backgroundColor: 'var(--theme-warning-soft)',
+                color: 'var(--theme-warning)',
+              }}
+            >
+              <Flame className="w-3.5 h-3.5" />
+              <span className="tabular-nums">{progress.streakDays} ngày</span>
+            </span>
+          )}
+        </div>
+
+        <p className="text-[14px] font-medium" style={{ color: 'var(--theme-muted-ink)' }}>
+          Đã học{' '}
+          <span className="font-bold tabular-nums" style={{ color: 'var(--theme-ink)' }}>
+            {completedCount} / {totalDays} ngày
+          </span>{' '}
+          ·{' '}
+          <span className="font-bold tabular-nums" style={{ color: 'var(--theme-ink)' }}>
+            {progress.streakDays} ngày liên tiếp
+          </span>
+        </p>
+
+        {/* Clean Slim Overall Progress Bar */}
+        <div
+          className="h-2 w-full rounded-full overflow-hidden"
+          style={{ backgroundColor: 'var(--theme-surface-subtle)' }}
+          role="progressbar"
+          aria-valuenow={overallPercent}
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-label="Tiến độ 60 ngày học tiếng Trung"
+        >
+          <div
+            className="h-full rounded-full transition-[width] duration-300"
+            style={{
+              width: `${Math.max(overallPercent, completedCount > 0 ? 4 : 0)}%`,
+              backgroundColor: 'var(--theme-accent)',
+            }}
+          />
+        </div>
+      </header>
+
+      {/* 1 Giant Hero Card: Today's Lesson */}
+      {todayDeck && (
+        <section
+          aria-label="Bài học hôm nay"
+          className="rounded-[24px] border p-5 flex flex-col gap-3.5"
+          style={{
+            backgroundColor: 'var(--theme-surface)',
+            borderColor: 'var(--theme-border)',
+            boxShadow: 'var(--theme-shadow-md)',
+          }}
+        >
+          <div className="flex items-center justify-between gap-2">
+            <span
+              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold"
+              style={{
+                backgroundColor: 'var(--theme-accent-soft)',
+                color: 'var(--theme-accent)',
+              }}
+            >
+              <Sparkles className="w-3.5 h-3.5" />
+              <span>Bài học hôm nay · Ngày {todayDeck.day}</span>
+            </span>
+
+            <span
+              className="text-xs font-semibold px-2.5 py-1 rounded-full"
+              style={{
+                backgroundColor: 'var(--theme-surface-subtle)',
+                color: 'var(--theme-muted-ink)',
+              }}
+            >
+              {todayDeck.tag}
+            </span>
+          </div>
+
+          <div>
+            <h2 className="text-[21px] font-extrabold leading-snug">{todayDeck.title}</h2>
+            <p className="text-[14.5px] leading-snug mt-1" style={{ color: 'var(--theme-muted-ink)' }}>
+              {todayDeck.subtitle}
+            </p>
+          </div>
+
+          <div
+            className="flex items-center gap-3 text-[13.5px] font-semibold"
+            style={{ color: 'var(--theme-muted-ink)' }}
+          >
+            <span className="inline-flex items-center gap-1.5">
+              <Clock className="w-4 h-4" style={{ color: 'var(--theme-accent)' }} />
+              <span>~{todayDeck.minutes} phút</span>
+            </span>
+            <span aria-hidden="true">·</span>
+            <span className="inline-flex items-center gap-1.5">
+              <BookOpen className="w-4 h-4" style={{ color: 'var(--theme-accent)' }} />
+              <span>Lý thuyết + Thực hành</span>
+            </span>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => onOpenDay(todayDeck.day)}
+            className="min-h-[54px] w-full rounded-2xl text-[16px] font-bold inline-flex items-center justify-center gap-2 transition-transform active:scale-[0.98] cursor-pointer"
+            style={{
+              backgroundColor: 'var(--theme-accent)',
+              color: 'var(--theme-accent-ink)',
+            }}
+          >
+            <span>
+              {isTodayCompleted
+                ? `Học lại Ngày ${todayDeck.day}`
+                : `Bắt đầu học Ngày ${todayDeck.day}`}
+            </span>
+            <ArrowRight className="w-5 h-5" />
+          </button>
+        </section>
+      )}
+
+      {/* Optional Friendly Mistake Review Card (only when user has recorded mistakes) */}
+      {topMistakes.length > 0 && onOpenMistakeReview && (
+        <section
+          aria-label="Ôn nhanh chỗ bạn hay nhầm"
+          className="rounded-[22px] border p-4 flex flex-col gap-3"
+          style={{
+            backgroundColor: 'var(--theme-warning-soft)',
+            borderColor: 'var(--theme-warning)',
+          }}
+        >
+          <div className="flex items-start gap-2.5">
+            <div
+              className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0"
+              style={{
+                backgroundColor: 'var(--theme-surface)',
+                color: 'var(--theme-warning)',
+              }}
+            >
+              <RefreshCw className="w-4 h-4" />
+            </div>
+            <div className="min-w-0">
+              <h2 className="text-[15.5px] font-extrabold leading-snug">
+                Ôn nhanh chỗ bạn hay nhầm (2 phút)
+              </h2>
+              <div className="flex flex-wrap gap-1.5 mt-1.5">
+                {topMistakes.slice(0, 3).map((item) => (
+                  <span
+                    key={item.tag}
+                    className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold"
+                    style={{
+                      backgroundColor: 'var(--theme-surface)',
+                      color: 'var(--theme-ink)',
+                    }}
+                  >
+                    {item.label}
+                  </span>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={onOpenMistakeReview}
+            className="min-h-[48px] w-full rounded-xl border text-[15px] font-bold inline-flex items-center justify-center gap-1.5 transition-transform active:scale-[0.98] cursor-pointer"
+            style={{
+              backgroundColor: 'var(--theme-surface)',
+              borderColor: 'var(--theme-warning)',
+              color: 'var(--theme-ink)',
+            }}
+          >
+            <span>Ôn ngay</span>
+            <ArrowRight className="w-4 h-4" />
+          </button>
+        </section>
+      )}
+
+      {/* Clean Month 1 / Month 2 Segmented Switch */}
+      <section aria-label="Lộ trình 60 ngày" className="flex flex-col gap-3 pt-1">
+        <div
+          role="tablist"
+          aria-label="Chọn tháng học"
+          className="grid grid-cols-2 p-1 rounded-2xl border gap-1"
+          style={{
+            backgroundColor: 'var(--theme-surface-subtle)',
+            borderColor: 'var(--theme-border)',
+          }}
+        >
+          {([1, 2] as const).map((month) => {
+            const active = selectedMonth === month;
+            return (
+              <button
+                key={month}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => setSelectedMonth(month)}
+                className="min-h-[46px] rounded-xl px-2 text-[14px] font-bold whitespace-nowrap transition-colors cursor-pointer"
+                style={
+                  active
+                    ? {
+                        backgroundColor: 'var(--theme-surface)',
+                        color: 'var(--theme-accent)',
+                        boxShadow: 'var(--theme-shadow-sm)',
+                      }
+                    : {
+                        backgroundColor: 'transparent',
+                        color: 'var(--theme-muted-ink)',
+                      }
+                }
+              >
+                {month === 1 ? 'Tháng 1 · 1–30' : 'Tháng 2 · 31–60'}
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="flex items-center justify-between px-1">
+          <span className="text-xs font-bold" style={{ color: 'var(--theme-muted-ink)' }}>
+            Chạm vào bất kỳ ngày nào để mở bài
+          </span>
+          <span className="text-xs font-bold tabular-nums" style={{ color: 'var(--theme-accent)' }}>
+            Xong {monthCompletedCount}/{monthDays.length} ngày
+          </span>
+        </div>
+
+        {/* Scrollable Tap-Friendly Day List grouped cleanly by Week */}
+        <div className="flex flex-col gap-4">
+          {weekGroups.map(([weekNum, weekDays]) => (
+            <div key={weekNum} className="flex flex-col gap-2">
+              <h3
+                className="text-xs font-extrabold uppercase tracking-wide px-1"
+                style={{ color: 'var(--theme-muted-ink)' }}
+              >
+                {WEEK_TITLES[weekNum] ?? `Tuần ${weekNum}`}
+              </h3>
+
+              <div className="flex flex-col gap-2.5">
+                {weekDays.map((d) => {
+                  const done = completedSet.has(d.day);
+                  const isCurrent = d.day === safeCurrentDay;
+                  const bestScore = progress.dayBestScores[d.day];
+
+                  return (
+                    <button
+                      key={d.day}
+                      type="button"
+                      onClick={() => onOpenDay(d.day)}
+                      className="min-h-[76px] w-full rounded-2xl border p-3.5 text-left flex items-center gap-3 transition-transform active:scale-[0.985] cursor-pointer"
+                      style={{
+                        backgroundColor: 'var(--theme-surface)',
+                        borderColor: isCurrent
+                          ? 'var(--theme-accent)'
+                          : done
+                            ? 'var(--theme-success)'
+                            : 'var(--theme-border)',
+                        borderWidth: isCurrent ? '2px' : '1px',
+                        boxShadow: 'var(--theme-shadow-sm)',
+                      }}
+                    >
+                      {/* Day number circle */}
+                      <div
+                        className="w-12 h-12 rounded-2xl flex flex-col items-center justify-center shrink-0"
+                        style={{
+                          backgroundColor: done
+                            ? 'var(--theme-success-soft)'
+                            : isCurrent
+                              ? 'var(--theme-accent)'
+                              : 'var(--theme-surface-subtle)',
+                          color: done
+                            ? 'var(--theme-success)'
+                            : isCurrent
+                              ? 'var(--theme-accent-ink)'
+                              : 'var(--theme-ink)',
+                        }}
+                      >
+                        {done ? (
+                          <CheckCircle2 className="w-6 h-6" />
+                        ) : (
+                          <>
+                            <span className="text-[10.5px] font-bold leading-none">
+                              Ngày
+                            </span>
+                            <span className="text-[17px] font-extrabold leading-tight tabular-nums">
+                              {d.day}
+                            </span>
+                          </>
+                        )}
+                      </div>
+
+                      {/* Title & Subline */}
+                      <div className="flex-1 min-w-0">
+                        <div className="text-[15px] font-bold leading-snug line-clamp-2">
+                          {done && (
+                            <span
+                              className="text-xs font-extrabold tabular-nums mr-1"
+                              style={{ color: 'var(--theme-success)' }}
+                            >
+                              Ngày {d.day} ·
+                            </span>
+                          )}
+                          <span>{d.title}</span>
+                        </div>
+
+                        <div
+                          className="text-[12.5px] font-medium mt-0.5 flex items-center gap-x-1.5 gap-y-0.5 flex-wrap"
+                          style={{ color: 'var(--theme-muted-ink)' }}
+                        >
+                          <span>Lý thuyết &amp; Thực hành</span>
+                          <span aria-hidden="true">·</span>
+                          <span className="whitespace-nowrap">~{d.minutes} phút</span>
+                          {done && typeof bestScore === 'number' && (
+                            <>
+                              <span aria-hidden="true">·</span>
+                              <span
+                                className="font-bold tabular-nums"
+                                style={{ color: 'var(--theme-success)' }}
+                              >
+                                {bestScore}%
+                              </span>
+                            </>
+                          )}
+                        </div>
+                      </div>
+
+                      {/* Status indicator */}
+                      <div className="shrink-0 flex items-center">
+                        {done ? (
+                          <span
+                            className="px-2.5 py-1 rounded-full text-[11px] font-extrabold"
+                            style={{
+                              backgroundColor: 'var(--theme-success-soft)',
+                              color: 'var(--theme-success)',
+                            }}
+                          >
+                            Xong
+                          </span>
+                        ) : isCurrent ? (
+                          <span
+                            className="px-2.5 py-1 rounded-full text-[11px] font-extrabold"
+                            style={{
+                              backgroundColor: 'var(--theme-accent-soft)',
+                              color: 'var(--theme-accent)',
+                            }}
+                          >
+                            Hôm nay
+                          </span>
+                        ) : (
+                          <ChevronRight
+                            className="w-5 h-5"
+                            style={{ color: 'var(--theme-muted-ink)' }}
+                          />
+                        )}
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+    </div>
+  );
+};

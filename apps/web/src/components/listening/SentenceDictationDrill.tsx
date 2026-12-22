@@ -133,7 +133,7 @@ export const SentenceDictationDrill: React.FC<SentenceDictationDrillProps> = ({
                   setLevel(lv);
                   setIdx(0);
                 }}
-                className="studio-press rounded-lg border px-2.5 py-1 text-xs font-semibold cursor-pointer"
+                className="studio-press min-h-[42px] rounded-xl border px-3 py-2 text-xs font-semibold cursor-pointer"
                 style={{
                   backgroundColor: active ? 'var(--theme-accent)' : 'var(--theme-surface-subtle)',
                   borderColor: active ? 'var(--theme-accent)' : 'var(--theme-border)',
@@ -254,7 +254,7 @@ export const SentenceDictationDrill: React.FC<SentenceDictationDrillProps> = ({
                       type="button"
                       disabled={checked}
                       onClick={() => setSlotTone(sIdx, t)}
-                      className="studio-press rounded-lg border py-1.5 text-xs font-bold cursor-pointer"
+                      className="studio-press min-h-[42px] rounded-lg border py-2 text-xs font-bold cursor-pointer"
                       style={{
                         backgroundColor: active ? 'var(--theme-accent)' : 'var(--theme-surface)',
                         borderColor: active ? 'var(--theme-accent)' : 'var(--theme-border)',

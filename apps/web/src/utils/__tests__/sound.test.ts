@@ -109,5 +109,14 @@ describe('Study SoundManager (WebAudio SFX, Tone Cues & Recording Suspension)', 
     setHapticsEnabled(false);
     triggerHaptic('success');
     expect(vibrateMock).not.toHaveBeenCalled();
+
+    // Never call navigator.vibrate when Chrome userActivation is inactive
+    setHapticsEnabled(true);
+    vi.stubGlobal('navigator', {
+      vibrate: vibrateMock,
+      userActivation: { isActive: false },
+    });
+    triggerHaptic('light');
+    expect(vibrateMock).not.toHaveBeenCalled();
   });
 });

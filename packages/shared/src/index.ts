@@ -6,4 +6,5 @@ export * from './dialogue/index.js';
 export * from './progress/index.js';
 export * from './analytics/index.js';
 export * from './roadmap30/index.js';
+export * from './deck60/index.js';
 export * from './resources/index.js';

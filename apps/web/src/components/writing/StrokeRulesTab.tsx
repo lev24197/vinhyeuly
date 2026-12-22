@@ -48,7 +48,7 @@ export const StrokeRulesTab: React.FC<StrokeRulesTabProps> = ({ onPracticeChar }
       <div className="space-y-3">
         <div>
           <h3 className="text-base sm:text-lg font-bold" style={{ color: 'var(--theme-ink)' }}>
-            7 Quy Tắc Bút Thuận Cốt Lõi (笔顺规则)
+            7 Quy Tắc Thứ Tự Viết Nét
           </h3>
           <p className="text-xs sm:text-sm mt-0.5" style={{ color: 'var(--theme-muted-ink)' }}>
             Nắm vững 7 quy tắc này là bạn có thể đoán đúng thứ tự nét của hơn 90% chữ Hán. Chạm vào chữ mẫu để xem hoạt ảnh & viết thử!
@@ -111,7 +111,7 @@ export const StrokeRulesTab: React.FC<StrokeRulesTabProps> = ({ onPracticeChar }
                       key={ch}
                       type="button"
                       onClick={() => onPracticeChar(ch)}
-                      className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl border text-xs font-semibold transition-colors cursor-pointer"
+                      className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-1.5 rounded-xl border text-xs font-semibold transition-colors cursor-pointer"
                       style={{
                         backgroundColor: 'var(--theme-surface-subtle)',
                         borderColor: 'var(--theme-border)',
@@ -150,7 +150,7 @@ export const StrokeRulesTab: React.FC<StrokeRulesTabProps> = ({ onPracticeChar }
           <button
             type="button"
             onClick={handleRestartQuiz}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-semibold cursor-pointer"
+            className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-xl border text-xs font-semibold cursor-pointer"
             style={{
               backgroundColor: 'var(--theme-surface-subtle)',
               borderColor: 'var(--theme-border)',
@@ -203,7 +203,7 @@ export const StrokeRulesTab: React.FC<StrokeRulesTabProps> = ({ onPracticeChar }
                     type="button"
                     onClick={() => handleChooseOption(idx)}
                     disabled={selectedOption !== null}
-                    className="studio-press w-full text-left px-3.5 py-2.5 rounded-xl border text-xs sm:text-sm font-medium flex items-center justify-between gap-2 cursor-pointer disabled:cursor-default"
+                    className="studio-press w-full min-h-[44px] text-left px-3.5 py-2.5 rounded-xl border text-xs sm:text-sm font-medium flex items-center justify-between gap-2 cursor-pointer disabled:cursor-default"
                     style={{ backgroundColor: bg, borderColor, color: 'var(--theme-ink)' }}
                   >
                     <span>{opt}</span>

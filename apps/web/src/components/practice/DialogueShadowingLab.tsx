@@ -275,7 +275,7 @@ export function DialogueShadowingLab({
             {(
               [
                 { id: 'listen' as const, label: 'Nghe & Phân tích' },
-                { id: 'roleplay' as const, label: 'Đóng vai A/B Shadowing' },
+                { id: 'roleplay' as const, label: 'Đóng vai hội thoại A/B' },
                 { id: 'hanziOnly' as const, label: 'Ẩn Pinyin đọc Chữ Hán' },
               ] as const
             ).map((m) => (
@@ -526,7 +526,7 @@ export function DialogueShadowingLab({
                         ? 'Đang lắng nghe...'
                         : checkState
                           ? 'Nói lại lượt này'
-                          : 'Nói & Chấm Shadowing'}
+                          : 'Nói & Chấm Phát Âm'}
                     </button>
                     {checkState && (
                       <span

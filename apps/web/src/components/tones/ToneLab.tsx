@@ -54,13 +54,13 @@ const PRACTICE_SYLLABLES = ['ma', 'ba', 'da', 'shi', 'zhi', 'ju', 'lü', 'hao', 
 
 const TONE_META: Record<
   MandarinTone,
-  { name: string; chaoLabel: string; hintVi: string }
+  { name: string; contourLabel: string; shortLabel: string; hintVi: string }
 > = {
-  1: { name: 'Thanh 1', chaoLabel: '55 Cao phẳng', hintVi: 'Giữ giọng cao đều, phẳng như hát một nốt kéo dài.' },
-  2: { name: 'Thanh 2', chaoLabel: '35 Đi lên', hintVi: 'Bắt đầu tầm giữa rồi kéo vút lên cao như hỏi "hả?".' },
-  3: { name: 'Thanh 3', chaoLabel: '214 Trầm uốn', hintVi: 'Hạ thật trầm xuống đáy (mức 1) rồi mới nhấc nhẹ lên.' },
-  4: { name: 'Thanh 4', chaoLabel: '51 Rơi mạnh', hintVi: 'Bắt đầu thật cao rồi chém dứt khoát rơi xuống đáy.' },
-  5: { name: 'Thanh nhẹ', chaoLabel: 'Ngắn nhẹ', hintVi: 'Đọc thật ngắn, thả lỏng, không nhấn cao độ.' },
+  1: { name: 'Thanh 1', contourLabel: 'Nghe ngang cao', shortLabel: 'Ngang cao', hintVi: 'Giữ giọng cao đều, phẳng như hát một nốt kéo dài.' },
+  2: { name: 'Thanh 2', contourLabel: 'Đi lên', shortLabel: 'Đi lên', hintVi: 'Bắt đầu tầm giữa rồi kéo vút lên cao như hỏi "hả?".' },
+  3: { name: 'Thanh 3', contourLabel: 'Xuống rồi lên', shortLabel: 'Xuống-lên', hintVi: 'Hạ thật trầm xuống đáy rồi mới nhấc nhẹ lên.' },
+  4: { name: 'Thanh 4', contourLabel: 'Dứt mạnh xuống', shortLabel: 'Rơi mạnh', hintVi: 'Bắt đầu thật cao rồi hạ dứt khoát rơi xuống đáy.' },
+  5: { name: 'Thanh nhẹ', contourLabel: 'Ngắn nhẹ', shortLabel: 'Nhẹ', hintVi: 'Đọc thật ngắn, thả lỏng, không nhấn giọng.' },
 };
 
 export const ToneLab: React.FC<ToneLabProps> = ({
@@ -285,8 +285,8 @@ export const ToneLab: React.FC<ToneLabProps> = ({
             </div>
             <p className="text-xs" style={{ color: 'var(--theme-muted-ink)' }}>
               {baseline.calibrated
-                ? `Đã hiệu chuẩn: Nền giọng ${Math.round(baseline.fBaseHz)} Hz • Bước Chao ${baseline.deltaSt} bán cung`
-                : 'Chưa hiệu chuẩn — bấm nút bên cạnh rồi đọc tự nhiên "mā má mǎ mà" trong 2–3 giây để chấm cao độ chính xác nhất.'}
+                ? `Đã nhận diện xong dải giọng của bạn (mức nền ${Math.round(baseline.fBaseHz)} Hz)`
+                : 'Chưa chỉnh theo giọng bạn — bấm nút bên cạnh rồi đọc tự nhiên "mā má mǎ mà" trong 2–3 giây để chấm độ cao chính xác nhất.'}
             </p>
           </div>
         </div>
@@ -295,7 +295,7 @@ export const ToneLab: React.FC<ToneLabProps> = ({
           <button
             type="button"
             onClick={() => void handleToggleCalibrate()}
-            className="studio-press inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-bold cursor-pointer"
+            className="studio-press min-h-[42px] inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold cursor-pointer"
             style={{
               backgroundColor: isCalibrating ? 'var(--theme-seal-bg)' : 'var(--theme-accent)',
               color: isCalibrating ? 'var(--theme-seal-ink)' : 'var(--theme-accent-ink)',
@@ -310,7 +310,7 @@ export const ToneLab: React.FC<ToneLabProps> = ({
               type="button"
               onClick={() => setBaseline(resetSpeakerBaseline())}
               aria-label="Đặt lại hiệu chuẩn giọng"
-              className="rounded-xl border p-2"
+              className="min-w-[42px] min-h-[42px] flex items-center justify-center rounded-xl border cursor-pointer"
               style={{
                 borderColor: 'var(--theme-border)',
                 color: 'var(--theme-muted-ink)',
@@ -337,16 +337,16 @@ export const ToneLab: React.FC<ToneLabProps> = ({
                   setResult(null);
                   setLivePoints([]);
                 }}
-                className="studio-press rounded-xl border px-1.5 py-2 text-center cursor-pointer"
+                className="studio-press min-h-[48px] rounded-xl border px-1.5 py-2 text-center cursor-pointer"
                 style={{
                   backgroundColor: active ? 'var(--theme-accent)' : 'var(--theme-surface-subtle)',
                   borderColor: active ? 'var(--theme-accent)' : 'var(--theme-border)',
                   color: active ? 'var(--theme-accent-ink)' : 'var(--theme-ink)',
                 }}
               >
-                <div className="text-xs font-bold sm:text-sm">T{t}</div>
-                <div className="truncate text-[10px] opacity-85">
-                  {t === 1 ? '55' : t === 2 ? '35' : t === 3 ? '214' : t === 4 ? '51' : 'Nhẹ'}
+                <div className="text-xs font-bold sm:text-sm">Dấu {t === 5 ? 'nhẹ' : t}</div>
+                <div className="truncate text-[10px]">
+                  {TONE_META[t].shortLabel}
                 </div>
               </button>
             );
@@ -368,7 +368,7 @@ export const ToneLab: React.FC<ToneLabProps> = ({
                   setSyllable(syl);
                   setResult(null);
                 }}
-                className="rounded-lg border px-2.5 py-1 text-xs font-semibold"
+                className="min-h-[44px] min-w-[44px] rounded-xl border px-3 py-1.5 text-xs font-semibold cursor-pointer"
                 style={{
                   backgroundColor: active ? 'var(--theme-accent-soft)' : 'var(--theme-surface-subtle)',
                   borderColor: active ? 'var(--theme-accent)' : 'var(--theme-border)',
@@ -398,7 +398,7 @@ export const ToneLab: React.FC<ToneLabProps> = ({
                   color: 'var(--theme-muted-ink)',
                 }}
               >
-                {TONE_META[tone].chaoLabel}
+                {TONE_META[tone].contourLabel}
               </span>
             </div>
             <p className="mt-1 text-xs" style={{ color: 'var(--theme-muted-ink)' }}>
@@ -410,7 +410,7 @@ export const ToneLab: React.FC<ToneLabProps> = ({
             <button
               type="button"
               onClick={() => handlePlaySample(false)}
-              className="studio-press inline-flex items-center justify-center gap-1 rounded-xl border px-2.5 py-2 text-xs font-semibold cursor-pointer"
+              className="studio-press min-h-[42px] inline-flex items-center justify-center gap-1 rounded-xl border px-3 py-2 text-xs font-semibold cursor-pointer"
               style={{
                 backgroundColor: 'var(--theme-surface-subtle)',
                 borderColor: 'var(--theme-border)',
@@ -423,7 +423,7 @@ export const ToneLab: React.FC<ToneLabProps> = ({
             <button
               type="button"
               onClick={() => handlePlaySample(true)}
-              className="studio-press inline-flex items-center justify-center gap-1 rounded-xl border px-2.5 py-2 text-xs font-semibold cursor-pointer"
+              className="studio-press min-h-[42px] inline-flex items-center justify-center gap-1 rounded-xl border px-3 py-2 text-xs font-semibold cursor-pointer"
               style={{
                 backgroundColor: 'var(--theme-surface-subtle)',
                 borderColor: 'var(--theme-border)',
@@ -436,7 +436,7 @@ export const ToneLab: React.FC<ToneLabProps> = ({
             <button
               type="button"
               onClick={handlePlayHum}
-              className="studio-press inline-flex items-center justify-center gap-1 rounded-xl border px-2.5 py-2 text-xs font-semibold cursor-pointer"
+              className="studio-press min-h-[42px] inline-flex items-center justify-center gap-1 rounded-xl border px-3 py-2 text-xs font-semibold cursor-pointer"
               style={{
                 backgroundColor: 'var(--theme-surface-subtle)',
                 borderColor: 'var(--theme-border)',
@@ -456,7 +456,7 @@ export const ToneLab: React.FC<ToneLabProps> = ({
             userPoints={displayedPoints}
             liveLevel={liveLevel}
             isRecording={isRecording}
-            leftLabel={`${TONE_META[tone].name} (${TONE_META[tone].chaoLabel})`}
+            leftLabel={`${TONE_META[tone].name} (${TONE_META[tone].contourLabel})`}
           />
         </div>
 

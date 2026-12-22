@@ -1,28 +1,28 @@
 {
-  "name": "Hán Ngữ Studio — Tiếng Trung Siêu Cơ Bản",
-  "short_name": "Hán Ngữ Studio",
-  "description": "Ứng dụng học tiếng Trung siêu cơ bản (0 → HSK 1–2) cho người Việt: Pinyin & khẩu hình, luyện thanh điệu chấm %, viết chữ Hán chấm % (Kèm Anki), ngữ pháp cốt lõi, luyện nghe phân biệt âm & hội thoại mini.",
+  "name": "Học Tiếng Trung — Dễ Hiểu Cho Người Mới",
+  "short_name": "Học Tiếng Trung",
+  "description": "Học tiếng Trung dễ hiểu cho người mới với lộ trình 60 ngày bằng thẻ chạm, luyện nghe, tập nói thanh điệu %, tập viết chữ Hán chấm điểm % và in giấy ô vuông.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
-  "theme_color": "#B91C1C",
-  "background_color": "#FBF8F1",
+  "theme_color": "#A3261C",
+  "background_color": "#FAF8F4",
   "lang": "vi",
   "categories": ["education", "books"],
   "shortcuts": [
     {
-      "name": "Viết Chữ Hán Chấm %",
-      "short_name": "Viết %",
-      "description": "Mở ngay phòng tập viết chữ Hán chuẩn bút thuận & chế độ Kèm Anki",
-      "url": "./?tab=writing",
+      "name": "Học ngay hôm nay",
+      "short_name": "Học ngay",
+      "description": "Mở bài học hôm nay theo lộ trình 60 ngày",
+      "url": "./?tab=home",
       "icons": [{ "src": "./icon.svg", "sizes": "any", "type": "image/svg+xml" }]
     },
     {
-      "name": "Luyện Phát Âm & Thanh Điệu %",
-      "short_name": "Thanh điệu",
-      "description": "Luyện Pinyin, khẩu hình & đo độ chuẩn 4 thanh điệu bằng micro",
-      "url": "./?tab=pronunciation",
+      "name": "Viết chữ chấm điểm %",
+      "short_name": "Viết chữ",
+      "description": "Tập viết chữ Hán theo nét chuẩn và chấm điểm %",
+      "url": "./?tab=practice&tool=writing",
       "icons": [{ "src": "./icon.svg", "sizes": "any", "type": "image/svg+xml" }]
     }
   ],

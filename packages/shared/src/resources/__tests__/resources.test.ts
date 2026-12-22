@@ -93,6 +93,40 @@ describe('Resources Library — Cheat Sheets, Guides & Printable Worksheets', ()
       expect(hasStrictTofuEmoji(guide.title)).toBe(false);
       expect(hasStrictTofuEmoji(guide.introVi)).toBe(false);
     }
+
+    // Enforce zero legacy v1/v2 jargon across all visible guide, cheat-sheet, and worksheet copy
+    const bannedRe =
+      /\b(studio|atelier|telemetry|radar|anki|srs|hsk|ime|shadowing|chao|sandhi|qwerty|pleco|mdbg|comprehensible\s+input|podcast|plan30)\b/i;
+    const allTexts: string[] = [
+      ...STUDY_GUIDES.flatMap((g) => [
+        g.title,
+        g.subtitle,
+        g.badge,
+        g.introVi,
+        ...(g.steps ?? []).flatMap((s) => [s.title, s.toolLabel, s.description, s.tipVi ?? '']),
+        ...(g.links ?? []).flatMap((l) => [l.title, l.platform, l.level, l.description, l.usageTip]),
+        ...(g.checklist ?? []).flatMap((c) => [c.title, c.detail, c.tag ?? '']),
+      ]),
+      ...CHEAT_SHEETS.flatMap((s) => [
+        s.title,
+        s.shortTitle,
+        s.subtitle,
+        s.badge,
+        ...s.sections.flatMap((sec) => [
+          sec.heading,
+          sec.summary ?? '',
+          sec.trapNote ?? '',
+          ...(sec.bullets ?? []),
+          ...(sec.table?.headers ?? []),
+          ...(sec.table?.rows.flat() ?? []),
+          sec.practiceTarget?.label ?? '',
+        ]),
+      ]),
+      ...WORKSHEET_PRESETS.flatMap((w) => [w.title, w.subtitle]),
+    ];
+    for (const text of allTexts) {
+      expect(text, `Found banned jargon in resource text: "${text}"`).not.toMatch(bannedRe);
+    }
   });
 
   it('provides all 6 printable worksheet presets with valid offline characters in hanziCore.json', () => {

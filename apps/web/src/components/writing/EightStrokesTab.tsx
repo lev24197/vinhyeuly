@@ -117,13 +117,13 @@ const StrokePreviewCard: React.FC<{
               key={ch}
               type="button"
               onClick={() => onPracticeChar(ch)}
-              className="font-hanzi text-base font-bold w-8 h-8 rounded-lg border flex items-center justify-center transition-colors cursor-pointer"
+              className="font-hanzi text-lg font-bold min-w-[44px] min-h-[44px] rounded-xl border flex items-center justify-center transition-colors cursor-pointer"
               style={{
                 backgroundColor: 'var(--theme-surface-subtle)',
                 borderColor: 'var(--theme-border)',
                 color: 'var(--theme-ink)',
               }}
-              title={`Luyện viết chữ ${ch}`}
+              aria-label={`Tập viết chữ ${ch}`}
             >
               {ch}
             </button>
@@ -135,7 +135,7 @@ const StrokePreviewCard: React.FC<{
 };
 
 export const EightStrokesTab: React.FC<EightStrokesTabProps> = ({ onPracticeChar }) => {
-  const [filter, setFilter] = useState<'all' | 'basic8' | 'compound4'>('all');
+  const [filter, setFilter] = useState<'basic8' | 'compound4' | 'all'>('basic8');
 
   const visibleStrokes = useMemo(() => {
     if (filter === 'all') return FUNDAMENTAL_STROKES;
@@ -195,9 +195,9 @@ export const EightStrokesTab: React.FC<EightStrokesTabProps> = ({ onPracticeChar
       <div className="flex flex-wrap items-center gap-2">
         {(
           [
-            ['all', 'Tất cả (12 nét)'],
-            ['basic8', '8 Nét Cơ Bản (永字八法)'],
-            ['compound4', '4 Nét Ghép Hay Gặp'],
+            ['basic8', '8 nét cơ bản'],
+            ['compound4', '4 nét ghép hay gặp'],
+            ['all', 'Xem cả 12 nét'],
           ] as const
         ).map(([id, label]) => {
           const active = filter === id;
@@ -206,7 +206,7 @@ export const EightStrokesTab: React.FC<EightStrokesTabProps> = ({ onPracticeChar
               key={id}
               type="button"
               onClick={() => setFilter(id)}
-              className="px-3.5 py-1.5 rounded-xl text-xs font-semibold border transition-colors cursor-pointer"
+              className="min-h-[44px] px-3.5 py-2 rounded-xl text-xs font-bold border transition-colors cursor-pointer"
               style={{
                 backgroundColor: active ? 'var(--theme-accent)' : 'var(--theme-surface)',
                 borderColor: active ? 'var(--theme-accent)' : 'var(--theme-border)',

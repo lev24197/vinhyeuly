@@ -1,0 +1,2069 @@
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  ArrowLeft,
+  ArrowRight,
+  Check,
+  CheckCircle2,
+  Eye,
+  Lightbulb,
+  Mic,
+  PenTool,
+  RotateCcw,
+  Sparkles,
+  Square,
+  Volume2,
+  X,
+  XCircle,
+} from 'lucide-react';
+import {
+  getToneTemplate,
+  scoreSingleTone,
+  scoreTwoSyllablePair,
+  type PitchFrame,
+  type SpeakerBaseline,
+} from '@mandarin-studio/shared/audio';
+import type { DayDeck, LessonCard } from '@mandarin-studio/shared/deck60';
+import type { HanziGradeResult, NormalizedHanziData } from '@mandarin-studio/shared/hanzi';
+import { stripToneMarks, type MandarinTone } from '@mandarin-studio/shared/pinyin';
+import {
+  loadSpeakerBaseline,
+  startPitchCapture,
+  stopPitchCapture,
+  stopRecordedAudioPlayback,
+} from '../../services/audioCaptureService';
+import { loadHanziCharacter, prefetchHanziChars } from '../../services/hanziDataService';
+import { soundManager } from '../../utils/sound';
+import { PitchCanvas } from '../tones/PitchCanvas';
+import { HanziCanvas } from '../writing/HanziCanvas';
+import { CardIllustrationSvg } from './CardIllustrationSvg';
+
+export interface LessonDeckCompleteResult {
+  day: number;
+  scorePercent: number;
+  durationSec: number;
+  mistakes: string[];
+  writingScores: Array<{ char: string; score: number }>;
+  toneScores: Array<{ key: string; score: number }>;
+}
+
+export interface LessonDeckPlayerProps {
+  deck: DayDeck;
+  titleOverride?: string;
+  onComplete: (result: LessonDeckCompleteResult) => void;
+  onExit: () => void;
+  onNextDay?: () => void;
+  onSpeak: (text: string, slow?: boolean) => void;
+}
+
+interface SentenceAttemptState {
+  selectedIds: string[];
+  checked: boolean;
+  isCorrect: boolean;
+}
+
+interface SpeakAttemptState {
+  score: number;
+  enoughSpeech: boolean;
+  tipVi: string;
+  userPoints: Array<{ t: number; chao: number }>;
+  key: string;
+}
+
+const TONE_SHORT_LABELS: Record<MandarinTone, string> = {
+  1: 'Giọng 1 (Cao đều)',
+  2: 'Giọng 2 (Đi lên)',
+  3: 'Giọng 3 (Trầm)',
+  4: 'Giọng 4 (Rơi mạnh)',
+  5: 'Giọng nhẹ',
+};
+
+function renderToneColoredPinyin(pinyin: string): React.ReactNode {
+  const parts = pinyin.split(/(\s+)/);
+  return parts.map((part, idx) => {
+    if (!part.trim()) return <React.Fragment key={idx}>{part}</React.Fragment>;
+    const { tone } = stripToneMarks(part);
+    return (
+      <span key={idx} className={`tone-color-${tone}`}>
+        {part}
+      </span>
+    );
+  });
+}
+
+function inferSpeakTargets(card: Extract<LessonCard, { kind: 'speak' }>): {
+  mode: 'single' | 'pair';
+  singleTone: MandarinTone;
+  pair?: [1 | 2 | 3 | 4, 1 | 2 | 3 | 4];
+  syllables: string[];
+} {
+  const rawTokens = card.pinyin
+    .trim()
+    .split(/[\s,!?。！？]+/)
+    .filter(Boolean);
+
+  if (card.targetPair) {
+    return {
+      mode: 'pair',
+      singleTone: card.targetPair[0],
+      pair: card.targetPair,
+      syllables: [
+        stripToneMarks(rawTokens[0] ?? 'ma').base || 'ma',
+        stripToneMarks(rawTokens[1] ?? 'ma').base || 'ma',
+      ],
+    };
+  }
+
+  if (card.targetTone) {
+    return {
+      mode: 'single',
+      singleTone: card.targetTone,
+      syllables: [stripToneMarks(rawTokens[0] ?? 'ma').base || 'ma'],
+    };
+  }
+
+  if (rawTokens.length === 2) {
+    const p1 = stripToneMarks(rawTokens[0]);
+    const p2 = stripToneMarks(rawTokens[1]);
+    if (p1.tone !== 5 && p2.tone !== 5) {
+      return {
+        mode: 'pair',
+        singleTone: p1.tone,
+        pair: [p1.tone, p2.tone],
+        syllables: [p1.base || 'ma', p2.base || 'ma'],
+      };
+    }
+  }
+
+  const first = stripToneMarks(rawTokens[0] ?? 'ma');
+  return {
+    mode: 'single',
+    singleTone: first.tone,
+    syllables: [first.base || 'ma'],
+  };
+}
+
+function getScoreBadgeColors(score: number): {
+  bg: string;
+  border: string;
+  fg: string;
+} {
+  if (score >= 80) {
+    return {
+      bg: 'var(--theme-success-soft)',
+      border: 'var(--theme-success)',
+      fg: 'var(--theme-success)',
+    };
+  }
+  if (score >= 60) {
+    return {
+      bg: 'var(--theme-warning-soft)',
+      border: 'var(--theme-warning)',
+      fg: 'var(--theme-warning)',
+    };
+  }
+  return {
+    bg: 'var(--theme-danger-soft)',
+    border: 'var(--theme-danger)',
+    fg: 'var(--theme-danger)',
+  };
+}
+
+export const LessonDeckPlayer: React.FC<LessonDeckPlayerProps> = ({
+  deck,
+  titleOverride,
+  onComplete,
+  onExit,
+  onNextDay,
+  onSpeak,
+}) => {
+  const [cardIndex, setCardIndex] = useState(0);
+  const [isCompleted, setIsCompleted] = useState(false);
+
+  // Per-card progress maps (preserved if user taps "← Thẻ trước")
+  const [choiceAnswers, setChoiceAnswers] = useState<Record<string, number>>({});
+  const [sentenceStates, setSentenceStates] = useState<Record<string, SentenceAttemptState>>({});
+  const [writeGrades, setWriteGrades] = useState<Record<string, HanziGradeResult>>({});
+  const [writeSkipped, setWriteSkipped] = useState<Record<string, boolean>>({});
+  const [speakResults, setSpeakResults] = useState<Record<string, SpeakAttemptState>>({});
+  const [speakSkipped, setSpeakSkipped] = useState<Record<string, boolean>>({});
+  const [mistakesMap, setMistakesMap] = useState<Record<string, string>>({});
+
+  // Write card local UI state
+  const [hanziData, setHanziData] = useState<NormalizedHanziData | null>(null);
+  const [hanziLoading, setHanziLoading] = useState(false);
+  const [hanziError, setHanziError] = useState<string | null>(null);
+  const [showWriteModel, setShowWriteModel] = useState(false);
+  const [selectedDiffStroke, setSelectedDiffStroke] = useState<number | null>(null);
+  const [highlightRadical, setHighlightRadical] = useState(false);
+
+  // Speak card live capture state
+  const [baseline] = useState<SpeakerBaseline>(() => loadSpeakerBaseline());
+  const [isRecording, setIsRecording] = useState(false);
+  const [livePoints, setLivePoints] = useState<Array<{ t: number; chao: number }>>([]);
+  const [liveLevel, setLiveLevel] = useState(0);
+  const [micError, setMicError] = useState<string | null>(null);
+
+  const startedAtRef = useRef<number>(Date.now());
+  const completionFiredRef = useRef<boolean>(false);
+  const livePointsRef = useRef<Array<{ timeMs: number; chao: number }>>([]);
+  const activeCardIdRef = useRef<string>('');
+
+  const cards = deck.cards;
+  const currentCard: LessonCard | undefined = cards[cardIndex];
+  activeCardIdRef.current = currentCard?.id ?? '';
+
+  // Reset all deck state cleanly when switching to another DayDeck
+  useEffect(() => {
+    void stopPitchCapture();
+    stopRecordedAudioPlayback();
+    setCardIndex(0);
+    setIsCompleted(false);
+    setChoiceAnswers({});
+    setSentenceStates({});
+    setWriteGrades({});
+    setWriteSkipped({});
+    setSpeakResults({});
+    setSpeakSkipped({});
+    setMistakesMap({});
+    setShowWriteModel(false);
+    setSelectedDiffStroke(null);
+    setIsRecording(false);
+    setLivePoints([]);
+    setLiveLevel(0);
+    setMicError(null);
+    startedAtRef.current = Date.now();
+    completionFiredRef.current = false;
+
+    // Prefetch all write chars in this day's deck so writing cards open instantaneously
+    const writeChars = deck.cards
+      .filter((c): c is Extract<LessonCard, { kind: 'write' }> => c.kind === 'write')
+      .map((c) => c.char);
+    if (writeChars.length > 0) {
+      prefetchHanziChars(writeChars);
+    }
+  }, [deck]);
+
+  // Stop any microphone recording cleanly on unmount or card switch
+  useEffect(() => {
+    return () => {
+      void stopPitchCapture();
+      stopRecordedAudioPlayback();
+    };
+  }, []);
+
+  useEffect(() => {
+    void stopPitchCapture();
+    stopRecordedAudioPlayback();
+    setIsRecording(false);
+    setLivePoints([]);
+    setLiveLevel(0);
+    setMicError(null);
+    setShowWriteModel(false);
+    setSelectedDiffStroke(null);
+  }, [cardIndex]);
+
+  // Load Hanzi stroke data whenever we land on a write card
+  useEffect(() => {
+    if (!currentCard || currentCard.kind !== 'write') {
+      setHanziData(null);
+      setHanziError(null);
+      setHanziLoading(false);
+      return;
+    }
+
+    let cancelled = false;
+    setHanziLoading(true);
+    setHanziError(null);
+    void loadHanziCharacter(currentCard.char).then((res) => {
+      if (cancelled) return;
+      setHanziLoading(false);
+      if (res.data) {
+        setHanziData(res.data);
+      } else {
+        setHanziData(null);
+        setHanziError(res.errorVi ?? 'Chưa tải được mẫu nét chữ này.');
+      }
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [currentCard]);
+
+  // Compute section progress label ("Phần 1: Lý thuyết (3/5)" or "Phần 2: Thực hành (2/6)")
+  const progressInfo = useMemo(() => {
+    const theoryIndices: number[] = [];
+    const practiceIndices: number[] = [];
+    cards.forEach((c, i) => {
+      if (c.stage === 'theory') {
+        theoryIndices.push(i);
+      } else if (c.kind !== 'bridge') {
+        practiceIndices.push(i);
+      }
+    });
+
+    const percent =
+      cards.length > 0 ? Math.min(100, Math.round(((cardIndex + 1) / cards.length) * 100)) : 100;
+
+    if (!currentCard) {
+      return { label: titleOverride ?? `Ngày ${deck.day}`, percent: 100 };
+    }
+
+    if (currentCard.stage === 'theory') {
+      const pos = theoryIndices.indexOf(cardIndex) + 1;
+      return {
+        label: `Phần 1: Lý thuyết (${pos}/${theoryIndices.length})`,
+        percent,
+      };
+    }
+
+    if (currentCard.kind === 'bridge') {
+      return {
+        label: 'Chuyển sang Thực hành',
+        percent,
+      };
+    }
+
+    const pos = practiceIndices.indexOf(cardIndex) + 1;
+    if (theoryIndices.length === 0) {
+      return {
+        label: `${titleOverride ?? 'Ôn nhanh'} (${pos}/${practiceIndices.length})`,
+        percent,
+      };
+    }
+    return {
+      label: `Phần 2: Thực hành (${pos}/${practiceIndices.length})`,
+      percent,
+    };
+  }, [cards, cardIndex, currentCard, deck.day, titleOverride]);
+
+  // Summary calculation when finishing the deck
+  const buildCompletionResult = useCallback((): LessonDeckCompleteResult => {
+    const practiceCards = cards.filter((c) => c.stage === 'practice' && c.kind !== 'bridge');
+    let earnedPoints = 0;
+    let countedItems = 0;
+
+    const writingScores: Array<{ char: string; score: number }> = [];
+    const toneScores: Array<{ key: string; score: number }> = [];
+
+    for (const c of practiceCards) {
+      if (c.kind === 'quiz' || c.kind === 'listen') {
+        const picked = choiceAnswers[c.id];
+        if (picked !== undefined) {
+          countedItems += 1;
+          if (picked === c.correctIndex) earnedPoints += 100;
+        }
+      } else if (c.kind === 'sentence') {
+        const st = sentenceStates[c.id];
+        if (st?.checked) {
+          countedItems += 1;
+          if (st.isCorrect) earnedPoints += 100;
+        }
+      } else if (c.kind === 'write') {
+        const gr = writeGrades[c.id];
+        if (gr) {
+          countedItems += 1;
+          earnedPoints += gr.totalScore;
+          writingScores.push({ char: c.char, score: gr.totalScore });
+        }
+      } else if (c.kind === 'speak') {
+        const sp = speakResults[c.id];
+        if (sp && sp.enoughSpeech) {
+          countedItems += 1;
+          earnedPoints += sp.score;
+          toneScores.push({ key: sp.key, score: sp.score });
+        }
+      }
+    }
+
+    const scorePercent =
+      countedItems > 0 ? Math.max(0, Math.min(100, Math.round(earnedPoints / countedItems))) : 100;
+    const durationSec = Math.max(5, Math.round((Date.now() - startedAtRef.current) / 1000));
+    const mistakes = Object.values(mistakesMap);
+
+    return {
+      day: deck.day,
+      scorePercent,
+      durationSec,
+      mistakes,
+      writingScores,
+      toneScores,
+    };
+  }, [cards, choiceAnswers, sentenceStates, writeGrades, speakResults, mistakesMap, deck.day]);
+
+  const [finalSummary, setFinalSummary] = useState<LessonDeckCompleteResult | null>(null);
+
+  const finishDeck = useCallback(() => {
+    void stopPitchCapture();
+    stopRecordedAudioPlayback();
+    const summary = buildCompletionResult();
+    setFinalSummary(summary);
+    setIsCompleted(true);
+    soundManager.playCharComplete();
+    if (!completionFiredRef.current) {
+      completionFiredRef.current = true;
+      onComplete(summary);
+    }
+  }, [buildCompletionResult, onComplete]);
+
+  const handleAdvance = useCallback(() => {
+    if (cardIndex + 1 >= cards.length) {
+      finishDeck();
+      return;
+    }
+    setCardIndex((prev) => prev + 1);
+  }, [cardIndex, cards.length, finishDeck]);
+
+  const handleBack = useCallback(() => {
+    if (cardIndex > 0) {
+      setCardIndex((prev) => prev - 1);
+    }
+  }, [cardIndex]);
+
+  const recordMistake = useCallback((cardId: string, tag?: string) => {
+    if (!tag) return;
+    setMistakesMap((prev) => ({ ...prev, [cardId]: tag }));
+  }, []);
+
+  // Quiz & Listen selection handler
+  const handleSelectOption = useCallback(
+    (card: Extract<LessonCard, { kind: 'quiz' | 'listen' }>, optIdx: number) => {
+      if (choiceAnswers[card.id] !== undefined) return;
+      setChoiceAnswers((prev) => ({ ...prev, [card.id]: optIdx }));
+      if (optIdx === card.correctIndex) {
+        soundManager.playCorrect();
+      } else {
+        soundManager.playWrong();
+        recordMistake(card.id, card.mistakeTag);
+      }
+    },
+    [choiceAnswers, recordMistake]
+  );
+
+  // Sentence builder handlers
+  const handleAddTile = useCallback(
+    (cardId: string, tileId: string) => {
+      setSentenceStates((prev) => {
+        const cur = prev[cardId] ?? { selectedIds: [], checked: false, isCorrect: false };
+        if (cur.checked || cur.selectedIds.includes(tileId)) return prev;
+        return {
+          ...prev,
+          [cardId]: { ...cur, selectedIds: [...cur.selectedIds, tileId] },
+        };
+      });
+    },
+    []
+  );
+
+  const handleRemoveTile = useCallback((cardId: string, tileId: string) => {
+    setSentenceStates((prev) => {
+      const cur = prev[cardId];
+      if (!cur || cur.checked) return prev;
+      return {
+        ...prev,
+        [cardId]: { ...cur, selectedIds: cur.selectedIds.filter((id) => id !== tileId) },
+      };
+    });
+  }, []);
+
+  const handleResetSentence = useCallback((cardId: string) => {
+    setSentenceStates((prev) => {
+      const cur = prev[cardId];
+      if (!cur || cur.checked) return prev;
+      return {
+        ...prev,
+        [cardId]: { selectedIds: [], checked: false, isCorrect: false },
+      };
+    });
+  }, []);
+
+  const handleCheckSentence = useCallback(
+    (card: Extract<LessonCard, { kind: 'sentence' }>) => {
+      const cur = sentenceStates[card.id] ?? { selectedIds: [], checked: false, isCorrect: false };
+      if (cur.checked || cur.selectedIds.length === 0) return;
+
+      const isCorrect =
+        cur.selectedIds.length === card.answerIds.length &&
+        cur.selectedIds.every((id, i) => id === card.answerIds[i]);
+
+      setSentenceStates((prev) => ({
+        ...prev,
+        [card.id]: { ...cur, checked: true, isCorrect },
+      }));
+
+      if (isCorrect) {
+        soundManager.playCorrect();
+      } else {
+        soundManager.playWrong();
+        recordMistake(card.id, card.mistakeTag);
+      }
+    },
+    [sentenceStates, recordMistake]
+  );
+
+  // Write card grade handler
+  const handleWriteGradeComplete = useCallback(
+    (card: Extract<LessonCard, { kind: 'write' }>, result: HanziGradeResult) => {
+      setWriteGrades((prev) => ({ ...prev, [card.id]: result }));
+      const minScore = card.minScore ?? 70;
+      if (result.totalScore < minScore) {
+        recordMistake(card.id, card.mistakeTag);
+      }
+    },
+    [recordMistake]
+  );
+
+  const handleWriteClearGrade = useCallback(() => {
+    const id = activeCardIdRef.current;
+    if (!id) return;
+    setWriteGrades((prev) => {
+      if (!(id in prev)) return prev;
+      const next = { ...prev };
+      delete next[id];
+      return next;
+    });
+  }, []);
+
+  // Speak card evaluation & recording
+  const finishSpeakEvaluation = useCallback(
+    (card: Extract<LessonCard, { kind: 'speak' }>, frames: PitchFrame[]) => {
+      setIsRecording(false);
+      setLiveLevel(0);
+
+      const target = inferSpeakTargets(card);
+      const activeBaseline = baseline.calibrated ? baseline : undefined;
+
+      if (target.mode === 'pair' && target.pair) {
+        const [t1, t2] = target.pair;
+        const hanziChars = Array.from(card.hanzi);
+        const pairRes = scoreTwoSyllablePair(
+          frames,
+          [
+            { syllable: target.syllables[0] ?? 'ma', tone: t1, hanzi: hanziChars[0] },
+            { syllable: target.syllables[1] ?? 'ma', tone: t2, hanzi: hanziChars[1] },
+          ],
+          activeBaseline
+        );
+
+        const enoughSpeech =
+          pairRes.syllables[0].enoughSpeech || pairRes.syllables[1].enoughSpeech;
+        const score = enoughSpeech ? pairRes.overallScore : 0;
+        const tipVi = enoughSpeech
+          ? score >= 80
+            ? 'Giọng đọc rất rõ và tự nhiên!'
+            : pairRes.syllables[0].score <= pairRes.syllables[1].score
+              ? pairRes.syllables[0].coachingTipVi
+              : pairRes.syllables[1].coachingTipVi
+          : 'Chưa nghe rõ giọng — bạn đọc to hơn một chút gần điện thoại nhé.';
+
+        setSpeakResults((prev) => ({
+          ...prev,
+          [card.id]: {
+            score,
+            enoughSpeech,
+            tipVi,
+            userPoints: pairRes.fullUserChaoPoints.map((p) => ({ t: p.t, chao: p.chao })),
+            key: `${t1}-${t2}`,
+          },
+        }));
+
+        if (enoughSpeech) {
+          if (score >= 72) {
+            soundManager.playCorrect();
+          } else {
+            soundManager.playWrong();
+            recordMistake(card.id, card.mistakeTag);
+          }
+        }
+        return;
+      }
+
+      const evalRes = scoreSingleTone(frames, target.singleTone, {
+        baseline: activeBaseline,
+      });
+
+      const tipVi = evalRes.enoughSpeech
+        ? evalRes.score >= 80
+          ? 'Độ cao giọng rất chuẩn! Giữ nhịp này nhé.'
+          : evalRes.coachingTipVi
+        : 'Chưa thu đủ âm thanh — bạn thử đọc rõ hơn khoảng nửa giây nhé.';
+
+      setSpeakResults((prev) => ({
+        ...prev,
+        [card.id]: {
+          score: evalRes.score,
+          enoughSpeech: evalRes.enoughSpeech,
+          tipVi,
+          userPoints: evalRes.userChaoPoints.map((p) => ({ t: p.t, chao: p.chao })),
+          key: `T${target.singleTone}`,
+        },
+      }));
+
+      if (evalRes.enoughSpeech) {
+        if (evalRes.score >= 72) {
+          soundManager.playCorrect();
+        } else {
+          soundManager.playWrong();
+          recordMistake(card.id, card.mistakeTag);
+        }
+      }
+    },
+    [baseline, recordMistake]
+  );
+
+  const handleToggleSpeakRecord = useCallback(
+    async (card: Extract<LessonCard, { kind: 'speak' }>) => {
+      setMicError(null);
+      stopRecordedAudioPlayback();
+
+      if (isRecording) {
+        const session = await stopPitchCapture();
+        finishSpeakEvaluation(card, session.frames);
+        return;
+      }
+
+      livePointsRef.current = [];
+      setLivePoints([]);
+
+      const started = await startPitchCapture({
+        baseline: baseline.calibrated ? baseline : undefined,
+        maxDurationMs: 3800,
+        onLevel: (rms) => setLiveLevel(rms),
+        onFrame: (frame, level) => {
+          if (frame.voiced && level !== null) {
+            livePointsRef.current.push({ timeMs: frame.timeMs, chao: level });
+            const arr = livePointsRef.current;
+            const t0 = arr[0].timeMs;
+            const span = Math.max(280, arr[arr.length - 1].timeMs - t0);
+            setLivePoints(
+              arr.map((p) => ({
+                t: Math.min(1, (p.timeMs - t0) / span),
+                chao: p.chao,
+              }))
+            );
+          }
+        },
+        onAutoStop: (session) => {
+          if (activeCardIdRef.current === card.id) {
+            finishSpeakEvaluation(card, session.frames);
+          }
+        },
+        onError: (msg) => {
+          setMicError(msg);
+          setIsRecording(false);
+        },
+      });
+
+      if (started) {
+        setIsRecording(true);
+      }
+    },
+    [baseline, finishSpeakEvaluation, isRecording]
+  );
+
+  // Determine whether the bottom CTA button is enabled and what label it should show
+  const bottomCta = useMemo((): { label: string; disabled: boolean } => {
+    if (!currentCard) return { label: 'Tiếp tục', disabled: false };
+    const isLast = cardIndex + 1 >= cards.length;
+    const nextLabel = isLast ? 'Hoàn thành bài học' : 'Tiếp tục';
+
+    switch (currentCard.kind) {
+      case 'intro':
+        return { label: 'Bắt đầu xem lý thuyết', disabled: false };
+      case 'theory':
+        return { label: nextLabel, disabled: false };
+      case 'bridge':
+        return { label: 'Vào phần Thực hành', disabled: false };
+      case 'quiz':
+      case 'listen': {
+        const answered = choiceAnswers[currentCard.id] !== undefined;
+        return answered
+          ? { label: nextLabel, disabled: false }
+          : { label: 'Hãy chọn đáp án ở trên', disabled: true };
+      }
+      case 'sentence': {
+        const checked = Boolean(sentenceStates[currentCard.id]?.checked);
+        return checked
+          ? { label: nextLabel, disabled: false }
+          : { label: 'Xếp câu rồi bấm Kiểm tra', disabled: true };
+      }
+      case 'write': {
+        const done =
+          Boolean(writeGrades[currentCard.id]) ||
+          Boolean(writeSkipped[currentCard.id]) ||
+          Boolean(hanziError);
+        return done
+          ? { label: nextLabel, disabled: false }
+          : { label: 'Viết xong chữ để tiếp tục', disabled: true };
+      }
+      case 'speak': {
+        const done =
+          Boolean(speakResults[currentCard.id]?.enoughSpeech) ||
+          Boolean(speakSkipped[currentCard.id]);
+        return done
+          ? { label: nextLabel, disabled: false }
+          : { label: 'Bấm micro ở trên để đọc thử', disabled: true };
+      }
+    }
+  }, [
+    currentCard,
+    cardIndex,
+    cards.length,
+    choiceAnswers,
+    sentenceStates,
+    writeGrades,
+    writeSkipped,
+    hanziError,
+    speakResults,
+    speakSkipped,
+  ]);
+
+  // Precompute speak target curves cleanly
+  const speakCurves = useMemo(() => {
+    if (!currentCard || currentCard.kind !== 'speak') return null;
+    const target = inferSpeakTargets(currentCard);
+    if (target.mode === 'pair' && target.pair) {
+      const [t1, t2] = target.pair;
+      const eff1: MandarinTone = t1 === 3 && t2 === 3 ? 2 : t1;
+      const half1 = t1 === 3 && t2 !== 3;
+      return {
+        pairTargetCurves: [
+          getToneTemplate(eff1, half1, 20),
+          getToneTemplate(t2, false, 20),
+        ] as [Array<{ t: number; chao: number }>, Array<{ t: number; chao: number }>],
+        leftLabel: half1 ? 'Nửa giọng 3' : TONE_SHORT_LABELS[eff1],
+        rightLabel: TONE_SHORT_LABELS[t2],
+      };
+    }
+    return {
+      targetCurve: getToneTemplate(target.singleTone, false, 20),
+      leftLabel: TONE_SHORT_LABELS[target.singleTone],
+    };
+  }, [currentCard]);
+
+  // =================== COMPLETION SCREEN ===================
+  if (isCompleted && finalSummary) {
+    const scoreColors = getScoreBadgeColors(finalSummary.scorePercent);
+    const mins = Math.floor(finalSummary.durationSec / 60);
+    const secs = finalSummary.durationSec % 60;
+    const durationText = mins > 0 ? `${mins} phút ${secs} giây` : `${secs} giây`;
+    const canGoNext = Boolean(onNextDay) && !titleOverride && deck.day >= 1 && deck.day < 60;
+    const completionTitle = titleOverride
+      ? `Xong ${titleOverride}!`
+      : deck.day === 0
+        ? 'Hoàn thành ôn nhanh!'
+        : `Hoàn thành Ngày ${deck.day}!`;
+
+    return (
+      <div
+        className="h-[100dvh] w-full max-w-[460px] mx-auto flex flex-col overflow-hidden"
+        style={{ backgroundColor: 'var(--theme-bg)', color: 'var(--theme-ink)' }}
+      >
+        {/* Minimal top bar */}
+        <div className="h-12 shrink-0 px-3 flex items-center justify-between">
+          <button
+            type="button"
+            onClick={onExit}
+            className="inline-flex items-center gap-1 px-2.5 min-h-[40px] rounded-xl text-sm font-semibold cursor-pointer"
+            style={{ color: 'var(--theme-muted-ink)' }}
+          >
+            <X className="w-4 h-4" />
+            <span>Đóng</span>
+          </button>
+          <span className="text-xs font-bold" style={{ color: 'var(--theme-success)' }}>
+            100% Hoàn thành
+          </span>
+        </div>
+
+        {/* Center celebration card */}
+        <div className="flex-1 min-h-0 flex flex-col justify-center px-4 py-2 overflow-hidden">
+          <div
+            className="animate-pop-in rounded-[24px] border p-5 flex flex-col items-center text-center gap-3.5"
+            style={{
+              backgroundColor: 'var(--theme-surface)',
+              borderColor: 'var(--theme-border)',
+              boxShadow: 'var(--theme-shadow-sm)',
+            }}
+          >
+            <span
+              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold"
+              style={{
+                backgroundColor: 'var(--theme-success-soft)',
+                color: 'var(--theme-success)',
+              }}
+            >
+              <Sparkles className="w-3.5 h-3.5" />
+              <span>Tuyệt vời!</span>
+            </span>
+
+            <h1 className="text-[22px] font-extrabold leading-tight">
+              {completionTitle}
+            </h1>
+
+            <p className="text-sm leading-snug" style={{ color: 'var(--theme-muted-ink)' }}>
+              {deck.title}
+            </p>
+
+            <CardIllustrationSvg id="milestone-trophy" />
+
+            <div className="grid grid-cols-2 gap-2.5 w-full">
+              <div
+                className="rounded-2xl border p-3 flex flex-col items-center"
+                style={{
+                  backgroundColor: scoreColors.bg,
+                  borderColor: scoreColors.border,
+                }}
+              >
+                <span
+                  className="text-2xl font-extrabold tabular-nums leading-none"
+                  style={{ color: scoreColors.fg }}
+                >
+                  {finalSummary.scorePercent}%
+                </span>
+                <span className="text-xs font-semibold mt-1" style={{ color: 'var(--theme-ink)' }}>
+                  Độ chính xác
+                </span>
+              </div>
+
+              <div
+                className="rounded-2xl border p-3 flex flex-col items-center"
+                style={{
+                  backgroundColor: 'var(--theme-surface-subtle)',
+                  borderColor: 'var(--theme-border)',
+                }}
+              >
+                <span
+                  className="text-lg font-extrabold tabular-nums leading-tight mt-0.5"
+                  style={{ color: 'var(--theme-ink)' }}
+                >
+                  {durationText}
+                </span>
+                <span className="text-xs font-semibold mt-1" style={{ color: 'var(--theme-muted-ink)' }}>
+                  Thời gian học
+                </span>
+              </div>
+            </div>
+
+            <p className="text-[13.5px] leading-snug" style={{ color: 'var(--theme-muted-ink)' }}>
+              {finalSummary.scorePercent >= 85
+                ? 'Bạn nắm bài rất chắc! Giữ đều nhịp mỗi ngày một chút nhé.'
+                : 'Làm tốt lắm! Những chỗ còn nhầm đã được lưu để ôn nhanh lại sau.'}
+            </p>
+          </div>
+        </div>
+
+        {/* Bottom 2 big buttons */}
+        <div className="shrink-0 px-4 pt-2 pb-[max(14px,env(safe-area-inset-bottom))] flex flex-col gap-2.5">
+          {canGoNext && onNextDay && (
+            <button
+              type="button"
+              onClick={onNextDay}
+              className="min-h-[54px] w-full rounded-2xl text-[16px] font-bold inline-flex items-center justify-center gap-2 transition-transform active:scale-[0.98] cursor-pointer"
+              style={{
+                backgroundColor: 'var(--theme-accent)',
+                color: 'var(--theme-accent-ink)',
+              }}
+            >
+              <span>Học tiếp Ngày {deck.day + 1}</span>
+              <ArrowRight className="w-5 h-5" />
+            </button>
+          )}
+
+          <button
+            type="button"
+            onClick={onExit}
+            className="min-h-[52px] w-full rounded-2xl border text-[15px] font-bold inline-flex items-center justify-center gap-2 transition-transform active:scale-[0.98] cursor-pointer"
+            style={{
+              backgroundColor: canGoNext ? 'var(--theme-surface)' : 'var(--theme-accent)',
+              borderColor: canGoNext ? 'var(--theme-border-strong)' : 'var(--theme-accent)',
+              color: canGoNext ? 'var(--theme-ink)' : 'var(--theme-accent-ink)',
+            }}
+          >
+            <span>Về trang chính</span>
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  // =================== ACTIVE CARD RENDERER ===================
+  const renderCardBody = (card: LessonCard): React.ReactNode => {
+    switch (card.kind) {
+      case 'intro':
+        return (
+          <div className="flex flex-col gap-2.5">
+            <div className="flex items-center justify-between gap-2">
+              <span
+                className="inline-flex items-center px-3 py-1 rounded-full text-xs font-extrabold"
+                style={{
+                  backgroundColor: 'var(--theme-accent-soft)',
+                  color: 'var(--theme-accent)',
+                }}
+              >
+                {titleOverride ?? `Ngày ${deck.day} · Tháng ${deck.month}`}
+              </span>
+              <span
+                className="text-xs font-semibold px-2.5 py-1 rounded-full"
+                style={{
+                  backgroundColor: 'var(--theme-surface-subtle)',
+                  color: 'var(--theme-muted-ink)',
+                }}
+              >
+                ~{deck.minutes} phút
+              </span>
+            </div>
+
+            <div>
+              <h1 className="text-[20px] font-extrabold leading-tight">{card.heading}</h1>
+              <p className="text-[14px] leading-snug mt-1" style={{ color: 'var(--theme-muted-ink)' }}>
+                {card.summary}
+              </p>
+            </div>
+
+            <CardIllustrationSvg id={card.illustrationId} onSpeak={onSpeak} />
+
+            <div
+              className="rounded-2xl border p-3 flex flex-col gap-1.5"
+              style={{
+                backgroundColor: 'var(--theme-surface-subtle)',
+                borderColor: 'var(--theme-border)',
+              }}
+            >
+              <div className="text-xs font-bold" style={{ color: 'var(--theme-muted-ink)' }}>
+                Hôm nay bạn sẽ nắm chắc:
+              </div>
+              {card.goals.slice(0, 3).map((goal, i) => (
+                <div key={i} className="flex items-start gap-2 text-[13.5px] leading-snug font-medium">
+                  <span
+                    className="mt-0.5 w-4 h-4 rounded-full shrink-0 inline-flex items-center justify-center"
+                    style={{
+                      backgroundColor: 'var(--theme-success-soft)',
+                      color: 'var(--theme-success)',
+                    }}
+                  >
+                    <Check className="w-3 h-3" strokeWidth={3} />
+                  </span>
+                  <span>{goal}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        );
+
+      case 'theory': {
+        const hasAudioSample = Boolean(card.audioSample);
+        const hasExamples = Boolean(card.miniExamples && card.miniExamples.length > 0);
+        const hasTip = Boolean(card.tip);
+        const isDenseTheory = (hasAudioSample && hasExamples) || (hasAudioSample && hasTip && card.body.length > 120);
+        const isLongAudioSample = Boolean(
+          card.audioSample &&
+            (card.audioSample.hanzi.length >= 5 || card.audioSample.pinyin.length >= 16)
+        );
+        const examples = card.miniExamples ? card.miniExamples.slice(0, 2) : [];
+        const useStackedExamples = examples.some(
+          (ex) => ex.hanzi.length >= 4 || ex.pinyin.length >= 13
+        );
+        const stackPinyinBelowHanzi = examples.some(
+          (ex) => ex.hanzi.length >= 3 || ex.pinyin.length >= 10
+        );
+        const primarySpeakText =
+          card.audioSample?.speakText ??
+          card.audioSample?.hanzi ??
+          card.miniExamples?.[0]?.hanzi;
+
+        return (
+          <div className={isDenseTheory ? 'flex flex-col gap-1.5' : 'flex flex-col gap-2'}>
+            <div className="flex items-center gap-2">
+              <span
+                className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold"
+                style={{
+                  backgroundColor: 'var(--theme-accent-soft)',
+                  color: 'var(--theme-accent)',
+                }}
+              >
+                {card.badge}
+              </span>
+            </div>
+
+            <h2 className="text-[17px] font-extrabold leading-snug">{card.heading}</h2>
+
+            <CardIllustrationSvg
+              id={card.illustrationId}
+              compact={isDenseTheory || isLongAudioSample}
+              onSpeak={onSpeak}
+            />
+
+            <p className="text-[14px] leading-snug" style={{ color: 'var(--theme-ink)' }}>
+              {card.body}
+            </p>
+
+            {card.tip && (
+              <div
+                className="rounded-xl border px-3 py-1.5 flex items-start gap-2 text-[12.5px] leading-snug"
+                style={{
+                  backgroundColor: 'var(--theme-warning-soft)',
+                  borderColor: 'var(--theme-warning)',
+                  color: 'var(--theme-ink)',
+                }}
+              >
+                <Lightbulb
+                  className="w-4 h-4 shrink-0 mt-0.5"
+                  style={{ color: 'var(--theme-warning)' }}
+                />
+                <span className="font-medium">{card.tip}</span>
+              </div>
+            )}
+
+            {hasAudioSample && card.audioSample && (
+              <div
+                className={`rounded-2xl border px-3 py-2 flex ${
+                  isLongAudioSample
+                    ? 'flex-col gap-2'
+                    : 'items-center justify-between gap-2'
+                }`}
+                style={{
+                  backgroundColor: 'var(--theme-surface-subtle)',
+                  borderColor: 'var(--theme-border)',
+                }}
+              >
+                <div className="min-w-0">
+                  <div className="flex items-baseline gap-2 flex-wrap">
+                    <span className="font-hanzi text-xl font-bold leading-tight">
+                      {card.audioSample.hanzi}
+                    </span>
+                    <span className="text-[13.5px] font-bold leading-snug">
+                      {renderToneColoredPinyin(card.audioSample.pinyin)}
+                    </span>
+                  </div>
+                  <div
+                    className="text-xs leading-snug line-clamp-2 mt-0.5"
+                    style={{ color: 'var(--theme-muted-ink)' }}
+                  >
+                    {card.audioSample.meaning}
+                  </div>
+                </div>
+
+                <div
+                  className={`flex items-center gap-1.5 shrink-0 ${
+                    isLongAudioSample ? 'w-full' : ''
+                  }`}
+                >
+                  <button
+                    type="button"
+                    onClick={() =>
+                      onSpeak(card.audioSample!.speakText ?? card.audioSample!.hanzi, false)
+                    }
+                    className={`min-h-[40px] px-3 rounded-xl text-xs font-bold inline-flex items-center justify-center gap-1 transition-transform active:scale-95 cursor-pointer ${
+                      isLongAudioSample ? 'flex-1' : ''
+                    }`}
+                    style={{
+                      backgroundColor: 'var(--theme-accent)',
+                      color: 'var(--theme-accent-ink)',
+                    }}
+                  >
+                    <Volume2 className="w-4 h-4" />
+                    <span>Nghe</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      onSpeak(card.audioSample!.speakText ?? card.audioSample!.hanzi, true)
+                    }
+                    className={`min-h-[40px] px-2.5 rounded-xl border text-xs font-bold inline-flex items-center justify-center gap-1 transition-transform active:scale-95 cursor-pointer ${
+                      isLongAudioSample ? 'flex-1' : ''
+                    }`}
+                    style={{
+                      backgroundColor: 'var(--theme-surface)',
+                      borderColor: 'var(--theme-border-strong)',
+                      color: 'var(--theme-ink)',
+                    }}
+                  >
+                    <span>Nghe chậm</span>
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {hasExamples && examples.length > 0 && (
+              <div className="flex flex-col gap-1.5">
+                <div className={useStackedExamples ? 'flex flex-col gap-1.5' : 'grid grid-cols-2 gap-2'}>
+                  {examples.map((ex, i) => (
+                    <button
+                      key={i}
+                      type="button"
+                      onClick={() => onSpeak(ex.hanzi, false)}
+                      className="min-h-[44px] rounded-xl border px-2.5 py-1.5 text-left flex items-center justify-between gap-2 transition-transform active:scale-[0.98] cursor-pointer"
+                      style={{
+                        backgroundColor: 'var(--theme-surface-subtle)',
+                        borderColor: 'var(--theme-border)',
+                      }}
+                    >
+                      <div className="min-w-0 flex-1">
+                        {stackPinyinBelowHanzi && !useStackedExamples ? (
+                          <div className="flex flex-col">
+                            <span className="font-hanzi text-base font-bold leading-tight">
+                              {ex.hanzi}
+                            </span>
+                            <span className="text-[11.5px] font-bold leading-snug">
+                              {renderToneColoredPinyin(ex.pinyin)}
+                            </span>
+                          </div>
+                        ) : (
+                          <div className="flex items-baseline gap-1.5 flex-wrap">
+                            <span className="font-hanzi text-base font-bold leading-tight">
+                              {ex.hanzi}
+                            </span>
+                            <span className="text-xs font-bold leading-snug">
+                              {renderToneColoredPinyin(ex.pinyin)}
+                            </span>
+                          </div>
+                        )}
+                        <div
+                          className="text-[11px] leading-snug line-clamp-2 mt-0.5"
+                          style={{ color: 'var(--theme-muted-ink)' }}
+                        >
+                          {ex.meaning}
+                        </div>
+                      </div>
+                      <Volume2
+                        className="w-4 h-4 shrink-0"
+                        style={{ color: 'var(--theme-accent)' }}
+                      />
+                    </button>
+                  ))}
+                </div>
+
+                {!hasAudioSample && primarySpeakText && (
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => onSpeak(primarySpeakText, false)}
+                      className="min-h-[40px] flex-1 rounded-xl text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-transform active:scale-[0.98] cursor-pointer"
+                      style={{
+                        backgroundColor: 'var(--theme-accent)',
+                        color: 'var(--theme-accent-ink)',
+                      }}
+                    >
+                      <Volume2 className="w-4 h-4" />
+                      <span>Nghe</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => onSpeak(primarySpeakText, true)}
+                      className="min-h-[40px] flex-1 rounded-xl border text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-transform active:scale-[0.98] cursor-pointer"
+                      style={{
+                        backgroundColor: 'var(--theme-surface)',
+                        borderColor: 'var(--theme-border-strong)',
+                        color: 'var(--theme-ink)',
+                      }}
+                    >
+                      <Volume2 className="w-3.5 h-3.5" />
+                      <span>Nghe chậm</span>
+                    </button>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+        );
+      }
+
+      case 'bridge': {
+        const hasTheoryBefore = cards.some((c) => c.stage === 'theory');
+        return (
+          <div className="py-5 px-2 flex flex-col items-center text-center gap-4">
+            <div
+              className="w-16 h-16 rounded-full flex items-center justify-center border-2"
+              style={{
+                backgroundColor: 'var(--theme-success-soft)',
+                borderColor: 'var(--theme-success)',
+                color: 'var(--theme-success)',
+              }}
+            >
+              <CheckCircle2 className="w-9 h-9" />
+            </div>
+
+            <span
+              className="px-3.5 py-1 rounded-full text-xs font-extrabold"
+              style={{
+                backgroundColor: 'var(--theme-success-soft)',
+                color: 'var(--theme-success)',
+              }}
+            >
+              {hasTheoryBefore ? 'Xong phần Lý thuyết!' : deck.tag || 'Ôn nhanh 2 phút'}
+            </span>
+
+            <h2 className="text-[22px] font-extrabold leading-tight">{card.heading}</h2>
+
+            <p className="text-[15px] leading-snug max-w-[300px]" style={{ color: 'var(--theme-muted-ink)' }}>
+              {card.body}
+            </p>
+
+            <div
+              className="w-full rounded-2xl border px-4 py-3 text-[15px] font-bold"
+              style={{
+                backgroundColor: 'var(--theme-surface-subtle)',
+                borderColor: 'var(--theme-border)',
+                color: 'var(--theme-ink)',
+              }}
+            >
+              Bây giờ cùng làm {card.practiceCount} câu thực hành ngắn nhé
+            </div>
+          </div>
+        );
+      }
+
+      case 'quiz': {
+        const picked = choiceAnswers[card.id];
+        const answered = picked !== undefined;
+        const isCorrect = picked === card.correctIndex;
+
+        return (
+          <div className="flex flex-col gap-2.5">
+            <span
+              className="self-start px-2.5 py-0.5 rounded-full text-xs font-bold"
+              style={{
+                backgroundColor: 'var(--theme-surface-subtle)',
+                color: 'var(--theme-muted-ink)',
+              }}
+            >
+              Câu hỏi nhanh
+            </span>
+
+            <h2 className="text-[16.5px] font-bold leading-snug">{card.prompt}</h2>
+
+            {(card.highlight || card.speakText) && (
+              <div
+                className="rounded-2xl border px-3.5 py-2.5 flex items-center justify-center gap-3"
+                style={{
+                  backgroundColor: 'var(--theme-surface-subtle)',
+                  borderColor: 'var(--theme-border)',
+                }}
+              >
+                {card.highlight && (
+                  <span className="font-hanzi text-[24px] font-bold leading-tight">
+                    {card.highlight}
+                  </span>
+                )}
+                {card.speakText && (
+                  <button
+                    type="button"
+                    onClick={() => onSpeak(card.speakText!, false)}
+                    className="min-h-[40px] px-3 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 transition-transform active:scale-95 cursor-pointer"
+                    style={{
+                      backgroundColor: 'var(--theme-accent)',
+                      color: 'var(--theme-accent-ink)',
+                    }}
+                  >
+                    <Volume2 className="w-4 h-4" />
+                    <span>Nghe</span>
+                  </button>
+                )}
+              </div>
+            )}
+
+            <div className="flex flex-col gap-2">
+              {card.options.map((opt, idx) => {
+                const isThisCorrect = idx === card.correctIndex;
+                const isThisPicked = idx === picked;
+                let borderColor = 'var(--theme-border-strong)';
+                let bgColor = 'var(--theme-surface)';
+                let textColor = 'var(--theme-ink)';
+                let opacity = 1;
+
+                if (answered) {
+                  if (isThisCorrect) {
+                    borderColor = 'var(--theme-success)';
+                    bgColor = 'var(--theme-success-soft)';
+                    textColor = 'var(--theme-success)';
+                  } else if (isThisPicked) {
+                    borderColor = 'var(--theme-danger)';
+                    bgColor = 'var(--theme-danger-soft)';
+                    textColor = 'var(--theme-danger)';
+                  } else {
+                    opacity = 0.52;
+                  }
+                }
+
+                return (
+                  <button
+                    key={idx}
+                    type="button"
+                    disabled={answered}
+                    onClick={() => handleSelectOption(card, idx)}
+                    className="min-h-[48px] w-full rounded-2xl border-2 px-3.5 py-2 text-left text-[15px] font-semibold flex items-center justify-between gap-2 transition-transform active:scale-[0.98] cursor-pointer disabled:cursor-default"
+                    style={{
+                      backgroundColor: bgColor,
+                      borderColor,
+                      color: textColor,
+                      opacity,
+                    }}
+                  >
+                    <span className="leading-snug">{opt}</span>
+                    {answered && isThisCorrect && <CheckCircle2 className="w-5 h-5 shrink-0" />}
+                    {answered && isThisPicked && !isThisCorrect && (
+                      <XCircle className="w-5 h-5 shrink-0" />
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+
+            {answered && (
+              <div
+                className="animate-pop-in rounded-xl border px-3 py-2 text-[13px] leading-snug font-medium"
+                style={{
+                  backgroundColor: isCorrect
+                    ? 'var(--theme-success-soft)'
+                    : 'var(--theme-danger-soft)',
+                  borderColor: isCorrect ? 'var(--theme-success)' : 'var(--theme-danger)',
+                  color: 'var(--theme-ink)',
+                }}
+              >
+                <span
+                  className="font-extrabold mr-1.5"
+                  style={{ color: isCorrect ? 'var(--theme-success)' : 'var(--theme-danger)' }}
+                >
+                  {isCorrect ? 'Chính xác!' : 'Gần đúng rồi:'}
+                </span>
+                {card.explain}
+              </div>
+            )}
+          </div>
+        );
+      }
+
+      case 'listen': {
+        const picked = choiceAnswers[card.id];
+        const answered = picked !== undefined;
+        const isCorrect = picked === card.correctIndex;
+        const useTwoColGrid =
+          card.options.length === 4 &&
+          card.options.every((o) => o.label.length <= 14 && (o.sub?.length ?? 0) <= 18);
+
+        return (
+          <div className="flex flex-col gap-2.5">
+            <div className="flex items-center justify-between gap-2">
+              <span
+                className="px-2.5 py-0.5 rounded-full text-xs font-bold"
+                style={{
+                  backgroundColor: 'var(--theme-accent-soft)',
+                  color: 'var(--theme-accent)',
+                }}
+              >
+                Luyện nghe
+              </span>
+              {card.displayHint && (
+                <span
+                  className="px-2.5 py-0.5 rounded-full text-xs font-bold"
+                  style={{
+                    backgroundColor: 'var(--theme-surface-subtle)',
+                    color: 'var(--theme-ink)',
+                  }}
+                >
+                  Gợi ý: {card.displayHint}
+                </span>
+              )}
+            </div>
+
+            <h2 className="text-[16.5px] font-bold leading-snug">{card.prompt}</h2>
+
+            {/* Giant Play + Slow Play row */}
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => onSpeak(card.speakText, false)}
+                className="min-h-[54px] flex-1 rounded-2xl text-[16px] font-bold inline-flex items-center justify-center gap-2 transition-transform active:scale-[0.98] cursor-pointer"
+                style={{
+                  backgroundColor: 'var(--theme-accent)',
+                  color: 'var(--theme-accent-ink)',
+                }}
+              >
+                <Volume2 className="w-6 h-6" />
+                <span>Nghe</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => onSpeak(card.speakText, true)}
+                className="min-h-[54px] px-4 rounded-2xl border-2 text-[14px] font-bold inline-flex items-center justify-center gap-1.5 transition-transform active:scale-[0.98] cursor-pointer"
+                style={{
+                  backgroundColor: 'var(--theme-surface-subtle)',
+                  borderColor: 'var(--theme-border-strong)',
+                  color: 'var(--theme-ink)',
+                }}
+              >
+                <Volume2 className="w-4 h-4" />
+                <span>Nghe chậm</span>
+              </button>
+            </div>
+
+            {/* Answer options */}
+            <div className={useTwoColGrid ? 'grid grid-cols-2 gap-2.5' : 'flex flex-col gap-2'}>
+              {card.options.map((opt, idx) => {
+                const isThisCorrect = idx === card.correctIndex;
+                const isThisPicked = idx === picked;
+                let borderColor = 'var(--theme-border-strong)';
+                let bgColor = 'var(--theme-surface)';
+                let textColor = 'var(--theme-ink)';
+                let opacity = 1;
+
+                if (answered) {
+                  if (isThisCorrect) {
+                    borderColor = 'var(--theme-success)';
+                    bgColor = 'var(--theme-success-soft)';
+                    textColor = 'var(--theme-success)';
+                  } else if (isThisPicked) {
+                    borderColor = 'var(--theme-danger)';
+                    bgColor = 'var(--theme-danger-soft)';
+                    textColor = 'var(--theme-danger)';
+                  } else {
+                    opacity = 0.52;
+                  }
+                }
+
+                return (
+                  <button
+                    key={idx}
+                    type="button"
+                    disabled={answered}
+                    onClick={() => handleSelectOption(card, idx)}
+                    className={`${
+                      useTwoColGrid
+                        ? 'min-h-[60px] flex-col justify-center text-center'
+                        : 'min-h-[50px] justify-between text-left'
+                    } rounded-2xl border-2 px-3.5 py-2 flex items-center gap-1 transition-transform active:scale-[0.98] cursor-pointer disabled:cursor-default`}
+                    style={{
+                      backgroundColor: bgColor,
+                      borderColor,
+                      color: textColor,
+                      opacity,
+                    }}
+                  >
+                    <div className={useTwoColGrid ? 'text-center' : 'min-w-0'}>
+                      <div className="text-[16px] font-bold leading-snug">{opt.label}</div>
+                      {opt.sub && (
+                        <div
+                          className="text-xs leading-snug mt-0.5"
+                          style={{
+                            color: answered ? textColor : 'var(--theme-muted-ink)',
+                          }}
+                        >
+                          {opt.sub}
+                        </div>
+                      )}
+                    </div>
+                    {!useTwoColGrid && answered && isThisCorrect && (
+                      <CheckCircle2 className="w-5 h-5 shrink-0" />
+                    )}
+                    {!useTwoColGrid && answered && isThisPicked && !isThisCorrect && (
+                      <XCircle className="w-5 h-5 shrink-0" />
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+
+            {answered && (
+              <div
+                className="animate-pop-in rounded-xl border px-3 py-2 text-[13px] leading-snug font-medium"
+                style={{
+                  backgroundColor: isCorrect
+                    ? 'var(--theme-success-soft)'
+                    : 'var(--theme-danger-soft)',
+                  borderColor: isCorrect ? 'var(--theme-success)' : 'var(--theme-danger)',
+                  color: 'var(--theme-ink)',
+                }}
+              >
+                <span
+                  className="font-extrabold mr-1.5"
+                  style={{ color: isCorrect ? 'var(--theme-success)' : 'var(--theme-danger)' }}
+                >
+                  {isCorrect ? 'Nghe chuẩn rồi!' : 'Chưa đúng:'}
+                </span>
+                {card.explain}
+              </div>
+            )}
+          </div>
+        );
+      }
+
+      case 'sentence': {
+        const st = sentenceStates[card.id] ?? {
+          selectedIds: [],
+          checked: false,
+          isCorrect: false,
+        };
+        const tileById = new Map(card.tiles.map((t) => [t.id, t]));
+        const correctSentenceHanzi = card.answerIds
+          .map((id) => tileById.get(id)?.hanzi ?? '')
+          .join('');
+
+        return (
+          <div className="flex flex-col gap-2.5">
+            <span
+              className="self-start px-2.5 py-0.5 rounded-full text-xs font-bold"
+              style={{
+                backgroundColor: 'var(--theme-accent-soft)',
+                color: 'var(--theme-accent)',
+              }}
+            >
+              Ghép câu đúng thứ tự
+            </span>
+
+            <h2 className="text-[16.5px] font-bold leading-snug">{card.prompt}</h2>
+
+            {/* Answer tray */}
+            <div
+              className="min-h-[64px] rounded-2xl border-2 border-dashed p-2 flex flex-wrap items-center gap-1.5"
+              style={{
+                backgroundColor: st.checked
+                  ? st.isCorrect
+                    ? 'var(--theme-success-soft)'
+                    : 'var(--theme-danger-soft)'
+                  : 'var(--theme-surface-subtle)',
+                borderColor: st.checked
+                  ? st.isCorrect
+                    ? 'var(--theme-success)'
+                    : 'var(--theme-danger)'
+                  : 'var(--theme-border-strong)',
+              }}
+            >
+              {st.selectedIds.length === 0 ? (
+                <span
+                  className="text-xs font-medium px-1.5"
+                  style={{ color: 'var(--theme-muted-ink)' }}
+                >
+                  Chạm các mảnh từ bên dưới để xếp thành câu...
+                </span>
+              ) : (
+                st.selectedIds.map((id) => {
+                  const tile = tileById.get(id);
+                  if (!tile) return null;
+                  return (
+                    <button
+                      key={id}
+                      type="button"
+                      disabled={st.checked}
+                      onClick={() => handleRemoveTile(card.id, id)}
+                      className="rounded-xl border px-2.5 py-1 text-center transition-transform active:scale-95 cursor-pointer disabled:cursor-default"
+                      style={{
+                        backgroundColor: 'var(--theme-surface)',
+                        borderColor: 'var(--theme-accent)',
+                      }}
+                    >
+                      <div className="font-hanzi text-[16px] font-bold leading-tight">
+                        {tile.hanzi}
+                      </div>
+                      <div className="text-[11px] font-bold leading-tight">
+                        {renderToneColoredPinyin(tile.pinyin)}
+                      </div>
+                    </button>
+                  );
+                })
+              )}
+            </div>
+
+            {/* Word tiles */}
+            <div className="flex flex-wrap items-center justify-center gap-2">
+              {card.tiles.map((tile) => {
+                const used = st.selectedIds.includes(tile.id);
+                return (
+                  <button
+                    key={tile.id}
+                    type="button"
+                    disabled={used || st.checked}
+                    onClick={() => handleAddTile(card.id, tile.id)}
+                    className="min-h-[54px] min-w-[76px] rounded-2xl border-2 px-3 py-1.5 text-center transition-transform active:scale-95 cursor-pointer disabled:cursor-default"
+                    style={{
+                      backgroundColor: used ? 'var(--theme-surface-subtle)' : 'var(--theme-surface)',
+                      borderColor: used ? 'var(--theme-border)' : 'var(--theme-border-strong)',
+                      opacity: used ? 0.35 : 1,
+                    }}
+                  >
+                    <div className="font-hanzi text-[17px] font-bold leading-tight">
+                      {tile.hanzi}
+                    </div>
+                    <div className="text-[11.5px] font-bold leading-tight mt-0.5">
+                      {renderToneColoredPinyin(tile.pinyin)}
+                    </div>
+                    <div
+                      className="text-[10.5px] leading-tight mt-0.5"
+                      style={{ color: 'var(--theme-muted-ink)' }}
+                    >
+                      {tile.gloss}
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Check / Reset row */}
+            {!st.checked ? (
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  disabled={st.selectedIds.length === 0}
+                  onClick={() => handleResetSentence(card.id)}
+                  className="min-h-[46px] px-4 rounded-xl border text-sm font-bold inline-flex items-center gap-1.5 disabled:opacity-40 cursor-pointer"
+                  style={{
+                    backgroundColor: 'var(--theme-surface)',
+                    borderColor: 'var(--theme-border-strong)',
+                    color: 'var(--theme-ink)',
+                  }}
+                >
+                  <RotateCcw className="w-4 h-4" />
+                  <span>Xếp lại</span>
+                </button>
+
+                <button
+                  type="button"
+                  disabled={st.selectedIds.length === 0}
+                  onClick={() => handleCheckSentence(card)}
+                  className="min-h-[46px] flex-1 rounded-xl text-sm font-bold inline-flex items-center justify-center gap-1.5 disabled:opacity-40 transition-transform active:scale-[0.98] cursor-pointer"
+                  style={{
+                    backgroundColor: 'var(--theme-accent)',
+                    color: 'var(--theme-accent-ink)',
+                  }}
+                >
+                  <Check className="w-4 h-4" />
+                  <span>Kiểm tra</span>
+                </button>
+              </div>
+            ) : (
+              <div
+                className="animate-pop-in rounded-xl border px-3 py-2 flex items-start justify-between gap-2"
+                style={{
+                  backgroundColor: st.isCorrect
+                    ? 'var(--theme-success-soft)'
+                    : 'var(--theme-danger-soft)',
+                  borderColor: st.isCorrect ? 'var(--theme-success)' : 'var(--theme-danger)',
+                }}
+              >
+                <div className="text-[13px] leading-snug">
+                  <div
+                    className="font-extrabold"
+                    style={{ color: st.isCorrect ? 'var(--theme-success)' : 'var(--theme-danger)' }}
+                  >
+                    {st.isCorrect ? 'Ghép chuẩn rồi!' : `Câu đúng: ${correctSentenceHanzi}`}
+                  </div>
+                  <div className="mt-0.5">{card.explain}</div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => onSpeak(correctSentenceHanzi, false)}
+                  className="min-h-[38px] px-2.5 rounded-xl border text-xs font-bold shrink-0 inline-flex items-center gap-1 cursor-pointer"
+                  style={{
+                    backgroundColor: 'var(--theme-surface)',
+                    borderColor: 'var(--theme-border-strong)',
+                    color: 'var(--theme-ink)',
+                  }}
+                >
+                  <Volume2 className="w-3.5 h-3.5" />
+                  <span>Nghe</span>
+                </button>
+              </div>
+            )}
+          </div>
+        );
+      }
+
+      case 'write': {
+        const grade = writeGrades[card.id] ?? null;
+        const minScore = card.minScore ?? 70;
+        const scoreStyle = grade ? getScoreBadgeColors(grade.totalScore) : null;
+
+        return (
+          <div className="flex flex-col gap-1.5">
+            {/* Compact top info row */}
+            <div className="flex items-start justify-between gap-2">
+              <div className="flex items-start gap-2 min-w-0 flex-1">
+                <span
+                  className="font-hanzi text-2xl font-bold w-10 h-10 rounded-xl border flex items-center justify-center shrink-0"
+                  style={{
+                    backgroundColor: 'var(--theme-surface-subtle)',
+                    borderColor: 'var(--theme-border)',
+                  }}
+                >
+                  {card.char}
+                </span>
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center gap-1.5">
+                    <span className="text-sm font-extrabold">
+                      {renderToneColoredPinyin(card.pinyin)}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => onSpeak(card.char, false)}
+                      aria-label={`Nghe chữ ${card.char}`}
+                      className="p-1 rounded-lg cursor-pointer"
+                      style={{ color: 'var(--theme-accent)' }}
+                    >
+                      <Volume2 className="w-4 h-4" />
+                    </button>
+                  </div>
+                  <div
+                    className="text-[12.5px] font-semibold leading-snug line-clamp-2"
+                    style={{ color: 'var(--theme-ink)' }}
+                  >
+                    {card.prompt}
+                  </div>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setShowWriteModel((v) => !v)}
+                className="min-h-[40px] px-2.5 rounded-xl border text-xs font-bold inline-flex items-center gap-1 shrink-0 cursor-pointer"
+                style={{
+                  backgroundColor: showWriteModel
+                    ? 'var(--theme-accent)'
+                    : 'var(--theme-surface-subtle)',
+                  borderColor: showWriteModel ? 'var(--theme-accent)' : 'var(--theme-border-strong)',
+                  color: showWriteModel ? 'var(--theme-accent-ink)' : 'var(--theme-ink)',
+                }}
+              >
+                {showWriteModel ? <PenTool className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+                <span>{showWriteModel ? 'Tập viết' : 'Xem nét mẫu'}</span>
+              </button>
+            </div>
+
+            <p className="text-[12.5px] leading-snug" style={{ color: 'var(--theme-muted-ink)' }}>
+              {card.hint}
+            </p>
+
+            {/* Full-width wrapper so action buttons sit side-by-side cleanly while square canvas stays 204px/236px */}
+            <div className="w-full flex flex-col items-center">
+              {hanziLoading ? (
+                <div
+                  className="w-[204px] h-[204px] rounded-2xl border flex items-center justify-center text-xs font-semibold"
+                  style={{
+                    backgroundColor: 'var(--theme-surface-subtle)',
+                    borderColor: 'var(--theme-border)',
+                    color: 'var(--theme-muted-ink)',
+                  }}
+                >
+                  Đang mở bảng viết...
+                </div>
+              ) : hanziError || !hanziData ? (
+                <div
+                  className="w-full rounded-2xl border p-4 text-center text-xs font-medium"
+                  style={{
+                    backgroundColor: 'var(--theme-surface-subtle)',
+                    borderColor: 'var(--theme-border)',
+                    color: 'var(--theme-muted-ink)',
+                  }}
+                >
+                  {hanziError ?? 'Chưa tải được dữ liệu nét chữ này. Bạn có thể bấm Tiếp tục.'}
+                </div>
+              ) : (
+                <div className="w-full [&>div]:gap-2 [&>div>div:first-child]:max-w-[200px] [@media(min-height:730px)]:[&>div>div:first-child]:max-w-[236px] [&>div>div:last-child_button]:min-h-[42px]">
+                  <HanziCanvas
+                    data={hanziData}
+                    mode={showWriteModel ? 'demo' : card.mode}
+                    gridStyle="mizige"
+                    highlightRadical={highlightRadical}
+                    onToggleRadical={() => setHighlightRadical((v) => !v)}
+                    selectedDiffStroke={selectedDiffStroke}
+                    onSelectDiffStroke={setSelectedDiffStroke}
+                    onGradeComplete={(res) => handleWriteGradeComplete(card, res)}
+                    gradeResult={grade}
+                    onClearGrade={handleWriteClearGrade}
+                  />
+                </div>
+              )}
+            </div>
+
+            {grade && scoreStyle ? (
+              <div
+                className="animate-pop-in rounded-xl border px-3 py-1.5 flex items-center justify-between gap-2 text-xs font-semibold"
+                style={{
+                  backgroundColor: scoreStyle.bg,
+                  borderColor: scoreStyle.border,
+                  color: 'var(--theme-ink)',
+                }}
+              >
+                <span className="leading-snug">
+                  {grade.totalScore >= minScore
+                    ? 'Nét chữ gọn gàng và đúng thứ tự!'
+                    : 'Ổn rồi — bạn có thể bấm Viết lại hoặc Tiếp tục.'}
+                </span>
+                <span
+                  className="text-sm font-extrabold tabular-nums shrink-0"
+                  style={{ color: scoreStyle.fg }}
+                >
+                  {grade.totalScore}%
+                </span>
+              </div>
+            ) : (
+              <button
+                type="button"
+                onClick={() => {
+                  setWriteSkipped((prev) => ({ ...prev, [card.id]: true }));
+                  handleAdvance();
+                }}
+                className="self-center min-h-[32px] px-3 text-xs font-medium underline underline-offset-2 cursor-pointer"
+                style={{ color: 'var(--theme-muted-ink)' }}
+              >
+                Đang không tiện viết? Bỏ qua
+              </button>
+            )}
+          </div>
+        );
+      }
+
+      case 'speak': {
+        const sp = speakResults[card.id];
+        const displayedPoints = isRecording ? livePoints : sp?.userPoints ?? [];
+        const scoreStyle = sp && sp.enoughSpeech ? getScoreBadgeColors(sp.score) : null;
+
+        return (
+          <div className="flex flex-col gap-2">
+            <div className="text-[13.5px] font-bold" style={{ color: 'var(--theme-muted-ink)' }}>
+              {card.prompt}
+            </div>
+
+            {/* Target phrase card */}
+            <div
+              className="rounded-2xl border px-3.5 py-2.5 flex items-center justify-between gap-2"
+              style={{
+                backgroundColor: 'var(--theme-surface-subtle)',
+                borderColor: 'var(--theme-border)',
+              }}
+            >
+              <div className="min-w-0">
+                <div className="flex items-baseline gap-2 flex-wrap">
+                  <span className="font-hanzi text-[28px] font-bold leading-none">
+                    {card.hanzi}
+                  </span>
+                  <span className="text-[16px] font-extrabold">
+                    {renderToneColoredPinyin(card.pinyin)}
+                  </span>
+                </div>
+                <div className="text-xs mt-1 truncate" style={{ color: 'var(--theme-muted-ink)' }}>
+                  {card.meaning}
+                </div>
+              </div>
+
+              <div className="flex flex-col gap-1.5 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => onSpeak(card.hanzi, false)}
+                  className="min-h-[36px] px-3 rounded-xl text-xs font-bold inline-flex items-center justify-center gap-1 transition-transform active:scale-95 cursor-pointer"
+                  style={{
+                    backgroundColor: 'var(--theme-accent)',
+                    color: 'var(--theme-accent-ink)',
+                  }}
+                >
+                  <Volume2 className="w-3.5 h-3.5" />
+                  <span>Nghe mẫu</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onSpeak(card.hanzi, true)}
+                  className="min-h-[32px] px-3 rounded-xl border text-[11.5px] font-bold inline-flex items-center justify-center cursor-pointer"
+                  style={{
+                    backgroundColor: 'var(--theme-surface)',
+                    borderColor: 'var(--theme-border-strong)',
+                    color: 'var(--theme-ink)',
+                  }}
+                >
+                  Nghe chậm
+                </button>
+              </div>
+            </div>
+
+            <p className="text-[12.5px] leading-snug" style={{ color: 'var(--theme-muted-ink)' }}>
+              Mẹo: {card.tip}
+            </p>
+
+            {/* Compact live pitch curve */}
+            {speakCurves && (
+              <PitchCanvas
+                targetCurve={speakCurves.targetCurve}
+                pairTargetCurves={speakCurves.pairTargetCurves}
+                userPoints={displayedPoints}
+                liveLevel={liveLevel}
+                isRecording={isRecording}
+                height={96}
+                leftLabel={speakCurves.leftLabel}
+                rightLabel={speakCurves.rightLabel}
+              />
+            )}
+
+            {/* Big Mic Record Button */}
+            <button
+              type="button"
+              onClick={() => void handleToggleSpeakRecord(card)}
+              className="min-h-[50px] w-full rounded-2xl text-[15px] font-bold inline-flex items-center justify-center gap-2 transition-transform active:scale-[0.98] cursor-pointer"
+              style={{
+                backgroundColor: isRecording ? 'var(--theme-danger)' : 'var(--theme-accent)',
+                color: 'var(--theme-accent-ink)',
+              }}
+            >
+              {isRecording ? <Square className="w-4 h-4" /> : <Mic className="w-5 h-5" />}
+              <span>{isRecording ? 'Đang nghe... Bấm để chấm điểm' : 'Bấm để đọc thử'}</span>
+            </button>
+
+            {micError && (
+              <div
+                className="rounded-xl border px-3 py-1.5 text-xs font-medium"
+                style={{
+                  backgroundColor: 'var(--theme-danger-soft)',
+                  borderColor: 'var(--theme-danger)',
+                  color: 'var(--theme-danger)',
+                }}
+              >
+                {micError}
+              </div>
+            )}
+
+            {sp && (
+              <div
+                className="animate-pop-in rounded-xl border px-3 py-1.5 flex items-center justify-between gap-2 text-xs font-medium"
+                style={{
+                  backgroundColor: scoreStyle ? scoreStyle.bg : 'var(--theme-surface-subtle)',
+                  borderColor: scoreStyle ? scoreStyle.border : 'var(--theme-border)',
+                  color: 'var(--theme-ink)',
+                }}
+              >
+                <span className="leading-snug">{sp.tipVi}</span>
+                {sp.enoughSpeech && scoreStyle && (
+                  <span
+                    className="text-sm font-extrabold tabular-nums shrink-0"
+                    style={{ color: scoreStyle.fg }}
+                  >
+                    {sp.score}%
+                  </span>
+                )}
+              </div>
+            )}
+
+            {/* Always-available gentle skip button for users in public */}
+            <button
+              type="button"
+              onClick={() => {
+                void stopPitchCapture();
+                setIsRecording(false);
+                setSpeakSkipped((prev) => ({ ...prev, [card.id]: true }));
+                handleAdvance();
+              }}
+              className="self-center min-h-[34px] px-3 text-[13px] font-medium underline underline-offset-2 cursor-pointer"
+              style={{ color: 'var(--theme-muted-ink)' }}
+            >
+              Đang không tiện nói? Bỏ qua
+            </button>
+          </div>
+        );
+      }
+    }
+  };
+
+  return (
+    <div
+      className="h-[100dvh] w-full max-w-[460px] mx-auto flex flex-col overflow-hidden"
+      style={{ backgroundColor: 'var(--theme-bg)', color: 'var(--theme-ink)' }}
+    >
+      {/* Top Progress & Navigation Bar (h-12 shrink-0) */}
+      <header className="h-12 shrink-0 px-3 flex items-center gap-2">
+        <button
+          type="button"
+          onClick={() => {
+            void stopPitchCapture();
+            stopRecordedAudioPlayback();
+            onExit();
+          }}
+          className="min-h-[40px] px-2 rounded-xl text-xs font-bold inline-flex items-center gap-1 shrink-0 cursor-pointer"
+          style={{ color: 'var(--theme-muted-ink)' }}
+          aria-label="Thoát bài học"
+        >
+          <X className="w-4 h-4" />
+          <span>Thoát</span>
+        </button>
+
+        <div className="flex-1 min-w-0 flex flex-col gap-1">
+          <div
+            className="text-[11.5px] font-bold text-center truncate"
+            style={{ color: 'var(--theme-ink)' }}
+          >
+            {progressInfo.label}
+          </div>
+          <div
+            className="h-2 w-full rounded-full overflow-hidden"
+            style={{ backgroundColor: 'var(--theme-surface-subtle)' }}
+            role="progressbar"
+            aria-valuenow={progressInfo.percent}
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-label="Tiến độ bài học"
+          >
+            <div
+              className="h-full rounded-full transition-[width] duration-300"
+              style={{
+                width: `${progressInfo.percent}%`,
+                backgroundColor: 'var(--theme-accent)',
+              }}
+            />
+          </div>
+        </div>
+
+        {cardIndex > 0 ? (
+          <button
+            type="button"
+            onClick={handleBack}
+            className="min-h-[40px] px-1.5 rounded-xl text-[11.5px] font-bold inline-flex items-center gap-1 shrink-0 cursor-pointer"
+            style={{ color: 'var(--theme-ink)' }}
+            aria-label="Thẻ trước"
+          >
+            <ArrowLeft className="w-3.5 h-3.5" />
+            <span>Thẻ trước</span>
+          </button>
+        ) : (
+          <div className="w-[74px] shrink-0" aria-hidden="true" />
+        )}
+      </header>
+
+      {/* Center Stage: Zero-Scroll Card Container */}
+      <main className="flex-1 min-h-0 flex flex-col justify-center px-3.5 py-1.5 overflow-hidden">
+        {currentCard && (
+          <div
+            key={currentCard.id}
+            className="animate-pop-in w-full max-h-full rounded-[24px] border p-3 [@media(min-height:701px)]:p-4 flex flex-col overflow-hidden"
+            style={{
+              backgroundColor: 'var(--theme-surface)',
+              borderColor: 'var(--theme-border)',
+              boxShadow: 'var(--theme-shadow-sm)',
+            }}
+          >
+            {renderCardBody(currentCard)}
+          </div>
+        )}
+      </main>
+
+      {/* Bottom Thumb Zone (Single Giant Primary CTA) */}
+      <footer className="shrink-0 px-4 pt-1.5 pb-[max(14px,env(safe-area-inset-bottom))]">
+        <button
+          type="button"
+          disabled={bottomCta.disabled}
+          onClick={handleAdvance}
+          className="min-h-[54px] w-full rounded-2xl text-[16px] font-bold inline-flex items-center justify-center gap-2 transition-transform active:scale-[0.98] cursor-pointer disabled:cursor-not-allowed"
+          style={
+            bottomCta.disabled
+              ? {
+                  backgroundColor: 'var(--theme-surface-subtle)',
+                  color: 'var(--theme-muted-ink)',
+                  border: '1.5px solid var(--theme-border)',
+                }
+              : {
+                  backgroundColor: 'var(--theme-accent)',
+                  color: 'var(--theme-accent-ink)',
+                }
+          }
+        >
+          <span>{bottomCta.label}</span>
+          {!bottomCta.disabled && <ArrowRight className="w-5 h-5" />}
+        </button>
+      </footer>
+    </div>
+  );
+};

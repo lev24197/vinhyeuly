@@ -710,9 +710,11 @@ export const HanziCanvas: React.FC<HanziCanvasProps> = ({
             color: 'var(--theme-ink)',
           }}
         >
-          {mode === 'freehand'
-            ? `Đã viết ${completedStrokes.length} / ${data.strokeCount} nét`
-            : `Nét ${Math.min(currentStrokeIndex + (gradeResult ? 0 : 1), data.strokeCount)} / ${data.strokeCount}`}
+          {gradeResult
+            ? `Xong ${data.strokeCount} / ${data.strokeCount}`
+            : mode === 'freehand'
+              ? `Đã viết ${completedStrokes.length} / ${data.strokeCount} nét`
+              : `Nét ${Math.min(currentStrokeIndex + 1, data.strokeCount)} / ${data.strokeCount}`}
         </div>
       </div>
 
@@ -747,7 +749,7 @@ export const HanziCanvas: React.FC<HanziCanvasProps> = ({
             type="button"
             onClick={handleUndo}
             disabled={completedStrokes.length === 0}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border text-xs font-semibold transition-colors disabled:opacity-40 cursor-pointer"
+            className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-xl border text-xs font-semibold transition-colors disabled:opacity-40 cursor-pointer"
             style={{
               backgroundColor: 'var(--theme-surface)',
               borderColor: 'var(--theme-border)',
@@ -762,7 +764,7 @@ export const HanziCanvas: React.FC<HanziCanvasProps> = ({
         <button
           type="button"
           onClick={resetCanvasState}
-          className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border text-xs font-semibold transition-colors cursor-pointer"
+          className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-xl border text-xs font-semibold transition-colors cursor-pointer"
           style={{
             backgroundColor: 'var(--theme-surface)',
             borderColor: 'var(--theme-border)',
@@ -777,7 +779,7 @@ export const HanziCanvas: React.FC<HanziCanvasProps> = ({
           <button
             type="button"
             onClick={triggerGuidedHintFlash}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border text-xs font-semibold transition-colors cursor-pointer"
+            className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-xl border text-xs font-semibold transition-colors cursor-pointer"
             style={{
               backgroundColor: 'var(--theme-accent-soft)',
               borderColor: 'var(--theme-accent)',
@@ -794,7 +796,7 @@ export const HanziCanvas: React.FC<HanziCanvasProps> = ({
             type="button"
             onClick={handleGradeFreehand}
             disabled={completedStrokes.length === 0}
-            className="studio-press inline-flex items-center gap-1.5 px-4 py-2 rounded-xl font-bold text-xs disabled:opacity-40 cursor-pointer"
+            className="studio-press inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 py-2 rounded-xl font-bold text-xs disabled:opacity-40 cursor-pointer"
             style={{
               backgroundColor: 'var(--theme-accent)',
               color: 'var(--theme-accent-ink)',
@@ -809,7 +811,7 @@ export const HanziCanvas: React.FC<HanziCanvasProps> = ({
           <button
             type="button"
             onClick={() => setShowDiffOverlay((v) => !v)}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border text-xs font-semibold transition-colors cursor-pointer"
+            className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-xl border text-xs font-semibold transition-colors cursor-pointer"
             style={{
               backgroundColor: showDiffOverlay
                 ? 'var(--theme-accent-soft)'
@@ -818,8 +820,8 @@ export const HanziCanvas: React.FC<HanziCanvasProps> = ({
               color: showDiffOverlay ? 'var(--theme-accent)' : 'var(--theme-muted-ink)',
             }}
           >
-            {showDiffOverlay ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
-            <span>{showDiffOverlay ? 'Đang so nét chuẩn' : 'Hiện nét chuẩn'}</span>
+            {showDiffOverlay ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+            <span>{showDiffOverlay ? 'Ẩn nét mẫu' : 'Hiện nét mẫu'}</span>
           </button>
         )}
       </div>

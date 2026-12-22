@@ -30,11 +30,11 @@ const FILTER_TABS: readonly { key: FilterKey; label: string }[] = [
   { key: 'zero', label: 'y w / ∅' },
 ];
 
-const TONE_LABELS: Record<1 | 2 | 3 | 4, { name: string; chao: string; colorVar: string }> = {
-  1: { name: 'Thanh 1', chao: '55 Cao phẳng', colorVar: 'var(--tone-1)' },
-  2: { name: 'Thanh 2', chao: '35 Đi lên', colorVar: 'var(--tone-2)' },
-  3: { name: 'Thanh 3', chao: '214 Trầm uốn', colorVar: 'var(--tone-3)' },
-  4: { name: 'Thanh 4', chao: '51 Rơi mạnh', colorVar: 'var(--tone-4)' },
+const TONE_LABELS: Record<1 | 2 | 3 | 4, { name: string; desc: string; colorVar: string }> = {
+  1: { name: 'Thanh 1', desc: 'Nghe ngang cao', colorVar: 'var(--tone-1)' },
+  2: { name: 'Thanh 2', desc: 'Đi lên', colorVar: 'var(--tone-2)' },
+  3: { name: 'Thanh 3', desc: 'Xuống rồi lên', colorVar: 'var(--tone-3)' },
+  4: { name: 'Thanh 4', desc: 'Dứt mạnh xuống', colorVar: 'var(--tone-4)' },
 };
 
 import { MouthDiagramSvg } from './MouthDiagramSvg';
@@ -142,7 +142,7 @@ export const PinyinMatrix: React.FC<PinyinMatrixProps> = ({
                     setQuery('');
                     setActiveGroup(tab.key);
                   }}
-                  className="studio-press rounded-lg border px-2.5 py-1.5 text-xs font-semibold cursor-pointer"
+                  className="studio-press min-h-[44px] rounded-xl border px-3 py-2 text-xs font-semibold cursor-pointer"
                   style={{
                     backgroundColor: active ? 'var(--theme-accent)' : 'var(--theme-surface-subtle)',
                     borderColor: active ? 'var(--theme-accent)' : 'var(--theme-border)',
@@ -166,7 +166,7 @@ export const PinyinMatrix: React.FC<PinyinMatrixProps> = ({
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Tìm âm (vd: zhi, nv, xiong)..."
-              className="w-full rounded-lg border py-1.5 pr-7 pl-8 text-xs outline-none"
+              className="w-full min-h-[44px] rounded-xl border py-2 pr-8 pl-8 text-xs outline-none"
               style={{
                 backgroundColor: 'var(--theme-surface-subtle)',
                 borderColor: 'var(--theme-border)',
@@ -192,7 +192,7 @@ export const PinyinMatrix: React.FC<PinyinMatrixProps> = ({
           style={{ color: 'var(--theme-muted-ink)' }}
         >
           <span>
-            Chạm bất kỳ âm tiết nào để mở bảng 4 thanh điệu, khẩu hình SVG & mẹo tránh lỗi người Việt.
+            Chạm bất kỳ âm nào bên dưới để nghe 4 dấu giọng, xem hình miệng &amp; mẹo tránh đọc nhầm.
           </span>
           <span className="font-medium">
             {filteredRows.reduce((acc, [, list]) => acc + list.length, 0)} âm tiết hợp lệ
@@ -241,7 +241,7 @@ export const PinyinMatrix: React.FC<PinyinMatrixProps> = ({
                           setSelected(item);
                           handlePlayTone(item, 1, slowMode);
                         }}
-                        className="studio-press rounded-lg border px-1.5 py-2 text-center text-xs font-semibold sm:text-sm cursor-pointer"
+                        className="studio-press min-h-[44px] rounded-xl border px-1.5 py-2 text-center text-xs font-semibold sm:text-sm cursor-pointer"
                         style={{
                           backgroundColor: isSelected
                             ? 'var(--theme-accent)'
@@ -286,9 +286,8 @@ export const PinyinMatrix: React.FC<PinyinMatrixProps> = ({
                     )}
                   </div>
                   <p className="mt-0.5 text-xs" style={{ color: 'var(--theme-muted-ink)' }}>
-                    Thanh mẫu: <strong>{selected.initial || 'Không (∅)'}</strong> • Vận mẫu:{' '}
+                    Âm đầu: <strong>{selected.initial || 'Không có'}</strong> • Vần:{' '}
                     <strong>{selected.final}</strong>
-                    {selectedInitialInfo ? ` • IPA ${selectedInitialInfo.ipa}` : ''}
                   </p>
                 </div>
 
@@ -296,7 +295,7 @@ export const PinyinMatrix: React.FC<PinyinMatrixProps> = ({
                   type="button"
                   onClick={() => setSelected(null)}
                   aria-label="Đóng chi tiết âm tiết"
-                  className="rounded-lg border p-1.5"
+                  className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl border cursor-pointer"
                   style={{
                     borderColor: 'var(--theme-border)',
                     color: 'var(--theme-muted-ink)',
@@ -311,7 +310,7 @@ export const PinyinMatrix: React.FC<PinyinMatrixProps> = ({
                 <button
                   type="button"
                   onClick={() => setSlowMode((v) => !v)}
-                  className="rounded-lg border px-2.5 py-1 text-xs font-semibold"
+                  className="min-h-[44px] rounded-xl border px-3 py-2 text-xs font-semibold cursor-pointer"
                   style={{
                     backgroundColor: slowMode ? 'var(--theme-accent-soft)' : 'var(--theme-surface-subtle)',
                     borderColor: slowMode ? 'var(--theme-accent)' : 'var(--theme-border)',
@@ -324,7 +323,7 @@ export const PinyinMatrix: React.FC<PinyinMatrixProps> = ({
                 <button
                   type="button"
                   onClick={() => playSyntheticToneGlide(activeTone, { slow: slowMode })}
-                  className="inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-xs font-semibold"
+                  className="min-h-[44px] inline-flex items-center gap-1 rounded-xl border px-3 py-2 text-xs font-semibold cursor-pointer"
                   style={{
                     backgroundColor: 'var(--theme-surface-subtle)',
                     borderColor: 'var(--theme-border)',
@@ -368,7 +367,7 @@ export const PinyinMatrix: React.FC<PinyinMatrixProps> = ({
                           ) : null}
                         </div>
                         <div className="text-[11px]" style={{ color: 'var(--theme-muted-ink)' }}>
-                          {info.name} • {info.chao}
+                          {info.name} • {info.desc}
                         </div>
                       </div>
                       <Volume2 size={15} style={{ color: info.colorVar }} />

@@ -197,7 +197,7 @@ export const ToneIdDrill: React.FC<ToneIdDrillProps> = ({
                   setPickedSecond(null);
                   setPairChecked(false);
                 }}
-                className="studio-press rounded-xl border px-3 py-1.5 text-xs font-bold cursor-pointer"
+                className="studio-press min-h-[44px] rounded-xl border px-3 py-2 text-xs font-bold cursor-pointer"
                 style={{
                   backgroundColor: active ? 'var(--theme-accent)' : 'var(--theme-surface-subtle)',
                   borderColor: active ? 'var(--theme-accent)' : 'var(--theme-border)',
@@ -299,7 +299,7 @@ export const ToneIdDrill: React.FC<ToneIdDrillProps> = ({
                 key={t}
                 type="button"
                 onClick={() => handleAnswerSingle(t)}
-                className="rounded-xl border p-3 text-center transition-colors"
+                className="min-h-[48px] rounded-xl border p-3 text-center transition-colors cursor-pointer"
                 style={{ borderColor: border, backgroundColor: bg }}
               >
                 <div className={`text-lg font-bold tone-color-${t}`}>
@@ -309,7 +309,7 @@ export const ToneIdDrill: React.FC<ToneIdDrillProps> = ({
                   Thanh {t}
                 </div>
                 <div className="text-[11px]" style={{ color: 'var(--theme-muted-ink)' }}>
-                  {t === 1 ? '55 Cao phẳng' : t === 2 ? '35 Đi lên' : t === 3 ? '214 Trầm uốn' : '51 Rơi mạnh'}
+                  {t === 1 ? 'Nghe ngang cao' : t === 2 ? 'Đi lên' : t === 3 ? 'Xuống rồi lên' : 'Dứt mạnh xuống'}
                 </div>
               </button>
             );
@@ -349,7 +349,7 @@ export const ToneIdDrill: React.FC<ToneIdDrillProps> = ({
                             if (pickedFirst !== null) handleCheckPair(pickedFirst, t);
                           }
                         }}
-                        className="studio-press rounded-lg border py-2 text-center text-xs font-bold cursor-pointer"
+                        className="studio-press min-h-[46px] rounded-lg border py-2 text-center text-xs font-bold cursor-pointer"
                         style={{
                           backgroundColor: active ? 'var(--theme-accent)' : 'var(--theme-surface)',
                           borderColor: active ? 'var(--theme-accent)' : 'var(--theme-border)',

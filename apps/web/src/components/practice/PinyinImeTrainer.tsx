@@ -130,7 +130,7 @@ export function PinyinImeTrainer({
         {(
           [
             { id: 'rules' as const, label: '5 Quy Tắc Gõ', sub: 'Học nhanh 5 phút' },
-            { id: 'imeSimulate' as const, label: 'Bộ Gõ IME Giả Lập', sub: 'Gõ & chọn chữ 1–5' },
+            { id: 'imeSimulate' as const, label: 'Tập Gõ Chữ Giả Lập', sub: 'Gõ & chọn chữ 1–5' },
             { id: 'toneNumber' as const, label: 'Âm Tiết + Số Thanh', sub: 'VD: nǚ → nv3' },
             { id: 'umlaut' as const, label: 'Thử Thách ü / v', sub: 'nv/lv vs ju/qu/xu/yu' },
           ] as const
@@ -344,7 +344,7 @@ export function PinyinImeTrainer({
                   <div className="flex items-center justify-between text-[11px] font-bold">
                     <span style={{ color: imeQueryMatched ? 'var(--tone-3)' : 'var(--theme-muted-ink)' }}>
                       {imeQueryMatched
-                        ? 'Thanh ứng viên IME đã sẵn sàng! Nhấn phím 1–4 hoặc chạm chữ đúng:'
+                        ? 'Hàng chọn chữ đã sẵn sàng! Nhấn phím 1–4 hoặc chạm chữ đúng:'
                         : 'Gõ đúng chuỗi Pinyin để mở thanh ứng viên chữ Hán...'}
                     </span>
                     <span className="font-mono" style={{ color: 'var(--theme-accent)' }}>

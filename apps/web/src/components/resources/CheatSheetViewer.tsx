@@ -129,7 +129,7 @@ export const CheatSheetViewer: React.FC<CheatSheetViewerProps> = ({
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = `han-ngu-studio-${activeSheet.id}.md`;
+    link.download = `hoc-tieng-trung-${activeSheet.id}.md`;
     document.body.appendChild(link);
     link.click();
     link.remove();
@@ -247,7 +247,7 @@ export const CheatSheetViewer: React.FC<CheatSheetViewerProps> = ({
             }}
           >
             <Download size={14} />
-            Tải file .md
+            Tải bản ghi chú
           </button>
 
           <button
@@ -275,7 +275,7 @@ export const CheatSheetViewer: React.FC<CheatSheetViewerProps> = ({
           }}
           role="status"
         >
-          {downloadStatus} — bạn có thể mở trên Notion, Obsidian hoặc bất kỳ trình đọc Markdown nào.
+          {downloadStatus} — bạn có thể lưu lại trên máy để mở xem bất cứ lúc nào.
         </div>
       )}
 
@@ -323,7 +323,7 @@ export const CheatSheetViewer: React.FC<CheatSheetViewerProps> = ({
               }}
             >
               <BookOpen size={12} />
-              Hán Ngữ Studio · {activeSheet.badge}
+              Học Tiếng Trung · {activeSheet.badge}
             </span>
             <span
               className="text-[11px] font-medium tabular-nums"

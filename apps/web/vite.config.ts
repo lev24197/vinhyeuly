@@ -29,7 +29,7 @@ export default defineConfig({
             return 'study-infra';
           }
 
-          // Heavy bundled Hanzi core stroke medians/paths JSON (split < 500 kB raw each, lazy-loaded only in Writing Studio)
+          // Heavy bundled Hanzi core stroke medians/paths JSON (split < 500 kB raw each, lazy-loaded only on write)
           if (normalized.includes('/apps/web/src/data/hanziCoreA')) {
             return 'data-hanzi-core';
           }
@@ -40,6 +40,25 @@ export default defineConfig({
             return 'data-hanzi-core';
           }
 
+          // 60-Day Tap-Card Curriculum split cleanly by month so cold-boot index.js stays tiny (< 120 kB raw!)
+          if (normalized.includes('/packages/shared/src/deck60/month1')) {
+            return 'data-deck60-m1';
+          }
+          if (normalized.includes('/packages/shared/src/deck60/month2')) {
+            return 'data-deck60-m2';
+          }
+          if (normalized.includes('/packages/shared/src/deck60/')) {
+            return 'shared-deck60';
+          }
+
+          // Lazy tap-card player + 45 bespoke SVG illustrations
+          if (
+            normalized.includes('/apps/web/src/components/deck/LessonDeckPlayer') ||
+            normalized.includes('/apps/web/src/components/deck/CardIllustrationSvg')
+          ) {
+            return 'feature-deck-player';
+          }
+
           // Pure Pinyin data/rules + MouthDiagramSvg leaf chunk (eliminates circular chunk with feature-tones-dsp)
           if (
             normalized.includes('/packages/shared/src/pinyin/') ||
@@ -48,7 +67,7 @@ export default defineConfig({
             return 'shared-pinyin';
           }
 
-          // Feature chunks (lazy-loaded per studio tab)
+          // Feature chunks (lazy-loaded per practice tool & tab)
           if (normalized.includes('/apps/web/src/components/pinyin/')) {
             return 'feature-pinyin';
           }
@@ -70,39 +89,8 @@ export default defineConfig({
           ) {
             return 'feature-writing';
           }
-          if (
-            normalized.includes('/apps/web/src/components/grammar/') ||
-            normalized.includes('/packages/shared/src/grammar/')
-          ) {
-            return 'feature-grammar';
-          }
           if (normalized.includes('/apps/web/src/components/listening/')) {
             return 'feature-listening';
-          }
-          if (
-            normalized.includes('/apps/web/src/components/practice/') ||
-            normalized.includes('/packages/shared/src/dialogue/')
-          ) {
-            return 'feature-practice';
-          }
-          // Pure shared analytics leaf chunk (eliminates circular chunk between feature-auth & feature-analytics)
-          if (normalized.includes('/packages/shared/src/analytics/')) {
-            return 'shared-analytics';
-          }
-          if (
-            normalized.includes('/apps/web/src/components/analytics/') ||
-            normalized.includes('/apps/web/src/utils/analyticsStore')
-          ) {
-            return 'feature-analytics';
-          }
-          if (normalized.includes('/packages/shared/src/roadmap30/')) {
-            return 'data-plan30';
-          }
-          if (
-            normalized.includes('/apps/web/src/components/roadmap/') ||
-            normalized.includes('/apps/web/src/utils/roadmap30Store')
-          ) {
-            return 'feature-plan30';
           }
           if (
             normalized.includes('/apps/web/src/components/resources/') ||
@@ -111,10 +99,13 @@ export default defineConfig({
             return 'feature-resources';
           }
           if (
-            normalized.includes('/apps/web/src/components/auth/') ||
+            normalized.includes('/apps/web/src/components/shell/ProfileAccountView') ||
             normalized.includes('/apps/web/src/services/authService')
           ) {
             return 'feature-auth';
+          }
+          if (normalized.includes('/apps/web/src/components/shell/PracticeHubView')) {
+            return 'feature-practice-hub';
           }
 
           // Lightweight shared core & study infra
@@ -127,7 +118,9 @@ export default defineConfig({
             normalized.includes('/apps/web/src/utils/sound') ||
             normalized.includes('/apps/web/src/utils/studyStorage') ||
             normalized.includes('/apps/web/src/utils/studyBackup') ||
-            normalized.includes('/apps/web/src/utils/progressStore')
+            normalized.includes('/apps/web/src/utils/progressStore') ||
+            normalized.includes('/apps/web/src/utils/deck60Store') ||
+            normalized.includes('/apps/web/src/utils/registerSw')
           ) {
             return 'study-infra';
           }

@@ -30,6 +30,8 @@ export function triggerHaptic(kind: 'light' | 'medium' | 'success' | 'stamp'): v
   if (!soundManager.getHapticsEnabled()) return;
   try {
     if (typeof navigator === 'undefined' || typeof navigator.vibrate !== 'function') return;
+    const ua = (navigator as Navigator & { userActivation?: { isActive?: boolean } }).userActivation;
+    if (ua && !ua.isActive) return;
     if (kind === 'light') {
       navigator.vibrate(10);
     } else if (kind === 'stamp') {
