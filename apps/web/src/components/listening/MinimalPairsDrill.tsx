@@ -124,7 +124,7 @@ export const MinimalPairsDrill: React.FC<MinimalPairsDrillProps> = ({
             <button
               type="button"
               onClick={() => playTarget(false)}
-              className="studio-press inline-flex items-center gap-1.5 rounded-xl px-5 py-2.5 text-sm font-bold cursor-pointer"
+              className="studio-press min-h-[44px] inline-flex items-center gap-1.5 rounded-xl px-5 py-2.5 text-sm font-bold cursor-pointer"
               style={{
                 backgroundColor: 'var(--theme-accent)',
                 color: 'var(--theme-accent-ink)',
@@ -136,7 +136,7 @@ export const MinimalPairsDrill: React.FC<MinimalPairsDrillProps> = ({
             <button
               type="button"
               onClick={() => playTarget(true)}
-              className="inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2.5 text-xs font-semibold"
+              className="studio-press min-h-[44px] inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2.5 text-xs font-semibold cursor-pointer"
               style={{
                 backgroundColor: 'var(--theme-surface)',
                 borderColor: 'var(--theme-border)',

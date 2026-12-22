@@ -57,11 +57,12 @@ export default defineConfig({
             return 'shared-deck60';
           }
 
-          // Lazy tap-card player + bespoke SVG illustrations + real-life situations list
+          // Lazy tap-card player + bespoke SVG illustrations + real-life situations + quick audio recap modal
           if (
             normalized.includes('/apps/web/src/components/deck/LessonDeckPlayer') ||
             normalized.includes('/apps/web/src/components/deck/CardIllustrationSvg') ||
-            normalized.includes('/apps/web/src/components/deck/SituationsListView')
+            normalized.includes('/apps/web/src/components/deck/SituationsListView') ||
+            normalized.includes('/apps/web/src/components/deck/QuickAudioRecapModal')
           ) {
             return 'feature-deck-player';
           }
@@ -123,6 +124,7 @@ export default defineConfig({
             normalized.includes('/apps/web/src/utils/perfProfile') ||
             normalized.includes('/apps/web/src/utils/themes') ||
             normalized.includes('/apps/web/src/utils/sound') ||
+            normalized.includes('/apps/web/src/utils/audioSpeed') ||
             normalized.includes('/apps/web/src/utils/studyStorage') ||
             normalized.includes('/apps/web/src/utils/studyBackup') ||
             normalized.includes('/apps/web/src/utils/progressStore') ||

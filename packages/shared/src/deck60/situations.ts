@@ -1685,7 +1685,7 @@ export const REAL_LIFE_SITUATIONS: readonly DayDeck[] = [
           { label: 'Cảm ơn, tôi hiểu hết rồi', sub: 'xièxie, wǒ tīngdǒng le' },
         ],
         correctIndex: 0,
-        explain: '没听懂 = nghe mà chưa hiểu (bổ ngữ kết quả 懂).',
+        explain: '没听懂 = nghe mà chưa hiểu (chữ 懂 chỉ kết quả "hiểu").',
         mistakeTag: 'result-complement',
       },
       {

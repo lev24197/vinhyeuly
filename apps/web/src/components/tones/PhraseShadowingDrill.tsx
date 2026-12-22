@@ -164,7 +164,7 @@ export const PhraseShadowingDrill: React.FC<PhraseShadowingDrillProps> = ({
           <h3 className="text-sm font-bold" style={{ color: 'var(--theme-ink)' }}>
             20 Câu Tập Đọc Theo Nhịp
           </h3>
-          <div className="flex gap-1">
+          <div className="flex flex-wrap gap-1.5">
             {(['all', 1, 2, 3] as const).map((st) => {
               const active = stageFilter === st;
               return (
@@ -172,7 +172,7 @@ export const PhraseShadowingDrill: React.FC<PhraseShadowingDrillProps> = ({
                   key={String(st)}
                   type="button"
                   onClick={() => setStageFilter(st)}
-                  className="studio-press rounded-lg border px-2 py-1 text-[11px] font-semibold cursor-pointer"
+                  className="studio-press min-h-[42px] rounded-xl border px-3.5 py-1.5 text-sm font-semibold cursor-pointer"
                   style={{
                     backgroundColor: active ? 'var(--theme-accent)' : 'var(--theme-surface-subtle)',
                     borderColor: active ? 'var(--theme-accent)' : 'var(--theme-border)',
@@ -288,7 +288,7 @@ export const PhraseShadowingDrill: React.FC<PhraseShadowingDrillProps> = ({
           <button
             type="button"
             onClick={() => handleListen(false)}
-            className="inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold"
+            className="studio-press min-h-[44px] inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-semibold cursor-pointer"
             style={{
               backgroundColor: 'var(--theme-surface-subtle)',
               borderColor: 'var(--theme-border)',
@@ -301,7 +301,7 @@ export const PhraseShadowingDrill: React.FC<PhraseShadowingDrillProps> = ({
           <button
             type="button"
             onClick={() => handleListen(true)}
-            className="inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold"
+            className="studio-press min-h-[44px] inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-semibold cursor-pointer"
             style={{
               backgroundColor: 'var(--theme-surface-subtle)',
               borderColor: 'var(--theme-border)',
@@ -316,14 +316,14 @@ export const PhraseShadowingDrill: React.FC<PhraseShadowingDrillProps> = ({
             type="button"
             disabled={sttListening}
             onClick={() => void handleToggleRecord()}
-            className="studio-press inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-bold disabled:opacity-50 cursor-pointer"
+            className="studio-press min-h-[44px] inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-bold disabled:opacity-50 cursor-pointer"
             style={{
               backgroundColor: isRecording ? 'var(--theme-seal-bg)' : 'var(--theme-accent)',
               color: isRecording ? 'var(--theme-seal-ink)' : 'var(--theme-accent-ink)',
             }}
           >
             {isRecording ? <Square size={14} /> : <Mic size={14} />}
-            {isRecording ? 'Dừng ghi âm' : 'Ghi âm A/B & Thanh điệu %'}
+            {isRecording ? 'Dừng ghi âm' : 'Ghi âm & Chấm thanh điệu %'}
           </button>
 
           {sttSupport.supported && (
@@ -331,7 +331,7 @@ export const PhraseShadowingDrill: React.FC<PhraseShadowingDrillProps> = ({
               type="button"
               disabled={isRecording}
               onClick={() => void handleRunStt()}
-              className="studio-press inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-semibold disabled:opacity-50 cursor-pointer"
+              className="studio-press min-h-[44px] inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-semibold disabled:opacity-50 cursor-pointer"
               style={{
                 backgroundColor: sttListening ? 'var(--theme-seal-bg)' : 'var(--theme-surface-subtle)',
                 borderColor: sttListening ? 'var(--theme-seal-bg)' : 'var(--theme-border)',
@@ -347,7 +347,7 @@ export const PhraseShadowingDrill: React.FC<PhraseShadowingDrillProps> = ({
             <button
               type="button"
               onClick={() => playRecordedAudioBuffer(recordedBuffer)}
-              className="inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold"
+              className="studio-press min-h-[44px] inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-semibold cursor-pointer"
               style={{
                 backgroundColor: 'var(--theme-surface-subtle)',
                 borderColor: 'var(--theme-border)',
@@ -361,7 +361,15 @@ export const PhraseShadowingDrill: React.FC<PhraseShadowingDrillProps> = ({
         </div>
 
         {errorMsg && (
-          <div className="mt-2.5 text-xs font-medium" style={{ color: 'var(--theme-danger)' }}>
+          <div
+            role="status"
+            className="mt-2.5 rounded-xl border px-3.5 py-2.5 text-xs font-semibold leading-relaxed"
+            style={{
+              backgroundColor: 'var(--theme-warning-soft)',
+              borderColor: 'var(--theme-warning)',
+              color: 'var(--theme-warning)',
+            }}
+          >
             {errorMsg}
           </div>
         )}
@@ -427,7 +435,7 @@ export const PhraseShadowingDrill: React.FC<PhraseShadowingDrillProps> = ({
           <div className="mt-4 border-t pt-3" style={{ borderColor: 'var(--theme-border)' }}>
             <div className="mb-1.5 flex items-center gap-1.5 text-[11px] font-semibold" style={{ color: 'var(--theme-muted-ink)' }}>
               <PenTool size={12} />
-              Chạm chữ Hán để mở ngay bên Phòng Tập Viết %:
+              Chạm chữ Hán để mở ngay bên Tập viết chữ %:
             </div>
             <div className="flex flex-wrap gap-1.5">
               {Array.from(new Set(current.hanzi.split(''))).map((ch) => (
@@ -435,7 +443,7 @@ export const PhraseShadowingDrill: React.FC<PhraseShadowingDrillProps> = ({
                   key={ch}
                   type="button"
                   onClick={() => onJumpToWriting(ch)}
-                  className="font-hanzi rounded-lg border px-2.5 py-1 text-base transition-colors"
+                  className="studio-press font-hanzi min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-xl border px-2.5 py-1 text-base transition-colors cursor-pointer"
                   style={{
                     backgroundColor: 'var(--theme-surface-subtle)',
                     borderColor: 'var(--theme-border)',

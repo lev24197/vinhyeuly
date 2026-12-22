@@ -30,14 +30,8 @@ export const MONTH1_DAYS_1_TO_15: readonly DayDeck[] = [
         badge: 'Phát âm',
         heading: '6 nguyên âm nền tảng',
         body: 'Tiếng Trung có 6 âm gốc: a, o, e, i, u và ü. Riêng âm e đọc hơi lùi sâu về cổ họng, nghe gần như "ơ".',
-        tip: 'Mở miệng rõ theo từng âm, đừng đọc lướt vội.',
+        tip: 'Chạm từng chữ cái trên hình để nghe và mở miệng rõ theo từng âm.',
         illustrationId: 'mouth-vowels-6',
-        audioSample: {
-          hanzi: '啊',
-          pinyin: 'ā',
-          meaning: 'Âm a mở rộng miệng',
-          speakText: '啊',
-        },
         miniExamples: [
           { hanzi: '哦', pinyin: 'ó', meaning: 'tròn môi gọn' },
           { hanzi: '饿', pinyin: 'è', meaning: 'đọc gần "ơ"' },
@@ -588,8 +582,8 @@ export const MONTH1_DAYS_1_TO_15: readonly DayDeck[] = [
         stage: 'theory',
         kind: 'theory',
         badge: 'Bẫy đọc hay gặp',
-        heading: 'Âm i sau z/c/s và zh/ch/sh/r không đọc là "i"',
-        body: 'Khi thấy zi, ci, si hay zhi, chi, shi, ri, giữ nguyên lưỡi ở chỗ cũ rồi phát ra tiếng gần như "ư" ngắn — đừng kéo miệng đọc "i"!',
+        heading: 'Âm i sau z/c/s và zh/ch/sh/r đọc gần "ư"',
+        body: 'Gặp zi, ci, si hay zhi, chi, shi, ri, giữ nguyên vị trí lưỡi rồi đọc thành tiếng gần "ư" ngắn — đừng kéo miệng đọc "i"!',
         tip: 'Ví dụ chữ 是 (shì) đọc giống "sư" uốn lưỡi dấu 4, không đọc "si".',
         illustrationId: 'mouth-tongue-flat-vs-curl',
         audioSample: {
@@ -761,17 +755,11 @@ export const MONTH1_DAYS_1_TO_15: readonly DayDeck[] = [
         badge: 'Mẹo đọc chuẩn',
         heading: '3 vần viết gọn: iu, ui, un',
         body: 'Để viết ngắn, iou rút thành iu, uei rút thành ui, uen rút thành un. Khi đọc chậm vẫn hơi nghe âm đệm ở giữa!',
-        tip: 'Ví dụ duì (对 — đúng) nghe gần như "tuây", không đọc cứng là "tui".',
+        tip: 'Ví dụ duì (对) nghe gần "tuây", không đọc cứng là "tui".',
         illustrationId: 'mouth-vowels-6',
-        audioSample: {
-          hanzi: '对',
-          pinyin: 'duì',
-          meaning: 'đúng (viết gọn từ duei)',
-          speakText: '对',
-        },
         miniExamples: [
+          { hanzi: '对', pinyin: 'duì', meaning: 'gọn từ duei' },
           { hanzi: '六', pinyin: 'liù', meaning: 'gọn từ liou' },
-          { hanzi: '春', pinyin: 'chūn', meaning: 'gọn từ chuen' },
         ],
       },
       {
@@ -923,15 +911,9 @@ export const MONTH1_DAYS_1_TO_15: readonly DayDeck[] = [
         body: 'Nhiều bạn đọc in và ing giống hệt nhau. Mẹo dễ nhất: khi đọc ing, hơi thả cằm xuống một chút để âm vang ra sau mũi.',
         tip: 'Nghe thật kỹ độ vang cuối chữ để nhận ra -ng.',
         illustrationId: 'mouth-nose-n-ng',
-        audioSample: {
-          hanzi: '星',
-          pinyin: 'xīng',
-          meaning: 'ngôi sao (âm mũi sau -ng)',
-          speakText: '星',
-        },
         miniExamples: [
-          { hanzi: '心', pinyin: 'xīn', meaning: 'gọn ở đầu lưỡi' },
-          { hanzi: '等', pinyin: 'děng', meaning: 'vang sâu -ng' },
+          { hanzi: '心', pinyin: 'xīn', meaning: 'gọn đầu lưỡi (-n)' },
+          { hanzi: '星', pinyin: 'xīng', meaning: 'vang sâu họng (-ng)' },
         ],
       },
       {
@@ -1468,8 +1450,7 @@ export const MONTH1_DAYS_1_TO_15: readonly DayDeck[] = [
         kind: 'theory',
         badge: 'Mẫu câu #2',
         heading: 'Chữ 是 (là) chỉ nối hai danh từ',
-        body: 'Dùng 是 để giới thiệu tên, nghề nghiệp, quốc tịch: 我是越南人 (Tôi là người Việt Nam). Phủ định là 不是.',
-        tip: 'Tuyệt đối không đặt 是 trước tính từ như bận, mệt, đẹp nhé!',
+        body: 'Dùng 是 để giới thiệu tên, nghề nghiệp, quốc tịch (phủ định là 不是). Đừng đặt 是 trước tính từ như bận, mệt nhé!',
         illustrationId: 'sentence-shi-vs-hen',
         miniExamples: [
           { hanzi: '我是越南人', pinyin: 'wǒ shì Yuènán rén', meaning: 'Tôi là người Việt Nam' },
@@ -1625,7 +1606,7 @@ export const MONTH1_DAYS_1_TO_15: readonly DayDeck[] = [
         badge: 'Luyện tai',
         heading: 'Nhịp nửa dấu 3 trong đời sống',
         body: 'Hầu hết từ 2 chữ bắt đầu bằng dấu 3 đều đọc gọn như vậy: 老师 (3+1), 很忙 (3+2), 很累 (3+4).',
-        tip: 'Chữ dấu 3 chỉ đọc đầy đủ (hạ rồi móc nhẹ) khi đứng cuối câu hoặc đứng một mình.',
+        tip: 'Dấu 3 chỉ móc nhẹ khi đứng một mình hoặc ở cuối câu.',
         illustrationId: 'tone-half-3',
         miniExamples: [
           { hanzi: '很忙', pinyin: 'hěn máng', meaning: 'rất bận (3+2)' },
@@ -1638,8 +1619,7 @@ export const MONTH1_DAYS_1_TO_15: readonly DayDeck[] = [
         kind: 'theory',
         badge: 'Mẫu câu #3',
         heading: 'Trước tính từ dùng 很, KHÔNG dùng 是!',
-        body: 'Muốn nói "Tôi bận", đừng dịch từng chữ thành 我是忙. Người Trung luôn đặt 很 làm cầu nối: 我很忙 (có khi chỉ mang nghĩa nhẹ "tôi bận").',
-        tip: 'Cứ thấy tính từ (bận, mệt, nóng, tốt) làm vị ngữ là nhớ ngay chữ 很!',
+        body: 'Muốn nói "Tôi bận", đừng nói 我是忙. Trước tính từ (bận, mệt, nóng), người Trung luôn đặt 很 làm cầu nối: 我很忙.',
         illustrationId: 'sentence-shi-vs-hen',
         miniExamples: [
           { hanzi: '我很忙', pinyin: 'wǒ hěn máng', meaning: 'Tôi bận / rất bận' },
@@ -1785,10 +1765,6 @@ export const MONTH1_DAYS_1_TO_15: readonly DayDeck[] = [
           meaning: 'sách của tôi',
           speakText: '我的书',
         },
-        miniExamples: [
-          { hanzi: '你的笔', pinyin: 'nǐ de bǐ', meaning: 'bút của bạn' },
-          { hanzi: '老师的茶', pinyin: 'lǎoshī de chá', meaning: 'trà của giáo viên' },
-        ],
       },
       {
         id: 'd11-t2',
@@ -2132,8 +2108,7 @@ export const MONTH1_DAYS_1_TO_15: readonly DayDeck[] = [
         kind: 'theory',
         badge: 'Mở rộng 有',
         heading: '有 còn dùng để nói "ở đâu có cái gì"',
-        body: 'Ngoài sở hữu ("tôi có sách"), 有 còn nói sự tồn tại: 桌子上有茶 (Trên bàn có trà), 家里有人 (Trong nhà có người).',
-        tip: 'Nơi chốn đứng trước + 有 + vật đang có ở đó.',
+        body: 'Ngoài sở hữu ("tôi có sách"), 有 còn nói sự tồn tại: nơi chốn đứng trước + 有 + vật đang có ở đó (桌上有茶).',
         illustrationId: 'sentence-bu-vs-mei',
         miniExamples: [
           { hanzi: '我有朋友', pinyin: 'wǒ yǒu péngyou', meaning: 'Tôi có bạn' },
@@ -2146,8 +2121,7 @@ export const MONTH1_DAYS_1_TO_15: readonly DayDeck[] = [
         kind: 'theory',
         badge: '二 vs 两',
         heading: 'Khi nào dùng 二, khi nào dùng 两?',
-        body: 'Đếm số 1-2-3, đọc số điện thoại, số phòng, số 20 dùng 二. Đứng TRƯỚC LƯỢNG TỪ để đếm 2 người/vật thì PHẢI dùng 两!',
-        tip: 'Thấy 个, 本, 杯 đứng ngay phía sau là chọn 两 liền tay.',
+        body: 'Đếm số 1-2-3, đọc số phòng hay số 20 dùng 二. Đứng ngay trước lượng từ (个, 本, 杯) để đếm 2 người/vật thì PHẢI dùng 两!',
         illustrationId: 'sentence-measure-bridge',
         miniExamples: [
           { hanzi: '两个人', pinyin: 'liǎng gè rén', meaning: 'hai người (dùng 两)' },
@@ -2160,8 +2134,7 @@ export const MONTH1_DAYS_1_TO_15: readonly DayDeck[] = [
         kind: 'theory',
         badge: 'Mẹo tránh nhầm',
         heading: 'Số 12, 20 vẫn giữ chữ 二',
-        body: 'Chỉ riêng số 2 đứng một mình trước lượng từ mới đổi sang 两. Số 12 (十二) hay 20 (二十) vẫn dùng 二 bình thường!',
-        tip: '2 quyển = 两本书; 12 quyển = 十二本书.',
+        body: 'Chỉ riêng số 2 đứng lẻ trước lượng từ mới đổi sang 两 (两本书). Số 12 (十二) hay 20 (二十) vẫn dùng 二 bình thường!',
         illustrationId: 'sentence-measure-bridge',
         miniExamples: [
           { hanzi: '两本书', pinyin: 'liǎng běn shū', meaning: '2 quyển sách' },
@@ -2312,7 +2285,6 @@ export const MONTH1_DAYS_1_TO_15: readonly DayDeck[] = [
         badge: 'Lỗi hay vấp',
         heading: 'Hai chốt chặn quan trọng nhất',
         body: 'Số đếm đi với danh từ phải có lượng từ và số 2 đổi thành 两 (两本书). Phủ định của 有 luôn là 没有.',
-        tip: 'Kiểm tra nhanh 2 điểm này là câu tiếng Trung của bạn chuẩn ngay.',
         illustrationId: 'sentence-measure-bridge',
         miniExamples: [
           { hanzi: '两本书', pinyin: 'liǎng běn shū', meaning: '两 + lượng từ' },
@@ -2448,8 +2420,8 @@ export const MONTH1_DAYS_1_TO_15: readonly DayDeck[] = [
         kind: 'theory',
         badge: 'Kiểu hỏi 1',
         heading: 'Thêm 吗 ở cuối câu kể',
-        body: 'Giữ nguyên 100% câu khẳng định rồi gắn chữ 吗 (ma) vào cuối là thành câu hỏi có/không! Ví dụ: 你忙 → 你忙吗？ (Bạn bận không?)',
-        tip: 'Không hề đảo trật tự từ như tiếng Anh, cực kỳ dễ nhớ.',
+        body: 'Giữ nguyên câu kể bình thường rồi gắn chữ 吗 (ma) vào cuối là thành câu hỏi có/không! Ví dụ: 你忙 → 你忙吗？ (Bạn bận không?)',
+        tip: 'Không hề đảo trật tự từ, cực kỳ dễ nhớ.',
         illustrationId: 'sentence-questions-3',
         audioSample: {
           hanzi: '你忙吗？',
@@ -2464,8 +2436,7 @@ export const MONTH1_DAYS_1_TO_15: readonly DayDeck[] = [
         kind: 'theory',
         badge: 'Lưu ý phát âm',
         heading: 'Chữ 吗 đọc thật nhẹ và ngắn',
-        body: '吗 là thanh nhẹ (không dấu). Bạn chỉ cần lướt nhẹ chữ ma ở cuối câu, không cần lên giọng quá cao.',
-        tip: 'Bản thân chữ 吗 đã mang nghĩa hỏi rồi.',
+        body: '吗 là thanh nhẹ (không dấu). Bạn chỉ cần lướt nhẹ chữ ma ở cuối câu — bản thân chữ 吗 đã mang nghĩa hỏi rồi.',
         illustrationId: 'sentence-questions-3',
         miniExamples: [
           { hanzi: '你是老师吗？', pinyin: 'nǐ shì lǎoshī ma?', meaning: 'Bạn là giáo viên à?' },
@@ -2477,9 +2448,8 @@ export const MONTH1_DAYS_1_TO_15: readonly DayDeck[] = [
         stage: 'theory',
         kind: 'theory',
         badge: 'Kiểu hỏi 2',
-        heading: 'Hỏi ngược gọn nhẹ với 呢 ("còn... thì sao?")',
-        body: 'Khi vừa trả lời xong muốn hỏi lại đối phương, chỉ cần nói Danh từ + 呢: 我很好，你呢？ (Tôi khỏe, còn bạn?)',
-        tip: '呢 cũng dùng để hỏi đồ ở đâu: 我的书呢？ (Sách của tôi đâu rồi?)',
+        heading: 'Hỏi ngược với 呢 ("còn... thì sao?")',
+        body: 'Vừa trả lời xong muốn hỏi lại, chỉ cần nói Danh từ + 呢 (你呢？). 呢 cũng dùng hỏi đồ ở đâu (我的书呢？).',
         illustrationId: 'sentence-questions-3',
         miniExamples: [
           { hanzi: '你呢？', pinyin: 'nǐ ne?', meaning: 'Còn bạn thì sao?' },
@@ -2491,13 +2461,12 @@ export const MONTH1_DAYS_1_TO_15: readonly DayDeck[] = [
         stage: 'theory',
         kind: 'theory',
         badge: 'Kiểu hỏi 3',
-        heading: 'Hỏi chọn "có hay không": kẹp 不 ở giữa',
-        body: 'Lặp lại động từ hoặc tính từ với 不 ở giữa: 忙不忙？ (bận không?), 去不去？ (đi không?). Đã dùng kiểu này thì KHÔNG thêm 吗!',
-        tip: 'Kiểu V 不 V nghe rất tự nhiên và gần gũi khi nói chuyện.',
+        heading: 'Hỏi "có hay không": kẹp 不 ở giữa',
+        body: 'Lặp lại động từ hoặc tính từ kẹp 不 ở giữa (忙不忙, 去不去) nghe rất tự nhiên. Đã dùng kiểu này thì KHÔNG thêm 吗!',
         illustrationId: 'sentence-questions-3',
         miniExamples: [
-          { hanzi: '你忙不忙？', pinyin: 'nǐ máng bù máng?', meaning: 'Bạn bận không?' },
-          { hanzi: '你去不去？', pinyin: 'nǐ qù bú qù?', meaning: 'Bạn có đi không?' },
+          { hanzi: '忙不忙？', pinyin: 'máng bù máng?', meaning: 'Có bận không?' },
+          { hanzi: '去不去？', pinyin: 'qù bú qù?', meaning: 'Có đi không?' },
         ],
       },
       {

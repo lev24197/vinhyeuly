@@ -821,7 +821,7 @@ export const HanziCanvas: React.FC<HanziCanvasProps> = ({
             }}
           >
             {showDiffOverlay ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-            <span>{showDiffOverlay ? 'Ẩn nét mẫu' : 'Hiện nét mẫu'}</span>
+            <span>{showDiffOverlay ? 'Ẩn chữ mờ' : 'Hiện chữ mờ'}</span>
           </button>
         )}
       </div>

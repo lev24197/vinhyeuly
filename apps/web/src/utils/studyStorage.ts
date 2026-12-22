@@ -8,6 +8,7 @@ export const HZS_STORAGE_KEYS = {
   SFX_VOLUME: 'hzs_sfx_vol_v1',
   HAPTICS: 'hzs_haptics_v1',
   TTS_RATE: 'hzs_tts_rate_v1',
+  AUDIO_SPEED: 'hzs_audio_speed_v1',
   PROGRESS: 'hzs_progress_v1',
   DECK60: 'hzs_deck60_v1',
   BOOKMARK: 'hzs_bookmark_v1',

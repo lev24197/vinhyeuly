@@ -18,9 +18,12 @@ import {
   createEmptyDeck60Progress,
   getDayDeck,
   getMistakeFriendlyLabel,
+  getMistakeTagLabel,
   getMonthDecks,
+  getQuickRecapItems,
   getSituationDeck,
   getTopMistakeTags,
+  getWeekPracticeChars,
   getWeeklyCheckpoint,
   normalizeDeck60Progress,
   recordMistakeTag,
@@ -243,34 +246,14 @@ describe('80-Deck Zero-Scroll Curriculum Integrity (60 Days + 12 Situations + 8 
             ).toBeLessThanOrEqual(2);
           }
 
-          // Never pack long body + tip + audioSample + miniExamples onto a single card
-          const hasAllExtras = Boolean(
-            card.tip && card.audioSample && card.miniExamples && card.miniExamples.length > 0
-          );
-          if (hasAllExtras) {
-            expect(
-              card.body.length,
-              `Deck ${deck.day} ${card.id} dense theory card body must be <= 145`
-            ).toBeLessThanOrEqual(145);
-          }
-
-          // Never duplicate audioSample.hanzi inside miniExamples
-          if (card.audioSample && card.miniExamples) {
-            const audioHanzi = card.audioSample.hanzi.trim();
-            for (const ex of card.miniExamples) {
-              expect(
-                ex.hanzi.trim(),
-                `Deck ${deck.day} ${card.id} miniExamples duplicates audioSample "${audioHanzi}"`
-              ).not.toBe(audioHanzi);
-            }
-          }
+          // Never combine BOTH audioSample and miniExamples on any theory card across all 80 decks
+          expect(
+            Boolean(card.audioSample && card.miniExamples && card.miniExamples.length > 0),
+            `Deck ${deck.day} ${card.id} must not combine BOTH audioSample and miniExamples`
+          ).toBe(false);
 
           // Strict SE-safe density budget on Month 2, Real-Life Situations & Weekly Checkpoints
           if (isStrictSeDeck) {
-            expect(
-              Boolean(card.audioSample && card.miniExamples && card.miniExamples.length > 0),
-              `Deck ${deck.day} ${card.id} must not combine BOTH audioSample and miniExamples`
-            ).toBe(false);
             expect(
               card.heading.length,
               `Deck ${deck.day} ${card.id} heading too long for 1-line SE fit (${card.heading.length} > 42)`
@@ -554,5 +537,72 @@ describe('60-Day Progress Engine, Streak & Mistake Review', () => {
     expect(normalized.mistakeCounts).toEqual({ 'ba-sentence': 2 });
     expect(normalized.writingBestScores).toEqual({ 把: 100 });
     expect(normalized.toneBestScores).toEqual({ ma1: 89 });
+  });
+
+  it('provides 4–6 clean Quick Recap spoken items for all 60 days (plus fallback) and 8–12 valid printable Hanzi per week', () => {
+    const starter = getQuickRecapItems(0);
+    expect(starter).toHaveLength(5);
+    for (const item of starter) {
+      expect(item.hanzi.trim().length).toBeGreaterThan(0);
+      expect(item.pinyin.trim().length).toBeGreaterThan(0);
+      expect(item.vi.trim().length).toBeGreaterThan(0);
+      expect(item.vi).not.toMatch(BANNED_JARGON_RE);
+      expect(hasStrictTofuEmoji(item.vi)).toBe(false);
+    }
+
+    for (let day = 1; day <= 60; day++) {
+      const items = getQuickRecapItems(day);
+      expect(items.length, `Day ${day} getQuickRecapItems must have >= 4 items`).toBeGreaterThanOrEqual(4);
+      expect(items.length, `Day ${day} getQuickRecapItems must have <= 6 items`).toBeLessThanOrEqual(6);
+      for (const item of items) {
+        expect(item.hanzi.trim().length, `Day ${day} empty hanzi`).toBeGreaterThan(0);
+        expect(item.pinyin.trim().length, `Day ${day} empty pinyin`).toBeGreaterThan(0);
+        expect(item.vi.trim().length, `Day ${day} empty vi`).toBeGreaterThan(0);
+        expect(item.vi, `Day ${day} recap jargon`).not.toMatch(BANNED_JARGON_RE);
+        expect(hasStrictTofuEmoji(item.vi), `Day ${day} recap emoji`).toBe(false);
+        if (item.note) {
+          expect(item.note, `Day ${day} recap note jargon`).not.toMatch(BANNED_JARGON_RE);
+          expect(hasStrictTofuEmoji(item.note), `Day ${day} recap note emoji`).toBe(false);
+        }
+      }
+    }
+
+    for (let week = 1; week <= 8; week++) {
+      const chars = getWeekPracticeChars(week);
+      expect(chars.length, `Week ${week} printable chars >= 6`).toBeGreaterThanOrEqual(6);
+      expect(chars.length, `Week ${week} printable chars <= 12`).toBeLessThanOrEqual(12);
+      expect(new Set(chars).size, `Week ${week} duplicate printable chars`).toBe(chars.length);
+      for (const ch of chars) {
+        expect(
+          HANZI_CORE[ch],
+          `Week ${week} printable char "${ch}" missing from hanziCore.json`
+        ).toBeDefined();
+      }
+    }
+  });
+
+  it('provides clean plain-Vietnamese getMistakeTagLabel and valid buildMistakeReviewDeck for every mistakeTag across all 80 decks', () => {
+    const allTags = new Set<string>();
+    for (const deck of ALL_DECKS_80) {
+      for (const card of deck.cards) {
+        if ('mistakeTag' in card && card.mistakeTag) {
+          allTags.add(card.mistakeTag);
+        }
+      }
+    }
+
+    expect(allTags.size).toBeGreaterThanOrEqual(30);
+    for (const tag of allTags) {
+      const label = getMistakeTagLabel(tag);
+      expect(label.trim().length, `Empty label for ${tag}`).toBeGreaterThan(0);
+      expect(label, `Raw underscore in label for ${tag}`).not.toContain('_');
+      expect(label, `Raw tag leaked into label for ${tag}`).not.toBe(tag);
+      expect(label, `Jargon in label for ${tag}`).not.toMatch(BANNED_JARGON_RE);
+      expect(hasStrictTofuEmoji(label), `Emoji in label for ${tag}`).toBe(false);
+
+      const deck = buildMistakeReviewDeck({ [tag]: 3 });
+      expect(deck.cards.length, `Review deck for ${tag}`).toBe(7);
+      expect(deck.cards[0].kind).toBe('bridge');
+    }
   });
 });

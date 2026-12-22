@@ -8,6 +8,7 @@ import {
   Lightbulb,
   Mic,
   PenTool,
+  Printer,
   RotateCcw,
   Sparkles,
   Square,
@@ -22,7 +23,11 @@ import {
   type PitchFrame,
   type SpeakerBaseline,
 } from '@mandarin-studio/shared/audio';
-import type { DayDeck, LessonCard } from '@mandarin-studio/shared/deck60';
+import {
+  getWeekPracticeChars,
+  type DayDeck,
+  type LessonCard,
+} from '@mandarin-studio/shared/deck60';
 import type { HanziGradeResult, NormalizedHanziData } from '@mandarin-studio/shared/hanzi';
 import { stripToneMarks, type MandarinTone } from '@mandarin-studio/shared/pinyin';
 import {
@@ -33,9 +38,12 @@ import {
 } from '../../services/audioCaptureService';
 import { loadHanziCharacter, prefetchHanziChars } from '../../services/hanziDataService';
 import { soundManager } from '../../utils/sound';
+import { readStorageBoolean, writeStorageBoolean } from '../../utils/studyStorage';
 import { PitchCanvas } from '../tones/PitchCanvas';
 import { HanziCanvas } from '../writing/HanziCanvas';
 import { CardIllustrationSvg } from './CardIllustrationSvg';
+
+const FIRST_TAP_HINT_KEY = 'hzs_first_tap_hint_done_v1';
 
 export interface LessonDeckCompleteResult {
   day: number;
@@ -55,6 +63,7 @@ export interface LessonDeckPlayerProps {
   onExit: () => void;
   onNextDay?: () => void;
   onSpeak: (text: string, slow?: boolean) => void;
+  onOpenPrintable?: (chars: string[], title?: string) => void;
 }
 
 interface SentenceAttemptState {
@@ -195,6 +204,7 @@ export const LessonDeckPlayer: React.FC<LessonDeckPlayerProps> = ({
   onExit,
   onNextDay,
   onSpeak,
+  onOpenPrintable,
 }) => {
   const clampCardIdx = useCallback(
     (idx: number) => Math.max(0, Math.min(Math.max(0, deck.cards.length - 1), Math.floor(idx || 0))),
@@ -203,6 +213,19 @@ export const LessonDeckPlayer: React.FC<LessonDeckPlayerProps> = ({
 
   const [cardIndex, setCardIndex] = useState(() => clampCardIdx(initialCardIndex));
   const [isCompleted, setIsCompleted] = useState(false);
+  const [firstTapHintDone, setFirstTapHintDone] = useState<boolean>(() =>
+    readStorageBoolean(FIRST_TAP_HINT_KEY, false)
+  );
+  const [isShortScreen, setIsShortScreen] = useState<boolean>(() =>
+    typeof window !== 'undefined' ? window.innerHeight <= 700 : false
+  );
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const onResize = () => setIsShortScreen(window.innerHeight <= 700);
+    window.addEventListener('resize', onResize, { passive: true });
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
 
   // Per-card progress maps (preserved if user taps "← Thẻ trước")
   const [choiceAnswers, setChoiceAnswers] = useState<Record<string, number>>({});
@@ -443,13 +466,21 @@ export const LessonDeckPlayer: React.FC<LessonDeckPlayerProps> = ({
     }
   }, [buildCompletionResult, onComplete]);
 
+  const dismissFirstTapHint = useCallback(() => {
+    if (!firstTapHintDone) {
+      setFirstTapHintDone(true);
+      writeStorageBoolean(FIRST_TAP_HINT_KEY, true);
+    }
+  }, [firstTapHintDone]);
+
   const handleAdvance = useCallback(() => {
+    dismissFirstTapHint();
     if (cardIndex + 1 >= cards.length) {
       finishDeck();
       return;
     }
     setCardIndex((prev) => prev + 1);
-  }, [cardIndex, cards.length, finishDeck]);
+  }, [cardIndex, cards.length, dismissFirstTapHint, finishDeck]);
 
   const handleBack = useCallback(() => {
     if (cardIndex > 0) {
@@ -705,8 +736,15 @@ export const LessonDeckPlayer: React.FC<LessonDeckPlayerProps> = ({
     const nextLabel = isLast ? 'Hoàn thành bài học' : 'Tiếp tục';
 
     switch (currentCard.kind) {
-      case 'intro':
-        return { label: 'Bắt đầu xem lý thuyết', disabled: false };
+      case 'intro': {
+        const introLabel =
+          deck.day >= 201
+            ? 'Bắt đầu ôn chốt'
+            : deck.day >= 101 && deck.day <= 199
+              ? 'Bắt đầu tình huống'
+              : 'Bắt đầu xem lý thuyết';
+        return { label: introLabel, disabled: false };
+      }
       case 'theory':
         return { label: nextLabel, disabled: false };
       case 'bridge':
@@ -746,6 +784,7 @@ export const LessonDeckPlayer: React.FC<LessonDeckPlayerProps> = ({
     currentCard,
     cardIndex,
     cards.length,
+    deck.day,
     choiceAnswers,
     sentenceStates,
     writeGrades,
@@ -891,7 +930,7 @@ export const LessonDeckPlayer: React.FC<LessonDeckPlayerProps> = ({
           </div>
         </div>
 
-        {/* Bottom 2 big buttons */}
+        {/* Bottom big action buttons */}
         <div className="shrink-0 px-4 pt-2 pb-[max(14px,env(safe-area-inset-bottom))] flex flex-col gap-2.5">
           {canGoNext && onNextDay && (
             <button
@@ -905,6 +944,25 @@ export const LessonDeckPlayer: React.FC<LessonDeckPlayerProps> = ({
             >
               <span>Học tiếp Ngày {deck.day + 1}</span>
               <ArrowRight className="w-5 h-5" />
+            </button>
+          )}
+
+          {deck.day >= 201 && onOpenPrintable && (
+            <button
+              type="button"
+              onClick={() => {
+                const weekNum = Math.max(1, Math.min(8, deck.week || deck.day - 200));
+                onOpenPrintable(getWeekPracticeChars(weekNum), `Luyện viết Tuần ${weekNum}`);
+              }}
+              className="min-h-[50px] w-full rounded-2xl border text-[15px] font-bold inline-flex items-center justify-center gap-2 transition-transform active:scale-[0.98] cursor-pointer"
+              style={{
+                backgroundColor: 'var(--theme-surface)',
+                borderColor: 'var(--theme-accent)',
+                color: 'var(--theme-accent)',
+              }}
+            >
+              <Printer className="w-5 h-5" />
+              <span>In giấy luyện viết Tuần {Math.max(1, Math.min(8, deck.week || deck.day - 200))}</span>
             </button>
           )}
 
@@ -1766,7 +1824,7 @@ export const LessonDeckPlayer: React.FC<LessonDeckPlayerProps> = ({
                 }}
               >
                 {showWriteModel ? <PenTool className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
-                <span>{showWriteModel ? 'Tập viết' : 'Xem nét mẫu'}</span>
+                <span>{showWriteModel ? 'Tập viết' : 'Chạy mẫu'}</span>
               </button>
             </div>
 
@@ -1940,7 +1998,7 @@ export const LessonDeckPlayer: React.FC<LessonDeckPlayerProps> = ({
                 userPoints={displayedPoints}
                 liveLevel={liveLevel}
                 isRecording={isRecording}
-                height={96}
+                height={isShortScreen ? 76 : 96}
                 leftLabel={speakCurves.leftLabel}
                 rightLabel={speakCurves.rightLabel}
               />
@@ -2131,7 +2189,7 @@ export const LessonDeckPlayer: React.FC<LessonDeckPlayerProps> = ({
         {currentCard && (
           <div
             key={currentCard.id}
-            className="animate-pop-in w-full max-h-full rounded-[24px] border p-3 [@media(min-height:701px)]:p-4 flex flex-col overflow-hidden"
+            className="deck-card-body animate-pop-in w-full max-h-full rounded-[24px] border p-3 [@media(min-height:701px)]:p-4 flex flex-col overflow-hidden"
             style={{
               backgroundColor: 'var(--theme-surface)',
               borderColor: 'var(--theme-border)',
@@ -2144,8 +2202,19 @@ export const LessonDeckPlayer: React.FC<LessonDeckPlayerProps> = ({
         )}
       </main>
 
-      {/* Bottom Thumb Zone (Single Giant Primary CTA) */}
-      <footer className="shrink-0 px-4 pt-1.5 pb-[max(14px,env(safe-area-inset-bottom))]">
+      {/* Bottom Thumb Zone (Single Giant Primary CTA + First-Time Hint on Day 1 Card 1) */}
+      <footer className="shrink-0 px-4 pt-1.5 pb-[max(14px,env(safe-area-inset-bottom))] flex flex-col gap-1.5">
+        {deck.day === 1 && cardIndex === 0 && !firstTapHintDone && (
+          <div
+            className="self-center px-3 py-0.5 rounded-full text-[12px] font-bold"
+            style={{
+              backgroundColor: 'var(--theme-accent-soft)',
+              color: 'var(--theme-accent)',
+            }}
+          >
+            Chạm nút bên dưới để sang thẻ tiếp theo
+          </div>
+        )}
         <button
           type="button"
           disabled={bottomCta.disabled}

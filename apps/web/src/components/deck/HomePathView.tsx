@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { Suspense, useEffect, useMemo, useState } from 'react';
 import {
   ArrowRight,
   Award,
@@ -7,11 +7,16 @@ import {
   ChevronRight,
   Clock,
   Flame,
+  Headphones,
   RefreshCw,
   Sparkles,
   X,
 } from 'lucide-react';
 import type { Deck60Progress } from '@mandarin-studio/shared/deck60';
+
+const LazyQuickAudioRecapModal = React.lazy(() =>
+  import('./QuickAudioRecapModal').then((m) => ({ default: m.QuickAudioRecapModal }))
+);
 
 export interface HomePathDayItem {
   day: number;
@@ -98,6 +103,7 @@ export const HomePathView: React.FC<HomePathViewProps> = ({
   const safeCurrentDay = Math.max(1, Math.min(60, progress.currentDay || 1));
   const [selectedMonth, setSelectedMonth] = useState<1 | 2>(() => (safeCurrentDay > 30 ? 2 : 1));
   const [dismissedWelcomeLocal, setDismissedWelcomeLocal] = useState(false);
+  const [recapModalOpen, setRecapModalOpen] = useState(false);
 
   // Keep selected month in sync when currentDay advances across the Month 1 -> Month 2 boundary
   useEffect(() => {
@@ -117,6 +123,10 @@ export const HomePathView: React.FC<HomePathViewProps> = ({
     return map;
   }, [weeklyCheckpoints]);
   const completedCount = completedSet.size;
+  const lastCompletedDay = useMemo(
+    () => (progress.completedDays.length > 0 ? Math.max(...progress.completedDays) : 0),
+    [progress.completedDays]
+  );
   const totalDays = days.length || 60;
   const overallPercent = Math.min(100, Math.round((completedCount / totalDays) * 100));
 
@@ -330,6 +340,46 @@ export const HomePathView: React.FC<HomePathViewProps> = ({
             <ArrowRight className="w-5 h-5 shrink-0" />
           </button>
         </section>
+      )}
+
+      {/* Compact 1-Row Hands-Free Quick Audio Recap Trigger */}
+      <button
+        type="button"
+        onClick={() => setRecapModalOpen(true)}
+        className="min-h-[54px] w-full rounded-2xl border px-4 py-2.5 flex items-center justify-between gap-2.5 text-left transition-transform active:scale-[0.985] cursor-pointer"
+        style={{
+          backgroundColor: 'var(--theme-surface)',
+          borderColor: 'var(--theme-border-strong)',
+          boxShadow: 'var(--theme-shadow-sm)',
+          color: 'var(--theme-ink)',
+        }}
+      >
+        <div className="flex items-center gap-3 min-w-0">
+          <span
+            className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0"
+            style={{
+              backgroundColor: 'var(--theme-accent-soft)',
+              color: 'var(--theme-accent)',
+            }}
+          >
+            <Headphones className="w-4 h-4" />
+          </span>
+          <span className="text-[14.5px] font-bold leading-snug line-clamp-1">
+            {lastCompletedDay >= 1
+              ? `Nghe nhanh 1 phút · Ôn câu Ngày ${lastCompletedDay}`
+              : 'Nghe thử 1 phút · 5 câu đầu tiên'}
+          </span>
+        </div>
+        <ChevronRight className="w-5 h-5 shrink-0" style={{ color: 'var(--theme-muted-ink)' }} />
+      </button>
+
+      {recapModalOpen && (
+        <Suspense fallback={null}>
+          <LazyQuickAudioRecapModal
+            day={lastCompletedDay}
+            onClose={() => setRecapModalOpen(false)}
+          />
+        </Suspense>
       )}
 
       {/* Optional Friendly Mistake Review Card (only when user has recorded mistakes) */}

@@ -336,7 +336,7 @@ export const WritingStudio: React.FC<WritingStudioProps> = ({
                       <button
                         type="button"
                         onClick={() => onSpeak(activeChar, false)}
-                        className="p-2 rounded-xl border cursor-pointer"
+                        className="studio-press min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-xl border cursor-pointer"
                         style={{
                           backgroundColor: 'var(--theme-surface-subtle)',
                           borderColor: 'var(--theme-border)',
@@ -350,11 +350,11 @@ export const WritingStudio: React.FC<WritingStudioProps> = ({
                       <button
                         type="button"
                         onClick={() => onSpeak(activeChar, true)}
-                        className="px-2 py-1.5 rounded-xl border text-[11px] font-bold cursor-pointer"
+                        className="studio-press min-w-[44px] min-h-[44px] inline-flex items-center justify-center px-2.5 rounded-xl border text-xs font-bold cursor-pointer"
                         style={{
                           backgroundColor: 'var(--theme-surface-subtle)',
                           borderColor: 'var(--theme-border)',
-                          color: 'var(--theme-muted-ink)',
+                          color: 'var(--theme-ink)',
                         }}
                         title="Nghe chậm 0.65x"
                       >
@@ -366,7 +366,7 @@ export const WritingStudio: React.FC<WritingStudioProps> = ({
                     <button
                       type="button"
                       onClick={() => onJumpToPronunciation(activeChar)}
-                      className="p-2 rounded-xl border cursor-pointer"
+                      className="studio-press min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-xl border cursor-pointer"
                       style={{
                         backgroundColor: 'var(--theme-accent-soft)',
                         borderColor: 'var(--theme-accent)',

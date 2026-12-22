@@ -178,6 +178,10 @@ export default function App() {
   const [welcomeDismissed, setWelcomeDismissed] = useState<boolean>(() => loadWelcomeDismissed());
   const [writingChar, setWritingChar] = useState<string | undefined>(initialRoute.writingChar);
   const [toneInitialText, setToneInitialText] = useState<string | undefined>(undefined);
+  const [printablePayload, setPrintablePayload] = useState<{
+    chars: string[];
+    title?: string;
+  } | null>(null);
 
   const ttsLoadedRef = useRef<boolean>(false);
 
@@ -329,8 +333,22 @@ export default function App() {
       if (tool === 'tones' || tool === 'listening' || tool === 'pinyin') {
         ttsLoadedRef.current = true;
       }
+      if (tool === 'resources') {
+        setPrintablePayload(null);
+      }
       setActiveTab('practice');
       setActiveTool(tool);
+    },
+    [stopTtsIfUsed]
+  );
+
+  const handleOpenPrintable = useCallback(
+    (chars: string[], title?: string) => {
+      stopTtsIfUsed();
+      setActiveDeck(null);
+      setPrintablePayload({ chars, title });
+      setActiveTab('practice');
+      setActiveTool('resources');
     },
     [stopTtsIfUsed]
   );
@@ -338,6 +356,7 @@ export default function App() {
   const handleCloseTool = useCallback(() => {
     stopTtsIfUsed();
     setActiveTool(null);
+    setPrintablePayload(null);
   }, [stopTtsIfUsed]);
 
   const handleJumpToWriting = useCallback(
@@ -415,6 +434,13 @@ export default function App() {
     return Math.round(values.reduce((sum, v) => sum + v, 0) / values.length);
   }, [masteredWritingScores]);
 
+  const weakWritingChars = useMemo(() => {
+    const entries = Object.entries(masteredWritingScores)
+      .filter(([, score]) => Number.isFinite(score) && score > 0 && score < 85)
+      .sort((a, b) => a[1] - b[1]);
+    return entries.slice(0, 20).map(([ch]) => ch);
+  }, [masteredWritingScores]);
+
   const avgPronunciationScore = useMemo(() => {
     const map: Record<string, number> = { ...deckProgress.toneBestScores };
     for (const [k, stat] of Object.entries(progress.toneScores)) {
@@ -477,6 +503,7 @@ export default function App() {
                 : undefined
             }
             onSpeak={handleSpeak}
+            onOpenPrintable={handleOpenPrintable}
           />
         </Suspense>
       </div>
@@ -573,6 +600,9 @@ export default function App() {
             {activeTool === 'resources' && (
               <LazyResourcesLibrary
                 ankiChars={progress.ankiWritingQueue}
+                weakChars={weakWritingChars}
+                initialPrintableChars={printablePayload?.chars}
+                initialPrintableTitle={printablePayload?.title}
                 onJumpToWriting={handleJumpToWriting}
                 onJumpToTab={handleResourcesJumpToTab}
               />
@@ -617,6 +647,7 @@ export default function App() {
             avgPronunciationScore={avgPronunciationScore}
             mistakeItems={topMistakes}
             onStartMistakeReview={topMistakes.length > 0 ? handleOpenMistakeReview : undefined}
+            onSpeak={handleSpeak}
           />
         </Suspense>
       )}

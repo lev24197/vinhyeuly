@@ -22,6 +22,9 @@ import { PrintableWorksheetBuilder } from './PrintableWorksheetBuilder';
 
 export interface ResourcesLibraryProps {
   initialResourceId?: string;
+  initialPrintableChars?: string[];
+  initialPrintableTitle?: string;
+  weakChars?: string[];
   ankiChars?: string[];
   onJumpToWriting?: (char: string) => void;
   onJumpToTab?: (tab: string) => void;
@@ -47,12 +50,17 @@ const GUIDE_ICONS: Record<
 
 export const ResourcesLibrary: React.FC<ResourcesLibraryProps> = ({
   initialResourceId,
+  initialPrintableChars,
+  initialPrintableTitle,
+  weakChars = [],
   ankiChars = [],
   onJumpToWriting,
   onJumpToTab,
 }) => {
   const [activeTab, setActiveTab] = useState<ResourcesTab>(() =>
-    resolveTabForResourceId(initialResourceId)
+    initialPrintableChars && initialPrintableChars.length > 0
+      ? 'worksheets'
+      : resolveTabForResourceId(initialResourceId)
   );
   const [selectedGuideId, setSelectedGuideId] = useState<string>(() => {
     if (initialResourceId && initialResourceId.startsWith('guide-')) {
@@ -62,13 +70,17 @@ export const ResourcesLibrary: React.FC<ResourcesLibraryProps> = ({
   });
 
   useEffect(() => {
+    if (initialPrintableChars && initialPrintableChars.length > 0) {
+      setActiveTab('worksheets');
+      return;
+    }
     if (!initialResourceId) return;
     const targetTab = resolveTabForResourceId(initialResourceId);
     setActiveTab(targetTab);
     if (initialResourceId.startsWith('guide-')) {
       setSelectedGuideId(initialResourceId);
     }
-  }, [initialResourceId]);
+  }, [initialResourceId, initialPrintableChars]);
 
   const activeGuide = useMemo(
     () => STUDY_GUIDES.find((g) => g.id === selectedGuideId) ?? STUDY_GUIDES[0],
@@ -200,6 +212,9 @@ export const ResourcesLibrary: React.FC<ResourcesLibraryProps> = ({
       {activeTab === 'worksheets' && (
         <PrintableWorksheetBuilder
           ankiChars={ankiChars}
+          weakChars={weakChars}
+          initialChars={initialPrintableChars}
+          initialTitle={initialPrintableTitle}
           initialPresetId={initialPresetId}
           onJumpToWriting={onJumpToWriting}
         />
@@ -356,7 +371,7 @@ export const ResourcesLibrary: React.FC<ResourcesLibraryProps> = ({
                         <button
                           type="button"
                           onClick={() => onJumpToTab(step.actionTab!)}
-                          className="studio-press inline-flex min-h-[38px] shrink-0 items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold cursor-pointer self-end sm:self-center"
+                          className="studio-press inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-semibold cursor-pointer self-end sm:self-center"
                           style={{
                             backgroundColor: 'var(--theme-surface-subtle)',
                             borderColor: 'var(--theme-border-strong)',

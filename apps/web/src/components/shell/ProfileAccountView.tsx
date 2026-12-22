@@ -1,10 +1,11 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   AlertCircle,
   ArrowRight,
   CheckCircle2,
   Eye,
   EyeOff,
+  Gauge,
   LogOut,
   Moon,
   Type,
@@ -16,6 +17,12 @@ import {
   registerAccount,
   useAuth,
 } from '../../services/authService';
+import {
+  getAudioSpeedPreference,
+  setAudioSpeedPreference,
+  subscribeAudioSpeed,
+  type AudioSpeedPreference,
+} from '../../utils/audioSpeed';
 import { soundManager } from '../../utils/sound';
 import {
   applyThemeToDocument,
@@ -37,6 +44,7 @@ export interface ProfileAccountViewProps {
   avgPronunciationScore: number | null;
   mistakeItems: MistakeSummaryItem[];
   onStartMistakeReview?: () => void;
+  onSpeak?: (text: string, slow?: boolean) => void;
 }
 
 function getInitials(name: string): string {
@@ -55,6 +63,7 @@ export const ProfileAccountView: React.FC<ProfileAccountViewProps> = ({
   avgPronunciationScore,
   mistakeItems,
   onStartMistakeReview,
+  onSpeak,
 }) => {
   const { user } = useAuth();
   const [authMode, setAuthMode] = useState<'login' | 'register'>('login');
@@ -68,6 +77,9 @@ export const ProfileAccountView: React.FC<ProfileAccountViewProps> = ({
   const [isDark, setIsDark] = useState<boolean>(() => loadThemeId() === 'dark');
   const [soundOn, setSoundOn] = useState<boolean>(() => soundManager.isEnabled());
   const [largeFont, setLargeFont] = useState<boolean>(() => loadFontScale() === 'large');
+  const [audioSpeed, setAudioSpeed] = useState<AudioSpeedPreference>(() => getAudioSpeedPreference());
+
+  useEffect(() => subscribeAudioSpeed(setAudioSpeed), []);
 
   const handleSubmitAuth = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -129,6 +141,22 @@ export const ProfileAccountView: React.FC<ProfileAccountViewProps> = ({
     const next = !largeFont;
     setLargeFont(next);
     saveFontScale(next ? 'large' : 'normal');
+  };
+
+  const handleSelectAudioSpeed = (pref: AudioSpeedPreference) => {
+    const saved = setAudioSpeedPreference(pref);
+    setAudioSpeed(saved);
+  };
+
+  const handleTestAudioSpeed = () => {
+    const sample = '你好，欢迎学习中文';
+    if (onSpeak) {
+      onSpeak(sample, false);
+    } else {
+      void import('../../services/ttsService').then(({ speakMandarin }) => {
+        speakMandarin(sample, { slow: false });
+      });
+    }
   };
 
   return (
@@ -574,6 +602,71 @@ export const ProfileAccountView: React.FC<ProfileAccountViewProps> = ({
             {largeFont ? 'Đang bật' : 'Đang tắt'}
           </span>
         </button>
+
+        {/* Tốc độ đọc toàn ứng dụng + Nghe thử */}
+        <div
+          className="rounded-xl border p-3.5 space-y-2.5"
+          style={{
+            backgroundColor: 'var(--theme-surface-subtle)',
+            borderColor: 'var(--theme-border)',
+          }}
+        >
+          <div className="flex items-center justify-between gap-2">
+            <span
+              className="inline-flex items-center gap-2.5 text-[15px] font-semibold"
+              style={{ color: 'var(--theme-ink)' }}
+            >
+              <Gauge size={19} style={{ color: 'var(--theme-accent)' }} />
+              <span>Tốc độ đọc</span>
+            </span>
+
+            <button
+              type="button"
+              onClick={handleTestAudioSpeed}
+              className="studio-press inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border px-3 py-1.5 text-[13px] font-bold cursor-pointer"
+              style={{
+                backgroundColor: 'var(--theme-surface)',
+                borderColor: 'var(--theme-border-strong)',
+                color: 'var(--theme-accent)',
+              }}
+            >
+              <Volume2 size={15} />
+              <span>Nghe thử</span>
+            </button>
+          </div>
+
+          <div
+            className="grid grid-cols-2 gap-1.5"
+            role="radiogroup"
+            aria-label="Chọn tốc độ đọc tiếng Trung"
+          >
+            {(
+              [
+                { id: 'normal', label: 'Vừa phải' },
+                { id: 'slow', label: 'Chậm dễ nghe' },
+              ] as const
+            ).map((opt) => {
+              const active = audioSpeed === opt.id;
+              return (
+                <button
+                  key={opt.id}
+                  type="button"
+                  role="radio"
+                  aria-checked={active}
+                  onClick={() => handleSelectAudioSpeed(opt.id)}
+                  className="studio-press min-h-[46px] rounded-xl border px-3 py-2 text-[14px] font-bold cursor-pointer"
+                  style={{
+                    backgroundColor: active ? 'var(--theme-accent)' : 'var(--theme-surface)',
+                    borderColor: active ? 'var(--theme-accent)' : 'var(--theme-border)',
+                    color: active ? 'var(--theme-accent-ink)' : 'var(--theme-ink)',
+                  }}
+                >
+                  {opt.label}
+                </button>
+              );
+            })}
+          </div>
+        </div>
       </section>
     </div>
   );

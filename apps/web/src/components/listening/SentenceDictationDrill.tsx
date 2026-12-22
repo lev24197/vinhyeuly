@@ -174,7 +174,7 @@ export const SentenceDictationDrill: React.FC<SentenceDictationDrillProps> = ({
           <button
             type="button"
             onClick={() => handleListen(false)}
-            className="studio-press inline-flex items-center gap-1.5 rounded-xl px-4 py-2.5 text-sm font-bold cursor-pointer"
+            className="studio-press min-h-[44px] inline-flex items-center gap-1.5 rounded-xl px-4 py-2.5 text-sm font-bold cursor-pointer"
             style={{
               backgroundColor: 'var(--theme-accent)',
               color: 'var(--theme-accent-ink)',
@@ -186,7 +186,7 @@ export const SentenceDictationDrill: React.FC<SentenceDictationDrillProps> = ({
           <button
             type="button"
             onClick={() => handleListen(true)}
-            className="inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2.5 text-xs font-semibold"
+            className="studio-press min-h-[44px] inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2.5 text-xs font-semibold cursor-pointer"
             style={{
               backgroundColor: 'var(--theme-surface)',
               borderColor: 'var(--theme-border)',
@@ -199,7 +199,7 @@ export const SentenceDictationDrill: React.FC<SentenceDictationDrillProps> = ({
           <button
             type="button"
             onClick={handleListenContour}
-            className="inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2.5 text-xs font-semibold"
+            className="studio-press min-h-[44px] inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2.5 text-xs font-semibold cursor-pointer"
             style={{
               backgroundColor: 'var(--theme-surface)',
               borderColor: 'var(--theme-border)',

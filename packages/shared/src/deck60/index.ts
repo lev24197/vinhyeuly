@@ -115,6 +115,13 @@ export interface MistakeTagSummary {
   count: number;
 }
 
+export interface QuickRecapItem {
+  hanzi: string;
+  pinyin: string;
+  vi: string;
+  note?: string;
+}
+
 const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
 function clampInt(value: number, min: number, max: number): number {
@@ -216,6 +223,232 @@ export function getMistakeFriendlyLabel(tag: string): string {
   const trimmed = tag.trim();
   if (!trimmed) return 'Điểm cần ôn lại';
   return MISTAKE_FRIENDLY_LABELS[trimmed] ?? 'Điểm ngữ pháp & phát âm cần ôn lại';
+}
+
+/**
+ * Plain everyday Vietnamese label for any mistakeTag (zero raw underscores or English).
+ */
+export function getMistakeTagLabel(tag: string): string {
+  return getMistakeFriendlyLabel(tag);
+}
+
+const STARTER_QUICK_RECAP_ITEMS: readonly QuickRecapItem[] = [
+  {
+    hanzi: '你好！',
+    pinyin: 'Nǐ hǎo!',
+    vi: 'Xin chào!',
+    note: 'Hai dấu 3 đi liền đổi thành dấu 2 + dấu 3 (ní hǎo).',
+  },
+  {
+    hanzi: '谢谢你！',
+    pinyin: 'Xièxie nǐ!',
+    vi: 'Cảm ơn bạn!',
+    note: 'Chữ 谢 thứ hai đọc nhẹ ngắn cho tự nhiên.',
+  },
+  {
+    hanzi: '不客气。',
+    pinyin: 'Bú kèqi.',
+    vi: 'Không có gì đâu.',
+    note: '不 đứng trước dấu 4 (客) đổi thành dấu 2 (bú).',
+  },
+  {
+    hanzi: '对不起。',
+    pinyin: 'Duìbuqǐ.',
+    vi: 'Xin lỗi nhé.',
+    note: 'Lướt nhẹ chữ 不 ở giữa để câu mềm mại.',
+  },
+  {
+    hanzi: '没关系。',
+    pinyin: 'Méi guānxi.',
+    vi: 'Không sao đâu.',
+    note: 'Đáp lại lời xin lỗi rất thân thiện.',
+  },
+];
+
+const WEEK_SUPPLEMENT_CHARS: Readonly<Record<number, readonly string[]>> = {
+  1: ['一', '十', '人', '永', '三', '国', '小', '木', '水', '月'],
+  2: ['好', '不', '很', '的', '个', '两', '友', '吗', '是', '书'],
+  3: ['谁', '没', '明', '家', '请', '女', '早', '问', '在', '去'],
+  4: ['会', '学', '了', '过', '比', '买', '远', '汉', '想', '要'],
+  5: ['着', '懂', '完', '错', '听', '帮', '坐', '穿', '看', '找'],
+  6: ['来', '进', '把', '放', '被', '送', '让', '去', '出', '关'],
+  7: ['没', '越', '是', '时', '次', '离', '往', '遍', '远', '近'],
+  8: ['如', '除', '都', '钱', '慢', '请', '快', '更', '谢', '就'],
+};
+
+function normalizeHanziKey(hanzi: string): string {
+  return hanzi.replace(/[\s，。！？、,.!?/（）()]/g, '').trim();
+}
+
+function cleanSentencePromptToVi(prompt: string): string {
+  return prompt
+    .replace(/^\[[^\]]+\]\s*/u, '')
+    .replace(
+      /^(Ghép câu[^:]*|Ghép cụm[^:]*|Phản xạ nhanh[^:]*|Sắp xếp[^:]*):\s*/iu,
+      ''
+    )
+    .replace(/^["“”']+/, '')
+    .replace(/["“”']+(\s*\([^)]*\))?$/, '$1')
+    .replace(/["“”']+/g, '')
+    .trim();
+}
+
+function isSpokenMiniExample(ex: { hanzi: string; pinyin: string; meaning: string }): boolean {
+  const hanzi = ex.hanzi.trim();
+  const pinyin = ex.pinyin.trim();
+  if (!hanzi || !pinyin) return false;
+  // Skip typing-key hints or stroke-count annotations
+  if (/^gõ:/i.test(pinyin) || /\bnét\b/i.test(pinyin)) return false;
+  // Must contain at least one CJK character
+  return /[\u4e00-\u9fff]/u.test(hanzi);
+}
+
+/**
+ * Returns 4–6 real spoken phrases/sentences from a day's lesson for "Nghe nhanh 1 phút".
+ * Falls back cleanly to a warm 5-phrase beginner starter pack when day < 1 or sparse.
+ */
+export function getQuickRecapItems(day: number): QuickRecapItem[] {
+  if (!Number.isInteger(day) || day < 1) {
+    return STARTER_QUICK_RECAP_ITEMS.map((item) => ({ ...item }));
+  }
+
+  const deck =
+    DECK_BY_DAY.get(day) ??
+    SITUATION_BY_DAY.get(day) ??
+    CHECKPOINT_BY_DAY.get(day);
+
+  if (!deck) {
+    return STARTER_QUICK_RECAP_ITEMS.map((item) => ({ ...item }));
+  }
+
+  const items: QuickRecapItem[] = [];
+  const seenKeys = new Set<string>();
+
+  const pushItem = (item: QuickRecapItem): void => {
+    if (items.length >= 6) return;
+    const hanzi = item.hanzi.trim();
+    const pinyin = item.pinyin.trim();
+    const vi = item.vi.trim();
+    if (!hanzi || !pinyin || !vi) return;
+    if (!/[\u4e00-\u9fff]/u.test(hanzi)) return;
+    const key = normalizeHanziKey(hanzi);
+    if (!key || seenKeys.has(key)) return;
+    seenKeys.add(key);
+    items.push({
+      hanzi,
+      pinyin,
+      vi,
+      ...(item.note ? { note: item.note.trim() } : {}),
+    });
+  };
+
+  // 1. Spoken audio samples from theory cards
+  for (const card of deck.cards) {
+    if (card.kind === 'theory' && card.audioSample) {
+      pushItem({
+        hanzi: card.audioSample.hanzi,
+        pinyin: card.audioSample.pinyin,
+        vi: card.audioSample.meaning,
+        note: card.tip ?? card.heading,
+      });
+    }
+  }
+
+  // 2. Spoken phrases from speak cards
+  for (const card of deck.cards) {
+    if (card.kind === 'speak') {
+      pushItem({
+        hanzi: card.hanzi,
+        pinyin: card.pinyin,
+        vi: card.meaning,
+        note: card.tip,
+      });
+    }
+  }
+
+  // 3. Assembled natural sentences from sentence cards
+  for (const card of deck.cards) {
+    if (card.kind === 'sentence') {
+      const tileMap = new Map(card.tiles.map((t) => [t.id, t]));
+      const ordered = card.answerIds
+        .map((id) => tileMap.get(id))
+        .filter((t): t is NonNullable<typeof t> => Boolean(t));
+      if (ordered.length > 0) {
+        pushItem({
+          hanzi: ordered.map((t) => t.hanzi).join(''),
+          pinyin: ordered.map((t) => t.pinyin).join(' '),
+          vi: cleanSentencePromptToVi(card.prompt),
+          note: card.explain,
+        });
+      }
+    }
+  }
+
+  // 4. Compact spoken miniExamples from theory cards
+  for (const card of deck.cards) {
+    if (card.kind === 'theory' && card.miniExamples) {
+      for (const ex of card.miniExamples) {
+        if (!isSpokenMiniExample(ex)) continue;
+        // Split dual contrast chips like "上来 / 上去" into first clean phrase
+        const firstHanzi = ex.hanzi.split('/')[0].trim();
+        const firstPinyin = ex.pinyin.split('/')[0].trim();
+        const firstMeaning = ex.meaning.split('/')[0].trim();
+        pushItem({
+          hanzi: firstHanzi,
+          pinyin: firstPinyin,
+          vi: firstMeaning,
+          note: card.heading,
+        });
+      }
+    }
+  }
+
+  // 5. Pad smoothly to at least 4 items (never exceeding 6) using starter spoken phrases
+  for (const fallback of STARTER_QUICK_RECAP_ITEMS) {
+    if (items.length >= 4) break;
+    pushItem(fallback);
+  }
+
+  return items;
+}
+
+/**
+ * Returns 8–12 signature Hanzi practiced in Week `weekNumber` (1..8) for printable sheets.
+ * Every returned character is guaranteed to exist in offline `hanziCore.json`.
+ */
+export function getWeekPracticeChars(weekNumber: number): string[] {
+  const safeWeek = clampInt(weekNumber, 1, 8);
+  const chars: string[] = [];
+  const seen = new Set<string>();
+
+  const addChar = (ch: string): void => {
+    const clean = ch.trim();
+    if (!clean || seen.has(clean) || chars.length >= 12) return;
+    seen.add(clean);
+    chars.push(clean);
+  };
+
+  for (const deck of DECK_60_DAYS) {
+    if (deck.week !== safeWeek) continue;
+    for (const card of deck.cards) {
+      if (card.kind === 'write') addChar(card.char);
+    }
+  }
+
+  const checkpoint = CHECKPOINT_BY_WEEK.get(safeWeek);
+  if (checkpoint) {
+    for (const card of checkpoint.cards) {
+      if (card.kind === 'write') addChar(card.char);
+    }
+  }
+
+  const supplement = WEEK_SUPPLEMENT_CHARS[safeWeek] ?? [];
+  for (const ch of supplement) {
+    if (chars.length >= 10) break;
+    addChar(ch);
+  }
+
+  return chars;
 }
 
 export function createEmptyDeck60Progress(): Deck60Progress {

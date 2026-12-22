@@ -1,5 +1,22 @@
 import { getToneTemplate } from '@mandarin-studio/shared/audio';
 import type { MandarinTone } from '@mandarin-studio/shared/pinyin';
+import {
+  AUDIO_SPEED_CHANGE_EVENT,
+  AUDIO_SPEED_STORAGE_KEY,
+  getAudioSpeedPreference,
+  setAudioSpeedPreference,
+  subscribeAudioSpeed,
+  type AudioSpeedPreference,
+} from '../utils/audioSpeed';
+
+export {
+  AUDIO_SPEED_CHANGE_EVENT,
+  AUDIO_SPEED_STORAGE_KEY,
+  getAudioSpeedPreference,
+  setAudioSpeedPreference,
+  subscribeAudioSpeed,
+  type AudioSpeedPreference,
+};
 
 interface NavigatorAudioSession {
   type?: 'auto' | 'playback' | 'transient' | 'transient-solo' | 'ambient' | 'play-and-record';
@@ -288,7 +305,8 @@ export function playSyntheticToneSequence(
     return;
   }
 
-  const speedScale = options?.slow ? 1.45 : 1.0;
+  const speedPref = getAudioSpeedPreference();
+  const speedScale = options?.slow ? 1.45 : speedPref === 'slow' ? 1.26 : 1.0;
   const fBaseHz = options?.fBaseHz ?? 205;
   const deltaSt = 2.0;
 
@@ -453,7 +471,9 @@ export function speakMandarin(text: string, options?: SpeakMandarinOptions): voi
       utterance.lang = 'zh-CN';
     }
 
-    const rate = options?.rate ?? (options?.slow ? 0.65 : 1.0);
+    const speedPref = getAudioSpeedPreference();
+    const rate =
+      options?.rate ?? (options?.slow ? 0.62 : speedPref === 'slow' ? 0.76 : 1.0);
     utterance.rate = Math.max(0.5, Math.min(1.5, rate));
     utterance.pitch = 1.0;
     utterance.volume = 1.0;
@@ -491,7 +511,8 @@ export function speakMandarin(text: string, options?: SpeakMandarinOptions): voi
     utterance.onerror = () => finishOnce(true);
 
     // Watchdog in case iOS Safari silently fails to fire `onend`
-    const estimatedMs = Math.max(2600, cleanText.length * (options?.slow ? 950 : 620) + 2200);
+    const isSlowEffective = Boolean(options?.slow) || rate < 0.85;
+    const estimatedMs = Math.max(2600, cleanText.length * (isSlowEffective ? 980 : 620) + 2200);
     activeWatchdog = window.setTimeout(() => {
       if (mySeq === speakSeqId && !finished) {
         try {

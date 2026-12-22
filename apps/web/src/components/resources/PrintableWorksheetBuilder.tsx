@@ -15,18 +15,85 @@ import {
 
 export interface PrintableWorksheetBuilderProps {
   ankiChars?: string[];
+  weakChars?: string[];
+  initialChars?: string[];
+  initialTitle?: string;
   initialPresetId?: string;
   onJumpToWriting?: (char: string) => void;
 }
 
 const CJK_EXTRACT_RE = /[\u3400-\u4DBF\u4E00-\u9FFF]/g;
 
+const MONTH1_20_CHARS: readonly WorksheetCharEntry[] = [
+  { char: '一', pinyin: 'yī', note: 'số 1' },
+  { char: '二', pinyin: 'èr', note: 'số 2' },
+  { char: '三', pinyin: 'sān', note: 'số 3' },
+  { char: '十', pinyin: 'shí', note: 'số 10' },
+  { char: '人', pinyin: 'rén', note: 'người' },
+  { char: '口', pinyin: 'kǒu', note: 'miệng' },
+  { char: '大', pinyin: 'dà', note: 'to' },
+  { char: '小', pinyin: 'xiǎo', note: 'nhỏ' },
+  { char: '上', pinyin: 'shàng', note: 'trên' },
+  { char: '下', pinyin: 'xià', note: 'dưới' },
+  { char: '你', pinyin: 'nǐ', note: 'bạn' },
+  { char: '好', pinyin: 'hǎo', note: 'tốt' },
+  { char: '我', pinyin: 'wǒ', note: 'tôi' },
+  { char: '是', pinyin: 'shì', note: 'là' },
+  { char: '不', pinyin: 'bù', note: 'không' },
+  { char: '的', pinyin: 'de', note: 'của' },
+  { char: '有', pinyin: 'yǒu', note: 'có' },
+  { char: '在', pinyin: 'zài', note: 'ở / đang' },
+  { char: '去', pinyin: 'qù', note: 'đi' },
+  { char: '来', pinyin: 'lái', note: 'đến' },
+];
+
+const MONTH2_20_CHARS: readonly WorksheetCharEntry[] = [
+  { char: '把', pinyin: 'bǎ', note: 'đem / cầm' },
+  { char: '被', pinyin: 'bèi', note: 'bị / được' },
+  { char: '着', pinyin: 'zhe', note: 'đang giữ trạng thái' },
+  { char: '完', pinyin: 'wán', note: 'xong' },
+  { char: '懂', pinyin: 'dǒng', note: 'hiểu' },
+  { char: '错', pinyin: 'cuò', note: 'sai' },
+  { char: '找', pinyin: 'zhǎo', note: 'tìm' },
+  { char: '放', pinyin: 'fàng', note: 'đặt / để' },
+  { char: '拿', pinyin: 'ná', note: 'cầm / lấy' },
+  { char: '关', pinyin: 'guān', note: 'đóng / tắt' },
+  { char: '离', pinyin: 'lí', note: 'cách / rời' },
+  { char: '越', pinyin: 'yuè', note: 'càng' },
+  { char: '次', pinyin: 'cì', note: 'lần' },
+  { char: '遍', pinyin: 'biàn', note: 'lượt (trọn vẹn)' },
+  { char: '往', pinyin: 'wǎng', note: 'hướng về' },
+  { char: '向', pinyin: 'xiàng', note: 'về phía' },
+  { char: '如', pinyin: 'rú', note: 'nếu như' },
+  { char: '除', pinyin: 'chú', note: 'ngoài ra' },
+  { char: '慢', pinyin: 'màn', note: 'chậm' },
+  { char: '快', pinyin: 'kuài', note: 'nhanh' },
+];
+
+const DEFAULT_TRICKY_CHARS: readonly WorksheetCharEntry[] = [
+  { char: '人', pinyin: 'rén', note: 'người' },
+  { char: '入', pinyin: 'rù', note: 'vào' },
+  { char: '大', pinyin: 'dà', note: 'to' },
+  { char: '太', pinyin: 'tài', note: 'quá' },
+  { char: '天', pinyin: 'tiān', note: 'trời / ngày' },
+  { char: '木', pinyin: 'mù', note: 'gỗ' },
+  { char: '本', pinyin: 'běn', note: 'gốc / quyển' },
+  { char: '日', pinyin: 'rì', note: 'ngày' },
+  { char: '目', pinyin: 'mù', note: 'mắt' },
+  { char: '白', pinyin: 'bái', note: 'trắng' },
+  { char: '千', pinyin: 'qiān', note: 'nghìn' },
+  { char: '干', pinyin: 'gān', note: 'khô' },
+];
+
 // Lightweight offline pinyin lookup built purely from our preset catalog (zero heavy bundle imports!)
-const PRESET_PINYIN_MAP: ReadonlyMap<string, string> = new Map(
-  WORKSHEET_PRESETS.flatMap((preset) =>
+const PRESET_PINYIN_MAP: ReadonlyMap<string, string> = new Map([
+  ...WORKSHEET_PRESETS.flatMap((preset) =>
     preset.chars.map((entry) => [entry.char, entry.pinyin] as const)
-  )
-);
+  ),
+  ...MONTH1_20_CHARS.map((entry) => [entry.char, entry.pinyin] as const),
+  ...MONTH2_20_CHARS.map((entry) => [entry.char, entry.pinyin] as const),
+  ...DEFAULT_TRICKY_CHARS.map((entry) => [entry.char, entry.pinyin] as const),
+]);
 
 function extractHanziEntries(
   rawText: string,
@@ -129,6 +196,9 @@ const GridCellSvg: React.FC<GridCellSvgProps> = ({
 
 export const PrintableWorksheetBuilder: React.FC<PrintableWorksheetBuilderProps> = ({
   ankiChars = [],
+  weakChars = [],
+  initialChars,
+  initialTitle,
   initialPresetId,
   onJumpToWriting,
 }) => {
@@ -140,14 +210,22 @@ export const PrintableWorksheetBuilder: React.FC<PrintableWorksheetBuilderProps>
     return WORKSHEET_PRESETS[0];
   }, [initialPresetId]);
 
-  const [selectedPresetId, setSelectedPresetId] = useState<string>(initialPreset.id);
+  const hasInitialChars = Boolean(initialChars && initialChars.length > 0);
+  const [selectedPresetId, setSelectedPresetId] = useState<string>(() =>
+    hasInitialChars ? 'ws-custom-week' : initialPreset.id
+  );
   const [customText, setCustomText] = useState<string>(() => {
+    if (hasInitialChars && initialChars) {
+      return initialChars.join('');
+    }
     if (initialPreset.id === 'ws-anki-custom' && ankiChars.length > 0) {
       return ankiChars.join('');
     }
     return initialPreset.chars.map((c) => c.char).join('');
   });
-  const [sheetTitle, setSheetTitle] = useState<string>(initialPreset.title);
+  const [sheetTitle, setSheetTitle] = useState<string>(() =>
+    hasInitialChars ? initialTitle || 'Tờ Luyện Viết Chữ Hán Theo Tuần' : initialPreset.title
+  );
   const [gridStyle, setGridStyle] = useState<'mizige' | 'tianzige'>(initialPreset.recommendedGrid);
   const [colsPerRow, setColsPerRow] = useState<8 | 10 | 12>(10);
   const [showTraceGuide, setShowTraceGuide] = useState<boolean>(true);
@@ -155,7 +233,15 @@ export const PrintableWorksheetBuilder: React.FC<PrintableWorksheetBuilderProps>
   const [dedupeChars, setDedupeChars] = useState<boolean>(true);
 
   useEffect(() => {
-    if (!initialPresetId) return;
+    if (!initialChars || initialChars.length === 0) return;
+    setSelectedPresetId('ws-custom-week');
+    setGridStyle('mizige');
+    setSheetTitle(initialTitle || 'Tờ Luyện Viết Chữ Hán Theo Tuần');
+    setCustomText(initialChars.join(''));
+  }, [initialChars, initialTitle]);
+
+  useEffect(() => {
+    if (!initialPresetId || (initialChars && initialChars.length > 0)) return;
     const found = WORKSHEET_PRESETS.find((p) => p.id === initialPresetId);
     if (!found) return;
     setSelectedPresetId(found.id);
@@ -166,7 +252,32 @@ export const PrintableWorksheetBuilder: React.FC<PrintableWorksheetBuilderProps>
     } else {
       setCustomText(found.chars.map((c) => c.char).join(''));
     }
-  }, [initialPresetId, ankiChars]);
+  }, [initialPresetId, initialChars, ankiChars]);
+
+  const handleQuickOneTapPreset = (kind: 'month1' | 'month2' | 'weak') => {
+    setGridStyle('mizige');
+    if (kind === 'month1') {
+      setSelectedPresetId('quick-month1');
+      setSheetTitle('20 Chữ Nền Tảng Tháng 1');
+      setCustomText(MONTH1_20_CHARS.map((c) => c.char).join(''));
+      return;
+    }
+    if (kind === 'month2') {
+      setSelectedPresetId('quick-month2');
+      setSheetTitle('20 Chữ Thực Hành Tháng 2');
+      setCustomText(MONTH2_20_CHARS.map((c) => c.char).join(''));
+      return;
+    }
+    setSelectedPresetId('quick-weak');
+    setSheetTitle('Chữ Hay Nhầm Của Tôi');
+    if (weakChars.length > 0) {
+      setCustomText(weakChars.slice(0, 20).join(''));
+    } else if (ankiChars.length > 0) {
+      setCustomText(ankiChars.slice(0, 20).join(''));
+    } else {
+      setCustomText(DEFAULT_TRICKY_CHARS.map((c) => c.char).join(''));
+    }
+  };
 
   const handleSelectPreset = (preset: WorksheetPreset) => {
     setSelectedPresetId(preset.id);
@@ -202,6 +313,18 @@ export const PrintableWorksheetBuilder: React.FC<PrintableWorksheetBuilderProps>
   };
 
   const activeEntries = useMemo<WorksheetCharEntry[]>(() => {
+    if (selectedPresetId === 'quick-month1') {
+      const m1Raw = MONTH1_20_CHARS.map((c) => c.char).join('');
+      if (customText.trim() === m1Raw) return [...MONTH1_20_CHARS];
+    }
+    if (selectedPresetId === 'quick-month2') {
+      const m2Raw = MONTH2_20_CHARS.map((c) => c.char).join('');
+      if (customText.trim() === m2Raw) return [...MONTH2_20_CHARS];
+    }
+    if (selectedPresetId === 'quick-weak') {
+      const trickyRaw = DEFAULT_TRICKY_CHARS.map((c) => c.char).join('');
+      if (customText.trim() === trickyRaw) return [...DEFAULT_TRICKY_CHARS];
+    }
     const preset = WORKSHEET_PRESETS.find((p) => p.id === selectedPresetId);
     const presetRaw = preset?.chars.map((c) => c.char).join('') ?? '';
     if (preset && customText.trim() === presetRaw) {
@@ -251,10 +374,44 @@ export const PrintableWorksheetBuilder: React.FC<PrintableWorksheetBuilderProps>
           </button>
         </div>
 
+        {/* 3 Super-Easy 1-Tap Presets */}
+        <div className="space-y-2">
+          <div className="text-xs font-semibold" style={{ color: 'var(--theme-ink)' }}>
+            Chọn nhanh 1 chạm (gợi ý sẵn):
+          </div>
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+            {(
+              [
+                { id: 'quick-month1', kind: 'month1', label: '20 chữ Tháng 1' },
+                { id: 'quick-month2', kind: 'month2', label: '20 chữ Tháng 2' },
+                { id: 'quick-weak', kind: 'weak', label: 'Chữ hay nhầm của tôi' },
+              ] as const
+            ).map((item) => {
+              const active = selectedPresetId === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => handleQuickOneTapPreset(item.kind)}
+                  className="studio-press inline-flex min-h-[46px] items-center justify-center gap-1.5 rounded-xl border px-3.5 py-2 text-sm font-bold transition-colors cursor-pointer"
+                  style={{
+                    backgroundColor: active ? 'var(--theme-accent)' : 'var(--theme-accent-soft)',
+                    borderColor: 'var(--theme-accent)',
+                    color: active ? 'var(--theme-accent-ink)' : 'var(--theme-accent)',
+                  }}
+                >
+                  <Sparkles size={14} />
+                  <span>{item.label}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
         {/* Preset Pills */}
         <div className="space-y-2">
           <div className="text-xs font-semibold" style={{ color: 'var(--theme-muted-ink)' }}>
-            1. Chọn nhanh bộ chữ luyện tập:
+            1. Hoặc chọn bộ chữ theo chủ đề:
           </div>
           <div className="flex flex-wrap gap-2">
             {WORKSHEET_PRESETS.map((preset) => {
@@ -512,13 +669,14 @@ export const PrintableWorksheetBuilder: React.FC<PrintableWorksheetBuilderProps>
                       <button
                         type="button"
                         onClick={() => onJumpToWriting(entry.char)}
-                        className="print:hidden inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[11px] font-semibold cursor-pointer"
+                        className="print:hidden studio-press inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-bold cursor-pointer"
                         style={{
-                          backgroundColor: '#F5EFE3',
-                          color: '#A81B1B',
+                          backgroundColor: '#FBF1EF',
+                          borderColor: '#8F1D14',
+                          color: '#8F1D14',
                         }}
                       >
-                        <PenTool size={11} />
+                        <PenTool size={13} />
                         Tập viết chấm %
                       </button>
                     )}
