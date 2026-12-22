@@ -1,0 +1,227 @@
+import React, { useMemo, useState } from 'react';
+import { PenTool, Sparkles } from 'lucide-react';
+import { FUNDAMENTAL_STROKES } from '@mandarin-studio/shared/hanzi';
+import type { FundamentalStroke } from '@mandarin-studio/shared/hanzi';
+
+export interface EightStrokesTabProps {
+  onPracticeChar: (char: string) => void;
+}
+
+const StrokePreviewCard: React.FC<{
+  stroke: FundamentalStroke;
+  onPracticeChar: (char: string) => void;
+}> = ({ stroke, onPracticeChar }) => {
+  const [ax, ay, rot] = stroke.arrowHead;
+
+  return (
+    <div
+      className="studio-card rounded-2xl p-4 flex flex-col gap-3 transition-colors"
+      style={{ borderColor: 'var(--theme-border)' }}
+    >
+      <div className="flex items-start gap-3">
+        <div
+          className="w-16 h-16 shrink-0 rounded-xl flex items-center justify-center border"
+          style={{
+            backgroundColor: 'var(--theme-surface-subtle)',
+            borderColor: 'var(--theme-border)',
+          }}
+        >
+          <svg
+            viewBox="0 0 100 100"
+            className="w-14 h-14"
+            role="img"
+            aria-label={`${stroke.vietName} ${stroke.hanziName}`}
+          >
+            {/* Subtle Mi-zi-ge reference cross */}
+            <line
+              x1="50"
+              y1="8"
+              x2="50"
+              y2="92"
+              stroke="var(--theme-grid-guide)"
+              strokeWidth="1.5"
+              strokeDasharray="4 4"
+            />
+            <line
+              x1="8"
+              y1="50"
+              x2="92"
+              y2="50"
+              stroke="var(--theme-grid-guide)"
+              strokeWidth="1.5"
+              strokeDasharray="4 4"
+            />
+            {/* Stroke trajectory */}
+            <path
+              d={stroke.svgPath}
+              fill="none"
+              stroke="var(--theme-ink)"
+              strokeWidth="8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+            {/* Direction arrowhead */}
+            <g transform={`translate(${ax}, ${ay}) rotate(${rot})`}>
+              <path
+                d="M -10 -6 L 2 0 L -10 6"
+                fill="none"
+                stroke="var(--theme-accent)"
+                strokeWidth="3.2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </g>
+          </svg>
+        </div>
+
+        <div className="min-w-0 flex-1">
+          <div className="flex items-center gap-2 flex-wrap">
+            <span className="font-hanzi text-xl font-bold" style={{ color: 'var(--theme-ink)' }}>
+              {stroke.hanziName}
+            </span>
+            <span
+              className="text-xs font-semibold px-2 py-0.5 rounded-full"
+              style={{
+                backgroundColor: 'var(--theme-accent-soft)',
+                color: 'var(--theme-accent)',
+              }}
+            >
+              {stroke.pinyin}
+            </span>
+          </div>
+          <h4 className="text-sm font-bold mt-0.5" style={{ color: 'var(--theme-ink)' }}>
+            {stroke.vietName}
+          </h4>
+          {stroke.yongPart && (
+            <p className="text-[11px] font-medium mt-0.5" style={{ color: 'var(--theme-accent)' }}>
+              {stroke.yongPart}
+            </p>
+          )}
+        </div>
+      </div>
+
+      <div className="text-xs space-y-1.5" style={{ color: 'var(--theme-muted-ink)' }}>
+        <p>
+          <strong style={{ color: 'var(--theme-ink)' }}>Hướng bút:</strong> {stroke.directionHint}
+        </p>
+        <p className="leading-relaxed">{stroke.tipVi}</p>
+      </div>
+
+      <div className="mt-auto pt-2 border-t flex items-center justify-between gap-2 flex-wrap" style={{ borderColor: 'var(--theme-border)' }}>
+        <span className="text-[11px] font-semibold" style={{ color: 'var(--theme-muted-ink)' }}>
+          Chữ mẫu:
+        </span>
+        <div className="flex items-center gap-1.5 flex-wrap">
+          {stroke.demoChars.map((ch) => (
+            <button
+              key={ch}
+              type="button"
+              onClick={() => onPracticeChar(ch)}
+              className="font-hanzi text-base font-bold w-8 h-8 rounded-lg border flex items-center justify-center transition-colors cursor-pointer"
+              style={{
+                backgroundColor: 'var(--theme-surface-subtle)',
+                borderColor: 'var(--theme-border)',
+                color: 'var(--theme-ink)',
+              }}
+              title={`Luyện viết chữ ${ch}`}
+            >
+              {ch}
+            </button>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export const EightStrokesTab: React.FC<EightStrokesTabProps> = ({ onPracticeChar }) => {
+  const [filter, setFilter] = useState<'all' | 'basic8' | 'compound4'>('all');
+
+  const visibleStrokes = useMemo(() => {
+    if (filter === 'all') return FUNDAMENTAL_STROKES;
+    return FUNDAMENTAL_STROKES.filter((s) => s.category === filter);
+  }, [filter]);
+
+  return (
+    <div className="space-y-4">
+      {/* Yong (永) Hero Banner */}
+      <div
+        className="studio-card rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4"
+        style={{ backgroundColor: 'var(--theme-surface-subtle)' }}
+      >
+        <div className="flex items-center gap-4 min-w-0">
+          <button
+            type="button"
+            onClick={() => onPracticeChar('永')}
+            className="font-hanzi text-5xl font-bold w-16 h-16 shrink-0 rounded-2xl border-2 flex items-center justify-center transition-transform active:scale-95 cursor-pointer"
+            style={{
+              backgroundColor: 'var(--theme-surface)',
+              borderColor: 'var(--theme-accent)',
+              color: 'var(--theme-accent)',
+            }}
+            title="Luyện viết chữ 永 ngay"
+          >
+            永
+          </button>
+          <div className="min-w-0">
+            <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide" style={{ color: 'var(--theme-accent)' }}>
+              <Sparkles className="w-3.5 h-3.5" />
+              <span>Vĩnh Tự Bát Pháp (永字八法)</span>
+            </div>
+            <h3 className="text-base sm:text-lg font-bold mt-0.5" style={{ color: 'var(--theme-ink)' }}>
+              8 Nét Cơ Bản + 4 Nét Ghép Cốt Lõi
+            </h3>
+            <p className="text-xs sm:text-sm mt-1 leading-relaxed" style={{ color: 'var(--theme-muted-ink)' }}>
+              Mọi chữ Hán đều cấu thành từ 8 nét gốc hội tụ trong chữ <strong>永 (Vĩnh)</strong>. Chạm vào bất kỳ chữ mẫu nào để mở ngay bảng luyện viết chấm điểm %.
+            </p>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => onPracticeChar('永')}
+          className="shrink-0 inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl font-semibold text-xs text-white cursor-pointer"
+          style={{ backgroundColor: 'var(--theme-accent)' }}
+        >
+          <PenTool className="w-4 h-4" />
+          <span>Tập viết chữ 永</span>
+        </button>
+      </div>
+
+      {/* Category Filter Pills */}
+      <div className="flex flex-wrap items-center gap-2">
+        {(
+          [
+            ['all', 'Tất cả (12 nét)'],
+            ['basic8', '8 Nét Cơ Bản (永字八法)'],
+            ['compound4', '4 Nét Ghép Hay Gặp'],
+          ] as const
+        ).map(([id, label]) => {
+          const active = filter === id;
+          return (
+            <button
+              key={id}
+              type="button"
+              onClick={() => setFilter(id)}
+              className="px-3.5 py-1.5 rounded-xl text-xs font-semibold border transition-colors cursor-pointer"
+              style={{
+                backgroundColor: active ? 'var(--theme-accent)' : 'var(--theme-surface)',
+                borderColor: active ? 'var(--theme-accent)' : 'var(--theme-border)',
+                color: active ? '#ffffff' : 'var(--theme-ink)',
+              }}
+            >
+              {label}
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Strokes Grid */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+        {visibleStrokes.map((stroke) => (
+          <StrokePreviewCard key={stroke.id} stroke={stroke} onPracticeChar={onPracticeChar} />
+        ))}
+      </div>
+    </div>
+  );
+};

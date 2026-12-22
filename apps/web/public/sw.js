@@ -1,23 +1,15 @@
-const CACHE_NAME = 'goc-game-hai-dua-v6-1-1';
+const CACHE_NAME = 'hanzi-studio-v1-0-0';
 const PRECACHE_URLS = ['./', './index.html', './manifest.webmanifest', './icon.svg'];
 
-function isExcludedPath(pathname) {
-  return (
-    pathname.includes('/api/') ||
-    pathname.endsWith('/api') ||
-    pathname.includes('/socket.io') ||
-    pathname.includes('/peerjs')
-  );
-}
-
 function isImmutableHashedAsset(pathname) {
-  return pathname.includes('/assets/');
+  return pathname.includes('/assets/') || pathname.includes('/hanzi-data/');
 }
 
 function isStaticAsset(pathname) {
   return (
     pathname.includes('/assets/') ||
-    /\.(?:js|mjs|css|svg|png|jpg|jpeg|webp|gif|ico|woff2?|ttf|webmanifest)$/i.test(pathname)
+    pathname.includes('/hanzi-data/') ||
+    /\.(?:js|mjs|css|json|svg|png|jpg|jpeg|webp|gif|ico|woff2?|ttf|webmanifest)$/i.test(pathname)
   );
 }
 
@@ -52,7 +44,9 @@ self.addEventListener('activate', (event) => {
           keys
             .filter(
               (key) =>
-                (key.startsWith('gg2d-cache-') || key.startsWith('goc-game-hai-dua-')) &&
+                (key.startsWith('hanzi-studio-') ||
+                  key.startsWith('gg2d-cache-') ||
+                  key.startsWith('goc-game-hai-dua-')) &&
                 key !== CACHE_NAME
             )
             .map((oldKey) => caches.delete(oldKey))
@@ -73,9 +67,8 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Never intercept cross-origin traffic (PeerJS, external servers, CDNs) or realtime/API paths
+  // Never intercept cross-origin requests (e.g., jsDelivr/unpkg Hanzi CDN fallback, Google Fonts)
   if (url.origin !== self.location.origin) return;
-  if (isExcludedPath(url.pathname)) return;
 
   const acceptHeader = request.headers.get('accept') || '';
   const isNavigation = request.mode === 'navigate' || acceptHeader.includes('text/html');
@@ -100,7 +93,7 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Cache-first for immutable content-hashed Vite bundles under /assets/
+  // Cache-first for immutable content-hashed Vite bundles & static stroke data packs
   if (isImmutableHashedAsset(url.pathname)) {
     event.respondWith(
       caches.open(CACHE_NAME).then((cache) =>

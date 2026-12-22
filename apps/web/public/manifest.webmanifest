@@ -1,28 +1,28 @@
 {
-  "name": "Góc Game Hai Đứa 6.1 — 100 Trò Chơi 3D & Luật Chơi Hình Ảnh",
-  "short_name": "Góc Game Hai Đứa",
-  "description": "Góc Game Hai Đứa 6.1 — 100 Trò Chơi 3D & Online 60fps kèm 100 Bảng Hướng Dẫn Luật Chơi Bằng Hình Ảnh & Chữ, 100 Bìa SVG Độc Quyền, 100 Huy Hiệu, 8 Theme WCAG AAA, 6 Bản Lo-Fi BGM & Mời Phòng 3 Số!",
+  "name": "Hán Ngữ Studio — Tiếng Trung Siêu Cơ Bản",
+  "short_name": "Hán Ngữ Studio",
+  "description": "Ứng dụng học tiếng Trung siêu cơ bản (0 → HSK 1–2) cho người Việt: Pinyin & khẩu hình, luyện thanh điệu chấm %, viết chữ Hán chấm % (Kèm Anki), ngữ pháp cốt lõi, luyện nghe phân biệt âm & hội thoại mini.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "orientation": "landscape",
-  "theme_color": "#FF6B8B",
-  "background_color": "#FFF8F3",
+  "orientation": "any",
+  "theme_color": "#B91C1C",
+  "background_color": "#FBF8F1",
   "lang": "vi",
-  "categories": ["games", "entertainment"],
+  "categories": ["education", "books"],
   "shortcuts": [
     {
-      "name": "Chơi Nhanh Với Bot",
-      "short_name": "Chơi Nhanh",
-      "description": "Vào thẳng sảnh chơi nhanh với Bot AI không cần mạng",
-      "url": "./?shortcut=local",
+      "name": "Viết Chữ Hán Chấm %",
+      "short_name": "Viết %",
+      "description": "Mở ngay phòng tập viết chữ Hán chuẩn bút thuận & chế độ Kèm Anki",
+      "url": "./?tab=writing",
       "icons": [{ "src": "./icon.svg", "sizes": "any", "type": "image/svg+xml" }]
     },
     {
-      "name": "Tạo Phòng Online",
-      "short_name": "Phòng Online",
-      "description": "Mở phòng Online 3 số gửi link mời người thương",
-      "url": "./?shortcut=online",
+      "name": "Luyện Phát Âm & Thanh Điệu %",
+      "short_name": "Thanh điệu",
+      "description": "Luyện Pinyin, khẩu hình & đo độ chuẩn 4 thanh điệu bằng micro",
+      "url": "./?tab=pronunciation",
       "icons": [{ "src": "./icon.svg", "sizes": "any", "type": "image/svg+xml" }]
     }
   ],

@@ -1,26 +1,18 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
-  BGM_TRACK_IDS,
-  BGM_TRACK_STORAGE_KEY,
-  getBgmTrack,
-  getBgmVolume,
+  HAPTICS_STORAGE_KEY,
+  SFX_VOLUME_STORAGE_KEY,
+  SOUND_ENABLED_STORAGE_KEY,
   getHapticsEnabled,
   getSfxVolume,
-  isValidBgmTrack,
+  resumeAudioAfterRecording,
   resumeAudioContext,
-  setBgmTrack,
-  setBgmVolume,
   setHapticsEnabled,
   setSfxVolume,
   soundManager,
+  suspendAudioForRecording,
   triggerHaptic,
-  type BgmTrackId,
 } from '../sound';
-import {
-  BGM_TRACK_META,
-  BGM_TRACK_ORDER,
-  getNextBgmTrack,
-} from '../../components/shared/BgmTrackPicker';
 
 function createMemoryStorage(): Storage {
   const store = new Map<string, string>();
@@ -46,206 +38,73 @@ function createMemoryStorage(): Storage {
   };
 }
 
-function findStrictTofuCodepoints(text: string): string[] {
-  const hits: string[] = [];
-  for (const ch of text) {
-    const cp = ch.codePointAt(0);
-    if (cp === undefined) continue;
-    const isStrictTofu =
-      (cp >= 0x1f000 && cp <= 0x1f0ce) ||
-      (cp >= 0x1f9c0 && cp <= 0x1f9ff) ||
-      cp >= 0x1fa00;
-    if (isStrictTofu) {
-      hits.push(`U+${cp.toString(16).toUpperCase()}`);
-    }
-  }
-  return hits;
-}
-
-describe('SoundManager & 6-Track Lo-Fi BGM Studio Suite', () => {
-  const origLocalStorage = globalThis.localStorage;
-  const origWindow = globalThis.window;
-  const origDocument = globalThis.document;
-
-  beforeEach(() => {
-    Object.defineProperty(globalThis, 'localStorage', {
-      value: createMemoryStorage(),
-      configurable: true,
-      writable: true,
-    });
+describe('Study SoundManager (WebAudio SFX, Tone Cues & Recording Suspension)', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    resumeAudioAfterRecording();
     soundManager.setEnabled(true);
-    soundManager.setMusicEnabled(false);
-    setBgmTrack('sakura');
-    setBgmVolume(0.7);
-    setSfxVolume(0.85);
+    setSfxVolume(0.8);
     setHapticsEnabled(true);
   });
 
-  afterEach(() => {
-    soundManager.setMusicEnabled(false);
-    Object.defineProperty(globalThis, 'localStorage', {
-      value: origLocalStorage,
-      configurable: true,
-      writable: true,
-    });
-    Object.defineProperty(globalThis, 'window', {
-      value: origWindow,
-      configurable: true,
-      writable: true,
-    });
-    Object.defineProperty(globalThis, 'document', {
-      value: origDocument,
-      configurable: true,
-      writable: true,
-    });
-    vi.restoreAllMocks();
-  });
+  it('persists sound enabled, SFX volume clamped [0..1], and haptics under hzs_* keys', () => {
+    const memStorage = createMemoryStorage();
+    vi.stubGlobal('localStorage', memStorage);
 
-  it('validates and persists all 6 BGM tracks including tokyo, falling back to sakura for invalid values', () => {
-    const expected: BgmTrackId[] = ['sakura', 'piano', 'cafe', 'dalat', 'phuquoc', 'tokyo'];
-    expect(BGM_TRACK_IDS).toEqual(expected);
-    expect(BGM_TRACK_ORDER).toEqual(expected);
+    soundManager.setEnabled(false);
+    expect(soundManager.isEnabled()).toBe(false);
+    expect(memStorage.getItem(SOUND_ENABLED_STORAGE_KEY)).toBe('false');
 
-    for (const track of expected) {
-      expect(isValidBgmTrack(track)).toBe(true);
-      setBgmTrack(track);
-      expect(getBgmTrack()).toBe(track);
-      expect(globalThis.localStorage.getItem(BGM_TRACK_STORAGE_KEY)).toBe(track);
-    }
-
-    for (const bad of ['invalid', '', null, undefined, 42, {}]) {
-      expect(isValidBgmTrack(bad)).toBe(false);
-      setBgmTrack(bad as unknown as BgmTrackId);
-      expect(getBgmTrack()).toBe('sakura');
-      expect(globalThis.localStorage.getItem(BGM_TRACK_STORAGE_KEY)).toBe('sakura');
-    }
-  });
-
-  it('cycles cleanly through all 6 BGM tracks via getNextBgmTrack without skipping or stalling', () => {
-    const visited: BgmTrackId[] = [];
-    let current: BgmTrackId = 'sakura';
-    for (let i = 0; i < 6; i += 1) {
-      visited.push(current);
-      current = getNextBgmTrack(current);
-    }
-    expect(visited).toEqual(['sakura', 'piano', 'cafe', 'dalat', 'phuquoc', 'tokyo']);
-    expect(current).toBe('sakura');
-  });
-
-  it('clamps BGM and SFX volumes safely to [0, 1] under normal, out-of-range, NaN, and Infinity inputs', () => {
-    setBgmVolume(0.45);
-    expect(getBgmVolume()).toBeCloseTo(0.45, 5);
-    setBgmVolume(-3.5);
-    expect(getBgmVolume()).toBe(0);
-    setBgmVolume(2.5);
-    expect(getBgmVolume()).toBe(1);
-    setBgmVolume(Number.NaN);
-    expect(getBgmVolume()).toBe(0);
-    expect(Number.isFinite(getBgmVolume())).toBe(true);
-    setBgmVolume(Number.POSITIVE_INFINITY);
-    expect(getBgmVolume()).toBe(1);
-    setBgmVolume(Number.NEGATIVE_INFINITY);
-    expect(getBgmVolume()).toBe(0);
-
-    setSfxVolume(0.6);
-    expect(getSfxVolume()).toBeCloseTo(0.6, 5);
-    setSfxVolume(-10);
-    expect(getSfxVolume()).toBe(0);
-    setSfxVolume(99);
+    setSfxVolume(1.7);
     expect(getSfxVolume()).toBe(1);
-    setSfxVolume(Number.NaN);
-    expect(getSfxVolume()).toBe(0);
-    expect(Number.isFinite(getSfxVolume())).toBe(true);
-    setSfxVolume(Number.POSITIVE_INFINITY);
-    expect(getSfxVolume()).toBe(1);
-    setSfxVolume(Number.NEGATIVE_INFINITY);
-    expect(getSfxVolume()).toBe(0);
-  });
+    expect(memStorage.getItem(SFX_VOLUME_STORAGE_KEY)).toBe('1');
 
-  it('persists haptics toggle cleanly and never throws on triggerHaptic in Node or Safari iOS', () => {
+    setSfxVolume(-0.4);
+    expect(getSfxVolume()).toBe(0);
+
     setHapticsEnabled(false);
     expect(getHapticsEnabled()).toBe(false);
-    expect(() => triggerHaptic('light')).not.toThrow();
+    expect(memStorage.getItem(HAPTICS_STORAGE_KEY)).toBe('false');
+  });
+
+  it('handles recording suspension and resumes cleanly without throwing in Node/Safari', () => {
+    expect(soundManager.isRecordingSuspended()).toBe(false);
+    suspendAudioForRecording();
+    expect(soundManager.isRecordingSuspended()).toBe(true);
+    expect(resumeAudioContext()).toBe(false);
+
+    // Calling SFX while suspended or in Node must never throw
+    expect(() => {
+      soundManager.playStrokeSnap();
+      soundManager.playCharComplete();
+      soundManager.playCorrect();
+      soundManager.playWrong();
+      soundManager.playToneCue(1);
+      soundManager.playToneCue(2);
+      soundManager.playToneCue(3);
+      soundManager.playToneCue(4);
+      soundManager.playToneCue(5);
+    }).not.toThrow();
+
+    resumeAudioAfterRecording();
+    expect(soundManager.isRecordingSuspended()).toBe(false);
+  });
+
+  it('triggers navigator.vibrate when haptics are enabled and respects disable toggle', () => {
+    const vibrateMock = vi.fn();
+    vi.stubGlobal('navigator', { vibrate: vibrateMock });
 
     setHapticsEnabled(true);
-    expect(getHapticsEnabled()).toBe(true);
-    expect(() => triggerHaptic('light')).not.toThrow();
-    expect(() => triggerHaptic('medium')).not.toThrow();
-    expect(() => triggerHaptic('success')).not.toThrow();
-  });
+    triggerHaptic('light');
+    triggerHaptic('medium');
+    triggerHaptic('success');
+    expect(vibrateMock).toHaveBeenNthCalledWith(1, 10);
+    expect(vibrateMock).toHaveBeenNthCalledWith(2, 22);
+    expect(vibrateMock).toHaveBeenNthCalledWith(3, [16, 40, 24]);
 
-  it('auto-resumes suspended/interrupted AudioContext cleanly without throwing in SSR/Node or on iOS visibility return', () => {
-    // Must be safe no-op in SSR/Node without window/document
-    expect(() => resumeAudioContext()).not.toThrow();
-
-    const resumeMock = vi.fn().mockResolvedValue(undefined);
-    const fakeCtx = {
-      state: 'suspended' as AudioContextState | 'interrupted',
-      currentTime: 0,
-      sampleRate: 44100,
-      destination: {},
-      resume: resumeMock,
-    };
-
-    const mgr = soundManager as unknown as {
-      ctx: typeof fakeCtx | null;
-      handleVisibilityResume: () => void;
-    };
-    const prevCtx = mgr.ctx;
-    mgr.ctx = fakeCtx;
-
-    try {
-      // Simulate returning from Zalo/Messenger on iOS Safari (suspended -> resume)
-      expect(resumeAudioContext()).toBe(true);
-      expect(resumeMock).toHaveBeenCalledTimes(1);
-
-      // Simulate iOS Safari 'interrupted' state via visibilitychange callback
-      fakeCtx.state = 'interrupted';
-      Object.defineProperty(globalThis, 'document', {
-        value: { visibilityState: 'hidden' },
-        configurable: true,
-      });
-      mgr.handleVisibilityResume();
-      expect(resumeMock).toHaveBeenCalledTimes(1); // stays silent while hidden
-
-      Object.defineProperty(globalThis, 'document', {
-        value: { visibilityState: 'visible' },
-        configurable: true,
-      });
-      mgr.handleVisibilityResume();
-      expect(resumeMock).toHaveBeenCalledTimes(2); // auto-resumes when visible again!
-    } finally {
-      mgr.ctx = prevCtx;
-    }
-  });
-
-  it('contains ZERO strict-tofu codepoints and complete metadata across all 6 BGM_TRACK_META entries', () => {
-    expect(Object.keys(BGM_TRACK_META)).toHaveLength(6);
-    expect(BGM_TRACK_META.tokyo).toMatchObject({
-      id: 'tokyo',
-      emoji: '🌃',
-      label: 'Đêm Tokyo',
-      shortLabel: 'Tokyo',
-    });
-
-    const tofuHits: string[] = [];
-    for (const id of BGM_TRACK_ORDER) {
-      const meta = BGM_TRACK_META[id];
-      expect(meta).toBeDefined();
-      expect(meta.id).toBe(id);
-      expect(meta.emoji.trim().length).toBeGreaterThan(0);
-      expect(meta.label.trim().length).toBeGreaterThan(0);
-      expect(meta.shortLabel.trim().length).toBeGreaterThan(0);
-      expect(meta.description.trim().length).toBeGreaterThan(0);
-
-      for (const field of ['emoji', 'label', 'shortLabel', 'description'] as const) {
-        const hits = findStrictTofuCodepoints(meta[field]);
-        if (hits.length > 0) {
-          tofuHits.push(`${id}.${field}: ${hits.join(',')}`);
-        }
-      }
-    }
-
-    expect(tofuHits).toEqual([]);
+    vibrateMock.mockClear();
+    setHapticsEnabled(false);
+    triggerHaptic('success');
+    expect(vibrateMock).not.toHaveBeenCalled();
   });
 });

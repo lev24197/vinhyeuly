@@ -3,9 +3,16 @@ import path from 'node:path';
 
 export default defineConfig({
   resolve: {
-    alias: {
-      '@couple-games/shared': path.resolve(__dirname, 'packages/shared/src/index.ts'),
-    },
+    alias: [
+      {
+        find: /^@mandarin-studio\/shared\/(.+)$/,
+        replacement: path.resolve(__dirname, 'packages/shared/src/$1/index.ts'),
+      },
+      {
+        find: '@mandarin-studio/shared',
+        replacement: path.resolve(__dirname, 'packages/shared/src/index.ts'),
+      },
+    ],
   },
   test: {
     environment: 'node',

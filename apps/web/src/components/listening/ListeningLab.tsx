@@ -1,0 +1,119 @@
+import React, { useEffect, useState } from 'react';
+import { AudioLines, Ear, Headphones, ShieldAlert, Volume2 } from 'lucide-react';
+import {
+  getTtsVoiceStatus,
+  stopSpeaking,
+  subscribeTtsVoices,
+  type TtsVoiceStatus,
+} from '../../services/ttsService';
+import { MinimalPairsDrill } from './MinimalPairsDrill';
+import { SentenceDictationDrill } from './SentenceDictationDrill';
+import { ToneIdDrill } from './ToneIdDrill';
+
+export interface ListeningLabProps {
+  weakPairs?: string[];
+  onRecordListeningResult?: (res: {
+    kind: 'tone' | 'pair' | 'dictation';
+    key: string;
+    correct: boolean;
+  }) => void;
+}
+
+type ListeningTab = 'tones' | 'pairs' | 'dictation';
+
+export const ListeningLab: React.FC<ListeningLabProps> = ({
+  weakPairs,
+  onRecordListeningResult,
+}) => {
+  const [activeTab, setActiveTab] = useState<ListeningTab>('tones');
+  const [ttsStatus, setTtsStatus] = useState<TtsVoiceStatus>(() => getTtsVoiceStatus());
+
+  useEffect(() => {
+    const unsub = subscribeTtsVoices(setTtsStatus);
+    return () => {
+      unsub();
+      stopSpeaking();
+    };
+  }, []);
+
+  return (
+    <div className="mx-auto w-full max-w-5xl space-y-4">
+      {/* Studio Header + Segmented Switch */}
+      <div className="studio-card flex flex-col gap-3 rounded-2xl p-3.5 sm:flex-row sm:items-center sm:justify-between sm:p-4">
+        <div className="flex items-center gap-2.5">
+          <div
+            className="rounded-xl p-2"
+            style={{
+              backgroundColor: 'var(--theme-accent-soft)',
+              color: 'var(--theme-accent)',
+            }}
+          >
+            <Headphones size={18} />
+          </div>
+          <div>
+            <h2 className="text-base font-bold sm:text-lg" style={{ color: 'var(--theme-ink)' }}>
+              Phòng Luyện Tai Nghe Phản Xạ
+            </h2>
+            <p className="text-xs" style={{ color: 'var(--theme-muted-ink)' }}>
+              Phân biệt 4 thanh điệu, 10 cặp phụ âm bẫy người Việt & gắn dấu thanh câu ngắn.
+            </p>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-1.5 text-xs" style={{ color: 'var(--theme-muted-ink)' }}>
+          <Volume2 size={14} style={{ color: ttsStatus.hasChineseVoice ? '#059669' : '#D97706' }} />
+          <span>
+            {ttsStatus.hasChineseVoice
+              ? `Giọng đọc: ${ttsStatus.voiceName ?? 'zh-CN'}`
+              : 'Dùng cao độ WebAudio tổng hợp'}
+          </span>
+        </div>
+      </div>
+
+      {/* Mode Tabs */}
+      <div className="flex flex-wrap gap-2">
+        {(
+          [
+            { id: 'tones', label: 'Nghe Nhận Thanh Điệu', icon: Ear },
+            { id: 'pairs', label: '10 Cặp Âm Dễ Nhầm', icon: ShieldAlert },
+            { id: 'dictation', label: 'Chép Phiên Âm Ngắn', icon: AudioLines },
+          ] as const
+        ).map((tab) => {
+          const Icon = tab.icon;
+          const active = activeTab === tab.id;
+          return (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => setActiveTab(tab.id)}
+              className="inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold transition-colors sm:text-sm"
+              style={{
+                backgroundColor: active ? 'var(--theme-accent)' : 'var(--theme-surface)',
+                borderColor: active ? 'var(--theme-accent)' : 'var(--theme-border)',
+                color: active ? '#FFFFFF' : 'var(--theme-ink)',
+              }}
+            >
+              <Icon size={15} />
+              {tab.label}
+            </button>
+          );
+        })}
+      </div>
+
+      {activeTab === 'tones' && (
+        <ToneIdDrill
+          weakPairs={weakPairs}
+          onRecordListeningResult={onRecordListeningResult}
+        />
+      )}
+
+      {activeTab === 'pairs' && (
+        <MinimalPairsDrill onRecordListeningResult={onRecordListeningResult} />
+      )}
+
+      {activeTab === 'dictation' && (
+        <SentenceDictationDrill onRecordListeningResult={onRecordListeningResult} />
+      )}
+    </div>
+  );
+};

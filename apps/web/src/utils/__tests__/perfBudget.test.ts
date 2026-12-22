@@ -1,14 +1,15 @@
-import { readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
 const THIS_DIR = dirname(fileURLToPath(import.meta.url));
 const WEB_SRC_DIR = resolve(THIS_DIR, '../..');
+const WEB_PUBLIC_DIR = resolve(WEB_SRC_DIR, '../public');
 const COMPONENTS_DIR = join(WEB_SRC_DIR, 'components');
-const THREE_DIR = join(WEB_SRC_DIR, 'three');
 
 function collectFiles(dir: string, exts: RegExp, out: string[] = []): string[] {
+  if (!existsSync(dir)) return out;
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
     const full = join(dir, entry.name);
     if (entry.isDirectory()) {
@@ -20,7 +21,22 @@ function collectFiles(dir: string, exts: RegExp, out: string[] = []): string[] {
   return out;
 }
 
-describe('Web 60fps Safari iOS Performance Budget CI Guards', () => {
+function stripCommentLines(src: string): string {
+  return src
+    .split(/\r?\n/)
+    .filter((line) => {
+      const trimmed = line.trim();
+      return (
+        !trimmed.startsWith('//') &&
+        !trimmed.startsWith('*') &&
+        !trimmed.startsWith('/*') &&
+        !trimmed.startsWith('{/*')
+      );
+    })
+    .join('\n');
+}
+
+describe('Hán Ngữ Studio 60fps Safari iOS Performance & Quality CI Guards', () => {
   it('keeps -webkit-backdrop-filter: none !important BEFORE backdrop-filter: none !important in smooth mode', () => {
     const css = readFileSync(join(WEB_SRC_DIR, 'index.css'), 'utf8');
     const smoothIdx = css.indexOf('html[data-perf-mode="smooth"] .backdrop-blur');
@@ -32,111 +48,7 @@ describe('Web 60fps Safari iOS Performance Budget CI Guards', () => {
 
     expect(webkitIdx).toBeGreaterThan(-1);
     expect(stdIdx).toBeGreaterThan(-1);
-    // LightningCSS / Safari iOS regression guard: vendor-prefixed rule must precede standard rule
     expect(webkitIdx).toBeLessThan(stdIdx);
-  });
-
-  it('has ZERO ctx.roundRect( calls anywhere in apps/web/src/components/ (iOS 15 Safari safe)', () => {
-    const files = collectFiles(COMPONENTS_DIR, /\.(ts|tsx)$/);
-    expect(files.length).toBeGreaterThan(100);
-
-    const hits: string[] = [];
-    for (const file of files) {
-      const lines = readFileSync(file, 'utf8').split(/\r?\n/);
-      lines.forEach((line, idx) => {
-        if (/\.roundRect\s*\(/.test(line)) {
-          hits.push(`${relative(WEB_SRC_DIR, file).replace(/\\/g, '/')}:${idx + 1}`);
-        }
-      });
-    }
-    expect(hits).toEqual([]);
-  });
-
-  it('has ZERO non-zero ctx.shadowBlur assignments in apps/web/src/components/ (60fps Canvas 2D)', () => {
-    const files = collectFiles(COMPONENTS_DIR, /\.(ts|tsx)$/);
-    const hits: string[] = [];
-
-    for (const file of files) {
-      const lines = readFileSync(file, 'utf8').split(/\r?\n/);
-      lines.forEach((line, idx) => {
-        if (/shadowBlur\s*=\s*(?!0(?:\s|;|$))/.test(line)) {
-          hits.push(`${relative(WEB_SRC_DIR, file).replace(/\\/g, '/')}:${idx + 1}: ${line.trim()}`);
-        }
-      });
-    }
-    expect(hits).toEqual([]);
-  });
-
-  it('has ZERO backdrop-blur Tailwind classes in apps/web/src/components/ (no GPU blur regressions)', () => {
-    const files = collectFiles(COMPONENTS_DIR, /\.(ts|tsx)$/);
-    const hits: string[] = [];
-
-    for (const file of files) {
-      const lines = readFileSync(file, 'utf8').split(/\r?\n/);
-      lines.forEach((line, idx) => {
-        const trimmed = line.trim();
-        if (trimmed.startsWith('//') || trimmed.startsWith('*') || trimmed.startsWith('{/*')) {
-          return;
-        }
-        if (/\bbackdrop-blur(?:-[\w[\]-]+)?\b/.test(line)) {
-          hits.push(`${relative(WEB_SRC_DIR, file).replace(/\\/g, '/')}:${idx + 1}`);
-        }
-      });
-    }
-    expect(hits).toEqual([]);
-  });
-
-  it('keeps apps/web/src/config/defaultLayouts.json valid with { version: 1, layouts: {} } structure', () => {
-    const raw = readFileSync(join(WEB_SRC_DIR, 'config', 'defaultLayouts.json'), 'utf8');
-    const parsed = JSON.parse(raw) as {
-      version?: unknown;
-      updatedAt?: unknown;
-      layouts?: unknown;
-    };
-    expect(parsed.version).toBe(1);
-    expect(typeof parsed.updatedAt).toBe('number');
-    expect(parsed.layouts).toBeTypeOf('object');
-    expect(parsed.layouts).not.toBeNull();
-    expect(Array.isArray(parsed.layouts)).toBe(false);
-  });
-
-  it('ensures every Three.js stage component disposes its WebGL stage and ThreeStageManager frees GPU resources', () => {
-    const managerSrc = readFileSync(join(THREE_DIR, 'ThreeStageManager.ts'), 'utf8');
-    expect(managerSrc).toContain('disposeSceneGraph(this.scene)');
-    expect(managerSrc).toContain('this.renderer.renderLists?.dispose()');
-    expect(managerSrc).toContain('this.renderer.dispose()');
-    expect(managerSrc).toContain('Math.min(dpr, profile.maxDpr)');
-
-    const threeComponents = collectFiles(THREE_DIR, /\.tsx$/);
-    expect(threeComponents.length).toBeGreaterThanOrEqual(5);
-    for (const file of threeComponents) {
-      const src = readFileSync(file, 'utf8');
-      if (src.includes('createThreeStage(')) {
-        expect(src, `${relative(WEB_SRC_DIR, file)} must call stage.dispose()`).toContain(
-          'stage.dispose()'
-        );
-      }
-    }
-  });
-
-  it('enforces Escape key dismissal, role="dialog", and aria-modal="true" on 100% of Hub modals (17/17)', () => {
-    const modalFiles = readdirSync(COMPONENTS_DIR)
-      .filter((name) => name.endsWith('Modal.tsx'))
-      .sort();
-    expect(modalFiles.length).toBeGreaterThanOrEqual(17);
-
-    const violations: string[] = [];
-    for (const name of modalFiles) {
-      const src = readFileSync(join(COMPONENTS_DIR, name), 'utf8');
-      const missing: string[] = [];
-      if (!/\bEscape\b/.test(src)) missing.push('Escape');
-      if (!/role=["']dialog["']/.test(src)) missing.push('role="dialog"');
-      if (!/aria-modal=(?:"true"|'true'|\{true\})/.test(src)) missing.push('aria-modal="true"');
-      if (missing.length > 0) {
-        violations.push(`${name}: missing ${missing.join(', ')}`);
-      }
-    }
-    expect(violations).toEqual([]);
   });
 
   it('has ZERO active backdrop-filter blur rules in apps/web/src/index.css (pure zero-blur studio CSS)', () => {
@@ -173,11 +85,68 @@ describe('Web 60fps Safari iOS Performance Budget CI Guards', () => {
     expect(hits).toEqual([]);
   });
 
-  it('has ZERO strict-tofu emojis across ALL 150+ Web Component TSX files', () => {
-    const tsxFiles = collectFiles(COMPONENTS_DIR, /\.tsx$/).filter(
+  it('has ZERO ctx.roundRect( calls anywhere in apps/web/src/ (iOS 15 Safari safe)', () => {
+    const files = collectFiles(WEB_SRC_DIR, /\.(ts|tsx)$/).filter(
       (f) => !f.replace(/\\/g, '/').includes('/__tests__/')
     );
-    expect(tsxFiles.length).toBeGreaterThanOrEqual(150);
+    expect(files.length).toBeGreaterThanOrEqual(20);
+
+    const hits: string[] = [];
+    for (const file of files) {
+      const lines = readFileSync(file, 'utf8').split(/\r?\n/);
+      lines.forEach((line, idx) => {
+        if (/\.roundRect\s*\(/.test(line)) {
+          hits.push(`${relative(WEB_SRC_DIR, file).replace(/\\/g, '/')}:${idx + 1}`);
+        }
+      });
+    }
+    expect(hits).toEqual([]);
+  });
+
+  it('has ZERO non-zero ctx.shadowBlur assignments in apps/web/src/ (60fps Canvas 2D)', () => {
+    const files = collectFiles(WEB_SRC_DIR, /\.(ts|tsx)$/).filter(
+      (f) => !f.replace(/\\/g, '/').includes('/__tests__/')
+    );
+    const hits: string[] = [];
+
+    for (const file of files) {
+      const lines = readFileSync(file, 'utf8').split(/\r?\n/);
+      lines.forEach((line, idx) => {
+        if (/shadowBlur\s*=\s*(?!0(?:\s|;|$))/.test(line)) {
+          hits.push(`${relative(WEB_SRC_DIR, file).replace(/\\/g, '/')}:${idx + 1}: ${line.trim()}`);
+        }
+      });
+    }
+    expect(hits).toEqual([]);
+  });
+
+  it('has ZERO backdrop-blur Tailwind classes in apps/web/src/components/ (no GPU blur regressions)', () => {
+    const files = collectFiles(COMPONENTS_DIR, /\.(ts|tsx)$/).filter(
+      (f) => !f.replace(/\\/g, '/').includes('/__tests__/')
+    );
+    expect(files.length).toBeGreaterThanOrEqual(20);
+    const hits: string[] = [];
+
+    for (const file of files) {
+      const lines = readFileSync(file, 'utf8').split(/\r?\n/);
+      lines.forEach((line, idx) => {
+        const trimmed = line.trim();
+        if (trimmed.startsWith('//') || trimmed.startsWith('*') || trimmed.startsWith('{/*')) {
+          return;
+        }
+        if (/\bbackdrop-blur(?:-[\w[\]-]+)?\b/.test(line)) {
+          hits.push(`${relative(WEB_SRC_DIR, file).replace(/\\/g, '/')}:${idx + 1}`);
+        }
+      });
+    }
+    expect(hits).toEqual([]);
+  });
+
+  it('has ZERO strict-tofu emojis across Web Component TSX files', () => {
+    const tsxFiles = collectFiles(WEB_SRC_DIR, /\.tsx$/).filter(
+      (f) => !f.replace(/\\/g, '/').includes('/__tests__/')
+    );
+    expect(tsxFiles.length).toBeGreaterThanOrEqual(20);
 
     const hits: string[] = [];
     for (const file of tsxFiles) {
@@ -200,41 +169,17 @@ describe('Web 60fps Safari iOS Performance Budget CI Guards', () => {
         }
       });
     }
-
-    expect(hits).toEqual([]);
-  });
-
-  it('has ZERO legacy glass panel classes across apps/web/src/components/ and apps/web/src/index.css', () => {
-    const legacyGlassRe = new RegExp(`\\bglass-${'panel'}-(?:v3|dark)\\b`);
-    const targetFiles = [
-      join(WEB_SRC_DIR, 'index.css'),
-      ...collectFiles(COMPONENTS_DIR, /\.(ts|tsx)$/).filter(
-        (f) => !f.replace(/\\/g, '/').includes('/__tests__/')
-      ),
-    ];
-
-    const hits: string[] = [];
-    for (const file of targetFiles) {
-      const lines = readFileSync(file, 'utf8').split(/\r?\n/);
-      lines.forEach((line, idx) => {
-        const trimmed = line.trim();
-        if (trimmed.startsWith('//') || trimmed.startsWith('*') || trimmed.startsWith('{/*')) {
-          return;
-        }
-        if (legacyGlassRe.test(line)) {
-          hits.push(`${relative(WEB_SRC_DIR, file).replace(/\\/g, '/')}:${idx + 1}`);
-        }
-      });
-    }
-
     expect(hits).toEqual([]);
   });
 
   it('has ZERO production console.log, window.alert, or window.confirm calls across apps/web/src/', () => {
     const srcFiles = collectFiles(WEB_SRC_DIR, /\.(ts|tsx)$/).filter(
-      (f) => !f.replace(/\\/g, '/').includes('/__tests__/') && !f.endsWith('.test.ts') && !f.endsWith('.test.tsx')
+      (f) =>
+        !f.replace(/\\/g, '/').includes('/__tests__/') &&
+        !f.endsWith('.test.ts') &&
+        !f.endsWith('.test.tsx')
     );
-    expect(srcFiles.length).toBeGreaterThan(150);
+    expect(srcFiles.length).toBeGreaterThanOrEqual(25);
 
     const forbiddenRe = /\bconsole\.log\s*\(|\bwindow\.(?:alert|confirm)\s*\(/;
     const hits: string[] = [];
@@ -251,33 +196,22 @@ describe('Web 60fps Safari iOS Performance Budget CI Guards', () => {
         }
       });
     }
-
     expect(hits).toEqual([]);
   });
 
-  it('has ZERO uncleaned requestAnimationFrame, setInterval, or setTimeout leaks across ALL 150+ Web Component TSX files', () => {
-    const tsxFiles = collectFiles(COMPONENTS_DIR, /\.tsx$/).filter(
+  it('has ZERO uncleaned requestAnimationFrame, setInterval, or setTimeout leaks across Web TSX files', () => {
+    const tsxFiles = collectFiles(WEB_SRC_DIR, /\.tsx$/).filter(
       (f) => !f.replace(/\\/g, '/').includes('/__tests__/')
     );
-    expect(tsxFiles.length).toBeGreaterThanOrEqual(150);
 
     const violations: string[] = [];
     for (const file of tsxFiles) {
-      const activeCode = readFileSync(file, 'utf8')
-        .split(/\r?\n/)
-        .filter((line) => {
-          const trimmed = line.trim();
-          return (
-            !trimmed.startsWith('//') &&
-            !trimmed.startsWith('*') &&
-            !trimmed.startsWith('/*') &&
-            !trimmed.startsWith('{/*')
-          );
-        })
-        .join('\n');
-
+      const activeCode = stripCommentLines(readFileSync(file, 'utf8'));
       const rel = relative(WEB_SRC_DIR, file).replace(/\\/g, '/');
-      if (/\brequestAnimationFrame\s*\(/.test(activeCode) && !/\bcancelAnimationFrame\s*\(/.test(activeCode)) {
+      if (
+        /\brequestAnimationFrame\s*\(/.test(activeCode) &&
+        !/\bcancelAnimationFrame\s*\(/.test(activeCode)
+      ) {
         violations.push(`${rel}: calls requestAnimationFrame() without cancelAnimationFrame()`);
       }
       if (/\bsetInterval\s*\(/.test(activeCode) && !/\bclearInterval\s*\(/.test(activeCode)) {
@@ -291,48 +225,158 @@ describe('Web 60fps Safari iOS Performance Budget CI Guards', () => {
     expect(violations).toEqual([]);
   });
 
-  it('enforces Cold-Boot Lazy Architecture (zero eager Three.js, Realtime, or HUD-Editor in entry graph)', () => {
-    const appSrc = readFileSync(join(WEB_SRC_DIR, 'App.tsx'), 'utf8');
-    const hubSrc = readFileSync(join(COMPONENTS_DIR, 'HubPage.tsx'), 'utf8');
-    const perfPillSrc = readFileSync(join(COMPONENTS_DIR, 'shared', 'PerfMonitorPill.tsx'), 'utf8');
-    const frameSrc = readFileSync(
-      join(COMPONENTS_DIR, 'editor', 'LandscapeStudioFrame.tsx'),
-      'utf8'
+  it('enforces MediaStream track .stop() and SpeechSynthesis .cancel() cleanup in all audio/speech files', () => {
+    const srcFiles = collectFiles(WEB_SRC_DIR, /\.(ts|tsx)$/).filter(
+      (f) => !f.replace(/\\/g, '/').includes('/__tests__/')
     );
-    const editorIndexSrc = readFileSync(join(COMPONENTS_DIR, 'editor', 'index.ts'), 'utf8');
+
+    const violations: string[] = [];
+    let foundGetUserMedia = false;
+    let foundSpeechSpeak = false;
+
+    for (const file of srcFiles) {
+      const activeCode = stripCommentLines(readFileSync(file, 'utf8'));
+      const rel = relative(WEB_SRC_DIR, file).replace(/\\/g, '/');
+
+      if (/\bgetUserMedia\s*\(/.test(activeCode)) {
+        foundGetUserMedia = true;
+        if (!/\.stop\s*\(/.test(activeCode)) {
+          violations.push(`${rel}: calls getUserMedia() without stopping MediaStream tracks (.stop())`);
+        }
+      }
+
+      if (/speechSynthesis\.speak\s*\(|\bsynth\.speak\s*\(/.test(activeCode)) {
+        foundSpeechSpeak = true;
+        if (!/\.cancel\s*\(/.test(activeCode)) {
+          violations.push(`${rel}: calls speechSynthesis.speak() without .cancel() cleanup`);
+        }
+      }
+    }
+
+    expect(foundGetUserMedia).toBe(true);
+    expect(foundSpeechSpeak).toBe(true);
+    expect(violations).toEqual([]);
+  });
+
+  it('enforces Escape key dismissal, role="dialog", and aria-modal="true" on 100% of *Modal.tsx files', () => {
+    const modalFiles = collectFiles(COMPONENTS_DIR, /Modal\.tsx$/).filter(
+      (f) => !f.replace(/\\/g, '/').includes('/__tests__/')
+    );
+    expect(modalFiles.length).toBeGreaterThanOrEqual(1);
+
+    const violations: string[] = [];
+    for (const file of modalFiles) {
+      const src = readFileSync(file, 'utf8');
+      const missing: string[] = [];
+      if (!/\bEscape\b/.test(src)) missing.push('Escape');
+      if (!/role=["']dialog["']/.test(src)) missing.push('role="dialog"');
+      if (!/aria-modal=(?:"true"|'true'|\{true\})/.test(src)) missing.push('aria-modal="true"');
+      if (missing.length > 0) {
+        violations.push(
+          `${relative(WEB_SRC_DIR, file).replace(/\\/g, '/')}: missing ${missing.join(', ')}`
+        );
+      }
+    }
+    expect(violations).toEqual([]);
+  });
+
+  it('keeps manifest.webmanifest orientation="any" and SW legacy cache eviction intact', () => {
+    const manifest = JSON.parse(
+      readFileSync(join(WEB_PUBLIC_DIR, 'manifest.webmanifest'), 'utf8')
+    ) as {
+      orientation?: string;
+      categories?: string[];
+    };
+    expect(manifest.orientation).toBe('any');
+    expect(manifest.categories).toContain('education');
+
+    const swSrc = readFileSync(join(WEB_PUBLIC_DIR, 'sw.js'), 'utf8');
+    expect(swSrc).toContain("CACHE_NAME = 'hanzi-studio-v1-0-0'");
+    expect(swSrc).toContain("key.startsWith('goc-game-hai-dua-')");
+    expect(swSrc).toContain("key.startsWith('gg2d-cache-')");
+  });
+
+  it('keeps apps/web/src/data/hanziCore.json (+ split chunks A/B) valid with >= 250 chars', () => {
+    const corePath = join(WEB_SRC_DIR, 'data', 'hanziCore.json');
+    const coreAPath = join(WEB_SRC_DIR, 'data', 'hanziCoreA.json');
+    const coreBPath = join(WEB_SRC_DIR, 'data', 'hanziCoreB.json');
+    expect(existsSync(corePath)).toBe(true);
+    expect(existsSync(coreAPath)).toBe(true);
+    expect(existsSync(coreBPath)).toBe(true);
+
+    const data = JSON.parse(readFileSync(corePath, 'utf8')) as Record<
+      string,
+      { strokes: string[]; medians: number[][][]; radStrokes?: number[] }
+    >;
+    const dataA = JSON.parse(readFileSync(coreAPath, 'utf8')) as Record<string, unknown>;
+    const dataB = JSON.parse(readFileSync(coreBPath, 'utf8')) as Record<string, unknown>;
+
+    const chars = Object.keys(data);
+    expect(chars.length).toBeGreaterThanOrEqual(250);
+    expect(Object.keys(dataA).length + Object.keys(dataB).length).toBe(chars.length);
+
+    for (const anchor of ['永', '一', '十', '国', '好', '你', '我', '是', '学', '习', '汉', '语']) {
+      expect(data[anchor], `Missing core char ${anchor}`).toBeDefined();
+    }
+    for (const [ch, entry] of Object.entries(data)) {
+      expect(entry.strokes.length, `${ch} must have strokes`).toBeGreaterThan(0);
+      expect(entry.strokes.length, `${ch} strokes/medians mismatch`).toBe(entry.medians.length);
+    }
+  });
+
+  it('enforces Cold-Boot Lazy Architecture (zero eager feature studios, stroke JSON, DSP/STT, or pinyin-pro in App.tsx)', () => {
+    const appSrc = readFileSync(join(WEB_SRC_DIR, 'App.tsx'), 'utf8');
+    const overviewSrc = readFileSync(join(COMPONENTS_DIR, 'dashboard', 'OverviewPage.tsx'), 'utf8');
     const viteConfigSrc = readFileSync(resolve(WEB_SRC_DIR, '../vite.config.ts'), 'utf8');
 
-    // 1. App.tsx must NEVER eagerly import PeerJSTransport, SocketIOTransport, HubHero3D, or GameRulesGuideModal
-    expect(appSrc).not.toMatch(/import\s+(?!type\b)[\s\S]*?\bPeerJSTransport\b[\s\S]*?from\s+['"]\.\/transport\/peerTransport['"]/);
-    expect(appSrc).not.toMatch(/import\s+(?!type\b)[\s\S]*?\bSocketIOTransport\b[\s\S]*?from\s+['"]\.\/transport\/socketTransport['"]/);
-    expect(appSrc).not.toMatch(/import\s+(?!type\b)[\s\S]*?\bHubHero3D\b/);
-    expect(appSrc).not.toMatch(/import\s+(?!type\b)[\s\S]*?\bGameRulesGuideModal\b[\s\S]*?from\s+['"][^'"]*GameRulesGuideModal['"]/);
-    expect(appSrc).not.toMatch(/from\s+['"][^'"]*gameRulesData['"]/);
-    expect(appSrc).toMatch(/import\(\s*['"]\.\/components\/GameRulesGuideModal['"]\s*\)/);
-    expect(appSrc).toMatch(/import\(\s*['"]\.\/transport\/peerTransport['"]\s*\)/);
-    expect(appSrc).toMatch(/import\(\s*['"]\.\/transport\/socketTransport['"]\s*\)/);
+    // App.tsx must NEVER statically import any feature studio, heavy service, dataset, or pinyin-pro
+    const forbiddenStaticImports = [
+      /^\s*import\s+(?!type\b)[^\n]*PronunciationHub/m,
+      /^\s*import\s+(?!type\b)[^\n]*WritingStudio/m,
+      /^\s*import\s+(?!type\b)[^\n]*GrammarStudio/m,
+      /^\s*import\s+(?!type\b)[^\n]*ListeningLab/m,
+      /^\s*import\s+(?!type\b)[^\n]*TypingDialogueLab/m,
+      /^\s*import\s+(?!type\b)[^\n]*ThemeSettingsModal/m,
+      /^\s*import\s+(?!type\b)[^\n]*hanziDataService/m,
+      /^\s*import\s+(?!type\b)[^\n]*hanziCore/m,
+      /^\s*import\s+(?!type\b)[^\n]*audioCaptureService/m,
+      /^\s*import\s+(?!type\b)[^\n]*speechRecognitionService/m,
+      /^\s*import\s+(?!type\b)[^\n]*ttsService/m,
+      /^\s*import\s+(?!type\b)[^\n]*pinyin-pro/m,
+    ];
+    for (const re of forbiddenStaticImports) {
+      expect(appSrc, `Forbidden static import matched ${re}`).not.toMatch(re);
+    }
 
-    // 2. HubPage.tsx must NEVER eagerly import HubHero3D, RandomGameModal, GameRulesGuideModal, or gameRulesData
-    expect(hubSrc).not.toMatch(/import\s+(?!type\b)[\s\S]*?\bHubHero3D\b[\s\S]*?from\s+['"][^'"]*HubHero3D['"]/);
-    expect(hubSrc).not.toMatch(/import\s+(?!type\b)[\s\S]*?\bRandomGameModal\b[\s\S]*?from\s+['"][^'"]*RandomGameModal['"]/);
-    expect(hubSrc).not.toMatch(/from\s+['"][^'"]*(?:GameRulesGuideModal|gameRulesData|GameRulesVisuals)['"]/);
-    expect(hubSrc).toMatch(/import\(\s*['"]\.\.\/three\/HubHero3D['"]\s*\)/);
-    expect(hubSrc).toMatch(/import\(\s*['"]\.\/RandomGameModal['"]\s*\)/);
+    // App.tsx MUST lazily import all 5 studios + settings modal
+    expect(appSrc).toMatch(/import\(\s*['"]\.\/components\/tones\/PronunciationHub['"]\s*\)/);
+    expect(appSrc).toMatch(/import\(\s*['"]\.\/components\/writing\/WritingStudio['"]\s*\)/);
+    expect(appSrc).toMatch(/import\(\s*['"]\.\/components\/grammar\/GrammarStudio['"]\s*\)/);
+    expect(appSrc).toMatch(/import\(\s*['"]\.\/components\/listening\/ListeningLab['"]\s*\)/);
+    expect(appSrc).toMatch(/import\(\s*['"]\.\/components\/practice\/TypingDialogueLab['"]\s*\)/);
+    expect(appSrc).toMatch(/import\(\s*['"]\.\/components\/layout\/ThemeSettingsModal['"]\s*\)/);
 
-    // 3. PerfMonitorPill.tsx must NEVER statically import ThreeStageManager (reads window.__GG2D_PERF__)
-    expect(perfPillSrc).not.toMatch(/from\s+['"][^'"]*ThreeStageManager['"]/);
-    expect(perfPillSrc).toContain('__GG2D_PERF__');
+    // OverviewPage must NEVER pull in heavy stroke/grammar/audio datasets directly
+    expect(overviewSrc).not.toMatch(/from\s+['"]@mandarin-studio\/shared\/(?:hanzi|audio|grammar|dialogue|pinyin)['"]/);
+    expect(overviewSrc).not.toMatch(/hanziCore|pinyin-pro/);
 
-    // 4. LandscapeStudioFrame.tsx & editor/index.ts must lazy-load UiLayoutEditorOverlay (zero eager runtime import)
-    expect(frameSrc).not.toMatch(/import\s+(?!type\b)[^;\n]*from\s+['"]\.\/UiLayoutEditorOverlay['"]/);
-    expect(frameSrc).toMatch(/import\(\s*['"]\.\/UiLayoutEditorOverlay['"]\s*\)/);
-    expect(editorIndexSrc).not.toMatch(/export\s+(?!type\b)[^;\n]*from\s+['"]\.\/UiLayoutEditorOverlay['"]/);
-
-    // 5. vite.config.ts must preserve isolated manualChunks so Rollup never hoists Three.js, HUD-Editor, or GameRulesGuide into index.js
-    expect(viteConfigSrc).toContain("return 'three-quality';");
-    expect(viteConfigSrc).toContain("return 'three-stage';");
-    expect(viteConfigSrc).toContain("return 'hud-layout-store';");
-    expect(viteConfigSrc).toContain("return 'hud-editor';");
-    expect(viteConfigSrc).toContain("return 'game-rules-guide';");
+    // vite.config.ts must preserve all 12 isolated manualChunks
+    const requiredChunks = [
+      'vendor-react',
+      'vendor-ui',
+      'vendor-pinyin-pro',
+      'shared-core',
+      'study-infra',
+      'feature-pinyin',
+      'feature-tones-dsp',
+      'feature-writing',
+      'data-hanzi-core',
+      'feature-grammar',
+      'feature-listening',
+      'feature-practice',
+    ];
+    for (const chunk of requiredChunks) {
+      expect(viteConfigSrc).toContain(`return '${chunk}';`);
+    }
   });
 });

@@ -1,10 +1,39 @@
 @import "tailwindcss";
 
 :root {
-  --glass-bg: rgba(255, 255, 255, 0.72);
-  --glass-border: rgba(254, 205, 211, 0.75);
-  --accent-glow: rgba(255, 107, 139, 0.34);
-  --card-surface: rgba(255, 255, 255, 0.92);
+  /* Studio Theme Semantic Tokens (Default: Giấy Tuyên Chỉ / xuan-paper) */
+  --theme-bg: #fbf8f1;
+  --theme-surface: #ffffff;
+  --theme-surface-subtle: #f5efe3;
+  --theme-ink: #1c1917;
+  --theme-muted-ink: #57534e;
+  --theme-accent: #b91c1c;
+  --theme-accent-strong: #991b1b;
+  --theme-accent-soft: rgba(185, 28, 28, 0.1);
+  --theme-border: #e5dacb;
+  --theme-grid-guide: rgba(220, 38, 38, 0.28);
+
+  /* Universal 4+1 Mandarin Tone Colors (WCAG AAA high contrast — overridden in dark theme) */
+  --tone-1: #c81e1e;
+  --tone-2: #b45309;
+  --tone-3: #047857;
+  --tone-4: #1d4ed8;
+  --tone-5: #64748b;
+
+  /* Typography Stacks */
+  --font-ui: 'Be Vietnam Pro', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-display: 'Bricolage Grotesque', 'Be Vietnam Pro', system-ui, sans-serif;
+  --font-hanzi-kaiti: 'Kaiti SC', 'STKaiti', 'KaiTi', 'BiauKai', 'DFKai-SB', 'Songti SC', 'Noto Serif SC', serif;
+  --font-hanzi-sans: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', sans-serif;
+  --font-hanzi-active: var(--font-hanzi-kaiti);
+}
+
+html[data-hanzi-font="sans"] {
+  --font-hanzi-active: var(--font-hanzi-sans);
+}
+
+html[data-hanzi-font="kaiti"] {
+  --font-hanzi-active: var(--font-hanzi-kaiti);
 }
 
 @layer base {
@@ -15,17 +44,17 @@
   }
 
   body {
-    font-family: 'Be Vietnam Pro', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-    background:
-      radial-gradient(circle at 12% 10%, rgba(255, 182, 193, 0.25), transparent 36%),
-      radial-gradient(circle at 88% 12%, rgba(255, 209, 179, 0.28), transparent 38%),
-      radial-gradient(circle at 50% 100%, rgba(255, 228, 232, 0.35), transparent 50%),
-      #fff8f3;
+    font-family: var(--font-ui);
+    background-color: var(--theme-bg);
+    color: var(--theme-ink);
     min-height: 100dvh;
   }
 
-  h1, h2, h3, h4 {
-    font-family: 'Bricolage Grotesque', 'Be Vietnam Pro', system-ui, sans-serif;
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
   }
 
   button {
@@ -33,109 +62,68 @@
   }
 }
 
-/* UI 3.0 Glassmorphism 2.0, Tactile Arcade 3D Buttons & Shimmer Foil */
-@keyframes shimmerFoilSweep {
-  0% {
-    transform: translateX(-140%) skewX(-22deg);
-  }
-  100% {
-    transform: translateX(240%) skewX(-22deg);
-  }
-}
-
 @layer components {
-  .arcade-btn-3d {
-    position: relative;
-    transform: translateY(0);
-    transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.14s ease, filter 0.14s ease;
-    box-shadow:
-      0 4px 0 rgba(15, 23, 42, 0.26),
-      0 8px 18px -6px var(--accent-glow, rgba(255, 107, 139, 0.38)),
-      inset 0 1px 0 rgba(255, 255, 255, 0.38);
+  .font-hanzi {
+    font-family: var(--font-hanzi-active);
+    font-feature-settings: normal;
   }
 
-  .arcade-btn-3d:hover:not(:disabled) {
-    transform: translateY(-1px);
-    filter: brightness(1.04);
-    box-shadow:
-      0 5px 0 rgba(15, 23, 42, 0.26),
-      0 12px 22px -6px var(--accent-glow, rgba(255, 107, 139, 0.46)),
-      inset 0 1px 0 rgba(255, 255, 255, 0.45);
+  .font-hanzi-kaiti {
+    font-family: var(--font-hanzi-kaiti);
   }
 
-  .arcade-btn-3d:active:not(:disabled) {
-    transform: translateY(2px);
-    box-shadow:
-      0 1px 0 rgba(15, 23, 42, 0.28),
-      0 3px 8px -3px var(--accent-glow, rgba(255, 107, 139, 0.3)),
-      inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  .font-hanzi-sans {
+    font-family: var(--font-hanzi-sans);
   }
 
-  .shimmer-foil {
-    position: relative;
-    overflow: hidden;
+  .studio-card {
+    background-color: var(--theme-surface);
+    border: 1px solid var(--theme-border);
+    color: var(--theme-ink);
   }
 
-  .shimmer-foil::after {
-    content: '';
-    pointer-events: none;
-    position: absolute;
-    inset: 0;
-    width: 45%;
-    background: linear-gradient(
-      90deg,
-      transparent 0%,
-      rgba(255, 255, 255, 0.42) 50%,
-      transparent 100%
-    );
-    animation: shimmerFoilSweep 2.6s ease-in-out infinite;
+  .studio-card-subtle {
+    background-color: var(--theme-surface-subtle);
+    border: 1px solid var(--theme-border);
+    color: var(--theme-ink);
   }
 
-  /* Wave 12 (3.1) Shared Move, Card & Piece Motion Primitives */
-  .anim-card-from-top {
-    animation: cardSwoopFromTop 500ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  /* Critical for iOS Safari & Apple Pencil: prevent scroll/zoom/selection while drawing strokes */
+  .hanzi-canvas {
+    touch-action: none;
+    overscroll-behavior: none;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
   }
 
-  .anim-card-from-bottom {
-    animation: cardSwoopFromBottom 440ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  .tone-color-1 {
+    color: var(--tone-1);
+  }
+  .tone-color-2 {
+    color: var(--tone-2);
+  }
+  .tone-color-3 {
+    color: var(--tone-3);
+  }
+  .tone-color-4 {
+    color: var(--tone-4);
+  }
+  .tone-color-5 {
+    color: var(--tone-5);
   }
 
-  .anim-piece-drop {
-    animation: pieceBounceDrop 480ms cubic-bezier(0.22, 1, 0.36, 1) both;
-  }
-
-  .anim-connect4-drop {
-    animation: connect4GravityDrop 560ms cubic-bezier(0.34, 1.35, 0.64, 1) both;
-  }
-
-  .anim-cell-ripple {
-    animation: cellHighlightRipple 1.2s ease-out both;
-  }
-
-  .anim-origin-marker {
-    outline: 2px dashed rgba(251, 191, 36, 0.92);
-    outline-offset: -3px;
-    background-color: rgba(251, 191, 36, 0.22);
-    animation: originMarkerPulse 1.5s ease-in-out infinite;
-  }
-
-  .anim-tile-pop {
-    animation: tileSpringPop 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
-  }
-
-  .anim-move-spotlight {
-    animation: moveSpotlightEnter 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
-  }
-
-  /* Mission 3.3: Hub Game Card Virtualization & Paint Containment */
-  .hub-game-card {
-    content-visibility: auto;
-    contain-intrinsic-size: 260px 270px;
-    contain: layout paint style;
+  html[data-tone-colors="off"] .tone-color-1,
+  html[data-tone-colors="off"] .tone-color-2,
+  html[data-tone-colors="off"] .tone-color-3,
+  html[data-tone-colors="off"] .tone-color-4,
+  html[data-tone-colors="off"] .tone-color-5 {
+    color: inherit;
   }
 }
 
-/* Mission 3.3: Eliminate Safari iOS backdrop-filter layer explosion & idle foil loops in smooth mode */
+/* 60fps iOS Safari Performance Budget: eliminate backdrop-filter GPU layer explosion in smooth mode */
+/* NOTE: -webkit-backdrop-filter MUST precede backdrop-filter for LightningCSS / Safari iOS safety */
 html[data-perf-mode="smooth"] .backdrop-blur,
 html[data-perf-mode="smooth"] .backdrop-blur-xs,
 html[data-perf-mode="smooth"] .backdrop-blur-sm,
@@ -150,239 +138,38 @@ html[data-perf-mode="smooth"] [class*="backdrop-blur"] {
   backdrop-filter: none !important;
 }
 
-html[data-perf-mode="smooth"] .shimmer-foil::after {
-  animation: none !important;
-}
-
-@keyframes cardSwoopFromTop {
-  0% {
-    opacity: 0;
-    transform: translateY(-44px) scale(0.86) rotate(-5deg);
-    box-shadow: 0 0 0 4px rgba(251, 191, 36, 0.72), 0 14px 28px rgba(245, 158, 11, 0.45);
-  }
-  65% {
-    opacity: 1;
-    transform: translateY(2px) scale(1.03) rotate(0.8deg);
-    box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.48), 0 8px 20px rgba(245, 158, 11, 0.3);
-  }
-  100% {
-    opacity: 1;
-    transform: translateY(0) scale(1) rotate(0deg);
-    box-shadow: 0 0 0 0 rgba(251, 191, 36, 0);
-  }
-}
-
-@keyframes cardSwoopFromBottom {
-  0% {
-    opacity: 0;
-    transform: translateY(36px) scale(0.9);
-    box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.55);
-  }
-  70% {
-    opacity: 1;
-    transform: translateY(-2px) scale(1.02);
-  }
-  100% {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-    box-shadow: 0 0 0 0 rgba(56, 189, 248, 0);
-  }
-}
-
-@keyframes pieceBounceDrop {
-  0% {
-    opacity: 0.35;
-    transform: translateY(-24px) scale(1.22);
-  }
-  64% {
-    opacity: 1;
-    transform: translateY(2px) scale(0.96);
-  }
-  84% {
-    transform: translateY(-3px) scale(1.03);
-  }
-  100% {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
-
-@keyframes connect4GravityDrop {
-  0% {
-    opacity: 0.82;
-    transform: translateY(-240%) scale(0.96);
-  }
-  72% {
-    opacity: 1;
-    transform: translateY(0) scale(1.04, 0.94);
-  }
-  86% {
-    transform: translateY(-10%) scale(0.98, 1.03);
-  }
-  100% {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
-
-@keyframes cellHighlightRipple {
-  0% {
-    box-shadow:
-      inset 0 0 0 3px rgba(251, 191, 36, 0.95),
-      0 0 0 0 rgba(251, 191, 36, 0.8),
-      0 0 16px rgba(56, 189, 248, 0.55);
-  }
-  45% {
-    box-shadow:
-      inset 0 0 0 2.5px rgba(251, 191, 36, 0.85),
-      0 0 0 9px rgba(251, 191, 36, 0.16),
-      0 0 20px rgba(56, 189, 248, 0.35);
-  }
-  100% {
-    box-shadow:
-      inset 0 0 0 2px rgba(251, 191, 36, 0.55),
-      0 0 0 14px rgba(251, 191, 36, 0),
-      0 0 0 rgba(56, 189, 248, 0);
-  }
-}
-
-@keyframes originMarkerPulse {
-  0%, 100% {
-    outline-color: rgba(251, 191, 36, 0.95);
-    background-color: rgba(251, 191, 36, 0.24);
-  }
-  50% {
-    outline-color: rgba(245, 158, 11, 0.52);
-    background-color: rgba(251, 191, 36, 0.12);
-  }
-}
-
-@keyframes tileSpringPop {
-  0% {
-    transform: scale(0.78);
-  }
-  58% {
-    transform: scale(1.12);
-  }
-  100% {
-    transform: scale(1);
-  }
-}
-
-@keyframes moveSpotlightEnter {
-  0% {
-    opacity: 0;
-    transform: translateY(-10px) scale(0.95);
-  }
-  100% {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
-
 .safe-px {
-  padding-left: max(0.5rem, env(safe-area-inset-left));
-  padding-right: max(0.5rem, env(safe-area-inset-right));
+  padding-left: max(0.75rem, env(safe-area-inset-left));
+  padding-right: max(0.75rem, env(safe-area-inset-right));
 }
 
 .safe-pb {
-  padding-bottom: max(0.25rem, env(safe-area-inset-bottom));
+  padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
 }
 
-/* Perfect square board container using CSS Container Queries */
-.monopoly-board-stage {
-  container-type: size;
-}
-
-.monopoly-board-square {
-  width: min(100cqw, 100cqh, 780px);
-  height: min(100cqw, 100cqh, 780px);
-}
-
-/* Allow ChatReactions to flex to full height inside compact landscape rail */
-.monopoly-chat-fill > div {
-  height: 100% !important;
-  min-height: 0 !important;
-}
-
-@keyframes floatUpReaction {
-  0% {
-    opacity: 0;
-    transform: translateY(20px) scale(0.6) rotate(-8deg);
-  }
-  15% {
-    opacity: 1;
-    transform: translateY(0px) scale(1.15) rotate(6deg);
-  }
-  75% {
-    opacity: 0.95;
-    transform: translateY(-120px) scale(1.05) rotate(-5deg);
-  }
-  100% {
-    opacity: 0;
-    transform: translateY(-190px) scale(0.85) rotate(8deg);
-  }
-}
-
-@keyframes diceRollAnim {
-  0% { transform: rotate(0deg) scale(1); }
-  25% { transform: rotate(-18deg) scale(1.12) translateY(-5px); }
-  50% { transform: rotate(16deg) scale(0.95) translateY(2px); }
-  75% { transform: rotate(-10deg) scale(1.08) translateY(-3px); }
-  100% { transform: rotate(0deg) scale(1); }
-}
-
-@keyframes tokenHop {
-  0% { transform: scale(1) translateY(0); }
-  45% { transform: scale(1.22) translateY(-8px); }
-  100% { transform: scale(1) translateY(0); }
+.safe-pt {
+  padding-top: max(0.25rem, env(safe-area-inset-top));
 }
 
 @keyframes popIn {
-  0% { opacity: 0; transform: scale(0.92) translateY(8px); }
-  100% { opacity: 1; transform: scale(1) translateY(0); }
-}
-
-@keyframes gentleRotatePhone {
-  0%, 15% { transform: rotate(0deg); }
-  45%, 70% { transform: rotate(-90deg); }
-  100% { transform: rotate(0deg); }
-}
-
-.animate-float-reaction {
-  animation: floatUpReaction 2.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-}
-
-.animate-dice-roll {
-  animation: diceRollAnim 0.45s ease-in-out infinite;
-}
-
-.animate-token-hop {
-  animation: tokenHop 0.35s ease-out;
+  0% {
+    opacity: 0;
+    transform: scale(0.95) translateY(6px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
 }
 
 .animate-pop-in {
-  animation: popIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: popIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
-.animate-rotate-phone {
-  animation: gentleRotatePhone 2.8s ease-in-out infinite;
-}
-
-.mortgaged-pattern {
-  background-image: repeating-linear-gradient(
-    -45deg,
-    rgba(100, 116, 139, 0.08),
-    rgba(100, 116, 139, 0.08) 6px,
-    rgba(255, 255, 255, 0.3) 6px,
-    rgba(255, 255, 255, 0.3) 12px
-  );
-}
-
-/* Soft custom scrollbar */
+/* Subtle studio scrollbar */
 ::-webkit-scrollbar {
-  width: 5px;
-  height: 5px;
+  width: 6px;
+  height: 6px;
 }
 
 ::-webkit-scrollbar-track {
@@ -390,24 +177,20 @@ html[data-perf-mode="smooth"] .shimmer-foil::after {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(235, 130, 155, 0.35);
+  background: rgba(120, 113, 108, 0.28);
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(235, 130, 155, 0.6);
+  background: rgba(120, 113, 108, 0.5);
 }
 
-/* Accessibility: respect OS reduced-motion preference while preserving crisp state updates */
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
 
-  .shimmer-foil::after,
-  .animate-dice-roll,
-  .animate-rotate-phone,
-  .anim-origin-marker {
+  .animate-pop-in {
     animation: none !important;
   }
 }

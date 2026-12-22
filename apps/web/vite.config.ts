@@ -7,116 +7,102 @@ export default defineConfig({
   base: './',
   plugins: [react(), tailwindcss()],
   resolve: {
-    alias: {
-      '@couple-games/shared': path.resolve(__dirname, '../../packages/shared/src/index.ts'),
-    },
+    alias: [
+      {
+        find: /^@mandarin-studio\/shared\/(.+)$/,
+        replacement: path.resolve(__dirname, '../../packages/shared/src/$1/index.ts'),
+      },
+      {
+        find: '@mandarin-studio/shared',
+        replacement: path.resolve(__dirname, '../../packages/shared/src/index.ts'),
+      },
+    ],
   },
   build: {
     rollupOptions: {
       output: {
         manualChunks(id) {
           const normalized = id.replace(/\\/g, '/');
-          if (normalized.includes('/packages/shared/src/games/noitu/dictionary')) {
-            return 'shared-noitu-dict';
+
+          // Pin Vite's tiny preload helper in eager study-infra so Rollup never hoists it into a lazy feature chunk
+          if (normalized.includes('vite/preload-helper')) {
+            return 'study-infra';
           }
-          if (normalized.includes('/packages/shared/src/games/hangman/dictionary')) {
-            return 'shared-hangman-dict';
+
+          // Heavy bundled Hanzi core stroke medians/paths JSON (split < 500 kB raw each, lazy-loaded only in Writing Studio)
+          if (normalized.includes('/apps/web/src/data/hanziCoreA')) {
+            return 'data-hanzi-core';
           }
-          if (normalized.includes('/packages/shared/src/games/')) {
-            if (
-              /\/packages\/shared\/src\/games\/(tienlen|tienlenmb|lieng|phom|xidach|uno|samloc|maubinh|poker|baicao|catte|xito|baitan|blackjack|crazy8|cardwar|ginrummy|hearts|spades|solitaireduel|cribbage)\//.test(
-                normalized
-              )
-            ) {
-              return 'shared-cards';
-            }
-            if (
-              /\/packages\/shared\/src\/games\/(monopoly|caro|ludo|battleship|connect4|chess|xiangqi|othello|checkers|oanquan|sudokuduel|slidingpuzzle|jungleshowdown|mancala|hexconnect|minigo|mastermind|pikachuconnect|nonogram|backgammon|ninemenmorris|mahjongsol)\//.test(
-                normalized
-              )
-            ) {
-              return 'shared-boards';
-            }
-            if (
-              /\/packages\/shared\/src\/games\/(baucua|taixiu|snakesladders|yahtzee|rpsls|domino|farkle|xocdia|liarsdice|vietriddles)\//.test(
-                normalized
-              )
-            ) {
-              return 'shared-folk';
-            }
-            if (
-              /\/packages\/shared\/src\/games\/(airhockey|billiards|pong|minesweeper|dotsboxes|minisoccer|tetrisduel|bubbleshooter|snakebattle|suikaduel|darts|whackamole|flappyduel|simonsays|reactionduel|brickbreaker|archeryduel|heartcatcher|spaceinvaders|stacktower|minigolf|bowling2d|tanks2d|plinko|miniracer|fruitninja|pinball|basketball|doodlejump|crossyroad)\//.test(
-                normalized
-              )
-            ) {
-              return 'shared-arcade';
-            }
-            if (
-              /\/packages\/shared\/src\/games\/(couplequiz|truthordare|lovematch|lovestory|thisorthat|lanternsky)\//.test(
-                normalized
-              )
-            ) {
-              return 'shared-couple-romance';
-            }
-            if (
-              /\/packages\/shared\/src\/games\/(drawguess|memory|hangman|noitu|game2048|rhythmtap|wordle|mathduel|wordscramble|colormatch|typinglove)\//.test(
-                normalized
-              )
-            ) {
-              return 'shared-couple-word';
-            }
+          if (normalized.includes('/apps/web/src/data/hanziCoreB')) {
+            return 'data-hanzi-core-ext';
           }
+          if (normalized.includes('/apps/web/src/data/hanziCore')) {
+            return 'data-hanzi-core';
+          }
+
+          // Pure Pinyin data/rules + MouthDiagramSvg leaf chunk (eliminates circular chunk with feature-tones-dsp)
+          if (
+            normalized.includes('/packages/shared/src/pinyin/') ||
+            normalized.includes('/apps/web/src/components/pinyin/MouthDiagramSvg')
+          ) {
+            return 'shared-pinyin';
+          }
+
+          // Feature chunks (lazy-loaded per studio tab)
+          if (normalized.includes('/apps/web/src/components/pinyin/')) {
+            return 'feature-pinyin';
+          }
+          if (
+            normalized.includes('/apps/web/src/components/tones/') ||
+            normalized.includes('/apps/web/src/services/ttsService') ||
+            normalized.includes('/apps/web/src/services/audioCaptureService') ||
+            normalized.includes('/apps/web/src/services/speechRecognitionService') ||
+            normalized.includes('/apps/web/src/utils/micPitch') ||
+            normalized.includes('/packages/shared/src/audio/')
+          ) {
+            return 'feature-tones-dsp';
+          }
+          if (
+            normalized.includes('/apps/web/src/components/writing/') ||
+            normalized.includes('/apps/web/src/services/hanziDataService') ||
+            normalized.includes('/apps/web/src/utils/hanziDataLoader') ||
+            normalized.includes('/packages/shared/src/hanzi/')
+          ) {
+            return 'feature-writing';
+          }
+          if (
+            normalized.includes('/apps/web/src/components/grammar/') ||
+            normalized.includes('/packages/shared/src/grammar/')
+          ) {
+            return 'feature-grammar';
+          }
+          if (normalized.includes('/apps/web/src/components/listening/')) {
+            return 'feature-listening';
+          }
+          if (
+            normalized.includes('/apps/web/src/components/practice/') ||
+            normalized.includes('/packages/shared/src/dialogue/')
+          ) {
+            return 'feature-practice';
+          }
+
+          // Lightweight shared core & study infra
           if (normalized.includes('/packages/shared/src/')) {
             return 'shared-core';
           }
-          if (normalized.includes('/apps/web/src/components/shared/GameCoverArt')) {
-            return 'hub-covers';
-          }
-          if (normalized.includes('/apps/web/src/utils/scoreboard')) {
-            return 'couple-scoreboard';
-          }
-          if (normalized.includes('/apps/web/src/utils/sound')) {
-            return 'couple-audio';
-          }
-          if (normalized.includes('/apps/web/src/utils/fortuneStore')) {
-            return 'couple-fortune';
-          }
-          if (normalized.includes('/apps/web/src/utils/themes')) {
-            return 'couple-themes';
-          }
           if (
-            normalized.includes('/apps/web/src/utils/uiLayoutStore') ||
-            normalized.includes('/apps/web/src/utils/githubLayoutSync')
+            normalized.includes('/apps/web/src/utils/perfProfile') ||
+            normalized.includes('/apps/web/src/utils/themes') ||
+            normalized.includes('/apps/web/src/utils/sound') ||
+            normalized.includes('/apps/web/src/utils/studyStorage') ||
+            normalized.includes('/apps/web/src/utils/studyBackup') ||
+            normalized.includes('/apps/web/src/utils/progressStore')
           ) {
-            return 'hud-layout-store';
+            return 'study-infra';
           }
-          if (normalized.includes('/apps/web/src/components/editor/UiLayoutEditorOverlay')) {
-            return 'hud-editor';
-          }
-          if (normalized.includes('/apps/web/src/three/quality')) {
-            return 'three-quality';
-          }
-          if (
-            normalized.includes('/apps/web/src/three/ThreeStageManager') ||
-            normalized.includes('/apps/web/src/three/ProceduralTextures')
-          ) {
-            return 'three-stage';
-          }
-          if (
-            normalized.includes('/apps/web/src/data/gameRules') ||
-            normalized.includes('/apps/web/src/data/rules') ||
-            normalized.includes('/apps/web/src/components/shared/GameRulesVisuals') ||
-            normalized.includes('/apps/web/src/components/GameRulesGuideModal')
-          ) {
-            return 'game-rules-guide';
-          }
+
+          // Vendor chunks
           if (!normalized.includes('/node_modules/')) return undefined;
-          if (normalized.includes('/node_modules/three/build/three.core')) {
-            return 'vendor-three-core';
-          }
-          if (normalized.includes('/node_modules/three/')) {
-            return 'vendor-three-render';
-          }
           if (
             normalized.includes('/node_modules/react/') ||
             normalized.includes('/node_modules/react-dom/') ||
@@ -124,15 +110,8 @@ export default defineConfig({
           ) {
             return 'vendor-react';
           }
-          if (
-            normalized.includes('/node_modules/peerjs/') ||
-            normalized.includes('/node_modules/socket.io-client/') ||
-            normalized.includes('/node_modules/engine.io-client/') ||
-            normalized.includes('/node_modules/socket.io-parser/') ||
-            normalized.includes('/node_modules/engine.io-parser/') ||
-            normalized.includes('/node_modules/webrtc-adapter/')
-          ) {
-            return 'vendor-realtime';
+          if (normalized.includes('/node_modules/pinyin-pro/')) {
+            return 'vendor-pinyin-pro';
           }
           if (
             normalized.includes('/node_modules/lucide-react/') ||
@@ -147,14 +126,5 @@ export default defineConfig({
   },
   server: {
     port: 5173,
-    proxy: {
-      '/socket.io': {
-        target: 'http://localhost:3001',
-        ws: true,
-      },
-      '/api': {
-        target: 'http://localhost:3001',
-      },
-    },
   },
 });

@@ -5,7 +5,8 @@
     "jsx": "react-jsx",
     "noEmit": true,
     "paths": {
-      "@couple-games/shared": ["../../packages/shared/src/index.ts"]
+      "@mandarin-studio/shared": ["../../packages/shared/src/index.ts"],
+      "@mandarin-studio/shared/*": ["../../packages/shared/src/*/index.ts"]
     }
   },
   "include": ["src"]

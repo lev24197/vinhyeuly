@@ -1,5 +1,5 @@
 {
-  "name": "@couple-games/shared",
+  "name": "@mandarin-studio/shared",
   "version": "1.0.0",
   "type": "module",
   "main": "./dist/index.js",
@@ -9,6 +9,36 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js",
       "default": "./dist/index.js"
+    },
+    "./pinyin": {
+      "types": "./dist/pinyin/index.d.ts",
+      "import": "./dist/pinyin/index.js",
+      "default": "./dist/pinyin/index.js"
+    },
+    "./hanzi": {
+      "types": "./dist/hanzi/index.d.ts",
+      "import": "./dist/hanzi/index.js",
+      "default": "./dist/hanzi/index.js"
+    },
+    "./audio": {
+      "types": "./dist/audio/index.d.ts",
+      "import": "./dist/audio/index.js",
+      "default": "./dist/audio/index.js"
+    },
+    "./grammar": {
+      "types": "./dist/grammar/index.d.ts",
+      "import": "./dist/grammar/index.js",
+      "default": "./dist/grammar/index.js"
+    },
+    "./dialogue": {
+      "types": "./dist/dialogue/index.d.ts",
+      "import": "./dist/dialogue/index.js",
+      "default": "./dist/dialogue/index.js"
+    },
+    "./progress": {
+      "types": "./dist/progress/index.d.ts",
+      "import": "./dist/progress/index.js",
+      "default": "./dist/progress/index.js"
     }
   },
   "scripts": {
