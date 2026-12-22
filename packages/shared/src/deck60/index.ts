@@ -289,6 +289,42 @@ const DAY_SPOKEN_RECAP_SUPPLEMENTS: Readonly<Record<number, readonly QuickRecapI
     { hanzi: '我女儿', pinyin: 'wǒ nǚ’ér', vi: 'con gái tôi', note: 'Âm n+ü bấm phím v (nver).' },
     { hanzi: '学中文', pinyin: 'xué Zhōngwén', vi: 'học tiếng Trung', note: 'Nhóm x gõ u bình thường (xue).' },
   ],
+  58: [
+    { hanzi: '不好意思，请问一下', pinyin: 'Bù hǎoyìsi, qǐngwèn yíxià', vi: 'Ngại quá, cho tôi hỏi chút', note: 'Gõ liền cả cụm không cần chọn từng chữ.' },
+    { hanzi: '明天见！', pinyin: 'Míngtiān jiàn!', vi: 'Hẹn gặp lại ngày mai!', note: 'Bấm tắt mtj ra ngay cả cụm quen thuộc.' },
+  ],
+  201: [
+    { hanzi: '四十四', pinyin: 'sìshísì', vi: 'bốn mươi bốn (44)', note: 'Luyện phân biệt s lưỡi phẳng và sh uốn lưỡi.' },
+    { hanzi: '不怕冷', pinyin: 'bú pà lěng', vi: 'không sợ lạnh', note: 'Phân biệt b êm và p bật hơi mạnh.' },
+  ],
+  202: [
+    { hanzi: '今天很热。', pinyin: 'Jīntiān hěn rè.', vi: 'Hôm nay trời rất nóng.', note: 'Trước tính từ dùng 很, không dùng 是.' },
+    { hanzi: '两杯茶', pinyin: 'liǎng bēi chá', vi: 'hai ly trà', note: 'Trước lượng từ luôn dùng 两 thay vì 二.' },
+  ],
+  203: [
+    { hanzi: '昨天我没去学校。', pinyin: 'Zuótiān wǒ méi qù xuéxiào.', vi: 'Hôm qua tôi không đi trường học.', note: 'Quá khứ chưa làm dùng 没 và bỏ 了.' },
+    { hanzi: '猫在椅子下面。', pinyin: 'Māo zài yǐzi xiàmiàn.', vi: 'Con mèo ở phía dưới cái ghế.', note: 'Ôn vị trí 在 + đồ vật + hướng.' },
+  ],
+  204: [
+    { hanzi: '今天比昨天冷一点儿。', pinyin: 'Jīntiān bǐ zuótiān lěng yìdiǎnr.', vi: 'Hôm nay lạnh hơn hôm qua một chút.', note: 'Câu so sánh 比 không thêm 很.' },
+    { hanzi: '我吃过北京烤鸭。', pinyin: 'Wǒ chī guo Běijīng kǎoyā.', vi: 'Tôi từng ăn vịt quay Bắc Kinh.', note: '过 diễn tả trải nghiệm đã từng làm.' },
+  ],
+  205: [
+    { hanzi: '作业太多，我做不完。', pinyin: 'Zuòyè tài duō, wǒ zuò bu wán.', vi: 'Bài tập nhiều quá, tôi làm không hết nổi.', note: 'Chèn 不 vào giữa để nói làm không nổi.' },
+    { hanzi: '椅子上躺着一只猫。', pinyin: 'Yǐzi shàng tǎng zhe yì zhī māo.', vi: 'Trên ghế có con mèo đang nằm.', note: 'V + 着 tả trạng thái đang giữ nguyên.' },
+  ],
+  206: [
+    { hanzi: '我在三楼，你上来吧！', pinyin: 'Wǒ zài sānlóu, nǐ shànglái ba!', vi: 'Tôi ở tầng 3, bạn đi lên đây nhé!', note: 'Tiến về phía người nói dùng 来.' },
+    { hanzi: '我今天没把雨伞带来。', pinyin: 'Wǒ jīntiān méi bǎ yǔsǎn dàilái.', vi: 'Hôm nay tôi chưa mang theo ô.', note: '没 luôn đứng trước 把 và có đuôi hướng.' },
+  ],
+  207: [
+    { hanzi: '我的中文越来越好了。', pinyin: 'Wǒ de Zhōngwén yuèláiyuè hǎo le.', vi: 'Tiếng Trung của tôi càng ngày càng tốt.', note: 'Sau 越来越 bỏ 很, đi thẳng tính từ.' },
+    { hanzi: '你是什么时候到北京的？', pinyin: 'Nǐ shì shénme shíhou dào Běijīng de?', vi: 'Bạn đến Bắc Kinh vào lúc nào thế?', note: 'Khung 是…的 nhấn mạnh chi tiết đã xảy ra.' },
+  ],
+  208: [
+    { hanzi: '只要你有时间，我们就一起喝茶。', pinyin: 'Zhǐyào nǐ yǒu shíjiān, wǒmen jiù yìqǐ hē chá.', vi: 'Chỉ cần bạn rảnh, mình cùng đi uống trà.', note: 'Chủ ngữ vế 2 đứng trước chữ 就.' },
+    { hanzi: '除了星期天，我每天都运动。', pinyin: 'Chúle xīngqītiān, wǒ měitiān dōu yùndòng.', vi: 'Trừ Chủ nhật, ngày nào tôi cũng tập thể dục.', note: '除了 đi cùng 都 mang nghĩa loại trừ.' },
+  ],
 };
 
 function normalizeHanziKey(hanzi: string): string {
@@ -307,11 +343,18 @@ function cleanRecapPinyin(pinyin: string): string {
     .trim();
 }
 
+function cleanRecapVi(vi: string): string {
+  return vi
+    .replace(/\s*\(gõ:[^)]*\)/gi, '')
+    .replace(/\s{2,}/g, ' ')
+    .trim();
+}
+
 function cleanSentencePromptToVi(prompt: string): string {
   return prompt
     .replace(/^\[[^\]]+\]\s*/u, '')
     .replace(
-      /^(Ghép câu[^:]*|Ghép cụm[^:]*|Phản xạ nhanh[^:]*|Sắp xếp[^:]*):\s*/iu,
+      /^(Ghép[^:]*|Phản xạ[^:]*|Sắp xếp[^:]*|Đặt câu[^:]*|Hoàn thành[^:]*):\s*/iu,
       ''
     )
     .replace(/^["“”']+/, '')
@@ -323,9 +366,10 @@ function cleanSentencePromptToVi(prompt: string): string {
 function isSpokenMiniExample(ex: { hanzi: string; pinyin: string; meaning: string }): boolean {
   const hanzi = ex.hanzi.trim();
   const pinyin = ex.pinyin.trim();
-  if (!hanzi || !pinyin) return false;
+  const meaning = ex.meaning.trim();
+  if (!hanzi || !pinyin || !meaning) return false;
   // Skip typing-key hints or stroke-count annotations
-  if (/^gõ:/i.test(pinyin) || /\bnét\b/i.test(pinyin)) return false;
+  if (/^gõ:/i.test(pinyin) || /^gõ:/i.test(meaning) || /\bnét\b/i.test(pinyin)) return false;
   // Require a real multi-character spoken phrase (>= 2 CJK chars)
   return countCjkChars(hanzi.split('/')[0]) >= 2;
 }
@@ -353,7 +397,7 @@ export function getQuickRecapItems(day: number): QuickRecapItem[] {
     if (items.length >= 6) return;
     const hanzi = item.hanzi.trim();
     const pinyin = cleanRecapPinyin(item.pinyin);
-    const vi = item.vi.trim();
+    const vi = cleanRecapVi(item.vi);
     if (!hanzi || !pinyin || !vi) return;
     // Never return single-character fragments in spoken quick recap
     if (countCjkChars(hanzi) < 2) return;

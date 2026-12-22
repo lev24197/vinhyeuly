@@ -574,6 +574,14 @@ export default function App() {
     [completedSituationDays]
   );
 
+  const completedCheckpointCount = useMemo(
+    () => completedSituationDays.filter((d) => d >= 201 && d <= 210).length,
+    [completedSituationDays]
+  );
+
+  const totalCheckpointCount =
+    WEEKLY_CHECKPOINT_SUMMARIES.length + MONTH_CAPSTONE_SUMMARIES.length;
+
   const masteredWritingScores = useMemo(() => {
     const map: Record<string, number> = { ...deckProgress.writingBestScores };
     for (const [ch, stat] of Object.entries(progress.writingScores)) {
@@ -840,6 +848,10 @@ export default function App() {
           <Suspense fallback={<LoadingPanel label="tài khoản" />}>
             <LazyProfileAccountView
               completedDaysCount={deckProgress.completedDays.length}
+              completedSituationCount={completedSituationCount}
+              situationCount={SITUATION_COUNT}
+              completedCheckpointCount={completedCheckpointCount}
+              checkpointCount={totalCheckpointCount}
               avgWritingScore={avgWritingScore}
               avgPronunciationScore={avgPronunciationScore}
               mistakeItems={topMistakes}

@@ -4,6 +4,7 @@ import {
   createEmptyDeck60Progress,
   normalizeDeck60Progress,
   recordMistakeTag,
+  toLocalDateKey,
   type DayDeckCompletionResult,
   type Deck60Progress,
 } from '@mandarin-studio/shared/deck60/summaries';
@@ -34,13 +35,6 @@ export interface WeekStudyDayItem {
   isToday: boolean;
 }
 
-function formatLocalDateStr(date: Date): string {
-  const y = date.getFullYear();
-  const m = String(date.getMonth() + 1).padStart(2, '0');
-  const d = String(date.getDate()).padStart(2, '0');
-  return `${y}-${m}-${d}`;
-}
-
 export function loadStudyDates(): string[] {
   const raw = readStorageJson<unknown>(DECK60_STUDY_DATES_STORAGE_KEY, []);
   if (!Array.isArray(raw)) return [];
@@ -57,7 +51,7 @@ export function recordStudyDate(isoDate?: string): string[] {
   const target =
     typeof isoDate === 'string' && ISO_DATE_RE.test(isoDate.trim())
       ? isoDate.trim()
-      : formatLocalDateStr(new Date());
+      : toLocalDateKey(new Date());
   const set = new Set<string>(loadStudyDates());
   set.add(target);
   const next = Array.from(set).sort().slice(-365);
@@ -100,7 +94,7 @@ export function getCurrentWeekStudyDays(
     }
   }
 
-  const todayStr = formatLocalDateStr(referenceDate);
+  const todayStr = toLocalDateKey(referenceDate);
   const dow = referenceDate.getDay(); // 0=Sun..6=Sat
   const offsetToMonday = dow === 0 ? -6 : 1 - dow;
   const monday = new Date(
@@ -115,7 +109,7 @@ export function getCurrentWeekStudyDays(
       monday.getMonth(),
       monday.getDate() + idx
     );
-    const dateStr = formatLocalDateStr(cellDate);
+    const dateStr = toLocalDateKey(cellDate);
     return {
       label,
       dateStr,
@@ -284,8 +278,9 @@ export function useDeck60Progress() {
   }, []);
 
   const completeDay = useCallback((result: DayDeckCompletionResult) => {
-    setDeckProgress(updateDeck60Progress((prev) => completeDayDeck(prev, result)));
-    setStudyDates(recordStudyDate(result.studyDate));
+    const localToday = result.studyDate ?? toLocalDateKey(new Date());
+    setDeckProgress(updateDeck60Progress((prev) => completeDayDeck(prev, result, localToday)));
+    setStudyDates(recordStudyDate(localToday));
     if (result.day >= 101 && result.day <= 299) {
       setCompletedSituationDays(markSituationDayCompleted(result.day));
     }

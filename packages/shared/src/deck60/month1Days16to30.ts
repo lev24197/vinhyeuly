@@ -192,8 +192,8 @@ export const MONTH1_DAYS_16_TO_30: readonly DayDeck[] = [
         body: '我不喝茶 là thói quen/không muốn uống. 我没喝茶 là kể lại việc đã qua (hôm qua đã không uống) — nhớ chọn 没!',
         illustrationId: 'sentence-bu-vs-mei',
         miniExamples: [
-          { hanzi: '我不喝茶', pinyin: 'wǒ bù hē chá', meaning: 'thói quen / không muốn' },
-          { hanzi: '我没喝茶', pinyin: 'wǒ méi hē chá', meaning: 'đã không uống' },
+          { hanzi: '我不喝茶', pinyin: 'wǒ bù hē chá', meaning: 'Tôi không uống trà' },
+          { hanzi: '我没喝茶', pinyin: 'wǒ méi hē chá', meaning: 'Tôi đã không uống trà' },
         ],
       },
       {
@@ -221,8 +221,8 @@ export const MONTH1_DAYS_16_TO_30: readonly DayDeck[] = [
         body: 'Trước 是 và tính từ luôn dùng 不 (kể cả hôm qua: 昨天我不累). Riêng trước 有 luôn dùng 没 (没有).',
         illustrationId: 'sentence-bu-vs-mei',
         miniExamples: [
-          { hanzi: '我不累', pinyin: 'wǒ bú lèi', meaning: 'tính từ luôn dùng 不' },
-          { hanzi: '我没有钱', pinyin: 'wǒ méiyǒu qián', meaning: '有 luôn đi với 没' },
+          { hanzi: '我不累', pinyin: 'wǒ bú lèi', meaning: 'Tôi không mệt' },
+          { hanzi: '我没有钱', pinyin: 'wǒ méiyǒu qián', meaning: 'Tôi không có tiền' },
         ],
       },
       {
@@ -853,8 +853,8 @@ export const MONTH1_DAYS_16_TO_30: readonly DayDeck[] = [
         tip: 'Gõ cả cụm 2–4 chữ cùng lúc sẽ ra đúng chữ nhanh hơn gõ lẻ từng chữ!',
         illustrationId: 'typing-v-to-u',
         miniExamples: [
-          { hanzi: '你好', pinyin: 'nǐ hǎo', meaning: 'gõ: nihao' },
-          { hanzi: '谢谢', pinyin: 'xièxie', meaning: 'gõ: xiexie' },
+          { hanzi: '你好', pinyin: 'nǐ hǎo', meaning: 'Xin chào (gõ: nihao)' },
+          { hanzi: '谢谢', pinyin: 'xièxie', meaning: 'Cảm ơn (gõ: xiexie)' },
         ],
       },
       {
@@ -2185,8 +2185,8 @@ export const MONTH1_DAYS_16_TO_30: readonly DayDeck[] = [
         body: '1. Trước tính từ dùng 很 (không dùng 是). 2. Cụm 的 đảo ngược. 3. Quá khứ dùng 没 và bỏ 了. 4. Câu 比 không dùng 很!',
         illustrationId: 'sentence-bu-vs-mei',
         miniExamples: [
-          { hanzi: '昨天没去', pinyin: 'zuótiān méi qù', meaning: 'quá khứ dùng 没' },
-          { hanzi: '比昨天冷', pinyin: 'bǐ zuótiān lěng', meaning: '比 không kèm 很' },
+          { hanzi: '昨天没去', pinyin: 'zuótiān méi qù', meaning: 'Hôm qua đã không đi' },
+          { hanzi: '比昨天冷', pinyin: 'bǐ zuótiān lěng', meaning: 'Lạnh hơn hôm qua' },
         ],
       },
       {

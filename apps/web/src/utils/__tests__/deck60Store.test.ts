@@ -191,4 +191,31 @@ describe('deck60Store per-user persistence', () => {
     saveLessonBookmark(1, 3, 13);
     expect(loadLessonBookmark()).toMatchObject({ day: 1, cardIndex: 3, totalCards: 13 });
   });
+
+  it('records local calendar day (T4 2026-12-23) at 05:30 AM local time even when UTC is still previous day (T3)', () => {
+    vi.useFakeTimers();
+    try {
+      const earlyMorningLocal = new Date(2026, 11, 23, 5, 30, 0); // Wed 2026-12-23 05:30 local
+      vi.setSystemTime(earlyMorningLocal);
+
+      const updated = updateDeck60Progress((prev) =>
+        completeDayDeck(prev, { day: 1, scorePercent: 100, durationSec: 240 })
+      );
+      const dates = recordStudyDate();
+
+      expect(updated.lastStudyDate).toBe('2026-12-23');
+      expect(dates).toEqual(['2026-12-23']);
+
+      const strip = getCurrentWeekStudyDays(
+        { studyDates: dates, lastStudyDate: updated.lastStudyDate },
+        earlyMorningLocal
+      );
+      const t3 = strip.find((d) => d.label === 'T3');
+      const t4 = strip.find((d) => d.label === 'T4');
+      expect(t3).toEqual({ label: 'T3', dateStr: '2026-12-22', studied: false, isToday: false });
+      expect(t4).toEqual({ label: 'T4', dateStr: '2026-12-23', studied: true, isToday: true });
+    } finally {
+      vi.useRealTimers();
+    }
+  });
 });

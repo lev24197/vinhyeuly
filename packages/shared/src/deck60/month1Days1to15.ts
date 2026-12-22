@@ -1287,8 +1287,8 @@ export const MONTH1_DAYS_1_TO_15: readonly DayDeck[] = [
         tip: 'Đừng hạ thấp chữ đầu xuống sớm kẻo người nghe nhầm sang dấu 3.',
         illustrationId: 'tone-pairs-flow',
         miniExamples: [
-          { hanzi: '中国', pinyin: 'zhōngguó', meaning: 'dấu 1 + dấu 2' },
-          { hanzi: '今天', pinyin: 'jīntiān', meaning: 'dấu 1 + dấu 1' },
+          { hanzi: '中国', pinyin: 'Zhōngguó', meaning: 'Trung Quốc (1+2)' },
+          { hanzi: '今天', pinyin: 'jīntiān', meaning: 'hôm nay (1+1)' },
         ],
       },
       {
@@ -1440,8 +1440,8 @@ export const MONTH1_DAYS_1_TO_15: readonly DayDeck[] = [
         tip: 'Mẹo dễ nhớ: 一 luôn tránh lặp dấu nặng — trước dấu 4 thì lên dấu 2.',
         illustrationId: 'tone-change-bu-yi',
         miniExamples: [
-          { hanzi: '一个', pinyin: 'yí gè', meaning: 'trước dấu 4 → dấu 2' },
-          { hanzi: '一天', pinyin: 'yì tiān', meaning: 'trước dấu 1 → dấu 4' },
+          { hanzi: '一个', pinyin: 'yí gè', meaning: 'một cái (đổi dấu 2)' },
+          { hanzi: '一天', pinyin: 'yì tiān', meaning: 'một ngày (đổi dấu 4)' },
         ],
       },
       {
@@ -2273,8 +2273,8 @@ export const MONTH1_DAYS_1_TO_15: readonly DayDeck[] = [
         tip: 'Chữ 一 cũng đổi theo dấu sau: 一个 (yí gè), 一天 (yì tiān).',
         illustrationId: 'tone-pairs-flow',
         miniExamples: [
-          { hanzi: '你好', pinyin: 'ní hǎo', meaning: 'đổi 3+3 → 2+3' },
-          { hanzi: '不是', pinyin: 'bú shì', meaning: 'đổi 不 trước dấu 4' },
+          { hanzi: '你好', pinyin: 'ní hǎo', meaning: 'xin chào (đổi 3+3)' },
+          { hanzi: '不是', pinyin: 'bú shì', meaning: 'không phải (đổi 不)' },
         ],
       },
       {
@@ -2287,8 +2287,8 @@ export const MONTH1_DAYS_1_TO_15: readonly DayDeck[] = [
         tip: 'Nhớ kỹ: tính từ đi với 很, KHÔNG đi với 是!',
         illustrationId: 'sentence-svo',
         miniExamples: [
-          { hanzi: '我很忙', pinyin: 'wǒ hěn máng', meaning: '很 + tính từ' },
-          { hanzi: '我的书', pinyin: 'wǒ de shū', meaning: 'đảo ngược với 的' },
+          { hanzi: '我很忙', pinyin: 'wǒ hěn máng', meaning: 'Tôi bận (dùng 很)' },
+          { hanzi: '我的书', pinyin: 'wǒ de shū', meaning: 'sách của tôi (đảo 的)' },
         ],
       },
       {
@@ -2300,8 +2300,8 @@ export const MONTH1_DAYS_1_TO_15: readonly DayDeck[] = [
         body: 'Số đếm đi với danh từ phải có lượng từ và số 2 đổi thành 两 (两本书). Nói "không có" luôn dùng 没有.',
         illustrationId: 'sentence-measure-bridge',
         miniExamples: [
-          { hanzi: '两本书', pinyin: 'liǎng běn shū', meaning: '两 + lượng từ' },
-          { hanzi: '没有', pinyin: 'méiyǒu', meaning: 'không dùng 不有' },
+          { hanzi: '两本书', pinyin: 'liǎng běn shū', meaning: 'hai quyển sách' },
+          { hanzi: '没有', pinyin: 'méiyǒu', meaning: 'không có' },
         ],
       },
       {

@@ -223,7 +223,7 @@ export function applyThemeToDocument(id: StudioThemeId | string): StudioThemeDef
       ? document.querySelector('meta[name="theme-color"]')
       : null;
   if (metaTheme) {
-    metaTheme.setAttribute('content', theme.accent);
+    metaTheme.setAttribute('content', theme.bg);
   }
 
   return theme;

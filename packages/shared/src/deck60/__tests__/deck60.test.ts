@@ -37,6 +37,7 @@ import {
   getWeeklyCheckpoint,
   normalizeDeck60Progress,
   recordMistakeTag,
+  toLocalDateKey,
 } from '../index.js';
 import { getMonth1DayDeck, MONTH1_DAYS } from '../loadMonth1.js';
 import { getMonth2DayDeck, MONTH2_DAYS } from '../loadMonth2.js';
@@ -729,6 +730,44 @@ describe('60-Day Progress Engine, Streak & Mistake Review', () => {
     expect(state.mistakeCounts['dialogue-context']).toBe(1);
   });
 
+  it('uses local calendar dates via toLocalDateKey (never UTC slice) for early-morning +07:00 study & cross-year streaks', () => {
+    // 05:30 AM local time on 2026-12-23 (UTC is still 2026-12-22 in UTC+7!)
+    const earlyMorning = new Date(2026, 11, 23, 5, 30, 0);
+    expect(toLocalDateKey(earlyMorning)).toBe('2026-12-23');
+
+    // 00:05 AM local time on New Year's Day 2026-01-01 (UTC is still 2025-12-31 in UTC+7!)
+    const newYearMorning = new Date(2026, 0, 1, 0, 5, 0);
+    expect(toLocalDateKey(newYearMorning)).toBe('2026-01-01');
+
+    // Default completeDayDeck date matches toLocalDateKey(new Date())
+    const todayLocal = toLocalDateKey(new Date());
+    const afterDefault = completeDayDeck(createEmptyDeck60Progress(), {
+      day: 1,
+      scorePercent: 90,
+      durationSec: 180,
+    });
+    expect(afterDefault.lastStudyDate).toBe(todayLocal);
+    expect(afterDefault.streakDays).toBe(1);
+
+    // Local-calendar yesterday check across year boundary (2026-12-31 -> 2027-01-01)
+    let crossYear = completeDayDeck(
+      createEmptyDeck60Progress(),
+      { day: 1, scorePercent: 100, durationSec: 120 },
+      '2026-12-31'
+    );
+    crossYear = completeDayDeck(
+      crossYear,
+      { day: 2, scorePercent: 100, durationSec: 120 },
+      '2027-01-01'
+    );
+    expect(crossYear.streakDays).toBe(2);
+    expect(crossYear.lastStudyDate).toBe('2027-01-01');
+
+    // Ensure summaries.ts never introduces UTC toISOString() date slicing
+    const summariesSrc = readFileSync(SUMMARIES_FILE_PATH, 'utf8');
+    expect(summariesSrc).not.toMatch(/toISOString\s*\(/);
+  });
+
   it('records mistake tags, sorts top mistakes with plain Vietnamese labels, and builds 6-card mini-review decks', () => {
     let state = createEmptyDeck60Progress();
     state = recordMistakeTag(state, 'ba-sentence', 3);
@@ -802,23 +841,41 @@ describe('60-Day Progress Engine, Streak & Mistake Review', () => {
       expect(hasStrictTofuEmoji(item.vi)).toBe(false);
     }
 
+    const RECAP_DOUBLE_PUNCT_RE = /[？。！?!]\s*\./u;
     for (const deck of ALL_DECKS_90) {
       const items = getQuickRecapItems(deck.day);
       expect(items.length, `Deck ${deck.day} getQuickRecapItems must have >= 4 items`).toBeGreaterThanOrEqual(4);
       expect(items.length, `Deck ${deck.day} getQuickRecapItems must have <= 6 items`).toBeLessThanOrEqual(6);
+      const seenNormalizedHanzi = new Set<string>();
       for (const item of items) {
+        const normKey = item.hanzi.replace(/[\s，。！？、,.!?/（）()]/g, '').trim();
+        expect(
+          seenNormalizedHanzi.has(normKey),
+          `Deck ${deck.day} duplicate recap hanzi "${item.hanzi}"`
+        ).toBe(false);
+        seenNormalizedHanzi.add(normKey);
+
         const cjkCount = (item.hanzi.match(/[\u4e00-\u9fff]/gu) ?? []).length;
         expect(
           cjkCount,
           `Deck ${deck.day} recap item "${item.hanzi}" must be a real spoken phrase (>= 2 CJK chars, not single-char fragment)`
         ).toBeGreaterThanOrEqual(2);
+        expect(item.hanzi).toBe(item.hanzi.trim());
         expect(item.pinyin.trim().length, `Deck ${deck.day} empty pinyin`).toBeGreaterThan(0);
+        expect(item.pinyin).toBe(item.pinyin.trim());
         expect(item.pinyin, `Deck ${deck.day} recap pinyin must not contain typing/meta hint "${item.pinyin}"`).not.toMatch(/\(gõ:/i);
         expect(item.vi.trim().length, `Deck ${deck.day} empty vi`).toBeGreaterThan(0);
+        expect(item.vi).toBe(item.vi.trim());
+        expect(item.vi, `Deck ${deck.day} recap vi leaked typing/prompt prefix "${item.vi}"`).not.toMatch(/(?:^|\s)gõ:|^(?:Ghép|Sắp xếp)\b[^:]*:/iu);
+        expect(item.vi, `Deck ${deck.day} recap vi double punctuation`).not.toMatch(RECAP_DOUBLE_PUNCT_RE);
+        expect(item.vi, `Deck ${deck.day} recap vi double spaces`).not.toMatch(/ {2,}/);
         expect(item.vi, `Deck ${deck.day} recap jargon`).not.toMatch(BANNED_JARGON_RE);
         expect(item.vi, `Deck ${deck.day} recap dry grammar`).not.toMatch(DRY_GRAMMAR_JARGON_RE);
         expect(hasStrictTofuEmoji(item.vi), `Deck ${deck.day} recap emoji`).toBe(false);
         if (item.note) {
+          expect(item.note).toBe(item.note.trim());
+          expect(item.note, `Deck ${deck.day} recap note double punctuation`).not.toMatch(RECAP_DOUBLE_PUNCT_RE);
+          expect(item.note, `Deck ${deck.day} recap note double spaces`).not.toMatch(/ {2,}/);
           expect(item.note, `Deck ${deck.day} recap note jargon`).not.toMatch(BANNED_JARGON_RE);
           expect(item.note, `Deck ${deck.day} recap note dry grammar`).not.toMatch(DRY_GRAMMAR_JARGON_RE);
           expect(hasStrictTofuEmoji(item.note), `Deck ${deck.day} recap note emoji`).toBe(false);

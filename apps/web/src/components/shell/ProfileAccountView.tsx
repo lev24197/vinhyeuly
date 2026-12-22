@@ -49,6 +49,10 @@ export interface MistakeSummaryItem {
 
 export interface ProfileAccountViewProps {
   completedDaysCount: number;
+  completedSituationCount?: number;
+  situationCount?: number;
+  completedCheckpointCount?: number;
+  checkpointCount?: number;
   avgWritingScore: number | null;
   avgPronunciationScore: number | null;
   mistakeItems: MistakeSummaryItem[];
@@ -69,6 +73,10 @@ function getInitials(name: string): string {
 
 export const ProfileAccountView: React.FC<ProfileAccountViewProps> = ({
   completedDaysCount,
+  completedSituationCount = 0,
+  situationCount = 20,
+  completedCheckpointCount = 0,
+  checkpointCount = 10,
   avgWritingScore,
   avgPronunciationScore,
   mistakeItems,
@@ -525,6 +533,47 @@ export const ProfileAccountView: React.FC<ProfileAccountViewProps> = ({
             <div className="text-[12px] font-semibold mt-1" style={{ color: 'var(--theme-muted-ink)' }}>
               Điểm nói
             </div>
+          </div>
+        </div>
+
+        {/* Calm 2-Pill Extra Milestone Row (20 Situations + 10 Checkpoints/Capstones) */}
+        <div className="grid grid-cols-2 gap-2" aria-label="Tiến độ tình huống và ôn chốt">
+          <div
+            className="rounded-xl border px-3 py-2 flex items-center justify-between gap-2 text-[13px] font-bold"
+            style={{
+              backgroundColor:
+                completedSituationCount > 0
+                  ? 'var(--theme-success-soft)'
+                  : 'var(--theme-surface-subtle)',
+              borderColor:
+                completedSituationCount > 0 ? 'var(--theme-success)' : 'var(--theme-border)',
+              color:
+                completedSituationCount > 0 ? 'var(--theme-success)' : 'var(--theme-ink)',
+            }}
+          >
+            <span>Tình huống</span>
+            <span className="tabular-nums">
+              {Math.min(situationCount, Math.max(0, completedSituationCount))}/{situationCount}
+            </span>
+          </div>
+
+          <div
+            className="rounded-xl border px-3 py-2 flex items-center justify-between gap-2 text-[13px] font-bold"
+            style={{
+              backgroundColor:
+                completedCheckpointCount > 0
+                  ? 'var(--theme-success-soft)'
+                  : 'var(--theme-surface-subtle)',
+              borderColor:
+                completedCheckpointCount > 0 ? 'var(--theme-success)' : 'var(--theme-border)',
+              color:
+                completedCheckpointCount > 0 ? 'var(--theme-success)' : 'var(--theme-ink)',
+            }}
+          >
+            <span>Ôn chốt</span>
+            <span className="tabular-nums">
+              {Math.min(checkpointCount, Math.max(0, completedCheckpointCount))}/{checkpointCount}
+            </span>
           </div>
         </div>
 

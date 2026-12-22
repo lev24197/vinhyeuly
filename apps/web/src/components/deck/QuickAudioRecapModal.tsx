@@ -23,7 +23,7 @@ import {
 } from '../../services/ttsService';
 
 export interface QuickAudioRecapModalProps {
-  /** Completed day number to recap (1..60, 101..116, 201..208), or 0 for starter 5-phrase preview */
+  /** Completed day number to recap (1..60, 101..120, 201..210), or 0 for starter 5-phrase preview */
   day: number;
   /** Optional custom heading override */
   titleOverride?: string;
@@ -328,7 +328,7 @@ export const QuickAudioRecapModal: React.FC<QuickAudioRecapModalProps> = ({
           <button
             type="button"
             onClick={() => playAtIndex(activeIndex, false)}
-            className="w-full rounded-2xl border p-4 text-center flex flex-col items-center gap-2 transition-transform active:scale-[0.985] cursor-pointer"
+            className="w-full rounded-2xl border px-3.5 py-4 text-center flex flex-col items-center gap-2 transition-transform active:scale-[0.985] cursor-pointer"
             style={{
               backgroundColor: 'var(--theme-surface-subtle)',
               borderColor:
@@ -353,7 +353,7 @@ export const QuickAudioRecapModal: React.FC<QuickAudioRecapModalProps> = ({
               </p>
             )}
             <span
-              className="mt-0.5 inline-flex items-center justify-center gap-1.5 text-xs font-bold leading-snug"
+              className="mt-0.5 inline-flex items-center justify-center gap-1 text-xs font-bold leading-snug"
               style={{
                 color:
                   sequenceFinished && !isCurrentSpeaking
@@ -363,7 +363,7 @@ export const QuickAudioRecapModal: React.FC<QuickAudioRecapModalProps> = ({
               aria-live="polite"
             >
               {sequenceFinished && !isCurrentSpeaking ? (
-                <CheckCircle2 className="w-4 h-4 shrink-0" />
+                <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
               ) : (
                 <Volume2
                   className={`w-4 h-4 shrink-0 ${isCurrentSpeaking ? 'motion-safe:animate-pulse' : ''}`}
@@ -373,7 +373,7 @@ export const QuickAudioRecapModal: React.FC<QuickAudioRecapModalProps> = ({
                 {isCurrentSpeaking
                   ? 'Đang đọc…'
                   : sequenceFinished
-                    ? `Đã nghe hết ${items.length} câu — bấm câu bất kỳ để nghe lại!`
+                    ? `Đã nghe hết ${items.length} câu — bấm số dưới để nghe lại!`
                     : 'Chạm vào thẻ để nghe lại câu này'}
               </span>
             </span>

@@ -366,22 +366,50 @@ describe('Học Tiếng Trung 60fps Safari iOS Performance, Accessibility & Zero
     expect(violations).toEqual([]);
   });
 
-  it('keeps manifest.webmanifest updated for Học Tiếng Trung and SW v3 cache eviction intact', () => {
-    const manifest = JSON.parse(
-      readFileSync(join(WEB_PUBLIC_DIR, 'manifest.webmanifest'), 'utf8')
-    ) as {
+  it('keeps index.html, manifest.webmanifest, real PNG brand icons & SW v3 cache eviction intact', () => {
+    const manifestRaw = readFileSync(join(WEB_PUBLIC_DIR, 'manifest.webmanifest'), 'utf8');
+    const manifest = JSON.parse(manifestRaw) as {
       name?: string;
       short_name?: string;
       orientation?: string;
       categories?: string[];
+      icons?: Array<{ src: string; sizes: string; type: string }>;
     };
     expect(manifest.short_name).toBe('Học Tiếng Trung');
     expect(manifest.orientation).toBe('any');
     expect(manifest.categories).toContain('education');
+    expect(manifestRaw).not.toMatch(/\bstudio\b/i);
+    expect(manifest.icons?.some((i) => i.src === './icon-192.png' && i.type === 'image/png')).toBe(true);
+    expect(manifest.icons?.some((i) => i.src === './icon-512.png' && i.type === 'image/png')).toBe(true);
+
+    // index.html OG share card, iOS PNG apple-touch-icon & zero-Studio guard
+    const indexHtml = readFileSync(resolve(WEB_SRC_DIR, '../index.html'), 'utf8');
+    expect(indexHtml).not.toMatch(/\bstudio\b/i);
+    expect(indexHtml).toContain('property="og:image"');
+    expect(indexHtml).toContain('og-card.png');
+    expect(indexHtml).toContain('property="og:url"');
+    expect(indexHtml).toContain('name="twitter:card" content="summary_large_image"');
+    expect(indexHtml).toContain('rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png"');
+
+    // Verify all 4 PNG brand assets exist with valid PNG headers & exact dimensions
+    const expectedPngs: ReadonlyArray<readonly [string, number, number]> = [
+      ['og-card.png', 1200, 630],
+      ['apple-touch-icon.png', 180, 180],
+      ['icon-192.png', 192, 192],
+      ['icon-512.png', 512, 512],
+    ];
+    for (const [file, expW, expH] of expectedPngs) {
+      const fullPath = join(WEB_PUBLIC_DIR, file);
+      expect(existsSync(fullPath), `Missing PNG asset ${file}`).toBe(true);
+      const buf = readFileSync(fullPath);
+      expect(buf.subarray(0, 8).toString('hex')).toBe('89504e470d0a1a0a');
+      expect(buf.readUInt32BE(16), `${file} width`).toBe(expW);
+      expect(buf.readUInt32BE(20), `${file} height`).toBe(expH);
+    }
 
     const swSrc = readFileSync(join(WEB_PUBLIC_DIR, 'sw.js'), 'utf8');
     const regSwSrc = readFileSync(join(WEB_SRC_DIR, 'utils', 'registerSw.ts'), 'utf8');
-    expect(swSrc).toContain("CACHE_NAME = 'hoc-tieng-trung-v3-15-0'");
+    expect(swSrc).toContain("CACHE_NAME = 'hoc-tieng-trung-v3-16-0'");
     expect(swSrc).toContain("pathname.includes('/assets/')");
     expect(swSrc).toContain("ignoreSearch: true");
     expect(swSrc).toContain("WARM_CORE_ASSETS");
@@ -445,6 +473,8 @@ describe('Học Tiếng Trung 60fps Safari iOS Performance, Accessibility & Zero
     expect(playerSrc).not.toMatch(barrelDeckImportRe);
     expect(appSrc).toContain('@mandarin-studio/shared/deck60/summaries');
     expect(deck60StoreSrc).toContain('@mandarin-studio/shared/deck60/summaries');
+    expect(deck60StoreSrc).toContain('toLocalDateKey');
+    expect(deck60StoreSrc).not.toMatch(/toISOString\s*\(\s*\)\s*\.slice\s*\(\s*0\s*,\s*10\s*\)/);
     // Per-month granular dynamic loaders in App.tsx (-270 kB+ off Day 1 tap!)
     expect(appSrc).toMatch(/import\(\s*['"]@mandarin-studio\/shared\/deck60\/month1['"]\s*\)/);
     expect(appSrc).toMatch(/import\(\s*['"]@mandarin-studio\/shared\/deck60\/month2['"]\s*\)/);

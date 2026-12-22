@@ -1,12 +1,12 @@
 {
   "name": "Học Tiếng Trung — Dễ Hiểu Cho Người Mới",
   "short_name": "Học Tiếng Trung",
-  "description": "Học tiếng Trung dễ hiểu cho người mới với lộ trình 60 ngày bằng thẻ chạm, luyện nghe, tập nói thanh điệu %, tập viết chữ Hán chấm điểm % và in giấy ô vuông.",
+  "description": "Học tiếng Trung dễ hiểu cho người mới với lộ trình 60 ngày bấm thẻ, 80 minh họa chạm nghe, 20 tình huống đời sống, viết chữ Hán & tập nói chấm điểm %.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
-  "theme_color": "#A3261C",
+  "theme_color": "#FAF8F4",
   "background_color": "#FAF8F4",
   "lang": "vi",
   "categories": ["education", "books"],
@@ -16,17 +16,36 @@
       "short_name": "Học ngay",
       "description": "Mở bài học hôm nay theo lộ trình 60 ngày",
       "url": "./?tab=home",
-      "icons": [{ "src": "./icon.svg", "sizes": "any", "type": "image/svg+xml" }]
+      "icons": [{ "src": "./icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Tình huống giao tiếp",
+      "short_name": "Tình huống",
+      "description": "20 tình huống mua đồ, gọi món, hỏi đường, nhận hàng",
+      "url": "./?tab=practice&tool=situations",
+      "icons": [{ "src": "./icon-192.png", "sizes": "192x192", "type": "image/png" }]
     },
     {
       "name": "Viết chữ chấm điểm %",
       "short_name": "Viết chữ",
       "description": "Tập viết chữ Hán theo nét chuẩn và chấm điểm %",
       "url": "./?tab=practice&tool=writing",
-      "icons": [{ "src": "./icon.svg", "sizes": "any", "type": "image/svg+xml" }]
+      "icons": [{ "src": "./icon-192.png", "sizes": "192x192", "type": "image/png" }]
     }
   ],
   "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
     {
       "src": "./icon.svg",
       "sizes": "any",

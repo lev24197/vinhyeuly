@@ -206,7 +206,7 @@ describe('Học Tiếng Trung Themes (Sáng / Tối), WCAG AAA Soft Badges, Tone
     expect(cssProps.get('--theme-accent')).toBe('#FFAB96');
     expect(cssProps.get('--theme-accent-soft')).toBe('#2B232B');
     expect(cssProps.get('--theme-accent-ink')).toBe('#140D0C');
-    expect(metaColor).toBe('#FFAB96');
+    expect(metaColor).toBe('#11141B');
 
     applyThemeToDocument('light');
     applyFontScaleToDocument('normal');
@@ -217,5 +217,6 @@ describe('Học Tiếng Trung Themes (Sáng / Tối), WCAG AAA Soft Badges, Tone
     expect(cssProps.get('--theme-accent')).toBe('#8F1D14');
     expect(cssProps.get('--theme-accent-soft')).toBe('#FBF1EF');
     expect(cssProps.get('--theme-accent-ink')).toBe('#FFFFFF');
+    expect(metaColor).toBe('#FAF8F4');
   });
 });

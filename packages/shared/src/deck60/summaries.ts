@@ -174,14 +174,20 @@ function clampInt(value: number, min: number, max: number): number {
   return Math.max(min, Math.min(max, Math.round(value)));
 }
 
-function formatLocalIsoDate(date: Date): string {
-  const y = date.getFullYear();
-  const m = String(date.getMonth() + 1).padStart(2, '0');
-  const d = String(date.getDate()).padStart(2, '0');
+/**
+ * Formats a Date into a local calendar key (`YYYY-MM-DD`) using the user's
+ * local timezone (never UTC date slicing), so early-morning study sessions
+ * (`00:00–06:59 +07:00`) always match the user's actual local day.
+ */
+export function toLocalDateKey(date: Date = new Date()): string {
+  const safe = Number.isNaN(date.getTime()) ? new Date() : date;
+  const y = safe.getFullYear();
+  const m = String(safe.getMonth() + 1).padStart(2, '0');
+  const d = String(safe.getDate()).padStart(2, '0');
   return `${y}-${m}-${d}`;
 }
 
-function parseIsoDateUtcMs(dateStr: string): number | null {
+function parseLocalDateParts(dateStr: string): [number, number, number] | null {
   if (!ISO_DATE_RE.test(dateStr)) return null;
   const [yStr, mStr, dStr] = dateStr.split('-');
   const y = Number(yStr);
@@ -190,23 +196,33 @@ function parseIsoDateUtcMs(dateStr: string): number | null {
   if (!Number.isInteger(y) || !Number.isInteger(m) || !Number.isInteger(d)) {
     return null;
   }
-  const utc = Date.UTC(y, m - 1, d);
-  const check = new Date(utc);
+  const check = new Date(y, m - 1, d);
   if (
-    check.getUTCFullYear() !== y ||
-    check.getUTCMonth() !== m - 1 ||
-    check.getUTCDate() !== d
+    check.getFullYear() !== y ||
+    check.getMonth() !== m - 1 ||
+    check.getDate() !== d
   ) {
     return null;
   }
-  return utc;
+  return [y, m, d];
+}
+
+function getPreviousLocalDateKey(dateStr: string): string | null {
+  const parts = parseLocalDateParts(dateStr);
+  if (!parts) return null;
+  const [y, m, d] = parts;
+  return toLocalDateKey(new Date(y, m - 1, d - 1));
 }
 
 function diffCalendarDays(fromIso: string, toIso: string): number | null {
-  const fromMs = parseIsoDateUtcMs(fromIso);
-  const toMs = parseIsoDateUtcMs(toIso);
-  if (fromMs === null || toMs === null) return null;
-  return Math.round((toMs - fromMs) / 86_400_000);
+  const fromParts = parseLocalDateParts(fromIso);
+  const toParts = parseLocalDateParts(toIso);
+  if (!fromParts || !toParts) return null;
+  if (fromIso === toIso) return 0;
+  if (getPreviousLocalDateKey(toIso) === fromIso) return 1;
+  const fromUtc = Date.UTC(fromParts[0], fromParts[1] - 1, fromParts[2]);
+  const toUtc = Date.UTC(toParts[0], toParts[1] - 1, toParts[2]);
+  return Math.round((toUtc - fromUtc) / 86_400_000);
 }
 
 function findFirstIncompleteDay(completedDays: readonly number[], startFrom = 1): number {
@@ -295,7 +311,7 @@ export function normalizeDeck60Progress(raw: unknown): Deck60Progress {
 
   // lastStudyDate: YYYY-MM-DD or null
   const lastStudyDate =
-    typeof obj.lastStudyDate === 'string' && parseIsoDateUtcMs(obj.lastStudyDate.trim()) !== null
+    typeof obj.lastStudyDate === 'string' && parseLocalDateParts(obj.lastStudyDate.trim()) !== null
       ? obj.lastStudyDate.trim()
       : null;
 
@@ -415,11 +431,11 @@ export function completeDayDeck(
   }
 
   // Streak update
-  const candidateDate = todayIsoDate ?? result.studyDate ?? formatLocalIsoDate(new Date());
+  const candidateDate = todayIsoDate ?? result.studyDate ?? toLocalDateKey(new Date());
   const studyDate =
-    parseIsoDateUtcMs(candidateDate) !== null
+    parseLocalDateParts(candidateDate) !== null
       ? candidateDate
-      : formatLocalIsoDate(new Date());
+      : toLocalDateKey(new Date());
 
   let nextStreakDays = safe.streakDays;
   let nextLastStudyDate: string | null = safe.lastStudyDate;
